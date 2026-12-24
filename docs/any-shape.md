@@ -54,8 +54,9 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Garage | One unheated garage against the ground floor, also in the hollow corner of an L |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level |
+| Roof windows | In the slopes over heated rooms |
 
-Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. They have no roof windows. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
+Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
 
 ### An upper floor smaller than the ground floor
 
@@ -95,6 +96,20 @@ const garageReport = await simulate(compileShape(withGarage, climate))
 
 These are refused: a window or an outside door behind the garage, a garage on a party wall or in the house, and one that rises along the upper floor. A door between the house and the garage cannot be declared, so it counts as wall. A garage inside the outline of the house, under heated rooms, is not described either.
 
+### Windows in the slopes
+
+`roof.windows` of a heated gable holds the windows in its slopes. Each names the side at the eaves below it. `startM` runs along that side as for an opening. `upM` runs up the slope, from the interior face of the wall to the lower edge of the window, and `heightM` lies along the slope.
+
+```js
+shape.roof = { kind: 'HEATED_GABLE', pitchDegrees: 45, ridgeAlong: 'x', windows: [
+  { id: 'bathroom', sideId: 'north', typeId: 'roof', startM: 2, upM: 1, widthM: 0.78, heightM: 0.98 }] }
+envelope.windowTypes.roof = { ...roofWindow, uValue: 1.3, inSlope: { uHorizontal: 1.8 } }
+```
+
+`uValue` is that of the upright window and `inSlope.uHorizontal` that of the window laid flat. Without a better value it is 1.6 times the first (Annexe IV §3.2.2, Formula 3). A type with a shutter also gives `uHorizontalWithPM`. Declare the solar and light factors as installed: below 60° the roof takes nothing from the sun, but its thickness takes light ([AMB-097](choices-envelope.md)). `measureShape` returns `roofWindowsM2`, which `windowsM2` includes. `roofM2` stays the whole slope.
+
+These are refused: a window past the ridge or the ends of its slope, two windows in one place, Venetian blinds, and a window in another kind of roof.
+
 ## How it is calculated
 
 No equation of the method is written here. The compact route first authors and checks a rectangle with the same floor area, perimeter, levels, roof, openings and equipment. An L always has such a rectangle, because it is less compact than any rectangle. The slab, the volume, the roof, the lengths of the horizontal junctions and all that concerns the equipment are then right. With a smaller upper floor, the volume, the roofs and the junctions between the levels are replaced too. `declareShape` replaces the walls, the openings, the masks and the inside corner by those of the real outline, and returns a `StudyDeclaration` for `compileDeclaration`.
@@ -105,6 +120,7 @@ No equation of the method is written here. The compact route first authors and c
 | Windows beside an inside corner | The other wing is a lateral mask (Annexe III §3.2.3.11). Their type needs `besideCorner`, because the method then takes the light from the transmission of the product (Annexe IV §3.3.3.2.2). The depth of the reveal, `glazingToExteriorPlaneM`, is part of the masks ([AMB-095](choices-envelope.md)) |
 | Inside corner | A receiver 0.30 m wide beside the other wing (Annexe III §3.2.3) |
 | Shade in front of a side | 36 azimuthal sectors for the walls and windows of that side ([AMB-085](choices-envelope.md)) |
+| Window in a slope | The tilt and the bearing of its slope, its U at that tilt, and the shade in front of the side below it, from its own middle ([AMB-097](choices-envelope.md)) |
 | Party wall | Not a loss surface. Its edges with the slab, the roof and the outdoor walls are junctions, the floor between two levels is not ([AMB-084](choices-envelope.md)). `measureShape` gives the lengths along it as `partyBridgesM`, and `junctions.partyWallFloor`, `partyWallRoof` and `partyWallCorner` their coefficients for one house |
 | Attic | Outer area = floor area / cos(pitch) + one triangle for each free end of the roof |
 | Lower roof | The interior area of the ground floor that is not under the upper floor and its walls (Annexe IV §1.3.5, Figure 5) |
@@ -114,7 +130,7 @@ No equation of the method is written here. The compact route first authors and c
 | Shade of a garage | 36 azimuthal sectors for each window, from its middle to the top of the garage (Annexe III §3.2.3.14) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 
@@ -175,4 +191,4 @@ The 15 importable single houses were changed from the study to the form one grou
 - **The five houses with a pellet stove** now keep it in the form. Their electric panels do more of the heating than in the studies: that adds 20 to 29 % of the Cep,nr of the study.
 - **The rows** have a low Bbio with automatic shutters and with manual ones. The form makes the houses of a row stand in line. By their areas of outdoor wall, those of 11 of the 18 rows do not, and a wall that stands out loses heat. How much of the gap that explains is not measured here.
 - **A drawn plan** came after these comparisons, which use the areas by side. The plan takes the lengths, the size and the place of each window, the door, a smaller upper floor and a garage. How much closer it comes to the studies is not measured yet.
-- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the plan has it since, the questions do not ask it), an unheated space against a wall (12; the plan has a garage since), roof windows (7).
+- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the plan has it since, the questions do not ask it), an unheated space against a wall (12; the plan has a garage since), roof windows (7; the plan has them since).

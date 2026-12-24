@@ -121,7 +121,10 @@ export function upperPanel(mainU: number): Child {
     return [
       head(
         L('Chambres sous les pentes', 'Rooms under the slopes'),
-        L('Touchez un pignon pour ses fenêtres.', 'Touch a gable for its windows.'),
+        L(
+          'Touchez un pignon pour ses fenêtres, un autre mur pour celles du toit.',
+          'Touch a gable for its windows, another wall for those in the roof.'
+        ),
         false
       ),
       gone

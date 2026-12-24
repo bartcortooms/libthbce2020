@@ -1,11 +1,11 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
-import { describedBy, garageOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
-import { inWall, setBackM } from './own-glass.ts'
+import { describedBy, garageOf, inSlopesOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { inSlope, inWall, setBackM, typicalRoofWindow } from './own-glass.ts'
 import { wallM } from './plan-house.ts'
 import { junctionsOf, usual } from './own-junctions.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
-import type { House, ShapedHouse, ShapeOpening } from '../../dist/index.js'
+import type { House, ShapedHouse, ShapeOpening, ShapeRoofWindow } from '../../dist/index.js'
 import type { Described, SideName } from './own.ts'
 import type { Inputs } from './types.ts'
 
@@ -45,6 +45,41 @@ function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpe
         : '')
   } as WindowType
 }
+/** A roof window of the catalogues in its slope. The shutters of the house, where it has them, are on it as well. */
+function lying(
+  clear: WindowType,
+  { sideId, widthM, heightM }: ShapeRoofWindow,
+  pitch: number,
+  front: number
+): WindowType {
+  const { uValue, shut, solar, shutSolar, light, opens, roofM } = typicalRoofWindow,
+    kept = inSlope({ widthM, heightM, towards: front + turns[sideId as SideName], pitch }),
+    parts = ([sw1, sw2]: readonly [number, number], left = 1) => ({ sw1: sw1 * left, sw2: sw2 * left, sw3: 0 }),
+    closes = 'pmType' in clear && clear.pmType !== undefined
+  return {
+    ...structuredClone(clear),
+    uValue: uValue.upright,
+    inSlope: { uHorizontal: uValue.flat, ...(closes ? { uHorizontalWithPM: shut.flat } : {}) },
+    assembledSolarFactors: { c: parts(solar.winter, kept.sun), e: parts(solar.summer, kept.sun) },
+    bareLight: { kind: 'declared-integrated', tliSp: light * kept.light, tlidSp: 0 },
+    ...(closes
+      ? {
+          uValueWithPM: shut.upright,
+          protectedAssembledSolarFactors: { c: parts(shutSolar.winter), e: parts(shutSolar.summer) },
+          protectedLightTransmission: { global: 0, diffuse: 0 }
+        }
+      : {}),
+    aouvMaxFraction: opens,
+    openingType: 'basculante',
+    source:
+      clear.source +
+      ' · ' +
+      note(
+        `roof window: Document Technique d’Application 6/13-2118, glazing 76, standard installation, in a roof of ${roofM} m ` +
+          `(Annexe IV §3.3.2.3.2 and Formula 210)`
+      )
+  } as WindowType
+}
 const turns: Record<SideName, number> = { front: 0, left: 90, back: 180, right: 270 }
 /** The shape with one type for each size and orientation of window, and these types. */
 function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) {
@@ -58,7 +93,20 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
         return { ...opening, typeId: own }
       })
     }))
-  return { shape: { ...shape, levels } as ShapedHouse['shape'], windowTypes }
+  const windows = inSlopesOf(shape).map(window => {
+    const own = ['roof', window.sideId, Math.round(window.widthM * 100), Math.round(window.heightM * 100)].join('-'),
+      { pitch, front } = describedBy(inputs).answers
+    windowTypes[own] ??= lying(clear, window, pitch, front)
+    return { ...window, typeId: own }
+  })
+  return {
+    shape: {
+      ...shape,
+      levels,
+      ...(windows.length ? { roof: { ...shape.roof, windows } } : {})
+    } as ShapedHouse['shape'],
+    windowTypes
+  }
 }
 /**
  * The entrance door, the boxes of the shutters and the window sills. The shape has no place for them, so they are counted in

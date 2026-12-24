@@ -7,6 +7,7 @@
 // Every element of the thermal input is asked for through a Ledger (rsee-account.ts), which
 // remembers what was read. What the import of a file did not read is then either known and
 // unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
+import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
@@ -372,13 +373,6 @@ const compass: Record<number, string> = { 0: 'S', 45: 'SW', 90: 'W', 135: 'NW', 
 /** Annexe III §3.2.2: alpha runs clockwise from south. Exact compass bearings keep their letter. */
 const orientation = (alpha: number) => (compass[alphaOf(alpha)] ?? alphaOf(alpha)) as Envelope['walls'][number]['orientation']
 
-// Annexe III §5.10.3.5.1, Eqs. 207–208: horizontal below 30°, vertical from 60°, linear between.
-function inclinedU(vertical: number, horizontal: number, beta: number): number {
-  if (beta >= 60) return vertical
-  if (beta < 30) return horizontal
-  return horizontal + (vertical - horizontal) * (beta - 30) / 30
-}
-
 /**
  * Import one single-family house of an RSEE (or of a bare RE2020 engine input) as an
  * envelope-only study. Installed equipment is not imported. Throws RseeImportError when the
@@ -580,7 +574,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     const read = (name: string) => number(item, name, where)
     const beta = read('Beta'), area = read('Ab'), alpha = read('Alpha')
     if (!(beta >= 0 && beta <= 90)) refuse('UNSUPPORTED_ELEMENT', where + ' has tilt ' + beta + '°. Bays between 0° and 90° are imported.')
-    const uBare = inclinedU(read('Usp_Vert'), read('Usp_Horiz'), beta)
+    const uBare = inclinedBayU(read('Usp_Vert'), read('Usp_Horiz'), beta)
     const buffer = bufferOf(item, where)
     if (buffer) {
       approximated.add('BUFFER_BAY', 'Bays facing an unheated space: carried as a loss surface U × A × b without sun, daylight, shutter or opening.', 1)
@@ -657,7 +651,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       protection = {
         pmType: family, ...management, hasSecondPM: false, pmAirPassageClass: airClass,
         ...(family === 'store_enroulable' ? { pmStoreIsExterior: exterior } : {}),
-        uValueWithPM: inclinedU(read('Uap_Vert'), read('Uap_Horiz'), beta),
+        uValueWithPM: inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta),
         protectedAssembledSolarFactors: { c: { sw1: read('Sw1_ap'), sw2: read('Sw2_ap'), sw3: read('Sw3_ap') } },
         protectedLightTransmission: { global: read('Tli_ap'), diffuse: read('Tlid_ap') }
       }

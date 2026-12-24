@@ -10,7 +10,7 @@ export interface Wall {
   /** A joined house stands against it. */
   joined?: boolean
 }
-export type OpeningKind = 'window' | 'bay' | 'door'
+export type OpeningKind = 'window' | 'bay' | 'door' | 'roof'
 /** The ground floor, a full upper floor, and rooms under the slopes. A house keeps the windows of all three. */
 export type Level = 'ground' | 'two' | 'slopes'
 export const levels: readonly Level[] = ['ground', 'two', 'slopes']
@@ -22,7 +22,9 @@ export interface Opening {
   /** From the left end of the wall, seen from outside. */
   at: number
   w: number
+  /** Of a roof window, along the slope. */
   h: number
+  /** Its lower edge above the floor, also in a slope. */
   sill: number
   assumed?: boolean
 }

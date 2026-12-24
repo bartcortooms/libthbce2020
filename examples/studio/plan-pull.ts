@@ -1,13 +1,13 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
 import { draw, state } from './store.ts'
-import { along, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf } from './plan-house.ts'
+import { along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf, wallM } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
-import { dial, frame, takesOpenings } from './plan-sheet.ts'
+import { dial, frame, takesOpenings, underRoof } from './plan-sheet.ts'
 import { answerHere, change, changeOpenings, desk, goTo, keep, roomNow, seen, tried } from './plan-state.ts'
 import { leastStep } from './plan-upper.ts'
 import { describedBy } from './own.ts'
-import type { Floor, XY } from './plan-house.ts'
+import type { Floor, Opening, XY } from './plan-house.ts'
 
 type Grab = 'wall' | 'corner' | 'opening' | 'garage' | 'north'
 const tenth = (value: number) => Math.round(value * 10) / 10
@@ -70,7 +70,39 @@ interface Drag {
   plan: Floor
   moved: boolean
 }
+/** A roof window goes along its slope and up and down in it. Past the ridge it lies in the other slope. */
+function roofPulled(id: string, from: XY, to: XY, plan: Floor) {
+  const own = plan.openings.find(item => item.id === id)!,
+    { i, u } = wallAt(plan, to, own.wall, underRoof),
+    same = own.wall === plan.walls[i].id,
+    start = placeIn(plan, i, from),
+    { v } = placeIn(plan, i, to),
+    { pitch, knee } = roomNow(),
+    steep = Math.tan((pitch * Math.PI) / 180),
+    sill = same
+      ? own.sill + (v - start.v) * steep
+      : knee + (v - wallM) * steep - (own.h * Math.sin((pitch * Math.PI) / 180)) / 2
+  return tried(next => {
+    const opening = next.openings.find(item => item.id === id)!
+    Object.assign(opening, {
+      ...{ wall: next.walls[i].id, at: tenth(u - (same ? start.u - own.at : own.w / 2)) },
+      // Along the slope alone the height stays what it was.
+      sill: Math.abs(sill - own.sill) < 0.05 ? own.sill : tenth(sill)
+    })
+    delete opening.assumed
+    keepOn(next, opening, roomNow())
+  }, true)
+}
+/** A point as metres along a wall, and from it into the house. */
+function placeIn(plan: Floor, i: number, [x, y]: XY) {
+  const [ax, ay] = plan.pts[i],
+    t = along(plan, i),
+    o = outward(plan, i)
+  return { u: (x - ax) * t[0] + (y - ay) * t[1], v: -(x - ax) * o[0] - (y - ay) * o[1] }
+}
 function pulledTo({ kind, id, from, plan }: Drag, to: XY) {
+  if (kind === 'opening' && plan.openings.some(item => item.id === id && item.kind === 'roof'))
+    return roofPulled(id, from, to, plan)
   if (kind === 'opening') {
     const own = plan.openings.find(item => item.id === id)!,
       { i, u } = wallAt(plan, to, own.wall),
@@ -156,6 +188,11 @@ function nudge(kind: Grab, id: string, dx: number, dy: number) {
     item.at += dx * t[0] + dy * t[1]
     delete item.assumed
   }
+  const climb = (item: Opening) => {
+    const [nx, ny] = outward(floor, indexOf(floor, item.wall)),
+      { pitch } = roomNow()
+    item.sill = cm(item.sill - (dx * nx + dy * ny) * Math.tan((pitch * Math.PI) / 180))
+  }
   if (kind === 'garage' && plan.garage)
     change((_, next) => {
       slide(next.garage!)
@@ -165,6 +202,7 @@ function nudge(kind: Grab, id: string, dx: number, dy: number) {
     changeOpenings(next => {
       const own = next.openings.find(item => item.id === id)!
       slide(own)
+      if (own.kind === 'roof') climb(own)
       keepOn(next, own, roomNow())
     })
 }
