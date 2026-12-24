@@ -1,9 +1,2525 @@
 {
  "component": "tank-thermostat",
- "version": "0.6.0",
+ "version": "0.6.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
+  {
+   "id": "night-reader-28-1",
+   "why": "Heat pump with a night-controlled element: draw, tank at setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 15,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-28-2",
+   "why": "Heat pump with a night-controlled element: below the band, falling",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 52.9,
+    "theta_b2_drawn": 52.9,
+    "theta_b3_drawn": 52.9,
+    "theta_b4_drawn": 52.9,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 52.9,
+    "theta_b2_prev": 52.9,
+    "theta_b3_prev": 52.9,
+    "theta_b4_prev": 52.9,
+    "theta_reg_1": 53.4,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-28-3",
+   "why": "Heat pump with a night-controlled element: lower limit of the band, falling",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 53,
+    "theta_b2_drawn": 53,
+    "theta_b3_drawn": 53,
+    "theta_b4_drawn": 53,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 53,
+    "theta_b2_prev": 53,
+    "theta_b3_prev": 53,
+    "theta_b4_prev": 53,
+    "theta_reg_1": 53.4,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-28-4",
+   "why": "Heat pump with a night-controlled element: lower limit, rising",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 53,
+    "theta_b2_drawn": 53,
+    "theta_b3_drawn": 53,
+    "theta_b4_drawn": 53,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 53,
+    "theta_b2_prev": 53,
+    "theta_b3_prev": 53,
+    "theta_b4_prev": 53,
+    "theta_reg_1": 52.4,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-28-5",
+   "why": "Heat pump with a night-controlled element: in the band, still",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 54,
+    "theta_b3_prev": 54,
+    "theta_b4_prev": 54,
+    "theta_reg_1": 54,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-28-6",
+   "why": "Heat pump with a night-controlled element: in the band, rising",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54.5,
+    "theta_b2_drawn": 54.5,
+    "theta_b3_drawn": 54.5,
+    "theta_b4_drawn": 54.5,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.5,
+    "theta_b2_prev": 54.5,
+    "theta_b3_prev": 54.5,
+    "theta_b4_prev": 54.5,
+    "theta_reg_1": 54,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-28-7",
+   "why": "Heat pump with a night-controlled element: at the setpoint, rising",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-28-8",
+   "why": "Heat pump with a night-controlled element: below the band, type 1 by day",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 45,
+    "theta_b2_drawn": 45,
+    "theta_b3_drawn": 45,
+    "theta_b4_drawn": 45,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45,
+    "theta_reg_1": 47,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-28-9",
+   "why": "Heat pump with a night-controlled element: draw, type 1 by day",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 15,
+    "theta_b1_drawn": 45,
+    "theta_b2_drawn": 45,
+    "theta_b3_drawn": 45,
+    "theta_b4_drawn": 45,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45,
+    "theta_reg_1": 47,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-28-10",
+   "why": "Heat pump with a night-controlled element: below the band, type 1 at 2h",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 2,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 45,
+    "theta_b2_drawn": 45,
+    "theta_b3_drawn": 45,
+    "theta_b4_drawn": 45,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45,
+    "theta_reg_1": 47,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-28-11",
+   "why": "Heat pump with a night-controlled element: 0h, tank above the setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 0,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55.4,
+    "theta_b2_drawn": 55.4,
+    "theta_b3_drawn": 55.4,
+    "theta_b4_drawn": 55.4,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55.4,
+    "theta_b2_prev": 55.4,
+    "theta_b3_prev": 55.4,
+    "theta_b4_prev": 55.4,
+    "theta_reg_1": 55.5,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-28-12",
+   "why": "Heat pump with a night-controlled element: 23h, type 1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 23,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 45,
+    "theta_b2_drawn": 45,
+    "theta_b3_drawn": 45,
+    "theta_b4_drawn": 45,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45,
+    "theta_reg_1": 47,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-28-13",
+   "why": "Heat pump with a night-controlled element: 6h, permanent, cold",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 6,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 1,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 45,
+    "theta_b2_drawn": 45,
+    "theta_b3_drawn": 45,
+    "theta_b4_drawn": 45,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 45,
+    "theta_b2_prev": 45,
+    "theta_b3_prev": 45,
+    "theta_b4_prev": 45,
+    "theta_reg_1": 47,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-40-h18",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 18,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 33.9938811014017,
+    "theta_b1_drawn": 36.6637043603756,
+    "theta_b2_drawn": 54.6160644911077,
+    "theta_b3_drawn": 54.8111451049922,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.5,
+    "theta_b2_prev": 54.7,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h19",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 19,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 52.2195930591086,
+    "theta_b1_drawn": 20.6972695008073,
+    "theta_b2_drawn": 42.8560798209046,
+    "theta_b3_drawn": 54.4354455831171,
+    "theta_b4_drawn": 54.6288427173634,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 36.4777230222017,
+    "theta_b2_prev": 54.4290640771081,
+    "theta_b3_prev": 54.6226160772542,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 54.7,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h20",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 20,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 30.389470216428,
+    "theta_b1_drawn": 17.3754121592971,
+    "theta_b2_drawn": 34.3912646788885,
+    "theta_b3_drawn": 47.7328983542165,
+    "theta_b4_drawn": 54.3329781489026,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 20.603118496586,
+    "theta_b2_prev": 42.6704599281516,
+    "theta_b3_prev": 54.2488394695423,
+    "theta_b4_prev": 54.4412743164984,
+    "theta_reg_1": 54.4290640771081,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h21",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 21,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 17.3621482836418,
+    "theta_b2_drawn": 34.2655593322911,
+    "theta_b3_drawn": 47.5481967741673,
+    "theta_b4_drawn": 54.1472960403506,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 17.3621482836418,
+    "theta_b2_prev": 34.2655593322911,
+    "theta_b3_prev": 47.5481967741673,
+    "theta_b4_prev": 54.1472960403506,
+    "theta_reg_1": 42.6704599281516,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h22",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 22,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 6.14715060223589,
+    "theta_b1_drawn": 16.9582142826476,
+    "theta_b2_drawn": 32.9064040456538,
+    "theta_b3_drawn": 45.8932980063674,
+    "theta_b4_drawn": 53.2157237213452,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 17.3653983799641,
+    "theta_b2_prev": 34.1826801407633,
+    "theta_b3_prev": 47.3976375090526,
+    "theta_b4_prev": 53.963111862571,
+    "theta_reg_1": 34.2655593322911,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h23",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 23,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 16.961447818497,
+    "theta_b2_drawn": 32.8239471550286,
+    "theta_b3_drawn": 45.7435058977897,
+    "theta_b4_drawn": 53.0324780317808,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 16.961447818497,
+    "theta_b2_prev": 32.8239471550286,
+    "theta_b3_prev": 45.7435058977897,
+    "theta_b4_prev": 53.0324780317808,
+    "theta_reg_1": 34.1826801407633,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h0",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 0,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 16.966739635606,
+    "theta_b2_drawn": 32.7484135240995,
+    "theta_b3_drawn": 45.602142216899,
+    "theta_b4_drawn": 52.8539742744137,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 16.966739635606,
+    "theta_b2_prev": 32.7484135240995,
+    "theta_b3_prev": 45.602142216899,
+    "theta_b4_prev": 52.8539742744137,
+    "theta_reg_1": 32.8239471550286,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-40-h1",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 1,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 28.6489149906893,
+    "theta_b2_drawn": 32.6732647656569,
+    "theta_b3_drawn": 45.4614988375575,
+    "theta_b4_drawn": 52.6763800613661,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 28.6489149906893,
+    "theta_b2_prev": 32.6732647656569,
+    "theta_b3_prev": 45.4614988375575,
+    "theta_b4_prev": 52.6763800613661,
+    "theta_reg_1": 32.7484135240995,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-40-h2",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 2,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 4.99910016197085,
+    "theta_b1_drawn": 34.9269682141278,
+    "theta_b2_drawn": 36.4350320759638,
+    "theta_b3_drawn": 53.2813308489624,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 36.4350320759638,
+    "theta_b2_prev": 36.4350320759638,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 32.6732647656569,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-40-h3",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 3,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 41.4255219182753,
+    "theta_b2_drawn": 41.4255219182753,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 41.4255219182753,
+    "theta_b2_prev": 41.4255219182753,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 36.4350320759638,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-40-h4",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 4,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 47.1446152537235,
+    "theta_b2_drawn": 47.1446152537235,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 47.1446152537235,
+    "theta_b2_prev": 47.1446152537235,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 41.4255219182753,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-40-h5",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 5,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 52.8345676403589,
+    "theta_b2_drawn": 52.8345676403589,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 52.8345676403589,
+    "theta_b2_prev": 52.8345676403589,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 47.1446152537235,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h6",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 6,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 8.03378354755516,
+    "theta_b1_drawn": 48.6246017111282,
+    "theta_b2_drawn": 52.6570723114694,
+    "theta_b3_drawn": 54.4909529627074,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 52.6570723114694,
+    "theta_b2_prev": 52.6570723114694,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 52.8345676403589,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h7",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 7,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 46.3975352975486,
+    "theta_b1_drawn": 27.5702593428938,
+    "theta_b2_drawn": 50.1706456229487,
+    "theta_b3_drawn": 52.7371213335882,
+    "theta_b4_drawn": 54.3485091332153,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 48.4480107882329,
+    "theta_b2_prev": 52.4804813885742,
+    "theta_b3_prev": 54.3033845618424,
+    "theta_b4_prev": 54.623902571397,
+    "theta_reg_1": 52.6570723114694,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-40-h8",
+   "why": "Heat pump with a night-controlled element: Tank, pump (night only) and element together from 18h to 8h, small pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 8,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 18.3545041842534,
+    "theta_b1_drawn": 23.9220683181864,
+    "theta_b2_drawn": 44.8783896192396,
+    "theta_b3_drawn": 51.6829583902606,
+    "theta_b4_drawn": 53.6147437190131,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 27.4151151842327,
+    "theta_b2_prev": 49.9949544977561,
+    "theta_b3_prev": 52.5521418256141,
+    "theta_b4_prev": 54.1618964644652,
+    "theta_reg_1": 52.4804813885742,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h18",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 18,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 33.9938811014017,
+    "theta_b1_drawn": 36.6637043603756,
+    "theta_b2_drawn": 54.6160644911077,
+    "theta_b3_drawn": 54.8111451049922,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.5,
+    "theta_b2_prev": 54.7,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h19",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 19,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 51.9906416844968,
+    "theta_b1_drawn": 27.4000297230449,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.7,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h20",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 20,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 30.1266883033319,
+    "theta_b1_drawn": 37.5549811014467,
+    "theta_b2_drawn": 54.0218264312221,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 52.6883963355732,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h21",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 21,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h22",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 22,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 6.02533766066637,
+    "theta_b1_drawn": 51.6268590172288,
+    "theta_b2_drawn": 54.811470972262,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h23",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 23,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h0",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 0,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54.811470972262,
+    "theta_b2_drawn": 54.811470972262,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h1",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 1,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h2",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 2,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 5.02111471722198,
+    "theta_b1_drawn": 52.157627676401,
+    "theta_b2_drawn": 54.811470972262,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h3",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 3,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h4",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 4,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54.811470972262,
+    "theta_b2_drawn": 54.811470972262,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h5",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 5,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54.623902571397,
+    "theta_b2_drawn": 54.623902571397,
+    "theta_b3_drawn": 54.623902571397,
+    "theta_b4_drawn": 54.623902571397,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.623902571397,
+    "theta_b2_prev": 54.623902571397,
+    "theta_b3_prev": 54.623902571397,
+    "theta_b4_prev": 54.623902571397,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-41-h6",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 6,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 8.10461959122753,
+    "theta_b1_drawn": 50.1911406292692,
+    "theta_b2_drawn": 54.4372899026469,
+    "theta_b3_drawn": 54.4372899026469,
+    "theta_b4_drawn": 54.4372899026469,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.4372899026469,
+    "theta_b2_prev": 54.4372899026469,
+    "theta_b3_prev": 54.4372899026469,
+    "theta_b4_prev": 54.4372899026469,
+    "theta_reg_1": 54.623902571397,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h7",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 7,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 45.9917214901318,
+    "theta_b1_drawn": 30.5846416780782,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.4372899026469,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-41-h8",
+   "why": "Heat pump with a night-controlled element: The same with a permanent pump that is strong enough: draws decide",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 8,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 17.996760583095,
+    "theta_b1_drawn": 45.4461641349002,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-43-h18",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 18,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 29.9946009718251,
+    "theta_b1_drawn": 38.7620920826844,
+    "theta_b2_drawn": 54.6259392568597,
+    "theta_b3_drawn": 54.8333633279343,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.5,
+    "theta_b2_prev": 54.7,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h19",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 19,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 60.2778119663974,
+    "theta_b1_drawn": 20.1721199351982,
+    "theta_b2_drawn": 42.080742727248,
+    "theta_b3_drawn": 53.2095085705549,
+    "theta_b4_drawn": 54.6208977637909,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 38.5761107445104,
+    "theta_b2_prev": 54.4389388428601,
+    "theta_b3_prev": 54.6448343001963,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 54.7,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h20",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 20,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 42.5532242134526,
+    "theta_b1_drawn": 15.8291454846785,
+    "theta_b2_drawn": 30.4278739610195,
+    "theta_b3_drawn": 44.2538961929008,
+    "theta_b4_drawn": 53.3217917735301,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 20.0672768499741,
+    "theta_b2_prev": 41.8950725188197,
+    "theta_b3_prev": 53.0227892467107,
+    "theta_b4_prev": 54.4333293629259,
+    "theta_reg_1": 54.4389388428601,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h21",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 21,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 14.6316963873064,
+    "theta_b1_drawn": 15.1288246375517,
+    "theta_b2_drawn": 27.6891218239494,
+    "theta_b3_drawn": 40.3445428535897,
+    "theta_b4_drawn": 50.6810847115513,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 15.8186119253652,
+    "theta_b2_prev": 30.3061195072437,
+    "theta_b3_prev": 44.0754418035669,
+    "theta_b4_prev": 53.1361501475287,
+    "theta_reg_1": 41.8950725188197,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h22",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 22,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 15.1399396368174,
+    "theta_b2_drawn": 27.6264174794648,
+    "theta_b3_drawn": 40.211678591669,
+    "theta_b4_drawn": 50.5020527054494,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 15.1399396368174,
+    "theta_b2_prev": 27.6264174794648,
+    "theta_b3_prev": 40.211678591669,
+    "theta_b4_prev": 50.5020527054494,
+    "theta_reg_1": 30.3061195072437,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h23",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 23,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 15.154512728697,
+    "theta_b2_drawn": 27.577367232762,
+    "theta_b3_drawn": 40.098501668174,
+    "theta_b4_drawn": 50.3364424244752,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 15.154512728697,
+    "theta_b2_prev": 27.577367232762,
+    "theta_b3_prev": 40.098501668174,
+    "theta_b4_prev": 50.3364424244752,
+    "theta_reg_1": 27.6264174794648,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h0",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 0,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 15.1690115651483,
+    "theta_b2_drawn": 27.5285669156625,
+    "theta_b3_drawn": 39.9859014240128,
+    "theta_b4_drawn": 50.17167599067,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 15.1690115651483,
+    "theta_b2_prev": 27.5285669156625,
+    "theta_b3_prev": 39.9859014240128,
+    "theta_b4_prev": 50.17167599067,
+    "theta_reg_1": 27.577367232762,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-43-h1",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 1,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 35.1317110280831,
+    "theta_b2_drawn": 35.1317110280831,
+    "theta_b3_drawn": 39.8738749207854,
+    "theta_b4_drawn": 50.0077491043127,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 35.1317110280831,
+    "theta_b2_prev": 35.1317110280831,
+    "theta_b3_prev": 39.8738749207854,
+    "theta_b4_prev": 50.0077491043127,
+    "theta_reg_1": 27.5285669156625,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-43-h2",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 2,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 46.1758310172072,
+    "theta_b2_drawn": 46.1758310172072,
+    "theta_b3_drawn": 46.1758310172072,
+    "theta_b4_drawn": 49.8446574875906,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 46.1758310172072,
+    "theta_b2_prev": 46.1758310172072,
+    "theta_b3_prev": 46.1758310172072,
+    "theta_b4_prev": 49.8446574875906,
+    "theta_reg_1": 35.1317110280831,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-43-h3",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 3,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 7.61132653378204,
+    "theta_b1_drawn": 47.8238282759833,
+    "theta_b2_drawn": 51.5392088901888,
+    "theta_b3_drawn": 51.5392088901888,
+    "theta_b4_drawn": 51.5392088901888,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 51.5392088901888,
+    "theta_b2_prev": 51.5392088901888,
+    "theta_b3_prev": 51.5392088901888,
+    "theta_b4_prev": 51.5392088901888,
+    "theta_reg_1": 46.1758310172072,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-43-h4",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 4,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54.0752340670166,
+    "theta_b2_drawn": 54.0752340670166,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.0752340670166,
+    "theta_b2_prev": 54.0752340670166,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 51.5392088901888,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-43-h5",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 5,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.0752340670166,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h6",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 6,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 10.042229434444,
+    "theta_b1_drawn": 49.5037843805399,
+    "theta_b2_drawn": 54.811470972262,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h7",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 7,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 40.3456828674336,
+    "theta_b1_drawn": 30.7292009706796,
+    "theta_b2_drawn": 51.9801712135038,
+    "theta_b3_drawn": 54.623902571397,
+    "theta_b4_drawn": 54.623902571397,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 49.3162159796749,
+    "theta_b2_prev": 54.623902571397,
+    "theta_b3_prev": 54.623902571397,
+    "theta_b4_prev": 54.623902571397,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-43-h8",
+   "why": "Heat pump with a night-controlled element: Pump that weakens in the night (air gets colder)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 8,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 16.2092391824551,
+    "theta_b1_drawn": 26.853588255664,
+    "theta_b2_drawn": 47.5463525458433,
+    "theta_b3_drawn": 53.6437181634941,
+    "theta_b4_drawn": 54.4372899026469,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 30.5696329774071,
+    "theta_b2_prev": 51.7935585447537,
+    "theta_b3_prev": 54.4372899026469,
+    "theta_b4_prev": 54.4372899026469,
+    "theta_reg_1": 54.623902571397,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 0,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-44-h14",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 14,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-44-h15",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 15,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 4.01689177377758,
+    "theta_b1_drawn": 52.6883963355732,
+    "theta_b2_drawn": 54.811470972262,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h17",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 17,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 55,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0
+   }
+  },
+  {
+   "id": "night-reader-44-h19",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 19,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 58.2449307197749,
+    "theta_b1_drawn": 25.5226231294828,
+    "theta_b2_drawn": 53.3157365830529,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.811470972262,
+    "theta_b2_prev": 54.811470972262,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h20",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 20,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 62.535808444522,
+    "theta_b1_drawn": 18.192502326403,
+    "theta_b2_drawn": 37.379130104178,
+    "theta_b3_drawn": 50.9823763541157,
+    "theta_b4_drawn": 54.387471048616,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 32.7658159570288,
+    "theta_b2_prev": 53.1281681821879,
+    "theta_b3_prev": 54.623902571397,
+    "theta_b4_prev": 54.623902571397,
+    "theta_reg_1": 54.811470972262,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h21",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 21,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 26.4875843556297,
+    "theta_b1_drawn": 21.1177238426281,
+    "theta_b2_drawn": 33.3898138729016,
+    "theta_b3_drawn": 44.1269625402911,
+    "theta_b4_drawn": 52.5306225843199,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 25.5480261243779,
+    "theta_b2_prev": 37.2001387692157,
+    "theta_b3_prev": 50.7957636853656,
+    "theta_b4_prev": 54.2008583798659,
+    "theta_reg_1": 53.1281681821879,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h22",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 22,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 28.5100250162669,
+    "theta_b2_drawn": 33.2919818865612,
+    "theta_b3_drawn": 43.9598556905201,
+    "theta_b4_drawn": 52.3461654861135,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 28.5100250162669,
+    "theta_b2_prev": 33.2919818865612,
+    "theta_b3_prev": 43.9598556905201,
+    "theta_b4_prev": 52.3461654861135,
+    "theta_reg_1": 37.2001387692157,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h23",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 23,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 34.5506485619023,
+    "theta_b2_drawn": 34.5506485619023,
+    "theta_b3_drawn": 43.8275803836674,
+    "theta_b4_drawn": 52.1711587513669,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 34.5506485619023,
+    "theta_b2_prev": 34.5506485619023,
+    "theta_b3_prev": 43.8275803836674,
+    "theta_b4_prev": 52.1711587513669,
+    "theta_reg_1": 33.2919818865612,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h0",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 0,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 38.1816973468697,
+    "theta_b2_drawn": 38.1816973468697,
+    "theta_b3_drawn": 43.6959790696523,
+    "theta_b4_drawn": 51.9970437422838,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 38.1816973468697,
+    "theta_b2_prev": 38.1816973468697,
+    "theta_b3_prev": 43.6959790696523,
+    "theta_b4_prev": 51.9970437422838,
+    "theta_reg_1": 34.5506485619023,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h1",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 1,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 41.7942445616453,
+    "theta_b2_drawn": 41.7942445616453,
+    "theta_b3_drawn": 43.5650483142259,
+    "theta_b4_drawn": 51.8238159151839,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 41.7942445616453,
+    "theta_b2_prev": 41.7942445616453,
+    "theta_b3_prev": 43.5650483142259,
+    "theta_b4_prev": 51.8238159151839,
+    "theta_reg_1": 38.1816973468697,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h2",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 2,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 2.99946009718251,
+    "theta_b1_drawn": 43.6816858822628,
+    "theta_b2_drawn": 44.8999845342172,
+    "theta_b3_drawn": 54.4389890116566,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 44.8999845342172,
+    "theta_b2_prev": 44.8999845342172,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 41.7942445616453,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h3",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 3,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 47.8691502027048,
+    "theta_b2_drawn": 47.8691502027048,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 47.8691502027048,
+    "theta_b2_prev": 47.8691502027048,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 44.8999845342172,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h4",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 4,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 51.4323361723948,
+    "theta_b2_drawn": 51.4323361723948,
+    "theta_b3_drawn": 54.811470972262,
+    "theta_b4_drawn": 54.811470972262,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 51.4323361723948,
+    "theta_b2_prev": 51.4323361723948,
+    "theta_b3_prev": 54.811470972262,
+    "theta_b4_prev": 54.811470972262,
+    "theta_reg_1": 47.8691502027048,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h5",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 5,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54.8359808437581,
+    "theta_b2_drawn": 54.8359808437581,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 54.8359808437581,
+    "theta_b2_prev": 54.8359808437581,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 51.4323361723948,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h6",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 6,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 7.99856025915335,
+    "theta_b1_drawn": 50.7538507266223,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 54.8359808437581,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
+  {
+   "id": "night-reader-44-h7",
+   "why": "Heat pump with a night-controlled element: Permanent but weak pump, tank full at 14h, large draws in the evening: does the memory of the afternoon block the element at night?",
+   "origin": "independent-reading",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 7,
+    "Statut_dtheta": "entered",
+    "dtheta_base": 2,
+    "z_reg_base": 2,
+    "V_z": 67.5,
+    "V_p_h": 23.9956807774601,
+    "theta_b1_drawn": 42.2615521798669,
+    "theta_b2_drawn": 55,
+    "theta_b3_drawn": 55,
+    "theta_b4_drawn": 55,
+    "phi_pertes_1": 0,
+    "phi_pertes_2": 0,
+    "phi_pertes_3": 0,
+    "phi_pertes_4": 0,
+    "theta_b1_prev": 55,
+    "theta_b2_prev": 55,
+    "theta_b3_prev": 55,
+    "theta_b4_prev": 55,
+    "theta_reg_1": 55,
+    "phi_pertes_reg_1": 0
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1
+   }
+  },
   {
    "id": "reader-e07",
    "why": "no draw, below the band: on, default hysteresis of 2 K, set temperature 48",
@@ -16080,6 +18596,318 @@
    }
   },
   {
+   "id": "night-control-starts-the-heat-pump",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 0,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 54,
+    "theta_b3_prev": 54,
+    "theta_b4_prev": 54,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 14.5
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1,
+    "Q_req_sto_base": 288.6,
+    "theta_reg": 54,
+    "phi_pertes_reg": 14,
+    "en_service": 1
+   },
+   "intermediate": {
+    "dtheta": 2,
+    "theta_sonde": 54,
+    "demande": 0,
+    "ajout": 0,
+    "assez_froid": 1,
+    "premiere_heure": 1,
+    "theta_moy": 54,
+    "Q_manque": 288.6
+   }
+  },
+  {
+   "id": "night-control-with-midnight-counted-as-24",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 24,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 54,
+    "theta_b3_prev": 54,
+    "theta_b4_prev": 54,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 14.5
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1,
+    "Q_req_sto_base": 288.6,
+    "theta_reg": 54,
+    "phi_pertes_reg": 14,
+    "en_service": 1
+   },
+   "intermediate": {
+    "dtheta": 2,
+    "theta_sonde": 54,
+    "demande": 0,
+    "ajout": 0,
+    "assez_froid": 1,
+    "premiere_heure": 1,
+    "theta_moy": 54,
+    "Q_manque": 288.6
+   }
+  },
+  {
+   "id": "night-control-of-a-heat-pump-that-works-at-night",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "night",
+    "hleg": 0,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 54,
+    "theta_b3_prev": 54,
+    "theta_b4_prev": 54,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 14.5
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1,
+    "Q_req_sto_base": 288.6,
+    "theta_reg": 54,
+    "phi_pertes_reg": 14,
+    "en_service": 1
+   },
+   "intermediate": {
+    "dtheta": 2,
+    "theta_sonde": 54,
+    "demande": 0,
+    "ajout": 0,
+    "assez_froid": 1,
+    "premiere_heure": 1,
+    "theta_moy": 54,
+    "Q_manque": 288.6
+   }
+  },
+  {
+   "id": "night-control-over-a-tank-that-is-warm",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 0,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 0,
+    "theta_b1_drawn": 58,
+    "theta_b2_drawn": 58,
+    "theta_b3_drawn": 58,
+    "theta_b4_drawn": 58,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 58,
+    "theta_b2_prev": 58,
+    "theta_b3_prev": 58,
+    "theta_b4_prev": 58,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 14.5
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1,
+    "Q_req_sto_base": 0,
+    "theta_reg": 58,
+    "phi_pertes_reg": 14,
+    "en_service": 1
+   },
+   "intermediate": {
+    "dtheta": 2,
+    "theta_sonde": 58,
+    "demande": 0,
+    "ajout": 0,
+    "assez_froid": 0,
+    "premiere_heure": 1,
+    "theta_moy": 58,
+    "Q_manque": -641.8
+   }
+  },
+  {
+   "id": "night-control-an-hour-later",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 1,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 54,
+    "theta_b3_prev": 54,
+    "theta_b4_prev": 54,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 14.5
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 0,
+    "Q_req_sto_base": 0,
+    "theta_reg": 54,
+    "phi_pertes_reg": 14,
+    "en_service": 1
+   },
+   "intermediate": {
+    "dtheta": 2,
+    "theta_sonde": 54,
+    "demande": 0,
+    "ajout": 0,
+    "assez_froid": 1,
+    "premiere_heure": 0,
+    "theta_moy": 54,
+    "Q_manque": 288.6
+   }
+  },
+  {
+   "id": "night-control-after-a-draw-with-the-sensor-far-above-55",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "permanent",
+    "hleg": 12,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 30,
+    "theta_b1_drawn": 28,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 60,
+    "theta_b2_prev": 60,
+    "theta_b3_prev": 60,
+    "theta_b4_prev": 60,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 58.15
+   },
+   "expect": {
+    "f_p": 1,
+    "i_active_base": 1,
+    "Q_req_sto_base": 1800.5,
+    "theta_reg": 60,
+    "phi_pertes_reg": 14,
+    "en_service": 1
+   },
+   "intermediate": {
+    "dtheta": 2,
+    "theta_sonde": 60,
+    "demande": 1,
+    "ajout": 0,
+    "assez_froid": 0,
+    "premiere_heure": 0,
+    "theta_moy": 47.5,
+    "Q_manque": 1800.5
+   }
+  },
+  {
+   "id": "refused-night-control-of-a-heat-pump-that-works-by-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_c_base": 55,
+    "type_prod_stockage": "backup-inside-night-control",
+    "type_gest_base": "day",
+    "hleg": 0,
+    "Statut_dtheta": "default",
+    "dtheta_base": 0,
+    "z_reg_base": 1,
+    "V_z": 50,
+    "V_p_h": 0,
+    "theta_b1_drawn": 54,
+    "theta_b2_drawn": 54,
+    "theta_b3_drawn": 54,
+    "theta_b4_drawn": 54,
+    "phi_pertes_1": 14,
+    "phi_pertes_2": 14,
+    "phi_pertes_3": 14,
+    "phi_pertes_4": 14,
+    "theta_b1_prev": 54,
+    "theta_b2_prev": 54,
+    "theta_b3_prev": 54,
+    "theta_b4_prev": 54,
+    "theta_reg_1": 54.25,
+    "phi_pertes_reg_1": 14.5
+   },
+   "expect": "refused"
+  },
+  {
    "id": "cool-tank",
    "origin": "evaluator",
    "given": {
@@ -16121,6 +18949,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -16167,6 +18996,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -16213,6 +19043,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -16259,6 +19090,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -16305,6 +19137,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -16351,6 +19184,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -16397,6 +19231,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -16443,6 +19278,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -16489,6 +19325,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -16535,6 +19372,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -16581,6 +19419,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -16627,6 +19466,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -16673,6 +19513,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -16719,6 +19560,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -16765,6 +19607,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -16811,6 +19654,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -16857,6 +19701,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -16903,6 +19748,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 51.75,
     "Q_manque": 811.95
    }
@@ -16949,6 +19795,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 51,
     "Q_manque": 986.4
    }
@@ -16995,6 +19842,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -17041,6 +19889,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -17087,6 +19936,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -17133,6 +19983,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17179,6 +20030,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17225,6 +20077,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17271,6 +20124,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17317,6 +20171,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17363,6 +20218,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17409,6 +20265,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17455,6 +20312,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17501,6 +20359,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17547,6 +20406,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17593,6 +20453,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17639,6 +20500,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3405.7
    }
@@ -17685,6 +20547,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -17731,6 +20594,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 60,
     "Q_manque": -1114
    }
@@ -17777,6 +20641,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 50,
     "Q_manque": 1219
    }
@@ -17823,6 +20688,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.5,
     "Q_manque": 3384.7
    }
@@ -17869,6 +20735,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 10,
     "Q_manque": 10523
    }
@@ -17915,6 +20782,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 41.25,
     "Q_manque": 928.25
    }
@@ -17961,6 +20829,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 48,
     "Q_manque": -641.8
    }
@@ -18007,6 +20876,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 60,
     "Q_manque": 1219
    }
@@ -18053,6 +20923,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 45,
     "Q_manque": 56
    }
@@ -18099,6 +20970,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 30,
     "Q_manque": 7034
    }
@@ -18145,6 +21017,7 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -18191,6 +21064,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -18237,6 +21111,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -18283,6 +21158,7 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54,
     "Q_manque": 288.6
    }
@@ -18329,6 +21205,7 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.5,
     "Q_manque": 1800.5
    }
@@ -18634,7 +21511,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-60",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18675,12 +21552,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 53.05,
     "Q_manque": 206.7424
    }
   },
   {
-   "id": "random-61",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18721,12 +21599,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 41.275,
     "Q_manque": 1518.2201
    }
   },
   {
-   "id": "random-62",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18767,12 +21646,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 41.9,
     "Q_manque": 3321.9248
    }
   },
   {
-   "id": "random-63",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18813,12 +21693,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 49.75,
     "Q_manque": 1604.772
    }
   },
   {
-   "id": "random-64",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18859,12 +21740,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 34.75,
     "Q_manque": 6283.598
    }
   },
   {
-   "id": "random-65",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18905,12 +21787,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 44.3,
     "Q_manque": 4259.094
    }
   },
   {
-   "id": "random-66",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18951,12 +21834,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 32.4,
     "Q_manque": 6537.6824
    }
   },
   {
-   "id": "random-67",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -18997,12 +21881,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 52.525,
     "Q_manque": 944.696
    }
   },
   {
-   "id": "random-68",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19043,12 +21928,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 52.725,
     "Q_manque": 1064.8634
    }
   },
   {
-   "id": "random-69",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19089,12 +21975,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 43.525,
     "Q_manque": 2000.2229
    }
   },
   {
-   "id": "random-70",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19135,12 +22022,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 39.05,
     "Q_manque": 3777.37
    }
   },
   {
-   "id": "random-71",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19181,12 +22069,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 46.65,
     "Q_manque": 334.9536
    }
   },
   {
-   "id": "random-72",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19227,12 +22116,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 54.025,
     "Q_manque": 221.7351
    }
   },
   {
-   "id": "random-73",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 50.1,
@@ -19273,12 +22163,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 44.325,
     "Q_manque": 1378.4997
    }
   },
   {
-   "id": "random-74",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 51.9,
@@ -19319,12 +22210,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.3,
     "Q_manque": 863.1696
    }
   },
   {
-   "id": "random-75",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19365,12 +22257,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 36.7,
     "Q_manque": 4469.9432
    }
   },
   {
-   "id": "random-76",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19411,12 +22304,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 49.925,
     "Q_manque": 2118.4832
    }
   },
   {
-   "id": "random-77",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19457,12 +22351,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 44.2,
     "Q_manque": 2578.48
    }
   },
   {
-   "id": "random-78",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 54.1,
@@ -19503,12 +22398,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 32.8,
     "Q_manque": 7455.87
    }
   },
   {
-   "id": "random-79",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19549,12 +22445,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 37.375,
     "Q_manque": 4054.4835
    }
   },
   {
-   "id": "random-80",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19595,12 +22492,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 43.65,
     "Q_manque": 1026.0038
    }
   },
   {
-   "id": "random-81",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19641,12 +22539,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 42.95,
     "Q_manque": 790.3358
    }
   },
   {
-   "id": "random-82",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19687,12 +22586,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 37.25,
     "Q_manque": 7527.443
    }
   },
   {
-   "id": "random-83",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19733,12 +22633,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 39.85,
     "Q_manque": 4554.3792
    }
   },
   {
-   "id": "random-84",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19779,12 +22680,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.125,
     "Q_manque": 2906.5255
    }
   },
   {
-   "id": "random-85",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 59.3,
@@ -19825,12 +22727,13 @@
     "demande": 0,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 39,
     "Q_manque": 3614.2528
    }
   },
   {
-   "id": "random-86",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 53.1,
@@ -19871,12 +22774,13 @@
     "demande": 0,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 48.55,
     "Q_manque": 1022.8636
    }
   },
   {
-   "id": "random-87",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19917,12 +22821,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 38.65,
     "Q_manque": 1312.4234
    }
   },
   {
-   "id": "random-88",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -19963,12 +22868,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 56.425,
     "Q_manque": -540.1608
    }
   },
   {
-   "id": "random-89",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20009,12 +22915,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.85,
     "Q_manque": 2391.526
    }
   },
   {
-   "id": "random-90",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20055,12 +22962,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 44.35,
     "Q_manque": 4026.0478
    }
   },
   {
-   "id": "random-91",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20101,12 +23009,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 42.625,
     "Q_manque": 5025.391
    }
   },
   {
-   "id": "random-92",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 57.9,
@@ -20147,12 +23056,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 27.175,
     "Q_manque": 4455.7137
    }
   },
   {
-   "id": "random-93",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20193,12 +23103,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 47.825,
     "Q_manque": 837.3744
    }
   },
   {
-   "id": "random-94",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20239,12 +23150,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 23.4,
     "Q_manque": 13401.0912
    }
   },
   {
-   "id": "random-95",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20285,12 +23197,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 30.925,
     "Q_manque": 6404.5233
    }
   },
   {
-   "id": "random-96",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20331,12 +23244,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 49.125,
     "Q_manque": 2324.662
    }
   },
   {
-   "id": "random-97",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20377,12 +23291,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 53.425,
     "Q_manque": 491.1409
    }
   },
   {
-   "id": "random-98",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20423,12 +23338,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 47.875,
     "Q_manque": 2960.3495
    }
   },
   {
-   "id": "random-99",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20469,12 +23385,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 28.925,
     "Q_manque": 6127.245
    }
   },
   {
-   "id": "random-100",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55.8,
@@ -20515,12 +23432,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 39.625,
     "Q_manque": 1263.7376
    }
   },
   {
-   "id": "random-101",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20561,12 +23479,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 40.175,
     "Q_manque": 2326.8747
    }
   },
   {
-   "id": "random-102",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20607,12 +23526,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 46.75,
     "Q_manque": 1276.628
    }
   },
   {
-   "id": "random-103",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 51.8,
@@ -20653,12 +23573,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 42.125,
     "Q_manque": 295.3486
    }
   },
   {
-   "id": "random-104",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20699,12 +23620,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 46.275,
     "Q_manque": 1157.9836
    }
   },
   {
-   "id": "random-105",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20745,12 +23667,13 @@
     "demande": 0,
     "ajout": 0,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 54.375,
     "Q_manque": 167.3375
    }
   },
   {
-   "id": "random-106",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20791,12 +23714,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 48.35,
     "Q_manque": 2949.5652
    }
   },
   {
-   "id": "random-107",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 59.2,
@@ -20837,12 +23761,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 32.175,
     "Q_manque": 2437.3857
    }
   },
   {
-   "id": "random-108",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20883,12 +23808,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 42.125,
     "Q_manque": 469.2615
    }
   },
   {
-   "id": "random-109",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20929,12 +23855,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 30.25,
     "Q_manque": 940.196
    }
   },
   {
-   "id": "random-110",
+   "id": "random-117",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -20975,12 +23902,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 52.175,
     "Q_manque": 412.857
    }
   },
   {
-   "id": "random-111",
+   "id": "random-118",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21021,12 +23949,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 30.2,
     "Q_manque": 1074.1264
    }
   },
   {
-   "id": "random-112",
+   "id": "random-119",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21067,12 +23996,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 22.775,
     "Q_manque": 10830.7704
    }
   },
   {
-   "id": "random-113",
+   "id": "random-120",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21113,12 +24043,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 54.45,
     "Q_manque": 219.709
    }
   },
   {
-   "id": "random-114",
+   "id": "random-121",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 47.6,
@@ -21159,12 +24090,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 46.25,
     "Q_manque": 259.007
    }
   },
   {
-   "id": "random-115",
+   "id": "random-122",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 47.5,
@@ -21205,12 +24137,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 41.25,
     "Q_manque": 2750.15
    }
   },
   {
-   "id": "random-116",
+   "id": "random-123",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21251,12 +24184,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 45.65,
     "Q_manque": 3052.7378
    }
   },
   {
-   "id": "random-117",
+   "id": "random-124",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21297,12 +24231,13 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 33.075,
     "Q_manque": 6765.2766
    }
   },
   {
-   "id": "random-118",
+   "id": "random-125",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21343,12 +24278,13 @@
     "demande": 0,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 48.925,
     "Q_manque": 382.7699
    }
   },
   {
-   "id": "random-119",
+   "id": "random-126",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21389,12 +24325,13 @@
     "demande": 0,
     "ajout": 0,
     "assez_froid": 0,
+    "premiere_heure": 0,
     "theta_moy": 50.775,
     "Q_manque": 929.6068
    }
   },
   {
-   "id": "random-120",
+   "id": "random-127",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21435,12 +24372,13 @@
     "demande": 1,
     "ajout": 0,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 26.525,
     "Q_manque": 4838.2652
    }
   },
   {
-   "id": "random-121",
+   "id": "random-128",
    "origin": "evaluator",
    "given": {
     "theta_c_base": 55,
@@ -21481,330 +24419,9 @@
     "demande": 1,
     "ajout": 1,
     "assez_froid": 1,
+    "premiere_heure": 0,
     "theta_moy": 50.1,
     "Q_manque": 443.0116
-   }
-  },
-  {
-   "id": "random-122",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 55,
-    "type_prod_stockage": "base-only",
-    "type_gest_base": "permanent",
-    "hleg": 0,
-    "Statut_dtheta": "default",
-    "dtheta_base": 9.6,
-    "z_reg_base": 1,
-    "V_z": 35,
-    "V_p_h": 0,
-    "theta_b1_drawn": 51.5,
-    "theta_b2_drawn": 53.7,
-    "theta_b3_drawn": 55.6,
-    "theta_b4_drawn": 56.8,
-    "phi_pertes_1": 11.9,
-    "phi_pertes_2": 24.5,
-    "phi_pertes_3": 21.1,
-    "phi_pertes_4": 20.6,
-    "theta_b1_prev": 51.5,
-    "theta_b2_prev": 53.7,
-    "theta_b3_prev": 55.6,
-    "theta_b4_prev": 56.8,
-    "theta_reg_1": 54.9,
-    "phi_pertes_reg_1": 9.3
-   },
-   "expect": {
-    "f_p": 1,
-    "i_active_base": 1,
-    "Q_req_sto_base": 175.792,
-    "theta_reg": 51.5,
-    "phi_pertes_reg": 11.9,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 2,
-    "theta_sonde": 51.5,
-    "demande": 1,
-    "ajout": 1,
-    "assez_froid": 1,
-    "theta_moy": 54.4,
-    "Q_manque": 175.792
-   }
-  },
-  {
-   "id": "random-123",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 52.9,
-    "type_prod_stockage": "second-tank",
-    "type_gest_base": "night",
-    "hleg": 21,
-    "Statut_dtheta": "default",
-    "dtheta_base": 16.3,
-    "z_reg_base": 3,
-    "V_z": 59,
-    "V_p_h": 0,
-    "theta_b1_drawn": 14,
-    "theta_b2_drawn": 29.1,
-    "theta_b3_drawn": 53.8,
-    "theta_b4_drawn": 55.4,
-    "phi_pertes_1": 3.7,
-    "phi_pertes_2": 13.3,
-    "phi_pertes_3": 2.3,
-    "phi_pertes_4": 15.9,
-    "theta_b1_prev": 14,
-    "theta_b2_prev": 29.1,
-    "theta_b3_prev": 53.8,
-    "theta_b4_prev": 55.4,
-    "theta_reg_1": 56,
-    "phi_pertes_reg_1": 8.6
-   },
-   "expect": {
-    "f_p": 0,
-    "i_active_base": 0,
-    "Q_req_sto_base": 0,
-    "theta_reg": 53.8,
-    "phi_pertes_reg": 2.3,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 2,
-    "theta_sonde": 53.8,
-    "demande": 0,
-    "ajout": 1,
-    "assez_froid": 0,
-    "theta_moy": 38.075,
-    "Q_manque": 4104.1881
-   }
-  },
-  {
-   "id": "random-124",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 55,
-    "type_prod_stockage": "second-tank",
-    "type_gest_base": "day",
-    "hleg": 23,
-    "Statut_dtheta": "default",
-    "dtheta_base": 8.8,
-    "z_reg_base": 4,
-    "V_z": 40,
-    "V_p_h": 0,
-    "theta_b1_drawn": 25,
-    "theta_b2_drawn": 53.9,
-    "theta_b3_drawn": 55.6,
-    "theta_b4_drawn": 56.7,
-    "phi_pertes_1": 23.4,
-    "phi_pertes_2": 23.8,
-    "phi_pertes_3": 15.2,
-    "phi_pertes_4": 10.6,
-    "theta_b1_prev": 25,
-    "theta_b2_prev": 53.9,
-    "theta_b3_prev": 55.6,
-    "theta_b4_prev": 56.7,
-    "theta_reg_1": 57,
-    "phi_pertes_reg_1": 5.2
-   },
-   "expect": {
-    "f_p": 0,
-    "i_active_base": 0,
-    "Q_req_sto_base": 0,
-    "theta_reg": 56.7,
-    "phi_pertes_reg": 10.6,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 2,
-    "theta_sonde": 56.7,
-    "demande": 0,
-    "ajout": 1,
-    "assez_froid": 0,
-    "theta_moy": 47.8,
-    "Q_manque": 1412.776
-   }
-  },
-  {
-   "id": "random-125",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 48.2,
-    "type_prod_stockage": "separate-heater",
-    "type_gest_base": "permanent",
-    "hleg": 10,
-    "Statut_dtheta": "entered",
-    "dtheta_base": 13.6,
-    "z_reg_base": 2,
-    "V_z": 98,
-    "V_p_h": 84,
-    "theta_b1_drawn": 11.5,
-    "theta_b2_drawn": 13.1,
-    "theta_b3_drawn": 46.5,
-    "theta_b4_drawn": 50.1,
-    "phi_pertes_1": 4.1,
-    "phi_pertes_2": -0.1,
-    "phi_pertes_3": 17,
-    "phi_pertes_4": 18.2,
-    "theta_b1_prev": 50.9,
-    "theta_b2_prev": 55.8,
-    "theta_b3_prev": 58.8,
-    "theta_b4_prev": 62.6,
-    "theta_reg_1": 50.2,
-    "phi_pertes_reg_1": 12.1
-   },
-   "expect": {
-    "f_p": 1,
-    "i_active_base": 0,
-    "Q_req_sto_base": 0,
-    "theta_reg": 55.8,
-    "phi_pertes_reg": -0.1,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 13.6,
-    "theta_sonde": 55.8,
-    "demande": 1,
-    "ajout": 1,
-    "assez_froid": 0,
-    "theta_moy": 30.3,
-    "Q_manque": 8199.7384
-   }
-  },
-  {
-   "id": "random-126",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 55,
-    "type_prod_stockage": "base-only",
-    "type_gest_base": "permanent",
-    "hleg": 19,
-    "Statut_dtheta": "default",
-    "dtheta_base": 13.6,
-    "z_reg_base": 3,
-    "V_z": 16,
-    "V_p_h": 0,
-    "theta_b1_drawn": 27,
-    "theta_b2_drawn": 45.3,
-    "theta_b3_drawn": 50.7,
-    "theta_b4_drawn": 56.7,
-    "phi_pertes_1": 0.2,
-    "phi_pertes_2": -4.7,
-    "phi_pertes_3": 19,
-    "phi_pertes_4": 7.5,
-    "theta_b1_prev": 27,
-    "theta_b2_prev": 45.3,
-    "theta_b3_prev": 50.7,
-    "theta_b4_prev": 56.7,
-    "theta_reg_1": 49.8,
-    "phi_pertes_reg_1": 6.4
-   },
-   "expect": {
-    "f_p": 1,
-    "i_active_base": 1,
-    "Q_req_sto_base": 771.9024,
-    "theta_reg": 50.7,
-    "phi_pertes_reg": 19,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 2,
-    "theta_sonde": 50.7,
-    "demande": 1,
-    "ajout": 1,
-    "assez_froid": 1,
-    "theta_moy": 44.925,
-    "Q_manque": 771.9024
-   }
-  },
-  {
-   "id": "random-127",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 46.7,
-    "type_prod_stockage": "base-only",
-    "type_gest_base": "permanent",
-    "hleg": 3,
-    "Statut_dtheta": "entered",
-    "dtheta_base": 6.7,
-    "z_reg_base": 4,
-    "V_z": 78,
-    "V_p_h": 38.6,
-    "theta_b1_drawn": 25.2,
-    "theta_b2_drawn": 29.4,
-    "theta_b3_drawn": 40.4,
-    "theta_b4_drawn": 42.8,
-    "phi_pertes_1": 1.7,
-    "phi_pertes_2": 8.3,
-    "phi_pertes_3": 4.2,
-    "phi_pertes_4": 3.9,
-    "theta_b1_prev": 41.8,
-    "theta_b2_prev": 50.4,
-    "theta_b3_prev": 53.2,
-    "theta_b4_prev": 64.4,
-    "theta_reg_1": 57.7,
-    "phi_pertes_reg_1": 14.2
-   },
-   "expect": {
-    "f_p": 1,
-    "i_active_base": 0,
-    "Q_req_sto_base": 0,
-    "theta_reg": 64.4,
-    "phi_pertes_reg": 3.9,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 6.7,
-    "theta_sonde": 64.4,
-    "demande": 1,
-    "ajout": 1,
-    "assez_froid": 0,
-    "theta_moy": 34.45,
-    "Q_manque": 4463.086
-   }
-  },
-  {
-   "id": "random-128",
-   "origin": "evaluator",
-   "given": {
-    "theta_c_base": 55,
-    "type_prod_stockage": "base-only",
-    "type_gest_base": "night",
-    "hleg": 11,
-    "Statut_dtheta": "default",
-    "dtheta_base": 18.1,
-    "z_reg_base": 2,
-    "V_z": 97,
-    "V_p_h": 0,
-    "theta_b1_drawn": 11.4,
-    "theta_b2_drawn": 30.9,
-    "theta_b3_drawn": 37.8,
-    "theta_b4_drawn": 56.6,
-    "phi_pertes_1": -0.6,
-    "phi_pertes_2": -2.8,
-    "phi_pertes_3": 0.8,
-    "phi_pertes_4": 16.8,
-    "theta_b1_prev": 11.4,
-    "theta_b2_prev": 30.9,
-    "theta_b3_prev": 37.8,
-    "theta_b4_prev": 56.6,
-    "theta_reg_1": 52.2,
-    "phi_pertes_reg_1": -4.5
-   },
-   "expect": {
-    "f_p": 0,
-    "i_active_base": 0,
-    "Q_req_sto_base": 0,
-    "theta_reg": 30.9,
-    "phi_pertes_reg": -2.8,
-    "en_service": 1
-   },
-   "intermediate": {
-    "dtheta": 2,
-    "theta_sonde": 30.9,
-    "demande": 1,
-    "ajout": 1,
-    "assez_froid": 1,
-    "theta_moy": 34.175,
-    "Q_manque": 9411.3563
    }
   }
  ]

@@ -1,7 +1,7 @@
 # What of Annexe III is covered
 
 <!-- summary: written by tools/coverage.py -->
-**2,658 of 3,387 equation numbers are cited (about 78 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,665 of 3,387 equation numbers are cited (about 79 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
 <!-- end -->
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026.
@@ -91,7 +91,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 9.7 | Hot water pipes of a group | 1067–1073 | 6 of 6 | [hot-water-pipes-of-a-group](components/hot-water-pipes-of-a-group.yaml) | – | – | – | – |
 | 9.8 | Hot water pipes between groups | 1074–1085 | 30 of 31 | [hot-water-pipes-between-groups](components/hot-water-pipes-between-groups.yaml) | 1 | – | – | Eq. 1735. |
 | 9.9 | Storage tank | 1086–1099 | 22 of 25 | [passes-of-a-tank](components/passes-of-a-tank.yaml), [tank-losses](components/tank-losses.yaml), [tank-temperature-at-the-exchanger](components/tank-temperature-at-the-exchanger.yaml), [tank-totals](components/tank-totals.yaml), [tank-warmed-through-pipes](components/tank-warmed-through-pipes.yaml), [tank-zones](components/tank-zones.yaml) | 3 | – | – | Which zones a draw takes (1772), cold water preheated by waste water (1774, 1775), a coil inside the tank (1777) and heat brought in at the top of the tank (1787–1790). Of the default losses, those of other tanks (last row of Table 282) and of solar tanks (Table 283). |
-| 9.10 | Control of a tank | 1100–1113 | 24 of 34 | [flow-of-hot-water-draws](components/flow-of-hot-water-draws.yaml), [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml) | 4 | 1819–1824 | – | The optimised backup of a heat pump water heater (1819–1824). |
+| 9.10 | Control of a tank | 1100–1113 | 31 of 34 | [flow-of-hot-water-draws](components/flow-of-hot-water-draws.yaml), [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [night-control-of-a-backup](components/night-control-of-a-backup.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml) | 3 | – | – |  |
 | 9.11 | Heat exchanger between a tank and the pipes | 1114–1123 | 26 of 41 | [exchanger-for-heating-in-an-hour](components/exchanger-for-heating-in-an-hour.yaml), [tank-draw-for-heating-through-an-exchanger](components/tank-draw-for-heating-through-an-exchanger.yaml) | 15 | – | – | A coil in any place (1851) is weighed in coil-for-hot-water. |
 | 9.12 | Hot water made through a tank of technical water (*eau technique*), which an exchanger keeps apart from the taps | 1124–1146 | 70 of 79 | [coil-for-hot-water](components/coil-for-hot-water.yaml), [exchanger-for-hot-water](components/exchanger-for-hot-water.yaml), [exchanger-for-hot-water-in-an-hour](components/exchanger-for-hot-water-in-an-hour.yaml), [flow-of-hot-water-draws](components/flow-of-hot-water-draws.yaml), [tank-draw-through-a-coil](components/tank-draw-through-a-coil.yaml), [tank-draw-through-a-coil-with-a-separate-backup](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), [tank-draw-through-an-exchanger](components/tank-draw-through-an-exchanger.yaml), [tank-draw-through-an-exchanger-with-a-separate-backup](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), [tank-that-keeps-a-loop-warm](components/tank-that-keeps-a-loop-warm.yaml) | 9 | – | – | A second tank for the backup heater, which has no numbers of its own. |
 | 9.13 | Heater with an exchanger for a tank | 1147–1151 | 1 of 2 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml) | 1 | – | – | Eq. 1946, which only gives the heat of the heater another name. |
@@ -166,8 +166,8 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,658 are cited by at least one of the 314 components.
-- Of the others, 491 repeat another equation or need no calculation, 45 are missing, and nobody has sorted 218. A number on two sheets counts twice here.
+- 2,665 are cited by at least one of the 315 components.
+- Of the others, 490 repeat another equation or need no calculation, 39 are missing, and nobody has sorted 218. A number on two sheets counts twice here.
 <!-- end -->
 
 [tools/coverage.py](tools/coverage.py) writes the table and the counts from `eq` in the components that have a row in [STATUS.md](STATUS.md), and from [sheets.yaml](sheets.yaml), which has the numbers at the right margin of the PDF’s text, sheet by sheet.

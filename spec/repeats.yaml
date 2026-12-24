@@ -206,15 +206,8 @@
 
 '9.10':
   1809: { page: 1108, kind: repeats, of: [1869, 1870], compare: differs, reading: flow-of-hot-water-draws.which-flow }
-  1816: { page: 1111, kind: repeats, of: 1811, compare: names }
   1817: { page: 1111, kind: repeats, of: 1810, compare: names }
   1818: { page: 1111, kind: repeats, of: 1811, compare: names }
-  1819: { page: 1111, kind: missing, prints: 'If hleg(h) = 0h: Iactive,base(h) = 1 (true) and Iactive,app(h) = 0 (false)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
-  1820: { page: 1112, kind: missing, prints: 'Qrequis(h) = rho_w . c_w . sum over z = 1 to Nzone of [Vz . (theta_c - theta_z(h-1))] (Wh)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
-  1821: { page: 1112, kind: missing, prints: 'P_PAC(h) = rho_w . c_w . sum over z = 1 to Nzone of [Vz . (theta_z(h-1) - theta_z(h-2))] * 1/1h (Wh)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
-  1822: { page: 1112, kind: missing, prints: 'Otherwise, if hleg(h) < 5h: Nh_restant(h) = 5h - hleg(h). Otherwise Nh_restant(h) = 0', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
-  1823: { page: 1112, kind: missing, prints: 'Qdisponible(h) = Nh_restant(h) . P_PAC(h) (Wh)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
-  1824: { page: 1112, kind: missing, prints: 'If Vp(h) > 0: Iactive,app(h) = 1. If Qrequis(h) = 0: Icons_atteinte(h) = 1. If icons_atteinte(h) = 0: if [and] Qdisponible(h) < Qrequis(h) or Iactive,app(h-1) = 1 or [hleg = 4h and Qrequis(h) > 0]: Iactive,app(h) = 1, otherwise 0. Otherwise Iactive,app(h) = 0', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep. The words and the formula contradict each other: after an hour with the element, the words switch it off and the formula keeps it on.' }
 
 '9.11':
   1851: { page: 1121, kind: repeats, of: 1927, compare: differs, reading: coil-for-hot-water.position-of-the-coil }

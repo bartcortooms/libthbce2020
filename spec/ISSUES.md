@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 241 |
-| Contradictions | Two places in the text disagree | 841 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1171 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 517 |
+| Contradictions | Two places in the text disagree | 847 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1175 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 520 |
 
 ## Errors
 
@@ -9784,6 +9784,61 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 1493 (p. 987) prints i − 1 in the second condition and h − 1 and h − 2 in the third, after the same words “at the start of the time step”. The third option follows that print.
 
 Status: No official answer known.
+
+### Does the element go on in the hour after it worked?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `hour-after-work` · The words below Eq. 1823 against the box of Eq. 1824, p. 1112
+
+- `rests` **(chosen)**: No. It rests for an hour, so that the heat pump can be measured alone. In the last hour of the night it may work again.
+- `goes-on`: Yes. Once started it works until the whole tank has been at its setpoint, or the night ends.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, both with high confidence.
+
+### May the element work in the first hour of the night?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `first-hour-of-the-night` · Eq. 1819 and the words above it, p. 1111, against “at each time step” above Eq. 1824, p. 1112
+
+- `never` **(chosen)**: No. The heat pump works alone from 0 to 1 h.
+- `if-it-is-needed`: Yes, if Eq. 1824 asks for it. It comes after Eq. 1819 and gives the same name a new value.
+
+Status: The text itself settles it. Two judges, who saw only the pages, chose the same, with high confidence.
+
+### Does hot water that is drawn at night switch the element on?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `draw-at-night` · The first two lines of the box of Eq. 1824 against the rest of it and the words above it, pp. 1112 and 1113
+
+- `no-effect` **(chosen)**: No. Only the heat that the tank lacks counts.
+- `switches-on`: Yes, in every hour of the night but the first.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, with high confidence.
+
+### When has the tank been at its setpoint?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `setpoint-reached` · The words below Eq. 1823, “for all zones of the tank”, against “Si Qrequis(h) = 0” in Eq. 1824, p. 1112
+
+- `every-zone` **(chosen)**: When each of the four zones is at the setpoint or above it.
+- `nothing-lacking`: When it lacks no heat as a whole. A zone that is too warm then makes up for one that is too cool.
+- `exactly-zero`: Only when the heat that it lacks as a whole is exactly 0, as the box prints.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, with medium confidence. In a tank for hot water only both heaters stop at the same setpoint, so there we expect no effect.
+
+### Does a tank that was warm during the day keep the element off in the night that follows?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `setpoint-reached-by-day` · The words below Eq. 1823, “during the current night period”, against Eq. 1824, p. 1112, and the last sentence, p. 1113
+
+- `only-that-night` **(chosen)**: No. Only a setpoint that is reached at night counts, for the rest of that night.
+- `from-six-on`: Yes. The mark is wiped at 6 h, and that hour or any later one can set it.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, with medium confidence.
+
+### Does the element have to make up for the losses of the hour, which the tank has already lost?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `losses-already-taken` · Eq. 1815, p. 1110, against the note on p. 1097 and p. 1160
+
+- `left-out` **(chosen)**: No. The heat brings the water exactly to its setpoint.
+- `as-printed`: Yes, as Eq. 1815 prints for the main heater. The water then ends a little above its setpoint.
+
+Status: As in tank-thermostat-of-a-backup.
 
 ### Is the power at rest of a heat pump added to its electricity?
 
@@ -20790,6 +20845,43 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### How many hours of the night are left in the hour before midnight?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `hours-left-before-midnight` · Eq. 1822, p. 1112, which begins with “Sinon si”
+
+- `none` **(chosen)**: 0, as in every hour from 5 h on.
+- `until-five`: The hours until 5 h of the next day.
+
+Status: No official answer known. No effect on the heat.
+
+### Whose setpoint is θc in Eq. 1820, that of the heat pump or that of the element?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `setpoint-without-an-index` · Eq. 1820, p. 1112, with Table 284, p. 1102
+
+- `of-the-element` **(chosen)**: That of the element.
+- `of-the-heat-pump`: That of the heat pump. It can be higher if the tank also heats the rooms (p. 1156).
+
+Status: No official answer known. No effect for a tank for hot water only.
+
+### How much heat is asked of the element in the hour in which it works?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `a-whole-hour` · The words below Eq. 1823, p. 1112, “for a complete hour”, with Eq. 1815, p. 1110
+
+- `up-to-the-setpoint` **(chosen)**: What the water that it heats still lacks after the heat pump, as for any backup. The element gives it as far as its power allows.
+- `whole-tank`: What the whole tank lacked at the start of the hour, Qrequis.
+- `full-power`: Its full power for an hour, even if the water gets warmer than its setpoint. Give the power of the element to joule-generator as Q_req.
+
+Status: No official answer known.
+
+### Must the thermostat of the element ask for heat as well (Eq. 1813), or does the night control take its place?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `thermostat-of-the-element` · Section 9.10.3.3.2, p. 1112, against p. 1109 and step 4, p. 1161
+
+- `night-control-alone` **(chosen)**: The night control decides alone. The sensor of the element and its hysteresis have no part in it.
+- `both`: Both must ask for heat. Within the hysteresis the element then stays off, unless water was drawn or its sensor is still getting warmer.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, with high confidence.
+
 ### Where does the electricity of the pump between the tank and an exchanger beside it count?
 
 [What a storage tank gave, used and lost](components/tank-totals.yaml), `pump-of-an-exchanger` · Eq. 1913, p. 1139, and Eqs. 1836 and 1850, pp. 1118 and 1120, against Eq. 1960, p. 1163
@@ -27226,6 +27318,33 @@ Status: No official answer known.
 In 2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). The other one stood in the sheet of the base (Eq. 1489, p. 983).
 
 Status: The text itself settles it.
+
+### May the element work in the last hour of the night if it worked in the hour before? The question arises only with the choice rests above.
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `last-hour-after-work` · The words below Eq. 1823 and Eq. 1824, p. 1112
+
+- `works` **(chosen)**: Yes, if the tank still lacks heat.
+- `rests`: No. The rest after an hour of work comes first.
+
+Status: No official answer known. Two judges chose the same, with medium to high confidence.
+
+### May the element work in the last hour of the night if the tank was at its setpoint earlier that night and has cooled since?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `last-hour-after-the-setpoint` · The last two sentences below Eq. 1823 and Eq. 1824, p. 1112
+
+- `stays-off` **(chosen)**: No.
+- `works`: Yes. The last hour comes first, for safety.
+
+Status: No official answer known. Two judges chose the same, with medium confidence.
+
+### Does the heat pump stop at 6 h, when all marks are set back to 0?
+
+[Night control of the electric element of a heat pump water heater](components/night-control-of-a-backup.yaml), `what-is-wiped-at-six` · The last sentence of §9.10.3.3.2, p. 1113
+
+- `only-the-marks-of-the-night` **(chosen)**: No. Only what the control of the element remembers is wiped, before the hour is calculated.
+- `the-heat-pump-too`: Yes. Iactive,base is one of the marks, so the heat pump stands still from 6 to 7 h, also if the tank is cold.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, with high confidence.
 
 ### Does heat that the tank could not give to the rooms count in the warning for more than 24 hours?
 

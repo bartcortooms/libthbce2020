@@ -1,6 +1,6 @@
 id: tank-thermostat
 title: Thermostat and permitted hours of a storage tank
-version: 0.6.0
+version: 0.6.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -23,7 +23,7 @@ how_to_use: >
   A tank that was heated completely stands at exactly 55 °C, which is a limit of the thermostat. See accuracy for what rounding does there.
   All four zones have the volume V_z. With a backup inside the tank that holds only if it warms half of the tank (f_aux = 0.5, p. 1091).
   With a backup heater, inside the tank or behind it, this is the thermostat of the main heater. With two tanks in a row (p. 1161) it is that of the first tank.
-  Left out: the backup heater itself (p. 1109), which has tank-thermostat-of-a-backup, a solar loop, which works whenever it can warm the tank (p. 1109), and a backup with its own optimised control (pp. 1110–1113).
+  Left out: the backup heater itself (p. 1109), which has tank-thermostat-of-a-backup, a solar loop, which works whenever it can warm the tank (p. 1109), and an element with its own night control (pp. 1110–1113), which has night-control-of-a-backup.
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
@@ -41,7 +41,7 @@ constants:
 
 inputs:
   theta_c_base: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-tank.theta_c_base], take: one, only_with: { coil-for-hot-water.theta_cons: hot-water-only, exchanger-for-hot-water.theta_cons: hot-water-only }, meaning: 'setpoint, the temperature that the heater aims at, printed θc_base. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156), but theta_cons if it holds heating water (Table 288, p. 1133)' }
-  type_prod_stockage: { unit: choice, one_of: [base-only, backup-inside, second-tank, separate-heater], from: default-hot-water-of-a-building, only_with: hot-water-only, meaning: 'the arrangement of the tank, as in passes-of-a-tank (Table 291, p. 1155): base-only for a tank with one heater and none behind it. Printed Type_prod_stockage. It decides whether Eq. 1814 holds' }
+  type_prod_stockage: { unit: choice, one_of: [base-only, backup-inside, backup-inside-night-control, second-tank, separate-heater], from: default-hot-water-of-a-building, only_with: hot-water-only, meaning: 'the arrangement of the tank, as in passes-of-a-tank (Table 291, p. 1155): base-only for a tank with one heater and none behind it. backup-inside-night-control, a name of ours, is backup-inside with night-control-of-a-backup for the element. Printed Type_prod_stockage. It decides whether Eqs. 1814 and 1819 hold' }
   type_gest_base: { unit: choice, one_of: [permanent, night, day], from: default-hot-water-of-a-building, only_with: hot-water-only, meaning: 'hours at which the heater may work (Table 284, p. 1101): 0 always, 1 at night only, 2 by day only. See the reading number-of-the-day-programme' }
   hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is always accepted too, and gives the same results as 0. It serves whoever counts the hours at their end. See the reading start-or-end-of-the-hour' }
   Statut_dtheta: { unit: choice, one_of: [entered, default], from: [heat-pump-water-heater-data, default-hot-water-of-a-building], take: one, only_with: { default-hot-water-of-a-building: hot-water-only }, meaning: 'whether the hysteresis is entered (1) or the default (2) (Table 284, p. 1102)' }
@@ -88,18 +88,19 @@ equations:
       1 if V_p_h > 0 or theta_sonde < theta_c_base - dtheta
       or (theta_c_base - dtheta <= theta_sonde and theta_sonde < theta_c_base and theta_reg_1 < theta_sonde) else 0
     meaning: '1 if the thermostat asks for heat: water was drawn, or it is too cool, or it is still being heated and has not yet reached the setpoint. The page prints no parentheses around the third condition. In 2012 Eq. 1490 (p. 983) has them. Its lower limit has no effect, because the second line covers everything below it. The name is ours'
-  ajout: { unit: '1', basis: 'The sentence above Eq. 1814, p. 1110. The name is ours', is: "0 if type_prod_stockage == 'backup-inside' else 1", meaning: '1 if the condition of Eq. 1814 is added. See the reading condition-for-one-heater' }
+  ajout: { unit: '1', basis: 'The sentence above Eq. 1814, p. 1110. The name is ours', is: "0 if type_prod_stockage == 'backup-inside' or type_prod_stockage == 'backup-inside-night-control' else 1", meaning: '1 if the condition of Eq. 1814 is added. See the reading condition-for-one-heater' }
   assez_froid:
     unit: '1'
     eq: '1814'
     page: 1110
     is: 1 if theta_sonde < theta_c_base + phi_pertes_reg_1 * one_hour / (rho_w * c_w * V_z) else 0
     meaning: '1 if the sensor reads less than the setpoint plus what the zone loses in an hour. The page adds this for a main heater alone, see the reading condition-for-one-heater. The name is ours'
+  premiere_heure: { unit: '1', eq: '1819', page: 1111, is: "1 if type_prod_stockage == 'backup-inside-night-control' and (hleg == 0 * one_hour or hleg == one_day) else 0", meaning: '1 in the first hour of the night if the element has a night control. The heat pump then works whatever the thermostat says, so that the control can measure it alone. The name is ours' }
   i_active_base:
     unit: '1'
-    eq: '1813, 1814'
-    page: '1109, 1110'
-    is: 1 if f_p == 1 and demande == 1 and (ajout == 0 or assez_froid == 1) else 0
+    eq: '1813, 1814, 1819'
+    page: '1109, 1110, 1111'
+    is: 1 if premiere_heure == 1 or f_p == 1 and demande == 1 and (ajout == 0 or assez_froid == 1) else 0
     meaning: '1 if the heater works. On the page, a programme that forbids it sets only the energy to 0 (p. 1109), which asks the same of the heater. For the two conditions see the reading second-condition'
   theta_moy: { unit: degC, eq: '1815', page: 1110, is: (theta_b1_drawn + theta_b2_drawn + theta_b3_drawn + theta_b4_drawn) / N_zone, meaning: 'mean temperature of the tank after the draws, the fraction in Eq. 1815. The volumes are equal and cancel. The name is ours' }
   Q_manque:
@@ -244,15 +245,15 @@ readings:
       either:
         says: One is enough.
         sets:
-          i_active_base: 1 if f_p == 1 and (demande == 1 or (ajout == 1 and assez_froid == 1)) else 0
+          i_active_base: 1 if premiere_heure == 1 or f_p == 1 and (demande == 1 or (ajout == 1 and assez_froid == 1)) else 0
       second-alone:
         says: Eq. 1814 replaces Eq. 1813 for a tank with one heater. “The condition above” is in the singular.
         sets:
-          i_active_base: 1 if f_p == 1 and (assez_froid == 1 if ajout == 1 else demande == 1) else 0
+          i_active_base: 1 if premiere_heure == 1 or f_p == 1 and (assez_froid == 1 if ajout == 1 else demande == 1) else 0
       last-line-only:
         says: Eq. 1814 belongs only to the last of the three lines of Eq. 1813, because “and” goes before “or”.
         sets:
-          i_active_base: 1 if f_p == 1 and (V_p_h > 0 or theta_sonde < theta_c_base - dtheta or (demande == 1 and (ajout == 0 or assez_froid == 1))) else 0
+          i_active_base: 1 if premiere_heure == 1 or f_p == 1 and (V_p_h > 0 or theta_sonde < theta_c_base - dtheta or (demande == 1 and (ajout == 0 or assez_froid == 1))) else 0
     chosen: both
     because: >
       The page says that a condition is added and joins it to the other three by no word. With “or”, Eq. 1814 alone would switch the heater on below 55 °C whenever the zone loses heat. The hysteresis and the look at the hour before would then never matter, and the parameter Δθ_base would be of no use for a tank with one heater. The same holds if Eq. 1814 stands alone. If it belongs to the last line only, it does almost nothing: that line already asks for less than 55 °C.
@@ -405,6 +406,7 @@ readings:
     status: Units. It changes no result with a time step of one hour.
 
 domain:
+  - { require: "type_prod_stockage != 'backup-inside-night-control' or type_gest_base != 'day'", because: 'with a night control of the element the heat pump works always or at night (Eqs. 1817 and 1818, p. 1111)' }
   - { require: V_z > 0, because: a zone holds water }
   - { require: "V_p_h >= 0 and (type_prod_stockage == 'second-tank' or V_p_h <= 2 * N_zone * V_z)", because: 'there are at most four passes for each of the two services, each of at most one zone (Eq. 1950, p. 1157). Two tanks have more passes' }
   - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: 'it is an hour of the day' }
@@ -412,6 +414,9 @@ domain:
   - { require: z_reg_base == 1 or z_reg_base == 2 or z_reg_base == 3 or z_reg_base == 4, because: the tank has four zones }
 
 properties:
+  - name: with a night control of the element the heat pump starts at midnight
+    when: type_prod_stockage == 'backup-inside-night-control' and hleg == 0
+    true: i_active_base == 1
   - name: the heater of a tank is in service all year
     true: en_service == 1
   - name: the heat asked brings the whole tank to the setpoint after its losses
@@ -438,13 +443,13 @@ properties:
     when: Statut_dtheta == 'default' and theta_reg + dtheta_default < theta_c_base and phi_pertes_reg_1 >= 0 and f_p == 1
     true: i_active_base == 1
   - name: a warm tank without a draw is left alone
-    when: V_p_h == 0 and theta_reg >= theta_c_base
+    when: type_prod_stockage != 'backup-inside-night-control' and V_p_h == 0 and theta_reg >= theta_c_base
     true: i_active_base == 0
   - name: between the two limits, water that cools is left alone
-    when: Statut_dtheta == 'entered' and V_p_h == 0 and theta_reg >= theta_c_base - dtheta_base and theta_reg <= theta_reg_1
+    when: type_prod_stockage != 'backup-inside-night-control' and Statut_dtheta == 'entered' and V_p_h == 0 and theta_reg >= theta_c_base - dtheta_base and theta_reg <= theta_reg_1
     true: i_active_base == 0
   - name: without an entered hysteresis the lower limit is 2 K below the setpoint
-    when: Statut_dtheta == 'default' and V_p_h == 0 and theta_reg + dtheta_default >= theta_c_base and theta_reg <= theta_reg_1
+    when: type_prod_stockage != 'backup-inside-night-control' and Statut_dtheta == 'default' and V_p_h == 0 and theta_reg + dtheta_default >= theta_c_base and theta_reg <= theta_reg_1
     true: i_active_base == 0
   - name: between the two limits, heating that has begun goes on
     when: f_p == 1 and theta_reg > theta_reg_1 and theta_reg < theta_c_base and phi_pertes_reg_1 >= 0
@@ -474,7 +479,7 @@ properties:
   - name: only differences of temperature matter
     shift: { by: '-6', of: [theta_c_base, theta_b1_drawn, theta_b2_drawn, theta_b3_drawn, theta_b4_drawn, theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_reg_1], outputs: [theta_reg] }
   - name: water so warm that an hour of losses leaves it at the setpoint is not heated, even after a draw
-    when: type_prod_stockage != 'backup-inside' and rho_w * c_w * V_z * (theta_reg - theta_c_base) >= phi_pertes_reg_1 * one_hour
+    when: type_prod_stockage != 'backup-inside' and type_prod_stockage != 'backup-inside-night-control' and rho_w * c_w * V_z * (theta_reg - theta_c_base) >= phi_pertes_reg_1 * one_hour
     true: i_active_base == 0
   - name: beside another heater in the tank, any draw switches the main heater on
     when: type_prod_stockage == 'backup-inside' and f_p == 1 and V_p_h > 0

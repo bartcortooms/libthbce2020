@@ -1,0 +1,359 @@
+id: night-control-of-a-backup
+title: Night control of the electric element of a heat pump water heater
+version: 0.1.4
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.10.3.3, with Eq. 1815 of 9.10.3.2.3
+  sheet: 9.10 C_STO_Gestion/régulation du ballon
+summary: >
+  A heat pump water heater often has an electric element for nights on which the heat pump alone is too slow. A good controller waits with it: each hour it measures how fast the heat pump warms the tank, and it starts the element only if the tank would not be warm by five in the morning.
+  This component decides for one hour whether the element works, and how much heat it is asked for.
+how_often: { is: hour }
+how_to_use: >
+  Use it in place of tank-thermostat-of-a-backup, and only if all of this holds (pp. 1110 and 1111): the tank holds less than 400 L and is fed with cold water directly; the main heater is a heat pump, for hot water alone or for the rooms too; the element is inside the tank, at most at 60 % of its height, and has at least 500 W for each 100 L; its programme lets it start by itself at night only; it is controlled in one of the two ways that p. 1111 describes; and the product was certified under NF EN 16147. This component checks the volume, and that the zone of the element begins at 60 % of the height or below. The rest is for the user to check.
+  Run it once per hour, in the place that tank-thermostat-of-a-backup has: after the heat of the heat pump and the losses of the hour, and before the element. Give Q_req_sto_ap to joule-generator as Q_req, with hot-water as id_fougen and the power of the element. Keep i_active_ap, i_cons_atteinte and theta_moy for the next hour.
+  The heat pump keeps its own thermostat, tank-thermostat, with backup-inside-night-control as type_prod_stockage: it then starts in the first hour of the night whatever the sensor says (Eq. 1819). Its programme is permanent or night (Eqs. 1817 and 1818), not day.
+  The readings start-or-end-of-the-hour and hour-from-23-to-24 of tank-thermostat hold here too, the second only with the choice made there, and zone-of-the-backup of tank-thermostat-of-a-backup.
+  In the night in which the clocks change, the hours are those of the clock, so one night has an hour less and the other one more.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '284', page: 1103, meaning: specific heat of water }
+  h_night_from: { unit: h, value: '23', eq: '1816', page: 1111, meaning: the element may work after this hour. The names of the hours are ours }
+  h_night_to: { unit: h, value: '5', eq: '1816, 1822', page: '1111, 1112', meaning: and before this hour. The tank must be warm by then }
+  h_last: { unit: h, value: '4', eq: '1824', page: 1112, meaning: start of the last hour of the night }
+  h_reset: { unit: h, value: '6', section: 9.10.3.3.2, page: 1113, meaning: hour in which the marks of the night are wiped }
+  V_max: { unit: L, value: '400', section: 9.10.3.3, page: 1110, meaning: 'the tank holds less than this. The name is ours' }
+  part_max: { unit: '1', value: '0.6', section: 9.10.3.3, page: 1110, meaning: 'the element stands at most at 60 % of the height of the tank. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+  one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: number of hours in a day }
+
+inputs:
+  theta_c: { unit: degC, from: setpoint-of-a-backup.theta_c_ap, meaning: 'setpoint of the tank, printed θc. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156). See the reading setpoint-without-an-index' }
+  hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is accepted too and counts as 0' }
+  z_ap: { unit: '1', meaning: 'zone in which the element gives its heat, 1 at the bottom to 4 at the top. It heats this zone and those above it. The zone must begin at 60 % of the height or below. With equal zones that leaves 1 to 3' }
+  V_1: { unit: L, from: passes-of-a-tank.V_z_bas, meaning: 'volume of zone 1. With a backup in the tank the two lower zones are equal, and so are the two upper ones (p. 1091). This component does not check that' }
+  V_2: { unit: L, from: passes-of-a-tank.V_z_bas, meaning: the same for zone 2 }
+  V_3: { unit: L, from: passes-of-a-tank.V_z_haut, meaning: the same for zone 3 }
+  V_4: { unit: L, from: passes-of-a-tank.V_z_haut, meaning: the same for zone 4 }
+  V_p_h: { unit: L, from: [tank-draw-through-a-coil.V_p_coil, tank-draw-through-an-exchanger.V_p, tank-draw.V_p], take: all, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h). With the choices made it has no effect. See the reading draw-at-night' }
+  theta_b1_base: { unit: degC, from: tank-zones.theta_b1, run: base, meaning: 'temperature of zone 1 after the heat of the heat pump and the losses of this hour, printed θbz(i−1) in Eq. 1815. The names with base are ours' }
+  theta_b2_base: { unit: degC, from: tank-zones.theta_b2, run: base, meaning: the same for zone 2 }
+  theta_b3_base: { unit: degC, from: tank-zones.theta_b3, run: base, meaning: the same for zone 3 }
+  theta_b4_base: { unit: degC, from: tank-zones.theta_b4, run: base, meaning: the same for zone 4 }
+
+state:
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: the same for zone 4, initial: { is: 50, because: note on p. 1092 } }
+  theta_moy_avant: { unit: degC, from: night-control-of-a-backup.theta_moy, meaning: 'mean temperature of the tank one hour earlier, from θz(h−2)', initial: { is: 50, because: 'The text gives none. The tank starts at 50 °C (p. 1092)' } }
+  i_active_avant: { unit: '1', from: night-control-of-a-backup.i_active_ap, meaning: '1 if the element worked in the previous hour, printed Iactive,app(h−1)', initial: { is: 0, because: 'The text gives none. All marks are 0 from 6 h on (p. 1113)' } }
+  i_cons_avant: { unit: '1', from: night-control-of-a-backup.i_cons_atteinte, meaning: '1 if the tank has already been at its setpoint this night', initial: { is: 0, because: 'The text gives none. All marks are 0 from 6 h on (p. 1113)' } }
+
+equations:
+  h: { unit: h, basis: 'The name is ours, so that 24 counts as 0', is: hleg if hleg < one_day else hleg - one_day, meaning: hour of the day at the start of the time step }
+  f_p_ap: { unit: '1', eq: '1816', page: 1111, is: 1 if h > h_night_from or h < h_night_to else 0, meaning: '1 if the element may work in this hour: those that start at 0 to 4 h. Eq. 1824 does not name it. We switch the element off in the other hours, and do not only set its heat to 0 (p. 1109)' }
+  V_tot: { unit: L, basis: 'The volumes in Eq. 1820, p. 1112. The name is ours', is: V_1 + V_2 + V_3 + V_4, meaning: water in the tank }
+  theta_moy: { unit: degC, basis: 'The temperatures in Eqs. 1820 and 1821, p. 1112. The name is ours', is: (V_1 * theta_b1_prev + V_2 * theta_b2_prev + V_3 * theta_b3_prev + V_4 * theta_b4_prev) / V_tot, meaning: mean temperature of the tank at the start of the hour }
+  Q_requis: { unit: Wh, eq: '1820', page: 1112, is: rho_w * c_w * (V_tot * (theta_c - theta_moy)), meaning: heat that the whole tank still lacks. Below 0 if it is warmer than its setpoint }
+  P_PAC: { unit: W, eq: '1821', page: 1112, is: rho_w * c_w * (V_tot * (theta_moy - theta_moy_avant)) / one_hour, meaning: 'how fast the tank became warmer in the previous hour. The page prints Wh. Losses and draws are in it, so it can be negative' }
+  Nh_restant: { unit: h, eq: '1822', page: 1112, is: h_night_to - h if h < h_night_to else 0 * h_night_to, meaning: 'hours until the end of the night. See the reading hours-left-before-midnight' }
+  Q_disponible: { unit: Wh, eq: '1823', page: 1112, is: Nh_restant * P_PAC, meaning: heat that the tank would still gain if it went on like this }
+  souvenir: { unit: '1', basis: 'The last sentence of §9.10.3.3.2, p. 1113. The name is ours', is: 0 if h == h_reset else i_cons_avant, meaning: 'what is left of the mark of the hour before: at 6 h it is wiped, before the hour is calculated' }
+  assez_chaud: { unit: '1', eq: '1824', page: 1112, is: 1 if Q_requis == 0 else 0, meaning: '1 if the tank is at its setpoint at the start of the hour. The reading setpoint-reached replaces this formula. The name is ours' }
+  heure_qui_compte: { unit: '1', basis: 'The words below Eq. 1823, p. 1112. The name is ours', is: f_p_ap, meaning: 1 if a setpoint that is reached in this hour counts. See the reading setpoint-reached-by-day }
+  i_cons_atteinte:
+    unit: '1'
+    eq: '1824'
+    page: '1112, 1113'
+    is: 1 if heure_qui_compte == 1 and assez_chaud == 1 else souvenir
+    meaning: '1 if the tank has been at its setpoint this night, printed Icons_atteinte. The element then stays off until the next night, so it is carried from hour to hour, although Eq. 1824 only sets it'
+  repos: { unit: '1', basis: 'The sentence below Eq. 1823, p. 1112. The name is ours', is: 1 if i_active_avant == 1 and h != h_last else 0, meaning: '1 if the element rests because it worked in the previous hour, so that the heat pump can be measured alone. See the reading last-hour-after-work' }
+  poursuite: { unit: '1', basis: 'The reading hour-after-work. The name is ours', is: '0', meaning: 1 if the element goes on because it worked in the previous hour }
+  derniere_heure: { unit: '1', eq: '1824', page: 1112, is: 1 if h == h_last and Q_requis > 0 and i_cons_atteinte == 0 and repos == 0 else 0, meaning: '1 if the last hour of the night has begun and the tank is not yet warm. The name is ours' }
+  puisage: { unit: '1', basis: 'The reading draw-at-night. The name is ours', is: '0', meaning: 1 if a draw switches the element on }
+  premiere_heure: { unit: '1', eq: '1819', page: 1111, is: 1 if h == 0 * one_hour else 0, meaning: '1 in the hour in which the heat pump works alone. The name is ours' }
+  demande:
+    unit: '1'
+    eq: '1824'
+    page: 1112
+    is: 1 if i_cons_atteinte == 0 and repos == 0 and (Q_disponible < Q_requis or poursuite == 1) or derniere_heure == 1 or puisage == 1 else 0
+    meaning: '1 if the controller asks for the element: the heat pump alone would be too late, or the last hour of the night has begun and the tank is not yet warm. The name is ours'
+  i_active_ap: { unit: '1', eq: '1816, 1819, 1824', page: '1111, 1112', is: 1 if f_p_ap == 1 and premiere_heure == 0 and demande == 1 else 0, meaning: '1 if the element works, printed Iactive,app. In the first hour of the night the heat pump works alone. It can be 1 while Q_req_sto_ap is 0, if one zone is cool and the tank as a whole holds enough heat. The next hour is then a rest too' }
+  V_chauffe: { unit: L, basis: 'The sum of V_z from z_ap to 4 in Eq. 1815, p. 1110. The name is ours', is: (V_1 if z_ap <= 1 else 0 * V_1) + (V_2 if z_ap <= 2 else 0 * V_2) + (V_3 if z_ap <= 3 else 0 * V_3) + V_4, meaning: water that the element heats }
+  theta_moy_ap: { unit: degC, eq: '1815', page: 1110, is: ((V_1 * theta_b1_base if z_ap <= 1 else 0 * V_1 * theta_b1_base) + (V_2 * theta_b2_base if z_ap <= 2 else 0 * V_2 * theta_b2_base) + (V_3 * theta_b3_base if z_ap <= 3 else 0 * V_3 * theta_b3_base) + V_4 * theta_b4_base) / V_chauffe, meaning: 'mean temperature of that water, the fraction in Eq. 1815. The name is ours' }
+  Q_manque: { unit: Wh, eq: '1815', page: 1110, is: rho_w * c_w * (V_chauffe * (theta_c - theta_moy_ap)), meaning: 'heat that brings this water to the setpoint: what stands before the 0 in Eq. 1815, without the losses. See the reading losses-already-taken. The name is ours' }
+  Q_req_sto_ap: { unit: Wh, eq: '1815', page: 1110, is: Q_manque if i_active_ap == 1 and Q_manque > 0 else 0 * Q_manque, meaning: 'heat asked of the element, the greater of Q_manque and 0. It is 0 while the element is off. See the reading a-whole-hour' }
+
+outputs: [f_p_ap, i_active_ap, i_cons_atteinte, Q_req_sto_ap, theta_moy]
+
+readings:
+  hour-after-work:
+    kind: contradiction
+    question: Does the element go on in the hour after it worked?
+    where: The words below Eq. 1823 against the box of Eq. 1824, p. 1112
+    options:
+      rests:
+        says: No. It rests for an hour, so that the heat pump can be measured alone. In the last hour of the night it may work again.
+      goes-on:
+        says: Yes. Once started it works until the whole tank has been at its setpoint, or the night ends.
+        sets:
+          repos: '0'
+          poursuite: i_active_avant
+    chosen: rests
+    because: >
+      The words say that the element counts as switched off in the hour after it worked, to find a new slope for the heat pump alone. They also say why: in the hour in which it works that slope cannot be found. The box prints Iactive,app(h−1) = 1 among the reasons to switch it on, which would make the measurement useless: after the first start nothing would be measured any more. The box is damaged at that very place: it begins with “Si ET”, so a condition is missing there.
+      Against it, the box is the algorithm that is “called at each time step”, and it can be calculated as it stands.
+    status: No official answer known. Two judges, who saw only the pages, chose the same, both with high confidence.
+  last-hour-after-work:
+    kind: wording
+    question: May the element work in the last hour of the night if it worked in the hour before? The question arises only with the choice rests above.
+    where: The words below Eq. 1823 and Eq. 1824, p. 1112
+    options:
+      works:
+        says: Yes, if the tank still lacks heat.
+      rests:
+        says: No. The rest after an hour of work comes first.
+        sets:
+          repos: 1 if i_active_avant == 1 else 0
+    chosen: works
+    because: >
+      The sentence on the last hour comes after the one on the rest and gives safety as the reason. The box has it as a condition of its own. The rest serves to measure the heat pump for the hours to come, and after the last hour there are none. Against it, the sentence on the rest names no exception, and both sentences say “automatically”.
+    status: No official answer known. Two judges chose the same, with medium to high confidence.
+  last-hour-after-the-setpoint:
+    kind: wording
+    question: May the element work in the last hour of the night if the tank was at its setpoint earlier that night and has cooled since?
+    where: The last two sentences below Eq. 1823 and Eq. 1824, p. 1112
+    options:
+      stays-off:
+        says: No.
+      works:
+        says: Yes. The last hour comes first, for safety.
+        sets:
+          derniere_heure: 1 if h == h_last and Q_requis > 0 and repos == 0 else 0
+    chosen: stays-off
+    because: 'The words say that the element is not switched on again that night, and the box has the condition for the last hour inside the case in which the setpoint was not yet reached. Against it, the sentence on the last hour says “automatically” and names no exception.'
+    status: No official answer known. Two judges chose the same, with medium confidence.
+  first-hour-of-the-night:
+    kind: contradiction
+    question: May the element work in the first hour of the night?
+    where: Eq. 1819 and the words above it, p. 1111, against “at each time step” above Eq. 1824, p. 1112
+    options:
+      never:
+        says: No. The heat pump works alone from 0 to 1 h.
+      if-it-is-needed:
+        says: Yes, if Eq. 1824 asks for it. It comes after Eq. 1819 and gives the same name a new value.
+        sets:
+          premiere_heure: '0'
+    chosen: never
+    because: >
+      Page 1111 imposes this hour and gives the reason: the heat pump must work alone for at least one whole hour before its slope can be measured. If Eq. 1824 held in that hour too, Eq. 1819 would never decide about the element. Against it, the page has the box called at each time step.
+    status: The text itself settles it. Two judges, who saw only the pages, chose the same, with high confidence.
+  what-is-wiped-at-six:
+    kind: wording
+    question: Does the heat pump stop at 6 h, when all marks are set back to 0?
+    where: The last sentence of §9.10.3.3.2, p. 1113
+    options:
+      only-the-marks-of-the-night:
+        says: No. Only what the control of the element remembers is wiped, before the hour is calculated.
+      the-heat-pump-too:
+        says: Yes. Iactive,base is one of the marks, so the heat pump stands still from 6 to 7 h, also if the tank is cold.
+        effect: not-calculated
+    chosen: only-the-marks-of-the-night
+    because: 'To set back a mark is to forget what was, and Iactive,base is not remembered: Eq. 1813 decides it anew in each hour. Nothing gives a reason for an hour without the heat pump just before the morning. Against it, the page says “all”.'
+    status: No official answer known. Two judges, who saw only the pages, chose the same, with high confidence.
+  draw-at-night:
+    kind: contradiction
+    question: Does hot water that is drawn at night switch the element on?
+    where: The first two lines of the box of Eq. 1824 against the rest of it and the words above it, pp. 1112 and 1113
+    options:
+      no-effect:
+        says: No. Only the heat that the tank lacks counts.
+      switches-on:
+        says: Yes, in every hour of the night but the first.
+        sets:
+          puisage: 1 if V_p_h > 0 else 0
+    chosen: no-effect
+    because: >
+      The box sets Iactive,app to 1 if water is drawn, but every path through the lines below it gives the same name a value again, 0 or 1. Read in order, the first line never decides. The words above the box list what starts the element and do not name a draw. The line stands in the general thermostat (Eq. 1813) and may have stayed from there. Against it, a line that does nothing has no reason to be printed, and Eq. 1813 (p. 1110) has a draw start every heater, which p. 1109 extends to the backup.
+    status: No official answer known. Two judges, who saw only the pages, chose the same, with high confidence.
+  setpoint-reached:
+    kind: contradiction
+    question: When has the tank been at its setpoint?
+    where: The words below Eq. 1823, “for all zones of the tank”, against “Si Qrequis(h) = 0” in Eq. 1824, p. 1112
+    options:
+      every-zone:
+        says: When each of the four zones is at the setpoint or above it.
+        sets:
+          assez_chaud: 1 if min(theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev) >= theta_c else 0
+      nothing-lacking:
+        says: When it lacks no heat as a whole. A zone that is too warm then makes up for one that is too cool.
+        sets:
+          assez_chaud: 1 if Q_requis <= 0 else 0
+      exactly-zero:
+        says: 'Only when the heat that it lacks as a whole is exactly 0, as the box prints.'
+        effect: as-printed
+    chosen: every-zone
+    because: >
+      The words say that the setpoint is reached “once for all zones”. The box tests the heat of the whole tank, a sum in which a warm zone can hide a cold one. The box is damaged and wrong in other places, and there we follow the words too (hour-after-work). With exactly 0 a tank that is a little too warm would count as not yet warm.
+      Against it, the box is the algorithm that is called, and Qrequis is 0 or more than 0 in its two tests, which cover all cases if “0” means “nothing is lacking”. The last hour is tested with the sum, in the words as well. And if one zone is cool in a tank that is warm as a whole and is cooling, the element can start although Qrequis is below 0.
+      In a tank of which no zone gets warmer than its setpoint, all three options agree.
+    status: No official answer known. Two judges, who saw only the pages, chose the same, with medium confidence. In a tank for hot water only both heaters stop at the same setpoint, so there we expect no effect.
+  setpoint-reached-by-day:
+    kind: contradiction
+    question: Does a tank that was warm during the day keep the element off in the night that follows?
+    where: The words below Eq. 1823, “during the current night period”, against Eq. 1824, p. 1112, and the last sentence, p. 1113
+    options:
+      only-that-night:
+        says: No. Only a setpoint that is reached at night counts, for the rest of that night.
+      from-six-on:
+        says: Yes. The mark is wiped at 6 h, and that hour or any later one can set it.
+        sets:
+          heure_qui_compte: '1'
+    chosen: only-that-night
+    because: >
+      The words limit the rule to the night in which the setpoint is reached. With a heat pump that may work all day the tank is warm in some hour of almost every day, and the element would then almost never work, even after an evening with many showers. Against it, the box is called at each time step, and its line on the setpoint names no hour, and the wiping at 6 h, an hour after the night, would do as well for a mark that is set by day.
+    status: No official answer known. Two judges, who saw only the pages, chose the same, with medium confidence.
+  hours-left-before-midnight:
+    kind: gap
+    question: How many hours of the night are left in the hour before midnight?
+    where: Eq. 1822, p. 1112, which begins with “Sinon si”
+    options:
+      none:
+        says: 0, as in every hour from 5 h on.
+      until-five:
+        says: The hours until 5 h of the next day.
+        sets:
+          Nh_restant: "h_night_to - h if h < h_night_to else (one_day - h + h_night_to if h >= h_night_from else 0 * h_night_to)"
+    chosen: none
+    because: >
+      A first case is missing above “Sinon si”. Eq. 1816 suggests that it was the time after 23 h. With whole hours counted at their start no hour lies there, and the element may not work from 23 to 24 h, so the missing case changes no heat.
+    status: No official answer known. No effect on the heat.
+  setpoint-without-an-index:
+    kind: gap
+    question: Whose setpoint is θc in Eq. 1820, that of the heat pump or that of the element?
+    where: Eq. 1820, p. 1112, with Table 284, p. 1102
+    options:
+      of-the-element:
+        says: That of the element.
+      of-the-heat-pump:
+        says: That of the heat pump. It can be higher if the tank also heats the rooms (p. 1156).
+        effect: not-calculated
+    chosen: of-the-element
+    because: >
+      A tank for hot water only has 55 °C for both heaters (Eq. 1948, p. 1156), so there the question has no effect. For the message about a cool tank p. 1162 takes the setpoint of the backup if there is one. Page 1110 speaks of a tank for hot water, so the question may never arise. Against it, what Eq. 1820 is compared with is the heat of the heat pump, which works up to its own setpoint.
+    status: No official answer known. No effect for a tank for hot water only.
+  a-whole-hour:
+    kind: gap
+    question: How much heat is asked of the element in the hour in which it works?
+    where: 'The words below Eq. 1823, p. 1112, “for a complete hour”, with Eq. 1815, p. 1110'
+    options:
+      up-to-the-setpoint:
+        says: What the water that it heats still lacks after the heat pump, as for any backup. The element gives it as far as its power allows.
+      whole-tank:
+        says: What the whole tank lacked at the start of the hour, Qrequis.
+        sets:
+          Q_manque: Q_requis
+      full-power:
+        says: Its full power for an hour, even if the water gets warmer than its setpoint. Give the power of the element to joule-generator as Q_req.
+        effect: elsewhere
+        in: caller
+    chosen: up-to-the-setpoint
+    because: >
+      Section 9.10.3.3 replaces the programme and the switching, and gives no formula for the heat. That of the general section (Eq. 1815) remains, and it holds for a heater that is switched on. “For a complete hour” can mean that the decision holds for the time step. Against it, the words can also mean that the element does not stop before.
+    status: No official answer known.
+  thermostat-of-the-element:
+    kind: gap
+    question: Must the thermostat of the element ask for heat as well (Eq. 1813), or does the night control take its place?
+    where: Section 9.10.3.3.2, p. 1112, against p. 1109 and step 4, p. 1161
+    options:
+      night-control-alone:
+        says: The night control decides alone. The sensor of the element and its hysteresis have no part in it.
+      both:
+        says: Both must ask for heat. Within the hysteresis the element then stays off, unless water was drawn or its sensor is still getting warmer.
+        effect: not-calculated
+    chosen: night-control-alone
+    because: >
+      Page 1112 says that this algorithm is the one that is called, and it compares the whole tank with its setpoint, for which one sensor is not enough. Section 9.10.3.3 has the same parts as section 9.10.3.2, for this kind of product. Only the heat asked is missing in it. Against it, p. 1109 gives the general conditions for every backup, and p. 1161 has it act only if the heat pump could not warm its part of the tank, and names the zone of its sensor.
+      It matters in a tank that is nearly warm: 1 K below the setpoint and cooling, while nothing is drawn, the night control starts the element for a small heat, and the thermostat, with its default hysteresis of 2 K, would wait.
+    status: No official answer known. Two judges, who saw only the pages, chose the same, with high confidence.
+  losses-already-taken:
+    kind: contradiction
+    question: Does the element have to make up for the losses of the hour, which the tank has already lost?
+    where: Eq. 1815, p. 1110, against the note on p. 1097 and p. 1160
+    options:
+      left-out:
+        says: No. The heat brings the water exactly to its setpoint.
+      as-printed:
+        says: Yes, as Eq. 1815 prints for the main heater. The water then ends a little above its setpoint.
+        effect: not-calculated
+    chosen: left-out
+    because: The question is that of the same name in tank-thermostat-of-a-backup, which has the arguments and calculates both.
+    status: As in tank-thermostat-of-a-backup.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'As in tank-thermostat-of-a-backup: the formula on p. 1110 adds the losses of the hour to the heat asked for, and p. 1109 says that the formulas for the main heater hold for the backup unless the text says otherwise.'
+
+domain:
+  - { require: V_1 > 0 and V_2 > 0 and V_3 > 0 and V_4 > 0, because: a zone holds water }
+  - { require: V_1 + V_2 + V_3 + V_4 < V_max, because: 'the tank holds less than 400 L (p. 1110)' }
+  - { require: V_p_h >= 0, because: water leaves the tank and does not come back }
+  - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: it is an hour of the day }
+  - { require: z_ap == 1 or z_ap == 2 or z_ap == 3 or z_ap == 4, because: it is a zone }
+  - { require: (V_1 if z_ap > 1 else 0 * V_1) + (V_2 if z_ap > 2 else 0 * V_2) + (V_3 if z_ap > 3 else 0 * V_3) <= part_max * (V_1 + V_2 + V_3 + V_4), because: 'the element stands at most at 60 % of the height (p. 1110). Page 1096 takes heights as shares of the volume' }
+  - { require: (i_active_avant == 0 or i_active_avant == 1) and (i_cons_avant == 0 or i_cons_avant == 1), because: they are marks }
+
+properties:
+  - name: the element never works by day or in the first hour of the night
+    when: hleg == 0 or hleg >= 5 * one_hour
+    true: i_active_ap == 0 and Q_req_sto_ap == 0
+  - name: it never works in two hours in a row before the last hour
+    when: i_active_avant == 1 and hleg != 4 * one_hour
+    true: i_active_ap == 0
+  - name: a tank that has been warm this night leaves it off
+    when: i_cons_avant == 1 and hleg != 6 * one_hour
+    true: i_active_ap == 0 and i_cons_atteinte == 1
+  - name: at six the mark is wiped
+    when: hleg == 6 * one_hour
+    true: i_cons_atteinte == 0
+  - name: in the last hour a cool tank gets the element
+    when: hleg == 4 * one_hour and i_cons_avant == 0 and theta_moy < theta_c
+    true: i_active_ap == 1
+  - name: a tank that does not get warmer needs the element
+    when: hleg >= 1 * one_hour and hleg <= 3 * one_hour and i_cons_avant == 0 and i_active_avant == 0 and theta_moy < theta_c and theta_moy <= theta_moy_avant
+    true: i_active_ap == 1
+  - name: a warm tank is marked at night
+    when: hleg <= 4 * one_hour and min(theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev) >= theta_c
+    true: i_cons_atteinte == 1
+  - name: a tank with one cool zone is not marked
+    when: i_cons_avant == 0 and min(theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev) < theta_c
+    true: i_cons_atteinte == 0
+  - name: the element brings its water to the setpoint, with the element in zone 3
+    when: z_ap == 3 and Q_req_sto_ap > 0
+    zero: Q_req_sto_ap - rho_w * c_w * (V_3 * (theta_c - theta_b3_base) + V_4 * (theta_c - theta_b4_base))
+  - name: the same with the element in zone 1
+    when: z_ap == 1 and Q_req_sto_ap > 0
+    zero: Q_req_sto_ap - rho_w * c_w * (V_1 * (theta_c - theta_b1_base) + V_2 * (theta_c - theta_b2_base) + V_3 * (theta_c - theta_b3_base) + V_4 * (theta_c - theta_b4_base))
+  - name: the same with the element in zone 2
+    when: z_ap == 2 and Q_req_sto_ap > 0
+    zero: Q_req_sto_ap - rho_w * c_w * (V_2 * (theta_c - theta_b2_base) + V_3 * (theta_c - theta_b3_base) + V_4 * (theta_c - theta_b4_base))
+  - name: the same with the element in zone 4
+    when: z_ap == 4 and Q_req_sto_ap > 0
+    zero: Q_req_sto_ap - rho_w * c_w * V_4 * (theta_c - theta_b4_base)
+  - name: the mean counts each zone with its own water
+    zero: (V_1 + V_2 + V_3 + V_4) * theta_moy - V_1 * theta_b1_prev - V_2 * theta_b2_prev - V_3 * theta_b3_prev - V_4 * theta_b4_prev
+  - name: the mean of the zones that the element heats lies between the coldest and the warmest zone
+    when: min(theta_b1_base, theta_b2_base, theta_b3_base, theta_b4_base) < max(theta_b1_base, theta_b2_base, theta_b3_base, theta_b4_base)
+    true: theta_moy_ap >= min(theta_b1_base, theta_b2_base, theta_b3_base, theta_b4_base) and theta_moy_ap <= max(theta_b1_base, theta_b2_base, theta_b3_base, theta_b4_base)
+  - name: heat is never taken out of the tank
+    true: Q_req_sto_ap >= 0
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only for the numbers. The decision can differ. A tank that was heated completely is at exactly its setpoint, and in double precision it comes out within about 1e-12 °C of that. A program may then not see that the setpoint was reached. In the last hour the element then works too, and makes up for what the tank lost in that hour and the heat pump did not replace. If the tank cools in an earlier hour, the element may start later that night. The decision can also differ if the heat pump would be in time to the last watt-hour: the element then works for a whole hour or not at all. So compare single hours, and not only totals.
