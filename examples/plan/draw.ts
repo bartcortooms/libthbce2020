@@ -421,8 +421,9 @@ export const toWind = (front: number) =>
 // ---- The lengths beside the walls: fields, in the order of a walk round the house
 /** Reads 8,40 or 8.4 or 8,40 m. */
 export const typed = (text: string) => {
-  const value = Number(text.replace(',', '.').replace(/[^\d.]/g, ''))
-  return text.trim() && Number.isFinite(value) ? value : undefined
+  const digits = text.replace(',', '.').replace(/[^\d.]/g, ''),
+    value = Number(digits)
+  return digits && Number.isFinite(value) ? value : undefined
 }
 interface Label {
   key: string
@@ -783,6 +784,8 @@ export function listen(svg: SVGElement, redraw: () => void) {
     if (state.pulled) keep(state.pulled)
   }
   svg.addEventListener('pointerup', stop)
+  // A pull does not select the words of the page.
+  svg.addEventListener('mousedown', event => event.preventDefault())
   svg.addEventListener('pointercancel', stop)
   svg.addEventListener('keydown', event => {
     const node = (event.target as Element).closest<SVGElement>('[data-grab]')

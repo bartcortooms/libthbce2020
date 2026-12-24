@@ -257,6 +257,7 @@ export function houseView({ house, chosen, choose }: Look) {
     if (drag && !drag.moved && drag.id) choose(drag.id)
     drag = undefined
   })
+  svg.addEventListener('mousedown', event => event.preventDefault())
   svg.addEventListener('pointercancel', () => (drag = undefined))
   svg.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return

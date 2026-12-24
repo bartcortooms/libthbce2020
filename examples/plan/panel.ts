@@ -681,6 +681,12 @@ function cornerPanel(now: House, at: number) {
     )
   ]
 }
+/** The wall that is chosen, or the one of the chosen opening. */
+function wallChosen(floor: Floor) {
+  const { chosen } = state
+  if (chosen?.kind === 'wall') return chosen.id
+  return chosen?.kind === 'opening' ? floor.openings.find(({ id }) => id === chosen.id)?.wall : undefined
+}
 export function panel(): Child[] {
   const now = house(),
     { chosen, tab, walk } = state,
@@ -691,12 +697,7 @@ export function panel(): Child[] {
   if (tab === 'upper' && !now.upper) return upperPanel(now)
   if (chosen?.kind === 'garage' && now.garage) return garagePanel(now)
   if (chosen?.kind === 'corner' && chosen.at < floor.pts.length) return cornerPanel(now, chosen.at)
-  const wall =
-    chosen?.kind === 'wall'
-      ? chosen.id
-      : chosen?.kind === 'opening'
-        ? floor.openings.find(({ id }) => id === chosen.id)?.wall
-        : undefined
+  const wall = wallChosen(floor)
   if (wall && indexOf(floor, wall) >= 0) return wallPanel(now, wall)
   return tab === 'upper' ? upperPanel(now) : groundPanel(now)
 }

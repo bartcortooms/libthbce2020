@@ -311,6 +311,8 @@ export function settle(floor: Floor) {
   for (const opening of floor.openings) {
     const i = indexOf(floor, opening.wall),
       [from, to] = reach(floor, i)
+    // A guess gives way. What the visitor said does not.
+    if (opening.assumed) opening.w = Math.min(opening.w, Math.max(0.4, cm(to - from - 0.2)))
     opening.at = cm(Math.max(from, Math.min(opening.at, to - opening.w)))
   }
 }
