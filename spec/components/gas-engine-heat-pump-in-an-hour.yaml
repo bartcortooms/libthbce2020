@@ -1,6 +1,6 @@
 id: gas-engine-heat-pump-in-an-hour
 title: Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -12,10 +12,11 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per use and per hour, after gas-engine-heat-pump-at-full-load. gas-engine-heat-pump-part-load-data gives its fixed data once a year.
-  Q_cons is gas on the lower heating value, as for boilers. This sheet does not name the heating value, so enter a GUE of the same kind. For a machine that heats and cools see the reading rest-of-a-reversible-machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50 or Q_cef_2_50, which is W_aux_pro again: count it once. It contains the fans of the indoor units and the pump for hot water.
-  phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest.
+  Q_cons is gas on the lower heating value, as for boilers. This sheet does not name the heating value, so enter a GUE of the same kind. For a machine that heats and cools see the reading rest-of-a-reversible-machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50, Q_cef_2_50 or Q_cef_3_50, which is W_aux_pro again: count it once. It contains the fans of the indoor units and the pump for hot water.
+  phi_rejet goes to the component of the source, for the next hour. waste-water-tank takes Q_fou instead. Backup heaters take Q_rest.
   A machine that warms the air of the rooms brings the refrigerant to them itself (p. 890), so its networks are without water: id_type air, no pipes and no pump. If its indoor units heat and cool independently, heat-moved-between-rooms follows after both runs. See the reading rooms-that-heat-and-cool-at-once.
   Q_ecs is there for the hot-water tank in the next hour (p. 911). See the reading who-takes-the-heat.
+  In the system Facteur 7 (sheet 16.13) such a machine makes hot water from waste water (pp. 1606 and 1645). Take the run hot-water, waste-water as source, and the table for air and water. waste-water-heat-pump-limit runs first, and waste-water-heat-pump-pump has the pump that brings the water. The engine gives no heat of its own to the hot water there (p. 1646), so eta_th_ecs is 0.
 
 constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The sheet compares energies in Wh with powers in W' }
@@ -24,12 +25,14 @@ constants:
   marge_ecs: { unit: K, value: '5', eq: '1390', page: 910, meaning: 'closer than this to its largest temperature, the engine gives no heat for hot water. The name is ours' }
 
 inputs:
-  id_fonction: { unit: choice, one_of: [heating, cooling], meaning: 'the use of this run, printed idfonction. It has the name of the run' }
-  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control, exchanger-of-a-tank-heater, demand-on-a-machine-that-cools], take: one, serves: { exchanger-of-a-tank-heater: heating, demand-on-one-of-several-heaters: heating, generation-control: heating, demand-on-a-machine-that-cools: cooling }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same, generation-control: same }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank, generation-control: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For cooling it is the heat to take out of the rooms, above 0' }
-  en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, generation-control.appel, tank-thermostat, demand-on-a-machine-that-cools.appel], take: one, serves: { tank-thermostat: heating, generation-control.appel: heating, demand-on-one-of-several-heaters.appel: heating, demand-on-a-machine-that-cools.appel: cooling }, run: { generation-control: same, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank, generation-control.appel: heater-without-a-tank }, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For a tank it is 1 in every hour. See the reading electricity-out-of-season' }
+  id_fonction: { unit: choice, one_of: [heating, cooling, hot-water], meaning: 'the use of this run, printed idfonction. It has the name of the run. The sheet knows the first two only. hot-water is for a machine on waste water (p. 1634), which works as in heating: p. 1646 takes the tables for heating' }
+  source: { unit: choice, one_of: [outdoor-air, waste-water], meaning: 'where the machine takes its heat from: outdoor air (p. 890) or, for hot water in the system Facteur 7, waste water (p. 1634), which limits its heat. The name and the words are ours' }
+  Q_req: { unit: Wh, from: [variable-tank-demand.Q_req_sto_base, balance-of-a-water-loop.Q_req_chaud, balance-of-a-water-loop.Q_req_froid, demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control, exchanger-of-a-tank-heater, demand-on-a-machine-that-cools], take: one, serves: { variable-tank-demand.Q_req_sto_base: hot-water, balance-of-a-water-loop.Q_req_chaud: heating, balance-of-a-water-loop.Q_req_froid: cooling, exchanger-of-a-tank-heater: [heating, hot-water], demand-on-one-of-several-heaters: heating, generation-control: heating, demand-on-a-machine-that-cools: cooling }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same, generation-control: same }, only_with: { balance-of-a-water-loop.Q_req_chaud: for-a-water-loop, balance-of-a-water-loop.Q_req_froid: for-a-water-loop, demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank, generation-control: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For cooling it is the heat to take out of the rooms, or out of the water of a loop, above 0' }
+  en_service: { unit: '1', from: [variable-tank-demand, balance-of-a-water-loop.appel_chaud, balance-of-a-water-loop.appel_froid, heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, generation-control.appel, tank-thermostat, demand-on-a-machine-that-cools.appel], take: one, serves: { variable-tank-demand: hot-water, balance-of-a-water-loop.appel_chaud: heating, balance-of-a-water-loop.appel_froid: cooling, tank-thermostat: [heating, hot-water], generation-control.appel: heating, demand-on-one-of-several-heaters.appel: heating, demand-on-a-machine-that-cools.appel: cooling }, run: { generation-control: same, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, only_with: { balance-of-a-water-loop.appel_chaud: for-a-water-loop, balance-of-a-water-loop.appel_froid: for-a-water-loop, heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank, generation-control.appel: heater-without-a-tank }, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For a tank it is 1 in every hour, except for the tank of variable-tank-demand, whose sheet calls the machine only when the tank is not full (p. 1656). See the reading electricity-out-of-season' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 893)' }
   GUE_pc: { unit: '1', from: gas-engine-heat-pump-at-full-load, meaning: 'GUE at full load in this hour, or EER when it cools' }
   Pfou_pc: { unit: W, from: gas-engine-heat-pump-at-full-load, meaning: 'heat that one machine gives then, or takes out when it cools' }
+  Pfou_source_amont_maxi: { unit: W, from: waste-water-heat-pump-limit, serves: { waste-water-heat-pump-limit: hot-water }, meaning: 'greatest heat that one machine can give with its waste water, for a whole hour (p. 1634). No effect with outdoor-air, for example 0' }
   Paux_uext_pc: { unit: W, from: gas-engine-heat-pump-at-full-load, meaning: 'electric power of its outdoor unit then' }
   eta_th_ecs: { unit: '1', from: gas-engine-heat-pump-at-full-load, meaning: 'part of the gas that can serve as heat for hot water. 0 for a machine that makes none, printed ISprod_ECS = 0' }
   Paux_uint_pc: { unit: W, from: gas-engine-heat-pump-part-load-data, meaning: 'electric power of all its indoor units at full load' }
@@ -43,6 +46,7 @@ inputs:
 
 runs:
   heating: { meaning: 'for the rooms, or for a tank that heats them, with heating as id_fonction. The names of the runs are ours' }
+  hot-water: { meaning: 'for a tank with hot water, on waste water (sheet 16.13), with hot-water as id_fonction' }
   cooling: { meaning: 'to cool the rooms, with cooling as id_fonction' }
 
 equations:
@@ -51,9 +55,10 @@ equations:
   Pfou_LRcontmin: { unit: W, eq: '1373', page: 908, is: LRcontmin_util * Pfou_pc, meaning: 'heat at that load' }
   Pgaz_LRcontmin: { unit: W, eq: '1374', page: 908, is: Pfou_LRcontmin / GUE_LRcontmin, meaning: 'gas at that load' }
   Q_req_act: { unit: Wh, eq: '1375', page: 908, is: Q_req / R_dim, meaning: 'heat asked of one machine' }
-  Pfou_LR: { unit: W, eq: '1377', page: 909, is: 'min(Q_req_act / one_hour, Pfou_pc)', meaning: 'heat that one machine gives, averaged over the hour' }
+  Pfou_dispo: { unit: W, eq: '1291', basis: 'Eq. 1291 for extracted air. The name is ours', page: 813, is: "min(Pfou_pc, Pfou_source_amont_maxi) if source == 'waste-water' else Pfou_pc", meaning: 'greatest heat that one machine can give with the source that it has. See the reading limit-of-the-waste-water' }
+  Pfou_LR: { unit: W, eq: '1377', page: 909, is: 'min(Q_req_act / one_hour, Pfou_dispo)', meaning: 'heat that one machine gives, averaged over the hour' }
   LR: { unit: '1', eq: '1376', page: 909, is: Pfou_LR / Pfou_pc, meaning: 'load: the part of what it can give at these temperatures' }
-  Q_rest_act: { unit: Wh, eq: '1378', page: 909, is: Q_req_act - Pfou_pc * one_hour, meaning: 'heat that is still missing, for each machine. See the reading nothing-is-missing' }
+  Q_rest_act: { unit: Wh, eq: '1378', page: 909, is: Q_req_act - Pfou_dispo * one_hour, meaning: 'heat that is still missing, for each machine. See the reading nothing-is-missing' }
   regime:
     unit: choice
     one_of: [rest, continuous, cycling]
@@ -100,12 +105,34 @@ equations:
   Q_ecs: { unit: Wh, eq: '1401', page: 911, is: P_ECS_LR * one_hour * R_dim, meaning: 'heat of all machines that can warm the hot-water tank in the next hour' }
   Q_cef_1_engen: { unit: Wh, eq: '1393', page: 910, is: "Q_cons if id_fonction == 'heating' else 0 * Q_cons", meaning: 'gas for heating, printed Qcef(id_fonction;id_engen). Page 891 numbers gas 1 and gives 50 as the usual value, but 50 is electricity in the table of all generators, where gas is 10 (p. 948). It is gas' }
   Q_cef_2_engen: { unit: Wh, eq: '1393', page: 910, is: "Q_cons if id_fonction == 'cooling' else 0 * Q_cons", meaning: 'gas for cooling' }
+  Q_cef_3_engen: { unit: Wh, eq: '1393', page: 910, is: "Q_cons if id_fonction == 'hot-water' else 0 * Q_cons", meaning: 'gas for hot water, for a machine on waste water. The number 3 is that of p. 1649' }
   Q_cef_1_50: { unit: Wh, basis: 'The table of consumptions by use and kind of energy on p. 893, for which the sheet has no line on electricity', is: "W_aux_pro if id_fonction == 'heating' else 0 * W_aux_pro", meaning: 'electricity for heating. It is W_aux_pro again. See the reading electricity-in-the-table' }
   Q_cef_2_50: { unit: Wh, basis: 'The same', is: "W_aux_pro if id_fonction == 'cooling' else 0 * W_aux_pro", meaning: 'electricity for cooling' }
+  Q_cef_3_50: { unit: Wh, basis: 'The same', is: "W_aux_pro if id_fonction == 'hot-water' else 0 * W_aux_pro", meaning: 'electricity for hot water, for a machine on waste water' }
 
-outputs: [Q_fou, Q_cons, Q_rest, tau_charge, eta_eff, phi_rejet, W_aux_pro, Q_ecs, Q_cef_1_engen, Q_cef_2_engen, Q_cef_1_50, Q_cef_2_50]
+outputs: [Q_fou, Q_cons, Q_rest, tau_charge, eta_eff, phi_rejet, W_aux_pro, Q_ecs, Q_cef_1_engen, Q_cef_2_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_2_50, Q_cef_3_50]
 
 readings:
+  limit-of-the-waste-water:
+    kind: gap
+    question: Can a machine on waste water give no more heat than its waste water allows, and is that then full load?
+    where: 'Pfousource_amont_maxi, p. 1634, with Eqs. 1376 to 1378, p. 909, and Eq. 3002, p. 1619'
+    options:
+      less-heat-at-part-load:
+        says: 'It gives no more. Its load stays what Eq. 1376 says, the heat that it gives against what it can give at these temperatures.'
+      full-load-of-a-smaller-machine:
+        says: 'It gives no more, and that counts as full load, as for an electric machine (Eq. 1291, p. 813, before Eq. 1299). This is not calculated here.'
+        effect: not-calculated
+      no-limit:
+        says: 'It gives what it can at these temperatures. Sheet 8.25 has no input for a limit.'
+        sets:
+          Pfou_dispo: Pfou_pc
+    chosen: less-heat-at-part-load
+    because: >
+      Without the limit the tank would hold less than no water (Eq. 3002), and the machine would take heat that is not there (reason C). Page 1634 also lists a greatest power of the source, in a sheet for both kinds of machine. Against it, that list is headed electric heat pump, and sheet 8.25 has no such input. The number is that of waste-water-tank, by way of waste-water-heat-pump-limit.
+      Eq. 1376 divides by the power at full load, which the temperatures give and not the water, and can be calculated. So the engine slows down or stops for a part of the hour, and burns less gas. Against it, p. 1645 calls the part load the same as in section 8.23, where the limited heat of a machine counts as its full load. That sentence comes before the one that sends the gas engine to sheet 8.25.
+      Two judges who saw only the pages chose the limit apart from each other, 85 and 75 % sure, with the same number, 62 and 60 % sure. One put it in Eq. 1377, as here, and the other before the load.
+    status: No official answer known.
   gas-of-the-starts:
     kind: contradiction
     question: Is the gas that the starts cost part of the gas that is counted?
@@ -131,7 +158,7 @@ readings:
       nothing:
         says: Nothing, 0.
         sets:
-          Q_rest_act: max(0, Q_req_act - Pfou_pc * one_hour)
+          Q_rest_act: max(0, Q_req_act - Pfou_dispo * one_hour)
       less-than-nothing:
         says: The difference, which is then below 0.
         effect: as-printed
@@ -285,7 +312,7 @@ readings:
         in: caller
     chosen: as-other-systems-with-refrigerant
     because: >
-      Page 647 speaks of all systems with a variable flow of refrigerant (DRV) and names no kind of energy, and p. 890 describes this machine with the same words. Pages 668 and 677 send every such system to that sheet. Table 111 has one type for them, 509.
+      Page 647 speaks of all systems with a variable flow of refrigerant (DRV) and names no kind of energy, and p. 890 describes this machine with the same words. Pages 668 and 677 send every such system to that sheet. Table 111 has one type for them, 509. Annexe II (page numbered 45) also says of DRV systems that the smaller need is met by what the generator rejects, and names no kind of energy.
       The formula there leaves the auxiliaries out and takes 60 % of what is consumed (Eq. 978, p. 650), which here is the gas.
       Against it, sheet 8.25 never names sheet 8.16 or type 509: its list has the number 800, which is not in Table 111, with 503 as the usual value (p. 891), the type of an electric heat pump. The 60 % was probably meant for an electric compressor.
       Two judges who saw only the pages chose this apart from each other, 68 and 72 % sure.
@@ -353,6 +380,7 @@ readings:
         sets:
           Q_cef_1_50: 0 * W_aux_pro
           Q_cef_2_50: 0 * W_aux_pro
+          Q_cef_3_50: 0 * W_aux_pro
     chosen: in-column-50
     because: Page 893 calls the table that of consumptions by use and by kind of energy, and Eq. 1056 (p. 688) adds up the tables of the generators. Electricity that is not in it would never be counted. The same choice as in gas-absorption-heat-pump-in-an-hour.
     status: No official answer known.
@@ -433,6 +461,8 @@ readings:
     status: The equation settles it. No official answer known.
 
 domain:
+  - { require: Pfou_source_amont_maxi >= 0, because: 'the source allows some heat or none. 0 is also the filler with outdoor air' }
+  - { require: (source == 'waste-water') == (id_fonction == 'hot-water'), because: 'the sheet on waste water is for hot water only (p. 1634), and sheet 8.25 has no use for hot water on outdoor air (p. 890)' }
   - { require: en_service == 0 or en_service == 1, because: it is an indicator }
   - { require: Q_req >= 0, because: 'the heat that is asked is counted from 0, also for cooling' }
   - { require: en_service == 1 or Q_req == 0, because: 'nothing is asked of a machine that is switched off' }
@@ -448,7 +478,7 @@ properties:
   - name: what is asked is given or still missing
     zero: Q_req - Q_fou - Q_rest
   - name: nothing is given twice
-    true: Q_fou >= 0 and Q_rest >= 0 and (Q_rest == 0 or tau_charge == 1)
+    true: Q_fou >= 0 and Q_rest >= 0 and (Q_rest == 0 or tau_charge == 1 or Q_fou == Pfou_dispo * R_dim * one_hour)
   - name: the heat given is the GUE of the hour times the gas
     zero: Q_fou - eta_eff * Q_cons
   - name: the starts never cost more than a sixteenth of the gas of the lowest load without stops
@@ -471,7 +501,7 @@ properties:
     true: Q_cons == 0 and W_aux_pro == Paux0 * R_dim * one_hour and phi_rejet == 0 and tau_charge == 0 and eta_eff == 0 and Q_ecs == 0
   - name: when it is switched off it uses nothing
     when: en_service == 0
-    true: Q_cons == 0 and W_aux_pro == 0 and Q_ecs == 0 and Q_cef_1_50 == 0 and Q_cef_2_50 == 0
+    true: Q_cons == 0 and W_aux_pro == 0 and Q_ecs == 0 and Q_cef_1_50 == 0 and Q_cef_2_50 == 0 and Q_cef_3_50 == 0
   - name: the electricity lies between that at rest and that of full load, but for the pump
     when: en_service == 1
     true: >
@@ -486,10 +516,13 @@ properties:
     zero: Q_ecs - eta_th_ecs * Pgaz_LR * R_dim * one_hour
   - name: a machine that heats takes heat from the air, and one that cools gives it
     true: phi_rejet >= 0 if id_fonction == 'cooling' else phi_rejet <= 0
+  - name: a machine on waste water gives no more than the water allows
+    when: source == 'waste-water'
+    true: Q_fou <= Pfou_source_amont_maxi * R_dim * one_hour * (1 + 1 / 10 ** 9)
   - name: every energy stands under one use only
-    true: Q_cef_1_engen + Q_cef_2_engen == Q_cons and Q_cef_1_50 + Q_cef_2_50 == W_aux_pro and (Q_cef_1_engen == 0 or id_fonction == 'heating') and (Q_cef_1_50 == 0 or id_fonction == 'heating')
+    true: Q_cef_1_engen + Q_cef_2_engen + Q_cef_3_engen == Q_cons and Q_cef_1_50 + Q_cef_2_50 + Q_cef_3_50 == W_aux_pro and (Q_cef_1_engen == 0 or id_fonction == 'heating') and (Q_cef_1_50 == 0 or id_fonction == 'heating')
   - name: a machine of twice the size, asked for twice as much, gives and uses twice as much
-    scale: { by: '2', of: [Q_req, Pfou_pc, Paux_uext_pc, Paux_uint_pc, Paux0, P_pompe_ecs], grows: [Q_fou, Q_cons, Q_rest, phi_rejet, W_aux_pro, Q_ecs, Q_cef_1_engen, Q_cef_2_engen, Q_cef_1_50, Q_cef_2_50] }
+    scale: { by: '2', of: [Q_req, Pfou_pc, Pfou_source_amont_maxi, Paux_uext_pc, Paux_uint_pc, Paux0, P_pompe_ecs], grows: [Q_fou, Q_cons, Q_rest, phi_rejet, W_aux_pro, Q_ecs, Q_cef_1_engen, Q_cef_2_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_2_50, Q_cef_3_50] }
   - name: on another scale of temperature nothing changes
     shift: { by: '7', of: [theta_aval_ecs, theta_ECS_max, theta_aval_ecs_nom], outputs: [] }
 

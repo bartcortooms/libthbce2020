@@ -20,6 +20,7 @@ how_to_use: >
   Run it once per zone and per hour. First calculate the wind pressure coefficients, the indicator of vertical air
   transfer and the leakage coefficients of each group (Eqs. 138 to 140 and 150, Tables 22 to 24). They do not change during
   the year. Then convert the flows of the ventilation systems to masses (Eqs. 152 to 159 and 162 to 166) and add them up per group.
+  The air that an air handling unit draws out comes from flows-of-an-air-handling-unit if its flow does not follow the need (types 2 and 3), and from supply-ducts-of-an-air-unit if it does (type 4). Both have a result with the name q_m_spec_repris.
   Neither calculation is part of this component. A group has nine openings: a leak and an inlet at each of four places on
   the facades (windward or leeward, low or high), and a leak in the roof. The law of an inlet is that of the component
   air-inlets, repeated here in functions because the balance needs it at every pressure that is tried. The air that
@@ -65,11 +66,11 @@ inputs:
   C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of all facades of the group: Rat_f × C_def_façade of the zone (Eqs. 140 and 150). Table 29 divides it over four places, which this component does' }
   C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of the roof of the group: Rat_t × C_def_toit of the zone (Table 29, p. 152). 0 for a group without a roof' }
   T_AN: { unit: degC, per: group, from: [unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext], take: one, meaning: 'temperature of the air that reaches the inlets of the group: theta_ext, or that of the buffer space it passes first (p. 142, printed T_air_out). See the reading inlets-behind-a-buffer-space. The text has one value per group, also when only some inlets are behind a buffer space' }
-  M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets. In Th-B they count too: see the reading inlets-of-the-project of bbio-ventilation' }
+  M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets. The method has no kind of inlet that follows humidity: the choice of regulation has fixed and self-regulating only, and the module is that of the project. In Th-B they count too: see the reading inlets-of-the-project of bbio-ventilation' }
   M_prime: { unit: m**3/h, per: group, meaning: 'module of their regulation defect (Table 21, printed M′)' }
   r: { unit: '1', per: group, meaning: 'what remains of the flow when it goes backward through the inlets of the group (Eq. 146, p. 148). 1 without an anti-backflow device, 0 when it closes fully. The pages call it a reduction or an attenuation, but it is the share that is left' }
   q_m_spec_souffle: { unit: kg/s, per: group, run: { supply-ducts-of-an-air-unit: neutral }, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, extract-ventilation-of-a-dwelling, supply-fan, natural-and-hybrid-ventilation, ventilation-by-opening-windows], take: all, collect: { sum: system }, only_with: systems-of-this-group, meaning: 'air that ventilation systems blow into the group, all systems together (Eqs. 153, 155, 157, 158 and 162). bbio-ventilation gives it in Th-B, and the component of the installed system in Th-C and Th-D' }
-  q_m_spec_repris: { unit: kg/s, per: group, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit, supply-ducts-of-an-air-unit, extract-ventilation-of-a-dwelling, natural-and-hybrid-ventilation, ventilation-by-opening-windows, ventilation-flows-outside-homes], take: all, run: { flows-of-a-balanced-ventilation-unit: neutral, flows-of-an-air-handling-unit: neutral, supply-ducts-of-an-air-unit: neutral, ventilation-flows-outside-homes: extract }, only_with: { bbio-ventilation: systems-of-this-group, balanced-ventilation-of-a-dwelling: systems-of-this-group, extract-ventilation-of-a-dwelling: systems-of-this-group, natural-and-hybrid-ventilation: systems-of-this-group, ventilation-by-opening-windows: systems-of-this-group, flows-of-an-air-handling-unit: [air-flow-does-not-follow-the-need, systems-of-this-group], supply-ducts-of-an-air-unit: [air-flow-follows-the-need, systems-of-this-group], ventilation-flows-outside-homes: [draws-air-out-only, systems-of-this-group] }, collect: { sum: system }, meaning: 'air that ventilation systems draw out of the group, all systems together, as a negative number (Eqs. 152, 154, 156, 159, 163, 165 and 166). See the reading sign-of-the-extracted-air' }
+  q_m_spec_repris: { unit: kg/s, per: group, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit, supply-ducts-of-an-air-unit, extract-ventilation-of-a-dwelling, natural-and-hybrid-ventilation, ventilation-by-opening-windows, ventilation-flows-outside-homes], take: all, run: { flows-of-a-balanced-ventilation-unit: neutral, flows-of-an-air-handling-unit: neutral, supply-ducts-of-an-air-unit: neutral, ventilation-flows-outside-homes: extract }, only_with: { flows-of-a-balanced-ventilation-unit: systems-of-this-group, bbio-ventilation: systems-of-this-group, balanced-ventilation-of-a-dwelling: systems-of-this-group, extract-ventilation-of-a-dwelling: systems-of-this-group, natural-and-hybrid-ventilation: systems-of-this-group, ventilation-by-opening-windows: systems-of-this-group, flows-of-an-air-handling-unit: [air-flow-does-not-follow-the-need, systems-of-this-group], supply-ducts-of-an-air-unit: [air-flow-follows-the-need, systems-of-this-group], ventilation-flows-outside-homes: [draws-air-out-only, systems-of-this-group] }, collect: { sum: system }, meaning: 'air that ventilation systems draw out of the group, all systems together, as a negative number (Eqs. 152, 154, 156, 159, 163, 165 and 166). See the reading sign-of-the-extracted-air' }
 
 state:
   theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: air temperature of the group at the end of the previous hour (Table 21), initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour. } }
@@ -360,22 +361,22 @@ readings:
           z_0: h_plancher
     chosen: as-printed
     because: >
-      Pages 149 and 152 print z + h_plancher in every altitude, and Table 21 defines z as the altitude of the site. Against
-      it, p. 136 and Table 21 place P_ib at the floor, and Eq. 137 gives that only if altitudes start there. Tables 28 and 29
-      also give the roof a height from the floor. In a zone of one
-      group, or whose groups all have the same air density, the choice moves P_ib and changes no flow. Otherwise it does.
-      As printed, the groups are balanced as if columns of their own air joined them at sea level. A group 1 K warmer than
-      another, at 500 m, is then about 20 Pa apart from it, as much as a wind of 6 to 7 m/s makes between two facades (Table 23,
-      normal exposure). That drives air between the groups and has no physical cause. This is the reading that most needs an official answer.
+      Pages 149 and 152 print z + h_plancher in every altitude, and Table 21 defines z as the altitude of the site. Against it, p. 136 and Table 21 place
+      P_ib at the floor, and Eq. 137 gives that only if altitudes start there. Tables 28 and 29 also give the roof a height from the floor. In a zone of one
+      group, or whose groups all have the same air density, the choice moves P_ib and changes no flow. Otherwise it does. As printed, the groups are
+      balanced as if columns of their own air joined them at sea level. A group 1 K warmer than another, at 500 m, is then about 20 Pa apart from it, as
+      much as a wind of 6 to 7 m/s makes between two facades (Table 23, normal exposure). That drives air between the groups and has no physical cause. This
+      is the reading that most needs an official answer. Two judges who saw only the pages disagree: one chose the print and the other the floor, each 57 %
+      sure.
     in_2012: >
       Pages 184 and 188 print the same altitudes, and p. 172 the same definition of P_ib. This is weak evidence: Table 22,
       p. 174, defines h_zone as the height of the floor above the ground and has no h_plancher, so formulas and table did not match there.
     status: No official answer known. The previous official text prints the same.
     doubt:
       level: high
-      sign: probable-misprint
+      sign: second-reader
       would_choose: from-the-floor
-      against: 'Page 136 and Table 21 place the inside pressure at the floor of the zone. As printed, small temperature differences drive air between groups without a physical cause, more so at high sites.'
+      against: 'Page 136 and Table 21 place the inside pressure at the floor of the zone. As printed, small temperature differences drive air between groups without a physical cause, more so at high sites. One of two judges who saw only the pages chose the floor.'
   heights-of-leaks-and-inlets:
     kind: contradiction
     question: Without vertical air transfer, are the leaks and the inlets at the same heights?
@@ -395,9 +396,9 @@ readings:
           z_h: z_0 + (0.75 if delta_permea_verticale == 1 else R_H_EA) * h_tirage
     chosen: each-its-own
     because: >
-      Pages 149 and 152 print different formulas, and p. 157 takes the pressure difference of the opening concerned.
-      Against it, p. 152 calls the two heights of the leaks similar to those of the inlets, and Eq. 167 writes the same
-      ΔP for a leak and an inlet at one place.
+      Pages 149 and 152 print different formulas, and p. 157 takes the pressure difference of the opening concerned. Against it, p. 152 calls the two
+      heights of the leaks similar to those of the inlets, and Eq. 167 writes the same ΔP for a leak and an inlet at one place. Two judges who saw only the
+      pages chose this apart from each other, 90 and 93 % sure.
     in_2012: Pages 184 and 188 print the same formulas, and Eq. 279, p. 192, the same symbols.
     status: No official answer known. The previous official text prints the same.
     doubt:
@@ -563,9 +564,9 @@ readings:
           rho_AN_m: rho_AN / (1 + we)
     chosen: densities-as-printed
     because: >
-      The equations are explicit. Page 136 calls the mass flows dry air. The factor (1 + ω) / (1 + ω Ma/Mw) gives the density
-      of the mixture, and without its numerator that of the dry air in it. The difference is the humidity itself, 1 % at 0.01 kg/kg.
-      The component group-exchanges takes the flows as dry air, as p. 136 says.
+      The equations are explicit. Page 136 calls the mass flows dry air. The factor (1 + ω) / (1 + ω Ma/Mw) gives the density of the mixture, and without
+      its numerator that of the dry air in it. The difference is the humidity itself, 1 % at 0.01 kg/kg. The component group-exchanges takes the flows as
+      dry air, as p. 136 says. Two judges who saw only the pages chose this apart from each other, 57 and 66 % sure.
     in_2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
     status: No official answer known. The previous official text prints the same.
     doubt:

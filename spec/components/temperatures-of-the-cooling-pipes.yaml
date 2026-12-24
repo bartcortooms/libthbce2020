@@ -31,7 +31,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_sys_fr_em: { unit: Wh, per: emitter, from: [pipes-to-an-air-handling-unit.Q_sys_fr, cooling-need-with-drying.Q_sys_fr_tot_em], take: one, only_with: { cooling-need-with-drying.Q_sys_fr_tot_em: emitter-on-this-network, pipes-to-an-air-handling-unit.Q_sys_fr: air-unit-pipes-that-cool }, meaning: 'cold that the emitter asks of its pipes in this hour, zero or negative, with the cold that dries the air (Eq. 828, p. 529). Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
+  Q_sys_fr_em: { unit: Wh, per: emitter, from: [pipes-to-an-air-handling-unit.Q_sys_fr, cooling-need-with-drying.Q_sys_fr_tot_em], take: one, only_with: { cooling-need-with-drying.Q_sys_fr_tot_em: emitter-on-this-network, pipes-to-an-air-handling-unit.Q_sys_fr: [air-unit-pipes-that-cool, for-the-same-whole] }, meaning: 'cold that the emitter asks of its pipes in this hour, zero or negative, with the cold that dries the air (Eq. 828, p. 529). Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
   theta_i_mean: { unit: degC, from: [pipes-to-an-air-handling-unit.theta_room, group-heat-balance], take: one, run: { group-heat-balance: real-power }, only_with: { pipes-to-an-air-handling-unit.theta_room: air-unit-pipes-that-cool }, meaning: 'average temperature of the air in the group during this hour, printed θi,moy (Table 95, p. 570). It counts only in an hour without demand. See the reading temperature-of-the-room' }
   id_debit_fr:
     unit: choice

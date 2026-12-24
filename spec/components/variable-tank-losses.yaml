@@ -13,7 +13,7 @@ how_to_use: >
   The order of one hour, for each tank of this kind (pp. 1652 to 1662):
   (1) variable-tank-draw, four times, takes the hot water out. It starts from the level and the temperatures at the end of the hour before.
   (2) This component gives the loss and takes it off the water that is left.
-  (3) variable-tank-demand gives the heat that fills the tank again, for heat-pump-at-full-load and heat-pump-in-an-hour, run hot-water.
+  (3) variable-tank-demand gives the heat that fills the tank again, for heat-pump-at-full-load and heat-pump-in-an-hour, run hot-water, or for gas-engine-heat-pump-at-full-load and gas-engine-heat-pump-in-an-hour.
   (4) variable-tank-refill puts the water in that the machine heated, and gives the level and the temperatures at the end of the hour.
   (5) tank-totals adds up, with Pe as phi_pertes and the rest of draw-4. The heater behind the tank, which warms the water as it flows, takes that rest: see tank-draw-with-a-separate-backup. The count of hours in which the tank is too cool is not for a tank with a separate heater (p. 1162).
   All results of the steps (1) to (4) and of the machine are for one tank. tank-totals multiplies its electricity by the number of tanks. For the waste water tank that all of them share, and for the pump at the source, do that before you pass the heat or the electricity on: see waste-water-tank.

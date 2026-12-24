@@ -14,7 +14,7 @@ how_to_use: >
   Run it once per hour for each such tank, after waste-water-of-dwellings and before the heat pump. It works out where the hour before left the tank (p. 1619), so nearly all it needs comes from that hour. The water that arrives in this hour counts in the next.
   Order in the hour: the temperature and the volume of the water at the start of the hour, from the state (the page has the volume first, which gives the same); then the water that is on its way in this hour, theta_c_GW, which the next hour needs.
   theta_amont is the temperature of the source for the machine, and P_max_amont the heat that it can give with the water in this hour.
-  Where several equal hot water tanks, each with its machines, take their heat from this one tank, Q_fou_PAC_1 is the heat of all of them: Q_fou of heat-pump-in-an-hour times the number of tanks. Give the machines of each tank their equal share of P_max_amont.
+  Where several equal hot water tanks, each with its machines, take their heat from this one tank, Q_fou_PAC_1 is the heat of all of them: Q_fou of heat-pump-in-an-hour, or of gas-engine-heat-pump-in-an-hour, times the number of tanks. Give the machines of each tank their equal share of P_max_amont.
   The other system of the sheet, ERS, has a vat with heat exchangers: see waste-water-vat-start. Whether the loss of this tank warms the building: see the reading losses-for-the-rooms. The pump that brings the water to the machine is not here.
 
 constants:
@@ -41,7 +41,7 @@ state:
   Pe_GW_1: { unit: W, from: waste-water-tank.Pe_GW, meaning: what the tank lost in that hour, initial: { is: 0, because: 'Ours. The tank was empty' } }
   V_c_GW_1: { unit: L, from: waste-water-of-dwellings.V_EG_hor, meaning: 'waste water that ran in during that hour, printed Vc_GW(h−1)', initial: { is: 0, because: 'Ours. The first hour has none before it' } }
   theta_c_GW_1: { unit: degC, from: waste-water-tank.theta_c_GW, meaning: 'temperature of that water at the entry of the tank', initial: { is: 33, because: 'Ours. Without effect, because the volume is 0' } }
-  Q_fou_PAC_1: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: hot-water, meaning: 'heat that the heat pump gave to the hot water in that hour, all machines together, printed QfouPAC(h−1). See the reading heat-given-or-heat-taken', initial: { is: 0, because: 'Ours. The machine did not run before the first hour' } }
+  Q_fou_PAC_1: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou], take: one, run: hot-water, meaning: 'heat that the heat pump gave to the hot water in that hour, all machines together, printed QfouPAC(h−1). See the reading heat-given-or-heat-taken', initial: { is: 0, because: 'Ours. The machine did not run before the first hour' } }
 
 equations:
   theta_collecteur: { unit: degC, eq: '3000', page: 1619, is: T_EG_hor, meaning: temperature at the entry of the collecting pipe in the basement }

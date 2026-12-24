@@ -175,18 +175,16 @@ readings:
           theta_ei: theta_ei_eq
     chosen: outdoor-air
     because: >
-      Table 52 does not define θei. Elsewhere the text uses it for outdoors: p. 32 names the mean of the outdoor temperature
-      Te θei,moy, and p. 163 calls the values θei(h) outdoor temperatures. The entering air can come from another group or
-      from a ventilation system, and that does not change what the outside of a wall faces.
+      Table 52 does not define θei. Elsewhere the text uses it for outdoors: p. 32 names the mean of the outdoor temperature Te θei,moy, and p. 163 calls
+      the values θei(h) outdoor temperatures. The entering air can come from another group or from a ventilation system, and that does not change what the
+      outside of a wall faces. Annexe II says it in words: these equivalent temperatures are there for the rise of the outdoor temperature by the sun on
+      transparent and opaque parts (page numbered 42). The entering air has its own symbol, θei,eq (Eq. 338, p. 315). Page 1397 defines θei(h) as the
+      outdoor temperature. Against it, Figure 65 (p. 306) writes θei where the air enters. The FAQ RE2020, the Th-Bat rules and the report of expert group
+      GE7 of 2019 say nothing about the symbol. Two judges who saw only the pages chose this apart from each other, 93 and 95 % sure.
     in_2012: >
       Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and
       differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
-    status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: entering-air
-      against: 'Figure 65 (p. 306) writes this symbol at the place where the air enters the group. The symbol is not defined in the table of the sheet.'
+    status: 'Annexe II settles it. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.'
   sign-of-the-cold-sky:
     kind: contradiction
     question: Is the heat due to the cold sky negative, or a positive loss?

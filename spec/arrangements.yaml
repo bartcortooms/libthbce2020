@@ -10,7 +10,8 @@ makes-hot-water: This heater, machine, tank or generation makes hot water.
 heats-or-cools: 'This heater, or the only heater of this generation, heats rooms and cools them, but never both in one hour (pp. 667 and 813). Not true of the machines of sheet 8.16, which bring heat from one room to another: a VRF system that does so (type 509) and a thermofrigopompe (type 508).'
 rooms-only: This tank serves the heating and nothing else.
 hot-water-only: 'This tank makes hot water and serves nothing else. Of a loop of solar collectors: its heat pump does so.'
-heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms.'
+heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms: see coil-for-the-rooms.'
+coil-for-the-rooms: 'A coil in this solar tank takes heat for the rooms (sheet 9.18). It works after the last draw of hot water, so the last step before any heat comes in is the run coil. The tank itself then serves hot water only for tank-totals (p. 1237).'
 
 on-a-water-loop: 'The machine is a heat pump on the water loop of the building (type 507). It is asked by demand-on-heat-pumps-of-a-water-loop and not by the control of other generations.'
 for-a-water-loop: 'This heater, cooler or tower keeps a water loop at its temperature (p. 637). Its energy counts for the heating or cooling of the rooms, so heats-rooms or cools-rooms is true of it too. It is asked of the heater, also where its generation takes something.'
@@ -28,7 +29,7 @@ co2-heat-pump: 'The heater is a CO2 heat pump of sheet 16.5. It makes hot water 
 on-the-return-of-the-heating: 'The heater is a heat pump water heater of sheet 16.12, which takes its heat from the water that comes back from a floor heating or another loop of 20 to 35 °C (p. 1590). A heat pump on the water loop of a building is not meant.'
 strategic-part-of-a-store: 'This is the calculation of the machine for the strategic tank of a hot water store in two parts (sheet 16.10, p. 1543), the one that the hot water leaves.'
 stock-part-of-a-store: 'The same for the stock tank of such a store, the one that the cold water enters. A machine at full load is calculated once for each of the two.'
-burns-wood: The cogeneration unit burns wood.
+burns-wood: 'The boiler or cogeneration unit burns wood. Also true of a tank or generation whose only fuel is wood.'
 stands-for-a-flue-exchanger: 'The heater is the imaginary wood stove that stands for the heat exchanger in the flue of a real one (sheet 16.2). The real stove is not meant.'
 supply-air-through-a-flue-exchanger: 'The supply fan of this ventilation unit also moves the air through a heat exchanger in the flue of a wood stove (assembly ALLIANCE of sheet 16.2).'
 
@@ -50,11 +51,11 @@ taps-draining-to-this-tank: 'The waste water of these taps runs to this tank or 
 networks-of-this-group: 'The network inside the groups, or the set of tanks, belongs to this group. It is asked of each: the link means those of this group, and no others. Of the pipes to an air handling unit it means the value for this group.'
 networks-on-this-shared-network: 'The network, or the ventilation unit that warms the air, gets its heat or cold from this shared network or from this set of tanks. It is asked of each network: the link means those for which it is true, and no others.'
 systems-of-this-group: 'The ventilation system blows air into this group or draws air out of it. It is asked of each system: the link means those for which it is true, with their flow for this group.'
-in-this-generation: 'The heater, tank, loop of collectors or shared network belongs to this generation, or gets its heat from it. It is asked of each: the link means those for which it is true, and no others.'
+in-this-generation: 'The heater, tank, loop of collectors, water loop or shared network belongs to this generation, or gets its heat from it. A result of a generation itself counts for that generation only. It is asked of each: the link means those for which it is true, and no others.'
 machine-on-this-source: 'The machine takes its heat from this source or gives it there: this outdoor air, ground, water, tower, water loop or unheated space. It is asked of each machine: the link means those for which it is true, and no others.'
 borders-this-space: 'The wall or bridge lies between this group and this buffer space. It is asked of each: the link means those for which it is true, and no others.'
 part-of-this-whole: 'The heater, generation, network, ventilation system, group, car park or lift belongs to the group, zone or building that is being calculated. What serves several zones has a result for each: the link means the one of this zone. It is asked of each result, and the link means those for which it is true, and no others.'
-for-the-same-whole: 'The result was calculated for the same group, zone or building as the one that is being calculated. The result of a building already contains that of its zones, so the two never count together.'
+for-the-same-whole: 'The result was calculated for the same group, zone, building or network as the one that is being calculated. The result of a building already contains that of its zones, so the two never count together.'
 not-for-solar-air: 'The generation is a real one, and not the one that stands for solar air in the second calculation of sheet 16.20, whose energy does not count. In any other building the word is true of every generation.'
 one-group: 'The generation or ventilation unit serves one group. For energy it is asked of the generation that used it, not of the zone or building that adds it up.'
 several-groups: 'The generation serves more than one group, so its energy is shared between them (pp. 948 to 950). It is asked of the generation that used the energy, not of the zone or building that adds it up. The opposite of one-group.'

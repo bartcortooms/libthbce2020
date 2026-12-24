@@ -35,7 +35,7 @@ inputs:
   qv_prim: { unit: m**3/h, from: exchanger-for-hot-water-in-an-hour, meaning: flow on the side of the tank }
   eps_eff: { unit: '1', from: exchanger-for-hot-water-in-an-hour, meaning: effectiveness of the exchanger in this hour }
   theta_entree_ech: { unit: degC, from: exchanger-for-hot-water-in-an-hour, meaning: temperature that the water of the tank must have when it enters the exchanger }
-  V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones are equal (Eq. 1875, p. 1132)' }
+  V_z: { unit: L, from: [passes-of-a-tank.V_z_min, tank-losses.V_z], take: one, serves: {}, only_with: { passes-of-a-tank.V_z_min: second-of-two-tanks }, meaning: 'volume of the smallest zone, printed Vz,min. The four zones are equal (Eq. 1875, p. 1132). With two tanks in a row it is the smallest of both (Eq. 1949, p. 1156)' }
   Q_report_before: { unit: Wh, from: tank-draw-through-an-exchanger.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'heat still missing after the pass before. The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
 
 runs:

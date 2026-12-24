@@ -1,6 +1,6 @@
 id: temperature-of-a-generation
 title: Temperature at which the heaters must work
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -110,7 +110,7 @@ readings:
     status: No official answer known.
   one-shared-network-or-several:
     kind: gap
-    question: Do two groups of a house that share a heater have one network between them and the heater, or one each?
+    question: Do two heating networks of a house that share a heater, of two groups or of one, have one shared network between them and the heater, or one each?
     where: §8.9.1, p. 588, and §8.10.1, p. 603, with the notes on pp. 595 and 607
     options:
       one:
@@ -125,7 +125,7 @@ readings:
       generation may have several shared networks. The notes speak of one component with a length of 0. In a house the water of a heated floor and of
       radiators comes back to the same heater, and mixes. Against it, Eq. 1012 weighs the air by demand, and with one network that has no effect: a group
       without demand then counts as much as one that is heated. If the pipes really are separate up to the heater, or each group has its own indoor unit,
-      one each is as good a description. With one group there is no difference. The lists of inputs decide, so no formula changes. For the option chosen: p.
+      one each is as good a description. With one heating network there is no difference. One group with a floor heating and radiators has two, and there it counts: an invented house of 108 m² with a heat pump has a Cep of 46.43 with one and 46.47 with one each. The lists of inputs decide, so no formula changes. For the option chosen: p.
       595 describes individual heating by one such component with a length of 0.
     in_2012: The same rules and notes (pp. 572, 579, 584 and 588).
     status: No official answer known.
@@ -178,7 +178,12 @@ readings:
             else (theta_aval_ch_1 if Q_req_tot_ar_ch > Q_req_tot_sr_ch
             else max_over(dp, theta_moy))))
     chosen: only-without-new-demand
-    because: The sentence is shorter than the equation, and does not name the condition. The equation does. A heater that is too weak for days would otherwise keep one temperature all that time, whatever the weather.
+    because: >
+      The sentence is shorter than the equation, and does not name the condition. The equation does. A heater that is too weak for days would otherwise keep
+      one temperature all that time, whatever the weather. Annexe II (page numbered 44) lets the efficiency follow the temperature of the water, hour by
+      hour, and names no exception for heat left over. The report of expert group GE7 of 2019 (p. 35) speaks of heat carried over, and not of its
+      temperature. The FAQ RE2020 and the Th-Bat rules say nothing about it. Two judges who saw only the pages chose this apart from each other, 84 and 82 %
+      sure.
     in_2012: The same sentence (p. 650) and the same equation (Eq. 1057, p. 651).
     status: The text itself settles it.
     doubt:
@@ -265,6 +270,7 @@ domain:
   - { require: Q_sys_ch >= 0, per: dp, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }
   - { require: i_relance == 0 or i_relance == 1, per: dp, because: it is an indicator }
   - { require: A_dess_ch >= 0, per: dp, because: it is a floor area }
+  - { require: "id_type == 'air' or theta_dist_ch_max > 0", because: 'water in pipes that heat has a design temperature above 0 °C (Eq. 900, p. 597). Networks with air have 0 here (Eq. 895, p. 595), so with 0 the word water is wrong, or the design temperature is missing' }
   - { require: A_dess_tot > 0, because: 'Eq. 990 divides by it' }
   - { require: theta_wm_ch >= 0 and theta_wm_ch <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }
   - { require: theta_wm_ecs >= 0 and theta_wm_ecs <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }

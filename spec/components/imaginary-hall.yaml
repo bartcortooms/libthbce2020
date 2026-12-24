@@ -15,10 +15,10 @@ summary: >
   gains and without mass. Its air is the mixture of what the groups give to it in this hour. This component calculates the temperature and the humidity of that mixture.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per zone and per hour, but only if at least one group gives air to the hall and the zone has no real hall (a circulation group, p. 158).
+  Run it once per zone and per hour, in the Bbio, the energy use and the summer comfort alike, but only if at least one group gives air to the hall and the zone has no real hall (a circulation group, p. 158).
   The order within an hour is that of p. 134: first zone-air-balance, then the heat balance of every group that gives air to the hall (q_m_hall < 0), then this component,
   then the groups that receive air. Those take theta_hall and omega_hall in air-entering-a-group. A zone of one group needs none of this.
-  In exact numbers a group then takes no air from the hall if none gives any. A solved balance can leave a trace, such as 1e-12 kg/s in one group: ignore it.
+  In exact numbers a group then takes no air from the hall if none gives any. A solved balance can leave a trace, such as 1e-12 kg/s in one group: ignore it. We take less than 1e-9 kg/s as nothing. That limit is ours.
   A zone has at most one real hall (p. 158). It is calculated like any other group, between the two others. Each group that gives it air is then a flow of its own.
 
 indexes:

@@ -33,7 +33,7 @@ inputs:
   id_fonction_ch: { unit: '1', from: pipes-to-an-air-handling-unit, meaning: '1 if the network heats, 0 if it cools' }
   Q_sys_ch_CTA: { unit: Wh, from: pipes-to-an-air-handling-unit.Q_sys_ch, meaning: heat that the coils ask for in this hour }
   Q_sys_fr_CTA: { unit: Wh, from: pipes-to-an-air-handling-unit.Q_sys_fr, meaning: 'cold that the coil asks for, zero or negative' }
-  Rat_surf: { unit: '1', per: group, from: pipes-to-an-air-handling-unit, meaning: 'share of the group in the highest flows (Eq. 944, p. 616)' }
+  Rat_surf: { unit: '1', per: group, from: pipes-to-an-air-handling-unit, only_with: for-the-same-whole, meaning: 'share of the group in the highest flows (Eq. 944, p. 616)' }
   theta_room: { unit: degC, from: pipes-to-an-air-handling-unit, meaning: 'conventional temperature around the pipes inside the heated volume, 20 °C if the network heats and 26 °C if it cools (Table 105, p. 620)' }
   theta_dep: { unit: degC, from: [temperatures-of-the-heating-pipes, temperatures-of-the-cooling-pipes], take: one, meaning: 'temperature of the water that leaves for the coils. No effect with none' }
   theta_ret: { unit: degC, from: [temperatures-of-the-heating-pipes, temperatures-of-the-cooling-pipes], take: one, meaning: 'temperature of the water that comes back. No effect with none' }

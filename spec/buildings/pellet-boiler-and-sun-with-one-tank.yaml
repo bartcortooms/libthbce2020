@@ -1,0 +1,153 @@
+title: A pellet boiler and the sun with one tank for hot water and heating
+about: 'One home. Solar collectors warm the lower part of a storage tank, and a pellet boiler its upper part. Hot water leaves at the top. A coil in the tank gives heat to the radiators (a combined solar system). What the tank cannot give to the rooms comes from the same boiler, without the tank.'
+
+things:
+  building:
+    is: the home, with its weather, people and pipes
+    words: [one-group, not-in-the-homes, not-for-solar-air]
+    runs: { energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, cooling-lump-sum: all, wood-by-heater-and-fuel: all, demand-of-a-group-on-the-generators: all, temperatures-of-the-heating-pipes: all, legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-day-totals: all, season-running-sums: all, season-of-a-generation: all, running-season-of-a-group: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, heating-and-cooling-need: all, hot-water-needs: all, hot-water-pipes-of-a-group: all }
+  generation:
+    is: the heat generation of the home
+    part_of: building
+    words: [heats-rooms, makes-hot-water, burns-wood]
+    words_for: { heating: [in-a-cascade], hot-water: [not-in-a-cascade] }
+    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, recovered-losses: all, heat-of-several-heaters: [heating] }
+  tank:
+    is: the solar tank, with a coil for the rooms
+    part_of: generation
+    words: [heats-rooms, makes-hot-water, coil-for-the-rooms, burns-wood, backup-in-the-tank, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, coil, base, heating], heating-from-a-solar-tank: all, tank-thermostat-of-a-backup: all, tank-totals: all }
+  loop:
+    is: the solar collectors with their pump and exchanger
+    part_of: generation
+    with: [tank]
+    words: [heats-rooms, makes-hot-water]
+    runs: { solar-loop: all, tank-temperature-at-the-exchanger: [base] }
+  boiler:
+    is: the pellet boiler. It warms the upper part of the tank, and then helps to heat the rooms
+    part_of: tank
+    after: [tank]
+    words: [heats-rooms, makes-hot-water, main-heater, backup-heater, burns-wood, heater-before-this-one]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { combustion-boiler: all, boiler-performance: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [backup], tank-temperature-at-the-exchanger: [backup], yearly-energy-of-a-generation: [heater], yearly-efficiency-of-a-heater: all }
+
+has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
+  - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the home has its own generation, so the shared network has length 0 and no pump: no losses and no electricity' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine. The sheet is only for groups without cooling, so it is not for rooms that another system cools' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank warms the hot water: the hot water itself is drawn, which Eq. 1773 counts by its volume. The coil for the rooms has a sheet of its own (p. 1217)' }
+  - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the sun and the boiler give their heat inside the tank, through an exchanger each, and not through water that enters higher up' }
+  - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
+  - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'the heating takes its heat from the tank through a coil inside it, and not through an exchanger beside it, so there is no pump for one' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+  - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the heater of the tank is a boiler. Eq. 1291 has this limit for a heat pump on extracted air only' }
+  - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
+  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: 1392, because: 'No cogeneration unit stands here, so Eq. 2520 adds up nothing. The electricity of solar panels is counted apart, in Eq. 2523' }
+
+expected:
+  - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: 668 }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-of-several-heaters@generation/heating.Q_fou_tot, page: '673, 677' }
+  - { input: generation-control@generation/heating.id_encl, from: without-effect, page: 670, because: 'this run is for the rooms' }
+  - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-of-several-heaters@generation/heating.Q_cef_50_compte], page: '670, 688' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals@tank.Q_cef_3_engen, solar-loop@loop.Q_cef_1_50, solar-loop@loop.Q_cef_3_50], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1170, 1237, 1389', because: 'With one group nothing is shared out. The cells are the electricity of the generation for each use, the wood for the rooms and for the tank, and the pump of the collectors, which Eq. 2151 shares between the two uses' }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@building.W_rechauffe, page: 688, because: 'Eq. 1057 adds the electricity of a heater in the shared hot water pipes to the generation that supplies them. This is the only generation that makes hot water here. Without a loop the result is 0' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: solar-loop@loop.theta_amb, from: air-around-the-generation@building.theta_amb, page: '670, 1156' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: 1159 }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: 1160, because: 'the tank serves hot water only' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: '1163, 1237', because: 'id_fou_sto is hot-water here: the tank counts for hot water alone, and the heat of the coil goes to the cascade' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: 1159 }
+  - { input: tank-totals@tank.Q_cons, from: combustion-boiler@boiler.Q_cef_3_engen, page: '708, 1163, 1237', because: 'the wood of the first call, for hot water' }
+  - { input: tank-totals@tank.theta_c_base, from: nothing, page: '1162, 1234', because: 'the setpoint of the backup is 55 °C for this installation (Eq. 2145), so no component gives it' }
+  - { input: solar-loop@loop.Q_req_ch, from: generation-control@generation/heating.Q_req, page: '1237', because: 'Eq. 2151 shares the electricity of the pump by the two demands' }
+  - { input: solar-loop@loop.Q_req_ecs, from: generation-control@generation/hot-water.Q_req, page: '1237', because: 'the same' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_1, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_2, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_3, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.V_4, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-losses@tank.theta_amb, from: air-around-the-generation@building.theta_amb, page: '1087, 1092' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@building.theta_depart_prim_e, page: '1105, 1159' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1091, 1105', because: 'all zones are V/4 here' }
+  - { input: tank-thermostat-of-a-backup@tank.theta_c_ap, from: nothing, page: '1234', because: 'Eq. 2145 gives 55 °C' }
+  - { input: tank-thermostat-of-a-backup@tank.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-thermostat-of-a-backup@tank.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-thermostat-of-a-backup@tank.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-thermostat-of-a-backup@tank.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
+  - { input: tank-totals@tank.phi_vc_base, from: combustion-boiler@boiler.phi_vc, page: '708, 1163, 1237', because: 'the losses in both calls' }
+  - { input: tank-totals@tank.W_aux_pro, from: combustion-boiler@boiler.Q_cef_3_50, page: '708, 1163, 1237', because: 'the electricity of the first call' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 1159' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [heating-from-a-solar-tank@tank.Q_puise_ch_SSC, combustion-boiler@boiler.Q_fou_ch], page: '673, 1218, 1237', because: 'The tank is the first heater of the cascade and has given what its coil took out. The boiler is the second, with its second call' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: [tank-totals@tank.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '708, 1163, 1237', because: 'the tank books nothing under heating, so its part is 0. What the second call of the boiler uses is for the rooms' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: [tank-totals@tank.Q_cef_1_engen, combustion-boiler@boiler.Q_cef_1_engen], page: '708, 1163, 1237', because: 'the same for the wood' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '1163, 1237' }
+  - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr, solar-loop@loop.phi_vc], page: '673, 688, 1163, 1170', because: 'The losses of the boiler, in both of its calls, are in phi_vc_gnr, because its results hold for the whole hour. The page shows no place for those of the loop: see the solar water heater' }
+  - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '688', because: 'The hot water of this generation comes from a tank, whose rest does not count here: see the reading rest-of-a-tank' }
+  - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: '673, 681', because: 'what the last heater of the cascade leaves is the heat still missing (Eq. 1034)' }
+  - { input: wood-by-heater-and-fuel@building.Q, from: [heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals@tank.Q_cef_3_engen], page: '1374, 1376', because: 'the wood that counts, the same two amounts as in energy-use-of-a-zone-or-building' }
+  - { input: heating-from-a-solar-tank@tank.V_1, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: heating-from-a-solar-tank@tank.theta_b1_drawn, from: tank-zones@tank/draw-4.theta_b1, page: '1217, 1235', because: 'after the last draw of hot water' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b1_drawn, from: tank-zones@tank/coil.theta_b1, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.theta_b1_drawn, from: tank-zones@tank/coil.theta_b1, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.V_1, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|coil|heating.phi_pertes_1, from: nothing, page: '1104, 1236, 1237', because: '0: the losses of the hour count once, in the run base' }
+  - { input: tank-zones@tank/base.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: '1097, 1236' }
+  - { input: heating-from-a-solar-tank@tank.V_2, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: heating-from-a-solar-tank@tank.theta_b2_drawn, from: tank-zones@tank/draw-4.theta_b2, page: '1217, 1235', because: 'after the last draw of hot water' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b2_drawn, from: tank-zones@tank/coil.theta_b2, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.theta_b2_drawn, from: tank-zones@tank/coil.theta_b2, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.V_2, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|coil|heating.phi_pertes_2, from: nothing, page: '1104, 1236, 1237', because: '0: the losses of the hour count once, in the run base' }
+  - { input: tank-zones@tank/base.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: '1097, 1236' }
+  - { input: heating-from-a-solar-tank@tank.V_3, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: heating-from-a-solar-tank@tank.theta_b3_drawn, from: tank-zones@tank/draw-4.theta_b3, page: '1217, 1235', because: 'after the last draw of hot water' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b3_drawn, from: tank-zones@tank/coil.theta_b3, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.theta_b3_drawn, from: tank-zones@tank/coil.theta_b3, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.V_3, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|coil|heating.phi_pertes_3, from: nothing, page: '1104, 1236, 1237', because: '0: the losses of the hour count once, in the run base' }
+  - { input: tank-zones@tank/base.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: '1097, 1236' }
+  - { input: heating-from-a-solar-tank@tank.V_4, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: heating-from-a-solar-tank@tank.theta_b4_drawn, from: tank-zones@tank/draw-4.theta_b4, page: '1217, 1235', because: 'after the last draw of hot water' }
+  - { input: tank-temperature-at-the-exchanger@loop/base.theta_b4_drawn, from: tank-zones@tank/coil.theta_b4, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.theta_b4_drawn, from: tank-zones@tank/coil.theta_b4, page: '1097, 1236', because: 'Eq. 1785 and the note on p. 1236: after the draws and the coil, before any heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@boiler/backup.V_4, from: tank-losses@tank.V_z, page: '1091' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|coil|heating.phi_pertes_4, from: nothing, page: '1104, 1236, 1237', because: '0: the losses of the hour count once, in the run base' }
+  - { input: tank-zones@tank/base.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: '1097, 1236' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|coil|heating.Q_inj_1, from: nothing, page: '1160, 1236', because: 'only the sun warms zone 1' }
+  - { input: tank-zones@tank/base.Q_inj_1, from: solar-loop@loop.Q_sol, page: '1160, 1236' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|base.Q_inj_ap, from: nothing, page: '1161, 1236' }
+  - { input: tank-zones@tank/coil.Q_inj_ap, from: heating-from-a-solar-tank@tank.Q_i_ech, page: '1236', because: 'what the coil takes out, below 0, in its zone' }
+  - { input: tank-zones@tank/heating.Q_inj_ap, from: combustion-boiler@boiler.Q_fou_ecs, page: '1151, 1237', because: 'only the heat of the first call goes into the tank' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1105, 1159' }
+  - { input: tank-zones@tank/coil|base|heating.theta_entrant, from: without-effect, page: '1097', because: 'no water enters in these runs' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: tank-thermostat-of-a-backup@tank.Q_req_sto_ap, page: '1236, 1237', because: 'the first call: the thermostat of the backup' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: demand-on-one-of-several-heaters@boiler/heating.Q_req, page: '681, 1237', because: 'the second call (Eq. 2150): what the coil could not give' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: exchanger-of-a-tank-heater@boiler/backup.theta_aval, page: '1149, 1237' }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: '1237', because: 'the reading temperature-of-the-second-call of heating-from-a-solar-tank: this heat does not go through the exchanger' }
+  - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670' }
+  - { input: demand-on-one-of-several-heaters@boiler/heating.Q_rest_prec, from: heating-from-a-solar-tank@tank.Q_rest_ch, page: '679, 1218, 1237', because: 'the tank is the heater before the boiler, and its coil left this' }
+  - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: combustion-boiler@boiler.R_fonctecs, page: '673, 698', because: 'the time that the boiler needed in this hour for the tank. It does not depend on the demand of the rooms, so there is no circle' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.Q_req_sto, from: tank-thermostat-of-a-backup@tank.Q_req_sto_ap, page: '1149' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.theta_injecte_base, from: without-effect, page: '1098, 1161', because: 'the boiler warms the tank through an exchanger, not through pipes into its top' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.P_max, from: nothing, page: '704, 1149', because: 'The pages give the exchanger no greatest power. By the reading rise-through-the-exchanger of exchanger-of-a-tank-heater the heat is limited to what the heater can give, and for a boiler we enter its nominal power' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@boiler/backup.theta_b_moy_ech, page: '1098' }
+  - { input: solar-loop@loop.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@loop/base.theta_b_moy_ech, page: '1168, 1236' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: '697, 959' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: '697, 959' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: 'this heater does not cool' }
+  - { input: recovered-losses@generation.phi_dec_vc_sto, from: nothing, page: '1338', because: 'no decentralised tanks or heaters behind a central production' }
+  - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'no decentralised tanks or heaters behind a central production' }
+  - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1366, 1394', because: 'electricity once, as what is imported of it for each use, and the other kinds as they are used' }
+  - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, electricity-of-appliances@building.W_cef_mobilier], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1392, 1394', because: 'electricity per use. The plug loads come on top (Eq. 2519)' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'empty list: there is no other building' }

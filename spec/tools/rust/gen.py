@@ -196,6 +196,8 @@ class Gen:
             for a, b in zip(sides, sides[1:]):
                 if a[0] in 'cw':
                     self.join(a, b)
+                elif a[0] == b[0] == 'b' and len(sides) == 2 and isinstance(n.ops[0], (ast.Eq, ast.NotEq)):
+                    pass        # both conditions hold, or neither does
                 elif a[0] != 'n' or b[0] != 'n':
                     raise Untranslatable(f'comparison of {a} and {b}: {ast.unparse(n)[:60]}')
             return ('b',)

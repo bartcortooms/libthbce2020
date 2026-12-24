@@ -6,14 +6,14 @@ Places where Annexe III, as printed, contradicts itself, leaves something out, o
 
 This file is written by `tools/issues.py` from the `readings` of the components that have a row in [STATUS.md](STATUS.md). Change the component, not this file. The reasons and the formulas of every option are in the component.
 
-**How far to trust this list.** On 24 December 2026 every claim here that the text is silent or wrong went to an AI agent that did not know our choice and searched the whole document for an answer. We had called 1196 places gaps and 261 errors. For 295 gaps (25 %) the text does answer the question, nearly always as we chose, and they now stand under unclear wording. 94 more are contradictions. Of the errors, 13 were no more than unclear wording and 14 were contradictions. Each claim had one such reader, so some mistakes will be left.
+**How far to trust this list.** On 24 December 2026 every claim here that the text is silent or wrong went to an AI agent that did not know our choice and searched the whole document for an answer. We had called 1214 places gaps and 261 errors. For 295 gaps (24 %) the text does answer the question, nearly always as we chose, and they now stand under unclear wording. 94 more are contradictions. Of the errors, 13 were no more than unclear wording and 14 were contradictions. Each claim had one such reader, so some mistakes will be left.
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1028 |
-| Gaps | The text does not say what to do, or leaves something undefined | 824 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 930 |
+| Contradictions | Two places in the text disagree | 1029 |
+| Gaps | The text does not say what to do, or leaves something undefined | 826 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 935 |
 
 ## Errors
 
@@ -244,7 +244,7 @@ Status: No official answer known. It does not touch the Bbio, because H_vent is 
 
 ### Is the default efficiency a percentage or a number below 1?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `percent-or-fraction` · Eqs. 1072 and 1073, p. 701, against Table 114, pp. 695–696, and Eqs. 1078, 1079 and 1087, pp. 703 and 705
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `percent-or-fraction` · Eqs. 1072 and 1073, p. 701, against Table 114, pp. 695–696, and Eqs. 1078, 1079 and 1087, pp. 703 and 705
 
 - `percent` **(chosen)**: A percentage. Do not divide by 100. A gas boiler of 22 kW has 85.9 %.
 - `as-printed`: A number below 1. The same boiler has 0.859.
@@ -255,7 +255,7 @@ Status: No official answer known. The table and three equations agree.
 
 ### Is c5 in the default loss a percentage?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `default-loss-while-idle` · Eq. 1074 and Table 118, p. 701
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `default-loss-while-idle` · Eq. 1074 and Table 118, p. 701
 
 - `percent` **(chosen)**: Yes. Divide by 100. A boiler of 22 kW loses 256 W while idle.
 - `as-printed`: No, as the equation stands. The same boiler loses 25.6 kW while idle, more than it can give.
@@ -439,7 +439,7 @@ Status: Page 1784 settles it. No official correction known.
 
 ### Which two electric powers does a boiler between part load and full load lie between?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-when-modulating` · Eq. 1096, p. 706, against Eqs. 1093, 1095 and 1097, pp. 705–706
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-when-modulating` · Eq. 1096, p. 706, against Eqs. 1093, 1095 and 1097, pp. 705–706
 
 - `part-load-to-full-load` **(chosen)**: Waux_int and Waux_nom.
 - `as-printed`: Wveille and Waux_min, as in Eq. 1093.
@@ -452,7 +452,7 @@ Status: No official answer known.
 
 ### What is left over with several equal boilers, the demand less the heat of one or of all?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-of-several-boilers` · Eqs. 1085 and 1103, pp. 704 and 706, with R_dim on p. 708
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `rest-of-several-boilers` · Eqs. 1085 and 1103, pp. 704 and 706, with R_dim on p. 708
 
 - `heat-of-all` **(chosen)**: Of all.
 - `as-printed`: Of one, and the result is then multiplied by their number, as p. 708 asks for every energy.
@@ -3402,7 +3402,7 @@ Status: No official answer known.
 
 ### Does the default loss jump at 400 kW?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `loss-above-400-kW` · c5 and c6 in Table 118, p. 701, against c1 to c4
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `loss-above-400-kW` · c5 and c6 in Table 118, p. 701, against c1 to c4
 
 - `as-printed` **(chosen)**: Yes. It is 0.36 % of the power at 400 kW and 4 % just above, 1.5 kW and 16 kW.
 - `value-at-400-kW`: No. Above 400 kW the percentage stays that of 400 kW, as the efficiencies do.
@@ -3414,12 +3414,12 @@ Status: No official answer known.
 
 ### Is an entered efficiency of exactly 100 % refused?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `efficiency-of-exactly-100` · p. 700, the sentence against the message
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `efficiency-of-exactly-100` · p. 700, the sentence against the message
 
 - `refused` **(chosen)**: Yes, as the message says.
 - `accepted`: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
 
-In 2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For boilers the first tests the efficiency at the lowest water temperature. See the reading efficiency-above-100 of combustion-boiler.
+In 2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For gas and oil boilers the first tests the efficiency at the lowest water temperature. For wood boilers the second takes the efficiency as measured. See the reading efficiency-above-100 of combustion-boiler.
 
 Status: No official answer known.
 
@@ -4096,7 +4096,7 @@ Status: No step of the sheet has the limit, and Eq. 1779 has it for ordinary tan
 
 ### Does each service count its losses and electricity over the whole hour, also when the boiler serves both?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-counted-twice` · Eqs. 1092 to 1097, pp. 705–706, and 1104 to 1109, p. 707, against Rfonctecs in Table 114, p. 698, and p. 667, Eq. 1104, and sheet 8.20, pp. 721–724
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `rest-counted-twice` · Eqs. 1092 to 1097, pp. 705–706, and 1104 to 1109, p. 707, against Rfonctecs in Table 114, p. 698, and p. 667, Eq. 1104, and sheet 8.20, pp. 721–724
 
 - `as-printed`: Yes. Hot water counts the rest of its hour at standby, and heating does so again. The ranges of heating are also those of a whole hour, whatever the hot water has used.
 - `shared-when-both-can-run` **(chosen)**: Not in an hour in which the boiler can also heat. Hot water then counts only its part of the hour, R_fonctecs, at full power, and heating the part that is left. If the boiler can only make hot water, the formulas hold as printed.
@@ -4109,7 +4109,7 @@ Status: No official answer known. Medium confidence.
 
 ### What does heating use in an hour that hot water takes completely?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `hour-taken-by-hot-water` · Eqs. 1102 and 1109, pp. 706–707, against pp. 677 and 686
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `hour-taken-by-hot-water` · Eqs. 1102 and 1109, pp. 706–707, against pp. 677 and 686
 
 - `nothing` **(chosen)**: Nothing. The boiler is not called for heating, so the load, the losses and the electricity of heating are 0.
 - `standby`: The electricity of an hour at rest, as Eq. 1109 gives when the boiler sheet is read alone. The load is 0.
@@ -4121,7 +4121,7 @@ Status: No official answer known. Sheet 8.17 answers it.
 
 ### Are the losses at rest divided by PCSI to find the fuel?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `fuel-for-losses-at-rest` · Eqs. 1090 and 1108, pp. 705 and 707, against Eq. 1098, p. 706
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `fuel-for-losses-at-rest` · Eqs. 1090 and 1108, pp. 705 and 707, against Eq. 1098, p. 706
 
 - `not-divided` **(chosen)**: No, as printed.
 - `divided`: Yes, as in an hour in which the boiler works.
@@ -4133,18 +4133,18 @@ Status: No official answer known.
 
 ### Can a boiler that does not condense work with water of 30 °C?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `lowest-temperature-of-a-classic-boiler` · §8.19.3.1.2, p. 699, against the default of θfonct_min in Table 114, p. 696
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `lowest-temperature-of-a-classic-boiler` · §8.19.3.1.2, p. 699, against the default of θfonct_min in Table 114, p. 696
 
-- `by-kind` **(chosen)**: No. Its water is at least at 40 °C.
-- `thirty-for-all`: Yes, as the default in the table says.
+- `by-kind` **(chosen)**: No. Its water is at least at 40 °C, and that of a wood boiler at 70 °C.
+- `thirty-for-all`: Yes, as the default in the table says, for every boiler. That holds for a wood boiler too.
 
-In 2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one.
+In 2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one. A wood boiler has 70 °C there too.
 
 Status: The text itself settles it.
 
 ### Does warmer water make the boiler better or worse?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `figure-of-the-correction` · Figure 113 against Eqs. 1078 and 1079, p. 703
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `figure-of-the-correction` · Figure 113 against Eqs. 1078 and 1079, p. 703
 
 - `worse` **(chosen)**: Worse, as the equations say.
 - `better`: Better, as the rising line of the figure shows. The sign of the correction changes.
@@ -4155,7 +4155,7 @@ Status: The text itself settles it.
 
 ### Is the load of heating multiplied by the part of the hour that is left once or twice?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `load-weighted-again` · Eq. 1114, p. 707, against the sums after each call on pp. 677 and 686
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `load-weighted-again` · Eq. 1114, p. 707, against the sums after each call on pp. 677 and 686
 
 - `once` **(chosen)**: Once, in Eq. 1114. The result is the load of the whole hour.
 - `again`: Twice. The sums multiply the result of Eq. 1114 by Rpui,dispo and add it to the load of hot water.
@@ -4166,7 +4166,7 @@ Status: No official answer known.
 
 ### Does all electricity of the boiler warm the house?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-in-the-heat` · Eq. 1118 against the sentences of §8.19.3.6, p. 708
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-in-the-heat` · Eq. 1118 against the sentences of §8.19.3.6, p. 708
 
 - `all` **(chosen)**: Yes, as printed, at any load.
 - `nothing`: No. Only the losses through the walls do.
@@ -6035,6 +6035,16 @@ Status: No official answer known. The previous official text says on and off.
 In 2012: The same sentence and the same title (p. 859).
 
 Status: The equation settles it. No official answer known.
+
+### Which temperature is that of the source if the machine takes its heat from waste water (system Facteur 7, sheet 16.13)?
+
+[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `source-of-a-machine-on-waste-water` · Pages 1607, 1616, 1620 and 1634, against θamont, p. 890, and Figure 169, p. 899
+
+- `water-in-the-tank` **(chosen)**: That of the waste water in its tank in this hour, θamont of p. 1620. The columns of the table are still those of p. 899. Warmer than 20 °C, the column of 20 °C holds.
+- `outdoor-air`: That of the outdoor air, as for the other machines of sheet 8.25. Pass it as theta_amont.
+- `always-7-degrees`: 7 °C in every hour, the point that p. 1646 names. Pass it as theta_amont.
+
+Status: Pages 1616, 1620 and 1634 settle the temperature. No official answer known on the columns.
 
 ### Do the GUE and the gas change when the outdoor air is colder than −3 °C?
 
@@ -8944,6 +8954,8 @@ Status: The equation. No official answer known. It changes only this result, not
 - `equations` **(chosen)**: The mean of 24 hours drives the two-week mass and the mean of 14 days the yearly mass.
 - `figure`: The figure draws the 14-day mean beside the two-week mass and the 24-hour mean beside the yearly mass.
 
+In 2012: The method has no such storage. Only the comfort of the hottest day gets a correction for two weeks, in one formula (p. 1163).
+
 Status: No official answer known.
 
 ### Do the slow masses advance every hour, or once per day and once per 14 days?
@@ -8952,6 +8964,8 @@ Status: No official answer known.
 
 - `every-hour` **(chosen)**: Eqs. 354 and 358 go from hour h-1 to hour h, and 3.6 converts a step of one hour.
 - `once-per-period`: The text speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days. Then one step lasts 24 or 336 hours, and the previous temperatures are 24 and 336 hours old. This component would then run once per period, and its heat flows would hold for the whole period.
+
+In 2012: The method has no such storage. Only the comfort of the hottest day gets a correction for two weeks, in one formula (p. 1163).
 
 Status: No official answer known.
 
@@ -13469,7 +13483,7 @@ Status: No official answer known.
 
 ### If a boiler is sold with its hot water tank, where does the loss of the tank count?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `tank-sold-with-the-boiler` · Q_po_30, pp. 696, 700 and 701, and UA_S, p. 1091
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `tank-sold-with-the-boiler` · Q_po_30, pp. 696, 700 and 701, and UA_S, p. 1091
 
 - `in-the-tank` **(chosen)**: In UA_S of the tank only. No formula changes. The caller gives Q_po_30 without the tank.
 - `in-the-boiler`: In Q_po_30 only. No formula changes. The caller gives the loss of the whole appliance here, and a UA_S of 0 in tank-losses.
@@ -13479,7 +13493,7 @@ Status: No official answer known. A boiler without a tank, or with a tank of its
 
 ### What does the electric power without load contain?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `content-of-the-power-at-rest` · Wveille in Table 114, p. 696, and p. 701
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `content-of-the-power-at-rest` · Wveille in Table 114, p. 696, and p. 701
 
 - `whole-appliance` **(chosen)**: All that the appliance itself takes while it gives no heat, such as its control and any part that always runs. No formula changes. The caller gives that power.
 - `electronics-only`: Only its control and display. No formula changes. The caller leaves out other parts that run while the boiler rests.
@@ -13703,7 +13717,7 @@ Status: No official answer known.
 
 ### What is Waux_min?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `undefined-electric-power` · Eqs. 1093 and 1096, pp. 705–706, against Table 114, p. 696
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `undefined-electric-power` · Eqs. 1093 and 1096, pp. 705–706, against Table 114, p. 696
 
 - `at-part-load` **(chosen)**: Waux_int, the electric power at the power P_int.
 - `at-full-load`: Waux_nom.
@@ -13714,7 +13728,7 @@ Status: No official answer known.
 
 ### What if the correction for cool water brings an efficiency above 100 % of the higher heating value?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `efficiency-above-100` · Eqs. 1078, 1079, 1087 and 1088, pp. 703 and 705, with the test on p. 700
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `efficiency-above-100` · Eqs. 1078, 1079, 1087 and 1088, pp. 703 and 705, with the test on p. 700
 
 - `as-printed`: Nothing happens. The losses are then negative.
 - `at-most-100` **(chosen)**: The corrected efficiency is at most 100 %, for the losses and for the power.
@@ -13726,7 +13740,7 @@ Status: No official answer known. Medium confidence.
 
 ### Does a boiler that is always connected to the pipes lose heat in every hour of rest?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `boiler-that-stays-connected` · idraccord_gnr in Table 114, p. 695, with §8.19.3.4.3, p. 707, and sheet 8.20, pp. 723–724
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `boiler-that-stays-connected` · idraccord_gnr in Table 114, p. 695, with §8.19.3.4.3, p. 707, and sheet 8.20, pp. 723–724
 
 - `no-effect` **(chosen)**: The input has no effect. A boiler loses heat only in the first hour without work.
 - `always-losses`: Yes. In the later hours of rest it loses the heat of a boiler at the temperature of the water of that hour, as Eq. 1150 of sheet 8.20 gives. This option covers the heating season only.
@@ -13737,7 +13751,7 @@ Status: No official answer known.
 
 ### Is a low-temperature boiler a classic one?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `low-temperature-boiler` · Table 115, p. 699, and Table 120, p. 703, against type 101 in Table 111, p. 666
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `low-temperature-boiler` · Table 115, p. 699, and Table 120, p. 703, against type 101 in Table 111, p. 666
 
 - `classic` **(chosen)**: Yes.
 - `refused`: No. The sheet has no values for it.
@@ -13748,7 +13762,7 @@ Status: No official answer known for 2020. The previous official text agrees.
 
 ### What if the correction for the temperature makes the power at part load larger than that at full load?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `part-load-power-above-full-power` · Eqs. 1082, 1086 and 1100, pp. 704–706
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `part-load-power-above-full-power` · Eqs. 1082, 1086 and 1100, pp. 704–706
 
 - `as-printed` **(chosen)**: Nothing special. The boiler cycles at every load, and never reaches the losses or the electricity of full load.
 - `refused`: Such a boiler is refused.
@@ -13759,7 +13773,7 @@ Status: No official answer known.
 
 ### What did the boiler do before the first hour of the calculation?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `first-hour` · Eqs. 1089 and 1104 to 1107, pp. 705 and 707
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `first-hour` · Eqs. 1089 and 1104 to 1107, pp. 705 and 707
 
 - `nothing` **(chosen)**: Nothing. It is cold and loses nothing. Pass 0 for the heat and the part of the hour.
 - `warm-up`: What a calculation of the hours before gives. Pass those values.
@@ -13770,7 +13784,7 @@ Status: No official answer known.
 
 ### Which part of the losses goes through the walls if the boiler has both a fan and a damper in the flue?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `fan-and-damper` · Table 121, p. 708
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `fan-and-damper` · Table 121, p. 708
 
 - `damper` **(chosen)**: 1, that of the damper.
 - `fan`: 0.75, that of the fan.
@@ -15440,6 +15454,16 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Can a machine on waste water give no more heat than its waste water allows, and is that then full load?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `limit-of-the-waste-water` · Pfousource_amont_maxi, p. 1634, with Eqs. 1376 to 1378, p. 909, and Eq. 3002, p. 1619
+
+- `less-heat-at-part-load` **(chosen)**: It gives no more. Its load stays what Eq. 1376 says, the heat that it gives against what it can give at these temperatures.
+- `full-load-of-a-smaller-machine`: It gives no more, and that counts as full load, as for an electric machine (Eq. 1291, p. 813, before Eq. 1299). This is not calculated here.
+- `no-limit`: It gives what it can at these temperatures. Sheet 8.25 has no input for a limit.
+
+Status: No official answer known.
+
 ### Must the heat for hot water be taken off the heat that goes to the outdoor air?
 
 [Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `heat-for-hot-water-and-the-source` · Eqs. 1399 and 1400, p. 911, with Eqs. 1389 and 1401
@@ -17095,6 +17119,17 @@ Status: No official answer known.
 
 - `not-for-a-single-heater`: No. The only heater for the rooms always counts, also in a restart.
 - `as-printed` **(chosen)**: Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
+
+In 2012: The rule is not there (p. 649).
+
+Status: No official answer known.
+
+### A boiler that is left out in a restart still burns fuel to stay warm. Does that count?
+
+[Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `fuel-at-rest-in-a-restart` · §8.17.3.5.6, p. 670, with Eqs. 1104 to 1109 (p. 707) and 1117 (p. 708)
+
+- `not-counted` **(chosen)**: No. Its fuel and its electricity at rest for the heating count nowhere, and that part of its losses does not warm the rooms. What belongs to hot water stays.
+- `counted`: Yes, under heating, and its losses warm the rooms. Only the use that goes with the heat is left out. For combustion-boiler, add Q_cef_1_engen and Q_cef_1_50 of a run with 0 for Q_req_ch to what counts, and leave phi_vc as it is.
 
 In 2012: The rule is not there (p. 649).
 
@@ -19791,7 +19826,7 @@ In 2012: The table has no conventional value either, and does not use the word (
 
 Status: No official answer known.
 
-### Do two groups of a house that share a heater have one network between them and the heater, or one each?
+### Do two heating networks of a house that share a heater, of two groups or of one, have one shared network between them and the heater, or one each?
 
 [Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `one-shared-network-or-several` · §8.9.1, p. 588, and §8.10.1, p. 603, with the notes on pp. 595 and 607
 
@@ -21628,6 +21663,16 @@ In 2012: Table 75, p. 493, has 0.80.
 
 Status: Followed as printed. No official answer known on whether the number was meant.
 
+### Can a heat pump with a gas engine (sheet 8.25) heat or cool the loop?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `gas-engine-for-the-loop` · The two lists on p. 641, with pp. 637 and 664, against the machines of p. 891
+
+- `heats-or-cools` **(chosen)**: Yes, either, if it is a machine for outdoor air and water. It takes its demand, its call and its water temperature from here, like every other heater or cooler of the loop.
+- `cools-only`: It can cool the loop but not heat it.
+- `neither`: No.
+
+Status: No official answer known.
+
 ### In which unit is Pngen in the two equations for the temperature?
 
 [What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `unit-of-the-nominal-power` · Eqs. 969, p. 642, and 975, p. 645, with Table 108, p. 634
@@ -21924,7 +21969,7 @@ Status: Eqs. 399 to 408 and Table 56-1 settle it as printed. No official answer 
 
 ### Is log the decimal or the natural logarithm?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `base-of-the-logarithm` · Eqs. 1072 and 1073, p. 701
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `base-of-the-logarithm` · Eqs. 1072 and 1073, p. 701
 
 - `decimal` **(chosen)**: Decimal. log(10) is 1.
 - `natural`: Natural. log(10) is 2.303.
@@ -21935,7 +21980,7 @@ Status: The text itself settles it.
 
 ### Does a boiler that does not condense get the same default efficiencies as one that does?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `same-defaults-for-all` · Table 118, p. 701, with Tables 115, p. 699, and 120, p. 703
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `same-defaults-for-all` · Table 118, p. 701, with Tables 115, p. 699, and 120, p. 703
 
 - `same` **(chosen)**: Yes. Only the size of a gas or oil boiler counts. They still differ in combustion-boiler, through the temperature of the water.
 - `condensing-only`: No. The defaults are for condensing boilers, and the others have none. The caller must then refuse them.
@@ -21946,7 +21991,7 @@ Status: The text itself settles it.
 
 ### Is the reduction of 10 % or 20 % a part of the entered efficiency, or a number of points?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `reduction-in-points` · The statuses justifiée and déclarée, p. 700
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `reduction-in-points` · The statuses justifiée and déclarée, p. 700
 
 - `part-of-the-value` **(chosen)**: A part. A declared 90 % becomes 72 %.
 - `points`: Points. A declared 90 % becomes 70 %.
@@ -21957,7 +22002,7 @@ Status: The text itself settles it.
 
 ### What if the power at part load is not known?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `unknown-intermediate-power` · Pint in Table 114, p. 696, with pp. 700–701
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `unknown-intermediate-power` · Pint in Table 114, p. 696, with pp. 700–701
 
 - `must-be-given`: There is no result.
 - `thirty-percent` **(chosen)**: Pass 0.3 × P_ngen.
@@ -21968,14 +22013,36 @@ Status: Table 114 settles it.
 
 ### May the default be used when a declared value, lowered by 20 %, is worse?
 
-[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `default-better-than-declared` · The four statuses, p. 700
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `default-better-than-declared` · The four statuses, p. 700
 
 - `as-the-status-says` **(chosen)**: No. The status follows from what is known. A declared 88 % becomes 70.4 %, below the default of 85.9 % for a gas boiler of 22 kW.
 - `best-of-both`: Yes. Pass the status default then.
 
-In 2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default.
+In 2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default. For wood boilers of every power page 687 lowers a declared value by 20 % and keeps no more than 70 % at full load and 60 % at part load.
 
 Status: Page 700 settles it: the default is for a value about which there is « aucune information disponible ».
+
+### Is an entered efficiency on the higher or on the lower heating value?
+
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `heating-value-of-an-entered-efficiency` · R_pn and R_pint in Table 114, pp. 695–696, with the message on p. 700
+
+- `higher` **(chosen)**: On the higher one (PCS). A pellet boiler with 92 % on the lower heating value has 85.2 %. The caller divides by PCSI first.
+- `as-on-the-label`: As the maker gives it, which for a boiler is often on the lower heating value (PCI).
+
+In 2012: Eqs. 1115 and 1116, p. 682, divide the efficiencies by PCSI before they compare them with 1, so there they are on PCI.
+
+Status: The text itself settles it.
+
+### Does a wood boiler that is loaded by hand and has no fan also take 20 W at rest by default?
+
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `rest-of-a-boiler-without-a-fan` · Eq. 1075, p. 701, against the second column of Table 119, pp. 701–702
+
+- `twenty-watts` **(chosen)**: Yes. The equation has one value for all boilers.
+- `nothing`: No. Such a boiler takes nothing while it burns, so it takes nothing at rest either.
+
+In 2012: Eq. 1189, p. 700, gives the electric power of a boiler that works. It is not for the hours at rest.
+
+Status: No official answer known. The equation is clear.
 
 ### Which equation counts at exactly one of the two temperatures, where two conditions hold at once?
 
@@ -22560,7 +22627,7 @@ Status: Page 1094 and the number a on p. 1787 settle it together.
 
 ### What does a boiler use for a service that it is not called for?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `hour-without-a-call` · p. 705, where a boiler without a hot water demand is described only for iECS_seule = 1, with pp. 667, 668, 674, 675 and 677
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `hour-without-a-call` · p. 705, where a boiler without a hot water demand is described only for iECS_seule = 1, with pp. 667, 668, 674, 675 and 677
 
 - `nothing` **(chosen)**: Nothing. In the heating season an hour without hot water demand counts under heating alone. Outside the season heating counts nothing, and on a day without hot water neither does hot water.
 - `always-standby`: The losses and electricity at rest. The boiler then counts them twice in each hour of the season without hot water.
@@ -22571,7 +22638,7 @@ Status: The text itself settles it.
 
 ### What is the loss at rest if the air is warmer than the water?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-colder-than-the-air` · Eq. 1080, p. 704
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `water-colder-than-the-air` · Eq. 1080, p. 704
 
 - `no-loss` **(chosen)**: 0. Take the larger of 0 and the difference before raising it to the power 1.25.
 - `as-printed`: The larger of 0 and the power of a negative number. That number does not exist, so there is no result.
@@ -22580,9 +22647,31 @@ In 2012: Eq. 1119, p. 683, takes the larger inside the power. So does Eq. 1127, 
 
 Status: The text itself settles it.
 
+### Does the loss at rest of a wood boiler with a default value depend on the temperature of its water?
+
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `default-loss-of-a-wood-boiler` · Eq. 1080, p. 704, with the sentence before it on p. 703, and Eq. 1074 with Table 118, p. 701
+
+- `as-printed` **(chosen)**: Yes. The value is for water 30 K warmer than the air, as for every boiler. A pellet boiler of 20 kW with a default of 1210 W loses 2292 W with water of 70 °C in air of 20 °C.
+- `already-at-70-degrees`: No. The default is already the loss with water of 70 °C, the temperature of every wood boiler. This boiler then loses 1210 W. Meant for a default only. A measured value is for 30 K.
+
+In 2012: Page 683 says that the default loss of a wood boiler is for an average of 70 °C in the boiler, and Eq. 1120 does not bring it to another difference. Eq. 1119 does so for gas and oil.
+
+Status: No official answer known. The text itself is clear.
+
+### Which part of the losses goes to the house in an hour in which the boiler works for a part of the time?
+
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `rest-within-a-working-hour` · Eq. 1118 with Tables 121 and 122, p. 708
+
+- `that-of-a-working-boiler` **(chosen)**: The part of Table 122 for all losses of the hour, 25 % for wood.
+- `by-state`: The part of Table 122 for the time in which it burns, and that of Table 121 for the time at rest. A wood boiler without a fan then gives half of its losses at rest to the house.
+
+In 2012: Eq. 1177, p. 697, chooses in the same way.
+
+Status: The text itself settles it.
+
 ### Which temperature of the air counts for the losses of a boiler that worked in the hour before?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `air-of-which-hour` · Eqs. 1089, 1105 and 1106, pp. 705 and 707, with Eq. 1080, p. 704
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `air-of-which-hour` · Eqs. 1089, 1105 and 1106, pp. 705 and 707, with Eq. 1080, p. 704
 
 - `this-hour` **(chosen)**: That of this hour. Only the temperature of the water is that of the hour before.
 - `hour-before`: That of the hour before, as the water. Not calculated here.
@@ -22593,7 +22682,7 @@ Status: The text itself settles it.
 
 ### Is the electricity in the heat for the house multiplied twice by the number of boilers?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `heat-of-several-boilers` · The two sentences on R_dim, p. 708, on either side of Eq. 1118
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `heat-of-several-boilers` · The two sentences on R_dim, p. 708, on either side of Eq. 1118
 
 - `once` **(chosen)**: No. The heat is that of one boiler times their number.
 - `electricity-twice`: Yes. Waux,pro is multiplied as an output, goes into Eq. 1118, and the result is multiplied again.
@@ -22604,7 +22693,7 @@ Status: No official answer known.
 
 ### What does the boiler do if the water should be hotter than 100 °C?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-above-the-highest-temperature` · §8.19.3.1.2, p. 699, with Eq. 1083, p. 704
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `water-above-the-highest-temperature` · §8.19.3.1.2, p. 699, with Eq. 1083, p. 704
 
 - `refused` **(chosen)**: Such an installation is refused.
 - `limited`: The boiler works at 100 °C. The domain excludes this.
@@ -22615,7 +22704,7 @@ Status: The text itself settles it.
 
 ### What does the boiler lose in the first hour after the season if it heated the rooms just before?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `first-hour-after-the-heating-season` · Eq. 1089 and the sentence above it, p. 705
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `first-hour-after-the-heating-season` · Eq. 1089 and the sentence above it, p. 705
 
 - `as-printed` **(chosen)**: Only the part that belongs to hot water. Without hot water in the hour before, nothing.
 - `warm-from-heating`: The loss of a boiler that is still warm from heating, as Eq. 1105 gives in the season. Not calculated here.
@@ -22626,7 +22715,7 @@ Status: Page 705 settles it as printed, for this hour too.
 
 ### Does a boiler at rest lose less after an hour with hot water than after an hour with heating?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-after-hot-water` · Eqs. 1089 and 1106 against Eq. 1105, pp. 705 and 707
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `rest-after-hot-water` · Eqs. 1089 and 1106 against Eq. 1105, pp. 705 and 707
 
 - `as-printed` **(chosen)**: Yes. After hot water the loss counts only for the part of the hour before in which hot water ran, Rfonct,ecs. After heating it counts for the whole hour.
 - `whole-hour`: No. It counts for the whole hour after hot water too.
@@ -22637,7 +22726,7 @@ Status: The text itself settles it.
 
 ### Are the slopes of Table 120 points of an efficiency on the higher or on the lower heating value?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `slopes-on-which-heating-value` · Table 120 with Eqs. 1078 and 1079, p. 703
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `slopes-on-which-heating-value` · Table 120 with Eqs. 1078 and 1079, p. 703
 
 - `higher` **(chosen)**: The higher (PCS), as the efficiencies to which they are added.
 - `lower`: The lower (PCI). Divide them by PCSI. A condensing gas boiler then gains 7.2 points at 30 °C instead of 8.
@@ -22648,7 +22737,7 @@ Status: The text itself settles it.
 
 ### Does the reduction for an efficiency without a certificate also lower the power of the boiler?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `reduced-efficiency-and-power` · Eqs. 1082, 1086 and 1100, pp. 704–706, with the statuses on p. 700
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `reduced-efficiency-and-power` · Eqs. 1082, 1086 and 1100, pp. 704–706, with the statuses on p. 700
 
 - `False` **(chosen)**: No. The reduced efficiency stands above and below the line. Only the fuel rises.
 - `True`: Yes. The efficiency as entered stands below the line. Not calculated here.
@@ -22659,7 +22748,7 @@ Status: The text itself settles it.
 
 ### Is Pmax the power of one boiler or of all equal boilers?
 
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `greatest-power-of-several-boilers` · Eq. 1115, p. 707, with the sentence on R_dim, p. 708
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `greatest-power-of-several-boilers` · Eq. 1115, p. 707, with the sentence on R_dim, p. 708
 
 - `one` **(chosen)**: Of one.
 - `all`: Of all.
@@ -25882,7 +25971,7 @@ Status: No official answer known for 2020. The previous official text has one na
 
 In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
 
-Status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
+Status: Annexe II settles it. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
 
 ### Is a mass flow that of dry air or of moist air?
 

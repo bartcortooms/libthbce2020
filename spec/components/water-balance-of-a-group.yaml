@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, after heating and cooling (p. 548). Before it come occupants-and-internal-gains, zone-air-balance and air-entering-a-group.
-  In the calculation of energy use water-balance-with-drying takes its place. There this one runs only for a group with an air handling unit of type 3 or 4 that heats or cools in this hour. Its result then goes to stale-air-of-an-air-unit and nowhere else, see air-for-the-balance-of-water. The balance that counts there is that of water-balance-with-drying, also at the start of the next hour.
+  In the calculation of energy use water-balance-with-drying takes its place. For a group that nothing cools the two give the same, so this one may stay (year/order.yaml keeps it in homes without cooling). Where something cools, this one runs there only for a group with an air handling unit of type 3 or 4 that heats or cools in this hour. Its result then goes to stale-air-of-an-air-unit and nowhere else, see air-for-the-balance-of-water. The balance that counts there is that of water-balance-with-drying, also at the start of the next hour.
   Otherwise keep omega_i_end. In the next hour it is omega_i_fin, the humidity at the end of the previous hour, in zone-air-balance, bbio-ventilation, imaginary-hall and
   air-entering-a-group (as omega_o), and here. All of them must still use the old value in this hour, also for groups that are calculated later. For the first hour of the year see the reading first-hour.
   An imaginary hall has no balance of its own. A real hall has one, like any group. Table 89 also lists the mean humidity of the hour. No equation of the section on the Bbio

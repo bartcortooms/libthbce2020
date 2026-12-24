@@ -105,6 +105,11 @@ readings:
     because: >
       Page 388 puts ωi,moy(h) in the place of the value of the hour before, so a value for this hour must exist by then. The coil takes water out of the air in the same hour (Eq. 610, p. 394), and only a balance after it can count that. When the unit cools, the second calculation then blows in air of the rooms as it was before the drying. So it brings in somewhat more water than the rooms still hold, and they come out less dry than the cold for the drying would allow. The first balance leaves out what the coils of other emitters dry in this hour. Against it, p. 543 speaks of one balance, after the emission. Two judges who saw only the pages chose this apart from each other, 40 and 50 % sure.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: no-new-humidity
+      against: 'Page 543 puts one balance of water after the emission. The second calculation of the hour comes before it, so it can only know the humidity of the hour before.'
   mean-humidity-of-the-hour:
     kind: gap
     question: What is the mean humidity of the rooms in an hour?
@@ -125,7 +130,7 @@ readings:
         effect: not-calculated
     chosen: mean-of-start-and-end
     because: >
-      Page 388 asks for ωi,moy(h) in place of the value at the end of the hour before, and Table 89 lists it as a result, but no equation gives it. The mean of both ends is the simplest that uses the values that exist. It counts for air that the unit blows in again, and for water that evaporates in the stale air. Page 358 speaks of the mean of the hour and sets it apart from the value at the end of the hour before. Against it, Table 89 describes the symbol as a mean « à la fin du temps h ». Two judges who saw only the pages chose this apart from each other, 68 and 65 % sure.
+      Page 388 asks for ωi,moy(h) in place of the value at the end of the hour before, and Table 89 lists it as a result, but no equation gives it. The mean of both ends is the simplest that uses the values that exist. A function on p. 547 gives the mean over a time, along the curve of the balance, but the page uses it for the time of drying only (pp. 549 and 550). It counts for air that the unit blows in again, and for water that evaporates in the stale air. Page 358 speaks of the mean of the hour and sets it apart from the value at the end of the hour before. Against it, Table 89 describes the symbol as a mean « à la fin du temps h ». Two judges who saw only the pages chose this apart from each other, 68 and 65 % sure.
     status: No official answer known.
     doubt:
       level: medium

@@ -1,4 +1,4 @@
-"""Where a choice could reasonably change: write DOUBTS.md from the `doubt` of the readings, questions.yaml and year/effects.json.
+"""Where a choice could reasonably change: write DOUBTS.md from the `doubt` of the readings, questions.yaml, year/effects.json and year/effects-doubts.json.
 
     python3 spec/tools/doubts.py            write spec/DOUBTS.md
     python3 spec/tools/doubts.py --check    fail if it is out of date
@@ -28,6 +28,11 @@ SIGNS = {
 # The results in year/effects.json, in the order in which they are shown
 RESULTS = {'Bbio': 'Bbio', 'Cep-element': 'Cep', 'Cep-heat-pump': 'Cep with a heat pump for hot water', 'DH': 'DH',
            'Cep-stove': 'Cep with a stove and solar hot water', 'DH-stove': 'DH with a stove and solar hot water'}
+# Those in year/effects-doubts.json
+OTHERS = {'Cep-cooled': 'Cep of a cooled home', 'DH-cooled': 'DH of a cooled home', 'Cep-buffer': 'Cep with a tank for the heating', 'DH-buffer': 'DH with a tank for the heating',
+          'Cep-flats': 'Cep of flats', 'DH-flats': 'DH of flats', 'DH-flats-second': 'DH of the second group of flats', 'Bbio-office': 'Bbio of an office', 'DH-office': 'DH of an office', 'Cep-office': 'Cep of an office',
+          'Cep-boiler': 'Cep with a boiler', 'Cep-reversible': 'Cep with a reversible heat pump', 'Cep-solar-tank': 'Cep with a solar tank'}
+MOST = 20           # so many doubts at most in the first table
 CLEAR = 0.01        # a change of a result by this share or more counts as clear
 
 
@@ -112,13 +117,17 @@ def all_faults():
 class Effects:
     """What year/effects.json says about an option or an answer, in words and as a share of the result."""
 
-    def __init__(self, data, components):
-        self.data, self.components = data, components
+    def __init__(self, data, components, others=None):
+        self.files, self.components = [data, *([others] if others else [])], components
+        self.data = {**data, **{part: {**data[part]} for part in ('results', 'options', 'answers')}}
+        for part in ('options', 'answers', 'results') if others else ():
+            for name, found in others[part].items():
+                self.data[part][name] = {**self.data[part].get(name, {}), **found}
 
-    def old(self, names):
-        """Of these components, those that have another version than when they were measured."""
-        return [f"{n} {self.data['versions'][n]}" for n in sorted(set(names)) if n in self.data['versions'] and n in self.components
-                and self.data['versions'][n] != self.components[n]['version']]
+    def old(self, names, results=None):
+        """Of these components, those that have another version than when they were measured. With `results`, only as far as these were measured."""
+        return list(dict.fromkeys(f"{n} {file['versions'][n]}" for file in self.files if results is None or set(results) & set(file['results'])
+                                  for n in sorted(set(names)) if n in file['versions'] and n in self.components and file['versions'][n] != self.components[n]['version']))
 
     def share(self, found):
         """The largest change as a share of the result, or None if nothing was measured or the calculation stops."""
@@ -130,9 +139,9 @@ class Effects:
     def words(self, found, names):
         """One sentence about a measurement: the first house, and another house if it changes more."""
         parts, quiet, stops = [], [], []
-        for result, name in RESULTS.items():
+        for result, name in {**RESULTS, **OTHERS}.items():
             houses = found.get(result)
-            if houses is None:
+            if houses is None or result in OTHERS and set(houses.values()) == {'not-reached'}:
                 continue
             first = houses.get('base')
             numbers = {house: change for house, change in houses.items() if not isinstance(change, str)}
@@ -154,11 +163,18 @@ class Effects:
             sentences.append(f"no change in {', '.join(quiet)}" if reached else 'measured, but our houses never come where it matters')
         if stops:
             sentences.append(f"the calculation stops ({', '.join(stops)})")
-        old = self.old(names)
+        old = self.old(names, found)
         if old:
             sentences.append(f"measured with {', '.join(old)}, which has changed since")
         text = '. '.join(s[0].upper() + s[1:] if i else s for i, s in enumerate(sentences))
         return text[0].upper() + text[1:] + '.'
+
+    def largest(self, found):
+        """The largest change as a share of its result, in words."""
+        _, result, house = max((abs(change) / self.data['results'][result][house], result, house) for result, houses in found.items() for house, change in houses.items() if not isinstance(change, str))
+        total, change = self.data['results'][result][house], found[result][house]
+        share = f'{100 * change / total:+.{0 if abs(change / total) >= 0.1 else 1}f}'.replace('-', '−')
+        return f"{ {**RESULTS, **OTHERS}[result]}{f' in the house {house}' if house != 'base' else ''}: {signed(change)} on {total:.0f} ({share} %)".lstrip()
 
     def of_option(self, component, key, option):
         """(share of the result or None, the words)."""
@@ -167,9 +183,11 @@ class Effects:
             return self.share(found), self.words(found, [component])
         item = self.components[component]['readings'][key]['options'][option]
         if item.get('sets') or item.get('effect') == 'as-printed':
-            return None, 'Not measured: our houses do not have this.'
+            return None, 'Not measured: our buildings do not have this.'
         if item.get('effect') == 'elsewhere':
             places = [item['in']] if isinstance(item['in'], str) else item['in']
+            if places == ['caller']:
+                return None, 'No number: this is about an input. The difference lies in what the project or the program gives.'
             places = [self.components[p]['title'].strip() if p in self.components else 'what the project or the program gives' for p in places]
             return None, f"Not calculated: the difference lies elsewhere ({'; '.join(map(line, places))})."
         return None, 'Not calculated: this option has no formula. Its effect is unknown, not zero.'
@@ -192,7 +210,8 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 - **A doubt is about the evidence, not about the size of the effect.** The two are shown apart.
 - **The effect** is the change in the yearly results of invented houses when only this answer changes. It says where an answer matters, never which answer is right. Bbio is the need for heating, cooling and light in points, Cep the use of primary energy in kWh/m², DH the discomfort in summer in degree-hours. “Cep +0.09 on 81” means that a Cep of 81 becomes 81.09.
-- **Not measured** means that our houses do not have the equipment. **Not calculated** means that no formula exists for that answer. Neither means that there is no effect.
+- **Not measured** means that our buildings do not have the equipment. **Not calculated** means that no formula exists for that answer. Neither means that there is no effect.
+- **Nothing here is measured against the official engine or against any other program**, our own library included. Every number compares this specification with itself, with one answer changed.
 - **A reader or judge** is an AI agent that saw only the official pages. All are language models of one family.
 - **Changes together** names the readings that rest on the same question. The effect is then that of all of them, as far as our houses use them and they have a formula.
 
@@ -212,13 +231,16 @@ def items(components, questions, effects):
         lead = min(mine, key=lambda m: list(SIGNS).index(mine[m]['sign']))
         other = next((a for a, option in item['members'][lead].items() if option == mine[lead]['would_choose'] and a not in (item['follows'], 'otherwise')), None)
         size, words = effects.of_answer(name, other, item['members']) if other else (None, None)
+        numbers = effects.data['answers'].get(f'{name}={other}')
         if words is None:
             size, words = effects.of_option(*lead.split('.'), mine[lead]['would_choose'])
+            numbers = effects.data['options'].get(f"{lead}={mine[lead]['would_choose']}")
             words += ' This is the effect of one of the places below alone.' if size is not None and len(item['members']) > 1 else ''
         component, key = lead.split('.')
         found.append({'question': item['question'], 'follows': item['answers'][item['follows']],
                       'other': item['answers'][other] if other else components[component]['readings'][key]['options'][mine[lead]['would_choose']]['says'],
-                      'doubt': mine[lead], 'size': size, 'effect': words, 'lead': lead, 'name': name, 'members': list(item['members'])})
+                      'doubt': mine[lead], 'size': size, 'effect': words, 'lead': lead, 'name': name, 'members': list(item['members']),
+                      'numbers': numbers, 'answer': f'{name}={other}' if other else None})
     for member, doubt in doubts.items():
         if member in member_of:
             continue
@@ -227,8 +249,35 @@ def items(components, questions, effects):
         size, words = effects.of_option(component, key, doubt['would_choose'])
         found.append({'question': reading['question'], 'follows': reading['options'][reading['chosen']]['says'],
                       'other': reading['options'][doubt['would_choose']]['says'], 'doubt': doubt, 'size': size, 'effect': words, 'lead': member,
-                      'members': [member], 'with': reading['options'][doubt['would_choose']].get('with')})
+                      'numbers': effects.data['options'].get(f"{member}={doubt['would_choose']}"), 'members': [member], 'with': reading['options'][doubt['would_choose']].get('with')})
     return sorted(found, key=lambda i: (-(i['size'] or 0), list(SIGNS).index(i['doubt']['sign']), i['lead']))
+
+
+def measured_for(components, questions):
+    """({component.reading=option}, {question=answer}) that this page asks for."""
+    empty = {'versions': {}, 'results': {}, 'options': {}, 'answers': {}}
+    found = items(components, questions, Effects(empty, components))
+    return {f"{i['lead']}={i['doubt']['would_choose']}" for i in found}, {i['answer'] for i in found if i.get('answer')}
+
+
+def summary(found, numbered, effects, components):
+    """The first table: the doubts that change a result most. Then how many of the others have no number, and why."""
+    clear = [i for i in found if (i['size'] or 0) >= CLEAR]
+    text = '\n## Which of these change a result?\n\n'
+    text += f"{len(clear)} of the {len(found)} change a yearly result of one of our buildings by {CLEAR:.0%} or more. " + (f'These are the {MOST} largest. ' if len(clear) > MOST else 'The largest come first. ')
+    text += 'The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.\n'
+    if clear:
+        text += '\n| Entry | Question | Doubt | Largest change |\n| --- | --- | --- | --- |\n'
+        text += ''.join(f"| {numbered[i['lead']]} | {cell(i['question'])}<br>[{line(components[i['lead'].split('.')[0]]['title'])}](components/{i['lead'].split('.')[0]}.yaml) | {i['doubt']['level']} | {effects.largest(i['numbers'])} |\n"
+                        for i in clear[:MOST])
+    why = lambda *starts: sum(i['size'] is None and i['effect'].startswith(starts) for i in found)
+    small = [i for i in found if i['size'] is not None and i['size'] < CLEAR]
+    never = sum(i['effect'].startswith('Measured, but') for i in small)
+    rows = [(len(small) - never, f'Measured: less than {CLEAR:.0%} in every building'), (never, 'Measured, but none of our buildings comes where it matters'),
+            (why('Not measured'), 'No number: none of our buildings has this equipment or this use'), (why('No number'), 'No number: it is about an input, which the project or the program gives'),
+            (why('Not calculated: the difference'), 'No number: the difference lies in another component'), (why('Not calculated: this option'), 'No number: the other answer has no formula'),
+            (sum(i['size'] is None for i in found) - why('Not measured', 'No number', 'Not calculated'), 'No number: with the other answer the calculation stops')]
+    return text + '\nThe others:\n\n| Questions | What we know of the effect |\n| --- | --- |\n' + ''.join(f'| {n} | {what} |\n' for n, what in rows if n)
 
 
 def link(member, components, key_only=False):
@@ -286,9 +335,12 @@ def without_doubt(components, questions, effects, doubted):
     return [row for _, row in sorted(rows)]
 
 
-def render(components=None, questions=None, data=None):
+def render(components=None, questions=None, data=None, others=None):
     components, questions = components or load_components(), load_questions() if questions is None else questions
-    effects = Effects(data or json.loads((SPEC / 'year' / 'effects.json').read_text(encoding='utf8')), components)
+    more = SPEC / 'year' / 'effects-doubts.json'
+    if data is None and others is None and more.exists():
+        others = json.loads(more.read_text(encoding='utf8'))
+    effects = Effects(data or json.loads((SPEC / 'year' / 'effects.json').read_text(encoding='utf8')), components, others)
     found = items(components, questions, effects)
     high = lambda i: i['doubt']['level'] == 'high'
     clear = [i for i in found if (i['size'] or 0) >= CLEAR]
@@ -301,18 +353,19 @@ def render(components=None, questions=None, data=None):
     total = sum(len(data.get('readings') or {}) for data in components.values())
     text = HEAD + f"\nOf {total:,} readings {len(doubts)} have a doubt: {sum(d['level'] == 'high' for d in doubts)} high and {sum(d['level'] == 'medium' for d in doubts)} medium. "
     text += f'Readings that rest on the same question count as one here, which leaves {len(found)}.\n'
-    text += '\n| Level | Sign | Meaning | Readings |\n| --- | --- | --- | --- |\n'
+    text += summary(found, {i['lead']: n for n, i in enumerate(first + second, 1)}, effects, components)
+    text += '\n## What the levels mean\n\n| Level | Sign | Meaning | Readings |\n| --- | --- | --- | --- |\n'
     text += ''.join(f"| {level} | `{sign}` | {meaning[0].upper()}{meaning[1:]} | {sum(d['sign'] == sign for d in doubts)} |\n" for sign, (level, meaning) in SIGNS.items())
-    text += f"\nMeasured: {line(effects.data['about'])}\n"
+    text += '\nMeasured: ' + ' And '.join(line(file['about']) for file in effects.files) + '\n'
     old = effects.old(components)
     if old:
         text += f"\n**{len(old)} components have changed since:** {', '.join(old)}. Measure again with `tools/option_effects.py`.\n"
-    text += f'\n## Strong evidence for another answer, and a clear effect\n\nThe effect is {CLEAR:.0%} of a yearly result or more in at least one house. The largest come first.\n'
+    text += f'\n## Strong evidence for another answer, and a clear effect\n\nThe effect is {CLEAR:.0%} of a yearly result or more in at least one building. The largest come first.\n'
     text += ''.join(entry(n, i, components) for n, i in enumerate(first, 1)) or '\nNone.\n'
     text += '\n## Weaker evidence, and a clear effect\n'
     text += ''.join(entry(n, i, components) for n, i in enumerate(second, len(first) + 1)) or '\nNone.\n'
-    text += '\n## Strong evidence, effect unknown\n\nThe houses do not have this, the answer has no formula, or the calculation stops.\n' + table(unknown, components)
-    text += '\n## Small effect, or none in our houses\n\nIt can be larger in another building.\n' + table(small, components)
+    text += '\n## Strong evidence, effect unknown\n\nThe buildings do not have this, the answer has no formula, or the calculation stops.\n' + table(unknown, components)
+    text += '\n## Small effect, or none in our buildings\n\nIt can be larger in another building.\n' + table(small, components)
     text += '\n## Weaker evidence, effect unknown\n' + table(others, components)
     doubted = {f'{c}.{k}' for c, data in components.items() for k, r in (data.get('readings') or {}).items() if r.get('doubt')}
     rows = without_doubt(components, questions, effects, doubted)

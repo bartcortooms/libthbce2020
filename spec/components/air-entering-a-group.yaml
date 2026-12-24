@@ -214,8 +214,9 @@ readings:
           q_entering: "max(0, -q_m if origin == 'group' else q_m) / (1 if origin == 'windows' else 1 + (we if origin == 'leaks' or origin == 'inlets' else omega_o))"
     chosen: as-they-come
     because: >
-      Page 136 calls all mass flows dry air, and Eq. 173 adds them without a conversion. The densities of p. 142 make them moist air, as the reading of the same name in zone-air-balance says. The text has
-      no step between the two. The difference is the humidity itself, 1 % of a flow at 0.01 kg/kg.
+      Page 136 calls all mass flows dry air, and Eq. 173 adds them without a conversion. The densities of p. 142 make them moist air, as the reading of the
+      same name in zone-air-balance says. The text has no step between the two. The difference is the humidity itself, 1 % of a flow at 0.01 kg/kg. Two
+      judges who saw only the pages chose this apart from each other, 57 and 66 % sure.
     in_2012: Page 172 calls the flows dry air, p. 178 has the same densities, and Eq. 285 on p. 195 no conversion.
     status: No official answer known. The previous official text prints the same.
     doubt:

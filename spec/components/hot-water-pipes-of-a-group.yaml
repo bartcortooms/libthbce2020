@@ -253,8 +253,9 @@ readings:
           Is_successif: '(1 if Q_w_em_1 == 0 else (nb_bouchons - 1) / nb_bouchons) if Q_w_em != 0 else (0 if Q_w_em_1 == 0 else (nb_bouchons - 1) / nb_bouchons)'
     chosen: no-loss
     because: >
-      Eq. 1731 gives 0 in every hour without a draw, and says so in words beside it. The third item of the list says the same (p. 1072). Against it, the second
-      item has no such condition, and the water left in the pipes after the last draw does cool down.
+      Eq. 1731 gives 0 in every hour without a draw, and says so in words beside it. The third item of the list says the same (p. 1072). Against it, the
+      second item has no such condition, and the water left in the pipes after the last draw does cool down. Two judges who saw only the pages chose this
+      apart from each other, 94 and 96 % sure.
     in_2012: The same list and the same equation (pp. 954–955).
     status: No official answer known.
     doubt:

@@ -24,7 +24,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
 
 inputs:
-  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, generation-control], take: one, run: heating, meaning: 'heat asked of all these radiators in this hour, with what was left from earlier, printed Qreq,ch' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, run: heating, meaning: 'heat asked of all these radiators in this hour, with what was left from earlier, printed Qreq,ch' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554). See the reading outside-the-season' }
   R_dim: { unit: '1', meaning: 'number of equal radiators, a whole number. The component does not check that' }
   P_w_max_Qrad_pc: { unit: W, meaning: 'electric power of one radiator with everything on: computers, supply, router, sensors and backup element. See the reading what-full-power-holds' }

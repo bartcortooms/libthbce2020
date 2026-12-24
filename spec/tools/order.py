@@ -26,6 +26,7 @@ FREE = ('hall-gives-air', 'first-is-called', 'second-is-called')
 KEYS = {'do', 'in', 'homes', 'at', 'if', 'each', 'for', 'first'}
 PARTS = ('ahead', 'ahead_end', 'once', 'hour', 'end')
 ELEMENTS, ELEMENT = {'wall': 'k', 'bridge': 'l', 'window': 'w'}, re.compile(r'[klw]\d+')
+GROUP = re.compile(r'g\d')
 SERVICES = {'heats-rooms': 'heating', 'makes-hot-water': 'hot-water'}
 USE = 'id_fonction'      # the input with the service, in a component without runs
 END = 8761
@@ -55,6 +56,17 @@ def address(name, tag):
     return f'{name}@{tag}' if tag else name
 
 
+def surfaces(groups):
+    """The walls, thermal bridges and windows of each group. A wall that lies face down sees no sun and no sky."""
+    return {g: {'surface': [f'k{n}' for n, w in enumerate(of['walls']) if w['beta_k'] < 180] + [f'l{n}' for n in range(len(of['bridges']))]
+                + [f'w{n}' for n in range(len(of['windows']))], 'window': [f'w{n}' for n in range(len(of['windows']))]} for g, of in groups.items()}
+
+
+def in_order(tag):
+    """To sort the elements of a list by their number: w10 comes after w9, not after w1."""
+    return [int(part) if part.isdigit() else part for part in re.split(r'(\d+)', tag)]
+
+
 class Order:
     def __init__(self, data=None):
         self.data = data or yaml.load((FOLDER / 'order.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader)
@@ -63,8 +75,7 @@ class Order:
         self.surfaces = {}
         for home in {year['home'] for year in self.years.values()}:
             groups = [(f'g{n}', g) for n, g in enumerate(flats['groups'])] if home == 'flats' else [('', house)]
-            self.surfaces[home] = {g: {'surface': [f'k{n}' for n, w in enumerate(of['walls']) if w['beta_k'] < 180] + [f'l{n}' for n in range(len(of['bridges']))]
-                                       + [f'w{n}' for n in range(len(of['windows']))], 'window': [f'w{n}' for n in range(len(of['windows']))]} for g, of in groups}
+            self.surfaces[home] = surfaces(dict(groups))
         self.clock = None
 
     def when(self, hour):
@@ -84,8 +95,8 @@ class Order:
             true.add('last-hour-of-a-month')
         return true
 
-    def expand(self, part, year, true=frozenset(), groups=None):
-        """The (component, tag) of a part in order. `true` has the words of `at` and `if` that hold, `groups` the order of the groups where it matters."""
+    def expand(self, part, year, true=frozenset(), groups=None, givers=1):
+        """The (component, tag) of a part in order. `true` has the words of `at` and `if` that hold, `groups` the order of the groups where it matters. The first `givers` of these give air to the hall."""
         home, kind = self.years[year]['home'], self.years[year]['calculation']
         all_groups, found = list(self.surfaces[home]), []
 
@@ -97,7 +108,7 @@ class Order:
                     continue
                 if 'homes' in step and home not in listed(step['homes']) or 'in' in step and kind not in listed(step['in']) or 'at' in step and step['at'] not in true:
                     continue
-                if step.get('if') and (step['if'] not in true or step['if'] == 'hall-gives-air' and group == (groups or all_groups)[0]):
+                if step.get('if') and (step['if'] not in true or step['if'] == 'hall-gives-air' and [group] != (groups or all_groups)[givers:givers + 1]):
                     continue
                 each = step.get('each')
                 if each == 'group':
@@ -202,7 +213,7 @@ class Sources:
 
     def is_given(self, name, tag, key):
         parts = tag.split('/')
-        without_group = '/'.join(p for p in parts if p not in ('g0', 'g1'))
+        without_group = '/'.join(p for p in parts if not GROUP.fullmatch(p))
         return any((name, use, key) in self.given for use in {tag, without_group, parts[-1]})
 
     def use(self, name, tag):
@@ -217,13 +228,22 @@ class Sources:
         uses = set(listed(value))
         return uses.pop() if len(uses) == 1 else None
 
+    def run_of(self, name, tag, now):
+        """The run that `run: same` means: this one, or for a component without runs that of its service, by its id_fonction or the only one that the words of this generation say. links.rs has the same rule."""
+        if component(name).get('runs') or now in SERVICES.values() or now == 'cooling':
+            return now
+        words = [SERVICES[w] for w in SERVICES if self.true(w, tag)] if now == tag.split('/')[0] else []
+        return self.use(name, tag) or (words[0] if len(words) == 1 else now)
+
     def belongs(self, other, tag, per):
         """Whether a result of another thing can be an element of a list here: the windows of this group, the generations of the house, the tank beside the collectors."""
         thing, group = tag.split('/')[0], other.split('/')[0]
         last = other.split('/')[-1]
+        if per == 'group' and thing in SERVICES.values():        # a service of the whole house, which takes that of each group
+            return bool(GROUP.fullmatch(group))
         if per in ELEMENTS or ELEMENT.fullmatch(last):
-            return bool(ELEMENT.fullmatch(last)) and last[0] == ELEMENTS.get(per) and (group if group in ('g0', 'g1') else '') == thing
-        if thing in ('g0', 'g1'):
+            return bool(ELEMENT.fullmatch(last)) and last[0] == ELEMENTS.get(per) and (group if GROUP.fullmatch(group) else '') == thing
+        if GROUP.fullmatch(thing):
             return group == thing
         return thing == '' or {thing, group} == {'collectors', 'hot-water'}
 
@@ -243,14 +263,14 @@ class Sources:
             for run, more in runs_of(item, source):
                 if words_count and not all(self.true(word, tag, item.get('per')) for word in more):
                     continue
-                run = run_there(item, run, now)
-                near = [join(thing, run), run] if run and component(source).get('runs') else [tag, thing, '']
+                run = run_there(item, run, now if run != 'same' else self.run_of(name, tag, now))
+                near = [join(thing, run), run] if run and component(source).get('runs') else [*([join(thing, run), run] if run in ('heating', 'cooling', 'hot-water') else []), tag, thing, '']
                 tags = [t for t in near if t in self.all[source]][:1]
                 tags = tags or [t for t in self.all[source] if (not run or t.split('/')[-1] == run) and self.belongs(t, tag, item.get('per'))]
                 if not tags and (item.get('collect') or {}).get('sum') == 'run':        # every run of this thing
                     tags = [t for t in self.all[source] if t.startswith(f'{thing}/')]
                 if tags:
-                    found.append((source, output, sorted(tags)))
+                    found.append((source, output, sorted(tags, key=in_order)))
             if found and item.get('take') != 'all' and not every:
                 break
         return found

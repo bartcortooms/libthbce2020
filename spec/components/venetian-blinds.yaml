@@ -279,8 +279,11 @@ readings:
           R_inocc: 'D_inocc if counts_34 == 1 else Rprot1_manu_inocc_sv[family, saison_GPM, 1 if i_occ_gpm == 1 else Jour]'
     chosen: with-the-light
     because: >
-      Eq. 196 reads both tables with the same Jour, and in occupied hours Eq. 185 takes it from the light. Page 192 says that the position must stay fixed and not depend on Jour, but it speaks of
-      periods of absence, for which Eq. 185 does fix Jour. Against it, the share 1 − partGPM is called "en inoccupation" too (p. 213). shutter-closing has the same reading.
+      Eq. 196 reads both tables with the same Jour, and in occupied hours Eq. 185 takes it from the light. Page 192 says that the position must stay fixed
+      and not depend on Jour, but it speaks of periods of absence, for which Eq. 185 does fix Jour. Against it, the share 1 − partGPM is called "en
+      inoccupation" too (p. 213). shutter-closing has the same reading. Annexe II (page numbered 20) says only that the rules for blinds differ by use and
+      by season. The report of expert group GE7 of 2019 (p. 45) wants these rules simpler, and does not speak of empty rooms. The FAQ RE2020 and the Th-Bat
+      rules say nothing about it. Two judges who saw only the pages chose this apart from each other, 91 and 82 % sure.
     in_2012: Page 263 has the same text and the same equation, and Eq. 374, p. 284, uses one Jour as well.
     status: >
       No official answer known. In a dark occupied hour, the blinds of an empty classroom go from 40 % (20 % between seasons) to 90 %, and those of homes and hospitals to 70 %.

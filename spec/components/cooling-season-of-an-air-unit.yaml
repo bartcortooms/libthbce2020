@@ -14,7 +14,7 @@ summary: >
   An air handling unit can cool the air before it reaches the rooms: with a cold coil, or by letting water evaporate in it. This component says in which hours it may. That needs the cooling season and, for the water, rooms that are warm and not already humid.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per unit and per hour for a unit with a precooling coil or with evaporative cooling. Another unit does not need it.
+  Run it once per unit and per hour for a unit with a precooling coil or with evaporative cooling. Another unit needs it for Aut_fr only, if active-flows-of-an-air-handling-unit runs for it.
   Aut_fr goes to precooling-coil-of-an-air-unit. Aut_adiab goes to flows-of-an-air-handling-unit and fresh-air-of-an-air-handling-unit. It does not ask whether the unit has water to evaporate: they do. The two last results go to evaporative-cooler-of-an-air-unit, and Aut_adiab_indirect also closes the bypass of exchanger-of-an-air-unit.
   The heating season of the unit is Aut_ch of season-of-a-network (Eq. 409).
 

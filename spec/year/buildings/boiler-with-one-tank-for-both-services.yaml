@@ -256,7 +256,7 @@ data:
   - at: boiler
     component: boiler-performance
     source: "invented: a condensing gas boiler for the wall of a home, 24 kW, with the efficiencies of its certificate in percent on PCS"
-    values: { type_combustible: natural-gas, P_ngen: 24, P_int: 7.2, statut_R_pn: certified, R_pn_saisi: 88, statut_R_pint: certified, R_pint_saisi: 97.5 }
+    values: { type_combustible: natural-gas, alim_bois: automatic-fan, P_ngen: 24, P_int: 7.2, statut_R_pn: certified, R_pn_saisi: 88, statut_R_pint: certified, R_pint_saisi: 97.5 }
   - at: boiler
     component: boiler-performance
     source: "the default values (pp. 700 and 701). What is entered then has no effect"

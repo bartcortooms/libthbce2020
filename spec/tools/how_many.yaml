@@ -10,7 +10,7 @@ machine:
     demand-on-one-of-several-heaters: [P_ngen]
     exchanger-of-a-tank-heater: [P_max, Pfou_source_amont_maxi]
     gas-absorption-heat-pump-in-an-hour: [Pgazcons_pc, Paux_pc, Pfou_pc_brut, Paux0, Pertes40]
-    gas-engine-heat-pump-in-an-hour: [Pfou_pc, Paux_uext_pc, Paux_uint_pc, Paux0]
+    gas-engine-heat-pump-in-an-hour: [Pfou_pc, Pfou_source_amont_maxi, Pfou_dispo, Paux_uext_pc, Paux_uint_pc, Paux0]
     gas-water-heater: [Q_P0prev_1, Q_po_30, Q_P0prev]
     heat-pump-extract-air-limit: [Pfou_pc_brut, Pabs_pc, Pech_source_amont_maxi, Pfou_source_amont_maxi]
     heat-pump-hot-water-before-heating: [Pabs_pc, Pfou_pc_brut, W_aux_0]
@@ -60,6 +60,6 @@ tank:
     demand-on-shared-solar-tanks: [Q_unit]
     exchanger-for-heating-in-an-hour: [qv_unit]
   either: [boiler-with-computers, cogeneration-unit, combustion-boiler, joule-generator, heat-from-cold-rooms, refrigeration-tank-draw,
-    refrigeration-tank-totals, heat-pump-in-an-hour.Q_req, tank-zones.Q_inj_ap, central-solar-tank.V_1_centr, central-solar-tank.V_2_centr,
+    refrigeration-tank-totals, heat-pump-in-an-hour.Q_req, gas-engine-heat-pump-in-an-hour.Q_req, tank-zones.Q_inj_ap, central-solar-tank.V_1_centr, central-solar-tank.V_2_centr,
     central-solar-tank.V_3_centr, central-solar-tank.V_4_centr, heating-from-a-solar-tank]
 

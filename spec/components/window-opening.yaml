@@ -238,8 +238,9 @@ readings:
           auto_ouv1: "own_ouv1 if settings == 'own' else auto_ouv2 - un_degre"
     chosen: two-degrees
     because: >
-      Both equations print it, and the result can be used: a window still closes later than it opened. Against it, Figure 62 draws the start of closing well below the start of opening, with two branches
-      of about the same width. Table 18 (p. 115) has 1 °C for buffer spaces, beside the same figure. A slip of 2 for 1 is therefore possible.
+      Both equations print it, and the result can be used: a window still closes later than it opened. Against it, Figure 62 draws the start of closing well
+      below the start of opening, with two branches of about the same width. Table 18 (p. 115) has 1 °C for buffer spaces, beside the same figure. A slip of
+      2 for 1 is therefore possible. Two judges who saw only the pages chose this apart from each other, 80 and 87 % sure.
     in_2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
     status: No official answer known for 2020. The previous official text agrees with the figure.
     doubt:
@@ -277,11 +278,16 @@ readings:
     chosen: kept
     because: >
       The sentence gives Figure 62 for occupied hours by day only. Table 42 has a value for occupied nights, which would have no use if the windows were
-      shut. For a buffer space next to homes or lodgings, p. 117 keeps the last opening too while people sleep, in a part of the walls, and
-      shuts the rest. Eq. 105 there has no factor for the outdoor temperature in those hours, so this speaks for the last option as well. Page 263 calls the 0 in an absence something that Th-B adds, so
-      it does not hold elsewhere. For the rest it sends Th-B to the algorithm for manual windows, so the nights are the same there. Against it, p. 263 can also be read as Figure 62 in every
-      occupied hour of Th-B. And p. 260 says that people shut all windows when they leave: Eq. 240 does that, and does not say how they are found on return.
-      For the last option speaks that Table 41 lists i_hebergement (p. 256), which no equation uses, and Rouv as the output of the previous hour (p. 258). Neither page says how they count.
+      shut. For a buffer space next to homes or lodgings, p. 117 keeps the last opening too while people sleep, in a part of the walls, and shuts the rest.
+      Eq. 105 there has no factor for the outdoor temperature in those hours, so this speaks for the last option as well. Page 263 calls the 0 in an absence
+      something that Th-B adds, so it does not hold elsewhere. For the rest it sends Th-B to the algorithm for manual windows, so the nights are the same
+      there. Against it, p. 263 can also be read as Figure 62 in every occupied hour of Th-B. And p. 260 says that people shut all windows when they leave:
+      Eq. 240 does that, and does not say how they are found on return. For the last option speaks that Table 41 lists i_hebergement (p. 256), which no
+      equation uses, and Rouv as the output of the previous hour (p. 258). Neither page says how they count. For ceiling fans moved by hand p. 1000 says
+      that in homes and lodgings the flow stays all night at its position of 23 h. That speaks for a value that is kept, and for the last option as well.
+      The report of expert group GE7 of 2019 (pp. 19 and 20) wants less air through windows at night, because shutters and doors are then closed. So it
+      counts on open windows at night, against the option shut. Annexe II (page numbered 21) names the weather inside and outside and the noise, and nothing
+      about the night. The Th-Bat rules say nothing about it. Two judges who saw only the pages chose this apart from each other, 62 and 66 % sure.
     in_2012: >
       Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too, with one exception: if nobody was
       there in the previous hour, and the room cools down but is still at or above theta_fer1, the value is 0.5.
@@ -380,7 +386,8 @@ readings:
     because: >
       Page 255 says that open windows and cooling do not go together, that a cooled building does not use them in the cooling season, and that Th-B is the
       exception. The equations leave that out. The page does not name the indicator of the season. We take Aut_fr_pro, which p. 263 uses for the same
-      purpose in Th-B. Annexe II goes further: in Th-C no window opens in an air-conditioned building (page numbered 21).
+      purpose in Th-B. Annexe II goes further: in Th-C no window opens in an air-conditioned building (page numbered 21). Two judges who saw only the pages
+      chose this apart from each other, 88 and 88 % sure.
     in_2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
     status: 'Page 255 says the chosen option, the equations have no such condition. No official answer known on the indicator.'
     doubt:

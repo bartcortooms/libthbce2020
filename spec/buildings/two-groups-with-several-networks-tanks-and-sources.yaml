@@ -1,5 +1,5 @@
 title: Two groups with several networks, tanks and heat sources
-about: 'A block of two groups of flats, below and above. In each group radiators and a floor heating hang on pipes of their own, and both groups are cooled by two networks. Each group has its own hot water. Two sets of solar tanks, a second solar heater with a loop of its own, and machines on five sources stand beside each other. Not a whole calculation: only what adds up results, or could take those of something that stands beside it.'
+about: 'A block of two groups of flats, below and above. In each group radiators and a floor heating hang on pipes of their own, and both groups are cooled by two networks. Each group has its own hot water. Two sets of solar tanks, a second solar heater with a loop of its own, and machines on five sources stand beside each other. Two houses beside the block have a heat network that warms a tank. A third block beside it makes its hot water with a heat pump with a gas engine on waste water. Not a whole calculation: only what adds up results, or could take those of something that stands beside it.'
 
 links_only: 'a trial of sums and lists. Whatever feeds the things below is not described, so no year can be calculated from it'
 
@@ -112,6 +112,33 @@ things:
     part_of: building
     words: []
     runs: { demand-of-the-heat-modules-by-service: all }
+  modules-of-the-floor:
+    is: 'heat modules for the floor heating of the lower flats, on shared pipes of their own'
+    part_of: building
+    with: [lower-floor-pipes]
+    words: []
+    runs: { heating-through-heat-modules: all, heat-modules-for-heating-and-hot-water: all }
+  waste-water-plant:
+    is: 'the plant for hot water of a third block, which takes its heat from waste water'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { generation-totals: all }
+  filled-tank:
+    is: 'its hot water tank, which is filled as far as it is needed'
+    part_of: waste-water-plant
+    words: [makes-hot-water, hot-water-only, not-in-a-cascade, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { variable-tank-demand: all, variable-tank-refill: all, tank-totals: all }
+  gas-machine-on-waste-water:
+    is: 'the heat pump with a gas engine that fills that tank'
+    part_of: filled-tank
+    words: [makes-hot-water, main-heater, not-in-a-cascade]
+    runs: { gas-engine-heat-pump-at-full-load: all, waste-water-heat-pump-limit: all, gas-engine-heat-pump-in-an-hour: [hot-water], waste-water-heat-pump-pump: all, electricity-of-one-machine: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], source-electricity-by-use: all, hours-at-each-load: [hot-water] }
+  waste-water-store:
+    is: 'the tank with waste water, its source'
+    part_of: waste-water-plant
+    with: [gas-machine-on-waste-water]
+    words: []
+    runs: { waste-water-tank: all }
   first-tanks:
     is: 'the set of solar tanks of the lower flats'
     part_of: building
@@ -229,6 +256,21 @@ things:
     with: [tower]
     words: [cools-rooms]
     runs: { heat-pump-in-an-hour: [cooling] }
+  loop-plant:
+    is: 'a second water loop, for another block, a generation of its own'
+    part_of: building
+    words: [heats-rooms, cools-rooms, not-in-a-cascade]
+    runs: { generation-totals: all, balance-of-a-water-loop: all }
+  loop-gas-heater:
+    is: 'the heat pump with a gas engine that heats it'
+    part_of: loop-plant
+    words: [for-a-water-loop, heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { gas-engine-heat-pump-at-full-load: [heating], gas-engine-heat-pump-in-an-hour: [heating] }
+  loop-gas-cooler:
+    is: 'another one that cools it'
+    part_of: loop-plant
+    words: [for-a-water-loop, cools-rooms, not-in-a-cascade]
+    runs: { gas-engine-heat-pump-at-full-load: [cooling], gas-engine-heat-pump-in-an-hour: [cooling] }
   water-loop:
     is: 'a loop of water through the block for two small heat pumps'
     part_of: building
@@ -298,7 +340,129 @@ things:
     words: [air-unit-pipes-that-cool]
     runs: { pipes-to-an-air-handling-unit: all }
 
+  lower-substations:
+    is: 'small substations that make hot water in the lower flats, on shared pipes of their own'
+    part_of: building
+    with: [lower-taps]
+    words: []
+    runs: { hot-water-substation-of-a-dwelling: all, pipes-to-the-hot-water-substations: all }
+  upper-computer-loop:
+    is: 'a loop for the taps of the upper flats that computers keep warm'
+    part_of: building
+    with: [upper-taps]
+    words: []
+    runs: { loop-heater-with-computers: all }
+  tanks-in-the-upper-flats:
+    is: 'a tank in each upper flat for its taps, on a network that also brings the heating'
+    part_of: upper
+    with: [upper-taps]
+    words: []
+    runs: { tanks-in-homes-on-a-mixed-network: all }
+  unit-on-the-air-machine:
+    is: 'a unit in one home that warms and cools the air it blows in, with the heat pump on outdoor air'
+    part_of: building
+    with: [air-machine]
+    words: [cools-rooms, heats-rooms]
+    runs: { balanced-ventilation-with-a-heat-pump: all }
+  unit-on-the-gas-machine:
+    is: 'one more ventilation unit, which cools and heats the rooms with the gas machine'
+    part_of: building
+    with: [gas-machine]
+    words: [cools-rooms, heats-rooms]
+    runs: { active-flows-of-an-air-handling-unit: all }
+  network-plant:
+    is: 'the plant of a house beside the block, with a heat network'
+    part_of: building
+    words: [heats-rooms, makes-hot-water, one-group]
+    words_for: { heating: [in-a-cascade, heater-without-a-tank], hot-water: [not-in-a-cascade] }
+    runs: { generation-control: [heating, hot-water], temperature-of-a-generation: all, heat-of-several-heaters: [heating] }
+  network-tank:
+    is: 'its tank for hot water, with the substation as the only heater'
+    part_of: network-plant
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { tank-thermostat: all, tank-temperature-at-the-exchanger: [base], exchanger-of-a-tank-heater: [base], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-totals: all }
+  network-substation:
+    is: 'the substation that warms the tank and heats the rooms'
+    part_of: network-tank
+    words: [heats-rooms, makes-hot-water, main-heater]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { district-network-substation: [heating, hot-water], demand-on-one-of-several-heaters: [heating] }
+  sun-plant:
+    is: 'the plant for hot water of another house beside it'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { generation-control: [hot-water] }
+  sun-tank:
+    is: 'its tank, which the sun warms from below and a substation from above'
+    part_of: sun-plant
+    words: [makes-hot-water, hot-water-only, backup-in-the-tank, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { tank-thermostat-of-a-backup: all, tank-temperature-at-the-exchanger: [base, backup], exchanger-of-a-tank-heater: [backup], tank-zones: [draw-1, draw-2, draw-3, draw-4, base, heating], tank-totals: all }
+  sun-collectors:
+    is: 'the solar collectors with their pump'
+    part_of: sun-plant
+    with: [sun-tank]
+    words: [makes-hot-water]
+    runs: { solar-loop: all }
+  backup-substation:
+    is: 'the substation that is the backup in that tank'
+    part_of: sun-tank
+    words: [makes-hot-water, main-heater, backup-heater]
+    runs: { district-network-substation: [hot-water] }
+
 expected:
+  - { input: gas-engine-heat-pump-at-full-load@loop-gas-heater/heating.theta_aval, from: balance-of-a-water-loop@loop-plant.theta_aval_chaud, page: '642', because: 'the temperature on the side of the loop, and not that of the rooms' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_req, from: balance-of-a-water-loop@loop-plant.Q_req_chaud, page: '642', because: 'what the loop asks of this machine, with what was left' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.en_service, from: balance-of-a-water-loop@loop-plant.appel_chaud, page: '642', because: 'the machine is called in the season of the generation' }
+  - { input: balance-of-a-water-loop@loop-plant.Q_rest_chaud_1, from: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_rest, page: '643', because: 'what the machine of the loop could not do in the hour before' }
+  - { input: gas-engine-heat-pump-at-full-load@loop-gas-cooler/cooling.theta_aval, from: balance-of-a-water-loop@loop-plant.theta_aval_froid, page: '645', because: 'the temperature on the side of the loop, and not that of the rooms' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-cooler/cooling.Q_req, from: balance-of-a-water-loop@loop-plant.Q_req_froid, page: '645', because: 'what the loop asks of this machine, with what was left' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-cooler/cooling.en_service, from: balance-of-a-water-loop@loop-plant.appel_froid, page: '645', because: 'the machine is called in the season of the generation' }
+  - { input: balance-of-a-water-loop@loop-plant.Q_rest_froid_1, from: gas-engine-heat-pump-in-an-hour@loop-gas-cooler/cooling.Q_rest, page: '646', because: 'what the machine of the loop could not do in the hour before' }
+  - { input: generation-totals@loop-plant.Q_rep_ch, from: [gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_rest, balance-of-a-water-loop@loop-plant.Q_attente_chaud], page: '642, 643, 688', because: 'what the heater of the loop could not give, and the heat that waits outside the season' }
+  - { input: balance-of-a-water-loop@loop-plant.phi_rejet, from: nothing, page: '640', because: 'the file does not describe the heat pumps on this loop' }
+  - { input: heating-through-heat-modules@modules-of-the-floor.q_eff_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.q_eff, page: '575, 1493', because: 'the sum runs over the networks behind these modules (Eq. 2642), here only that of the floor heating' }
+  - { input: heating-through-heat-modules@modules-of-the-floor.theta_dep_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.theta_dep, page: '1484, 1493', because: 'the same network' }
+  - { input: heating-through-heat-modules@modules-of-the-floor.theta_ret_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.theta_ret, page: '1484, 1493', because: 'the same network' }
+  - { input: heating-through-heat-modules@modules-of-the-floor.Q_sys_ch_ds, from: losses-of-the-heating-pipes@lower-floor-pipes.Q_sys_ch_ds, page: '586, 1493', because: 'Eq. 2644 adds up what the networks behind these modules ask for' }
+  - { input: heat-modules-for-heating-and-hot-water@modules-of-the-floor.Mod_pertes_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.Mod_pertes, page: '575, 1496', because: 'the time in which the modules heat follows from the networks of the groups behind them' }
+  - { input: gas-engine-heat-pump-at-full-load@gas-machine-on-waste-water.theta_amont, from: waste-water-tank@waste-water-store.theta_amont, page: '1616, 1620, 1634', because: 'the waste water is the source, also with a gas engine' }
+  - { input: gas-engine-heat-pump-at-full-load@gas-machine-on-waste-water.theta_aval, from: variable-tank-demand@filled-tank.theta_aval, page: '1649', because: 'the mean of the setpoint of the tank and the cold water' }
+  - { input: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.Q_req, from: variable-tank-demand@filled-tank.Q_req_sto_base, page: '1649, 1656', because: 'what the tank asks of its heater (Eq. 3115)' }
+  - { input: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.en_service, from: variable-tank-demand@filled-tank.en_service, page: '1641, 1656', because: 'the machine is called as soon as water is drawn or the tank is not full' }
+  - { input: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.Pfou_source_amont_maxi, from: waste-water-heat-pump-limit@gas-machine-on-waste-water.Pfou_source_amont_maxi, page: '1619, 1634', because: 'the water in the tank limits the heat: see the reading limit-of-the-waste-water' }
+  - { input: waste-water-heat-pump-limit@gas-machine-on-waste-water.P_max_source, from: waste-water-tank@waste-water-store.P_max_amont, page: '1619, 1634', because: 'the formula of Vp_GW turned round' }
+  - { input: waste-water-tank@waste-water-store.Q_fou_PAC_1, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.Q_fou, page: '1619', because: 'the heat that the machine gave in the hour before' }
+  - { input: variable-tank-refill@filled-tank.Q_fou_PAC, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.Q_fou, page: '1657, 1661', because: 'the heat that the machine gives fills the tank' }
+  - { input: waste-water-heat-pump-pump@gas-machine-on-waste-water.tau_charge, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.tau_charge, page: '1644, 1645', because: 'the pump works when the machine works' }
+  - { input: source-electricity-by-use@gas-machine-on-waste-water.tau_charge_ecs, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.tau_charge, page: '911', because: 'its load for hot water, the only service that it has' }
+  - { input: source-electricity-by-use@gas-machine-on-waste-water.R_fonctecs, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.tau_charge, page: '811, 911', because: 'the same number: the load is the part of the hour at full power' }
+  - { input: hours-at-each-load@gas-machine-on-waste-water/hot-water.R_fonc_ECS, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.tau_charge, page: '911, 958', because: 'the same number' }
+  - { input: waste-water-heat-pump-limit@gas-machine-on-waste-water.Pfou_pc_brut, from: gas-engine-heat-pump-at-full-load@gas-machine-on-waste-water.Pfou_pc, page: '908', because: 'the heat of the gas engine at full load' }
+  - { input: waste-water-heat-pump-limit@gas-machine-on-waste-water.Pabs_pc, from: gas-engine-heat-pump-at-full-load@gas-machine-on-waste-water.Pabs_pc, page: '908', because: 'its gas' }
+  - { input: tank-totals@filled-tank.Q_cons, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.Q_cons, page: '910, 1645', because: 'the gas of the machine, which counts for hot water' }
+  - { input: tank-totals@filled-tank.W_aux_pro, from: gas-engine-heat-pump-in-an-hour@gas-machine-on-waste-water/hot-water.W_aux_pro, page: '911, 1645', because: 'its electricity, which is not in its gas' }
+  - { input: district-network-substation@network-substation/hot-water.Q_req, from: [exchanger-of-a-tank-heater@network-tank/base.Q_req], page: '1149, 1160', because: 'The thermostat of the tank asks its heater, and the exchanger passes it on (Eq. 1945)' }
+  - { input: district-network-substation@network-substation/heating.Q_req, from: [demand-on-one-of-several-heaters@network-substation/heating.Q_req], page: '667, 680, 1156', because: 'For the rooms this heater counts as one without a tank' }
+  - { input: district-network-substation@network-substation/heating.R_puis_dispo, from: [demand-on-one-of-several-heaters@network-substation/heating.R_pui_dispo], page: '667, 680', because: 'The rooms get the part of the hour that the tank left' }
+  - { input: demand-on-one-of-several-heaters@network-substation/heating.R_fonctecs, from: [district-network-substation@network-substation/hot-water.R_fonctecs], page: '673, 939' }
+  - { input: demand-on-one-of-several-heaters@network-substation/heating.Q_rest_prec, from: nothing, page: '678, 680', because: 'It is the only heater of the rooms' }
+  - { input: district-network-substation@network-substation/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@network-tank/base.theta_aval], page: 1161, because: 'The temperature downstream of a heater of a tank is that of the tank, raised for the exchanger' }
+  - { input: district-network-substation@network-substation/heating.theta_aval, from: [temperature-of-a-generation@network-plant.theta_aval_ch], page: '671, 672' }
+  - { input: tank-zones@network-tank/heating.Q_inj_1, from: [district-network-substation@network-substation/hot-water.Q_fou], page: '1156, 1160', because: 'The heat of the heater for the tank goes into its lowest zone (Eq. 1947). What the substation gives the rooms is not in it' }
+  - { input: tank-totals@network-tank.Q_cons, from: [district-network-substation@network-substation/hot-water.Q_cons], page: 1163, because: 'Eq. 1960 takes what the main heater used for the tank' }
+  - { input: heat-of-several-heaters@network-plant/heating.Q_cef_engen, from: [district-network-substation@network-substation/heating.Q_cef_1_60], page: '667, 1163', because: 'The heat of the network for the rooms. That for the tank is in the results of the tank' }
+  - { input: tank-zones@sun-tank/base.Q_inj_1, from: [solar-loop@sun-collectors.Q_sol], page: 1160, because: 'Only the sun warms the lower part' }
+  - { input: tank-zones@sun-tank/heating.Q_inj_ap, from: [district-network-substation@backup-substation/hot-water.Q_fou], page: 1161, because: 'The backup gives its heat to the upper part after the main heat' }
+  - { input: district-network-substation@backup-substation/hot-water.Q_req, from: [exchanger-of-a-tank-heater@sun-tank/backup.Q_req], page: '1149, 1161' }
+  - { input: tank-totals@sun-tank.Q_cons, from: [district-network-substation@backup-substation/hot-water.Q_cons], page: 1163, because: 'The substation is the only heater of this tank that uses energy' }
+  - { input: hot-water-pipes-between-groups@upper-taps.Q_w_2nd_e, from: hot-water-pipes-of-a-group@upper-taps.Q_w_2nd_e, page: '1079, 1085', because: 'Only the taps of the upper flats hang on these shared pipes' }
+  - { input: hot-water-pipes-between-groups@upper-taps.A_gr_em, from: hot-water-needs@upper-taps.A_gr_em, page: 1079, because: 'The area is that of the taps on these pipes' }
+  - { input: hot-water-substation-of-a-dwelling@lower-substations.Q_w_2nd_e, from: hot-water-pipes-of-a-group@lower-taps.Q_w_2nd_e, page: 1532, because: 'The substations make the hot water of the lower flats only' }
+  - { input: pipes-to-the-hot-water-substations@lower-substations.A_gr_em, from: hot-water-needs@lower-taps.A_gr_em, page: 1079, because: 'The area is that of the flats with a substation on these pipes' }
+  - { input: loop-heater-with-computers@upper-computer-loop.Q_w_2nd_e, from: hot-water-pipes-of-a-group@upper-taps.Q_w_2nd_e, page: '1073, 1678', because: 'The loop runs to the taps of the upper flats only' }
+  - { input: tanks-in-homes-on-a-mixed-network@tanks-in-the-upper-flats.V_uw_hebdo, from: hot-water-needs@upper-taps.V_uw_hebdo, page: 1697, because: 'These tanks hold the hot water of the upper flats' }
+  - { input: balanced-ventilation-with-a-heat-pump@unit-on-the-air-machine.Q_fou_fr_1, from: heat-pump-in-an-hour@air-machine/cooling.Q_fou, page: '677, 1722', because: 'What was left over from the hour before is the demand less the cold of the machines of this generation (Eq. 1028). The other machines of the block cool other rooms' }
+  - { input: active-flows-of-an-air-handling-unit@unit-on-the-gas-machine/active.Q_fou_fr_1, from: gas-engine-heat-pump-in-an-hour@gas-machine/cooling.Q_fou, page: '673, 677', because: 'What was left over from the hour before is the demand less the cold of the machines of this generation. The other machines of the block cool other rooms' }
   - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_prechaud, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_prechaud], page: '381, 612', because: 'Eq. 523: the heat of the coil of this unit, which these pipes serve' }
   - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_chaudHR, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_HR], page: '381, 612', because: 'Eq. 529: the heat for moistening the air of this unit' }
   - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_prefroid, from: [precooling-coil-of-an-air-unit@lower-hall-unit.Q_prefroid], page: '383, 612', because: 'Eq. 545: the cold of the coil of this unit' }
@@ -322,6 +486,10 @@ expected:
   - { input: cooling-pipes-between-groups@lower-ceiling-pipes.theta_dep_ds, from: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.theta_dep, page: '589, 600, 601', because: 'the fan coils of this floor have a network of their own' }
   - { input: cooling-pipes-between-groups@lower-ceiling-pipes.theta_ret_ds, from: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.theta_ret, page: '589, 600, 601', because: 'the fan coils of this floor have a network of their own' }
   - { input: cooling-pipes-between-groups@lower-ceiling-pipes.Rat_eff_fr_ds, from: equivalent-cooling-emitter-of-a-group@lower-radiators.Rat_eff_fr, page: '520, 593', because: 'Eqs. 890 and 892 add up the shares of the emitters on this network, here only the cold ceilings' }
+  - { input: losses-of-the-shared-heating-pipes@lower-floor-pipes.Q_sys_ch_ds, from: losses-of-the-heating-pipes@lower-floor-pipes.Q_sys_ch_ds, page: '586, 608', because: 'the only network on these shared pipes' }
+  - { input: losses-of-the-shared-heating-pipes@lower-floor-pipes.Mod_pertes_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.Mod_pertes, page: '575, 598', because: 'the only network on these shared pipes' }
+  - { input: losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Q_sys_fr_ds, from: losses-of-the-cooling-pipes@lower-ceiling-pipes.Q_sys_fr_ds, page: '587, 609', because: 'the only network on these shared pipes' }
+  - { input: losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Mod_pertes_ds, from: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.Mod_pertes, page: '578, 601', because: 'the only network on these shared pipes' }
   - { input: demand-of-a-group-on-the-generators@lower.Rat_surf_dess, from: [losses-of-the-shared-heating-pipes@lower-radiator-pipes.Rat_surf_dess_ch, losses-of-the-shared-heating-pipes@lower-floor-pipes.Rat_surf_dess_ch, losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Rat_surf_dess_fr], page: 593, because: 'the networks of this group, for heating (Eq. 891) and for cooling (Eq. 892)' }
   - { input: demand-shares-of-a-generation@upper/heating.Rat_bes_dp_gr, from: losses-of-the-shared-heating-pipes@upper-radiator-pipes.Rat_bes_prim_ch, page: 656 }
   - { input: recovered-losses@upper.Rat_surface_prim_e, from: hot-water-pipes-between-groups@upper-taps.Rat_surface_prim_e, page: '1078, 1339', because: 'Eq. 1737 gives this share of the floor area' }

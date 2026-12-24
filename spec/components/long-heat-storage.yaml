@@ -235,16 +235,19 @@ readings:
           drive_ma: theta_mq_24h
     chosen: equations
     because: >
-      §5.21.1 (p. 306) also bases the two-week storage on 24 hours and the yearly storage on several weeks. Table 52 (p. 309)
-      ties the 14 days to the yearly storage. Against it, the sentence above Eq. 315 (p. 312) ties them to the two-week
-      storage, but Eq. 315 is used in Eq. 357 only.
-      P. 317 also speaks of a wave of about two weeks for this storage. A mean of 24 hours lets such a wave through.
+      §5.21.1 (p. 306) also bases the two-week storage on 24 hours and the yearly storage on several weeks. Table 52 (p. 309) ties the 14 days to the yearly
+      storage. Against it, the sentence above Eq. 315 (p. 312) ties them to the two-week storage, but Eq. 315 is used in Eq. 357 only. P. 317 also speaks of
+      a wave of about two weeks for this storage. A mean of 24 hours lets such a wave through. The Th-Bat rules agree. For the points of the two-week
+      storage they divide by a difference of θmq,moy24h (p. 366), and for those of the yearly storage by one of θmq,NBjseq (p. 370). Annexe II (page
+      numbered 35) names only the lengths of the waves, 14 days and a year. The FAQ RE2020 and the report of expert group GE7 of 2019 say nothing about it.
+      Two judges who saw only the pages chose this apart from each other, 95 and 95 % sure.
     status: No official answer known.
     doubt:
       level: medium
       sign: outvoted
       would_choose: figure
       against: 'Figure 66 (p. 317) draws the 14-day mean beside the two-week storage and the 24-hour mean beside the yearly one. The sentence above Eq. 315 (p. 312) also ties the 14 days to the two-week storage.'
+    in_2012: 'The method has no such storage. Only the comfort of the hottest day gets a correction for two weeks, in one formula (p. 1163).'
   step-of-the-slow-masses:
     kind: contradiction
     question: Do the slow masses advance every hour, or once per day and once per 14 days?
@@ -262,14 +265,17 @@ readings:
           rate_ma: dC_m_as / (kJ_per_W * hours_per_day * NBj_seq)
     chosen: every-hour
     because: >
-      The equations are explicit in both the hour index and the factor. Eq. 365 prints the length of the step beside the
-      same 3.6 and these two do not, so only a step of one hour gives the right unit. The means already do the averaging.
+      The equations are explicit in both the hour index and the factor. Eq. 365 prints the length of the step beside the same 3.6 and these two do not, so
+      only a step of one hour gives the right unit. The means already do the averaging. Annexe II (page numbered 35) and the Th-Bat rules (p. 308) describe
+      the two storages by a wave of 14 days and one of a year. They give no step of the calculation. The FAQ RE2020 and the report of expert group GE7 of
+      2019 say nothing about it. Two judges who saw only the pages chose this apart from each other, 72 and 83 % sure.
     status: No official answer known.
     doubt:
       level: medium
       sign: outvoted
       would_choose: once-per-period
       against: 'The text above the equations speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days (pp. 317 and 318), not of a step every hour.'
+    in_2012: 'The method has no such storage. Only the comfort of the hottest day gets a correction for two weeks, in one formula (p. 1163).'
   direction-of-the-heat:
     kind: contradiction
     question: Is a positive phi_mq_seq or phi_mq_ann heat given to the daily mass or taken from it?
@@ -363,19 +369,21 @@ readings:
         effect: not-calculated
     chosen: no-exchange
     because: >
-      A negative resistance lets heat flow from cold to warm, and the distance of the slow mass from its mean then grows 2.1 times an hour for a daily class medium (area 2.5, capacity 165)
-      with a two-week class heavy (3 and 850). The notes on p. 314 set the conductance to 0 when the difference is 0. We do the same below 0. Elsewhere the print holds: Eqs. 329 and 330, their
-      notes, Table 52 (p. 310) and Figure 66 all mean a difference. The Th-Bat rules give these areas (Tables 103 and 110, pp. 363 and 367), and a group can have both classes.
-
-      For own-exchange-area speaks that the Th-Bat rules changed the meaning of the area. In 2017 formula 4 (p. 18) took it from the whole two-week capacity of each wall. Since the file of
-      May 2022 formula 281 takes it from the capacity that the wall adds to its daily one (p. 338 in 2026), and formula 283 does the same for the year. The area of another mass then has no place
-      in its resistance. The edition of 29 April 2026 also has a formula (p. 366) for the heat that a wall exchanges for each kelvin of the 24-hour mean of θmq. It puts the extra capacity behind
-      1/h alone. P. 370 does the same for the year. But those formulas only award points, with another h (8 W/(m²·K)), and none of this says that the Annexe does not subtract.
-
-      A slow mass with as much exchange area as the daily one, or more, stores nothing here. That is so for most classes of the two weeks: only light beside very light, light and medium (beside a heavier daily class it is refused), medium beside heavy and very
-      heavy, and heavy beside very heavy have a link. The choice counts. We calculated an invented house, for each m² of floor: windows 0.28 W/K, walls 0.2 W/K, air 0.35 W/K by day and 2 W/K from 22 to
-      8 h, 4 W inside, sun to 9 W, and 20 °C outside with a swing of 6 K up and down. During 14 days that are 8 K hotter than those before, this reading gives 1403 degree-hours above 26 °C, both for
-      medium with medium and for medium with heavy. With own-exchange-area they are 944 and 619.
+      A negative resistance lets heat flow from cold to warm, and the distance of the slow mass from its mean then grows 2.1 times an hour for a daily class
+      medium (area 2.5, capacity 165) with a two-week class heavy (3 and 850). The notes on p. 314 set the conductance to 0 when the difference is 0. We do
+      the same below 0. Elsewhere the print holds: Eqs. 329 and 330, their notes, Table 52 (p. 310) and Figure 66 all mean a difference. The Th-Bat rules
+      give these areas (Tables 103 and 110, pp. 363 and 367), and a group can have both classes. For own-exchange-area speaks that the Th-Bat rules changed
+      the meaning of the area. In 2017 formula 4 (p. 18) took it from the whole two-week capacity of each wall. Since the file of May 2022 formula 281 takes
+      it from the capacity that the wall adds to its daily one (p. 338 in 2026), and formula 283 does the same for the year. The area of another mass then
+      has no place in its resistance. The edition of 29 April 2026 also has a formula (p. 366) for the heat that a wall exchanges for each kelvin of the
+      24-hour mean of θmq. It puts the extra capacity behind 1/h alone. P. 370 does the same for the year. But those formulas only award points, with
+      another h (8 W/(m²·K)), and none of this says that the Annexe does not subtract. A slow mass with as much exchange area as the daily one, or more,
+      stores nothing here. That is so for most classes of the two weeks: only light beside very light, light and medium (beside a heavier daily class it is
+      refused), medium beside heavy and very heavy, and heavy beside very heavy have a link. The choice counts. We calculated an invented house, for each m²
+      of floor: windows 0.28 W/K, walls 0.2 W/K, air 0.35 W/K by day and 2 W/K from 22 to 8 h, 4 W inside, sun to 9 W, and 20 °C outside with a swing of 6 K
+      up and down. During 14 days that are 8 K hotter than those before, this reading gives 1403 degree-hours above 26 °C, both for medium with medium and
+      for medium with heavy. With own-exchange-area they are 944 and 619. Two judges who saw only the pages chose this apart from each other, 60 and 64 %
+      sure.
     in_2012: >
       The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces
       and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
@@ -454,10 +462,10 @@ readings:
       Of two judges who saw only the pages, one chose 260 (72 % sure), and the other 250 (62 %) because its table is the one of this method. The second did not mention the building with two heavy walls, which decided it for us.
     status: The Th-Bat rules in force and p. 314. No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
     doubt:
-      level: medium
-      sign: outvoted
+      level: high
+      sign: second-reader
       would_choose: annexe-iii
-      against: 'Table 54 (p. 313) is the table of this calculation. It prints 250 clearly, and 250 can be used beside the daily classes up to medium.'
+      against: 'Table 54 (p. 313) is the table of this calculation. It prints 250 clearly, and 250 can be used beside the daily classes up to medium. One of two judges who saw only the pages chose it.'
   mass-without-any-link:
     kind: gap
     question: What is the temperature of a slow mass with neither extra capacity nor extra resistance?

@@ -31,7 +31,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_sys_ch_em: { unit: Wh, per: emitter, from: [pipes-to-an-air-handling-unit.Q_sys_ch, heating-and-cooling-need], take: one, only_with: { heating-and-cooling-need: emitter-on-this-network, pipes-to-an-air-handling-unit.Q_sys_ch: air-unit-pipes-that-heat }, meaning: 'heat that the emitter asks of its pipes in this hour. Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
+  Q_sys_ch_em: { unit: Wh, per: emitter, from: [pipes-to-an-air-handling-unit.Q_sys_ch, heating-and-cooling-need], take: one, only_with: { heating-and-cooling-need: emitter-on-this-network, pipes-to-an-air-handling-unit.Q_sys_ch: [air-unit-pipes-that-heat, for-the-same-whole] }, meaning: 'heat that the emitter asks of its pipes in this hour. Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
   theta_i_mean: { unit: degC, from: [pipes-to-an-air-handling-unit.theta_room, group-heat-balance], take: one, run: { group-heat-balance: real-power }, only_with: { pipes-to-an-air-handling-unit.theta_room: air-unit-pipes-that-heat }, meaning: 'average temperature of the air in the group during this hour, printed θi,moy (Table 95, p. 570). See the reading temperature-of-the-room' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   theta_base_ext: { unit: degC, from: outdoor-climate, meaning: 'winter design temperature of the site, corrected for altitude, printed θext_base here. It counts only with the control outdoor-temperature' }

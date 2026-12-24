@@ -17,7 +17,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour. The limit before the correction is the same for all groups of a zone (p. 1401). The correction, and so
-  theta_op_conf_ch_corr, belongs to a group. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
+  theta_op_conf_ch_corr, belongs to a group. If the correction is the same in all groups, one run for the zone will do. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
   opening of windows (Eqs. 242 and 243, p. 262) and to fans (Eqs. 1646 and 1647, p. 998). It uses the limit without the correction, so the fans do not
   depend on themselves. Page 1400 asks for this sheet only in the modes 4 (Th-D) and 5 (Th-D, Th-B and Th-C together).
   Every group is calculated, also one with cooling, which is then run as if the cooling were removed (p. 1399).
@@ -186,10 +186,13 @@ readings:
           theta_op_conf_ch: theta_op_inc_max_C1
     chosen: this-sheet
     because: >
-      Eq. 2543 is Eq. 58 with another setpoint, and the note is true so far. No page says why the setpoints differ. Page 1400 only introduces the setpoints in occupation, and this sheet counts occupied hours only (p. 1399).
-      The numbers differ where the setpoint is reduced in an occupied hour. The official workbook of scenarios has no such hour in homes and offices, but some in other uses, such as shops. The maximum and the night follow it with their own reasons and
-      equations, and p. 76 has neither. Figure 215 (p. 1399) still names the older standard NF EN 15251 and a limit θop_conf_fr that
-      no equation gives. The text names NF EN 16798-1. Nothing depends on this.
+      Eq. 2543 is Eq. 58 with another setpoint, and the note is true so far. No page says why the setpoints differ. Page 1400 only introduces the setpoints
+      in occupation, and this sheet counts occupied hours only (p. 1399). The numbers differ where the setpoint is reduced in an occupied hour. The official
+      workbook of scenarios has no such hour in homes and offices, but some in other uses, such as shops. The maximum and the night follow it with their own
+      reasons and equations, and p. 76 has neither. Figure 215 (p. 1399) still names the older standard NF EN 15251 and a limit θop_conf_fr that no equation
+      gives. The text names NF EN 16798-1. Nothing depends on this. Annexe II, which is in force too, supports the rule for the night: « le confort
+      adaptatif n’est pas utilisé la nuit » (page numbered 93). It says nothing of the maximum. The FAQ RE2020, the Th-Bat rules and the report of expert
+      group GE7 of 2019 say nothing about this limit. Two judges who saw only the pages chose this apart from each other, 95 and 96 % sure.
     in_2012: 'Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).'
     status: The more specific text. No official answer known.
     doubt:

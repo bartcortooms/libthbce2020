@@ -1,0 +1,1507 @@
+building: office-heated-and-cooled-by-its-air-units
+house: office-heated-and-cooled-by-its-air-units-house.json
+timetables: office-with-electric-radiators-timetables.json
+rooms: [building]
+calculations:      # in this order: the Cep needs the DH
+  Th-B:
+    home: bbio
+    order:
+      once: [rooms-and-lamps-of-other-uses@east, rooms-and-lamps-of-other-uses@west, rooms-and-lamps-of-other-uses@meeting-rooms]
+      instead:
+        artificial-lighting@east: [artificial-lighting-of-other-uses@east]
+        artificial-lighting@west: [artificial-lighting-of-other-uses@west]
+        artificial-lighting@meeting-rooms: [artificial-lighting-of-other-uses@meeting-rooms]
+      end: [bbio-of-a-group@east, bbio-of-a-group@west, bbio-of-a-group@meeting-rooms, bbio-of-a-zone-or-building@building]
+    hours:      # the first after hour `after` in which `first_with` holds, neither at 9 h nor at the start of a day
+      after-the-weekend: { after: 200, first_with: '[legal-time.jsem] == 1 and [zone-schedules.i_occ_zone] == 1 and [heating-and-cooling-need@east.Q_sys_ch] > 0' }
+      one-side: { after: 1500, first_with: '[heating-and-cooling-need@east.Q_sys_fr] < 0 and [heating-and-cooling-need@west.Q_sys_fr] == 0' }
+      warm: { after: 4000, first_with: '[heating-and-cooling-need@east.Q_sys_fr] < 0 and [heating-and-cooling-need@west.Q_sys_fr] < 0 and [heating-and-cooling-need@meeting-rooms.Q_sys_fr] < 0' }
+    given:
+      - { input: season-of-the-day@east.Aut_ch_eff_1, is: 1 }      # no effect in the Bbio (its meaning)
+      - { input: season-of-the-day@west.Aut_ch_eff_1, is: 1 }
+      - { input: season-of-the-day@meeting-rooms.Aut_ch_eff_1, is: 1 }
+    checks:
+      - { name: 'heating season', rule: hours at 1, of: [season-of-the-day@east.Aut_ch_pro] }
+      - { name: 'cooling season', rule: hours at 1, of: [season-of-the-day@east.Aut_fr_pro] }
+      - { name: 'need for heat, kWh', rule: kWh, of: [heating-and-cooling-need@east.Q_sys_ch, heating-and-cooling-need@west.Q_sys_ch, heating-and-cooling-need@meeting-rooms.Q_sys_ch] }
+      - { name: 'hours with a window open', rule: hours above 0, of: [window-airflow@east.Qma_j] }
+      - { name: 'electricity of the light, kWh', rule: kWh, of: [artificial-lighting-of-other-uses@east.C_ECL_GR, artificial-lighting-of-other-uses@west.C_ECL_GR, artificial-lighting-of-other-uses@meeting-rooms.C_ECL_GR] }
+      - { name: 'heat of the people, kWh', rule: kWh, of: [occupants-and-internal-gains@east.phi_int_occ_conv, occupants-and-internal-gains@east.phi_int_occ_rad, occupants-and-internal-gains@west.phi_int_occ_conv, occupants-and-internal-gains@west.phi_int_occ_rad, occupants-and-internal-gains@meeting-rooms.phi_int_occ_conv, occupants-and-internal-gains@meeting-rooms.phi_int_occ_rad] }
+      - { name: 'heat of the appliances, kWh', rule: kWh, of: [occupants-and-internal-gains@east.phi_int_conv, occupants-and-internal-gains@east.phi_int_rad, occupants-and-internal-gains@west.phi_int_conv, occupants-and-internal-gains@west.phi_int_rad, occupants-and-internal-gains@meeting-rooms.phi_int_conv, occupants-and-internal-gains@meeting-rooms.phi_int_rad] }
+  Th-D:
+    home: dh-element
+    without:      # no group is cooled (p. 1399), nothing restarts, and the balance of water with the first air counts (how_to_use of air-for-the-balance-of-water)
+      - restart-of-heating@east
+      - equivalent-cooling-emitter-of-a-group@east
+      - water-balance-with-drying@east
+      - air-for-the-balance-of-water@east
+      - restart-of-heating@west
+      - equivalent-cooling-emitter-of-a-group@west
+      - water-balance-with-drying@west
+      - air-for-the-balance-of-water@west
+      - restart-of-heating@meeting-rooms
+      - equivalent-cooling-emitter-of-a-group@meeting-rooms
+      - water-balance-with-drying@meeting-rooms
+      - air-for-the-balance-of-water@meeting-rooms
+      - active-supply-air-of-an-air-handling-unit@sides-unit/cooling
+      - active-coils-of-an-air-handling-unit@sides-unit/cooling
+      - active-supply-air-of-an-air-handling-unit@meeting-unit/cooling
+      - active-coils-of-an-air-handling-unit@meeting-unit/cooling
+      - pipes-to-an-air-handling-unit@cold-pipes-sides
+      - temperatures-of-the-cooling-pipes@cold-pipes-sides
+      - losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides
+      - pipes-inside-or-outside@cold-pipes-sides/shared-cooling
+      - pipes-to-an-air-handling-unit@cold-pipes-meeting
+      - temperatures-of-the-cooling-pipes@cold-pipes-meeting
+      - losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting
+      - pipes-inside-or-outside@cold-pipes-meeting/shared-cooling
+      - season-of-a-generation@boiler-room
+      - season-of-a-generation@cooler-generation
+      - floor-area-shares-of-a-generation@cooler-generation
+      - cooling-machine-performance-table@cooler
+      - heat-pump-part-load-data@cooler/cooling
+      - heat-pump-air-source@cooler
+      - demand-and-temperature-for-cooling@cooler-generation
+      - demand-on-a-machine-that-cools@cooler
+      - heat-pump-at-full-load@cooler/cooling
+      - heat-pump-in-an-hour@cooler/cooling
+      - source-electricity-by-use@cooler
+      - heat-pump-air-source-fans@cooler
+      - generation-totals@cooler-generation
+    order:
+      without: [hot-water-taps]      # the hot water is left out
+      once: [rooms-and-lamps-of-other-uses@east, rooms-and-lamps-of-other-uses@west, rooms-and-lamps-of-other-uses@meeting-rooms, equivalent-emitter-of-a-group@east, equivalent-emitter-of-a-group@west, equivalent-emitter-of-a-group@meeting-rooms, ducts-for-extra-ventilation@east/extract, ducts-for-extra-ventilation@east/supply, ducts-for-extra-ventilation@west/extract, ducts-for-extra-ventilation@west/supply, ducts-for-extra-ventilation@meeting-rooms/extract, ducts-for-extra-ventilation@meeting-rooms/supply, pipes-inside-or-outside@warm-pipes-sides/shared-heating, pipes-inside-or-outside@warm-pipes-meeting/shared-heating, floor-area-shares-of-a-generation@boiler-room, boiler-performance@boiler]
+      instead:
+        artificial-lighting@east: [artificial-lighting-of-other-uses@east]
+        artificial-lighting@west: [artificial-lighting-of-other-uses@west]
+        artificial-lighting@meeting-rooms: [artificial-lighting-of-other-uses@meeting-rooms]
+        extract-ventilation-of-a-dwelling@east:        # the first calculation of both units, before the balance of the air
+          - hours-of-an-air-handling-unit@sides-unit
+          - extra-ventilation@sides-unit
+          - cooling-season-of-an-air-unit@sides-unit
+          - hours-of-an-air-handling-unit@meeting-unit
+          - extra-ventilation@meeting-unit
+          - cooling-season-of-an-air-unit@meeting-unit
+          - air-handling-unit-flows@east/extract
+          - air-handling-unit-flows@east/supply
+          - air-handling-unit-flows@west/extract
+          - air-handling-unit-flows@west/supply
+          - air-handling-unit-flows@meeting-rooms/extract
+          - air-handling-unit-flows@meeting-rooms/supply
+          - flows-of-an-air-handling-unit@sides-unit/neutral
+          - fresh-air-of-an-air-handling-unit@sides-unit/neutral
+          - fans-of-an-air-handling-unit@sides-unit/neutral
+          - stale-air-of-an-air-unit@sides-unit/neutral
+          - exchanger-of-an-air-unit@sides-unit/neutral
+          - supply-fan-of-an-air-unit@sides-unit/neutral
+          - supply-ducts-of-an-air-unit@sides-unit/neutral
+          - flows-of-an-air-handling-unit@meeting-unit/neutral
+          - fresh-air-of-an-air-handling-unit@meeting-unit/neutral
+          - fans-of-an-air-handling-unit@meeting-unit/neutral
+          - stale-air-of-an-air-unit@meeting-unit/neutral
+          - exchanger-of-an-air-unit@meeting-unit/neutral
+          - supply-fan-of-an-air-unit@meeting-unit/neutral
+          - supply-ducts-of-an-air-unit@meeting-unit/neutral
+        extract-ventilation-of-a-dwelling@west: []
+        extract-ventilation-of-a-dwelling@meeting-rooms: []
+        running-season-of-a-group@east: [running-season-of-a-group@east, running-season-of-a-group@west, running-season-of-a-group@meeting-rooms, season-of-a-network@sides-unit, season-of-a-network@meeting-unit]
+        running-season-of-a-group@west: []
+        running-season-of-a-group@meeting-rooms: []
+      hour:
+        # the second calculation of both units. It does something in an hour with a need only
+        - active-flows-of-an-air-handling-unit@sides-unit/active
+        - fresh-air-of-an-air-handling-unit@sides-unit/active
+        - stale-air-of-an-air-unit@sides-unit/active
+        - exchanger-of-an-air-unit@sides-unit/active
+        - supply-fan-of-an-air-unit@sides-unit/active
+        - active-supply-air-of-an-air-handling-unit@sides-unit/heating
+        - active-coils-of-an-air-handling-unit@sides-unit/heating
+        - results-of-an-air-handling-unit@sides-unit
+        - active-flows-of-an-air-handling-unit@meeting-unit/active
+        - fresh-air-of-an-air-handling-unit@meeting-unit/active
+        - stale-air-of-an-air-unit@meeting-unit/active
+        - exchanger-of-an-air-unit@meeting-unit/active
+        - supply-fan-of-an-air-unit@meeting-unit/active
+        - active-supply-air-of-an-air-handling-unit@meeting-unit/heating
+        - active-coils-of-an-air-handling-unit@meeting-unit/heating
+        - results-of-an-air-handling-unit@meeting-unit
+        # warm water
+        - pipes-to-an-air-handling-unit@warm-pipes-sides
+        - pipes-to-an-air-handling-unit@warm-pipes-meeting
+        - temperatures-of-the-heating-pipes@warm-pipes-sides
+        - temperatures-of-the-heating-pipes@warm-pipes-meeting
+        - losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides
+        - losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-meeting
+        - demand-of-a-group-on-the-generators@east
+        - demand-of-a-group-on-the-generators@west
+        - demand-of-a-group-on-the-generators@meeting-rooms
+        - generation-control@boiler-room/heating
+        - temperature-of-a-generation@boiler-room
+        - air-around-the-generation@boiler-room
+        - combustion-boiler@boiler
+        - heat-of-several-heaters@boiler-room/heating
+        - generation-totals@boiler-room
+        - recovered-losses@east
+        - recovered-losses@west
+        - recovered-losses@meeting-rooms
+      end: [summer-degree-hours@east, summer-degree-hours@west, summer-degree-hours@meeting-rooms]
+    given:
+      - { input: generation-control@boiler-room/heating.Aut_ch, is: 'max([running-season-of-a-group@east.Aut_ch_eff], [running-season-of-a-group@west.Aut_ch_eff], [running-season-of-a-group@meeting-rooms.Aut_ch_eff])' }      # it heats as soon as one group has its season (p. 554)
+      - { input: air-around-the-generation@boiler-room.Aut_ch, is: 'max([running-season-of-a-group@east.Aut_ch_eff], [running-season-of-a-group@west.Aut_ch_eff], [running-season-of-a-group@meeting-rooms.Aut_ch_eff])' }
+      - { input: combustion-boiler@boiler.Aut_ch, is: 'max([running-season-of-a-group@east.Aut_ch_eff], [running-season-of-a-group@west.Aut_ch_eff], [running-season-of-a-group@meeting-rooms.Aut_ch_eff])' }
+      - { input: air-around-the-generation@boiler-room.Aut_fr, is: 0 }
+      - { input: active-coils-of-an-air-handling-unit@sides-unit/heating.trop_froid_1, is: 0 }      # it counts for cooling only
+      - { input: active-coils-of-an-air-handling-unit@meeting-unit/heating.trop_froid_1, is: 0 }      # it counts for cooling only
+      - { input: heating-and-cooling-need@east.theta_iich_relance, is: 0 }      # no restart in the summer comfort (how_to_use of restart-of-heating)
+      - { input: heating-and-cooling-need@east.theta_iifr_relance, is: 100 }
+      - { input: heating-and-cooling-need@west.theta_iich_relance, is: 0 }
+      - { input: heating-and-cooling-need@west.theta_iifr_relance, is: 100 }
+      - { input: heating-and-cooling-need@meeting-rooms.theta_iich_relance, is: 0 }
+      - { input: heating-and-cooling-need@meeting-rooms.theta_iifr_relance, is: 100 }
+    hours:
+      adaptive: { after: 4000, first_with: '[zone-schedules.i_occ_zone] == 1 and [group-heat-balance@west/real-power.theta_op_end] > [summer-comfort-limit.theta_op_conf_ch_corr]' }
+      stronger-at-night: { after: 4000, first_with: '[extra-ventilation@sides-unit.i_rafnoc_active] == 1 and [group-heat-balance@east/real-power.theta_op_end] > 24' }
+      cold: { after: 300, first_with: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 1 and [active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 1 and [zone-schedules.i_occ_zone] == 1' }
+    checks:
+      - { name: 'hours with a window open', rule: hours above 0, of: [window-airflow@east.Qma_j] }
+      - { name: 'hours of the unit for the sides', rule: hours above 0, of: [flows-of-an-air-handling-unit@sides-unit/neutral.q_m_sou_cond] }
+      - { name: 'hours of the unit for the meeting rooms', rule: hours above 0, of: [flows-of-an-air-handling-unit@meeting-unit/neutral.q_m_sou_cond] }
+      - { name: 'hours of stronger ventilation', rule: hours at 1, of: [extra-ventilation@sides-unit.i_rafnoc_active] }
+      - { name: 'hours with the bypass open, sides', rule: hours at 1, of: [exchanger-of-an-air-unit@sides-unit/neutral.delta_bypass] }
+      - { name: 'heating season', rule: hours at 1, of: [season-of-the-day@east.Aut_ch_pro] }
+  Th-C:
+    home: element
+    order:
+      without: [hot-water-taps]      # the hot water is left out
+      once: [rooms-and-lamps-of-other-uses@east, rooms-and-lamps-of-other-uses@west, rooms-and-lamps-of-other-uses@meeting-rooms, equivalent-emitter-of-a-group@east, equivalent-emitter-of-a-group@west, equivalent-emitter-of-a-group@meeting-rooms, ducts-for-extra-ventilation@east/extract, ducts-for-extra-ventilation@east/supply, ducts-for-extra-ventilation@west/extract, ducts-for-extra-ventilation@west/supply, ducts-for-extra-ventilation@meeting-rooms/extract, ducts-for-extra-ventilation@meeting-rooms/supply, pipes-inside-or-outside@warm-pipes-sides/shared-heating, pipes-inside-or-outside@warm-pipes-meeting/shared-heating, floor-area-shares-of-a-generation@boiler-room, boiler-performance@boiler, equivalent-cooling-emitter-of-a-group@east, equivalent-cooling-emitter-of-a-group@west, equivalent-cooling-emitter-of-a-group@meeting-rooms, pipes-inside-or-outside@cold-pipes-sides/shared-cooling, pipes-inside-or-outside@cold-pipes-meeting/shared-cooling, floor-area-shares-of-a-generation@cooler-generation, cooling-machine-performance-table@cooler, heat-pump-part-load-data@cooler/cooling]
+      midnight: [season-of-a-generation@boiler-room, season-of-a-generation@cooler-generation, running-season-of-a-group@east, running-season-of-a-group@west, running-season-of-a-group@meeting-rooms, season-of-a-network@sides-unit, season-of-a-network@meeting-unit]
+      instead:
+        artificial-lighting@east: [artificial-lighting-of-other-uses@east]
+        artificial-lighting@west: [artificial-lighting-of-other-uses@west]
+        artificial-lighting@meeting-rooms: [artificial-lighting-of-other-uses@meeting-rooms]
+        extract-ventilation-of-a-dwelling@east:        # the first calculation of both units, before the balance of the air
+          - restart-of-heating@east
+          - restart-of-heating@west
+          - restart-of-heating@meeting-rooms
+          - hours-of-an-air-handling-unit@sides-unit
+          - extra-ventilation@sides-unit
+          - cooling-season-of-an-air-unit@sides-unit
+          - hours-of-an-air-handling-unit@meeting-unit
+          - extra-ventilation@meeting-unit
+          - cooling-season-of-an-air-unit@meeting-unit
+          - air-handling-unit-flows@east/extract
+          - air-handling-unit-flows@east/supply
+          - air-handling-unit-flows@west/extract
+          - air-handling-unit-flows@west/supply
+          - air-handling-unit-flows@meeting-rooms/extract
+          - air-handling-unit-flows@meeting-rooms/supply
+          - flows-of-an-air-handling-unit@sides-unit/neutral
+          - fresh-air-of-an-air-handling-unit@sides-unit/neutral
+          - fans-of-an-air-handling-unit@sides-unit/neutral
+          - stale-air-of-an-air-unit@sides-unit/neutral
+          - exchanger-of-an-air-unit@sides-unit/neutral
+          - supply-fan-of-an-air-unit@sides-unit/neutral
+          - supply-ducts-of-an-air-unit@sides-unit/neutral
+          - flows-of-an-air-handling-unit@meeting-unit/neutral
+          - fresh-air-of-an-air-handling-unit@meeting-unit/neutral
+          - fans-of-an-air-handling-unit@meeting-unit/neutral
+          - stale-air-of-an-air-unit@meeting-unit/neutral
+          - exchanger-of-an-air-unit@meeting-unit/neutral
+          - supply-fan-of-an-air-unit@meeting-unit/neutral
+          - supply-ducts-of-an-air-unit@meeting-unit/neutral
+        extract-ventilation-of-a-dwelling@west: []
+        extract-ventilation-of-a-dwelling@meeting-rooms: []
+        restart-of-heating@east: []
+        restart-of-heating@west: []
+        restart-of-heating@meeting-rooms: []
+      hour:
+        # the second calculation of both units, for the needs of this hour. Then the balance of water that counts
+        - active-flows-of-an-air-handling-unit@sides-unit/active
+        - fresh-air-of-an-air-handling-unit@sides-unit/active
+        - stale-air-of-an-air-unit@sides-unit/active
+        - exchanger-of-an-air-unit@sides-unit/active
+        - supply-fan-of-an-air-unit@sides-unit/active
+        - active-supply-air-of-an-air-handling-unit@sides-unit/heating
+        - active-coils-of-an-air-handling-unit@sides-unit/heating
+        - active-supply-air-of-an-air-handling-unit@sides-unit/cooling
+        - active-coils-of-an-air-handling-unit@sides-unit/cooling
+        - results-of-an-air-handling-unit@sides-unit
+        - active-flows-of-an-air-handling-unit@meeting-unit/active
+        - fresh-air-of-an-air-handling-unit@meeting-unit/active
+        - stale-air-of-an-air-unit@meeting-unit/active
+        - exchanger-of-an-air-unit@meeting-unit/active
+        - supply-fan-of-an-air-unit@meeting-unit/active
+        - active-supply-air-of-an-air-handling-unit@meeting-unit/heating
+        - active-coils-of-an-air-handling-unit@meeting-unit/heating
+        - active-supply-air-of-an-air-handling-unit@meeting-unit/cooling
+        - active-coils-of-an-air-handling-unit@meeting-unit/cooling
+        - results-of-an-air-handling-unit@meeting-unit
+        - air-for-the-balance-of-water@east
+        - water-balance-with-drying@east
+        - air-for-the-balance-of-water@west
+        - water-balance-with-drying@west
+        - air-for-the-balance-of-water@meeting-rooms
+        - water-balance-with-drying@meeting-rooms
+        # warm and cold water
+        - pipes-to-an-air-handling-unit@warm-pipes-sides
+        - pipes-to-an-air-handling-unit@warm-pipes-meeting
+        - temperatures-of-the-heating-pipes@warm-pipes-sides
+        - temperatures-of-the-heating-pipes@warm-pipes-meeting
+        - losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides
+        - losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-meeting
+        - pipes-to-an-air-handling-unit@cold-pipes-sides
+        - pipes-to-an-air-handling-unit@cold-pipes-meeting
+        - temperatures-of-the-cooling-pipes@cold-pipes-sides
+        - temperatures-of-the-cooling-pipes@cold-pipes-meeting
+        - losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides
+        - losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting
+        - demand-of-a-group-on-the-generators@east
+        - demand-of-a-group-on-the-generators@west
+        - demand-of-a-group-on-the-generators@meeting-rooms
+        # the machine that cools
+        - heat-pump-air-source@cooler
+        - demand-and-temperature-for-cooling@cooler-generation
+        - demand-on-a-machine-that-cools@cooler
+        - heat-pump-at-full-load@cooler/cooling
+        - heat-pump-in-an-hour@cooler/cooling
+        - source-electricity-by-use@cooler
+        - heat-pump-air-source-fans@cooler
+        - generation-totals@cooler-generation
+        - demand-shares-of-a-generation@cooler-for-the-east/cooling
+        - demand-shares-of-a-generation@cooler-for-the-west/cooling
+        - demand-shares-of-a-generation@cooler-for-the-meeting-rooms/cooling
+        - energy-of-a-generation-by-group@electricity-of-the-cooler/cooling
+        # the boiler
+        - generation-control@boiler-room/heating
+        - temperature-of-a-generation@boiler-room
+        - air-around-the-generation@boiler-room
+        - combustion-boiler@boiler
+        - heat-of-several-heaters@boiler-room/heating
+        - generation-totals@boiler-room
+        - demand-shares-of-a-generation@boiler-room-for-the-east/heating
+        - demand-shares-of-a-generation@boiler-room-for-the-west/heating
+        - demand-shares-of-a-generation@boiler-room-for-the-meeting-rooms/heating
+        - energy-of-a-generation-by-group@gas-of-the-boiler-room/heating
+        - energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating
+        - recovered-losses@east
+        - recovered-losses@west
+        - recovered-losses@meeting-rooms
+        - electricity-of-appliances@building
+        - energy-use-of-a-zone-or-building@building
+        - own-electricity-of-a-building@building
+      end: [cooling-lump-sum@building, cep-of-a-building@building, yearly-energy-of-a-generation@boiler/heater, yearly-efficiency-of-a-heater@boiler]
+    given:
+      - { input: own-electricity-of-a-building@building.W_elec_cons, is: 'all_of([energy-use-of-a-zone-or-building@building.W_elec_cons_ch], [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecs], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecl], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], [electricity-of-appliances@building.W_cef_mobilier])' }      # in the order of the eight uses
+      - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, is: 'all_of([energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef_gen_gr], [energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef_gen_gr], [energy-of-a-generation-by-group@electricity-of-the-cooler/cooling.Q_cef_gen_gr])' }      # as poste and energie in data
+      - { input: cep-of-a-building@building.Q_imp, is: "all_of(year('own-electricity-of-a-building@building.W_elec_IMP'), year('energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz'))" }
+      - { input: cooling-lump-sum@building.DH, is: "all_of(of('Th-D', 'summer-degree-hours@east.DH'), of('Th-D', 'summer-degree-hours@west.DH'), of('Th-D', 'summer-degree-hours@meeting-rooms.DH'))" }
+      - { input: energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Rat_bes, is: 'all_of([demand-shares-of-a-generation@boiler-room-for-the-east/heating.Rat_bes], [demand-shares-of-a-generation@boiler-room-for-the-west/heating.Rat_bes], [demand-shares-of-a-generation@boiler-room-for-the-meeting-rooms/heating.Rat_bes])' }
+      - { input: energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Rat_bes, is: 'all_of([demand-shares-of-a-generation@boiler-room-for-the-east/heating.Rat_bes], [demand-shares-of-a-generation@boiler-room-for-the-west/heating.Rat_bes], [demand-shares-of-a-generation@boiler-room-for-the-meeting-rooms/heating.Rat_bes])' }
+      - { input: energy-of-a-generation-by-group@electricity-of-the-cooler/cooling.Rat_bes, is: 'all_of([demand-shares-of-a-generation@cooler-for-the-east/cooling.Rat_bes], [demand-shares-of-a-generation@cooler-for-the-west/cooling.Rat_bes], [demand-shares-of-a-generation@cooler-for-the-meeting-rooms/cooling.Rat_bes])' }
+      - { input: heat-pump-air-source@cooler.T_air_extrait, is: 0 }      # the machine stands in outdoor air, so no effect (p. 915)
+      - { input: generation-totals@cooler-generation.part_aux_ch, is: '[source-electricity-by-use@cooler.part_aux_ch]' }
+      - { input: generation-totals@cooler-generation.part_aux_ecs, is: '[source-electricity-by-use@cooler.part_aux_ecs]' }
+      - { input: yearly-energy-of-a-generation@boiler/heater.Q_cef, is: "all_of(year('combustion-boiler@boiler.Q_cef_1_engen'), year('combustion-boiler@boiler.Q_cef_1_50'))" }
+      - { input: yearly-efficiency-of-a-heater@boiler.W_aux, is: "hours('combustion-boiler@boiler.W_aux_pro')" }
+    hours:
+      restart: { after: 200, first_with: '[legal-time.jsem] == 1 and [restart-of-heating@east.i_relance] == 1 and [active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 1 and [active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 1' }
+      at-work: { after: 900, first_with: '[zone-schedules.i_occ_zone] == 1 and [active-supply-air-of-an-air-handling-unit@sides-unit/heating.tau] > 0 and [active-supply-air-of-an-air-handling-unit@sides-unit/heating.tau] < 1 and [active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 1' }
+      cooling: { after: 4000, first_with: '[active-supply-air-of-an-air-handling-unit@sides-unit/cooling.tau] > 0 and [active-supply-air-of-an-air-handling-unit@sides-unit/cooling.tau] < 1 and [active-coils-of-an-air-handling-unit@meeting-unit/cooling.Q_latent] < 0 and [zone-schedules.i_occ_zone] == 1' }
+    checks:
+      - { name: 'heating season', rule: hours at 1, of: [season-of-the-day@east.Aut_ch_pro] }
+      - { name: 'cooling season', rule: hours at 1, of: [season-of-the-day@east.Aut_fr_pro] }
+      - { name: 'hours of the unit for the sides', rule: hours above 0, of: [flows-of-an-air-handling-unit@sides-unit/neutral.q_m_sou_cond] }
+      - { name: 'hours of the unit for the meeting rooms', rule: hours above 0, of: [flows-of-an-air-handling-unit@meeting-unit/neutral.q_m_sou_cond] }
+      - { name: 'hours of stronger ventilation', rule: hours at 1, of: [extra-ventilation@sides-unit.i_rafnoc_active] }
+      - { name: 'hours with the bypass open, sides', rule: hours at 1, of: [exchanger-of-an-air-unit@sides-unit/neutral.delta_bypass] }
+      - { name: 'hours in which the unit for the sides heats', rule: hours at 1, of: [active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] }
+      - { name: 'hours in which the unit for the meeting rooms heats', rule: hours at 1, of: [active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] }
+      - { name: 'hours in which the unit for the sides cools', rule: hours at 1, of: [active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] }
+      - { name: 'hours in which the unit for the meeting rooms cools', rule: hours at 1, of: [active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] }
+      - { name: 'heat that the rooms need, kWh', rule: kWh, of: [heating-and-cooling-need@east.Q_sys_ch, heating-and-cooling-need@west.Q_sys_ch, heating-and-cooling-need@meeting-rooms.Q_sys_ch] }
+      - { name: 'heat that the warm coils give, kWh', rule: kWh, of: [active-coils-of-an-air-handling-unit@sides-unit/heating.Q_chaud_rec, active-coils-of-an-air-handling-unit@meeting-unit/heating.Q_chaud_rec] }
+      - { name: 'heat asked of the boiler, kWh', rule: kWh, of: [generation-control@boiler-room/heating.Q_req_tot_sr] }
+      - { name: 'heat given by the boiler, kWh', rule: kWh, of: [combustion-boiler@boiler.Q_fou_ch] }
+      - { name: 'gas of the boiler, kWh', rule: kWh, of: [combustion-boiler@boiler.Q_cef_1_engen] }
+      - { name: 'gas of the home, kWh', rule: kWh, of: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz] }
+      - { name: 'cold asked of the machine, kWh', rule: kWh, of: [demand-and-temperature-for-cooling@cooler-generation.Q_req_tot_sr_fr] }
+      - { name: 'cold given by the machine, kWh', rule: kWh, of: [heat-pump-in-an-hour@cooler/cooling.Q_fou] }
+      - { name: 'electricity of the machine, kWh', rule: kWh, of: [heat-pump-in-an-hour@cooler/cooling.Q_cef_2_50] }
+      - { name: 'cold that dries the air in the coils, kWh', rule: kWh, of: [active-coils-of-an-air-handling-unit@sides-unit/cooling.Q_latent, active-coils-of-an-air-handling-unit@meeting-unit/cooling.Q_latent] }
+      - { name: 'electricity of the fans of the units, kWh', rule: kWh, of: [results-of-an-air-handling-unit@sides-unit.W_vent, results-of-an-air-handling-unit@meeting-unit.W_vent] }
+      - { name: 'electricity of the pumps, kWh', rule: kWh, of: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides.W_aux, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.W_aux, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-meeting.W_aux, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.W_aux] }
+      - { name: 'electricity of the light, kWh', rule: kWh, of: [artificial-lighting-of-other-uses@east.C_ECL_GR, artificial-lighting-of-other-uses@west.C_ECL_GR, artificial-lighting-of-other-uses@meeting-rooms.C_ECL_GR] }
+      - { name: 'electricity of the appliances, kWh', rule: kWh, of: [electricity-of-appliances.W_cef_mobilier] }
+      - { name: 'heat of the appliances, kWh', rule: kWh, of: [occupants-and-internal-gains@east.phi_int_conv, occupants-and-internal-gains@east.phi_int_rad, occupants-and-internal-gains@west.phi_int_conv, occupants-and-internal-gains@west.phi_int_rad, occupants-and-internal-gains@meeting-rooms.phi_int_conv, occupants-and-internal-gains@meeting-rooms.phi_int_rad] }
+given:
+  # the trial runs: 10 W for each m² (p. 319)
+  - { input: group-heat-balance@east/convective-power.phi_sys_conv, is: 1500 }
+  - { input: group-gains@east/radiant-power.phi_sys_rad, is: 1500 }
+  - { input: group-heat-balance@west/convective-power.phi_sys_conv, is: 1500 }
+  - { input: group-gains@west/radiant-power.phi_sys_rad, is: 1500 }
+  - { input: group-heat-balance@meeting-rooms/convective-power.phi_sys_conv, is: 600 }
+  - { input: group-gains@meeting-rooms/radiant-power.phi_sys_rad, is: 600 }
+  # leaks and inlets of the envelope, windows, unit. The program adds the air of the hall in an hour with such air
+  - { in: [Th-C, Th-D], input: air-entering-a-group@east.q_m, is: 'all_of(own([zone-air-balance.q_m_neuf_def]), own([zone-air-balance.q_m_neuf_EA]), [window-airflow@east.Qma_j], [supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle][0])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@east.theta_o, is: 'all_of(0, own([zone-air-balance.T_neuf_EA]), 0, [supply-ducts-of-an-air-unit@sides-unit/neutral.T_air_souffle][0])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@east.omega_o, is: 'all_of(0, 0, 0, [supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@east.origin, is: ['leaks', 'inlets', 'windows', 'system'] }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@west.q_m, is: 'all_of(own([zone-air-balance.q_m_neuf_def]), own([zone-air-balance.q_m_neuf_EA]), [window-airflow@west.Qma_j], [supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle][1])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@west.theta_o, is: 'all_of(0, own([zone-air-balance.T_neuf_EA]), 0, [supply-ducts-of-an-air-unit@sides-unit/neutral.T_air_souffle][1])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@west.omega_o, is: 'all_of(0, 0, 0, [supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@west.origin, is: ['leaks', 'inlets', 'windows', 'system'] }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@meeting-rooms.q_m, is: 'all_of(own([zone-air-balance.q_m_neuf_def]), own([zone-air-balance.q_m_neuf_EA]), [window-airflow@meeting-rooms.Qma_j], [supply-ducts-of-an-air-unit@meeting-unit/neutral.q_m_spec_souffle])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@meeting-rooms.theta_o, is: 'all_of(0, own([zone-air-balance.T_neuf_EA]), 0, [supply-ducts-of-an-air-unit@meeting-unit/neutral.T_air_souffle])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@meeting-rooms.omega_o, is: 'all_of(0, 0, 0, [supply-ducts-of-an-air-unit@meeting-unit/neutral.omega_air_souffle])' }
+  - { in: [Th-C, Th-D], input: air-entering-a-group@meeting-rooms.origin, is: ['leaks', 'inlets', 'windows', 'system'] }
+  - { in: [Th-C, Th-D], input: zone-air-balance@building.q_m_spec_souffle, is: 'all_of([supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle], [supply-ducts-of-an-air-unit@meeting-unit/neutral.q_m_spec_souffle])' }
+  - { in: [Th-B], input: zone-air-balance@building.q_m_spec_souffle, is: 'all_of([bbio-ventilation@east.q_m_spec_souffle], [bbio-ventilation@west.q_m_spec_souffle], [bbio-ventilation@meeting-rooms.q_m_spec_souffle])' }
+  - { in: [Th-B], input: zone-air-balance@building.q_m_spec_repris, is: 'all_of([bbio-ventilation@east.q_m_spec_repris], [bbio-ventilation@west.q_m_spec_repris], [bbio-ventilation@meeting-rooms.q_m_spec_repris])' }
+  - { in: [Th-C, Th-D], input: zone-air-balance@building.q_m_spec_repris, is: 'all_of([supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_repris], [flows-of-an-air-handling-unit@meeting-unit/neutral.q_m_spec_repris])' }      # by the order of the groups
+  - { in: [Th-C], input: running-season-of-a-group@east.Aut_ch, is: 'all_of([season-of-a-generation@boiler-room.Aut_ch], [season-of-a-generation@cooler-generation.Aut_ch])' }      # the boiler room, then the generation that cools
+  - { in: [Th-C], input: running-season-of-a-group@east.Aut_fr, is: 'all_of([season-of-a-generation@boiler-room.Aut_fr], [season-of-a-generation@cooler-generation.Aut_fr])' }
+  - { in: [Th-C], input: running-season-of-a-group@west.Aut_ch, is: 'all_of([season-of-a-generation@boiler-room.Aut_ch], [season-of-a-generation@cooler-generation.Aut_ch])' }
+  - { in: [Th-C], input: running-season-of-a-group@west.Aut_fr, is: 'all_of([season-of-a-generation@boiler-room.Aut_fr], [season-of-a-generation@cooler-generation.Aut_fr])' }
+  - { in: [Th-C], input: running-season-of-a-group@meeting-rooms.Aut_ch, is: 'all_of([season-of-a-generation@boiler-room.Aut_ch], [season-of-a-generation@cooler-generation.Aut_ch])' }
+  - { in: [Th-C], input: running-season-of-a-group@meeting-rooms.Aut_fr, is: 'all_of([season-of-a-generation@boiler-room.Aut_fr], [season-of-a-generation@cooler-generation.Aut_fr])' }
+  # what a unit and its pipes give for each group that they serve
+  - { in: [Th-C], input: air-for-the-balance-of-water@east.q_m_spec_ZN, is: '[supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle][0]' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@east.q_m_spec_souffle, is: '[results-of-an-air-handling-unit@sides-unit.q_m_spec_souffle][0]' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@east.omega_air_souffle, is: '[results-of-an-air-handling-unit@sides-unit.omega_air_souffle][0]' }
+  - { in: [Th-C], input: demand-of-a-group-on-the-generators@east.Q_sys_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Q_sys_gr][0], [pipes-to-an-air-handling-unit@cold-pipes-sides.Q_sys_gr][0])' }
+  - { in: [Th-C], input: demand-of-a-group-on-the-generators@east.Rat_surf_dess, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][0], [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf][0])' }
+  - { in: [Th-C], input: recovered-losses@east.Rat_surf_dp, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][0], [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf][0])' }
+  - { in: [Th-D], input: demand-of-a-group-on-the-generators@east.Q_sys_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Q_sys_gr][0])' }
+  - { in: [Th-D], input: demand-of-a-group-on-the-generators@east.Rat_surf_dess, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][0])' }
+  - { in: [Th-D], input: recovered-losses@east.Rat_surf_dp, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][0])' }
+  - { in: [Th-C], input: demand-shares-of-a-generation@boiler-room-for-the-east/heating.Rat_bes_dp_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_bes_ch][0], 0)' }
+  - { in: [Th-C], input: demand-shares-of-a-generation@cooler-for-the-east/cooling.Rat_bes_dp_gr, is: 'all_of([pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_bes_fr][0], 0)' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@west.q_m_spec_ZN, is: '[supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle][1]' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@west.q_m_spec_souffle, is: '[results-of-an-air-handling-unit@sides-unit.q_m_spec_souffle][1]' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@west.omega_air_souffle, is: '[results-of-an-air-handling-unit@sides-unit.omega_air_souffle][1]' }
+  - { in: [Th-C], input: demand-of-a-group-on-the-generators@west.Q_sys_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Q_sys_gr][1], [pipes-to-an-air-handling-unit@cold-pipes-sides.Q_sys_gr][1])' }
+  - { in: [Th-C], input: demand-of-a-group-on-the-generators@west.Rat_surf_dess, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][1], [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf][1])' }
+  - { in: [Th-C], input: recovered-losses@west.Rat_surf_dp, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][1], [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf][1])' }
+  - { in: [Th-D], input: demand-of-a-group-on-the-generators@west.Q_sys_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Q_sys_gr][1])' }
+  - { in: [Th-D], input: demand-of-a-group-on-the-generators@west.Rat_surf_dess, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][1])' }
+  - { in: [Th-D], input: recovered-losses@west.Rat_surf_dp, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf][1])' }
+  - { in: [Th-C], input: demand-shares-of-a-generation@boiler-room-for-the-west/heating.Rat_bes_dp_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_bes_ch][1], 0)' }
+  - { in: [Th-C], input: demand-shares-of-a-generation@cooler-for-the-west/cooling.Rat_bes_dp_gr, is: 'all_of([pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_bes_fr][1], 0)' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@meeting-rooms.q_m_spec_ZN, is: '[supply-ducts-of-an-air-unit@meeting-unit/neutral.q_m_spec_souffle]' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@meeting-rooms.q_m_spec_souffle, is: '[results-of-an-air-handling-unit@meeting-unit.q_m_spec_souffle]' }
+  - { in: [Th-C], input: air-for-the-balance-of-water@meeting-rooms.omega_air_souffle, is: '[results-of-an-air-handling-unit@meeting-unit.omega_air_souffle]' }
+  - { in: [Th-C], input: demand-of-a-group-on-the-generators@meeting-rooms.Q_sys_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-meeting.Q_sys_gr], [pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_sys_gr])' }
+  - { in: [Th-C], input: demand-of-a-group-on-the-generators@meeting-rooms.Rat_surf_dess, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf], [pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_surf])' }
+  - { in: [Th-C], input: recovered-losses@meeting-rooms.Rat_surf_dp, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf], [pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_surf])' }
+  - { in: [Th-D], input: demand-of-a-group-on-the-generators@meeting-rooms.Q_sys_gr, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-meeting.Q_sys_gr])' }
+  - { in: [Th-D], input: demand-of-a-group-on-the-generators@meeting-rooms.Rat_surf_dess, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf])' }
+  - { in: [Th-D], input: recovered-losses@meeting-rooms.Rat_surf_dp, is: 'all_of([pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf])' }
+  - { in: [Th-C], input: demand-shares-of-a-generation@boiler-room-for-the-meeting-rooms/heating.Rat_bes_dp_gr, is: 'all_of(0, [pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_bes_ch])' }
+  - { in: [Th-C], input: demand-shares-of-a-generation@cooler-for-the-meeting-rooms/cooling.Rat_bes_dp_gr, is: 'all_of(0, [pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_bes_fr])' }
+  # the second calculation only in an hour with a need (how_to_use of active-flows-of-an-air-handling-unit)
+  - { in: [Th-C, Th-D], all_0: fresh-air-of-an-air-handling-unit@sides-unit/active, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: stale-air-of-an-air-unit@sides-unit/active, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: exchanger-of-an-air-unit@sides-unit/active, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: supply-fan-of-an-air-unit@sides-unit/active, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: active-supply-air-of-an-air-handling-unit@sides-unit/heating, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 0' }
+  - { in: [Th-C], all_0: active-supply-air-of-an-air-handling-unit@sides-unit/cooling, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: active-coils-of-an-air-handling-unit@sides-unit/heating, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.chauffe] == 0' }
+  - { in: [Th-C], all_0: active-coils-of-an-air-handling-unit@sides-unit/cooling, if: '[active-flows-of-an-air-handling-unit@sides-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: fresh-air-of-an-air-handling-unit@meeting-unit/active, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: stale-air-of-an-air-unit@meeting-unit/active, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: exchanger-of-an-air-unit@meeting-unit/active, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: supply-fan-of-an-air-unit@meeting-unit/active, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 0 and [active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: active-supply-air-of-an-air-handling-unit@meeting-unit/heating, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 0' }
+  - { in: [Th-C], all_0: active-supply-air-of-an-air-handling-unit@meeting-unit/cooling, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] == 0' }
+  - { in: [Th-C, Th-D], all_0: active-coils-of-an-air-handling-unit@meeting-unit/heating, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe] == 0' }
+  - { in: [Th-C], all_0: active-coils-of-an-air-handling-unit@meeting-unit/cooling, if: '[active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit] == 0' }
+data:
+  - at: air-for-the-east
+    component: equivalent-emitter-of-a-group
+    in: [Th-C, Th-D]
+    source: "the air of the unit is the one emitter: warm air, class B2 (Tables 81 to 85). The control has the default. What concerns stoves, floors and justified values has no effect"
+    values: { Rat_s_ch: 1, Rat_t_ch: 1, appliance: other, convection: warm-air, spatial_source: class, class_em: B2, h_sp: 2.8, levels: '1', delta_vs_own: 0, temporal_source: default, full_stop: 'yes', stove_control: room-thermostat, delta_vt_own: 0, Id_detection_presence: 0, loses_behind: 'no', R_i: 0, U_e: 0 }
+  - at: air-for-the-west
+    component: equivalent-emitter-of-a-group
+    in: [Th-C, Th-D]
+    source: "the air of the unit is the one emitter: warm air, class B2 (Tables 81 to 85). The control has the default. What concerns stoves, floors and justified values has no effect"
+    values: { Rat_s_ch: 1, Rat_t_ch: 1, appliance: other, convection: warm-air, spatial_source: class, class_em: B2, h_sp: 2.8, levels: '1', delta_vs_own: 0, temporal_source: default, full_stop: 'yes', stove_control: room-thermostat, delta_vt_own: 0, Id_detection_presence: 0, loses_behind: 'no', R_i: 0, U_e: 0 }
+  - at: air-for-the-meeting-rooms
+    component: equivalent-emitter-of-a-group
+    in: [Th-C, Th-D]
+    source: "the air of the unit is the one emitter: warm air, class B2 (Tables 81 to 85). The control has the default. What concerns stoves, floors and justified values has no effect"
+    values: { Rat_s_ch: 1, Rat_t_ch: 1, appliance: other, convection: warm-air, spatial_source: class, class_em: B2, h_sp: 2.8, levels: '1', delta_vs_own: 0, temporal_source: default, full_stop: 'yes', stove_control: room-thermostat, delta_vt_own: 0, Id_detection_presence: 0, loses_behind: 'no', R_i: 0, U_e: 0 }
+  - at: air-for-the-east
+    component: equivalent-cooling-emitter-of-a-group
+    in: [Th-C]
+    source: "the same air cools: class B (Tables 86 and 87, p. 517)"
+    values: { Rat_s_fr: 1, Rat_t_fr: 1, convection: cold-air, spatial_source: class, class_em: B, h_sp: 2.8, delta_vs_own: 0, temporal_source: default, full_stop: 'yes', delta_vt_own: 0 }
+  - at: air-for-the-west
+    component: equivalent-cooling-emitter-of-a-group
+    in: [Th-C]
+    source: "the same air cools: class B (Tables 86 and 87, p. 517)"
+    values: { Rat_s_fr: 1, Rat_t_fr: 1, convection: cold-air, spatial_source: class, class_em: B, h_sp: 2.8, delta_vs_own: 0, temporal_source: default, full_stop: 'yes', delta_vt_own: 0 }
+  - at: air-for-the-meeting-rooms
+    component: equivalent-cooling-emitter-of-a-group
+    in: [Th-C]
+    source: "the same air cools: class B (Tables 86 and 87, p. 517)"
+    values: { Rat_s_fr: 1, Rat_t_fr: 1, convection: cold-air, spatial_source: class, class_em: B, h_sp: 2.8, delta_vs_own: 0, temporal_source: default, full_stop: 'yes', delta_vt_own: 0 }
+  - at: east
+    component: restart-of-heating
+    in: [Th-C]
+    source: "invented: an optimiser for heating and for cooling (p. 559)"
+    values: { Type_pgrm_ch: '3', Type_pgrm_fr: '3' }
+  - at: west
+    component: restart-of-heating
+    in: [Th-C]
+    source: "invented: an optimiser for heating and for cooling (p. 559)"
+    values: { Type_pgrm_ch: '3', Type_pgrm_fr: '3' }
+  - at: meeting-rooms
+    component: restart-of-heating
+    in: [Th-C]
+    source: "invented: an optimiser for heating and for cooling (p. 559)"
+    values: { Type_pgrm_ch: '3', Type_pgrm_fr: '3' }
+  - at: building
+    component: zone-air-balance
+    in: [Th-C, Th-D]
+    source: "no inlets in the facades, because the units blow the air in. The rest then has no effect"
+    values: { regulation: fixed, dP_1: 20, dP_2: 100, M: [0, 0, 0], M_prime: [0, 0, 0], r: [1, 1, 1] }
+  - at: east
+    component: long-heat-storage
+    in: [Th-D]
+    source: "the class light of Tables 54 and 89 (pp. 313 and 318), and the default for the year. The two capacities then have no effect"
+    values: { inertia_seq: light, A_ms_surf: 2, inertia_ann: default, A_ma_surf: 2, C_ms_surf_custom: 0, C_ma_surf_custom: 0 }
+  - at: west
+    component: long-heat-storage
+    in: [Th-D]
+    source: "the class light of Tables 54 and 89 (pp. 313 and 318), and the default for the year. The two capacities then have no effect"
+    values: { inertia_seq: light, A_ms_surf: 2, inertia_ann: default, A_ma_surf: 2, C_ms_surf_custom: 0, C_ma_surf_custom: 0 }
+  - at: meeting-rooms
+    component: long-heat-storage
+    in: [Th-D]
+    source: "the class light of Tables 54 and 89 (pp. 313 and 318), and the default for the year. The two capacities then have no effect"
+    values: { inertia_seq: light, A_ms_surf: 2, inertia_ann: default, A_ma_surf: 2, C_ms_surf_custom: 0, C_ma_surf_custom: 0 }
+  - at: air-for-the-east
+    component: heating-and-cooling-need
+    in: [Th-C]
+    source: "the air heats and cools"
+    values: { id_em_chaud: 1, id_em_froid: 1 }
+  - at: air-for-the-west
+    component: heating-and-cooling-need
+    in: [Th-C]
+    source: "the air heats and cools"
+    values: { id_em_chaud: 1, id_em_froid: 1 }
+  - at: air-for-the-meeting-rooms
+    component: heating-and-cooling-need
+    in: [Th-C]
+    source: "the air heats and cools"
+    values: { id_em_chaud: 1, id_em_froid: 1 }
+  - at: air-for-the-east
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "no group is cooled in the summer comfort (p. 1399). What concerns cooling has no effect"
+    values: { id_em_chaud: 1, id_em_froid: 0, Rat_eff_fr: 1 }
+  - at: air-for-the-west
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "no group is cooled in the summer comfort (p. 1399). What concerns cooling has no effect"
+    values: { id_em_chaud: 1, id_em_froid: 0, Rat_eff_fr: 1 }
+  - at: air-for-the-meeting-rooms
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "no group is cooled in the summer comfort (p. 1399). What concerns cooling has no effect"
+    values: { id_em_chaud: 1, id_em_froid: 0, Rat_eff_fr: 1 }
+  - at: east
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "no effect without cooling"
+    values: { P_em_eq_fr: 0.5, P_sd_eq_fr: 0.5, delta_vs_eq_fr: 0, delta_vt_eq_fr: 0 }
+  - at: west
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "no effect without cooling"
+    values: { P_em_eq_fr: 0.5, P_sd_eq_fr: 0.5, delta_vs_eq_fr: 0, delta_vt_eq_fr: 0 }
+  - at: meeting-rooms
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "no effect without cooling"
+    values: { P_em_eq_fr: 0.5, P_sd_eq_fr: 0.5, delta_vs_eq_fr: 0, delta_vt_eq_fr: 0 }
+  - at: air-for-the-east
+    component: water-balance-with-drying
+    in: [Th-C]
+    source: "no fans in the rooms: the coils stand in the units, and active-coils-of-an-air-handling-unit counts what they dry (p. 526)"
+    values: { Q_m_recirc: 0, Q_m_recirc_eff: 0, omega_sat: 0.01 }
+  - at: air-for-the-west
+    component: water-balance-with-drying
+    in: [Th-C]
+    source: "no fans in the rooms: the coils stand in the units, and active-coils-of-an-air-handling-unit counts what they dry (p. 526)"
+    values: { Q_m_recirc: 0, Q_m_recirc_eff: 0, omega_sat: 0.01 }
+  - at: air-for-the-meeting-rooms
+    component: water-balance-with-drying
+    in: [Th-C]
+    source: "no fans in the rooms: the coils stand in the units, and active-coils-of-an-air-handling-unit counts what they dry (p. 526)"
+    values: { Q_m_recirc: 0, Q_m_recirc_eff: 0, omega_sat: 0.01 }
+  - at: east/extract
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "invented: an office and a corridor. The first flow is the active one, the second the neutral one with people. A clock stops the unit without them. No detectors"
+    values: { Isouf: '0', q_souffle_CH: [900, 900], q_souffle_ZN_occ: [170, 170], q_souffle_ZN_inocc: [0, 0], regulation: [none, none], Crdbnr_eval: [1, 1], composants: [self-regulating, self-regulating], Cdep_eval: [1, 1] }
+  - at: east/extract
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "invented: at night the unit runs at its active flow. The normal high flow is that of air-handling-unit-flows"
+    values: { Isouf: '0', q_spec_rafnoc: [900, 900], q_spec_conv_pointe: [900, 900], A_cond_projet: [0, 0] }
+  - at: east/supply
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "invented: offices. The first flow is the active one, the second the neutral one with people. A clock stops the unit without them. No detectors"
+    values: { Isouf: '1', q_souffle_CH: [1900], q_souffle_ZN_occ: [400], q_souffle_ZN_inocc: [0], regulation: [none], Crdbnr_eval: [1], composants: [self-regulating], Cdep_eval: [1] }
+  - at: east/supply
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "invented: at night the unit runs at its active flow. The normal high flow is that of air-handling-unit-flows"
+    values: { Isouf: '1', q_spec_rafnoc: [1900], q_spec_conv_pointe: [1900], A_cond_projet: [0] }
+  - at: west/extract
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "invented: an office and a corridor. The first flow is the active one, the second the neutral one with people. A clock stops the unit without them. No detectors"
+    values: { Isouf: '0', q_souffle_CH: [1000, 1000], q_souffle_ZN_occ: [230, 230], q_souffle_ZN_inocc: [0, 0], regulation: [none, none], Crdbnr_eval: [1, 1], composants: [self-regulating, self-regulating], Cdep_eval: [1, 1] }
+  - at: west/extract
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "invented: at night the unit runs at its active flow. The normal high flow is that of air-handling-unit-flows"
+    values: { Isouf: '0', q_spec_rafnoc: [1000, 1000], q_spec_conv_pointe: [1000, 1000], A_cond_projet: [0, 0] }
+  - at: west/supply
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "invented: offices. The first flow is the active one, the second the neutral one with people. A clock stops the unit without them. No detectors"
+    values: { Isouf: '1', q_souffle_CH: [1900], q_souffle_ZN_occ: [400], q_souffle_ZN_inocc: [0], regulation: [none], Crdbnr_eval: [1], composants: [self-regulating], Cdep_eval: [1] }
+  - at: west/supply
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "invented: at night the unit runs at its active flow. The normal high flow is that of air-handling-unit-flows"
+    values: { Isouf: '1', q_spec_rafnoc: [1900], q_spec_conv_pointe: [1900], A_cond_projet: [0] }
+  - at: meeting-rooms/extract
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "invented: meeting rooms. The first flow is the active one, the second the neutral one with people. A clock stops the unit without them. No detectors"
+    values: { Isouf: '0', q_souffle_CH: [850], q_souffle_ZN_occ: [330], q_souffle_ZN_inocc: [0], regulation: [none], Crdbnr_eval: [1], composants: [self-regulating], Cdep_eval: [1] }
+  - at: meeting-rooms/extract
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "the unit does not run faster against the heat (p. 466). The normal high flow is that of air-handling-unit-flows"
+    values: { Isouf: '0', q_spec_rafnoc: [0], q_spec_conv_pointe: [850], A_cond_projet: [0] }
+  - at: meeting-rooms/supply
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "invented: two meeting rooms. The first flow is the active one, the second the neutral one with people. A clock stops the unit without them. No detectors"
+    values: { Isouf: '1', q_souffle_CH: [500, 400], q_souffle_ZN_occ: [200, 150], q_souffle_ZN_inocc: [0, 0], regulation: [none, none], Crdbnr_eval: [1, 1], composants: [self-regulating, self-regulating], Cdep_eval: [1, 1] }
+  - at: meeting-rooms/supply
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "the unit does not run faster against the heat (p. 466). The normal high flow is that of air-handling-unit-flows"
+    values: { Isouf: '1', q_spec_rafnoc: [0, 0], q_spec_conv_pointe: [500, 400], A_cond_projet: [0, 0] }
+  - at: east
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "an office with the default ducts (p. 339). The area of a home then has no effect"
+    values: { Usage_number: other, SHAB_gr: 0, Is_surf_cond_def: '1' }
+  - at: west
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "an office with the default ducts (p. 339). The area of a home then has no effect"
+    values: { Usage_number: other, SHAB_gr: 0, Is_surf_cond_def: '1' }
+  - at: meeting-rooms
+    component: ducts-for-extra-ventilation
+    in: [Th-C, Th-D]
+    source: "an office with the default ducts (p. 339). The area of a home then has no effect"
+    values: { Usage_number: other, SHAB_gr: 0, Is_surf_cond_def: '1' }
+  - at: east
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "both units can blow air of the rooms in again. Invented: ducts of airtightness class B, with the default area (p. 339). The two values of the project then have no effect"
+    values: { recyclage: 'yes', Cletres: B, Is_surf_cond_def: '1', Ratfuitevc_projet: 0 }
+  - at: west
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "both units can blow air of the rooms in again. Invented: ducts of airtightness class B, with the default area (p. 339). The two values of the project then have no effect"
+    values: { recyclage: 'yes', Cletres: B, Is_surf_cond_def: '1', Ratfuitevc_projet: 0 }
+  - at: meeting-rooms
+    component: air-handling-unit-flows
+    in: [Th-C, Th-D]
+    source: "both units can blow air of the rooms in again. Invented: ducts of airtightness class B, with the default area (p. 339). The two values of the project then have no effect"
+    values: { recyclage: 'yes', Cletres: B, Is_surf_cond_def: '1', Ratfuitevc_projet: 0 }
+  - at: sides-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "type 4 of p. 353"
+    values: { type_centrale: '4' }
+  - at: sides-unit
+    component: fans-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "type 4 of p. 353"
+    values: { type_centrale: '4' }
+  - at: sides-unit
+    component: active-supply-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "type 4 of p. 353"
+    values: { type_centrale: '4' }
+  - at: sides-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: sides-unit
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: sides-unit
+    component: cooling-season-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: sides-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: sides-unit
+    component: results-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: sides-unit/neutral
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: first }
+  - at: sides-unit/active
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: second }
+  - at: sides-unit/neutral
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: first }
+  - at: sides-unit/active
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: second }
+  - at: meeting-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "type 3 of p. 353"
+    values: { type_centrale: '3' }
+  - at: meeting-unit
+    component: fans-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "type 3 of p. 353"
+    values: { type_centrale: '3' }
+  - at: meeting-unit
+    component: active-supply-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "type 3 of p. 353"
+    values: { type_centrale: '3' }
+  - at: meeting-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: meeting-unit
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: meeting-unit
+    component: cooling-season-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: meeting-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: meeting-unit
+    component: results-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no water evaporates in the unit (Type_Humidification_Ete = 0)"
+    values: { type_ete: none }
+  - at: meeting-unit/neutral
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: first }
+  - at: meeting-unit/active
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: second }
+  - at: meeting-unit/neutral
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: first }
+  - at: meeting-unit/active
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run (p. 388)"
+    values: { calcul: second }
+  - at: sides-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the density of the air of the rooms at the start, about 19 °C: the reading of the first hour is ours"
+    values: { rho_air_souffle_first: 1.2 }
+  - at: meeting-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the density of the air of the rooms at the start, about 19 °C: the reading of the first hour is ours"
+    values: { rho_air_souffle_first: 1.2 }
+  - at: sides-unit
+    component: fans-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the density of the air of the rooms at the start, about 19 °C: the reading of the first hour is ours"
+    values: { rho_air_souffle_first: 1.2 }
+  - at: meeting-unit
+    component: fans-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the density of the air of the rooms at the start, about 19 °C: the reading of the first hour is ours"
+    values: { rho_air_souffle_first: 1.2 }
+  - at: sides-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the density of the air of the rooms at the start, about 19 °C: the reading of the first hour is ours"
+    values: { rho_air_souffle_first: 1.2 }
+  - at: meeting-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the density of the air of the rooms at the start, about 19 °C: the reading of the first hour is ours"
+    values: { rho_air_souffle_first: 1.2 }
+  - at: sides-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "without evaporative cooling the control by the temperature of the rooms has no effect (p. 366)"
+    values: { theta_i_base: 25, delta_i1: 0, delta_i2: 2 }
+  - at: meeting-unit
+    component: flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "without evaporative cooling the control by the temperature of the rooms has no effect (p. 366)"
+    values: { theta_i_base: 25, delta_i1: 0, delta_i2: 2 }
+  - at: sides-unit
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: valves that take all fresh air while it is colder than the rooms (p. 368)"
+    values: { T_ENC: -5, T_ENF: 14, Type_regul_AN: optimised }
+  - at: meeting-unit
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: the smallest share of fresh air below −5 °C, and the standard control (p. 368)"
+    values: { T_ENC: -5, T_ENF: 14, Type_regul_AN: standard }
+  - at: sides-unit
+    component: fans-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: 0.34 and 0.4 W for each m³/h at the active flow, and less at the neutral one, which the fans reach by turning slower"
+    values: { Pvent_rep_CH: 1300, Pvent_sou_CH: 1500, Pvent_rep_ZN_occ: 110, Pvent_sou_ZN_occ: 130, Pvent_rep_ZN_inocc: 0, Pvent_sou_ZN_inocc: 0, P_vent_rafnoc_rep: 1300, P_vent_rafnoc_souf: 1500 }
+  - at: meeting-unit
+    component: fans-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: 0.35 and 0.39 W for each m³/h. The rest is for the other type, for an empty hour in which it stands still, and for stronger ventilation, which it has not"
+    values: { Pvent_rep_CH: 300, Pvent_sou_CH: 350, Pvent_rep_ZN_occ: 0, Pvent_sou_ZN_occ: 0, Pvent_rep_ZN_inocc: 0, Pvent_sou_ZN_inocc: 0, P_vent_rafnoc_rep: 0, P_vent_rafnoc_souf: 0 }
+  - at: sides-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "as in fans-of-an-air-handling-unit"
+    values: { Pvent_rep_CH: 1300, Pvent_sou_CH: 1500 }
+  - at: meeting-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "as in fans-of-an-air-handling-unit"
+    values: { Pvent_rep_CH: 300, Pvent_sou_CH: 350 }
+  - at: sides-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C]
+    source: "a warm and a cold coil by the need of the rooms (Table 61, p. 346)"
+    values: { Is_chaud: '1', Is_froid: '1' }
+  - at: meeting-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-C]
+    source: "a warm and a cold coil by the need of the rooms (Table 61, p. 346)"
+    values: { Is_chaud: '1', Is_froid: '1' }
+  - at: sides-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-D]
+    source: "the unit is not cooled in the summer comfort (p. 1399)"
+    values: { Is_chaud: '1', Is_froid: '0', Q_req_tot_ar_fr_1: 0, Q_fou_fr_1: 0 }
+  - at: meeting-unit
+    component: active-flows-of-an-air-handling-unit
+    in: [Th-D]
+    source: "the unit is not cooled in the summer comfort (p. 1399)"
+    values: { Is_chaud: '1', Is_froid: '0', Q_req_tot_ar_fr_1: 0, Q_fou_fr_1: 0 }
+  - at: sides-unit
+    component: cooling-season-of-an-air-unit
+    in: [Th-C]
+    source: "its groups are cooled. No precooling coil, and theta_i_base has no effect without evaporation"
+    values: { Is_climatise: ['1', '1'], theta_i_base: 25, Is_prefroid: '0' }
+  - at: sides-unit
+    component: cooling-season-of-an-air-unit
+    in: [Th-D]
+    source: "no group is cooled in the summer comfort (its meaning). No precooling coil, and theta_i_base has no effect without evaporation"
+    values: { Is_climatise: ['0', '0'], theta_i_base: 25, Is_prefroid: '0' }
+  - at: sides-unit/neutral
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no effect in the first calculation (p. 388)"
+    values: { theta_i_moy: [0, 0], omega_i_end: [0, 0] }
+  - at: sides-unit/neutral
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no effect in the first calculation (p. 388)"
+    values: { theta_i_moy_g: [0, 0] }
+  - at: sides-unit
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the unit and a part of its ducts stand on the roof, so outdoors (its meaning). Invented: 0.6 m²·K/W around the ducts"
+    values: { R_rep: [0.6, 0.6], b_et: 1 }
+  - at: sides-unit
+    component: supply-ducts-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "invented: 0.6 m²·K/W around the ducts. The highest flow is that while the unit heats or cools (Eq. 942, p. 615)"
+    values: { R_sou: [0.6, 0.6], q_souffle_max: [1900, 1900] }
+  - at: meeting-unit
+    component: cooling-season-of-an-air-unit
+    in: [Th-C]
+    source: "its groups are cooled. No precooling coil, and theta_i_base has no effect without evaporation"
+    values: { Is_climatise: ['1'], theta_i_base: 25, Is_prefroid: '0' }
+  - at: meeting-unit
+    component: cooling-season-of-an-air-unit
+    in: [Th-D]
+    source: "no group is cooled in the summer comfort (its meaning). No precooling coil, and theta_i_base has no effect without evaporation"
+    values: { Is_climatise: ['0'], theta_i_base: 25, Is_prefroid: '0' }
+  - at: meeting-unit/neutral
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no effect in the first calculation (p. 388)"
+    values: { theta_i_moy: [0], omega_i_end: [0] }
+  - at: meeting-unit/neutral
+    component: fresh-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no effect in the first calculation (p. 388)"
+    values: { theta_i_moy_g: [0] }
+  - at: meeting-unit
+    component: stale-air-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the unit and a part of its ducts stand on the roof, so outdoors (its meaning). Invented: 0.6 m²·K/W around the ducts"
+    values: { R_rep: [0.6], b_et: 1 }
+  - at: meeting-unit
+    component: supply-ducts-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "invented: 0.6 m²·K/W around the ducts. The highest flow is that while the unit heats or cools (Eq. 942, p. 615)"
+    values: { R_sou: [0.6], q_souffle_max: [900] }
+  - at: sides-unit
+    component: supply-ducts-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no humidifier and no water loop in the ground (their meaning)"
+    values: { W_aux_adiab: 0, W_aux_chaudHR: 0, W_elec_PH_S: 0 }
+  - at: meeting-unit
+    component: supply-ducts-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no humidifier and no water loop in the ground (their meaning)"
+    values: { W_aux_adiab: 0, W_aux_chaudHR: 0, W_elec_PH_S: 0 }
+  - at: sides-unit
+    component: results-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no humidifier and no water loop in the ground (their meaning)"
+    values: { W_aux_adiab_ZN: 0, W_aux_adiab_rec: 0, W_elec_PH_S: 0, W_elec_PH_S_rec: 0 }
+  - at: meeting-unit
+    component: results-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "no humidifier and no water loop in the ground (their meaning)"
+    values: { W_aux_adiab_ZN: 0, W_aux_adiab_rec: 0, W_elec_PH_S: 0, W_elec_PH_S_rec: 0 }
+  - at: sides-unit
+    component: results-of-an-air-handling-unit
+    in: [Th-D]
+    source: "nothing cools in the summer comfort (p. 1399)"
+    values: { tau_fr: 0, omega_fr: 0 }
+  - at: meeting-unit
+    component: results-of-an-air-handling-unit
+    in: [Th-D]
+    source: "nothing cools in the summer comfort (p. 1399)"
+    values: { tau_fr: 0, omega_fr: 0 }
+  - at: sides-unit
+    component: exchanger-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "invented: a certified rotary exchanger with a motor of 40 W, which can stop. What is for a detailed one has no effect"
+    values: { type_echangeur: simplified, epsilon_saisi: 0.75, statut_echangeur: certified, UA: 0, sens_ecoulement: counter, P_ech: 40 }
+  - at: meeting-unit
+    component: exchanger-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "invented: a certified plate exchanger. What is for a detailed one has no effect"
+    values: { type_echangeur: simplified, epsilon_saisi: 0.7, statut_echangeur: certified, UA: 0, sens_ecoulement: counter, P_ech: 0 }
+  - at: sides-unit
+    component: exchanger-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "invented: a bypass, for warm hours outside the heating season"
+    values: { isbypass: '1', theta_ext_bypass_hiver: 12, theta_ext_bypass_ete: 12, theta_int_bypass_hiver: 24, theta_int_bypass_ete: 22 }
+  - at: meeting-unit
+    component: exchanger-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "invented: a bypass, for warm hours outside the heating season"
+    values: { isbypass: '1', theta_ext_bypass_hiver: 12, theta_ext_bypass_ete: 12, theta_int_bypass_hiver: 24, theta_int_bypass_ete: 22 }
+  - at: sides-unit
+    component: exchanger-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "no coil against frost, so the exchanger is passed by when it would freeze (Eq. 509). The default for a rotary one (Table 62, p. 379)"
+    values: { Is_antigel: '0', theta_s_ech_rep_LIM: -5 }
+  - at: meeting-unit
+    component: exchanger-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "the same, with the default for plates outside homes"
+    values: { Is_antigel: '0', theta_s_ech_rep_LIM: 0 }
+  - at: sides-unit
+    component: supply-fan-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "both units can mix in air of the rooms (p. 380)"
+    values: { boite_melange: '1' }
+  - at: meeting-unit
+    component: supply-fan-of-an-air-unit
+    in: [Th-C, Th-D]
+    source: "both units can mix in air of the rooms (p. 380)"
+    values: { boite_melange: '1' }
+  - at: sides-unit
+    component: extra-ventilation
+    in: [Th-C, Th-D]
+    source: "invented: at night in summer, from 23 h to the hour that starts at 6 h, while the warmest group has 24 °C, the coldest 21 °C and the air outside is 3 K colder and at least 12 °C. What is for the rest of the year has no effect (p. 463)"
+    values: { Is_rafnoc: '1', hleg_deb_rafnoc_ete: 23, hleg_fin_rafnoc_ete: 6, hleg_deb_rafnoc_mis: 23, hleg_fin_rafnoc_mis: 6, theta_sd_dec_rafnoc_ete: 24, theta_sd_dec_rafnoc_mis: 24, theta_sd_arr_rafnoc_ete: 21, theta_sd_arr_rafnoc_mis: 21, Dtheta_lim_rafnoc_ete: 3, Dtheta_lim_rafnoc_mis: 3, theta_ext_rafnoc_ete: 12, theta_ext_rafnoc_mis: 12 }
+  - at: meeting-unit
+    component: extra-ventilation
+    in: [Th-C, Th-D]
+    source: "none (p. 463). The rest then has no effect"
+    values: { Is_rafnoc: '0', hleg_deb_rafnoc_ete: 23, hleg_fin_rafnoc_ete: 6, hleg_deb_rafnoc_mis: 23, hleg_fin_rafnoc_mis: 6, theta_sd_dec_rafnoc_ete: 24, theta_sd_dec_rafnoc_mis: 24, theta_sd_arr_rafnoc_ete: 21, theta_sd_arr_rafnoc_mis: 21, Dtheta_lim_rafnoc_ete: 3, Dtheta_lim_rafnoc_mis: 3, theta_ext_rafnoc_ete: 12, theta_ext_rafnoc_mis: 12 }
+  - at: sides-unit/heating
+    component: active-supply-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run. Invented: 38 °C at the outlets, usual for warm air"
+    values: { sens: heating, theta_nom: 38 }
+  - at: sides-unit/cooling
+    component: active-supply-air-of-an-air-handling-unit
+    in: [Th-C]
+    source: "the word of the run. Invented: 16 °C at the outlets"
+    values: { sens: cooling, theta_nom: 16 }
+  - at: sides-unit/heating
+    component: active-coils-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run. The fluid of the cold coil has no effect"
+    values: { sens: heating, theta_dim_fr: 9.5 }
+  - at: sides-unit/cooling
+    component: active-coils-of-an-air-handling-unit
+    in: [Th-C]
+    source: "the word of the run. The mean of 7 and 12 °C (p. 394)"
+    values: { sens: cooling, theta_dim_fr: 9.5 }
+  - at: meeting-unit/heating
+    component: active-supply-air-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run. A unit of type 3 has no fixed temperature at the outlets (p. 391), so the number has no effect"
+    values: { sens: heating, theta_nom: 0 }
+  - at: meeting-unit/cooling
+    component: active-supply-air-of-an-air-handling-unit
+    in: [Th-C]
+    source: "as for heating"
+    values: { sens: cooling, theta_nom: 0 }
+  - at: meeting-unit/heating
+    component: active-coils-of-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the word of the run. The fluid of the cold coil has no effect"
+    values: { sens: heating, theta_dim_fr: 9.5 }
+  - at: meeting-unit/cooling
+    component: active-coils-of-an-air-handling-unit
+    in: [Th-C]
+    source: "the word of the run. The mean of 7 and 12 °C (p. 394)"
+    values: { sens: cooling, theta_dim_fr: 9.5 }
+  - at: boiler-room
+    component: season-of-a-generation
+    in: [Th-C]
+    source: "it heats the three groups, which are cooled by another generation (Table 90, p. 552)"
+    values: { id_desservi_ch: [1, 1, 1], id_desservi_fr: [0, 0, 0], i_clim: [1, 1, 1] }
+  - at: cooler-generation
+    component: season-of-a-generation
+    in: [Th-C]
+    source: "it cools the three groups and heats none"
+    values: { id_desservi_ch: [0, 0, 0], id_desservi_fr: [1, 1, 1], i_clim: [1, 1, 1] }
+  - at: east
+    component: running-season-of-a-group
+    in: [Th-C]
+    source: "first the boiler room, then the generation that cools, as season-of-a-generation (Table 90, p. 552)"
+    values: { id_desservi_ch: [1, 0], id_desservi_fr: [0, 1], id_raccord_reseau: [0, 0] }
+  - at: west
+    component: running-season-of-a-group
+    in: [Th-C]
+    source: "first the boiler room, then the generation that cools, as season-of-a-generation (Table 90, p. 552)"
+    values: { id_desservi_ch: [1, 0], id_desservi_fr: [0, 1], id_raccord_reseau: [0, 0] }
+  - at: meeting-rooms
+    component: running-season-of-a-group
+    in: [Th-C]
+    source: "first the boiler room, then the generation that cools, as season-of-a-generation (Table 90, p. 552)"
+    values: { id_desservi_ch: [1, 0], id_desservi_fr: [0, 1], id_raccord_reseau: [0, 0] }
+  - at: building
+    component: electricity-of-appliances
+    in: [Th-C]
+    source: "A_z times Rat_loc of the timetables, for each kind of room (Eq. 29, p. 58)"
+    values: { A_l: [223.2, 43.2, 79.2, 14.4] }
+  - at: warm-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the network of the coil that warms the supply air: the unit has no other (Table 103, p. 612)"
+    values: { id_type: water, id_prechaud: '1', id_antigel: '0', id_chaudHR: '0', id_prefroid: '0', type_ventilation: variable-flow }
+  - at: warm-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the flows of air-handling-unit-flows while the unit heats or cools (Eq. 942, p. 615), and the areas of its groups"
+    values: { q_souffle_max: [1900, 1900], A_gr: [150, 150] }
+  - at: warm-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "heat and cold of other kinds of unit (Eqs. 939 and 940, p. 615). No effect for this one"
+    values: { Q_prechaud: 0, Q_chaudHR: 0, Q_prefroid: 0 }
+  - at: warm-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: water of 50 °C that comes back at 40 °C, as in the component of its temperatures"
+    values: { id_gest: constant-departure, theta_dep_dim: 50, theta_ret_dim: 40, dtheta_em_dim: 10 }
+  - at: warm-pipes-sides
+    component: temperatures-of-the-heating-pipes
+    in: [Th-C, Th-D]
+    source: "invented: water of 50 °C that comes back at 40 °C, with a valve that follows the need and a pump that keeps the pressure"
+    values: { id_debit_ch: variable, id_gest_ch: constant-departure, id_circ_ch: constant-pressure, theta_dep_dim_ch: 50, theta_ret_dim_ch: 40, dtheta_em_dim_ch: 10, q_nom_ch: 2.2, q_resid: 0.05, theta_dep_ch_min: 20, theta_ext_lim_ch: 15 }
+  - at: warm-pipes-sides
+    component: temperatures-of-the-heating-pipes
+    in: [Th-C, Th-D]
+    source: "the pipes from the generation to the unit are the shared network itself (Table 99, p. 590)"
+    values: { id_fonction_dp: heating, id_type_dp: collective }
+  - at: warm-pipes-sides
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: insulated pipes and one pump"
+    values: { id_type: water, U_moyen_vc: 0.2, U_moyen_hvc: 0.2, P_aux: 60 }
+  - at: warm-pipes-sides
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the part outside the heated volume lies outdoors (its meaning)"
+    values: { b_therm: 1 }
+  - at: warm-pipes-sides/shared-heating
+    component: pipes-inside-or-outside
+    in: [Th-C, Th-D]
+    source: "invented: there and back, through the corridor and over the roof"
+    values: { place: [heated-room, unheated-or-outdoors], landing: [heated, heated], R_1: [0, 0], R_paroi: [0, 0], L: [30, 12] }
+  - at: cold-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "the network of the coil that cools the supply air: the unit has no other (Table 103, p. 612)"
+    values: { id_type: water, id_prechaud: '0', id_antigel: '0', id_chaudHR: '0', id_prefroid: '1', type_ventilation: variable-flow }
+  - at: cold-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "the flows of air-handling-unit-flows while the unit heats or cools (Eq. 942, p. 615), and the areas of its groups"
+    values: { q_souffle_max: [1900, 1900], A_gr: [150, 150] }
+  - at: cold-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "heat and cold of other kinds of unit (Eqs. 939 and 940, p. 615). No effect for this one"
+    values: { Q_prechaud: 0, Q_chaudHR: 0, Q_prefroid: 0 }
+  - at: cold-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "invented: water of 7 °C that comes back at 12 °C, as in the component of its temperatures"
+    values: { id_gest: constant-departure, theta_dep_dim: 7, theta_ret_dim: 12, dtheta_em_dim: -5 }
+  - at: cold-pipes-sides
+    component: temperatures-of-the-cooling-pipes
+    in: [Th-C]
+    source: "invented: water of 7 °C that comes back at 12 °C, with a valve that follows the need and a pump that keeps the pressure"
+    values: { id_debit_fr: variable, id_gest_fr: constant-departure, id_circ_fr: constant-pressure, theta_dep_dim_fr: 7, theta_ret_dim_fr: 12, dtheta_em_dim_fr: -5, q_nom_fr: 3.0, q_resid: 0.05 }
+  - at: cold-pipes-sides
+    component: temperatures-of-the-cooling-pipes
+    in: [Th-C]
+    source: "the pipes from the generation to the unit are the shared network itself (Table 99, p. 590)"
+    values: { id_fonction_dp: cooling, id_type_dp: collective }
+  - at: cold-pipes-sides
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "invented: insulated pipes and one pump"
+    values: { id_type: water, U_moyen_vc: 0.2, U_moyen_hvc: 0.2, P_aux: 90 }
+  - at: cold-pipes-sides
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "the part outside the heated volume lies outdoors (its meaning)"
+    values: { b_therm: 1 }
+  - at: cold-pipes-sides/shared-cooling
+    component: pipes-inside-or-outside
+    in: [Th-C]
+    source: "invented: there and back, through the corridor and over the roof"
+    values: { place: [heated-room, unheated-or-outdoors], landing: [heated, heated], R_1: [0, 0], R_paroi: [0, 0], L: [30, 12] }
+  - at: warm-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the network of the coil that warms the supply air: the unit has no other (Table 103, p. 612)"
+    values: { id_type: water, id_prechaud: '1', id_antigel: '0', id_chaudHR: '0', id_prefroid: '0', type_ventilation: variable-temperature }
+  - at: warm-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the flows of air-handling-unit-flows while the unit heats or cools (Eq. 942, p. 615), and the areas of its groups"
+    values: { q_souffle_max: [900], A_gr: [60] }
+  - at: warm-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "heat and cold of other kinds of unit (Eqs. 939 and 940, p. 615). No effect for this one"
+    values: { Q_prechaud: 0, Q_chaudHR: 0, Q_prefroid: 0 }
+  - at: warm-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: water of 50 °C that comes back at 40 °C, as in the component of its temperatures"
+    values: { id_gest: constant-departure, theta_dep_dim: 50, theta_ret_dim: 40, dtheta_em_dim: 10 }
+  - at: warm-pipes-meeting
+    component: temperatures-of-the-heating-pipes
+    in: [Th-C, Th-D]
+    source: "invented: water of 50 °C that comes back at 40 °C, with a valve that follows the need and a pump that keeps the pressure"
+    values: { id_debit_ch: variable, id_gest_ch: constant-departure, id_circ_ch: constant-pressure, theta_dep_dim_ch: 50, theta_ret_dim_ch: 40, dtheta_em_dim_ch: 10, q_nom_ch: 0.6, q_resid: 0.05, theta_dep_ch_min: 20, theta_ext_lim_ch: 15 }
+  - at: warm-pipes-meeting
+    component: temperatures-of-the-heating-pipes
+    in: [Th-C, Th-D]
+    source: "the pipes from the generation to the unit are the shared network itself (Table 99, p. 590)"
+    values: { id_fonction_dp: heating, id_type_dp: collective }
+  - at: warm-pipes-meeting
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "invented: insulated pipes and one pump"
+    values: { id_type: water, U_moyen_vc: 0.2, U_moyen_hvc: 0.2, P_aux: 25 }
+  - at: warm-pipes-meeting
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C, Th-D]
+    source: "the part outside the heated volume lies outdoors (its meaning)"
+    values: { b_therm: 1 }
+  - at: warm-pipes-meeting/shared-heating
+    component: pipes-inside-or-outside
+    in: [Th-C, Th-D]
+    source: "invented: there and back, through the corridor and over the roof"
+    values: { place: [heated-room, unheated-or-outdoors], landing: [heated, heated], R_1: [0, 0], R_paroi: [0, 0], L: [10, 8] }
+  - at: cold-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "the network of the coil that cools the supply air: the unit has no other (Table 103, p. 612)"
+    values: { id_type: water, id_prechaud: '0', id_antigel: '0', id_chaudHR: '0', id_prefroid: '1', type_ventilation: variable-temperature }
+  - at: cold-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "the flows of air-handling-unit-flows while the unit heats or cools (Eq. 942, p. 615), and the areas of its groups"
+    values: { q_souffle_max: [900], A_gr: [60] }
+  - at: cold-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "heat and cold of other kinds of unit (Eqs. 939 and 940, p. 615). No effect for this one"
+    values: { Q_prechaud: 0, Q_chaudHR: 0, Q_prefroid: 0 }
+  - at: cold-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "invented: water of 7 °C that comes back at 12 °C, as in the component of its temperatures"
+    values: { id_gest: constant-departure, theta_dep_dim: 7, theta_ret_dim: 12, dtheta_em_dim: -5 }
+  - at: cold-pipes-meeting
+    component: temperatures-of-the-cooling-pipes
+    in: [Th-C]
+    source: "invented: water of 7 °C that comes back at 12 °C, with a valve that follows the need and a pump that keeps the pressure"
+    values: { id_debit_fr: variable, id_gest_fr: constant-departure, id_circ_fr: constant-pressure, theta_dep_dim_fr: 7, theta_ret_dim_fr: 12, dtheta_em_dim_fr: -5, q_nom_fr: 0.8, q_resid: 0.05 }
+  - at: cold-pipes-meeting
+    component: temperatures-of-the-cooling-pipes
+    in: [Th-C]
+    source: "the pipes from the generation to the unit are the shared network itself (Table 99, p. 590)"
+    values: { id_fonction_dp: cooling, id_type_dp: collective }
+  - at: cold-pipes-meeting
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "invented: insulated pipes and one pump"
+    values: { id_type: water, U_moyen_vc: 0.2, U_moyen_hvc: 0.2, P_aux: 35 }
+  - at: cold-pipes-meeting
+    component: losses-of-the-pipes-to-an-air-handling-unit
+    in: [Th-C]
+    source: "the part outside the heated volume lies outdoors (its meaning)"
+    values: { b_therm: 1 }
+  - at: cold-pipes-meeting/shared-cooling
+    component: pipes-inside-or-outside
+    in: [Th-C]
+    source: "invented: there and back, through the corridor and over the roof"
+    values: { place: [heated-room, unheated-or-outdoors], landing: [heated, heated], R_1: [0, 0], R_paroi: [0, 0], L: [10, 8] }
+  - at: boiler-room
+    component: floor-area-shares-of-a-generation
+    in: [Th-C, Th-D]
+    source: "the three groups (Table 110, p. 658)"
+    values: { A_gr: [150, 150, 60], dans_batiment: ['yes', 'yes', 'yes'] }
+  - at: cooler-generation
+    component: floor-area-shares-of-a-generation
+    in: [Th-C]
+    source: "the three groups (Table 110, p. 658)"
+    values: { A_gr: [150, 150, 60], dans_batiment: ['yes', 'yes', 'yes'] }
+  - at: boiler-room
+    component: air-around-the-generation
+    in: [Th-C, Th-D]
+    source: "invented: the boiler stands in a shed outdoors (Table 110, p. 658)"
+    values: { collecteurs_partages: 'no', position: outside, b_therm: 1 }
+  - at: boiler-room
+    component: generation-control
+    in: [Th-C, Th-D]
+    source: "the word of the run (Eq. 1025, p. 676). Another generation cools, so i_a_refroidi is 0"
+    values: { id_fonction: heating, i_a_refroidi: 0 }
+  - at: boiler-room
+    component: temperature-of-a-generation
+    in: [Th-C, Th-D]
+    source: "water. The boiler follows the networks (Table 110, p. 658). The two constant temperatures then have no effect"
+    values: { id_type: water, id_gestion_ch: as-the-networks, theta_wm_ch: 45, theta_wm_ecs: 0 }
+  - at: boiler-room
+    component: heat-of-several-heaters
+    in: [Th-C, Th-D]
+    source: "one heater without an order (p. 657)"
+    values: { id_fonction: heating, id_type_priorite: without-priority, id_priorite: [1] }
+  - at: boiler-room
+    component: generation-totals
+    in: [Th-C, Th-D]
+    source: "a boiler for heating only: no cooling, no hot water, no tank, no shared loop, and no fans or pumps at a source (p. 687)"
+    values: { Q_cef_2_50: [0], Q_cef_3_50: [0], W_aux_am_gnr: [0], part_aux_ch: [0], part_aux_ecs: [0], part_aux_fr: [0], Q_rep_ecs: 0, phi_vc_sto: [], W_rechauffe: [] }
+  - at: boiler
+    component: boiler-performance
+    in: [Th-C, Th-D]
+    source: "invented: a condensing gas boiler of 45 kW, with the efficiencies of its certificate in percent on PCS. alim_bois has no effect with gas"
+    values: { type_combustible: natural-gas, alim_bois: automatic-fan, P_ngen: 45, P_int: 13.5, statut_R_pn: certified, R_pn_saisi: 88, statut_R_pint: certified, R_pint_saisi: 97.5 }
+  - at: boiler
+    component: boiler-performance
+    in: [Th-C, Th-D]
+    source: "the default values (pp. 700 and 701). What is entered then has no effect"
+    values: { statut_Q_po_30: default, Q_po_30_saisi: 0, statut_Wveille: default, Wveille_saisi: 0, statut_Waux_nom: default, Waux_nom_saisi: 0, statut_Waux_int: default, Waux_int_saisi: 0 }
+  - at: boiler
+    component: combustion-boiler
+    in: [Th-C, Th-D]
+    source: "the boiler of boiler-performance: one, outside the heated volume, for heating only, with a fan in the path of the flue gas (Tables 114 and 121, pp. 695 and 708)"
+    values: { type_chaudiere: condensing, id_fougen: heating, R_dim: 1, id_pos_gen: 0, id_pertes_parois: fan, P_ngen: 45, P_int: 13.5 }
+  - at: boiler
+    component: combustion-boiler
+    in: [Th-C, Th-D]
+    source: "no hot water (its meaning)"
+    values: { Q_req_ecs: 0 }
+  - at: boiler
+    component: yearly-energy-of-a-generation
+    in: [Th-C]
+    source: "the two amounts of Q_cef: gas and electricity for heating. No district network"
+    values: { poste: [ch, ch], energie: [gaz, elec], RatENR_rdch: 0 }
+  - at: boiler
+    component: yearly-efficiency-of-a-heater
+    in: [Th-C]
+    source: "it does not cool and makes no hot water (p. 956)"
+    values: { Q_fou_fr: 0, Q_fou_ecs: 0 }
+  - at: gas-of-the-boiler-room
+    component: energy-of-a-generation-by-group
+    in: [Th-C]
+    source: "the word of the run. No water loop, so Q_cef_BE is 0"
+    values: { id_fonction: heating, Q_cef_BE: [0, 0, 0] }
+  - at: electricity-of-the-boiler-room
+    component: energy-of-a-generation-by-group
+    in: [Th-C]
+    source: "the word of the run. No water loop, so Q_cef_BE is 0"
+    values: { id_fonction: heating, Q_cef_BE: [0, 0, 0] }
+  - at: electricity-of-the-cooler
+    component: energy-of-a-generation-by-group
+    in: [Th-C]
+    source: "the word of the run. No water loop, so Q_cef_BE is 0"
+    values: { id_fonction: cooling, Q_cef_BE: [0, 0, 0] }
+  - at: boiler-room-for-the-east
+    component: demand-shares-of-a-generation
+    in: [Th-C]
+    source: "the word of the run"
+    values: { id_fonction: heating }
+  - at: cooler-for-the-east
+    component: demand-shares-of-a-generation
+    in: [Th-C]
+    source: "the word of the run"
+    values: { id_fonction: cooling }
+  - at: boiler-room-for-the-west
+    component: demand-shares-of-a-generation
+    in: [Th-C]
+    source: "the word of the run"
+    values: { id_fonction: heating }
+  - at: cooler-for-the-west
+    component: demand-shares-of-a-generation
+    in: [Th-C]
+    source: "the word of the run"
+    values: { id_fonction: cooling }
+  - at: boiler-room-for-the-meeting-rooms
+    component: demand-shares-of-a-generation
+    in: [Th-C]
+    source: "the word of the run"
+    values: { id_fonction: heating }
+  - at: cooler-for-the-meeting-rooms
+    component: demand-shares-of-a-generation
+    in: [Th-C]
+    source: "the word of the run"
+    values: { id_fonction: cooling }
+  - at: east
+    component: demand-of-a-group-on-the-generators
+    in: [Th-C]
+    source: "first the warm water for its unit, then the cold"
+    values: { id_fonction: [heating, cooling] }
+  - at: west
+    component: demand-of-a-group-on-the-generators
+    in: [Th-C]
+    source: "first the warm water for its unit, then the cold"
+    values: { id_fonction: [heating, cooling] }
+  - at: meeting-rooms
+    component: demand-of-a-group-on-the-generators
+    in: [Th-C]
+    source: "first the warm water for its unit, then the cold"
+    values: { id_fonction: [heating, cooling] }
+  - at: east
+    component: demand-of-a-group-on-the-generators
+    in: [Th-D]
+    source: "the warm water for its unit"
+    values: { id_fonction: [heating] }
+  - at: west
+    component: demand-of-a-group-on-the-generators
+    in: [Th-D]
+    source: "the warm water for its unit"
+    values: { id_fonction: [heating] }
+  - at: meeting-rooms
+    component: demand-of-a-group-on-the-generators
+    in: [Th-D]
+    source: "the warm water for its unit"
+    values: { id_fonction: [heating] }
+  - at: warm-pipes-sides
+    component: pipes-to-an-air-handling-unit
+    in: [Th-D]
+    source: "nothing restarts in the summer comfort, and nothing cools"
+    values: { i_relance_gr: 0, Q_froid_rec: 0 }
+  - at: warm-pipes-meeting
+    component: pipes-to-an-air-handling-unit
+    in: [Th-D]
+    source: "nothing restarts in the summer comfort, and nothing cools"
+    values: { i_relance_gr: 0, Q_froid_rec: 0 }
+  - at: sides-unit
+    component: hours-of-an-air-handling-unit
+    in: [Th-D]
+    source: "nothing restarts in the summer comfort"
+    values: { i_relance_gr: 0 }
+  - at: meeting-unit
+    component: hours-of-an-air-handling-unit
+    in: [Th-D]
+    source: "nothing restarts in the summer comfort"
+    values: { i_relance_gr: 0 }
+  - at: cooler-generation
+    component: demand-and-temperature-for-cooling
+    in: [Th-C]
+    source: "water, and the machine follows the networks (Table 110, p. 658). The constant temperature then has no effect"
+    values: { id_type: water, id_gestion_fr: as-the-networks, theta_wm_fr: 9.5 }
+  - at: cooler
+    component: cooling-machine-performance-table
+    in: [Th-C]
+    source: "invented: a machine from outdoor air to water, certified at four points. An EER of 3.1 and 5.8 kW at 35 °C outdoors and water of 7 and 12 °C (p. 758)"
+    values: { Sys_Thermo_Fr: cooling-water, Statut_donnees: measured, Statut_val_pivot: declared, Val_EER: 0, Val_Pabs: 0, M_aval: 2, M_amont: 2, theta_aval: ['9.5', '20.5', '15', '26', '4'], Performance_1: [0, 0, 0, 0, 0], Performance_2: [0, 0, 0, 0, 0], Performance_3: [3.9, 5.2, 0, 0, 0], Performance_4: [3.1, 4.2, 0, 0, 0], Performance_5: [0, 0, 0, 0, 0], Pabs_1: [0, 0, 0, 0, 0], Pabs_2: [0, 0, 0, 0, 0], Pabs_3: [5.2, 5.4, 0, 0, 0], Pabs_4: [5.8, 6.0, 0, 0, 0], Pabs_5: [0, 0, 0, 0, 0], COR_1: [none, none, none, none, none], COR_2: [none, none, none, none, none], COR_3: [certified, certified, none, none, none], COR_4: [certified, certified, none, none, none], COR_5: [none, none, none, none, none] }
+  - at: cooler
+    component: heat-pump-at-full-load
+    in: [Th-C]
+    source: "the temperatures of the rows and columns of the table. It has no column 6"
+    values: { N_amont: 5, Val_theta_aval: [9.5, 20.5, 15.0, 26.0, 4.0], Val_theta_amont_1: 5, Val_theta_amont_2: 15, Val_theta_amont_3: 25, Val_theta_amont_4: 35, Val_theta_amont_5: 45, Val_theta_amont_6: 0, COP_util_6: [0, 0, 0, 0, 0], Pabs_util_6: [0, 0, 0, 0, 0] }
+  - at: cooler
+    component: heat-pump-part-load-data
+    in: [Th-C]
+    source: "invented: a compressor that can slow down to 30 %, certified, and 1 % of its power at rest. It only cools"
+    values: { usage: cooling, several_uses: 'no', Pabs_pivot_ch: 0, Statut_taux: certified, Taux: 0.01, Statut_fonct_part: declared, Fonc_compr: continuous, Statut_fonct_continu: certified, LRcontmin: 0.3, Ccp: 1.1, Typo_emetteur: '4' }
+  - at: cooler
+    component: heat-pump-air-source
+    in: [Th-C]
+    source: "outdoor air (Table 243, p. 915). The other two then have no effect"
+    values: { air: outdoor, theta_et: 0 }
+  - at: cooler
+    component: demand-on-a-machine-that-cools
+    in: [Th-C]
+    source: "the only machine that cools, and it only cools (Table 110, pp. 657 and 658). The power at 7 and 12 °C of water and 35 °C outdoors: 3.1 × 5.8 kW"
+    values: { id_type_priorite: without-priority, id_fougen: cooling, id_priorite_fr: 1, R_dim: 1, P_ngen_fr: 17980, id_priorite_fr_autre: [], R_dim_autre: [], P_ngen_fr_autre: [], Q_rest_prec: 0, R_fonctecs: 0 }
+  - at: cooler
+    component: heat-pump-in-an-hour
+    in: [Th-C]
+    source: "invented: it stops above 46 °C outdoors and below water of 5 °C. What is for heating and for extracted air has no effect"
+    values: { id_fougen: cooling, air: outdoor, R_dim: 1, Pfou_source_amont_maxi: 0, Lim_theta: either, theta_min_am: 0, theta_max_av: 0, theta_max_am: 46, theta_min_av: 5 }
+  - at: cooler
+    component: source-electricity-by-use
+    in: [Th-C]
+    source: "it only cools (Table 110, p. 657)"
+    values: { id_fougen: cooling, tau_charge_ecs: 0, R_fonctecs: 0, tau_charge_ch: 0 }
+  - at: cooler
+    component: heat-pump-air-source-fans
+    in: [Th-C]
+    source: "no ducts (p. 926)"
+    values: { ducted: 'no', P_vent_gaine: 0, P_ngen: [17980] }
+  - at: cooler-generation
+    component: generation-totals
+    in: [Th-C]
+    source: "it only cools: no heating, no hot water, no tank and no shared loop. The machine gives no losses to the rooms: the reading losses-to-the-rooms of heat-pump-in-an-hour"
+    values: { Q_cef_1_50: [0], Q_cef_3_50: [0], phi_vc: [0], Q_rep_ch: 0, Q_rep_ecs: 0, id_relance_ch: 0, phi_vc_sto: [], W_rechauffe: [] }
+  - at: east
+    component: recovered-losses
+    in: [Th-C, Th-D]
+    source: "no pipes to emitters in the rooms, no hot water, no fans of emitters or ceilings, and no heaters or tanks in the rooms"
+    values: { phi_vent_loc_vc: 0, phi_th_BA_vc: 0, phi_pertes_vc_ds: [], phi_aux_vc_ds: [], phi_pertes_vc_2nd_e: [], phi_dec_vc_sto: [], phi_dec_vc_gnr: [], Rat_surface_prim_e: [], phi_pertes_vc_prim_e: [], phi_aux_vc_dp_e: [], phi_pertes_vc_em: [], W_aux_vent_em: [] }
+  - at: west
+    component: recovered-losses
+    in: [Th-C, Th-D]
+    source: "no pipes to emitters in the rooms, no hot water, no fans of emitters or ceilings, and no heaters or tanks in the rooms"
+    values: { phi_vent_loc_vc: 0, phi_th_BA_vc: 0, phi_pertes_vc_ds: [], phi_aux_vc_ds: [], phi_pertes_vc_2nd_e: [], phi_dec_vc_sto: [], phi_dec_vc_gnr: [], Rat_surface_prim_e: [], phi_pertes_vc_prim_e: [], phi_aux_vc_dp_e: [], phi_pertes_vc_em: [], W_aux_vent_em: [] }
+  - at: meeting-rooms
+    component: recovered-losses
+    in: [Th-C, Th-D]
+    source: "no pipes to emitters in the rooms, no hot water, no fans of emitters or ceilings, and no heaters or tanks in the rooms"
+    values: { phi_vent_loc_vc: 0, phi_th_BA_vc: 0, phi_pertes_vc_ds: [], phi_aux_vc_ds: [], phi_pertes_vc_2nd_e: [], phi_dec_vc_sto: [], phi_dec_vc_gnr: [], Rat_surface_prim_e: [], phi_pertes_vc_prim_e: [], phi_aux_vc_dp_e: [], phi_pertes_vc_em: [], W_aux_vent_em: [] }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    in: [Th-C]
+    source: "the amounts of Q_cef_gen_gr: gas of the boiler room, then its electricity, then that of the machine that cools, each for the three groups"
+    values: { poste: [ch, ch, ch, ch, ch, ch, fr, fr, fr], energie: [gaz, gaz, gaz, elec, elec, elec, elec, elec, elec] }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    in: [Th-C]
+    source: "the office has none of this: hot water pipes, pipes or fans of emitters, ceiling fans, car park, lift, or light of common parts"
+    values: { W_aux_prim_e: [], W_aux_dp: [], W_aux_ds: [], W_vent_loc_tot: [0, 0, 0], W_abs_GA: [0, 0, 0], W_cef_ecl_park: [0], W_cef_ecl_parties_communes: [0], W_cef_vent_park: [0], W_cef_ascenseurs: [0], W_cef_escalators: [0] }
+  - at: building
+    component: own-electricity-of-a-building
+    in: [Th-C]
+    source: "nothing makes electricity, and there is no other building"
+    values: { P_ond: [], P_ond_projet: [], W_elec_tous_usages_autre: [], Q_ef_prelec: [] }
+  - at: building
+    component: cooling-lump-sum
+    in: [Th-C]
+    source: "all groups are cooled. Invented: the threshold and the zone of the known homes"
+    values: { Groupe_is_climatise: [1, 1, 1], Seuil_haut: [1150, 1150, 1150], zone_climatique: H1b }
+  - at: building
+    component: cep-of-a-building
+    in: [Th-C]
+    source: "no district network. The amounts are the eight of W_elec_IMP, in the order of its rule, and the gas"
+    values: { RatENR_rdch: 0, RatENR_rdfr: 0, poste: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier, ch], energie: [elec, elec, elec, elec, elec, elec, elec, elec, gaz] }
+  - at: east
+    component: rooms-and-lamps-of-other-uses
+    source: "invented: offices along the facade, a corridor and toilets inside, with the lamps of office-with-electric-radiators. No halls of large volume (p. 485)"
+    values: { type_local: [office, circulation, toilets], Ratio_local: [0.76, 0.2, 0.04], Ratio_ecl_nat: [0.8, 0, 0], baies_type_1: 'no', Ei_proj: [500, 0, 0], P_ecl_tot_projet: [5, 3, 4], P_ecl_aux_projet: [0.1, 0.1, 0.1], Gest_ecl_projet: ['1', '3', '3'], Grad_ecl_projet: ['2', '1', '0'], Fr_Grad_ecl_projet: ['2', '1', '1'], Eff_ecl_immo_projet: [0.012, 0, 0] }
+  - at: west
+    component: rooms-and-lamps-of-other-uses
+    source: "invented: offices along the facade, a corridor and toilets inside, with the lamps of office-with-electric-radiators. No halls of large volume (p. 485)"
+    values: { type_local: [office, circulation, toilets], Ratio_local: [0.76, 0.2, 0.04], Ratio_ecl_nat: [0.8, 0, 0], baies_type_1: 'no', Ei_proj: [500, 0, 0], P_ecl_tot_projet: [5, 3, 4], P_ecl_aux_projet: [0.1, 0.1, 0.1], Gest_ecl_projet: ['1', '3', '3'], Grad_ecl_projet: ['2', '1', '0'], Fr_Grad_ecl_projet: ['2', '1', '1'], Eff_ecl_immo_projet: [0.012, 0, 0] }
+  - at: east
+    component: artificial-lighting-of-other-uses
+    source: "as in rooms-and-lamps-of-other-uses"
+    values: { Ratio_local: [0.76, 0.2, 0.04], Ratio_ecl_nat: [0.8, 0, 0], baies_type_1: 'no' }
+  - at: west
+    component: artificial-lighting-of-other-uses
+    source: "as in rooms-and-lamps-of-other-uses"
+    values: { Ratio_local: [0.76, 0.2, 0.04], Ratio_ecl_nat: [0.8, 0, 0], baies_type_1: 'no' }
+  - at: meeting-rooms
+    component: rooms-and-lamps-of-other-uses
+    source: "invented: meeting rooms along the facade and a corridor, with the lamps of office-with-electric-radiators. No halls of large volume (p. 485)"
+    values: { type_local: [meeting-room, circulation], Ratio_local: [0.85, 0.15], Ratio_ecl_nat: [0.8, 0], baies_type_1: 'no', Ei_proj: [0, 0], P_ecl_tot_projet: [6, 3], P_ecl_aux_projet: [0.1, 0.1], Gest_ecl_projet: ['4', '3'], Grad_ecl_projet: ['2', '1'], Fr_Grad_ecl_projet: ['1', '1'], Eff_ecl_immo_projet: [0, 0] }
+  - at: meeting-rooms
+    component: artificial-lighting-of-other-uses
+    source: "as in rooms-and-lamps-of-other-uses"
+    values: { Ratio_local: [0.85, 0.15], Ratio_ecl_nat: [0.8, 0], baies_type_1: 'no' }

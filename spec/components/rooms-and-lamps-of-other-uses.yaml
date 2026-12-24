@@ -281,8 +281,10 @@ readings:
           E_iref: "(10 * T78_Eiref[ligne, type_local] if Usage_number == '3' and type_local == 'meeting-room' else T78_Eiref[ligne, type_local])"
     chosen: as-printed
     because: >
-      The number is clear and possible, and no other page gives another one for this room. In the Bbio the meeting rooms of offices then have 1 W/m², where 500 lux would give 10.
-      The whole table is marked as changed by the order of 2026, so what stood there before cannot be seen in this edition.
+      The number is clear and possible, and no other page gives another one for this room. In the Bbio the meeting rooms of offices then have 1 W/m², where
+      500 lux would give 10. The whole table is marked as changed by the order of 2026, so what stood there before cannot be seen in this edition. The FAQ
+      RE2020, Annexe II, the Th-Bat rules and the report of expert group GE7 of 2019 say nothing about the light that this room needs. Two judges who saw
+      only the pages chose this apart from each other, 66 and 62 % sure.
     in_2012: Table 75, p. 493, has 500 lux.
     status: 'Followed as printed. No official answer known on whether the number was meant.'
     doubt:

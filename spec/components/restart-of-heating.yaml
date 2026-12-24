@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per group and per hour, in the energy calculation (Th-C) only, before heating-and-cooling-need. Pass both temperatures back in the next hour.
   Eq. 800 (p. 521) then takes the higher of theta_iich and theta_iich_relance for heating, and the lower of theta_iifr and theta_iifr_relance for cooling. The values 0 °C and 100 °C
   mean that no restart is running. They change nothing there, as long as the setpoints lie between them. For setpoints that do not, see the reading signs-for-no-restart. In Th-B and Th-D take these two values and i_relance = 0 without running this component: see the reading other-calculations.
-  i_relance goes to the local fans of the emitters. Eq. 812 (p. 525) calls it idrelance, and we take the two as the same. For an air handling unit hours-of-an-air-handling-unit takes the highest i_relance of the groups that it serves (Eq. 849, p. 561).
+  i_relance goes to the local fans of the emitters. Eq. 812 (p. 525) calls it idrelance, and we take the two as the same. For an air handling unit hours-of-an-air-handling-unit takes the highest i_relance of the groups that it serves (Eq. 849, p. 561). Then this component runs before that one, so before the air balance.
   The page does not say what holds for a unit that serves no group.
   Page 521 also announces a change of the cooling setpoint by ceiling fans, δθconsfr. Eq. 800 does not contain it, and it does not concern this sheet.
   A group without cooling passes Aut_fr_eff = 0. Its other inputs for cooling must still be admissible, and have no effect.
@@ -147,6 +147,7 @@ readings:
       This sheet prints pch(t) without the s, and p. 556 wants restarts after weeks of absence, which the table of the week does not know. With it, an empty house would also be
       heated up before each hour in which the table of an ordinary week has somebody come home, and the setpoint would drop when that hour begins.
       Against it, sheet 4.1 hands out pch_s and Pfr_s under the title of the restart and hands out no others.
+      In the invented block of flats with one boiler (year/buildings/block-of-flats-with-a-shared-boiler.yaml) the other option gives 109.9 kWh/m² of primary energy in place of 108.6.
     in_2012: Table 87, p. 541, prints the same symbols without the s.
     status: No official answer known.
     doubt:

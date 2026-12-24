@@ -42,8 +42,8 @@ constants:
 
 inputs:
   Type_reseau: { unit: choice, one_of: [none, loop, traced], meaning: 'kind of shared network, printed Typeréseauintergroupe-e: no shared pipes (0), a loop with a pump (1) or a pipe with an electric wire (2) (Table 280, p. 1075)' }
-  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 1752, 1761 and 1764 print Q2nd-e' }
-  A_gr_em: { unit: m**2, per: ds_e, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, collect: { each: emitter }, meaning: 'useful floor area of the group that the emitter of this network serves, halls and stairs included (Eq. 1674, p. 1046)' }
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, only_with: taps-on-this-system, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 1752, 1761 and 1764 print Q2nd-e' }
+  A_gr_em: { unit: m**2, per: ds_e, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, collect: { each: emitter }, only_with: taps-on-this-system, meaning: 'useful floor area of the group that the emitter of this network serves, halls and stairs included (Eq. 1674, p. 1046)' }
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. See the reading temperature-of-the-pipes there' }
   i_ecs: { unit: '1', per: ds_e, from: zone-schedules, meaning: '1 on a day on which water is heated for the zone of that group, otherwise 0. It is 0 only in the holidays of buildings for teaching (Eq. 47, p. 62). Table 280 gives it for a day and Eq. 1736 prints an hour. It is the same all day, so that makes no difference' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }

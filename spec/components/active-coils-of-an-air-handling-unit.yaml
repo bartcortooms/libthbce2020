@@ -11,7 +11,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it after active-supply-air-of-an-air-handling-unit, in the same runs: as heating in an hour in which active-flows-of-an-air-handling-unit gives chauffe = 1, and as cooling if it gives refroidit = 1. Without such a run Q_chaud_rec or Q_froid_rec is 0.
-  Q_chaud_rec and Q_froid_rec go to pipes-to-an-air-handling-unit. If trop_froid is above 6, the method stops with the message that the unit is too small (p. 394). Set trop_froid_1 to 0 after an hour without this run. See the readings hours-in-a-row and units-that-count of active-supply-air-of-an-air-handling-unit, which hold here too.
+  Q_chaud_rec and Q_froid_rec go to pipes-to-an-air-handling-unit. If trop_froid is above 6, the method stops with the message that the unit is too small (p. 394). Set trop_froid_1 to 0 after an hour without this run. It counts hours of cooling: as heating pass 0, which has no effect. See the readings hours-in-a-row and units-that-count of active-supply-air-of-an-air-handling-unit, which hold here too.
 
 constants:
   A: { unit: '1', value: '18.8161', eq: '607', page: 394, table: '61', meaning: 'a number of the formula for saturated air (Table 61, p. 352). With it the humidity comes out in grams per kg' }

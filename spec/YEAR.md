@@ -345,7 +345,7 @@ A name can stand in several places: in a link, in the file of a home and in `hou
 4. **A value of the wall, thermal bridge or window itself,** then of `every_wall`, `every_bridge` or `every_window`. Likewise the `plane` of collectors or panels, and in `flats` the `house` of the group.
 5. **The timetables and the weather** of the hour.
 6. **`initial`,** in the first step of a state.
-7. **A value of the whole house:** `house`, `bbio`, `not_there` or `without_effect` of `house.json`, or `values` of `scenarios.json`. A name stands in only one of them.
+7. **A value of the whole house:** `house`, `bbio`, `not_there` or `without_effect` of `house.json`, or `values` of `scenarios.json`. `bbio` counts in all calculations, not in the Bbio alone. A name stands in only one of them.
 
 **`replaced`** is not in this list, because it is done before anything is looked up. Each value under it takes the place of the value with the same name in `house.json`, and what stands under `every_window` there takes the place of a value under `every_window`. `in` says in which calculations. First comes `replaced` of `house-cep.json` or `house-dh.json`, then that of the home. `given_by_a_link` decides nothing. It lists where place 2 wins from place 3.
 
@@ -379,7 +379,7 @@ python3 spec/tools/order.py                                      # against the l
 python3 spec/tools/order.py --year buffer --hour 2 --sources     # one hour written out, and where each link goes. Hour 0 is before the year, 8761 its end
 ```
 
-`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew: [A new building](#a-new-building) says how. Four buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
+`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew: [A new building](#a-new-building) says how. Some buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
 
 ## Comparing the years of energy use and summer comfort
 
@@ -397,15 +397,50 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 
 ## A new building
 
-The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. That tests the way and the fit of the parts. It does not test a reading.
+The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: [`house-with-floor-heating-and-radiators`](year/buildings/house-with-floor-heating-and-radiators.yaml), with two storeys and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program, written before it saw the answer of `join.py`, and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values are a Cep of 46.43 and a DH of 481.00. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
 
-**1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. For one tank that serves two purposes `buffer` is the nearest.
+**1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. These are the nearest for some equipment:
+
+| The building has | Look at |
+| --- | --- |
+| One tank for the rooms and hot water | `buffer`, and the boiler in [`year/buildings`](year/buildings) |
+| One heat pump that heats the rooms directly and warms a tank for hot water | The reversible heat pump in `year/buildings`, without its cooling |
+| Several groups, or two heat pumps in turn | `flats` |
+| Several emitters in one group | `stove` |
+
+**Decide how many groups there are.** A group is a set of rooms that work in the same way (p. 161). Annexe II (page numbered 12) gives three reasons to divide a zone: the temperatures of the main rooms go very different ways, for example because some are cooled and others are not; you want to keep apart needs of rooms between which a system moves energy; and, in a block of flats, some flats can be aired from two sides and others not. Two storeys are not a reason. So a house of two storeys, heated in the same way and cooled nowhere or everywhere, is one group.
+
+**Go through every value that you keep.** Nothing asks for a new one. These belong to the size of the known home, 100 m² on one floor. Give each of them for your own building:
+
+| Where | Values |
+| --- | --- |
+| `given.json` | The trial power, 1000 W in `phi_sys_conv` of group-heat-balance and in `phi_sys_rad` of group-gains. It is 10 W/m² × `A_gr` (p. 319) |
+| `house.json`: areas and volume | `A_gr`, `A_z`, `SU_gr`, `SHAB_gr`, `V`, `Nb_lgt`, and the walls, bridges and windows |
+| `house.json`: heights | `h_zone`, `h_plancher`, `dz_ouv`. The last runs from the bottom of the lowest window to the top of the highest one in the home, so over both storeys |
+| `house.json`: air of the Bbio | The four `q_spec_…`, which depend on the number of main rooms, bathrooms and toilets |
+| `house-cep.json` and `house-dh.json`: air | The flows of the outlets, one for each, `M` and `M_prime` of the inlets, and the two powers of extract-fan. The inlets count in the Bbio too. Without them there the two-storey house has 56.0 in place of 59.0, and nothing stops |
+| `house-cep.json`: areas and heights | `h_sp`, the height of the ceiling, for each emitter. `A_l` of electricity-of-appliances, `A_gr` of pipes-between-groups, and in a home with a stove `S_A`, `S_B` and `S_SDB` |
+| `house-cep.json`: pipes | `L_vc`, `L_hvc`, `q_nom_ch`, `q_resid`, `q_resid_ds` and `P_aux_ch`. Those for cooling are in `house-cooled.json` |
+| `house-cep.json`: hot water | `Nb_lgt_e`, `App_ecs` (the largest bath or shower), and the volume and losses of the tank |
+| `house-cep.json`: machines | `P_ngen` and the powers in the performance tables |
+| `house-cep.json`: a result | `DH` of cooling-lump-sum. Calculate the summer year of your own building first |
+
+Values for each m² or m³ stay as they are, such as `Q_4Pa_mesure`.
 
 **2. List the things and their words.** A thing is a generation, a tank, a heater. `arrangements.yaml` says what each word means, and [FORMAT.md](FORMAT.md#buildings-on-paper) says of which thing it is asked. Some words count for one service only: a tank with one heater is `in-a-cascade` for the heating and `not-in-a-cascade` for the hot water.
 
 **3. List the calculations.** One line for each component, thing and run. Some run once for the heating and once for the hot water, such as generation-control. Others run once for both, such as generation-totals. `runs` and `how_to_use` say so.
 
-**4. Put them in order.** `how_to_use` gives the order inside a group of components, such as a tank. Between groups the links decide: a link without `step` needs a source higher up. For a tank with one heater, in every hour:
+A floor heating and radiators in one group are two emitters on two networks. temperatures-of-the-heating-pipes and losses-of-the-heating-pipes run once for each network, and each run gets the demand of its own emitter only. pipes-between-groups then runs once, with a list of two in the same order everywhere. Both elements take the restart and the temperature of the one group. The links add up what belongs to one group, so these lists need rules: see `given` of the two-storey house.
+
+**4. Put them in order.** `how_to_use` gives the order inside a group of components, such as a tank. Between groups the links decide: a link without `step` needs a source higher up.
+
+**The links do not give the whole order.** Two rules no program can find in them:
+
+- **The seasons come first in the hour that starts at 9 h,** before the shutters and windows. They take `Saison_gr` with `step: run`, so the season of the day before satisfies the link too. In the two-storey house this mistake changed one hour of shutters. The DH was 481.008 in place of 481.004, and no check noticed.
+- **A first value can be a result.** `omega_i_first` is `we` of hour 1. So outdoor-climate comes before the ventilation, which has no link to it.
+
+For a tank with one heater, in every hour:
 
 1. what the rooms and taps ask, with the losses of the pipes;
 2. generation-control for each service, temperature-of-a-generation, and the losses of the tank;
@@ -442,6 +477,16 @@ Do not take a value of the hour before because it is at hand. Nothing would stop
 | The rule for the restart is missing in tank-totals | 82.59 | 2904 kWh |
 | The rule for the restart is missing everywhere | 80.45 | **None** |
 
+Then compare the heat of the pipes: what is asked of the generation for the rooms is what the emitters ask plus the losses of the pipes. These mistakes in the two-storey house leave the tank in balance, and what is given is what is asked. The right Cep is 46.43:
+
+| Mistake | Cep | What notices it |
+| --- | --- | --- |
+| Three outlets that follow humidity, each with the flow of the assessment for all | 62.33 | The flow of the fan: three times that of the assessment |
+| Each network gets the demand of both emitters | 60.72 | The heat of the pipes: 5986 kWh asked in place of 3016 |
+| The generation with the tank is `without-priority` and not a cascade | 48.05 | **Nothing** |
+| `dz_ouv` of the known house, 2.0 m in place of 4.9 m | 46.77, and a DH of 511 | **Nothing** |
+| The trial power of the known house, 1000 W in place of 10 W/m² × 108 m² | 46.55 | Two programs agreed, because both had it. But `theta_i_mean` of `real-power` must equal the first number in `theta` of heating-and-cooling-need. Here it was 0.07 K off in a cold hour and 0.29 K in a restart |
+
 **What helps.** Three programs do a part of this. They need the building as data ([FORMAT.md](FORMAT.md#buildings-with-data)), but you can calculate with a program of your own.
 
 ```sh
@@ -457,6 +502,103 @@ A quick way to the rules of step 6: leave `given` empty and run `join.py NAME --
 ```sh
 python3 -m unittest discover -s spec/tools -p test_joins.py
 ```
+
+### A block of flats with one boiler room
+
+[`block-of-flats-with-a-shared-boiler`](year/buildings/block-of-flats-with-a-shared-boiler.yaml) is one zone with two groups: flats that air can cross, and flats that it cannot. One gas boiler heats all rooms and one tank for hot water. The Bbio is 52.3, the DH 465 and 784, one for each group, and the Cep 108.6. All values are invented, the timetables too. Two programs, the second written without the results, agree to 1e-8: on all results of nine hours, on the results of the three years, and on the temperature, humidity and heating of both groups in every hour.
+
+**The groups meet at five places,** and there the order counts: the air of the zone and the hall, the shared heating pipes, the loop for hot water, the boiler room, and the shares of its energy. In between, each group is calculated by itself. In about half of the hours the first group gives air to the hall, in the others the second one does. The group that gives comes first, so the order changes from hour to hour.
+
+**Compare these sums over the year:**
+
+| One side | Other side | Difference |
+| --- | --- | --- |
+| Air through the leaks, inlets and outlets of a group, and from the hall | 0 | none |
+| Heat that both groups ask, with the losses of the shared pipes | Heat of the boiler for the rooms | none |
+| Hot water that both groups ask, with the losses of the loop | What the tank gives | none |
+| Heat of the boiler for the tank | What the tank gives and loses | 3 kWh |
+| Energy of the boiler room that counts | Shares of both groups | none |
+| Gas that the boiler burns | Gas that counts | 561 kWh |
+
+The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, in the 888 hours of a restart. In such an hour the boiler works for the hot water only, and nothing of its heating counts (p. 670). The heat is asked again later, this gas is not. No page says so in as many words: see the reading `fuel-at-rest-in-a-restart` of heat-of-several-heaters.
+
+**What changes the results without a warning:**
+
+| Mistake | Effect |
+| --- | --- |
+| The air of the hall is left out as a flow into the group that takes it, in the Bbio too | Bbio +2.6, DH −2 and +29, Cep +0.9 |
+| The first group always comes first, and the hall has the air of the hour before | Bbio +0.1, DH −0.2 and +0.9, Cep +0.1 |
+| 1000 W in the trial runs for both groups. They need 10 W/m² of their own area, here 3000 and 1800 W | Bbio +3.6, Cep +3.0 |
+| Each group gets the losses of the whole hot water loop, not its share by area | DH +10 and +30, Cep −0.6 |
+| The draws 2 to 4 start from the tank of the hour before | Cep +0.2, and hot water is missing in 8005 hours, not in 1 |
+| The boiler also gets the demand of the rooms in the hours of a restart | Cep the same, but the boiler burns 46704 kWh and not 34610 |
+| The people of the whole zone, which `N_adeq` already counts, are added up again over the two groups for the lift | Cep +0.3 |
+| The summer comfort with `weather.json` alone, without the hot spell | DH 14 and 74 |
+
+**People must move about in the timetables.** With `p_mob` 0 in every hour, as in `scenarios.json`, the light of the halls is 0 without a warning. Here it takes 5.3 kWh/m² of electricity, 2,556 kWh, more than twice the 1,146 of all lamps in the flats. That is our timetable, which has more movement than a real house, and not the sheet: see light-of-common-parts. The lift refuses to calculate: its use in the year would be 0.
+
+## An office that its ventilation units heat and cool
+
+[`office-heated-and-cooled-by-its-air-units`](year/buildings/office-heated-and-cooled-by-its-air-units.yaml) has one zone with three groups: rooms on the east side, rooms on the west side, and meeting rooms. One unit serves both sides and changes its flow with the need. Another, with a constant flow, serves the meeting rooms. A gas boiler and a cooling machine feed the coils of both, through four networks of pipes. There are no radiators. The building is invented, and hot water is left out.
+
+Its Bbio is 117.6 points. Its DH is 254.6 (east), 219.1 (west) and 313.3 (meeting rooms). Its Cep is 112.4.
+
+**The order of an hour** in Th-C, where it differs from the homes above:
+
+1. restart-of-heating of every group, before the units. hours-of-an-air-handling-unit takes `i_relance` of its groups.
+2. The first calculation of both units, with the run `neutral`: hours, flows, fans, exchanger, supply air.
+3. The air balance of the zone with the hall, then each group up to heating-and-cooling-need.
+4. The second calculation of a unit, with the run `active`, only if its groups ask for heat or cold: flows, exchanger, fans, supply air, coils. In the other hours the results of the first one count.
+5. The water balance of each group, with the air that the unit really blew in.
+6. The pipes of each unit, the boiler and the machine, then the energy.
+
+**Balances.** In every hour of the year these agree to rounding: the air of each group with the hall, the water of each group, the need of the rooms and what the air brings them, the coils and their pipes, the pipes with their losses and the boiler or the machine, and gas and electricity by group and by use. The Bbio has no equipment. There the air and the water of each group close too, and the needs and the light of all hours and groups add up to those of the building. Over the year of Th-C:
+
+| | Heat, kWh | Cold, kWh |
+| --- | --- | --- |
+| The rooms need | 13 820 | 3 471 |
+| The coils give | 14 912 | 4 524, of which 627 dry the air |
+| With the losses of the pipes, asked of the boiler or the machine | 15 578 | 4 670 |
+| Energy used | 15 948 gas | 1 335 electricity |
+
+The fans use 7 199 kWh, more than the cooling and the light together. In 51 hours the boiler cannot give all that is asked, and the rest waits for the next hour. Nothing is left at the end of the year.
+
+**What changes the results without a warning.** Two spells of eleven days, in winter and in summer, each from the same state. Two numbers are winter and summer, one number is the season in which it counts most. Effects on the Cep and the DH are those of the whole year, against 112.4 and 254.6, 219.1 and 313.3.
+
+| Mistake | Effect |
+| --- | --- |
+| The groups in the air drawn out in the order of the links, meeting rooms first. `q_m_spec_souffle` and `q_m_spec_repris` name the units in different orders | Winter: gas +1.5 %. Summer: need for cold −1.4 %. Cep of the year +0.22 |
+| The unit for both sides has type 4. Only the fans get type 3 | Cep +66.2, DH +49.2, +45.2 and −0.9 |
+| Only the supply air gets type 3 | Cep +34.9, DH unchanged |
+| Only the flows get type 3 | Gas +13 %, electricity of the machine −20 % |
+| `calcul: first` in the second calculation of the stale air | Gas +4.7 %, machine −1.5 % |
+| The water balance gets the air of the first calculation, not that behind the coils | Machine +14 % |
+| The pipes of a unit that changes its flow get the word `balanced` | Cep −31.2, DH unchanged |
+| The unit for both sides has the fan powers of the other unit in the second calculation only | Fans −28 % and −16 % |
+| Air is used again in one of the two groups of a unit only | Gas +4.6 %, machine +3.2 % |
+| `Is_froid` 0 in the unit for both sides | Cep −10.6, DH unchanged |
+| The temperatures of the pipes of one unit follow what both units ask | Pumps +70 %, gas +1.1 %. The links now name the unit |
+| The losses of the pipes take the shares of both networks | Pumps +100 %. The links now name the network |
+| extra-ventilation gets the temperature of the first group for both | Cep of the year −0.11, DH +1.4, −0.5 and −2.7 |
+
+The calculation stops by itself if the coils have the wrong `sens`, if a unit that mixes air has `boite_melange` 0, if the pipes do not know their coil, or if restart-of-heating runs after the units.
+
+**How far to trust it.** An AI agent wrote a second program from this folder. It got the building and the state at the start of nine hours, but no results and no order. The nine hours agreed at once. The years of Th-D and Th-C did not: it found a Cep of 112.394 and we had 112.284. **The second program was right.** Ours gave extra-ventilation of the unit for both sides the temperature of the east side twice, and never that of the west side. The nine hours could not show it, because their start values came from the same program. After the repair the 30 million hourly results that both programs give agree to 5e-9, and all results of the years to 1e-8. So compare whole years too, not single hours alone. This shows that the parts fit. It does not show that a reading is right.
+
+The cooling lump sum is 0 here, because the groups are cooled. So nothing tests the way from the DH to the Cep.
+
+### What one change does to an ordinary house
+
+The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last.
+
+| Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
+| --- | --- | --- | --- |
+| None | 59.0 | 46.4 | 481 |
+| 5 cm less insulation (0.035 W/(m·K)) in walls, roof and floor | 75.5 | 52.5 | 529 |
+| The house turned round, so its large windows face north | 70.1 | 49.4 | 463 |
+| No shutters | 58.5 | 48.0 | 653 |
+| Air inlets of 120 m³/h in place of 60 | 62.5 | 47.0 | 482 |
+| In place of the heat pump the gas boiler and its 300 L tank of `boiler-with-one-tank-for-both-services` | 59.0 | 62.3 | 495 |
 
 ## What a builder still has to decide
 

@@ -41,8 +41,8 @@ inputs:
   theta_min_fr_BE: { unit: degC, meaning: 'lowest temperature at which the cooler works for the loop, from the project (p. 634). No effect with a tower' }
 
 state:
-  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating }, only_with: for-a-water-loop, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
-  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling }, only_with: for-a-water-loop, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, cogeneration-unit.Q_rest_ch, heat-pump-in-an-hour.Q_rest, gas-absorption-heat-pump-in-an-hour.Q_rest, gas-engine-heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating, district-network-substation: heating }, only_with: for-a-water-loop, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, gas-absorption-heat-pump-in-an-hour.Q_rest, gas-engine-heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, gas-engine-heat-pump-in-an-hour: cooling, district-network-substation: cooling }, only_with: for-a-water-loop, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
   Q_attente_chaud_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_chaud, meaning: Q_attente_chaud of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
   Q_attente_froid_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_froid, meaning: Q_attente_froid of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
 
@@ -71,6 +71,28 @@ equations:
 outputs: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr, appel_chaud, appel_froid, Q_req_chaud, Q_req_froid, theta_aval_chaud, theta_aval_froid, Q_attente_chaud, Q_attente_froid]
 
 readings:
+  gas-engine-for-the-loop:
+    kind: wording
+    question: Can a heat pump with a gas engine (sheet 8.25) heat or cool the loop?
+    where: 'The two lists on p. 641, with pp. 637 and 664, against the machines of p. 891'
+    options:
+      heats-or-cools:
+        says: 'Yes, either, if it is a machine for outdoor air and water. It takes its demand, its call and its water temperature from here, like every other heater or cooler of the loop.'
+      cools-only:
+        says: 'It can cool the loop but not heat it.'
+        effect: elsewhere
+        in: caller
+      neither:
+        says: 'No.'
+        effect: elsewhere
+        in: caller
+    chosen: heats-or-cools
+    because: >
+      Page 641 opens both lists with all generators of the method whose type is not 507 and that heat or cool water, and p. 637 asks only for a heater or a cooler. The machine of sheet 8.25 has tables for air and water (pp. 899 and 904). The machine for air and air has no water, so it cannot serve a loop.
+      Against it, the list for heating names compression machines as electric only, and the list for cooling names gas ones from water to water, which sheet 8.25 does not have. Page 890 introduces the sheet as one for air and air, and p. 891 gives the machine the type 800, which is in neither list, with 503 as the usual value. No sentence excludes the machine.
+      A loop can ask for heat and for cold in the same hour, and a machine does only one of the two in an hour (p. 667). So take one machine for the heat and another for the cold.
+      Two judges who saw only the pages chose this apart from each other, 78 and 80 % sure of heating and 88 and 85 % of cooling.
+    status: No official answer known.
   sign-of-the-heat-taken:
     kind: error
     question: Do Eqs. 967 and 968 use the heat taken from the loop with its minus sign?

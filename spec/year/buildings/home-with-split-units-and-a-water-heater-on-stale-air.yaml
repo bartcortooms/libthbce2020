@@ -1,0 +1,702 @@
+building: home-with-split-units-and-a-water-heater-on-stale-air
+rooms: [building, group]
+calculations:      # in this order: the Cep needs the DH
+  Th-D:      # nothing cools in the summer comfort (p. 1399)
+    home: dh-cooled
+    without: [equivalent-cooling-emitter-of-a-group@group, cooling-machine-performance-table@outdoor-unit, heat-pump-part-load-data@outdoor-unit/cooling, cooling-coils-of-the-emitters@group, water-balance-with-drying@group, cooling-need-with-drying@group, cooling-pipes-between-groups@air-network, demand-of-a-group-on-the-generators@group/cooling, demand-and-temperature-for-cooling@air-generation, demand-on-a-machine-that-cools@outdoor-unit, heat-pump-at-full-load@outdoor-unit/cooling, heat-pump-in-an-hour@outdoor-unit/cooling, season-of-a-generation@air-generation, season-of-a-generation@radiator-generation, season-of-a-generation@water-generation, restart-of-heating@group]
+    order:
+      once:
+        - emitter-shares-with-an-air-unit@group
+        - equivalent-emitter-of-a-group@group
+        - heat-pump-water-heater-data@water-heater
+        - setpoint-of-a-tank@tank
+        - passes-of-a-tank@tank
+        - heat-pump-performance-table@outdoor-unit/heating
+        - heat-pump-part-load-data@outdoor-unit/heating
+        - heat-pump-performance-table@water-heater/hot-water
+        - heat-pump-part-load-data@water-heater/hot-water
+      hour:
+        - extract-fan@group
+        - pipes-between-groups@air-network
+        - pipes-between-groups@radiator-network
+        - demand-of-a-group-on-the-generators@group/heating
+        - hot-water-needs@group
+        - hot-water-pipes-of-a-group@group
+        - hot-water-pipes-between-groups@group
+        - air-around-the-generation@air-generation
+        - air-around-the-generation@radiator-generation
+        - air-around-the-generation@water-generation
+        - heat-pump-air-source@outdoor-unit
+        - heat-pump-air-source@water-heater
+        # 1. hot water
+        - generation-control@water-generation/hot-water
+        - tank-losses@tank
+        - tank-draw@tank/draw-1
+        - tank-zones@tank/draw-1
+        - tank-draw@tank/draw-2
+        - tank-zones@tank/draw-2
+        - tank-draw@tank/draw-3
+        - tank-zones@tank/draw-3
+        - tank-draw@tank/draw-4
+        - tank-zones@tank/draw-4
+        - tank-thermostat@tank
+        - tank-temperature-at-the-exchanger@water-heater/base
+        - heat-pump-at-full-load@water-heater/hot-water      # first pass, at the temperature of the tank
+        - heat-pump-extract-air-limit@water-heater
+        - exchanger-of-a-tank-heater@water-heater/base
+        - heat-pump-at-full-load@water-heater/hot-water      # second pass, behind the exchanger: the one that counts
+        - heat-pump-extract-air-limit@water-heater
+        - heat-pump-in-an-hour@water-heater/hot-water
+        - tank-zones@tank/heating
+        - tank-totals@tank
+        # 2. heat for the rooms
+        - generation-control@air-generation/heating
+        - temperature-of-a-generation@air-generation
+        - heat-pump-at-full-load@outdoor-unit/heating
+        - heat-pump-in-an-hour@outdoor-unit/heating
+        - heat-of-several-heaters@air-generation/heating
+        - generation-control@radiator-generation/heating
+        - temperature-of-a-generation@radiator-generation
+        - joule-generator@radiators/heating
+        - heat-of-several-heaters@radiator-generation/heating
+        # what counts per generation
+        - source-electricity-by-use@outdoor-unit
+        - source-electricity-by-use@water-heater
+        - heat-pump-air-source-fans@outdoor-unit
+        - heat-pump-air-source-fans@water-heater
+        - generation-totals@air-generation
+        - generation-totals@radiator-generation
+        - generation-totals@water-generation
+        - recovered-losses@group
+      end: [summer-degree-hours@group]
+    given:
+      - { input: source-electricity-by-use@outdoor-unit.Aut_ch, is: '[running-season-of-a-group@group.Aut_ch_eff]' }
+      - { input: [generation-control@air-generation/heating.Aut_ch, generation-control@radiator-generation/heating.Aut_ch, air-around-the-generation@air-generation.Aut_ch, air-around-the-generation@radiator-generation.Aut_ch], is: '[running-season-of-a-group@group.Aut_ch_eff]' }      # the generations take the season of the group
+      - { input: [air-around-the-generation@air-generation.Aut_fr, air-around-the-generation@radiator-generation.Aut_fr], is: 0 }
+      - { input: heating-and-cooling-need@group.theta_iich_relance, is: 0 }      # no restart in the summer comfort (how_to_use of restart-of-heating)
+      - { input: heating-and-cooling-need@group.theta_iifr_relance, is: 100 }
+      - { input: [pipes-between-groups@air-network.i_relance_ds, pipes-between-groups@radiator-network.i_relance_ds], is: 0 }
+      # each draw starts from what the draw before it left. The links hold for the first draw
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b1_before, is: '[tank-zones@tank.theta_b1]' }
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b2_before, is: '[tank-zones@tank.theta_b2]' }
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b3_before, is: '[tank-zones@tank.theta_b3]' }
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b4_before, is: '[tank-zones@tank.theta_b4]' }
+      - { input: [tank-draw@tank/draw-1.Q_report_before, tank-draw@tank/draw-1.V_p_before], is: 0 }      # nothing was drawn in this hour
+      # two passes for hot water: the tank first, then the water behind the exchanger
+      - { input: heat-pump-at-full-load@water-heater/hot-water.theta_aval, first_pass: '[tank-temperature-at-the-exchanger@water-heater/base.theta_b_moy_ech]' }
+      - { input: generation-control@water-generation/hot-water.i_a_refroidi, is: 0 }      # it cools nothing
+      # two networks for heat, in the order of the building: the indoor units, then the radiators
+      - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_gr, is: 'all_of([heating-and-cooling-need@indoor-units.Q_sys_ch_em], [heating-and-cooling-need@hall-radiators.Q_sys_ch_em] + [heating-and-cooling-need@bathroom-radiator.Q_sys_ch_em])' }
+      - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_ds_req, is: 'all_of([pipes-between-groups@air-network.Q_sys_ds_req_ch], [pipes-between-groups@radiator-network.Q_sys_ds_req_ch])' }
+      - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_dp, is: 'all_of([pipes-between-groups@air-network.Q_sys_ch], [pipes-between-groups@radiator-network.Q_sys_ch])' }
+      # their demands are already apart, so each network serves the whole group
+      - { input: demand-of-a-group-on-the-generators@group/heating.id_fonction, is: "all_of('heating', 'heating')" }
+      - { input: demand-of-a-group-on-the-generators@group/heating.Rat_surf_dess, is: 'all_of(1, 1)' }
+    hours:
+      heating: { after: 200, first_with: '[tank-draw@tank/draw-1.V_p] > 0 and [heat-pump-in-an-hour@water-heater/hot-water.Q_fou] > 0 and [heat-pump-in-an-hour@outdoor-unit/heating.Q_fou] > 0' }
+      hot: { after: 4000, first_with: '[group-heat-balance@group/real-power.theta_op_end] > 29' }
+    checks:
+      - { name: 'heat asked by the rooms, kWh', rule: kWh, of: [heating-and-cooling-need@group.Q_sys_ch] }
+      - { name: 'heating asked of the indoor units, kWh', rule: kWh, of: [generation-control@air-generation/heating.Q_req_tot_sr] }
+      - { name: 'heating given by the outdoor unit, kWh', rule: kWh, of: [heat-pump-in-an-hour@outdoor-unit/heating.Q_fou] }
+      - { name: 'hours in which the outdoor unit owes heat', rule: hours above 0, of: [heat-of-several-heaters@air-generation/heating.Q_rep] }
+      - { name: 'heating asked of the radiators, kWh', rule: kWh, of: [generation-control@radiator-generation/heating.Q_req_tot_sr] }
+      - { name: 'heating given by the radiators, kWh', rule: kWh, of: [joule-generator@radiators/heating.Q_fou] }
+      - { name: 'hot water asked of the tank, kWh', rule: kWh, of: [generation-control@water-generation/hot-water.Q_req_tot_sr] }
+      - { name: 'hot water given by the tank, kWh', rule: kWh, of: [tank-totals@tank.Q_fou_ECS] }
+      - { name: 'hours with hot water missing', rule: hours above 0, of: [tank-totals@tank.Q_rest_ECS] }
+      - { name: 'losses of the tank, kWh', rule: kWh, of: [tank-losses@tank.phi_pertes] }
+      - { name: 'hours in which the water heater works', rule: hours above 0, of: [heat-pump-in-an-hour@water-heater/hot-water.Q_fou] }
+      - { name: 'heat of the water heater, kWh', rule: kWh, of: [heat-pump-in-an-hour@water-heater/hot-water.Q_fou] }
+      - { name: 'electricity of the water heater, kWh', rule: kWh, of: [heat-pump-in-an-hour@water-heater/hot-water.Q_cef_3_50] }
+      - { name: 'hours with a window open', rule: hours above 0, of: [window-airflow.Qma_j] }
+  Th-C:
+    home: cooled
+    order:
+      without: [fans-of-the-emitters]      # the known home has them, this one does not
+      once:
+        - emitter-shares-with-an-air-unit@group
+        - equivalent-emitter-of-a-group@group
+        - equivalent-cooling-emitter-of-a-group@group
+        - heat-pump-water-heater-data@water-heater
+        - setpoint-of-a-tank@tank
+        - passes-of-a-tank@tank
+        - heat-pump-performance-table@outdoor-unit/heating
+        - cooling-machine-performance-table@outdoor-unit
+        - heat-pump-part-load-data@outdoor-unit/heating
+        - heat-pump-part-load-data@outdoor-unit/cooling
+        - heat-pump-performance-table@water-heater/hot-water
+        - heat-pump-part-load-data@water-heater/hot-water
+      midnight: [season-of-a-generation@air-generation, season-of-a-generation@radiator-generation, season-of-a-generation@water-generation, running-season-of-a-group@group]
+      hour:
+        - extract-fan@group
+        - pipes-between-groups@air-network
+        - pipes-between-groups@radiator-network
+        - cooling-pipes-between-groups@air-network
+        - demand-of-a-group-on-the-generators@group/heating
+        - demand-of-a-group-on-the-generators@group/cooling
+        - hot-water-needs@group
+        - hot-water-pipes-of-a-group@group
+        - hot-water-pipes-between-groups@group
+        - air-around-the-generation@air-generation
+        - air-around-the-generation@radiator-generation
+        - air-around-the-generation@water-generation
+        - heat-pump-air-source@outdoor-unit
+        - heat-pump-air-source@water-heater
+        # 1. hot water
+        - generation-control@water-generation/hot-water
+        - tank-losses@tank
+        - tank-draw@tank/draw-1
+        - tank-zones@tank/draw-1
+        - tank-draw@tank/draw-2
+        - tank-zones@tank/draw-2
+        - tank-draw@tank/draw-3
+        - tank-zones@tank/draw-3
+        - tank-draw@tank/draw-4
+        - tank-zones@tank/draw-4
+        - tank-thermostat@tank
+        - tank-temperature-at-the-exchanger@water-heater/base
+        - heat-pump-at-full-load@water-heater/hot-water      # first pass, at the temperature of the tank
+        - heat-pump-extract-air-limit@water-heater
+        - exchanger-of-a-tank-heater@water-heater/base
+        - heat-pump-at-full-load@water-heater/hot-water      # second pass, behind the exchanger: the one that counts
+        - heat-pump-extract-air-limit@water-heater
+        - heat-pump-in-an-hour@water-heater/hot-water
+        - tank-zones@tank/heating
+        - tank-totals@tank
+        # 2. cold for the rooms, before the heat
+        - demand-and-temperature-for-cooling@air-generation
+        - demand-on-a-machine-that-cools@outdoor-unit
+        - heat-pump-at-full-load@outdoor-unit/cooling
+        - heat-pump-in-an-hour@outdoor-unit/cooling
+        # 3. heat for the rooms
+        - generation-control@air-generation/heating
+        - temperature-of-a-generation@air-generation
+        - heat-pump-at-full-load@outdoor-unit/heating
+        - heat-pump-in-an-hour@outdoor-unit/heating
+        - heat-of-several-heaters@air-generation/heating
+        - generation-control@radiator-generation/heating
+        - temperature-of-a-generation@radiator-generation
+        - joule-generator@radiators/heating
+        - heat-of-several-heaters@radiator-generation/heating
+        # what counts per generation
+        - source-electricity-by-use@outdoor-unit
+        - source-electricity-by-use@water-heater
+        - heat-pump-air-source-fans@outdoor-unit
+        - heat-pump-air-source-fans@water-heater
+        - generation-totals@air-generation
+        - generation-totals@radiator-generation
+        - generation-totals@water-generation
+        - recovered-losses@group
+        - electricity-of-appliances@building
+        - energy-use-of-a-zone-or-building@building
+        - own-electricity-of-a-building@building
+      end: [cooling-lump-sum@building, cep-of-a-building@building]
+    given:
+      # each draw starts from what the draw before it left. The links hold for the first draw
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b1_before, is: '[tank-zones@tank.theta_b1]' }
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b2_before, is: '[tank-zones@tank.theta_b2]' }
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b3_before, is: '[tank-zones@tank.theta_b3]' }
+      - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b4_before, is: '[tank-zones@tank.theta_b4]' }
+      - { input: [tank-draw@tank/draw-1.Q_report_before, tank-draw@tank/draw-1.V_p_before], is: 0 }      # nothing was drawn in this hour
+      # two passes for hot water: the tank first, then the water behind the exchanger
+      - { input: heat-pump-at-full-load@water-heater/hot-water.theta_aval, first_pass: '[tank-temperature-at-the-exchanger@water-heater/base.theta_b_moy_ech]' }
+      - { input: generation-control@water-generation/hot-water.i_a_refroidi, is: 0 }      # it cools nothing
+      # two networks for heat, in the order of the building: the indoor units, then the radiators
+      - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_gr, is: 'all_of([heating-and-cooling-need@indoor-units.Q_sys_ch_em], [heating-and-cooling-need@hall-radiators.Q_sys_ch_em] + [heating-and-cooling-need@bathroom-radiator.Q_sys_ch_em])' }
+      - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_ds_req, is: 'all_of([pipes-between-groups@air-network.Q_sys_ds_req_ch], [pipes-between-groups@radiator-network.Q_sys_ds_req_ch])' }
+      - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_dp, is: 'all_of([pipes-between-groups@air-network.Q_sys_ch], [pipes-between-groups@radiator-network.Q_sys_ch])' }
+      # their demands are already apart, so each network serves the whole group
+      - { input: demand-of-a-group-on-the-generators@group/heating.id_fonction, is: "all_of('heating', 'heating')" }
+      - { input: demand-of-a-group-on-the-generators@group/heating.Rat_surf_dess, is: 'all_of(1, 1)' }
+      - { input: demand-of-a-group-on-the-generators@group/cooling.id_fonction, is: "all_of('cooling')" }
+      - { input: demand-of-a-group-on-the-generators@group/cooling.Rat_surf_dess, is: 'all_of(1)' }
+      - { input: demand-of-a-group-on-the-generators@group/cooling.Q_sys_gr, is: 'all_of([cooling-need-with-drying@indoor-units.Q_sys_fr_tot_em])' }      # one network, so one number
+      - { input: demand-of-a-group-on-the-generators@group/cooling.Q_sys_ds_req, is: 'all_of([cooling-pipes-between-groups@air-network.Q_sys_ds_req_fr])' }
+      - { input: demand-of-a-group-on-the-generators@group/cooling.Q_sys_dp, is: 'all_of([cooling-pipes-between-groups@air-network.Q_sys_fr])' }
+      # one place for each of the two generations of the rooms, in the order of id_desservi_ch. The radiators never cool
+      - { input: running-season-of-a-group@group.Aut_ch, is: 'all_of([season-of-a-generation@air-generation.Aut_ch], [season-of-a-generation@radiator-generation.Aut_ch])' }
+      - { input: running-season-of-a-group@group.Aut_fr, is: 'all_of([season-of-a-generation@air-generation.Aut_fr], 0)' }
+      # a machine that is not called for cold gives and uses nothing (how_to_use of demand-on-a-machine-that-cools)
+      - { all_0: heat-pump-in-an-hour@outdoor-unit/cooling, if: '[demand-on-a-machine-that-cools@outdoor-unit.appel] == 0' }
+      # lists in which the place counts: heating of the outdoor unit, of the radiators, cooling, hot water
+      - input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr
+        is: 'all_of([generation-totals@air-generation.Q_cef_gen_1_50], [generation-totals@radiator-generation.Q_cef_gen_1_50], [generation-totals@air-generation.Q_cef_gen_2_50], [generation-totals@water-generation.Q_cef_gen_3_50])'
+      - input: own-electricity-of-a-building@building.W_elec_cons
+        is: 'all_of([energy-use-of-a-zone-or-building@building.W_elec_cons_ch], [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecs], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecl], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], [electricity-of-appliances@building.W_cef_mobilier])'
+      - { input: cep-of-a-building@building.Q_imp, is: "year('own-electricity-of-a-building@building.W_elec_IMP')" }
+      - { input: cooling-lump-sum@building.DH, is: "of('Th-D', 'summer-degree-hours@group.DH')" }
+      # an hour in which only the cooling restarts is no restart of the heating, as in given.json for the known home
+      - { input: [generation-totals@air-generation.id_relance_ch], is: '0 if [restart-of-heating@group.theta_iich_relance] == 0 else [temperature-of-a-generation@air-generation.id_relance_ch]' }
+      - { input: [generation-totals@radiator-generation.id_relance_ch], is: '0 if [restart-of-heating@group.theta_iich_relance] == 0 else [temperature-of-a-generation@radiator-generation.id_relance_ch]' }
+    hours:      # the first after hour `after` in which `first_with` holds, neither at 9 h nor at the start of a day
+      heating: { after: 200, first_with: '[tank-draw@tank/draw-1.V_p] > 0 and [heat-pump-in-an-hour@water-heater/hot-water.Q_fou] > 0 and [heat-pump-in-an-hour@outdoor-unit/heating.Q_fou] > 0 and [joule-generator@radiators/heating.Q_fou] > 0' }
+      thermostat: { after: 1000, first_with: '[tank-thermostat@tank.Q_req_sto_base] > 0 and [tank-draw@tank/draw-1.V_p] == 0' }
+      summer: { after: 4400, first_with: '[heat-pump-in-an-hour@water-heater/hot-water.Q_fou] > 0 and [heat-pump-in-an-hour@outdoor-unit/cooling.Q_fou] > 0' }
+    checks:
+      - { name: 'heating season', rule: hours at 1, of: [season-of-the-day.Aut_ch_pro] }
+      - { name: 'cooling season', rule: hours at 1, of: [season-of-the-day.Aut_fr_pro] }
+      - { name: 'heat asked by the rooms, kWh', rule: kWh, of: [heating-and-cooling-need@group.Q_sys_ch] }
+      - { name: 'heating asked of the indoor units, kWh', rule: kWh, of: [generation-control@air-generation/heating.Q_req_tot_sr] }
+      - { name: 'heating given by the outdoor unit, kWh', rule: kWh, of: [heat-pump-in-an-hour@outdoor-unit/heating.Q_fou] }
+      - { name: 'hours in which the outdoor unit owes heat', rule: hours above 0, of: [heat-of-several-heaters@air-generation/heating.Q_rep] }
+      - { name: 'heating asked of the radiators, kWh', rule: kWh, of: [generation-control@radiator-generation/heating.Q_req_tot_sr] }
+      - { name: 'heating given by the radiators, kWh', rule: kWh, of: [joule-generator@radiators/heating.Q_fou] }
+      - { name: 'water that the indoor units take out of the air, as heat, kWh', rule: kWh, of: [water-balance-with-drying@group.Q_sys_lat_em] }
+      - { name: 'cold asked of the outdoor unit, kWh', rule: kWh, of: [demand-and-temperature-for-cooling@air-generation.Q_req_tot_sr_fr] }
+      - { name: 'hours in which the outdoor unit cools', rule: hours above 0, of: [heat-pump-in-an-hour@outdoor-unit/cooling.Q_fou] }
+      - { name: 'cold given by the outdoor unit, kWh', rule: kWh, of: [heat-pump-in-an-hour@outdoor-unit/cooling.Q_fou] }
+      - { name: 'electricity of the outdoor unit for cooling, kWh', rule: kWh, of: [heat-pump-in-an-hour@outdoor-unit/cooling.Q_cef_2_50] }
+      - { name: 'hot water asked of the tank, kWh', rule: kWh, of: [generation-control@water-generation/hot-water.Q_req_tot_sr] }
+      - { name: 'hot water given by the tank, kWh', rule: kWh, of: [tank-totals@tank.Q_fou_ECS] }
+      - { name: 'hours with hot water missing', rule: hours above 0, of: [tank-totals@tank.Q_rest_ECS] }
+      - { name: 'losses of the tank, kWh', rule: kWh, of: [tank-losses@tank.phi_pertes] }
+      - { name: 'hours in which the water heater works', rule: hours above 0, of: [heat-pump-in-an-hour@water-heater/hot-water.Q_fou] }
+      - { name: 'heat of the water heater, kWh', rule: kWh, of: [heat-pump-in-an-hour@water-heater/hot-water.Q_fou] }
+      - { name: 'electricity of the water heater, kWh', rule: kWh, of: [heat-pump-in-an-hour@water-heater/hot-water.Q_cef_3_50] }
+data:
+  - at: group
+    component: emitter-shares-with-an-air-unit
+    source: "invented: 100 m² in climate zone H1b, of which 75 m² are the living room and the bedrooms with a unit each, 17 m² the hall and the corridors, and 8 m² the bathroom. At the design temperature the unit gives more than these rooms need, so it helps to heat the hall (p. 531)"
+    values: { zone_climatique: H1b, S_A: 75, S_B: 17, S_SDB: 8, S_hors: 0, P_air: 3800, besoin_A: 2200 }
+  - at: indoor-units
+    component: equivalent-emitter-of-a-group
+    source: "units that blow warm air (Table 85, p. 515, and p. 513), with the default control. What concerns stoves, walls and values of a product has no effect"
+    values: { appliance: other, convection: warm-air, spatial_source: class, class_em: B2, h_sp: 2.5, levels: '1', delta_vs_own: 0, temporal_source: default, full_stop: 'yes', stove_control: room-thermostat, delta_vt_own: 0, Id_detection_presence: 0, loses_behind: 'no', R_i: 0, U_e: 0 }
+  - at: hall-radiators
+    component: equivalent-emitter-of-a-group
+    source: "radiant panels (Table 85, p. 515, and p. 513), with the default control. What concerns stoves, walls and values of a product has no effect"
+    values: { appliance: joule, convection: radiant-on-wall, spatial_source: class, class_em: B3, h_sp: 2.5, levels: '1', delta_vs_own: 0, temporal_source: default, full_stop: 'yes', stove_control: room-thermostat, delta_vt_own: 0, Id_detection_presence: 0, loses_behind: 'no', R_i: 0, U_e: 0 }
+  - at: bathroom-radiator
+    component: equivalent-emitter-of-a-group
+    source: "a radiant panel as in the hall. It is alone in its room, so its share there is 1 (p. 532)"
+    values: { Rat_t_ch: 1, appliance: joule, convection: radiant-on-wall, spatial_source: class, class_em: B3, h_sp: 2.5, levels: '1', delta_vs_own: 0, temporal_source: default, full_stop: 'yes', stove_control: room-thermostat, delta_vt_own: 0, Id_detection_presence: 0, loses_behind: 'no', R_i: 0, U_e: 0 }
+  - at: indoor-units
+    component: equivalent-cooling-emitter-of-a-group
+    in: [Th-C]
+    source: "units that blow cold air (Table 86, p. 517, and p. 515). They give all cold of the group and are the only emitter for it, by the reading group-cooled-in-part of cooling-lump-sum"
+    values: { Rat_s_fr: 1, Rat_t_fr: 1, convection: cold-air, spatial_source: class, class_em: B, h_sp: 2.5, delta_vs_own: 0, temporal_source: default, full_stop: 'yes', delta_vt_own: 0 }
+  - at: hall-radiators
+    component: equivalent-cooling-emitter-of-a-group
+    in: [Th-C]
+    source: "they never cool, so a share of 0. The rest then has no effect"
+    values: { Rat_s_fr: 0, Rat_t_fr: 0, convection: cold-air, spatial_source: class, class_em: B, h_sp: 2.5, delta_vs_own: 0, temporal_source: default, full_stop: 'yes', delta_vt_own: 0 }
+  - at: bathroom-radiator
+    component: equivalent-cooling-emitter-of-a-group
+    in: [Th-C]
+    source: "they never cool, so a share of 0. The rest then has no effect"
+    values: { Rat_s_fr: 0, Rat_t_fr: 0, convection: cold-air, spatial_source: class, class_em: B, h_sp: 2.5, delta_vs_own: 0, temporal_source: default, full_stop: 'yes', delta_vt_own: 0 }
+  - at: indoor-units
+    component: heating-and-cooling-need
+    in: [Th-C]
+    source: "it heats and cools"
+    values: { id_em_chaud: 1, id_em_froid: 1 }
+  - at: indoor-units
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "in the summer comfort nothing cools (p. 1399)"
+    values: { id_em_chaud: 1, id_em_froid: 0 }
+  - at: hall-radiators
+    component: heating-and-cooling-need
+    in: [Th-C]
+    source: "it only heats"
+    values: { id_em_chaud: 1, id_em_froid: 0 }
+  - at: hall-radiators
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "it only heats"
+    values: { id_em_chaud: 1, id_em_froid: 0 }
+  - at: bathroom-radiator
+    component: heating-and-cooling-need
+    in: [Th-C]
+    source: "it only heats"
+    values: { id_em_chaud: 1, id_em_froid: 0 }
+  - at: bathroom-radiator
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "it only heats"
+    values: { id_em_chaud: 1, id_em_froid: 0 }
+  - at: group
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "nothing cools, so no effect"
+    values: { P_em_eq_fr: 0.5, P_sd_eq_fr: 0.5, delta_vs_eq_fr: 0, delta_vt_eq_fr: 0 }
+  - at: indoor-units
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "nothing cools, so no effect"
+    values: { Rat_eff_fr: 1 }
+  - at: hall-radiators
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "nothing cools, so no effect"
+    values: { Rat_eff_fr: 0 }
+  - at: bathroom-radiator
+    component: heating-and-cooling-need
+    in: [Th-D]
+    source: "nothing cools, so no effect"
+    values: { Rat_eff_fr: 0 }
+  - at: indoor-units
+    component: cooling-coils-of-the-emitters
+    in: [Th-C]
+    source: "the refrigerant evaporates in the coil (pp. 507, 509 and 527): one temperature, and no water. The power of its fans is in that of the machine, so no flow of theirs is entered. What concerns water has no effect"
+    values: { batterie: constant, id_type: fictitious, id_gest_fr: constant-departure, theta_dep_dim_fr: 7, theta_ret_dim_fr: 12, dtheta_em_dim_fr: -5, Q_m_recirc: 0 }
+  - at: indoor-units
+    component: water-balance-with-drying
+    in: [Th-C]
+    source: "as in cooling-coils-of-the-emitters"
+    values: { Q_m_recirc: 0 }
+  - at: hall-radiators
+    component: cooling-coils-of-the-emitters
+    in: [Th-C]
+    source: "a radiator has no coil. The rest then has no effect"
+    values: { batterie: none, id_type: fictitious, id_gest_fr: constant-departure, theta_dep_dim_fr: 7, theta_ret_dim_fr: 12, dtheta_em_dim_fr: -5, Q_m_recirc: 0 }
+  - at: hall-radiators
+    component: water-balance-with-drying
+    in: [Th-C]
+    source: "a radiator moves no air of the room through a coil"
+    values: { Q_m_recirc: 0 }
+  - at: bathroom-radiator
+    component: cooling-coils-of-the-emitters
+    in: [Th-C]
+    source: "a radiator has no coil. The rest then has no effect"
+    values: { batterie: none, id_type: fictitious, id_gest_fr: constant-departure, theta_dep_dim_fr: 7, theta_ret_dim_fr: 12, dtheta_em_dim_fr: -5, Q_m_recirc: 0 }
+  - at: bathroom-radiator
+    component: water-balance-with-drying
+    in: [Th-C]
+    source: "a radiator moves no air of the room through a coil"
+    values: { Q_m_recirc: 0 }
+  - at: air-generation
+    component: season-of-a-generation
+    in: [Th-C]
+    source: "it heats and cools the one group (Table 90, p. 552)"
+    values: { id_desservi_ch: [1], id_desservi_fr: [1], i_clim: [1] }
+  - at: radiator-generation
+    component: season-of-a-generation
+    in: [Th-C]
+    source: "it only heats the group (Table 90, p. 552). i_clim is of the group, which is cooled"
+    values: { id_desservi_ch: [1], id_desservi_fr: [0], i_clim: [1] }
+  - at: water-generation
+    component: season-of-a-generation
+    in: [Th-C]
+    source: "it makes hot water only, and neither heats nor cools the group (Table 90, p. 552)"
+    values: { id_desservi_ch: [0], id_desservi_fr: [0], i_clim: [1] }
+  - at: group
+    component: running-season-of-a-group
+    in: [Th-C]
+    source: "the two generations of the rooms: the outdoor unit, which cools too, and the radiators. Each can be shut off (Table 90, p. 552)"
+    values: { id_desservi_ch: [1, 1], id_desservi_fr: [1, 0], id_raccord_reseau: [0, 0] }
+  - at: group
+    component: recovered-losses
+    source: "no pipes for heating, no fans of emitters that are counted apart, and no tanks beside that of the generation"
+    values: { phi_pertes_vc_ds: [], phi_aux_vc_ds: [], phi_vent_loc_vc: 0, phi_th_BA_vc: 0, phi_dec_vc_sto: [], phi_dec_vc_gnr: [], Rat_surf_dp: [], phi_pertes_vc_dp: [], phi_aux_vc_dp: [], phi_pertes_vc_em: [], W_aux_vent_em: [] }
+  - at: group
+    component: recovered-losses
+    source: "the three generations serve the one group only"
+    values: { Rat_surf_gen: [1, 1, 1] }
+  - at: air-network
+    component: pipes-between-groups
+    source: "no water: a fictitious network with air (p. 664). What concerns water then has no effect"
+    values: { id_type: air, delta_fonct_ds: [0], q_eff_ds: [0], theta_dep_ds: [0], theta_ret_ds: [0], q_resid_ds: [0], theta_dep_dim_ch: [0], theta_ret_dim_ch: [0], dtheta_em_dim_ch: [1] }
+  - at: air-network
+    component: pipes-between-groups
+    source: "the area of the one group"
+    values: { A_gr: [100] }
+  - at: radiator-network
+    component: pipes-between-groups
+    source: "no water: a fictitious network with air (p. 664). What concerns water then has no effect"
+    values: { id_type: air, delta_fonct_ds: [0], q_eff_ds: [0], theta_dep_ds: [0], theta_ret_ds: [0], q_resid_ds: [0], theta_dep_dim_ch: [0], theta_ret_dim_ch: [0], dtheta_em_dim_ch: [1] }
+  - at: radiator-network
+    component: pipes-between-groups
+    source: "the area of the one group"
+    values: { A_gr: [100] }
+  - at: air-network
+    component: cooling-pipes-between-groups
+    in: [Th-C]
+    source: "no water: a fictitious network with air (p. 664). What concerns water then has no effect"
+    values: { id_type: air, delta_fonct_ds: [0], q_eff_ds: [0], theta_dep_ds: [0], theta_ret_ds: [0], q_resid_ds: [0], theta_dep_dim_fr: [0], theta_ret_dim_fr: [0], dtheta_em_dim_fr: [-1], A_gr: [100] }
+  - at: group
+    component: hot-water-pipes-between-groups
+    source: "a single home has no shared pipes (Table 280, p. 1075). The rest then has no effect"
+    values: { Type_reseau: none, b_therm: 1, U_prim_e: 0, L_vc_prim_bcl_e: 0, L_hvc_prim_bcl_e: 0, L_vc_prim_trac_e: 0, L_hvc_prim_trac_e: 0, Is_rechauf_bcl_e: 0, Type_gest_circ_e: 0, P_circ_e: 0, depart_ballon: 0, theta_b4_centr_1: 50 }
+  - at: group
+    component: hot-water-pipes-between-groups
+    source: "as in hot-water-pipes-of-a-group of the known home"
+    values: { theta_2nd_e: 53 }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    in: [Th-C]
+    source: "the four amounts of Q_cef_gen_gr"
+    values: { poste: [ch, ch, fr, ecs], energie: [elec, elec, elec, elec] }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    in: [Th-C]
+    source: "the fans of the indoor units are in the power of the machine"
+    values: { W_vent_loc_tot: [0] }
+  - at: air-generation
+    component: air-around-the-generation
+    source: "inside the home (Table 110, p. 658). b_therm then has no effect"
+    values: { collecteurs_partages: 'no', position: inside, b_therm: 1 }
+  - at: radiator-generation
+    component: air-around-the-generation
+    source: "inside the home (Table 110, p. 658). b_therm then has no effect"
+    values: { collecteurs_partages: 'no', position: inside, b_therm: 1 }
+  - at: water-generation
+    component: air-around-the-generation
+    source: "inside the home (Table 110, p. 658). b_therm then has no effect"
+    values: { collecteurs_partages: 'no', position: inside, b_therm: 1 }
+  - at: water-generation
+    component: air-around-the-generation
+    in: [Th-D]
+    source: "it heats and cools no rooms (Eq. 839, p. 554)"
+    values: { Aut_ch: 0, Aut_fr: 0 }
+  - at: water-generation
+    component: generation-control
+    in: [Th-D]
+    source: "Aut_ch has no effect on hot water"
+    values: { Aut_ch: 0 }
+  - at: air-generation
+    component: generation-control
+    source: "the word of the run (Eq. 1025, p. 676)"
+    values: { id_fonction: heating }
+  - at: air-generation
+    component: generation-control
+    in: [Th-D]
+    source: "nothing cools in the summer comfort"
+    values: { i_a_refroidi: 0 }
+  - at: radiator-generation
+    component: generation-control
+    source: "the word of the run (Eq. 1025, p. 676). It never cools"
+    values: { id_fonction: heating, i_a_refroidi: 0 }
+  - at: water-generation
+    component: generation-control
+    source: "the word of the run (Eq. 1019, p. 674)"
+    values: { id_fonction: hot-water }
+  - at: air-generation
+    component: temperature-of-a-generation
+    source: "it warms the air of the rooms (p. 664). The rest then has no effect"
+    values: { id_type: air, id_gestion_ch: as-the-networks, theta_wm_ch: 0, theta_wm_ecs: 0 }
+  - at: air-generation
+    component: heat-of-several-heaters
+    source: "one heater without a tank and without an order (p. 657), and without fuel"
+    values: { id_fonction: heating, id_type_priorite: without-priority, id_priorite: [1], Q_cef_engen: [0] }
+  - at: radiator-generation
+    component: temperature-of-a-generation
+    source: "it warms the air of the rooms (p. 664). The rest then has no effect"
+    values: { id_type: air, id_gestion_ch: as-the-networks, theta_wm_ch: 0, theta_wm_ecs: 0 }
+  - at: radiator-generation
+    component: heat-of-several-heaters
+    source: "one heater without a tank and without an order (p. 657), and without fuel"
+    values: { id_fonction: heating, id_type_priorite: without-priority, id_priorite: [1], Q_cef_engen: [0] }
+  - at: air-generation
+    component: demand-and-temperature-for-cooling
+    in: [Th-C]
+    source: "it cools the air of the rooms (p. 664). The rest then has no effect"
+    values: { id_type: air, id_gestion_fr: as-the-networks, theta_wm_fr: 10 }
+  - at: air-generation
+    component: generation-totals
+    source: "the outdoor unit: no hot water, no tank and no shared loop"
+    values: { Q_cef_3_50: [0], part_aux_ecs: [0], Q_rep_ecs: 0, phi_vc: [0], phi_vc_sto: [], W_rechauffe: [] }
+  - at: air-generation
+    component: generation-totals
+    in: [Th-D]
+    source: "nothing cools in the summer comfort"
+    values: { Q_cef_2_50: [0] }
+  - at: radiator-generation
+    component: generation-totals
+    source: "electric radiators only: no cooling, no hot water, no tank, no shared loop, and no fans or pumps at a source (p. 687)"
+    values: { Q_cef_2_50: [0], Q_cef_3_50: [0], W_aux_am_gnr: [0], part_aux_ch: [0], part_aux_ecs: [0], part_aux_fr: [0], Q_rep_ecs: 0, phi_vc_sto: [], W_rechauffe: [] }
+  - at: water-generation
+    component: generation-totals
+    source: "hot water only, and no shared loop"
+    values: { Q_cef_1_50: [0], Q_cef_2_50: [0], part_aux_ch: [0], part_aux_fr: [0], Q_rep_ch: 0, id_relance_ch: 0 }
+  - at: water-generation
+    component: generation-totals
+    source: "hot water comes from a tank, whose rest does not count: the reading rest-of-a-tank"
+    values: { Q_rep_ecs: 0 }
+  - at: radiators
+    component: joule-generator
+    source: "electric radiators for the rooms (p. 692)"
+    values: { id_fougen: heating }
+  - at: radiators
+    component: joule-generator
+    source: "invented: 1 kW in the hall and 1 kW in the bathroom"
+    values: { P_ngen: 2000 }
+  - at: outdoor-unit/heating
+    component: heat-pump-performance-table
+    source: "invented: a certified split unit for several rooms, with three measured points at 20 °C in the room"
+    values: { Sys_Thermo: heating-air, Statut_donnees: measured, Statut_val_pivot: declared, Val_COP: 0, Val_Pabs: 0, M_aval: 1, M_amont: 3, theta_aval: ['20', '15', '25', '10', '5'], Performance_1: [0, 0, 0, 0, 0], Performance_2: [2.6, 0, 0, 0, 0], Performance_3: [3.3, 0, 0, 0, 0], Performance_4: [4.2, 0, 0, 0, 0], Performance_5: [0, 0, 0, 0, 0], Performance_6: [0, 0, 0, 0, 0], Pabs_1: [0, 0, 0, 0, 0], Pabs_2: [1.45, 0, 0, 0, 0], Pabs_3: [1.3, 0, 0, 0, 0], Pabs_4: [1.2, 0, 0, 0, 0], Pabs_5: [0, 0, 0, 0, 0], Pabs_6: [0, 0, 0, 0, 0], COR_1: [none, none, none, none, none], COR_2: [certified, none, none, none, none], COR_3: [certified, none, none, none, none], COR_4: [certified, none, none, none, none], COR_5: [none, none, none, none, none], COR_6: [none, none, none, none, none] }
+  - at: outdoor-unit
+    component: cooling-machine-performance-table
+    in: [Th-C]
+    source: "invented: the same unit when it cools, with two measured points at 27 °C in the room"
+    values: { Sys_Thermo_Fr: cooling-air, Statut_donnees: measured, Statut_val_pivot: declared, Val_EER: 0, Val_Pabs: 0, M_aval: 1, M_amont: 2, theta_aval: ['27', '22', '32', '37'], Performance_1: [0, 0, 0, 0], Performance_2: [0, 0, 0, 0], Performance_3: [4.8, 0, 0, 0], Performance_4: [3.5, 0, 0, 0], Performance_5: [0, 0, 0, 0], Pabs_1: [0, 0, 0, 0], Pabs_2: [0, 0, 0, 0], Pabs_3: [1.0, 0, 0, 0], Pabs_4: [1.2, 0, 0, 0], Pabs_5: [0, 0, 0, 0], COR_1: [none, none, none, none], COR_2: [none, none, none, none], COR_3: [certified, none, none, none], COR_4: [certified, none, none, none], COR_5: [none, none, none, none] }
+  - at: outdoor-unit/heating
+    component: heat-pump-part-load-data
+    source: "invented: an inverter that runs without stops down to 25 % of its load. It warms and cools air (p. 752)"
+    values: { usage: heating, several_uses: 'yes', Statut_taux: certified, Taux: 0.01, Statut_fonct_part: declared, Fonc_compr: continuous, Statut_fonct_continu: certified, LRcontmin: 0.25, Ccp: 1.1, Typo_emetteur: '4' }
+  - at: outdoor-unit/cooling
+    component: heat-pump-part-load-data
+    in: [Th-C]
+    source: "invented: an inverter that runs without stops down to 25 % of its load. It warms and cools air (p. 752)"
+    values: { usage: cooling, several_uses: 'yes', Statut_taux: certified, Taux: 0.01, Statut_fonct_part: declared, Fonc_compr: continuous, Statut_fonct_continu: certified, LRcontmin: 0.25, Ccp: 1.1, Typo_emetteur: '4' }
+  - at: outdoor-unit
+    component: heat-pump-air-source
+    source: "outdoor air (Table 243, p. 915). theta_et then has no effect"
+    values: { air: outdoor, theta_et: 0 }
+  - at: outdoor-unit/heating
+    component: heat-pump-at-full-load
+    source: "the temperatures of the rows and columns of the table for heating"
+    values: { N_amont: 5, Val_theta_aval: [20, 15, 25, 10, 5], Val_theta_amont_1: -15, Val_theta_amont_2: -7, Val_theta_amont_3: 2, Val_theta_amont_4: 7, Val_theta_amont_5: 20, Val_theta_amont_6: 0 }
+  - at: outdoor-unit/cooling
+    component: heat-pump-at-full-load
+    in: [Th-C]
+    source: "the temperatures of the rows and columns of the table for cooling. It has no column 6"
+    values: { N_amont: 5, Val_theta_aval: [27, 22, 32, 37], Val_theta_amont_1: 5, Val_theta_amont_2: 15, Val_theta_amont_3: 25, Val_theta_amont_4: 35, Val_theta_amont_5: 45, Val_theta_amont_6: 0, COP_util_6: [0, 0, 0, 0], Pabs_util_6: [0, 0, 0, 0] }
+  - at: outdoor-unit/heating
+    component: heat-pump-in-an-hour
+    source: "invented: the maker lets it heat down to -20 °C outside. It takes outdoor air, so Pfou_source_amont_maxi has no effect, and the two limits for cooling have none here. It makes no hot water"
+    values: { id_fougen: heating, air: outdoor, R_dim: 1, R_puis_dispo: 1, Pfou_source_amont_maxi: 0, Lim_theta: either, theta_min_am: -20, theta_max_av: 30, theta_max_am: 0, theta_min_av: 0 }
+  - at: outdoor-unit/cooling
+    component: heat-pump-in-an-hour
+    in: [Th-C]
+    source: "invented: the maker lets it cool up to 46 °C outside. The two limits for heating have no effect here."
+    values: { id_fougen: cooling, air: outdoor, R_dim: 1, Pfou_source_amont_maxi: 0, Lim_theta: either, theta_min_am: 0, theta_max_av: 0, theta_max_am: 46, theta_min_av: 10 }
+  - at: outdoor-unit
+    component: demand-on-a-machine-that-cools
+    in: [Th-C]
+    source: "the only machine that cools, and it heats too, but makes no hot water (Table 110, pp. 657 and 658)"
+    values: { id_type_priorite: without-priority, id_fougen: heating-and-cooling, id_priorite_fr: 1, R_dim: 1, id_priorite_fr_autre: [], R_dim_autre: [], P_ngen_fr_autre: [], Q_rest_prec: 0, R_fonctecs: 0 }
+  - at: outdoor-unit
+    component: demand-on-a-machine-that-cools
+    in: [Th-C]
+    source: "the power at 27 and 35 °C of the table for cooling: 3.5 × 1.2 kW"
+    values: { P_ngen_fr: 4200 }
+  - at: outdoor-unit
+    component: source-electricity-by-use
+    source: "it heats and cools, and makes no hot water (Table 110, p. 657)"
+    values: { id_fougen: heating-and-cooling, tau_charge_ecs: 0, R_fonctecs: 0 }
+  - at: outdoor-unit
+    component: source-electricity-by-use
+    in: [Th-D]
+    source: "nothing cools in the summer comfort"
+    values: { Aut_fr: 0, i_a_refroidi: 0, tau_charge_fr: 0 }
+  - at: outdoor-unit
+    component: heat-pump-air-source-fans
+    source: "no ducts (p. 926), and the power at 20 and 7 °C of the table for heating: 4.2 × 1.2 kW"
+    values: { ducted: 'no', P_vent_gaine: 0, P_ngen: [5040] }
+  - at: water-heater
+    component: heat-pump-water-heater-data
+    source: "invented: a certified water heater on extracted air of 200 L, with electronics that the test counted"
+    values: { Type_source_chaleur: extract, Statut_essai: certified, Is_aux: 'yes', V_tot_IdCET: 200, UA_S_IdCET: 1.5, Val_COP_pivot: 3.3, Val_Pabs_pivot: 0.35, theta_aval: ['45', '35', '25', '55', '15', '65', '5'] }
+  - at: water-heater/hot-water
+    component: heat-pump-performance-table
+    source: "as heat-pump-water-heater-data says (its how_to_use)"
+    values: { theta_aval: ['45', '35', '25', '55', '15', '65', '5'], Statut_val_pivot: declared, Val_COP: 0, Val_Pabs: 0 }
+  - at: water-heater/hot-water
+    component: heat-pump-part-load-data
+    source: "as heat-pump-water-heater-data says (its how_to_use). The last five have no effect"
+    values: { usage: hot-water, several_uses: 'no', Statut_fonct_part: declared, Statut_fonct_continu: default, LRcontmin: 1, Ccp: 1, Typo_emetteur: '2', Pabs_pivot_ch: 0 }
+  - at: water-heater
+    component: heat-pump-air-source
+    source: "extracted air (Table 243, p. 915). theta_et then has no effect"
+    values: { theta_et: 0 }
+  - at: water-heater/hot-water
+    component: heat-pump-at-full-load
+    source: "the temperatures of the rows and columns of the table for hot water"
+    values: { N_amont: 6, Val_theta_aval: [45, 35, 25, 55, 15, 65, 5], Val_theta_amont_1: 5, Val_theta_amont_2: 10, Val_theta_amont_3: 15, Val_theta_amont_4: 20, Val_theta_amont_5: 25, Val_theta_amont_6: 30 }
+  - at: water-heater
+    component: heat-pump-extract-air-limit
+    source: "invented: the control does not cool the air below 5 °C, so that no ice forms"
+    values: { service: hot-water, R_dim: 1, T_air_lim: 5 }
+  - at: water-heater/hot-water
+    component: heat-pump-in-an-hour
+    source: "invented: the maker lets it warm water up to 65 °C. The two limits for cooling have no effect. It makes hot water only"
+    values: { id_fougen: hot-water, R_dim: 1, R_puis_dispo: 1, Lim_theta: either, theta_min_am: 0, theta_max_av: 65, theta_max_am: 0, theta_min_av: 0 }
+  - at: water-heater/base
+    component: tank-temperature-at-the-exchanger
+    source: "the main heater warms from zone 1 (Eq. 1947, p. 1156). Invented: an exchanger over the lower half of the tank"
+    values: { z_ech: 1, hrel_ech: 0.5 }
+  - at: water-heater/base
+    component: exchanger-of-a-tank-heater
+    source: "an exchanger (Table 281, p. 1088), with an unknown coefficient, because the data come from sheet 9.22, and a machine limited by its extracted air (p. 813). UA_hx_saisi then has no effect"
+    values: { Type_Raccordement_Base: exchanger, origine_UA_hx: unknown, UA_hx_saisi: 0, source_limitee: limited, R_dim: 1 }
+  - at: water-heater
+    component: source-electricity-by-use
+    source: "it makes hot water only (Table 110, p. 657), and neither heats nor cools rooms"
+    values: { id_fougen: hot-water, R_pui_dispo: 1, tau_charge_ch: 0, tau_charge_fr: 0, Aut_fr: 0, i_a_refroidi: 0 }
+  - at: water-heater
+    component: heat-pump-air-source-fans
+    source: "the fan of the ventilation moves the air through it and is counted there: the reading fan-of-the-ventilation. The power at 45 and 20 °C: 3.3 × 0.35 kW"
+    values: { ducted: 'yes', P_vent_gaine: 0, P_ngen: [1155] }
+  - at: tank
+    component: setpoint-of-a-tank
+    source: "a tank for hot water only (Table 290, p. 1153). Invented: 55 °C. The other two then have no effect"
+    values: { id_fou_sto: hot-water, theta_c_saisi: 55, theta_max_ecs: 53, theta_max_ch: 0 }
+  - at: tank
+    component: passes-of-a-tank
+    source: "one tank with one heater (Table 291, p. 1155). The last two then have no effect"
+    values: { type_prod_stockage: base-only, V_tot_secondaire: 0, f_aux: 0.5 }
+  - at: tank
+    component: tank-losses
+    source: "no electric element and no sun (Table 283, p. 1092)"
+    values: { position: other-tank }
+  - at: tank/draw-1
+    component: tank-draw
+    source: "the first draw. Nothing was drawn before it in this hour (p. 1159)"
+    values: { passage: first }
+  - at: tank/draw-2|draw-3|draw-4
+    component: tank-draw
+    source: "the draws after the first (p. 1159)"
+    values: { passage: later }
+  - at: tank
+    component: tank-draw
+    source: "a draw for hot water from one tank (p. 1159). What concerns the rooms has no effect"
+    values: { service: hot-water, Nb_assembl: 1, Q_req_CH: 0, theta_depart_aval_ch: 0, z_p_ch: 4 }
+  - at: tank/draw-1|draw-2|draw-3|draw-4
+    component: tank-zones
+    source: "no heat is added and no losses count while water is drawn (pp. 1104 and 1159)"
+    values: { Q_inj_1: 0, phi_pertes_1: 0, phi_pertes_2: 0, phi_pertes_3: 0, phi_pertes_4: 0 }
+  - at: tank/heating
+    component: tank-zones
+    source: "no water is drawn in this run (Eq. 1786, p. 1097). theta_entrant then has no effect"
+    values: { V_p: 0, theta_entrant: 10 }
+  - at: tank
+    component: tank-zones
+    source: "the heat pump gives all its heat to zone 1, there is no backup (p. 1161), and the tank gives no water to the rooms. The words for them have no effect"
+    values: { Q_inj_2: 0, Q_inj_3: 0, Q_inj_4: 0, Q_inj_ap: 0, z_ap: 3, service: hot-water, z_p_ch: 4, z_inj_ch: 1 }
+  - at: tank
+    component: tank-zones
+    source: "invented: 90 °C, as in the known homes"
+    values: { theta_max: 90 }
+  - at: tank
+    component: tank-thermostat
+    source: "one heater, which may work at any hour (Table 291, p. 1155)"
+    values: { type_prod_stockage: base-only, type_gest_base: permanent }
+  - at: tank
+    component: tank-thermostat
+    source: "invented: a sensor in the lower half, as in the known homes"
+    values: { z_reg_base: 2 }
+  - at: tank
+    component: tank-totals
+    source: "hot water only, with electricity (Table 290, p. 1153). One tank inside the home"
+    values: { id_fou_sto: hot-water, id_engen: electricity, Nb_assembl: 1, Id_pos_gen: 1 }
+  - at: tank
+    component: tank-totals
+    source: "no heating from this tank, no exchanger with a pump beside it (p. 1138), and a heat pump loses no heat to the rooms: the reading losses-to-the-rooms of heat-pump-in-an-hour"
+    values: { Q_req_CH: 0, Q_w_sto_unit_report_ch: 0, W_circ_prim: 0, W_circ_prim_ch: 0, phi_vc_base: 0 }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    in: [Th-C]
+    source: "no pipes of water, so no pumps"
+    values: { W_aux_ds: [] }
+  - at: outdoor-unit
+    component: source-electricity-by-use
+    in: [Th-D]
+    source: "it makes no hot water, so the whole hour is left"
+    values: { R_pui_dispo: 1 }
+  - at: water-heater
+    component: source-electricity-by-use
+    in: [Th-D]
+    source: "it does not heat rooms"
+    values: { Aut_ch: 0 }

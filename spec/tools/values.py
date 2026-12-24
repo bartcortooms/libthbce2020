@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from order import Order, Sources, address, component, listed, read
+from order import GROUP, Order, Sources, address, component, listed, read
 
 ELEMENTS = {'wall': ('walls', 'k'), 'bridge': ('bridges', 'l'), 'window': ('windows', 'w')}
 KINDS = {letter: (rows, f'every_{one}') for one, (rows, letter) in ELEMENTS.items()}
@@ -68,7 +68,7 @@ class Files:
     def places(self, name, tag, key, item):
         """Where this value can stand, the first place first: (place, value). FORMAT.md says what comes before: given.json, a link that holds, and `initial` in its first step."""
         parts = [p for p in tag.split('/') if p]
-        group = parts.pop(0) if parts and parts[0] in ('g0', 'g1') else None
+        group = parts.pop(0) if parts and GROUP.fullmatch(parts[0]) else None
         rows = self.special['groups'][int(group[1])] if group else self.house
         thing, now = parts[0] if parts else '', '/'.join(parts)
         # 1. For this component: in the part of the thing, in that of the group, in `house`. In each the home comes before the older files
@@ -160,6 +160,8 @@ def without_value(order):
                         found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but a word of only_with is not true here. Is it missing in `arrangements` of the house?', []).append(year)
                     elif kept_out := sources.means(name, tag, key, item, every=True, words_count=False, serves_count=False):
                         found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but `serves` keeps it for another run than {address(name, tag)}, and nothing else gives a value', []).append(year)
+                    else:
+                        found.setdefault(f'{name}.{key}: {", ".join(sorted(here))} runs, but not in the run that the link of {address(name, tag)} means, and nothing else gives a value', []).append(year)
     return [f'{name} ({", ".join(sorted(set(years)))})' for name, years in sorted(found.items())]
 
 

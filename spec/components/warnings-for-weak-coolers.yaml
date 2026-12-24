@@ -31,7 +31,7 @@ constants:
 
 inputs:
   Q_req_tot_ar_fr: { unit: Wh, from: demand-and-temperature-for-cooling, meaning: 'cold asked of the generation in this hour, with what was left over from the hour before, zero or positive (Eq. 1015, p. 673)' }
-  Q_fou_fr: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling }, meaning: 'cold that the machine gave in this hour, a positive number. 0 if it was not switched on (p. 668)' }
+  Q_fou_fr: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling, district-network-substation: cooling }, meaning: 'cold that the machine gave in this hour, a positive number. 0 if it was not switched on (p. 668)' }
   id_relance_fr: { unit: '1', from: demand-and-temperature-for-cooling, meaning: '1 while the cooling of at least one group restarts after an absence (Eq. 1006, p. 670). Only an option that is not chosen uses it, see hour-of-a-restart' }
 
 state:

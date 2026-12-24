@@ -68,9 +68,9 @@ tables:
     values: { 4: '4', 5: '5', 9.5: '9.5', 10: '10', 15: '15', 20: '20', 20.5: '20.5', 22: '22', 23.5: '23.5', 25: '25', 26: '26', 27: '27', 32: '32', 32.5: '32.5', 37: '37', 42.5: '42.5', 51: '51', 60: '60' }
 
 inputs:
-  machine: { unit: choice, one_of: [heating-air-water, heating-air-air, cooling-air-water, cooling-air-air], meaning: 'type of machine and use. All take outdoor air as their source. air-water heats or cools water (Syst_Thermo_CH or Syst_Thermo_FR = 1), air-air the air of the rooms (2) (pp. 898, 901, 904 and 906). See the reading numbers-of-the-machines of gas-engine-heat-pump-gue-table' }
-  theta_amont: { unit: degC, from: heat-pump-air-source, meaning: 'temperature of the outdoor air before the machine in this hour, printed θamont(h)' }
-  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, exchanger-of-a-tank-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech, demand-and-temperature-for-cooling.theta_aval_fr], take: one, serves: { exchanger-of-a-tank-heater: heating, tank-temperature-at-the-exchanger.theta_b_moy_ech: heating, temperature-of-a-generation.theta_aval_ch: heating, demand-and-temperature-for-cooling.theta_aval_fr: cooling }, run: { exchanger-of-a-tank-heater: base, tank-temperature-at-the-exchanger: base }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech: main-heater }, meaning: 'mean temperature of the water that is heated or cooled, or temperature of the air in the rooms, printed θaval(h)' }
+  machine: { unit: choice, one_of: [heating-air-water, heating-air-air, cooling-air-water, cooling-air-air], meaning: 'type of machine and use. All take outdoor air as their source, but one on waste water is heating-air-water: see the reading source-of-a-machine-on-waste-water. air-water heats or cools water (Syst_Thermo_CH or Syst_Thermo_FR = 1), air-air the air of the rooms (2) (pp. 898, 901, 904 and 906). See the reading numbers-of-the-machines of gas-engine-heat-pump-gue-table' }
+  theta_amont: { unit: degC, from: [waste-water-tank, heat-pump-air-source], take: one, serves: { waste-water-tank: hot-water }, meaning: 'temperature of the outdoor air before the machine in this hour, printed θamont(h). For a machine on waste water (sheet 16.13) that of the water in its tank' }
+  theta_aval: { unit: degC, from: [variable-tank-demand, balance-of-a-water-loop.theta_aval_chaud, balance-of-a-water-loop.theta_aval_froid, temperature-of-a-generation.theta_aval_ch, exchanger-of-a-tank-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech, demand-and-temperature-for-cooling.theta_aval_fr], take: one, serves: { variable-tank-demand: hot-water, balance-of-a-water-loop.theta_aval_chaud: heating, balance-of-a-water-loop.theta_aval_froid: cooling, exchanger-of-a-tank-heater: [heating, hot-water], tank-temperature-at-the-exchanger.theta_b_moy_ech: [heating, hot-water], temperature-of-a-generation.theta_aval_ch: heating, demand-and-temperature-for-cooling.theta_aval_fr: cooling }, run: { exchanger-of-a-tank-heater: base, tank-temperature-at-the-exchanger: base }, only_with: { balance-of-a-water-loop.theta_aval_chaud: for-a-water-loop, balance-of-a-water-loop.theta_aval_froid: for-a-water-loop, temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech: main-heater }, meaning: 'mean temperature of the water that is heated or cooled, or temperature of the air in the rooms, printed θaval(h)' }
   ligne_aval: { unit: choice, per: row, one_of: ['4', '5', '9.5', '10', '15', '20', '20.5', '22', '23.5', '25', '26', '27', '32', '32.5', '37', '42.5', '51', '60'], meaning: 'the row, named by its downstream temperature, in the same order as theta_aval of the two components that make the tables, in °C: the mean of the water that leaves and returns (p. 899), or the air of the rooms' }
   GUE_util_1: { unit: '1', per: row, from: gas-engine-heat-pump-gue-table, meaning: 'GUE or EER at full load in this row and column 1' }
   GUE_util_2: { unit: '1', per: row, from: gas-engine-heat-pump-gue-table, meaning: 'the same for column 2' }
@@ -298,6 +298,29 @@ equations:
 outputs: [GUE_pc, Pabs_pc, Paux_uext_pc, eta_th_ecs, Pfou_pc]
 
 readings:
+  source-of-a-machine-on-waste-water:
+    kind: contradiction
+    question: Which temperature is that of the source if the machine takes its heat from waste water (system Facteur 7, sheet 16.13)?
+    where: 'Pages 1607, 1616, 1620 and 1634, against θamont, p. 890, and Figure 169, p. 899'
+    options:
+      water-in-the-tank:
+        says: 'That of the waste water in its tank in this hour, θamont of p. 1620. The columns of the table are still those of p. 899. Warmer than 20 °C, the column of 20 °C holds.'
+      outdoor-air:
+        says: 'That of the outdoor air, as for the other machines of sheet 8.25. Pass it as theta_amont.'
+        effect: elsewhere
+        in: caller
+      always-7-degrees:
+        says: '7 °C in every hour, the point that p. 1646 names. Pass it as theta_amont.'
+        effect: elsewhere
+        in: caller
+    chosen: water-in-the-tank
+    because: >
+      Page 1634 says that the source of these machines is the waste water, whether their compressor is electric or has a gas engine, and p. 1616 calls the tank the source of the heat pump of this system. Page 1645 sends to sheet 8.25 for how the machine works, and that sheet knows outdoor air only.
+      Page 1646 names 7/32.5 as the main point of the table. That is the point of the table for air and water (p. 899), so the machine is heating-air-water. The page also asks for the whole table, which one fixed temperature would not need.
+      The tank starts at 33 °C (Eq. 2999, p. 1618), so the column of 20 °C counts in most hours: outside its columns a table gives the value of the last one (Eq. 1283, p. 811, for the sheet that p. 908 names).
+      In the system ERS an engine can stand behind the compressor by way of a cogeneration unit (p. 1606). That machine takes electricity, so it is not one of this sheet.
+      Two judges who saw only the pages chose this apart from each other, both 90 % sure of the temperature and 88 % of the columns.
+    status: Pages 1616, 1620 and 1634 settle the temperature. No official answer known on the columns.
   air-colder-than-minus-3:
     kind: contradiction
     question: Do the GUE and the gas change when the outdoor air is colder than −3 °C?

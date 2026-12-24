@@ -1,6 +1,6 @@
 id: combustion-boiler
-title: Gas or oil boiler for heating and hot water
-version: 0.1.4
+title: Gas, oil or wood boiler for heating and hot water
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -11,20 +11,21 @@ source:
     edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
     pages: pages of the PDF
 summary: >
-  In one hour a boiler first makes hot water, and then heats the rooms with the power that is left. The cooler its water, the better it works.
-  Its losses follow from its load: they are known at rest, at part load and at full load, and lie on straight lines in between. This component returns the heat given, the gas or oil and the electricity used, and the losses that warm the house.
+  In one hour a boiler first makes hot water, and then heats the rooms with the power that is left. The cooler its water, the better it works, except with wood.
+  Its losses follow from its load: they are known at rest, at part load and at full load, and lie on straight lines in between. This component returns the heat given, the fuel and the electricity used, and the losses that warm the house.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for a boiler, or for a number of equal boilers, after generation-control has been run for each service that the boiler has. It serves boilers for gas or oil, condensing or not. For one use only, pass 0 as the demand of the other.
+  Run it once per hour for a boiler, or for a number of equal boilers, after generation-control has been run for each service that the boiler has. It serves boilers for gas or oil, condensing or not, and wood boilers. For one use only, pass 0 as the demand of the other.
   boiler-performance gives PCSI and the six values of the product. Q_fou_ecs and Q_fou_ch go back to generation-control, each as Q_fou_1 of its service in the next hour.
   theta_amb comes from air-around-the-generation, run for the generation of this boiler. A boiler that heats rooms and water is one generation, with one season.
-  phi_vc goes to generation-totals, together with Q_cef_1_50 and Q_cef_3_50. Q_cef_1_engen and Q_cef_3_engen go to energy-use-of-a-zone-or-building, as gas or oil for heating and for hot water. They are on the lower heating value (PCI).
+  phi_vc goes to generation-totals, together with Q_cef_1_50 and Q_cef_3_50. Q_cef_1_engen and Q_cef_3_engen go to energy-use-of-a-zone-or-building, as gas, oil or wood for heating and for hot water. They are on the lower heating value (PCI).
   With several equal boilers, P_ngen, P_int and the values of the product are those of one. The demands and the results in Wh are for all of them. Do not add up their powers, as generation-control says for electric heaters.
   If the boiler warms a tank, pass Q_req_sto_base of tank-thermostat as Q_req_ecs, or as Q_req_ch for a tank that only holds water for the heating, and the temperature that the sheet of the tank gives. This component was not compared with that sheet.
+  Hot water comes first, so the demand for heating can depend on R_fonctecs of the same hour, through demand-on-one-of-several-heaters. Then run it twice: first with 0 for Q_req_ch, for R_fonctecs, which depends on the hot water only, and then with both demands. Only the second result counts, and both start from the state of the hour before.
   Every temperature of the water here is the average that Table 114 (p. 695) names. The sheet does not say whether the test temperatures of Table 120 are averages too.
   Table 114 (p. 698) also lists QParrêt, a coefficient for the losses of 0 to 1000 W. No equation of the sheet uses it. In 2012 it was the part of the losses that belongs to rest, (1 − fx) times the loss at rest (Eq. 1130, 2012 p. 686).
   Names of the page: Paux,veille (Eqs. 1091 and 1109) is Wveille, Pmax,ecs and Pmax,ch (Eqs. 1102 and 1115) are Pth,nom. Eqs. 1088, 1092 and 1095 leave out the index of the service. §8.19.3.4.2 and §8.19.3.4.3 (p. 707) give the heating the equations of the hot water, with ch for ecs. Their title and first case print ECS where heating is meant.
-  Left out: wood boilers. They have a lowest temperature of 70 °C (p. 699), no correction for the temperature (Table 120, p. 703) and 25 % of losses through the walls (Table 122, p. 708), and otherwise the same equations. Sheet 8.20 (pp. 710–728) has the gas water heaters, gas radiators and warm-air heaters. They are in gas-water-heater, gas-radiator and warm-air-heater.
+  A wood boiler has the same equations with other data: water of at least 70 °C (p. 699), efficiencies that do not depend on the temperature (Table 120, p. 703) and 25 % of the losses through the walls (Table 122, p. 708). Left out: sheet 8.20 (pp. 710–728) has the gas water heaters, gas radiators and warm-air heaters. They are in gas-water-heater, gas-radiator and warm-air-heater.
 
 constants:
   t_h: { unit: h, value: '1', table: '114', page: 698, meaning: length of a time step }
@@ -33,14 +34,13 @@ constants:
   ecart_ref: { unit: K, value: '30', eq: '1080', page: 704, meaning: 'difference between water and air for which Q_po_30 is given. The name is ours' }
   exposant: { unit: '1', value: '1.25', eq: '1080', page: 704, meaning: 'the printed exponent. The name is ours' }
   theta_fonct_max: { unit: degC, value: '100', section: 8.19.3.1.2, page: 699, meaning: 'highest temperature of the water. See the reading water-above-the-highest-temperature' }
-  p_Qpg_fonct: { unit: '1', value: '0.30', table: '122', page: 708, meaning: part of the losses that goes through the walls of a boiler that works }
 
 inputs:
-  type_chaudiere: { unit: choice, one_of: [classic, condensing], meaning: 'kind of boiler (Table 115, p. 699). The name is ours. See the reading low-temperature-boiler' }
+  type_chaudiere: { unit: choice, one_of: [classic, condensing, wood], meaning: 'kind of boiler (Table 115, p. 699). classic and condensing are for gas and oil. The name is ours. See the reading low-temperature-boiler' }
   id_fougen: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the boiler is for: 1, 3 or 4 (Table 114, p. 695, and p. 665). hot-water for a boiler that only warms a tank, also if that tank heats the rooms too: see the reading service-that-the-heater-is-called-for of tank-thermostat. With both, tank-totals would not get what the boiler uses at rest' }
   R_dim: { unit: '1', meaning: 'number of equal boilers (Table 114, p. 695). 1 if nothing else is known' }
   id_pos_gen: { unit: '1', meaning: '1 if the boiler is in the heated volume, 0 if not (Table 114, p. 695)' }
-  id_pertes_parois: { unit: choice, one_of: [no-fan, fan, flue-damper], meaning: 'what keeps air from passing through the boiler at rest (Table 121, p. 708): nothing (1), a fan in the path of the air or the flue gas (2), or a damper in the flue (3). See the reading fan-and-damper' }
+  id_pertes_parois: { unit: choice, one_of: [no-fan, fan, flue-damper], meaning: 'what keeps air from passing through the boiler at rest (Table 121, p. 708): nothing (1), a fan in the path of the air or the flue gas (2), or a damper in the flue (3). For a wood boiler it must agree with alim_bois of boiler-performance: with a fan there, fan here. See the reading fan-and-damper' }
   P_ngen: { unit: kW, meaning: 'useful nominal power of one boiler, the same as in boiler-performance' }
   P_int: { unit: kW, meaning: 'useful power of one boiler at 30 % load, the same as in boiler-performance' }
   PCSI: { unit: '1', from: boiler-performance, meaning: higher heating value of the fuel divided by the lower one }
@@ -71,35 +71,42 @@ tables:
     table: 'none. The list in §8.19.3.1.2'
     page: 699
     meaning: 'lowest temperature of the water. The name is ours'
-    values: { classic: '40', condensing: '30' }
+    values: { classic: '40', condensing: '30', wood: '70' }
   T120_alpha_nom:
     unit: 1/K
     by: [type_chaudiere]
     table: '120, first column'
     page: 703
     meaning: 'points of efficiency lost at full load for each kelvin of warmer water'
-    values: { classic: '0.04', condensing: '0.2' }
+    values: { classic: '0.04', condensing: '0.2', wood: '0' }
   T120_theta_nom:
     unit: degC
     by: [type_chaudiere]
     table: '120, second column'
     page: 703
     meaning: temperature of the water at which R_pn is measured
-    values: { classic: '70', condensing: '70' }
+    values: { classic: '70', condensing: '70', wood: '70' }
   T120_alpha_int:
     unit: 1/K
     by: [type_chaudiere]
     table: '120, third column'
     page: 703
     meaning: 'points of efficiency lost at part load for each kelvin of warmer water'
-    values: { classic: '0.05', condensing: '0.2' }
+    values: { classic: '0.05', condensing: '0.2', wood: '0' }
   T120_theta_int:
     unit: degC
     by: [type_chaudiere]
     table: '120, fourth column'
     page: 703
     meaning: temperature of the water at which R_pint is measured
-    values: { classic: '40', condensing: '33' }
+    values: { classic: '40', condensing: '33', wood: '70' }
+  T122:
+    unit: '1'
+    by: [type_chaudiere]
+    table: '122'
+    page: 708
+    meaning: 'p_Qp,g_fonct, part of the losses that goes through the walls of a boiler that works'
+    values: { classic: '0.30', condensing: '0.30', wood: '0.25' }
   T121:
     unit: '1'
     by: [id_pertes_parois]
@@ -178,19 +185,20 @@ equations:
   Q_rest_ecs: { unit: Wh, eq: '1085', page: 704, is: 'R_dim * (Q_req_ecs - Q_fouact_ecs)', meaning: 'hot water demand that is not met. See the reading rest-of-several-boilers' }
   Q_rest_ch: { unit: Wh, eq: '1103', page: 706, is: 'R_dim * (Q_req_ch - Q_fouact_ch)', meaning: 'heating demand that is not met' }
   Q_fou: { unit: Wh, eq: '1110', page: 707, is: 'Q_fou_ch + Q_fou_ecs', meaning: 'heat given' }
-  Q_cons: { unit: Wh, eq: '1111', page: 707, is: 'R_dim * (Q_consact_ch + Q_consact_ecs)', meaning: 'gas or oil used, on the lower heating value' }
+  Q_cons: { unit: Wh, eq: '1111', page: 707, is: 'R_dim * (Q_consact_ch + Q_consact_ecs)', meaning: 'fuel used, on the lower heating value' }
   W_aux_pro: { unit: Wh, eq: '1112', page: 707, is: 'R_dim * (W_auxact_ecs + W_auxact_ch)', meaning: 'electricity used by the boilers themselves. The pumps of the heating pipes are counted elsewhere' }
   Q_pertes: { unit: Wh, eq: '1113', page: 707, is: 'R_dim * (Q_pertesact_ch + Q_pertesact_ecs)', meaning: 'losses, through walls and flue' }
   tau_charge: { unit: '1', eq: '1114', page: 707, is: 'R_fonctecs + R_puisdispo * tau_charge_ch', meaning: 'part of the power used in this hour, for both services. See the reading load-weighted-again' }
   P_max: { unit: W, eq: '1115', page: 707, is: 'R_fonctecs * P_th_nom_ecs + R_puisdispo * P_th_nom_ch', meaning: 'greatest power of one boiler, averaged over the two services. See the reading greatest-power-of-several-boilers' }
   eta_eff: { unit: '1', eq: '1116', page: 708, is: 'Q_fou / Q_cons if Q_cons != 0 else 0', meaning: 'efficiency in this hour, on the lower heating value, so that it can be above 1. The page prints 0 for an hour without fuel' }
-  Q_cef_3_engen: { unit: Wh, eq: '1117', page: 708, is: 'R_dim * Q_consact_ecs', meaning: 'gas or oil for hot water, printed Qcef(ecs;id_engen). The cell is 3;10 for gas and LPG and 3;20 for oil' }
+  Q_cef_3_engen: { unit: Wh, eq: '1117', page: 708, is: 'R_dim * Q_consact_ecs', meaning: 'fuel for hot water, printed Qcef(ecs;id_engen). The cell is 3;10 for gas and LPG, 3;20 for oil and 3;40 for wood' }
   Q_cef_3_50: { unit: Wh, eq: '1117', page: 708, is: 'R_dim * W_auxact_ecs', meaning: 'electricity for hot water, printed Qcef(ecs;élec.)' }
-  Q_cef_1_engen: { unit: Wh, eq: '1117', page: 708, is: 'R_dim * Q_consact_ch', meaning: 'gas or oil for heating. The cell is 1;10 or 1;20' }
+  Q_cef_1_engen: { unit: Wh, eq: '1117', page: 708, is: 'R_dim * Q_consact_ch', meaning: 'fuel for heating. The cell is 1;10, 1;20 or 1;40' }
   Q_cef_1_50: { unit: Wh, eq: '1117', page: 708, is: 'R_dim * W_auxact_ch', meaning: 'electricity for heating' }
-  phi_vc: { unit: Wh, eq: '1118', page: 708, is: 'id_pos_gen * ((p_Qpg_fonct if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertes + W_aux_pro)', meaning: 'losses that warm the house. In an hour with any work the 30 % counts for all its losses, those at rest too. See the reading electricity-in-the-heat' }
+  phi_vc: { unit: Wh, eq: '1118', page: 708, is: 'id_pos_gen * ((T122[type_chaudiere] if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertes + W_aux_pro)', meaning: 'losses that warm the house. In an hour with any work the part of Table 122 counts for all its losses, those at rest too. See the readings rest-within-a-working-hour and electricity-in-the-heat' }
+  phi_vc_ch: { unit: Wh, basis: 'Eq. 1118, p. 708, for the heating alone. The name is ours', is: 'id_pos_gen * R_dim * ((T122[type_chaudiere] if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertesact_ch + W_auxact_ch)', meaning: 'the part of phi_vc that belongs to heating. In an hour of a restart in which this boiler does not count, give 0 for Q_req_ch and take this off phi_vc too, because losses at rest remain in it. The hour after then starts from Q_fou_ch = 0. Leave out its Q_cef_1_engen and Q_cef_1_50 of this hour too: fuel at rest counts nowhere then. See the readings not-called-or-not-counted and fuel-at-rest-in-a-restart of heat-of-several-heaters' }
 
-outputs: [Q_fou_ecs, Q_fou_ch, Q_rest_ecs, Q_rest_ch, Q_fou, Q_cons, W_aux_pro, Q_pertes, tau_charge, P_max, eta_eff, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50, phi_vc, R_fonctecs, theta_aval_cr_ecs, theta_aval_cr_ch]
+outputs: [Q_fou_ecs, Q_fou_ch, Q_rest_ecs, Q_rest_ch, Q_fou, Q_cons, W_aux_pro, Q_pertes, tau_charge, P_max, eta_eff, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50, phi_vc, phi_vc_ch, R_fonctecs, theta_aval_cr_ecs, theta_aval_cr_ch]
 
 readings:
   undefined-electric-power:
@@ -340,6 +348,44 @@ readings:
     because: The equation takes the larger of 0 and the loss, so it means a loss of 0. The water is at least at 30 °C, so this needs air above that, for example around a boiler outside the heated volume in summer.
     in_2012: Eq. 1119, p. 683, takes the larger inside the power. So does Eq. 1127, p. 718, of the other 2020 sheet.
     status: The text itself settles it.
+  default-loss-of-a-wood-boiler:
+    kind: wording
+    question: Does the loss at rest of a wood boiler with a default value depend on the temperature of its water?
+    where: Eq. 1080, p. 704, with the sentence before it on p. 703, and Eq. 1074 with Table 118, p. 701
+    options:
+      as-printed:
+        says: Yes. The value is for water 30 K warmer than the air, as for every boiler. A pellet boiler of 20 kW with a default of 1210 W loses 2292 W with water of 70 °C in air of 20 °C.
+      already-at-70-degrees:
+        says: No. The default is already the loss with water of 70 °C, the temperature of every wood boiler. This boiler then loses 1210 W. Meant for a default only. A measured value is for 30 K.
+        sets:
+          ecart_ecs: "ecart_ref if type_chaudiere == 'wood' else max(0, theta_aval_cr_ecs - theta_amb)"
+          ecart_ch: "ecart_ref if type_chaudiere == 'wood' else max(0, theta_aval_cr_ch - theta_amb)"
+          ecart_ecs_1: "ecart_ref if type_chaudiere == 'wood' else max(0, theta_aval_cr_ecs_1 - theta_amb)"
+          ecart_ch_1: "ecart_ref if type_chaudiere == 'wood' else max(0, theta_aval_cr_ch_1 - theta_amb)"
+    chosen: as-printed
+    because: >
+      Page 703 says that the losses are known for 30 K and brings them all to the real difference, and Table 114 (p. 696) defines Qpo30 for 30 K. No sentence makes an exception for wood. Against it, the coefficients 14 and −0.28 for wood come from a formula that gave the loss at 70 °C in 2012. If they were taken over with that meaning, the loss counts 1.9 times. For the house of pellet-boiler-and-sun-with-one-tank with a default loss, the Cep is 84.1 as printed and 73.5 with the other option. With the measured loss of 190 W it is 65.7. Two judges who saw only the pages both chose the print, 93 and 92 % sure. Neither found a passage in force against it, a formula that cannot be calculated or an impossible quantity. At 70 °C a pellet boiler of 15 or 20 kW loses 12 % of its power at rest as printed, and 6 to 7 % with the other option. The first is about twice its loss at 30 % load, which is odd. But the second is above that loss too, and both are below the loss at full load, so the size does not decide. Both judges find it uncertain what was meant. The coefficient for pellets rose from 8 to 14 since 2012, so the old temperature need not hold for it.
+    in_2012: Page 683 says that the default loss of a wood boiler is for an average of 70 °C in the boiler, and Eq. 1120 does not bring it to another difference. Eq. 1119 does so for gas and oil.
+    status: No official answer known. The text itself is clear.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: already-at-70-degrees
+      against: 'The method of 2012 (p. 683) gives the default loss of a wood boiler for 70 °C in the boiler and does not convert it. In 2020 the sentence is gone, and no passage in force says it. One invented house with a pellet boiler and the default loss has a Cep of 73.5 with this answer, and of 84.1 as printed.'
+  rest-within-a-working-hour:
+    kind: wording
+    question: Which part of the losses goes to the house in an hour in which the boiler works for a part of the time?
+    where: Eq. 1118 with Tables 121 and 122, p. 708
+    options:
+      that-of-a-working-boiler:
+        says: The part of Table 122 for all losses of the hour, 25 % for wood.
+      by-state:
+        says: The part of Table 122 for the time in which it burns, and that of Table 121 for the time at rest. A wood boiler without a fan then gives half of its losses at rest to the house.
+        effect: not-calculated
+    chosen: that-of-a-working-boiler
+    because: Eq. 1118 has two lines. The hour takes the first if the boiler gave any heat, and the second only if it gave none. It multiplies all losses of the hour by that one part. Against it, a boiler that burns for a few minutes then warms the house less than one that rests.
+    in_2012: Eq. 1177, p. 697, chooses in the same way.
+    status: The text itself settles it.
   air-of-which-hour:
     kind: wording
     question: Which temperature of the air counts for the losses of a boiler that worked in the hour before?
@@ -415,7 +461,8 @@ readings:
       electricity-twice:
         says: Yes. Waux,pro is multiplied as an output, goes into Eq. 1118, and the result is multiplied again.
         sets:
-          phi_vc: id_pos_gen * ((p_Qpg_fonct if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertes + R_dim * W_aux_pro)
+          phi_vc: id_pos_gen * ((T122[type_chaudiere] if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertes + R_dim * W_aux_pro)
+          phi_vc_ch: id_pos_gen * R_dim * ((T122[type_chaudiere] if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertesact_ch + R_dim * W_auxact_ch)
     chosen: once
     because: >
       The sentence before Eq. 1118 multiplies the outputs listed in the table of symbols, and Waux,pro is one of them (p. 697), while the losses are not. Followed to the letter, two boilers would give the house four times the electricity of one, which is twice what they use. With one boiler both are the same.
@@ -427,14 +474,14 @@ readings:
     where: §8.19.3.1.2, p. 699, against the default of θfonct_min in Table 114, p. 696
     options:
       by-kind:
-        says: No. Its water is at least at 40 °C.
+        says: No. Its water is at least at 40 °C, and that of a wood boiler at 70 °C.
       thirty-for-all:
-        says: Yes, as the default in the table says.
+        says: Yes, as the default in the table says, for every boiler. That holds for a wood boiler too.
         sets:
           theta_aval_min: "T_theta_min['condensing']"
     chosen: by-kind
     because: Page 699 fixes the temperature for each kind of boiler. The table has one default for all of them, and it is that of a condensing boiler.
-    in_2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one.
+    in_2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one. A wood boiler has 70 °C there too.
     status: The text itself settles it.
     doubt:
       level: medium
@@ -486,7 +533,10 @@ readings:
           R_pn_ch: R_pn - T120_alpha_nom[type_chaudiere] * (T120_theta_nom[type_chaudiere] - theta_aval_cr_ch)
           R_pint_ch: R_pint - T120_alpha_int[type_chaudiere] * (T120_theta_int[type_chaudiere] - theta_aval_cr_ch)
     chosen: worse
-    because: The equations and the positive coefficients of Table 120 agree with each other. Water vapour in the flue gas condenses only on a cool surface, so a condensing boiler works best with cool water.
+    because: >
+      The equations and the positive coefficients of Table 120 agree with each other. Water vapour in the flue gas condenses only on a cool surface, so a
+      condensing boiler works best with cool water. The sheet for small cogeneration has the same correction, and says in words that cooler water makes it
+      better (p. 732). Two judges who saw only the pages chose this apart from each other, 90 and 94 % sure.
     in_2012: Eqs. 1122 and 1123, p. 685, have the same sign, without a figure.
     status: The text itself settles it.
     doubt:
@@ -695,7 +745,8 @@ readings:
       nothing:
         says: No. Only the losses through the walls do.
         sets:
-          phi_vc: id_pos_gen * (p_Qpg_fonct if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertes
+          phi_vc: id_pos_gen * (T122[type_chaudiere] if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertes
+          phi_vc_ch: id_pos_gen * R_dim * (T122[type_chaudiere] if Q_fou > 0 else T121[id_pertes_parois]) * Q_pertesact_ch
     chosen: all
     because: >
       Both lines of the equation add it in full, and the section opens with losses and electricity as sources of useful heat. The next sentence then says that only the losses through the walls reach the room. We read it as saying which of the losses count.
@@ -819,21 +870,41 @@ properties:
     zero: W_aux_pro - R_dim * Wveille * t_h
   - name: every kind of energy is counted once
     zero: abs(Q_cef_1_engen + Q_cef_3_engen - Q_cons) + abs(Q_cef_1_50 + Q_cef_3_50 - W_aux_pro)
+  - name: the part of the heating is no more than all
+    true: phi_vc_ch >= 0 and 1000000 * phi_vc_ch <= 1000001 * phi_vc
+  - name: in the season, all belongs to the heating in an hour without hot water
+    when: Aut_ch == 1 and Q_req_ecs == 0 and id_fougen != 'hot-water'
+    zero: phi_vc - phi_vc_ch
+  - name: at rest, half of the losses of a boiler without a fan go to the house
+    when: id_pos_gen == 1 and Q_fou == 0 and id_pertes_parois == 'no-fan'
+    zero: 2 * (phi_vc - W_aux_pro) - Q_pertes
+  - name: the same part of the losses goes to the house for heating as for both services together
+    when: id_pos_gen == 1 and Q_pertes > 0
+    zero: phi_vc_ch - Q_cef_1_50 - (phi_vc - W_aux_pro) / Q_pertes * (PCSI * Q_cef_1_engen - Q_fou_ch if Q_fou_ch > 0 else Q_cef_1_engen)
+  - name: outside the season the heating has no part
+    when: Aut_ch == 0
+    true: phi_vc_ch == 0
   - name: a boiler outside the heated volume does not warm the house
     when: id_pos_gen == 0
     true: phi_vc == 0
   - name: inside, the house gets the electricity and at most all of the losses
     when: id_pos_gen == 1 and Q_pertes >= 0
     true: phi_vc >= W_aux_pro and phi_vc <= W_aux_pro + Q_pertes
-  - name: a boiler that works gives 30 % of its losses to the house
-    when: id_pos_gen == 1 and Q_fou > 0
+  - name: a gas or oil boiler that works gives 30 % of its losses to the house
+    when: id_pos_gen == 1 and Q_fou > 0 and type_chaudiere != 'wood'
     zero: 10 * (phi_vc - W_aux_pro) - 3 * Q_pertes
+  - name: a wood boiler that works gives a quarter of its losses to the house
+    when: id_pos_gen == 1 and Q_fou > 0 and type_chaudiere == 'wood'
+    zero: 4 * (phi_vc - W_aux_pro) - Q_pertes
+  - name: the efficiencies of a wood boiler do not depend on the temperature of the water
+    when: type_chaudiere == 'wood'
+    zero: abs(R_pn_ecs - R_pn) + abs(R_pint_ecs - R_pint) + abs(R_pn_ch - R_pn) + abs(R_pint_ch - R_pint)
   - name: the efficiency is the heat for the fuel used
     zero: eta_eff * Q_cons - Q_fou
   - name: twice as many boilers for twice the demand use twice the energy at the same load
-    scale: { by: '2', of: [R_dim, Q_req_ecs, Q_req_ch, Q_fou_ch_1], grows: [Q_fou_ecs, Q_fou_ch, Q_rest_ecs, Q_rest_ch, Q_fou, Q_cons, W_aux_pro, Q_pertes, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50, phi_vc] }
+    scale: { by: '2', of: [R_dim, Q_req_ecs, Q_req_ch, Q_fou_ch_1], grows: [Q_fou_ecs, Q_fou_ch, Q_rest_ecs, Q_rest_ch, Q_fou, Q_cons, W_aux_pro, Q_pertes, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50, phi_vc, phi_vc_ch] }
   - name: a boiler twice as large in every way uses twice the energy for twice the demand
-    scale: { by: '2', of: [P_ngen, P_int, Q_po_30, Wveille, Waux_nom, Waux_int, Q_req_ecs, Q_req_ch, Q_fou_ch_1], grows: [Q_fou_ecs, Q_fou_ch, Q_rest_ecs, Q_rest_ch, Q_fou, Q_cons, W_aux_pro, Q_pertes, P_max, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50, phi_vc] }
+    scale: { by: '2', of: [P_ngen, P_int, Q_po_30, Wveille, Waux_nom, Waux_int, Q_req_ecs, Q_req_ch, Q_fou_ch_1], grows: [Q_fou_ecs, Q_fou_ch, Q_rest_ecs, Q_rest_ch, Q_fou, Q_cons, W_aux_pro, Q_pertes, P_max, Q_cef_1_engen, Q_cef_3_engen, Q_cef_1_50, Q_cef_3_50, phi_vc, phi_vc_ch] }
   - name: a larger demand for heating never lowers the heat, the rest or the load
     when: "Aut_ch == 1 and id_fougen != 'hot-water'"
     rises: { by: '700', of: [Q_req_ch], outputs: [Q_fou_ecs, Q_fou_ch, Q_rest_ch, Q_fou, tau_charge] }

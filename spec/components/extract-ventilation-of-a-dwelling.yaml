@@ -72,10 +72,10 @@ tables:
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. See the reading attached-houses' }
   SHAB_gr: { unit: m**2, meaning: 'living area of the group. For a home it is also SREF_gr (p. 16). Used for the ducts of a house. If the group has several extract systems, only the part of this one. See the readings whose-living-area and several-networks-in-a-group' }
-  q_spec_rep_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the outlet, not negative (Table 56, p. 327). In a system that follows humidity, a kitchen or toilet outlet has the maximum Qtemp of its assessment, another outlet the flow for hygiene (p. 332). The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows' }
+  q_spec_rep_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the outlet, not negative (Table 56, p. 327). In a system that follows humidity, a kitchen or toilet outlet has the maximum Qtemp of its assessment, another outlet the flow for hygiene (p. 332). With assessment it has no effect on the flow of the week, because the normal flow is then such that Eq. 403 gives the mean flow of the assessment. It only must not make the normal flow negative: see the reading negative-normal-flow. The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows' }
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }
   q_base_hygiene: { unit: m**3/h, per: terminal, meaning: 'normal flow of the outlet under the rules on hygiene, not negative (Table 56, p. 327, printed qspec,rep,conv_base). The method does not say how to find it for each outlet. A value above the high flow is not excluded and is used as given. Used with hygiene only' }
-  Qvarep_spec: { unit: m**3/h, per: terminal, meaning: 'the value Qvarepspec of the assessment (p. 332). Table 56 does not list it. By note 4 on p. 337 it is an equivalent mean flow. Used with assessment only. If it holds for all outlets together, describe them as one' }
+  Qvarep_spec: { unit: m**3/h, per: terminal, meaning: 'the value Qvarepspec of the assessment (p. 332). Table 56 does not list it. By note 4 on p. 337 it is an equivalent mean flow. Used with assessment only. If it holds for all outlets together, describe them as one: three outlets with the flow of the whole home each would draw it three times' }
   n_manual: { unit: '1', per: terminal, meaning: 'number of manual devices that switch this outlet to the high flow. Give 1 if nothing is known (Table 57, p. 336). If one device switches all outlets, count for each outlet the devices of all (note 3, p. 337). The name is ours' }
   n_timed: { unit: '1', per: terminal, meaning: 'the same for devices that switch back by themselves. If an assessment gives other hours (note 3, p. 337), give 0 for n_manual and those hours divided by 7 here: the number need not be whole' }
   composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment. See the reading components-that-are-certified' }
@@ -259,8 +259,10 @@ readings:
           A_cond_rep: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond_1774 if Usage_number == '1' else sum_over(terminal, abs(q_rep_max)) * Ratdebcond)"
     chosen: table-60
     because: >
-      Table 60 belongs to this sheet. Page 1774 describes one product that blows in air warmed by solar panels. It calls 0.1 the conventional value of the Th-BCE method, and takes the leaks from "tableau 60", their number in 2012.
-      So it seems to quote the older text. That is an inference. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to replace 0.1 by 0.05 in houses, and Table 60 has 0.05.
+      Table 60 belongs to this sheet. Page 1774 describes one product that blows in air warmed by solar panels. It calls 0.1 the conventional value of the
+      Th-BCE method, and takes the leaks from "tableau 60", their number in 2012. So it seems to quote the older text. That is an inference. The report GE7
+      of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to replace 0.1 by 0.05 in houses, and Table 60 has
+      0.05. Two judges who saw only the pages chose this apart from each other, 88 and 92 % sure.
     in_2012: Table 61, p. 381, has 0.1 for houses, and the same shares, pressures and Ratdebcond as used here. Table 59, p. 379, has a lower Cdep, 1.25 and 1.10.
     status: Read in the sheet and in the previous official text. No official answer known.
     doubt:

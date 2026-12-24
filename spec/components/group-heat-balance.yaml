@@ -236,7 +236,9 @@ readings:
           theta_op_mean: p_top * theta_s_mean + (1 - p_top) * theta_i_mean
           theta_op_end: p_top * theta_s_end + (1 - p_top) * theta_i_end
     chosen: radiant-temperature
-    because: The equation is explicit. The table's description also calls the result θs, so it is garbled.
+    because: >
+      The equation is explicit. The table's description also calls the result θs, so it is garbled. Two judges who saw only the pages chose this apart from
+      each other, 88 and 90 % sure.
     in_2012: >
       Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same
       temperature as Eq. 371 with 0.5. The table kept the old description.

@@ -21,7 +21,7 @@ constants:
 
 inputs:
   V_tot: { unit: L, meaning: 'volume of the whole tank (p. 1657), the same as in variable-tank-losses. Used only to refuse more water than fits' }
-  Q_fou_PAC: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: hot-water, meaning: 'heat that the machines of one tank gave in this hour. Page 1657 has W, over one hour' }
+  Q_fou_PAC: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou], take: one, run: hot-water, meaning: 'heat that the machines of one tank gave in this hour. Page 1657 has W, over one hour' }
   theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'temperature to which the machine heats the water, printed θc_base: 55 for a tank that only makes hot water (Eq. 1948, p. 1156). See the reading setpoint-of-the-water' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
   V_z: { unit: L, from: variable-tank-draw, run: draw-4, meaning: hot water in the tank after the last draw }

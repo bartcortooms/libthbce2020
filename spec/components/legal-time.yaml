@@ -22,6 +22,7 @@ how_to_use: >
   reading start-or-end-of-the-hour.
   j and IHJ are the day and the hour in UTC, for running-mean-outdoor-temperature (j) and yesterdays-highest-temperature (IHJ). The legal day starts one or two hours earlier.
   IMOIS is the month of the calendar, for monthly-needs-of-a-group and winter-and-occupation-means. m is the month of the scenarios and ends on other days.
+  In the last 25 hours of the year m and s are 0, and there is nothing to look up. They take week 1 of January, which is ours: see last-day-of-the-year of zone-schedules.
   On the first day of summer time the scenarios skip hour 2. On the first day of winter time they use hour 2 twice.
 
 constants:

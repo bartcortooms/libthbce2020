@@ -31,7 +31,7 @@ if:                          # what `if` can ask of the results so far
   second-is-called: the same for the second heat pump
 each:                        # what `each` can go through
   group: 'the groups of rooms. In flats g0 is the first of the part groups and g1 the second. A house has one group, which has no name in an address. In the step that has `first`, the groups that give air to the hall come before the others'
-  surface: 'every wall that has a direction, then every thermal bridge, then every window. The floor has none: its sun and its Q_er_k are 0'
+  surface: 'every wall that has a direction, then every thermal bridge, then every window. A floor over the ground, a crawl space or a cellar has none: its sun and its Q_er_k are 0. That is ours, see ground-crawl-space-or-cellar of opaque-walls'
   window: every window of the group
   generation: { element: [heating, hot-water], heat-pump: [heating, hot-water], cooled: [heating, hot-water], buffer: [heating, hot-water], flats: [''], stove: [stove, radiators, hot-water] }
   month: the twelve calendar months
@@ -293,11 +293,12 @@ hour:
       - energy-use-of-a-zone-or-building
       - { for: panels, do: [solar-panels, solar-inverter] }
       - own-electricity-of-a-building
-  - { in: Th-B, at: last-hour-of-a-month, do: [monthly-needs-of-a-group] }
+  - { in: Th-B, at: last-hour-of-a-month, each: group, do: [monthly-needs-of-a-group] }
 
 # --- After the last hour
 end:
-  - { in: Th-B, do: [bbio-of-a-group, bbio-of-a-zone-or-building] }
+  - { in: Th-B, each: group, do: [bbio-of-a-group] }
+  - { in: Th-B, do: [bbio-of-a-zone-or-building] }
   - { in: Th-D, each: group, do: [summer-degree-hours] }
   - { in: Th-C, do: [cooling-lump-sum, cep-of-a-building] }
   - { in: Th-C, each: month, do: [energy-by-use-and-kind, monthly-needs-with-equipment] }

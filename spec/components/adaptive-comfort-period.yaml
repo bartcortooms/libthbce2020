@@ -78,8 +78,9 @@ readings:
           is_confort_adaptatif: opens
     chosen: first-to-last
     because: >
-      Eq. 2 says it, the two searches serve no other purpose, and p. 1402 repeats it in words. Page 32 speaks of the days on which
-      the mean is above 16 °C, which reads like the other option, but then announces this algorithm.
+      Eq. 2 says it, the two searches serve no other purpose, and p. 1402 repeats it in words. Page 32 speaks of the days on which the mean is above 16 °C,
+      which reads like the other option, but then announces this algorithm. Two judges who saw only the pages chose this apart from each other, 94 and 95 %
+      sure.
     in_2012: The method has no such period. Sheet 5.1 (pp. 41–42) ends with the illuminances.
     status: The equation. No official answer known.
     doubt:
