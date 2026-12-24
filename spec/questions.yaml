@@ -194,6 +194,16 @@ weather-with-a-sun-below-the-horizon:
     shading-by-masks.sun-below-the-horizon: { without-direct-sun: only-without-direct-sunlight, refuse: refuse }
     sun-and-sky-on-a-surface.sun-below-the-horizon: { without-direct-sun: only-without-direct-sunlight, refuse: refuse }
 
+electricity-of-machines-that-cool-food:
+  question: 'Hot water and rooms take heat from the machines of cold rooms and freezers. Does the building then pay for a part of their electricity?'
+  answers:
+    not-counted: 'No. It is counted nowhere.'
+    a-share: 'Yes, a share for the heat that is used.'
+  follows: not-counted
+  members:
+    heat-from-cold-rooms.electricity-of-the-cold-production: { not-counted: not-counted, a-share: a-share-for-the-hot-water }
+    refrigeration-heat.electricity-of-the-refrigeration: { not-counted: not-counted, a-share: a-share-for-the-heat }
+
 clock-time-at-the-start-or-the-end-of-an-hour:
   question: 'The method works in steps of one hour. Is a step named after the clock time at its start or at its end?'
   answers:
@@ -205,6 +215,7 @@ clock-time-at-the-start-or-the-end-of-an-hour:
     car-park-fans.start-or-end-of-the-hour: { end: end, start: start }
     ceiling-fans.start-or-end-of-the-hour: { end: end, start: start }
     shutter-automation.start-or-end-of-the-hour: { end: end, start: start }
+    refrigeration-heat.start-or-end-of-the-hour: { end: end, start: start, otherwise: 'Its table runs from 0 to 23, and p. 1112 calls 4 h the hour from 4 to 5.' }
     summer-comfort-limit.start-or-end-of-the-hour: { end: end, start: start }
     occupancy-for-shutters.hours-7-and-22: { end: numbers, start: start-of-the-hour }
     car-park-light.start-or-end-of-the-hour: { end: end, start: start, otherwise: 'Page 1331 explains its ranges in words: the range from 9 to 18 means from 9 to 19 h. Only the start of the hour fits that.' }
@@ -529,6 +540,8 @@ power-and-energy-in-one-formula:
     joule-generator.power-over-one-hour: { one-hour: one-hour-at-full-power, as-printed: as-printed }
     wood-stove.power-over-one-hour: { one-hour: one-hour-at-full-power, as-printed: as-printed }
     district-network-substation.power-over-one-hour: { one-hour: one-hour, as-printed: as-printed }
+    refrigeration-heat.kilowatts-and-watts: { one-hour: watts-during-one-hour, as-printed: as-printed }
+    refrigeration-tank-draw.kilowatts-and-watt-hours: { one-hour: heat-in-one-hour, as-printed: as-printed }
     solar-loop.power-over-one-hour: { one-hour: one-hour, as-printed: as-printed }
     tank-thermostat.losses-in-watts: { one-hour: over-one-hour, as-printed: as-printed }
     tank-zones.losses-in-watts: { one-hour: over-one-hour, as-printed: as-printed }
@@ -784,6 +797,7 @@ hot-water-equipment-in-a-warmer-room:
     hot-water-pipes-between-groups.loop-colder-than-the-rooms: { as-printed: as-printed, not-below-zero: not-below-0 }
     hot-water-pipes-of-a-group.room-warmer-than-the-water: { as-printed: as-printed, not-below-zero: not-below-0 }
     hot-water-substation-of-a-dwelling.surroundings-warmer-than-the-module: { as-printed: as-printed, not-below-zero: not-below-0 }
+    refrigeration-tank-losses.losses-of-a-cold-tank: { as-printed: it-can, not-below-zero: never-below-0 }
     tank-losses.air-warmer-than-the-water: { as-printed: as-printed, not-below-zero: not-below-0 }
 
 use-that-carries-the-electricity-of-equipment:
@@ -2066,6 +2080,7 @@ number-of-draws-from-a-store:
   members:
     two-part-store-draw.number-of-draws: { the-number: as-many, one-more: one-more }
     cold-store-draw.number-of-passes: { the-number: four, one-more: five }
+    refrigeration-tank-draw.number-of-passes: { the-number: four, one-more: five, otherwise: 'Both give the same here, and the test is followed as it is drawn.' }
 
 electricity-of-computers-that-heat:
   question: 'A radiator or a boiler heats with computers that work for others. Is the electricity of the computing part of any use of the building?'

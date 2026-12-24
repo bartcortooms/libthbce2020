@@ -27,6 +27,7 @@ goes-to:
   monthly-needs-of-a-group > bbio-of-a-group: 'The three needs are linked. SREF_gr goes to the other component of the sentence'
   pipes-to-the-hot-water-substations > heat-modules-for-heating-and-hot-water: 'The sentence passes them to another component, which is linked'
   supply-fan > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
+  refrigeration-tank-totals > refrigeration-tank-heat-for-the-rooms: 'The sentence names the results of both that go to the cascade. Those are linked'
   tank-draw-through-an-exchanger > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
   tank-draw-through-an-exchanger > flow-of-hot-water-draws: 'Only the order in the hour'
   tank-draw-through-an-exchanger-with-a-separate-backup > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
@@ -70,6 +71,10 @@ untaken:
       boiler-with-computers: [P_fou]
       cold-from-making-hot-water: [Q_recup, Q_rest]
       radiator-with-computers: [Q_CM, Q_cons]
+      refrigeration-heat: [P_cond_dispo, Q_req_sto_recup]
+      refrigeration-tank-losses: [UA_S_util]
+      refrigeration-tank-heat-for-the-rooms: [Q_sto_dispo_ch]
+      refrigeration-tank-totals: [W_aux_pro]
       loop-of-unglazed-collectors: [theta_entree_capteur, theta_sortie_capteur]
       solar-heat-pump-in-an-hour: [Q_cons, phi_sout, W_aux_pro]
       solar-heat-pump-performance-table: [COP_pivot]
@@ -268,6 +273,7 @@ untaken:
       gas-engine-heat-pump-in-an-hour: [eta_eff]
       gas-radiator: [eta_eff]
       gas-water-heater: [eta_eff]
+      heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc]
       grey-water-lift-pump: [Q_relevage_em]
       grey-water-recovery: [theta_eg_evac]
       ground-duct: [m_air_out_PC, omega_air_out_PC]
@@ -323,6 +329,8 @@ untaken:
       energy-of-a-generation-by-group: [Q_cef_gen_gr]
       extract-fan: [Cvent]
       gas-radiator: [Q_rest]
+      heat-from-cold-rooms: [Q_rest, Q_cef_ecs]
+      refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
       solar-water-heater-data: [V_ap, dtheta_reg]
       supply-fan: [Cvent]
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]

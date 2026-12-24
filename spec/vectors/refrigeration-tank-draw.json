@@ -1,0 +1,4552 @@
+{
+ "component": "refrigeration-tank-draw",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-one-draw-1-pass-1",
+   "why": "first hour, tank at 60, small draw within one zone",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1500.0,
+    "theta_entrant": 53.0,
+    "V_p": 184.252548826925,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-several-draws-1-pass-1",
+   "why": "draw over three passes, partial recharge by limited condensation power",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 5000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2964.75
+   }
+  },
+  {
+   "id": "reader-several-draws-1-pass-2",
+   "why": "draw over three passes, partial recharge by limited condensation power",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 2964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 2964.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 929.5
+   }
+  },
+  {
+   "id": "reader-several-draws-1-pass-3",
+   "why": "draw over three passes, partial recharge by limited condensation power",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 929.5,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 929.5,
+    "theta_entrant": 53.0,
+    "V_p": 114.175162756418,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-tank-emptied-1-pass-1",
+   "why": "more asked than the tank holds: four full shifts, fifth pass at the singular threshold",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 20000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 20000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 17964.75
+   }
+  },
+  {
+   "id": "reader-tank-emptied-1-pass-2",
+   "why": "more asked than the tank holds: four full shifts, fifth pass at the singular threshold",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 20000.0,
+    "Q_report_before": 17964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 17964.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 15929.5
+   }
+  },
+  {
+   "id": "reader-tank-emptied-1-pass-3",
+   "why": "more asked than the tank holds: four full shifts, fifth pass at the singular threshold",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 20000.0,
+    "Q_report_before": 15929.5,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 15929.5,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 13894.25
+   }
+  },
+  {
+   "id": "reader-tank-emptied-1-pass-4",
+   "why": "more asked than the tank holds: four full shifts, fifth pass at the singular threshold",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 20000.0,
+    "Q_report_before": 13894.25,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 13894.25,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 11859.0
+   }
+  },
+  {
+   "id": "reader-tank-emptied-1-pass-5",
+   "why": "more asked than the tank holds: four full shifts, fifth pass at the singular threshold",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 20000.0,
+    "Q_report_before": 11859.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 11859.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 11859.0
+   }
+  },
+  {
+   "id": "reader-exchanger-limit-1-pass-1",
+   "why": "Pech_ecs 3 kW limits; Qrest R1, R2, R3 differ",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 7000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 3.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 3000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 964.75
+   }
+  },
+  {
+   "id": "reader-exchanger-limit-1-pass-2",
+   "why": "Pech_ecs 3 kW limits; Qrest R1, R2, R3 differ",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 7000.0,
+    "Q_report_before": 964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 3.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 964.75,
+    "theta_entrant": 53.0,
+    "V_p": 118.505097653851,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-exact-1-pass-1",
+   "why": "Qreq_ecs equal to Pech_ecs",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 3.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 3000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 964.75
+   }
+  },
+  {
+   "id": "reader-exchanger-exact-1-pass-2",
+   "why": "Qreq_ecs equal to Pech_ecs",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 3.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 964.75,
+    "theta_entrant": 53.0,
+    "V_p": 118.505097653851,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-demand-zero-1-pass-1",
+   "why": "no demand, tank at set point: test E3 false at 60",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-too-cold-branch-1-pass-1",
+   "why": "T4 just under theta_aval + DeltaTech: no supply, loop turns five times",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 52.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 2000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2000.0
+   }
+  },
+  {
+   "id": "reader-too-cold-branch-1-pass-2",
+   "why": "T4 just under theta_aval + DeltaTech: no supply, loop turns five times",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2000.0,
+    "Q_report_before": 2000.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 52.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 2000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2000.0
+   }
+  },
+  {
+   "id": "reader-stratified-1-pass-1",
+   "why": "stratified start, inversion after draw and mixing",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 4000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1964.75
+   }
+  },
+  {
+   "id": "reader-stratified-1-pass-2",
+   "why": "stratified start, inversion after draw and mixing",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 1964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1964.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 220.25
+   }
+  },
+  {
+   "id": "reader-stratified-1-pass-3",
+   "why": "stratified start, inversion after draw and mixing",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 220.25,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 220.25,
+    "theta_entrant": 53.0,
+    "V_p": 63.1269704786472,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-aval-57-1-pass-1",
+   "why": "theta_aval 57: threshold equals the set point 60 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 57.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-1-pass-2",
+   "why": "theta_aval 57: threshold equals the set point 60 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2500.0,
+    "theta_aval": 57.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-2-pass-1",
+   "why": "theta_aval 57: threshold equals the set point 60 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 57.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-2-pass-2",
+   "why": "theta_aval 57: threshold equals the set point 60 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2500.0,
+    "theta_aval": 57.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-5-1-pass-1",
+   "why": "theta_aval 57.5: never any supply",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 57.5,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.5,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-5-1-pass-2",
+   "why": "theta_aval 57.5: never any supply",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2500.0,
+    "theta_aval": 57.5,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.5,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-5-2-pass-1",
+   "why": "theta_aval 57.5: never any supply",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 57.5,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.5,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-aval-57-5-2-pass-2",
+   "why": "theta_aval 57.5: never any supply",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2500.0,
+    "theta_aval": 57.5,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 60.5,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-threshold-f1-1-pass-1",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f1-1-pass-2",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 1000.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 50.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f1-2-pass-1",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 49.9277730008598
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f1-2-pass-2",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 1000.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 49.9277730008598
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f2-1-pass-1",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f2-1-pass-2",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 1000.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f2-2-pass-1",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 52.9277730008598
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-threshold-f2-2-pass-2",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 1000.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 52.9277730008598
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1000.0
+   }
+  },
+  {
+   "id": "reader-passes-g1-1-pass-1",
+   "why": "number of passes, stratified and emptied",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 6964.75
+   }
+  },
+  {
+   "id": "reader-passes-g1-1-pass-2",
+   "why": "number of passes, stratified and emptied",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000.0,
+    "Q_report_before": 6964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 57.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 6964.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 5801.75
+   }
+  },
+  {
+   "id": "reader-passes-g1-1-pass-3",
+   "why": "number of passes, stratified and emptied",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000.0,
+    "Q_report_before": 5801.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 5801.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 5511.0
+   }
+  },
+  {
+   "id": "reader-passes-g1-1-pass-4",
+   "why": "number of passes, stratified and emptied",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000.0,
+    "Q_report_before": 5511.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 51.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 5511.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 5511.0
+   }
+  },
+  {
+   "id": "reader-tiny-tank-1-pass-1",
+   "why": "1 L tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 0.25,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.25,
+    "Q_w_sto_unit_report": 1497.96475
+   }
+  },
+  {
+   "id": "reader-tiny-tank-1-pass-2",
+   "why": "1 L tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 1497.96475,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 0.25,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1497.96475,
+    "theta_entrant": 53.0,
+    "V_p": 0.25,
+    "Q_w_sto_unit_report": 1495.9295
+   }
+  },
+  {
+   "id": "reader-tiny-tank-1-pass-3",
+   "why": "1 L tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 1495.9295,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 0.25,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1495.9295,
+    "theta_entrant": 53.0,
+    "V_p": 0.25,
+    "Q_w_sto_unit_report": 1493.89425
+   }
+  },
+  {
+   "id": "reader-tiny-tank-1-pass-4",
+   "why": "1 L tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 1493.89425,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 0.25,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1493.89425,
+    "theta_entrant": 53.0,
+    "V_p": 0.25,
+    "Q_w_sto_unit_report": 1491.859
+   }
+  },
+  {
+   "id": "reader-tiny-tank-1-pass-5",
+   "why": "1 L tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 1491.859,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 0.25,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 1491.859,
+    "theta_entrant": 53.0,
+    "V_p": 0.25,
+    "Q_w_sto_unit_report": 1491.859
+   }
+  },
+  {
+   "id": "reader-huge-tank-1-pass-1",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 400000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 500.0,
+    "V_z": 25000.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 400000.0,
+    "theta_entrant": 53.0,
+    "V_p": 25000.0,
+    "Q_w_sto_unit_report": 196475.0
+   }
+  },
+  {
+   "id": "reader-huge-tank-1-pass-2",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 400000.0,
+    "Q_report_before": 196475.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 500.0,
+    "V_z": 25000.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 196475.0,
+    "theta_entrant": 53.0,
+    "V_p": 24134.0130205135,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-huge-tank-2-pass-1",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 600000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 500.0,
+    "V_z": 25000.0,
+    "theta_b4_before": 59.978331900258
+   },
+   "expect": {
+    "Q_w_sto_unit": 500000.0,
+    "theta_entrant": 53.0,
+    "V_p": 25000.0,
+    "Q_w_sto_unit_report": 297105.0
+   }
+  },
+  {
+   "id": "reader-huge-tank-2-pass-2",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 600000.0,
+    "Q_report_before": 297105.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 500.0,
+    "V_z": 25000.0,
+    "theta_b4_before": 59.978331900258
+   },
+   "expect": {
+    "Q_w_sto_unit": 297105.0,
+    "theta_entrant": 53.0,
+    "V_p": 25000.0,
+    "Q_w_sto_unit_report": 94210.0
+   }
+  },
+  {
+   "id": "reader-huge-tank-2-pass-3",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 600000.0,
+    "Q_report_before": 94210.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 500.0,
+    "V_z": 25000.0,
+    "theta_b4_before": 58.0866723989682
+   },
+   "expect": {
+    "Q_w_sto_unit": 94210.0,
+    "theta_entrant": 53.0,
+    "V_p": 15925.1495993779,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-no-condensation-1-pass-1",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 464.75
+   }
+  },
+  {
+   "id": "reader-no-condensation-1-pass-2",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 464.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 464.75,
+    "theta_entrant": 53.0,
+    "V_p": 57.0875813782091,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-no-condensation-2-pass-1",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 489.95
+   }
+  },
+  {
+   "id": "reader-no-condensation-2-pass-2",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 489.95,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 489.95,
+    "theta_entrant": 53.0,
+    "V_p": 60.9375388671924,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-no-condensation-3-pass-1",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.4372110702847
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 628.38088131473
+   }
+  },
+  {
+   "id": "reader-no-condensation-3-pass-2",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 628.38088131473,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.9223168916065
+   },
+   "expect": {
+    "Q_w_sto_unit": 628.38088131473,
+    "theta_entrant": 53.0,
+    "V_p": 137.752842773241,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-no-condensation-4-pass-1",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.6330720961785
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2025.18428803609
+   }
+  },
+  {
+   "id": "reader-no-condensation-4-pass-2",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2025.18428803609,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 52.8967106343423
+   },
+   "expect": {
+    "Q_w_sto_unit": 2025.18428803609,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2025.18428803609
+   }
+  },
+  {
+   "id": "reader-only-positive-2-pass-1",
+   "why": "positive cold only, hour 9 (1) and hour 8 (0.8), September",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 5000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2989.95
+   }
+  },
+  {
+   "id": "reader-only-positive-2-pass-2",
+   "why": "positive cold only, hour 9 (1) and hour 8 (0.8), September",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 2989.95,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.7164230438521
+   },
+   "expect": {
+    "Q_w_sto_unit": 2989.95,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1909.4
+   }
+  },
+  {
+   "id": "reader-only-positive-2-pass-3",
+   "why": "positive cold only, hour 9 (1) and hour 8 (0.8), September",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 1909.4,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.3896818572657
+   },
+   "expect": {
+    "Q_w_sto_unit": 1909.4,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1214.6
+   }
+  },
+  {
+   "id": "reader-only-positive-2-pass-4",
+   "why": "positive cold only, hour 9 (1) and hour 8 (0.8), September",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 1214.6,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.3896818572657
+   },
+   "expect": {
+    "Q_w_sto_unit": 1214.6,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 519.8
+   }
+  },
+  {
+   "id": "reader-only-positive-2-pass-5",
+   "why": "positive cold only, hour 9 (1) and hour 8 (0.8), September",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 519.8,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 519.8,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 519.8
+   }
+  },
+  {
+   "id": "reader-only-negative-2-pass-3",
+   "why": "negative cold only, hours 23 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 1909.4,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.461049011178
+   },
+   "expect": {
+    "Q_w_sto_unit": 1909.4,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1484.6
+   }
+  },
+  {
+   "id": "reader-only-negative-2-pass-4",
+   "why": "negative cold only, hours 23 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 1484.6,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.461049011178
+   },
+   "expect": {
+    "Q_w_sto_unit": 1484.6,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1059.8
+   }
+  },
+  {
+   "id": "reader-only-negative-2-pass-5",
+   "why": "negative cold only, hours 23 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5000.0,
+    "Q_report_before": 1059.8,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 1059.8,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1059.8
+   }
+  },
+  {
+   "id": "reader-mixing-i1-1-pass-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 464.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 464.75,
+    "theta_entrant": 53.0,
+    "V_p": 66.6021782745772,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2-pass-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.7442390369733
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1992.8625
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2-pass-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 1992.8625,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.7442390369733
+   },
+   "expect": {
+    "Q_w_sto_unit": 1992.8625,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1485.725
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2-pass-3",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 1485.725,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.7442390369733
+   },
+   "expect": {
+    "Q_w_sto_unit": 1485.725,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 978.5875
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2-pass-4",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 978.5875,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.7442390369733
+   },
+   "expect": {
+    "Q_w_sto_unit": 978.5875,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 471.45
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2-pass-5",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 471.45,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 471.45,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 471.45
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3-pass-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.3111038919271
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2409.54654342218
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3-pass-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2409.54654342218,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.3111038919271
+   },
+   "expect": {
+    "Q_w_sto_unit": 2409.54654342218,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2319.09308684437
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3-pass-3",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2319.09308684437,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.3111038919271
+   },
+   "expect": {
+    "Q_w_sto_unit": 2319.09308684437,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2228.63963026655
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3-pass-4",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2228.63963026655,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.3111038919271
+   },
+   "expect": {
+    "Q_w_sto_unit": 2228.63963026655,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2138.18617368874
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3-pass-5",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2138.18617368874,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 2138.18617368874,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2138.18617368874
+   }
+  },
+  {
+   "id": "reader-mixing-i2-2-pass-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 51.235339638865
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-mixing-i2-2-pass-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2500.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 51.235339638865
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-mixing-i2-3-pass-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 44.2879924203497
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-mixing-i2-3-pass-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2500.0,
+    "Q_report_before": 2500.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 44.2879924203497
+   },
+   "expect": {
+    "Q_w_sto_unit": 2500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 2500.0
+   }
+  },
+  {
+   "id": "reader-losses-loop-j1-1-pass-1",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 500.0,
+    "theta_entrant": 53.0,
+    "V_p": 214.961306964746,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-losses-loop-j1-2-pass-1",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 54.9909716251075
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-losses-loop-j2-2-pass-1",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.0864144453998
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-1-pass-1",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 6000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 3964.75
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-1-pass-2",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 3964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 3964.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1929.5
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-1-pass-3",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 1929.5,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1929.5,
+    "theta_entrant": 53.0,
+    "V_p": 237.010195307702,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-2-pass-1",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.5666380051591
+   },
+   "expect": {
+    "Q_w_sto_unit": 3000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1090.75
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-2-pass-2",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 1090.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.2992261392949
+   },
+   "expect": {
+    "Q_w_sto_unit": 1090.75,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 131.5
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-2-pass-3",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 131.5,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.2992261392949
+   },
+   "expect": {
+    "Q_w_sto_unit": 131.5,
+    "theta_entrant": 53.0,
+    "V_p": 34.2715663278603,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-losses-sign-l1-1-pass-1",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 33.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1500.0
+   }
+  },
+  {
+   "id": "reader-losses-sign-l1-1-pass-2",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 1500.0,
+    "Q_report_before": 1500.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 33.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1500.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 1500.0
+   }
+  },
+  {
+   "id": "reader-losses-sign-l1-2-pass-1",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 32.9690455717971
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-recharge-test-m1-2-pass-1",
+   "why": "four hours without demand",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-all-1-pass-1",
+   "why": "heating asks more than is above Tch_max; T4 far below before mixing",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 1000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1000.0,
+    "theta_entrant": 53.0,
+    "V_p": 122.835032551284,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-stratified-1-pass-1",
+   "why": "lower zones under Tch_max: the two top zones end exactly at Tch_max before the recharge",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 58.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-shared-power-1-pass-1",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 3000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 964.75
+   }
+  },
+  {
+   "id": "reader-shared-power-1-pass-2",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3000.0,
+    "Q_report_before": 964.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 964.75,
+    "theta_entrant": 53.0,
+    "V_p": 118.505097653851,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-shared-power-2-pass-1",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.1239896818573
+   },
+   "expect": {
+    "Q_w_sto_unit": 4000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 3382.45
+   }
+  },
+  {
+   "id": "reader-shared-power-2-pass-2",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 3382.45,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.1239896818573
+   },
+   "expect": {
+    "Q_w_sto_unit": 3382.45,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2764.9
+   }
+  },
+  {
+   "id": "reader-shared-power-2-pass-3",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 2764.9,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.1239896818573
+   },
+   "expect": {
+    "Q_w_sto_unit": 2764.9,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2147.35
+   }
+  },
+  {
+   "id": "reader-shared-power-2-pass-4",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 2147.35,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.1239896818573
+   },
+   "expect": {
+    "Q_w_sto_unit": 2147.35,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1529.8
+   }
+  },
+  {
+   "id": "reader-shared-power-2-pass-5",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4000.0,
+    "Q_report_before": 1529.8,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 1529.8,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1529.8
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2-pass-1",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.9133276010318
+   },
+   "expect": {
+    "Q_w_sto_unit": 6000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 3989.95
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2-pass-2",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 3989.95,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.6459157351677
+   },
+   "expect": {
+    "Q_w_sto_unit": 3989.95,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2929.9
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2-pass-3",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 2929.9,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.6459157351677
+   },
+   "expect": {
+    "Q_w_sto_unit": 2929.9,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1869.85
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2-pass-4",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 1869.85,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 56.6459157351677
+   },
+   "expect": {
+    "Q_w_sto_unit": 1869.85,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 809.8
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2-pass-5",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 6000.0,
+    "Q_report_before": 809.8,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 809.8,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 809.8
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-2-pass-1",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 58.5633705932932
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-3-pass-1",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 30.0,
+    "V_z": 250.0,
+    "theta_b4_before": 57.5510300176923
+   },
+   "expect": {
+    "Q_w_sto_unit": 0.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-winter-day-1-pass-1",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 300.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 375.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 300.0,
+    "theta_entrant": 53.0,
+    "V_p": 36.8505097653851,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-winter-day-9-pass-1",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 375.0,
+    "theta_b4_before": 58.7201825399419
+   },
+   "expect": {
+    "Q_w_sto_unit": 3800.0,
+    "theta_entrant": 53.0,
+    "V_p": 375.0,
+    "Q_w_sto_unit_report": 1305.28538976784
+   }
+  },
+  {
+   "id": "reader-winter-day-9-pass-2",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 1305.28538976784,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 375.0,
+    "theta_b4_before": 58.7201825399419
+   },
+   "expect": {
+    "Q_w_sto_unit": 1305.28538976784,
+    "theta_entrant": 53.0,
+    "V_p": 196.207621968186,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-winter-day-14-pass-1",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2100.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 375.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 2100.0,
+    "theta_entrant": 53.0,
+    "V_p": 257.953568357696,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-winter-day-20-pass-1",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 5200.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 375.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 5000.0,
+    "theta_entrant": 53.0,
+    "V_p": 375.0,
+    "Q_w_sto_unit_report": 1947.125
+   }
+  },
+  {
+   "id": "reader-winter-day-20-pass-2",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5200.0,
+    "Q_report_before": 1947.125,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 375.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 1947.125,
+    "theta_entrant": 53.0,
+    "V_p": 239.175162756418,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-summer-day-1-pass-1",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 300.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 300.0,
+    "theta_entrant": 53.0,
+    "V_p": 36.8505097653851,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-summer-day-9-pass-1",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.5137896550934
+   },
+   "expect": {
+    "Q_w_sto_unit": 3800.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 3069.1156577816
+   }
+  },
+  {
+   "id": "reader-summer-day-9-pass-2",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 3069.1156577816,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.5137896550934
+   },
+   "expect": {
+    "Q_w_sto_unit": 3069.1156577816,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2338.2313155632
+   }
+  },
+  {
+   "id": "reader-summer-day-9-pass-3",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 2338.2313155632,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.5137896550934
+   },
+   "expect": {
+    "Q_w_sto_unit": 2338.2313155632,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 1607.3469733448
+   }
+  },
+  {
+   "id": "reader-summer-day-9-pass-4",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 1607.3469733448,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 55.5137896550934
+   },
+   "expect": {
+    "Q_w_sto_unit": 1607.3469733448,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 876.462631126397
+   }
+  },
+  {
+   "id": "reader-summer-day-9-pass-5",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3800.0,
+    "Q_report_before": 876.462631126397,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 53.0
+   },
+   "readings": {
+    "top-as-warm-as-the-water-that-returns": "a-whole-zone-goes-round"
+   },
+   "expect": {
+    "Q_w_sto_unit": 876.462631126397,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 876.462631126397
+   }
+  },
+  {
+   "id": "reader-summer-day-14-pass-1",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 2100.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 2100.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 64.75
+   }
+  },
+  {
+   "id": "reader-summer-day-14-pass-2",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2100.0,
+    "Q_report_before": 64.75,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 60.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 64.75,
+    "theta_entrant": 53.0,
+    "V_p": 7.95356835769562,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-summer-day-20-pass-1",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 5200.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.925709372313
+   },
+   "expect": {
+    "Q_w_sto_unit": 5000.0,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 2986.35
+   }
+  },
+  {
+   "id": "reader-summer-day-20-pass-2",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5200.0,
+    "Q_report_before": 2986.35,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 59.925709372313
+   },
+   "expect": {
+    "Q_w_sto_unit": 2986.35,
+    "theta_entrant": 53.0,
+    "V_p": 250.0,
+    "Q_w_sto_unit_report": 972.7
+   }
+  },
+  {
+   "id": "reader-summer-day-20-pass-3",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 5200.0,
+    "Q_report_before": 972.7,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 5.0,
+    "V_z": 250.0,
+    "theta_b4_before": 58.2920034393809
+   },
+   "expect": {
+    "Q_w_sto_unit": 972.7,
+    "theta_entrant": 53.0,
+    "V_p": 158.044389562279,
+    "Q_w_sto_unit_report": 0.0
+   }
+  },
+  {
+   "id": "reader-twelve-months-1-pass-1",
+   "why": "every month, demand without end",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000.0,
+    "Q_report_before": 0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 50.0,
+    "V_z": 250.0,
+    "theta_b4_before": 20.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 9000.0
+   }
+  },
+  {
+   "id": "reader-twelve-months-1-pass-2",
+   "why": "every month, demand without end",
+   "origin": "independent-reading",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000.0,
+    "Q_report_before": 9000.0,
+    "theta_aval": 50.0,
+    "P_ech_ecs": 50.0,
+    "V_z": 250.0,
+    "theta_b4_before": 20.0
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000.0,
+    "theta_entrant": 53.0,
+    "V_p": 0.0,
+    "Q_w_sto_unit_report": 9000.0
+   }
+  },
+  {
+   "id": "part-of-the-top-zone",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000,
+    "theta_entrant": 20,
+    "V_p": 193.4651762682717,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "more-than-the-top-zone-holds",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 25000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 25000,
+    "theta_entrant": 20,
+    "V_p": 375,
+    "Q_w_sto_unit_report": 7555
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "exactly-the-top-zone",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 17445,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 17445,
+    "theta_entrant": 20,
+    "V_p": 375,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "more-than-the-exchanger-can-pass-on",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 45000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 12,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 12000,
+    "theta_entrant": 20,
+    "V_p": 257.9535683576956,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 12000
+   }
+  },
+  {
+   "id": "exactly-what-the-exchanger-can-pass-on",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 12000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 12,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 12000,
+    "theta_entrant": 20,
+    "V_p": 257.9535683576956,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 12000
+   }
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 0,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 0,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "top-just-warm-enough",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 20.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000,
+    "theta_entrant": 20,
+    "V_p": 375,
+    "Q_w_sto_unit_report": 8956.3875
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "top-as-warm-as-the-water-that-returns",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 20
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 9000
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "top-just-too-cool",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 19.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 9000
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "top-between-the-water-and-what-returns",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 18
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 9000
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "second-pass",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 4000,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 4000,
+    "theta_entrant": 20,
+    "V_p": 85.98452278589853,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "second-pass-beyond-the-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 4000,
+    "theta_aval": 17,
+    "P_ech_ecs": 2,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 4000,
+    "theta_entrant": 20,
+    "V_p": 85.98452278589853,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 2000
+   }
+  },
+  {
+   "id": "second-pass-with-nothing-left",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 0,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "second-pass-from-a-cool-zone",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 4000,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 15
+   },
+   "expect": {
+    "Q_w_sto_unit": 4000,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 4000
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": -1,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "rest-that-rounding-left-below-nothing",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000,
+    "Q_report_before": -1e-06,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "Q_w_sto_unit": 0,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9000,
+    "Q_report_before": -1,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-exchanger-without-power",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 0,
+    "V_z": 375,
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-tank-without-water",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9000,
+    "Q_report_before": 0,
+    "theta_aval": 17,
+    "P_ech_ecs": 30,
+    "V_z": 0,
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 63389,
+    "Q_report_before": 38341,
+    "theta_aval": 17,
+    "P_ech_ecs": 55,
+    "V_z": 868,
+    "theta_b4_before": 12.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 38341,
+    "theta_entrant": 20,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 38341
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 55000
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 46463,
+    "Q_report_before": 19967,
+    "theta_aval": 43.8,
+    "P_ech_ecs": 51,
+    "V_z": 1007,
+    "theta_b4_before": 13.6
+   },
+   "expect": {
+    "Q_w_sto_unit": 19967,
+    "theta_entrant": 46.8,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 19967
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 51000
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3525,
+    "Q_report_before": 8224,
+    "theta_aval": 31.5,
+    "P_ech_ecs": 31,
+    "V_z": 206,
+    "theta_b4_before": 50.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 8224,
+    "theta_entrant": 34.5,
+    "V_p": 206,
+    "Q_w_sto_unit_report": 4294.9208
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 31000
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 12458,
+    "Q_report_before": 8875,
+    "theta_aval": 13.3,
+    "P_ech_ecs": 20,
+    "V_z": 332,
+    "theta_b4_before": 38.2
+   },
+   "expect": {
+    "Q_w_sto_unit": 8875,
+    "theta_entrant": 16.3,
+    "V_p": 332,
+    "Q_w_sto_unit_report": 419.0596
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 20000
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 14517,
+    "Q_report_before": 6790,
+    "theta_aval": 26.9,
+    "P_ech_ecs": 54,
+    "V_z": 342,
+    "theta_b4_before": 41.4
+   },
+   "expect": {
+    "Q_w_sto_unit": 14517,
+    "theta_entrant": 29.9,
+    "V_p": 342,
+    "Q_w_sto_unit_report": 9942.921
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 54000
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 66593,
+    "Q_report_before": 34578,
+    "theta_aval": 15.2,
+    "P_ech_ecs": 24,
+    "V_z": 918,
+    "theta_b4_before": 61.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 34578,
+    "theta_entrant": 18.2,
+    "V_p": 680.3599150779862,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 24000
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 11731,
+    "Q_report_before": 1555,
+    "theta_aval": 42.9,
+    "P_ech_ecs": 61,
+    "V_z": 190,
+    "theta_b4_before": 47.7
+   },
+   "expect": {
+    "Q_w_sto_unit": 11731,
+    "theta_entrant": 45.9,
+    "V_p": 190,
+    "Q_w_sto_unit_report": 11333.254
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 61000
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 21038,
+    "Q_report_before": 41443,
+    "theta_aval": 13.2,
+    "P_ech_ecs": 21,
+    "V_z": 902,
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "Q_w_sto_unit": 21000,
+    "theta_entrant": 16.2,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 21000
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 21000
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 36067,
+    "Q_report_before": 6283,
+    "theta_aval": 22.4,
+    "P_ech_ecs": 67,
+    "V_z": 775,
+    "theta_b4_before": 34
+   },
+   "expect": {
+    "Q_w_sto_unit": 6283,
+    "theta_entrant": 25.4,
+    "V_p": 628.1869263532565,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 67000
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9380,
+    "Q_report_before": 9407,
+    "theta_aval": 37.1,
+    "P_ech_ecs": 21,
+    "V_z": 602,
+    "theta_b4_before": 51.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 9407,
+    "theta_entrant": 40.1,
+    "V_p": 602,
+    "Q_w_sto_unit_report": 1215.5258
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 21000
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 65312,
+    "Q_report_before": 16968,
+    "theta_aval": 43.9,
+    "P_ech_ecs": 71,
+    "V_z": 1008,
+    "theta_b4_before": 27.3
+   },
+   "expect": {
+    "Q_w_sto_unit": 65312,
+    "theta_entrant": 46.9,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 65312
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 71000
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 38568,
+    "Q_report_before": 29633,
+    "theta_aval": 32.6,
+    "P_ech_ecs": 59,
+    "V_z": 711,
+    "theta_b4_before": 48.6
+   },
+   "expect": {
+    "Q_w_sto_unit": 38568,
+    "theta_entrant": 35.6,
+    "V_p": 711,
+    "Q_w_sto_unit_report": 27818.391
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 59000
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 13949,
+    "Q_report_before": 6476,
+    "theta_aval": 34.9,
+    "P_ech_ecs": 20,
+    "V_z": 607,
+    "theta_b4_before": 47.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 13949,
+    "theta_entrant": 37.9,
+    "V_p": 607,
+    "Q_w_sto_unit_report": 7171.9664
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 20000
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2721,
+    "Q_report_before": 3488,
+    "theta_aval": 44.2,
+    "P_ech_ecs": 12,
+    "V_z": 133,
+    "theta_b4_before": 51.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 3488,
+    "theta_entrant": 47.2,
+    "V_p": 133,
+    "Q_w_sto_unit_report": 2761.0087
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 12000
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 22225,
+    "Q_report_before": 30915,
+    "theta_aval": 18.1,
+    "P_ech_ecs": 56,
+    "V_z": 698,
+    "theta_b4_before": 38.2
+   },
+   "expect": {
+    "Q_w_sto_unit": 22225,
+    "theta_entrant": 21.1,
+    "V_p": 698,
+    "Q_w_sto_unit_report": 8343.6646
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 56000
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 52620,
+    "Q_report_before": 18644,
+    "theta_aval": 40.5,
+    "P_ech_ecs": 14,
+    "V_z": 1088,
+    "theta_b4_before": 50.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 14000,
+    "theta_entrant": 43.5,
+    "V_p": 1088,
+    "Q_w_sto_unit_report": 4636.4544
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 14000
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2089,
+    "Q_report_before": 2284,
+    "theta_aval": 21.5,
+    "P_ech_ecs": 76,
+    "V_z": 131,
+    "theta_b4_before": 48.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 2284,
+    "theta_entrant": 24.5,
+    "V_p": 81.82860418458012,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 76000
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 41555,
+    "Q_report_before": 31863,
+    "theta_aval": 37.1,
+    "P_ech_ecs": 38,
+    "V_z": 745,
+    "theta_b4_before": 52.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 38000,
+    "theta_entrant": 40.1,
+    "V_p": 745,
+    "Q_w_sto_unit_report": 26909.632
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 38000
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 69976,
+    "Q_report_before": 44645,
+    "theta_aval": 29.7,
+    "P_ech_ecs": 41,
+    "V_z": 1065,
+    "theta_b4_before": 46.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 41000,
+    "theta_entrant": 32.7,
+    "V_p": 1065,
+    "Q_w_sto_unit_report": 23907.389
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 41000
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 4316,
+    "Q_report_before": 3057,
+    "theta_aval": 23.5,
+    "P_ech_ecs": 48,
+    "V_z": 208,
+    "theta_b4_before": 53.4
+   },
+   "expect": {
+    "Q_w_sto_unit": 4316,
+    "theta_entrant": 26.5,
+    "V_p": 137.95881053677996,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 48000
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 66524,
+    "Q_report_before": 9132,
+    "theta_aval": 19.6,
+    "P_ech_ecs": 45,
+    "V_z": 895,
+    "theta_b4_before": 27.7
+   },
+   "expect": {
+    "Q_w_sto_unit": 9132,
+    "theta_entrant": 22.6,
+    "V_p": 895,
+    "Q_w_sto_unit_report": 3823.4865
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 45000
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 15715,
+    "Q_report_before": 17983,
+    "theta_aval": 46.2,
+    "P_ech_ecs": 9,
+    "V_z": 413,
+    "theta_b4_before": 50.6
+   },
+   "expect": {
+    "Q_w_sto_unit": 9000,
+    "theta_entrant": 49.2,
+    "V_p": 413,
+    "Q_w_sto_unit_report": 8327.5534
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 9000
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 46182,
+    "Q_report_before": 43475,
+    "theta_aval": 41.3,
+    "P_ech_ecs": 5,
+    "V_z": 1067,
+    "theta_b4_before": 56.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 43475,
+    "theta_entrant": 44.3,
+    "V_p": 1067,
+    "Q_w_sto_unit_report": 28335.7638
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 5000
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 5911,
+    "Q_report_before": 30483,
+    "theta_aval": 27.5,
+    "P_ech_ecs": 39,
+    "V_z": 754,
+    "theta_b4_before": 19.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 5911,
+    "theta_entrant": 30.5,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 5911
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 39000
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 47055,
+    "Q_report_before": 21612,
+    "theta_aval": 26.1,
+    "P_ech_ecs": 70,
+    "V_z": 1132,
+    "theta_b4_before": 45
+   },
+   "expect": {
+    "Q_w_sto_unit": 21612,
+    "theta_entrant": 29.1,
+    "V_p": 1132,
+    "Q_w_sto_unit_report": 679.3956
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 70000
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 58640,
+    "Q_report_before": 2249,
+    "theta_aval": 39.6,
+    "P_ech_ecs": 65,
+    "V_z": 1035,
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "Q_w_sto_unit": 58640,
+    "theta_entrant": 42.6,
+    "V_p": 1035,
+    "Q_w_sto_unit_report": 46121.468
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 65000
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 48198,
+    "Q_report_before": 11799,
+    "theta_aval": 26.2,
+    "P_ech_ecs": 21,
+    "V_z": 914,
+    "theta_b4_before": 37.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 11799,
+    "theta_entrant": 29.2,
+    "V_p": 914,
+    "Q_w_sto_unit_report": 3401.4422
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 21000
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 23031,
+    "Q_report_before": 18332,
+    "theta_aval": 50.9,
+    "P_ech_ecs": 30,
+    "V_z": 668,
+    "theta_b4_before": 56.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 23031,
+    "theta_entrant": 53.9,
+    "V_p": 668,
+    "Q_w_sto_unit_report": 21011.1016
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 19960,
+    "Q_report_before": 20405,
+    "theta_aval": 13.3,
+    "P_ech_ecs": 22,
+    "V_z": 539,
+    "theta_b4_before": 15.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 19960,
+    "theta_entrant": 16.3,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 19960
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 22000
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 13761,
+    "Q_report_before": 3064,
+    "theta_aval": 40.7,
+    "P_ech_ecs": 66,
+    "V_z": 353,
+    "theta_b4_before": 42.7
+   },
+   "expect": {
+    "Q_w_sto_unit": 3064,
+    "theta_entrant": 43.7,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 3064
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 66000
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 30619,
+    "Q_report_before": 4665,
+    "theta_aval": 44.2,
+    "P_ech_ecs": 58,
+    "V_z": 484,
+    "theta_b4_before": 45.7
+   },
+   "expect": {
+    "Q_w_sto_unit": 4665,
+    "theta_entrant": 47.2,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 4665
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 58000
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 14565,
+    "Q_report_before": 34301,
+    "theta_aval": 16,
+    "P_ech_ecs": 21,
+    "V_z": 1018,
+    "theta_b4_before": 51.2
+   },
+   "expect": {
+    "Q_w_sto_unit": 14565,
+    "theta_entrant": 19,
+    "V_p": 388.9330976324883,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 21000
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2402,
+    "Q_report_before": 24888,
+    "theta_aval": 17.6,
+    "P_ech_ecs": 40,
+    "V_z": 622,
+    "theta_b4_before": 50.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 24888,
+    "theta_entrant": 20.6,
+    "V_p": 622,
+    "Q_w_sto_unit_report": 2969.4042
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 40000
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3374,
+    "Q_report_before": 21155,
+    "theta_aval": 12.5,
+    "P_ech_ecs": 38,
+    "V_z": 927,
+    "theta_b4_before": 35.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 3374,
+    "theta_entrant": 15.5,
+    "V_p": 142.2116568037361,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 38000
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3818,
+    "Q_report_before": 25283,
+    "theta_aval": 46.1,
+    "P_ech_ecs": 40,
+    "V_z": 573,
+    "theta_b4_before": 20.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 3818,
+    "theta_entrant": 49.1,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 3818
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 40000
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 410,
+    "Q_report_before": 1579,
+    "theta_aval": 49.2,
+    "P_ech_ecs": 40,
+    "V_z": 411,
+    "theta_b4_before": 58
+   },
+   "expect": {
+    "Q_w_sto_unit": 410,
+    "theta_entrant": 52.2,
+    "V_p": 60.782162658997244,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 40000
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 846,
+    "Q_report_before": 16392,
+    "theta_aval": 41.8,
+    "P_ech_ecs": 21,
+    "V_z": 500,
+    "theta_b4_before": 54.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 16392,
+    "theta_entrant": 44.8,
+    "V_p": 500,
+    "Q_w_sto_unit_report": 10577
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 21000
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 38916,
+    "Q_report_before": 21282,
+    "theta_aval": 45.9,
+    "P_ech_ecs": 27,
+    "V_z": 557,
+    "theta_b4_before": 55.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 27000,
+    "theta_entrant": 48.9,
+    "V_p": 557,
+    "Q_w_sto_unit_report": 22983.6958
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 27000
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 9098,
+    "Q_report_before": 23689,
+    "theta_aval": 46.1,
+    "P_ech_ecs": 28,
+    "V_z": 746,
+    "theta_b4_before": 16.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 9098,
+    "theta_entrant": 49.1,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 9098
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 28000
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 27786,
+    "Q_report_before": 23107,
+    "theta_aval": 46,
+    "P_ech_ecs": 68,
+    "V_z": 786,
+    "theta_b4_before": 38.3
+   },
+   "expect": {
+    "Q_w_sto_unit": 27786,
+    "theta_entrant": 49,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 27786
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 68000
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 60489,
+    "Q_report_before": 22034,
+    "theta_aval": 46.1,
+    "P_ech_ecs": 79,
+    "V_z": 847,
+    "theta_b4_before": 41.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 60489,
+    "theta_entrant": 49.1,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 60489
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 79000
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 10539,
+    "Q_report_before": 4331,
+    "theta_aval": 15.4,
+    "P_ech_ecs": 43,
+    "V_z": 146,
+    "theta_b4_before": 13.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 10539,
+    "theta_entrant": 18.4,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 10539
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 43000
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 7145,
+    "Q_report_before": 5662,
+    "theta_aval": 51.5,
+    "P_ech_ecs": 61,
+    "V_z": 221,
+    "theta_b4_before": 60.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 7145,
+    "theta_entrant": 54.5,
+    "V_p": 221,
+    "Q_w_sto_unit_report": 5705.6712
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 61000
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 4461,
+    "Q_report_before": 25113,
+    "theta_aval": 30.4,
+    "P_ech_ecs": 46,
+    "V_z": 642,
+    "theta_b4_before": 42.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 25113,
+    "theta_entrant": 33.4,
+    "V_p": 642,
+    "Q_w_sto_unit_report": 18019.863
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 46000
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 24192,
+    "Q_report_before": 29075,
+    "theta_aval": 42.6,
+    "P_ech_ecs": 56,
+    "V_z": 760,
+    "theta_b4_before": 54.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 24192,
+    "theta_entrant": 45.6,
+    "V_p": 760,
+    "Q_w_sto_unit_report": 16679.02
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 56000
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3607,
+    "Q_report_before": 9860,
+    "theta_aval": 30.9,
+    "P_ech_ecs": 21,
+    "V_z": 238,
+    "theta_b4_before": 36.4
+   },
+   "expect": {
+    "Q_w_sto_unit": 3607,
+    "theta_entrant": 33.9,
+    "V_p": 238,
+    "Q_w_sto_unit_report": 2915.015
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 21000
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 51357,
+    "Q_report_before": 18371,
+    "theta_aval": 22.3,
+    "P_ech_ecs": 74,
+    "V_z": 1140,
+    "theta_b4_before": 60.4
+   },
+   "expect": {
+    "Q_w_sto_unit": 18371,
+    "theta_entrant": 25.3,
+    "V_p": 450.0346632762798,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 74000
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 54131,
+    "Q_report_before": 5261,
+    "theta_aval": 45.9,
+    "P_ech_ecs": 43,
+    "V_z": 1058,
+    "theta_b4_before": 53.4
+   },
+   "expect": {
+    "Q_w_sto_unit": 5261,
+    "theta_entrant": 48.9,
+    "V_p": 1005.2546097258049,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 43000
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 45372,
+    "Q_report_before": 16352,
+    "theta_aval": 35.4,
+    "P_ech_ecs": 34,
+    "V_z": 849,
+    "theta_b4_before": 14.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 16352,
+    "theta_entrant": 38.4,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 16352
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 34000
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 60462,
+    "Q_report_before": 17557,
+    "theta_aval": 42.6,
+    "P_ech_ecs": 31,
+    "V_z": 819,
+    "theta_b4_before": 53.6
+   },
+   "expect": {
+    "Q_w_sto_unit": 17557,
+    "theta_entrant": 45.6,
+    "V_p": 819,
+    "Q_w_sto_unit_report": 9937.024
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 31000
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 4195,
+    "Q_report_before": 107,
+    "theta_aval": 31.6,
+    "P_ech_ecs": 34,
+    "V_z": 296,
+    "theta_b4_before": 37.2
+   },
+   "expect": {
+    "Q_w_sto_unit": 4195,
+    "theta_entrant": 34.6,
+    "V_p": 296,
+    "Q_w_sto_unit_report": 3299.9552
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 34000
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 28106,
+    "Q_report_before": 10972,
+    "theta_aval": 12.4,
+    "P_ech_ecs": 10,
+    "V_z": 430,
+    "theta_b4_before": 41.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 10000,
+    "theta_entrant": 15.4,
+    "V_p": 325.69894994658534,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 10000
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 112,
+    "Q_report_before": 226,
+    "theta_aval": 19.8,
+    "P_ech_ecs": 30,
+    "V_z": 109,
+    "theta_b4_before": 43.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 226,
+    "theta_entrant": 22.8,
+    "V_p": 9.2535724521967,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 30000
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 16891,
+    "Q_report_before": 2094,
+    "theta_aval": 34.6,
+    "P_ech_ecs": 79,
+    "V_z": 301,
+    "theta_b4_before": 42.7
+   },
+   "expect": {
+    "Q_w_sto_unit": 2094,
+    "theta_entrant": 37.6,
+    "V_p": 301,
+    "Q_w_sto_unit_report": 308.6787
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 79000
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2934,
+    "Q_report_before": 3891,
+    "theta_aval": 14.8,
+    "P_ech_ecs": 5,
+    "V_z": 184,
+    "theta_b4_before": 41.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 3891,
+    "theta_entrant": 17.8,
+    "V_p": 139.402407566638,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 5000
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 23141,
+    "Q_report_before": 27051,
+    "theta_aval": 23,
+    "P_ech_ecs": 31,
+    "V_z": 650,
+    "theta_b4_before": 61.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 27051,
+    "theta_entrant": 26,
+    "V_p": 650,
+    "Q_w_sto_unit_report": 214.775
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 31000
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 58218,
+    "Q_report_before": 3781,
+    "theta_aval": 26.6,
+    "P_ech_ecs": 65,
+    "V_z": 1095,
+    "theta_b4_before": 61.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 3781,
+    "theta_entrant": 29.6,
+    "V_p": 100.65247079055182,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 65000
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 15714,
+    "Q_report_before": 8292,
+    "theta_aval": 43,
+    "P_ech_ecs": 27,
+    "V_z": 286,
+    "theta_b4_before": 55
+   },
+   "expect": {
+    "Q_w_sto_unit": 8292,
+    "theta_entrant": 46,
+    "V_p": 286,
+    "Q_w_sto_unit_report": 5298.438
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 27000
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 22441,
+    "Q_report_before": 18312,
+    "theta_aval": 28.9,
+    "P_ech_ecs": 74,
+    "V_z": 412,
+    "theta_b4_before": 40.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 22441,
+    "theta_entrant": 31.9,
+    "V_p": 412,
+    "Q_w_sto_unit_report": 18176.5116
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 74000
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 28921,
+    "Q_report_before": 18412,
+    "theta_aval": 27.4,
+    "P_ech_ecs": 34,
+    "V_z": 465,
+    "theta_b4_before": 41.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 28921,
+    "theta_entrant": 30.4,
+    "V_p": 465,
+    "Q_w_sto_unit_report": 22755.937
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 34000
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 25684,
+    "Q_report_before": 18415,
+    "theta_aval": 21.5,
+    "P_ech_ecs": 11,
+    "V_z": 438,
+    "theta_b4_before": 11.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 18415,
+    "theta_entrant": 24.5,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 18415
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 11000
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 3654,
+    "Q_report_before": 270,
+    "theta_aval": 41.8,
+    "P_ech_ecs": 36,
+    "V_z": 89,
+    "theta_b4_before": 30.1
+   },
+   "expect": {
+    "Q_w_sto_unit": 3654,
+    "theta_entrant": 44.8,
+    "V_p": 0,
+    "Q_w_sto_unit_report": 3654
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 36000
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 29304,
+    "Q_report_before": 974,
+    "theta_aval": 30.4,
+    "P_ech_ecs": 35,
+    "V_z": 437,
+    "theta_b4_before": 49.2
+   },
+   "expect": {
+    "Q_w_sto_unit": 974,
+    "theta_entrant": 33.4,
+    "V_p": 53.00564885662353,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 35000
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 11031,
+    "Q_report_before": 23487,
+    "theta_aval": 14,
+    "P_ech_ecs": 39,
+    "V_z": 595,
+    "theta_b4_before": 18.5
+   },
+   "expect": {
+    "Q_w_sto_unit": 11031,
+    "theta_entrant": 17,
+    "V_p": 595,
+    "Q_w_sto_unit_report": 9993.0225
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 39000
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 35145,
+    "Q_report_before": 5179,
+    "theta_aval": 15.5,
+    "P_ech_ecs": 51,
+    "V_z": 725,
+    "theta_b4_before": 28.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 5179,
+    "theta_entrant": 18.5,
+    "V_p": 432.34353738657137,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 51000
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 3556,
+    "Q_report_before": 14599,
+    "theta_aval": 30.9,
+    "P_ech_ecs": 54,
+    "V_z": 662,
+    "theta_b4_before": 61.2
+   },
+   "expect": {
+    "Q_w_sto_unit": 14599,
+    "theta_entrant": 33.9,
+    "V_p": 459.81247185030503,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 54000
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2615,
+    "Q_report_before": 11013,
+    "theta_aval": 46.7,
+    "P_ech_ecs": 8,
+    "V_z": 269,
+    "theta_b4_before": 55.6
+   },
+   "expect": {
+    "Q_w_sto_unit": 11013,
+    "theta_entrant": 49.7,
+    "V_p": 269,
+    "Q_w_sto_unit_report": 9167.2027
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 8000
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "passage": "first",
+    "Q_req_ecs": 12943,
+    "Q_report_before": 24257,
+    "theta_aval": 37.1,
+    "P_ech_ecs": 47,
+    "V_z": 536,
+    "theta_b4_before": 56.8
+   },
+   "expect": {
+    "Q_w_sto_unit": 12943,
+    "theta_entrant": 40.1,
+    "V_p": 536,
+    "Q_w_sto_unit_report": 2532.7544
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 47000
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 9068,
+    "Q_report_before": 7023,
+    "theta_aval": 24.7,
+    "P_ech_ecs": 74,
+    "V_z": 173,
+    "theta_b4_before": 42
+   },
+   "expect": {
+    "Q_w_sto_unit": 7023,
+    "theta_entrant": 27.7,
+    "V_p": 173,
+    "Q_w_sto_unit_report": 4145.8543
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 74000
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 51940,
+    "Q_report_before": 25959,
+    "theta_aval": 19.8,
+    "P_ech_ecs": 66,
+    "V_z": 724,
+    "theta_b4_before": 53.9
+   },
+   "expect": {
+    "Q_w_sto_unit": 25959,
+    "theta_entrant": 22.8,
+    "V_p": 717.7081115752862,
+    "Q_w_sto_unit_report": 0
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 66000
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "passage": "later",
+    "Q_req_ecs": 2433,
+    "Q_report_before": 10658,
+    "theta_aval": 49.8,
+    "P_ech_ecs": 20,
+    "V_z": 468,
+    "theta_b4_before": 61.6
+   },
+   "expect": {
+    "Q_w_sto_unit": 10658,
+    "theta_entrant": 52.8,
+    "V_p": 468,
+    "Q_w_sto_unit_report": 5868.3008
+   },
+   "intermediate": {
+    "P_ech_dispo_ecs": 20000
+   }
+  }
+ ]
+}

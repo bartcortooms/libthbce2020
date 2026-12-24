@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 230 |
-| Contradictions | Two places in the text disagree | 810 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1111 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 495 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 236 |
+| Contradictions | Two places in the text disagree | 818 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1135 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 504 |
 
 ## Errors
 
@@ -955,6 +955,17 @@ Status: No official correction known.
 
 Status: No official correction known.
 
+### Where does the real power of the condenser come from?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `power-of-the-condenser` · Eqs. 3357 and 3358, p. 1833, with Table 421, p. 1827
+
+- `stated-by-the-maker` **(chosen)**: It is the power that the maker of the cold rooms states, the only power that is entered.
+- `as-printed`: Each of the two equations takes it from the other. Nothing can be calculated.
+
+In 2012: The annex of 2018 prints P_condensation_constructeur on the right side of the first equation (p. 10).
+
+Status: No official answer known for 2020. The previous official text prints it.
+
 ### If the machine works for the heating and also cools, does the cold lower or raise the heat that it takes outside?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `cold-in-the-heat-at-the-source` · The corrected rejection, Eq. 979, p. 652
@@ -976,6 +987,63 @@ Status: No official answer known.
 In 2012: Page 627 prints the same 4.
 
 Status: The text itself settles it.
+
+### In which unit is Pcond_dispo, and how is it compared with a heat in Wh?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `kilowatts-and-watts` · Step E4, p. 1850, with Table 424, p. 1841
+
+- `watts-during-one-hour` **(chosen)**: In W, as Table 424 says. The powers in kW are turned into W, and hold during one hour.
+- `as-printed`: It gets the number of kilowatts. A cold store of 50 kW then gives at most 50 Wh in an hour.
+
+In 2012: The annex for Th-BCE 2012 has the same units (pp. 6 and 15).
+
+Status: Shown from the units. No official correction known.
+
+### How can the power of the exchanger in kW be the limit of a heat in Wh?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `kilowatts-and-watt-hours` · The first box of step E1, p. 1847, with Table 423, pp. 1839 and 1840
+
+- `heat-in-one-hour` **(chosen)**: Turn it into watts. In one hour the exchanger passes on at most that power times one hour.
+- `as-printed`: Compare the two numbers as they stand. An exchanger of 30 kW then gives at most 30 Wh in an hour.
+
+In 2012: The annex for Th-BCE 2012 has the same units (pp. 4, 5 and 11).
+
+Status: Shown from the units. No official correction known.
+
+### What happens if the top of the tank is exactly as warm as the water that would come back?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `top-as-warm-as-the-water-that-returns` · The test T4(i−1) ≥ θaval + ΔTech and the volume below it, p. 1847
+
+- `gives-nothing` **(chosen)**: The tank gives nothing, as if the top were cooler.
+- `a-whole-zone-goes-round`: The volume is without limit, so the smallest zone limits it. A whole zone goes round and gives no heat, but the zones move up.
+- `as-printed`: The volume is the heat divided by 0. Nothing can be calculated.
+
+In 2012: The annex for Th-BCE 2012 prints the same test (p. 11).
+
+Status: Shown from the formula. No official correction known.
+
+### Does the top zone lose heat too?
+
+[Heat that a tank warmed by refrigeration loses in one hour](components/refrigeration-tank-losses.yaml), `losses-of-the-top-zone` · The loop of step E2, p. 1848, against Eqs. 3386 and 3387, p. 1843
+
+- `like-the-others` **(chosen)**: Yes. All four zones lose heat.
+- `none`: No. The loop raises z before it asks whether z is 4, and so ends before that zone.
+
+In 2012: The annex for Th-BCE 2012 draws the same loop (p. 12).
+
+Status: No official correction known. The text around it settles it.
+
+### How long does the pump of the exchanger run?
+
+[Results of a tank warmed by refrigeration in one hour](components/refrigeration-tank-totals.yaml), `kilowatts-and-watt-hours` · Waux_pro on p. 1846, with Pech_ecs in kW on p. 1839
+
+- `heat-divided-by-the-power` **(chosen)**: The heat divided by the power of the exchanger, both in W and Wh.
+- `as-printed`: The heat in Wh divided by the power in kW, a thousand times as long. A full hour of a pump of 100 W then costs 100 kWh.
+- `whole-hour`: The whole hour if any heat is given.
+
+In 2012: The annex for Th-BCE 2012 has the same formula and units (pp. 4 and 10).
+
+Status: Shown from the units. No official correction known.
 
 ### How do the resistance of the insulation and the 0.02 beside it get the same unit?
 
@@ -5308,6 +5376,86 @@ Status: The definition settles it. No official answer known.
 
 Status: No official answer known.
 
+### In which hours do the cold rooms give heat?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `hours-of-the-cold-rooms` · The first paragraph of 16.23.4.1, p. 1829, against the condition above Eq. 3361, p. 1833
+
+- `until-21` **(chosen)**: From 7 to 12 h and from 15 to 21 h, eleven hours a day.
+- `until-20`: From 7 to 12 h and from 15 to 20 h, ten hours a day.
+- `both-ends-count`: In the hours that start at 7, 8, 9, 10, 11 and 12 h, and at 15 h up to 21 h, thirteen hours a day. The limits are then numbers of hours and both count.
+- `both-ends-count-by-the-end`: In the hours that end at 7 up to 12 h, and at 15 up to 21 h. These start at 6 up to 11 h, and at 14 up to 20 h, thirteen hours a day.
+- `no-end-counts`: In the hours that start after 7 and before 12 h, and after 15 and before 21 h, nine hours a day.
+
+In 2012: The annex of 2018 has the same two sentences, on pp. 4 and 10.
+
+Status: No official answer known.
+
+### From which flow does the pump take its greatest power?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `flow-of-the-greatest-pump-power` · Eqs. 3363, 3368 and 3369, p. 1834, against Figure 235, p. 1830, and Eqs. 3347, 3351 and 3355, p. 1832
+
+- `flow-of-this-installation` **(chosen)**: From the flow limit of Eq. 3363, which follows from the condenser. A small condenser then runs the pump at its greatest power with a small flow.
+- `flow-of-the-table`: From 1000, 400 or 2000 kg/h, by the size of the machine, as the figure draws it.
+
+In 2012: The annex of 2018 prints the same formulas and the same figure (pp. 5, 9 and 11).
+
+Status: No official answer known.
+
+### Where does the warmed water enter the tank?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `where-the-heat-enters` · The introduction, p. 1825, against pp. 1098 and 1156
+
+- `by-the-kind-of-tank` **(chosen)**: At the top, through pipes, at 55 °C, if the four zones are for this heater alone. If the backup is inside the same tank, the heat goes into the lowest zone, as for any other main heater.
+- `always-lowest-zone`: Into the lowest zone, for every tank.
+- `always-at-the-top`: At the top, also in a tank with the backup inside. The backup then has less to do.
+
+Status: No official answer known.
+
+### Is the heat the lower of the demand and the warming of the water, or do the brackets of Eq. 3343 hold?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `brackets-of-the-minimum` · Eq. 3343, p. 1831, against Eqs. 3365 and 3366, p. 1834
+
+- `lower-of-two-powers` **(chosen)**: The lower of the demand and the heat that the flow brings from θaval to 55 °C.
+- `brackets-as-printed`: The lower of 1.16 times the flow, and the warming times the demand. The two do not have the same unit.
+
+In 2012: The annex of 2018 prints this equation with the semicolon after the warming (p. 5).
+
+Status: The text itself settles it.
+
+### Is the time that the machine works the whole hour, or the share of the flow?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `time-that-it-works` · Eqs. 3375 and 3376, p. 1835, against Eq. 3341, p. 1830, and Table 421, pp. 1828 and 1829
+
+- `always-one` **(chosen)**: Always 1, also in an hour without heat.
+- `share-of-the-flow`: The flow divided by the flow limit, and 0 without a flow.
+- `one-while-it-works`: 1 in an hour with heat and 0 in any other.
+
+In 2012: The annex of 2018 prints the same (p. 12).
+
+Status: No official answer known.
+
+### Is the electricity of the pump and the control the use of the machine, or that of its auxiliaries?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `name-of-the-electricity` · Eqs. 3372, 3377 and 3380, p. 1835, against Waux_pro in Table 421, p. 1828
+
+- `use-of-the-machine` **(chosen)**: It is in Qcons, and Waux_pro is 0.
+- `auxiliaries`: It is in Waux_pro, and Qcons is 0.
+
+In 2012: The annex of 2018 prints the same (p. 12).
+
+Status: The text itself settles it.
+
+### Does a kilogram of water hold 1.16 or 1.163 Wh for each kelvin?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `heat-that-water-holds` · Eqs. 3339 to 3365, pp. 1830 to 1834, against Table 281, p. 1090
+
+- `sheet-value` **(chosen)**: 1.16, as this sheet prints it.
+- `general-value`: 1.163, as in the tank that receives the water.
+
+In 2012: The annex of 2018 prints 1.16 too (pp. 4 and 11).
+
+Status: The text itself settles it.
+
 ### Is a machine of these two kinds asked for heat in an hour in which it cooled?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `machine-that-has-cooled` · Eq. 1026, p. 677, with p. 680, against pp. 650 to 652 and 668 and the note on p. 677
@@ -5487,6 +5635,15 @@ Status: No official correction known. The rule in words and two drawings agree.
 - `no-heat-at-all`: On standby no heat counts, because it is not recovered. A small demand is asked again in the next hour.
 
 Status: No official answer known. The sentences around the equation support the choice.
+
+### Can a zone that is colder than the room gain heat from it?
+
+[Heat that a tank warmed by refrigeration loses in one hour](components/refrigeration-tank-losses.yaml), `losses-of-a-cold-tank` · Eq. 3386, p. 1843, and step E2, p. 1848, against Table 423, p. 1840
+
+- `it-can` **(chosen)**: Yes. The loss is then negative.
+- `never-below-0`: No. The loss is cut off at 0, the lowest value that Table 423 allows.
+
+Status: No official answer known.
 
 ### Which part of the ducts loses heat outside the heated rooms, 0.75 or the part that the leaks use?
 
@@ -14390,6 +14547,121 @@ Status: No official answer known.
 
 Status: The text itself settles it. No official answer known.
 
+### Are these hours legal time, and do they hold on every day?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `clock-of-the-cold-rooms` · The condition on p. 1833
+
+- `legal-time-every-day` **(chosen)**: Yes. They follow the clock on the wall, on every day of the year.
+- `utc`: They are hours of the weather, in UTC, so one or two hours later on the clock.
+- `open-days-only`: They hold only on days on which the restaurant is open.
+
+In 2012: The annex of 2018 does not say it either (p. 10).
+
+Status: No official answer known.
+
+### Do the pump and the control use electricity in hours without heat from the cold rooms?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `pump-when-nothing-is-taken` · Eqs. 3367 and 3370, p. 1834, with the conditions on p. 1833
+
+- `power-without-flow` **(chosen)**: Yes, in every hour of the year, also if the tank asks for nothing or has 55 °C. The pump takes its power without flow, 17, 35 or 70 W, and the control 5 W.
+- `control-only`: The pump stands still. Only the control uses its 5 W.
+- `flow-of-the-last-working-hour`: Yes, and the pump keeps the flow that it had in the last hour with heat.
+- `nothing`: Neither uses anything.
+
+In 2012: The annex of 2018 prints the same (p. 11).
+
+Status: The text itself settles the power. The flow of 0 is ours.
+
+### Does the pump run for the whole hour if the tank asks for little heat?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `pump-with-a-small-demand` · Eqs. 3364 and 3366 to 3372, pp. 1834 and 1835
+
+- `whole-hour` **(chosen)**: Yes. A demand of 1 Wh costs as much electricity as a large one.
+- `time-needed`: It runs for the part of the hour that the heat needs, and rests for the other part.
+
+In 2012: The annex of 2018 prints the same (pp. 11 and 12).
+
+Status: The text itself settles it.
+
+### Who bears the electricity of the compressors that cool the cold rooms?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `electricity-of-the-cold-production` · 16.23 as a whole, with Eqs. 3372 and 3380, p. 1835
+
+- `not-counted` **(chosen)**: Nobody. The heat is free but for the pump and the control, and the compressors are counted nowhere.
+- `a-share-for-the-hot-water`: The hot water pays for a part of it. No page says how much.
+
+In 2012: The annex of 2018 has the same result (p. 12).
+
+Status: No official answer known. The formulas leave no other way.
+
+### What happens to heat that the condenser gives and the tank does not ask?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `heat-that-nobody-asks` · Eq. 3366, p. 1834
+
+- `thrown-away` **(chosen)**: It goes to the outdoor air through the condenser. It is not kept for a later hour and warms no rooms.
+- `kept`: It is kept for a later hour.
+
+Status: The text itself settles it.
+
+### Is the heat that is left over asked of the backup, or does the backup look at the tank?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `what-the-backup-must-give` · Eq. 3374, p. 1835, with p. 1825 and step 4 on p. 1161
+
+- `from-the-tank` **(chosen)**: The backup looks at the tank after this exchanger has warmed it. Nobody takes Q_rest.
+- `passed-on`: Q_rest is the demand on the backup in the same hour.
+
+In 2012: The annex of 2018 has the same words (p. 6).
+
+Status: No official answer known. The general sheet on tanks answers it.
+
+### Which temperature is θaval, that of the water from the bottom of the tank or a mean in the exchanger?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `water-that-returns-from-the-tank` · Eq. 3360, p. 1833, with pp. 1825 and 1829 and Table 421, p. 1827
+
+- `bottom-of-the-tank` **(chosen)**: That of the lowest zone, halfway between the start of the hour and the end of the draws.
+- `mean-in-the-exchanger`: The mean of the water that comes and the water that goes back, as for a heat pump on such a tank.
+- `raised-for-an-exchanger`: That of the lowest zone with the correction of p. 1161 for the exchanger of a tank. Pass theta_aval of exchanger-of-a-tank-heater.
+- `top-of-the-tank`: That of the hot water that leaves the tank.
+
+In 2012: The annex of 2018 has the same words (pp. 4 and 6).
+
+Status: No official answer known.
+
+### Does the size of the machine, 5 to 100 kW, limit the heat that it gives?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `limit-of-the-machine` · Table 421, pp. 1827 and 1829, and Eqs. 3346, 3350, 3354 and 3365
+
+- `flow-only` **(chosen)**: Only through the greatest flow of its pump. A machine of 5 kW at a condenser of 20 kW can give 18 kW.
+- `power-in-the-name`: It gives no more than the power in its name.
+- `puissancemax`: It gives no more than Puissancemax, 27, 45 or 130 W, which Table 421 calls the greatest power of the machine.
+
+In 2012: The annex of 2018 has the same table and formulas (pp. 8 to 11).
+
+Status: The text itself settles Puissancemax. No official answer known on the power in the name.
+
+### Do the pump and the control use electricity if the power of the condenser is 0?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `condenser-without-power` · The condition above Eq. 3358, p. 1833, with Eqs. 3367 and 3370, p. 1834
+
+- `nothing-is-calculated` **(chosen)**: No. Without a condenser there is no machine, and it gives and uses nothing.
+- `pump-at-rest`: Yes. The pump takes its power without flow, and the control 5 W, as in any hour without heat.
+
+In 2012: The annex of 2018 leaves the brace open too (p. 10).
+
+Status: No official answer known.
+
+### What does the number of equal exchangers do?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `several-equal-exchangers` · Rdim in Table 421, p. 1827
+
+- `share-the-demand` **(chosen)**: Each gets an equal part of the demand and has a condenser of its own. The results are then multiplied by their number.
+- `one-condenser-for-all`: The same, but the power of the condenser is that of all the cold rooms together, and is divided too.
+- `no-effect`: The number changes nothing, because no equation uses it.
+
+In 2012: The annex of 2018 names the number and does not use it (p. 6).
+
+Status: No official answer known.
+
 ### Does this sheet also hold for a machine in a cascade?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `machine-in-a-cascade` · Pages 680 and 681, against p. 651 and the note on p. 677
@@ -14801,6 +15073,153 @@ Status: No official answer known. Sheet 8.18 supports the choice.
 - `all-electricity`: For all electricity. It is 1 in service, as for every electric radiator.
 
 Status: No official answer known. The table supports the choice.
+
+### Who bears the electricity of the machines that cool the food?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `electricity-of-the-refrigeration` · 16.24 as a whole, with the results on pp. 1846 and 1851
+
+- `not-counted` **(chosen)**: Nobody. The heat is free but for the pump of the exchanger, and the machines are counted nowhere.
+- `a-share-for-the-heat`: The hot water and the heating pay for a part of it. No page says how much.
+
+In 2012: The annex for Th-BCE 2012 has the same results (pp. 10 and 16).
+
+Status: No official answer known. The formulas leave no other way.
+
+### What happens to heat of the condensers that the tank does not ask?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `heat-that-nobody-asks` · Steps E4 and C3, pp. 1850 and 1854
+
+- `lost` **(chosen)**: It is not used. It is not kept for a later hour and warms no rooms.
+- `kept`: It is kept for a later hour.
+
+Status: The text itself settles it.
+
+### Is hour 7 of the table the hour that ends at 7 or the one that starts at 7?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `start-or-end-of-the-hour` · The table on p. 1843, with Hleg in Table 424, p. 1840
+
+- `end`: The one that ends at 7.
+- `start` **(chosen)**: The one that starts at 7.
+
+In 2012: The annex for Th-BCE 2012 has the same table and the same words.
+
+Status: No official answer known.
+
+### Whose demand is Qreq_ecs, that of the hot water tank or that of the taps?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `who-asks-for-the-heat` · Table 422, p. 1836, with the introduction on the same page and step E1, p. 1847
+
+- `hot-water-tank` **(chosen)**: That of the hot water tank. Its thermostat asks this system, as the main heater of the tank.
+- `taps`: That of the generation, for the hot water that is drawn in this hour. The system then heats that water while it runs, without a tank for it.
+
+In 2012: The annex for Th-BCE 2012 says that the system is the base of a tank with an exchanger, with its backup inside, in a second tank or behind it (p. 20). Annexe III left this out.
+
+Status: No official answer known for 2020. The previous official text says it.
+
+### Which temperature is θaval?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `water-that-the-exchanger-warms` · Step E1, p. 1847, with Table 422, which does not list it
+
+- `bottom-of-the-hot-water-tank` **(chosen)**: That of the water in the zone of the main heater, at the bottom of the hot water tank.
+- `with-the-exchanger-of-the-general-sheet`: That temperature with the correction for an exchanger of p. 1161 added. Pass theta_aval of exchanger-of-a-tank-heater.
+- `hot-water-that-leaves`: That of the hot water that leaves for the taps.
+
+In 2012: The annex for Th-BCE 2012 does not list it either.
+
+Status: No official answer known.
+
+### How many kelvins lie between the two sides of the exchanger?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `difference-in-the-exchanger` · ΔTech in Table 423, p. 1840, which gives no value
+
+- `three` **(chosen)**: Three.
+- `two-and-a-half`: Two and a half, as in the sheet on heat pumps around a tank (Table 417, p. 1787).
+- `entered`: The value of the project, up to 3 K.
+
+In 2012: The annex for Th-BCE 2012 prints 3.0 in the same table (p. 5).
+
+Status: No official answer known for 2020. The previous official text prints it.
+
+### Is heat that the tank could not give asked again in the next hour?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `heat-left-over` · Qw_sto_unit_report, pp. 1839 and 1847
+
+- `by-the-hot-water-tank` **(chosen)**: Only through the hot water tank, which stays cooler and asks for more. Nothing is added here.
+- `added-here`: It is added to the demand of the next hour, as in the sheet on heat pumps around a tank (p. 1805).
+
+In 2012: The annex for Th-BCE 2012 prints the same first box (p. 11).
+
+Status: The step itself settles it. No official answer known.
+
+### Which temperature of the heating networks must the tank exceed?
+
+[Heat for the rooms from a tank warmed by refrigeration](components/refrigeration-tank-heat-for-the-rooms.yaml), `temperature-that-the-heating-needs` · Tch_max of the generation, pp. 1836 and 1852
+
+- `highest-of-the-networks` **(chosen)**: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+- `of-this-hour`: The temperature at which water must leave for the heating in this hour. Pass theta_depart_aval_ch of heating-water-at-a-tank.
+- `highest-departure`: The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.
+
+In 2012: The annex for Th-BCE 2012 has the same words.
+
+Status: No official answer known.
+
+### Is there less time or power for the rooms in an hour in which the system also warms hot water?
+
+[Heat for the rooms from a tank warmed by refrigeration](components/refrigeration-tank-heat-for-the-rooms.yaml), `time-for-the-rooms` · Step C1, p. 1852, with p. 680
+
+- `as-much-as-the-tank-has` **(chosen)**: No. The heat in the tank is the only limit.
+- `what-hot-water-leaves`: Yes. The heat for the rooms is at most what the system can give in the part of the hour that hot water leaves. What goes above that is added to Q_rest_ch, so that the backup is asked for it.
+
+Status: No official answer known.
+
+### Does the tank lose heat, and is it refilled, in an hour in which the hot water tank asks for nothing?
+
+[Heat that a tank warmed by refrigeration loses in one hour](components/refrigeration-tank-losses.yaml), `hours-without-hot-water` · Steps E2 to E5, pp. 1846 to 1850, with p. 675
+
+- `every-hour` **(chosen)**: Yes. The steps for hot water are done in every hour of the year, with a demand of 0 if nothing is asked.
+- `only-when-asked`: No. The system is called for hot water only if heat is asked, or in an hour for hot water only. In other hours leave out the steps for hot water. The tank then loses nothing, tank-totals gets no loss, and the rooms start from the last temperatures and from condensers of which nothing was taken.
+
+Status: No official answer known.
+
+### Do the losses warm the building if the tank stands outside the heated volume?
+
+[Results of a tank warmed by refrigeration in one hour](components/refrigeration-tank-totals.yaml), `tank-outside-the-heated-volume` · ΦVC = Pe, p. 1846
+
+- `only-inside` **(chosen)**: Only if the generation is in the heated volume.
+- `always`: Always, as printed. Pass 1 for Id_pos_gen.
+
+In 2012: The annex for Th-BCE 2012 calls ΦVC the losses to the surroundings too (p. 3).
+
+Status: No official answer known.
+
+### Is the heat that is missing for the hot water asked of the backup, or does the backup look at the hot water tank?
+
+[Results of a tank warmed by refrigeration in one hour](components/refrigeration-tank-totals.yaml), `what-the-backup-must-give` · Qrest_ecs in Table 422, p. 1837, with p. 1836 and step 4 on p. 1161
+
+- `from-the-tank` **(chosen)**: The backup looks at the hot water tank after this system has warmed it. Nobody takes Q_rest_ecs.
+- `passed-on`: Q_rest_ecs is the demand on the backup in the same hour.
+
+Status: No official answer known. The general sheet on tanks answers it.
+
+### How do the zones mix?
+
+[Temperatures in a tank warmed by refrigeration after each step of the hour](components/refrigeration-tank-zones.yaml), `mixing-of-the-zones` · “Calcul_melange_zones”, called on pp. 1847, 1849, 1852 and 1853
+
+- `as-in-other-tanks` **(chosen)**: As in sheet 9.9: a zone that is warmer than the one above mixes with it, and with the next ones, until no zone is warmer than the one above.
+- `no-mixing`: Not at all. A warm zone then stays below a cooler one.
+
+In 2012: The annex for Th-BCE 2012 calls it and does not describe it either.
+
+Status: No official answer known.
+
+### Does a highest temperature limit the zones?
+
+[Temperatures in a tank warmed by refrigeration after each step of the hour](components/refrigeration-tank-zones.yaml), `highest-temperature-of-the-tank` · Steps E5 and C4, pp. 1849 and 1853
+
+- `no-limit` **(chosen)**: No. The demand on the refrigeration already ends where the whole tank has 60 °C.
+- `limited`: Yes, as in Eq. 1779 (p. 1095) for ordinary tanks. A zone above it falls to it, and the heat is lost.
+
+Status: No official answer known. The steps leave no other way.
 
 ### Which hours of the year count in the degree-hours?
 
@@ -23670,6 +24089,28 @@ Status: The definition settles it. No official answer known.
 
 Status: The equation settles it. No official answer known.
 
+### Can another value than 0.9 be entered for the quality of the exchanger?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `quality-of-the-exchanger` · The line under Eq. 3338, p. 1829, against Eq. 3361, p. 1833
+
+- `fixed` **(chosen)**: No. It is always 0.9.
+- `entered`: Yes, 0.9 is only the default.
+
+In 2012: The annex of 2018 prints both too (pp. 4 and 11).
+
+Status: The text itself settles it.
+
+### How can a heat in Wh be compared with, or set equal to, a power in W?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `power-over-one-hour` · Eqs. 3366 and 3371 to 3374, pp. 1834 and 1835
+
+- `one-hour` **(chosen)**: The power holds during the time step of one hour.
+- `another-time`: The power holds for another time. No page gives one.
+
+In 2012: The annex of 2018 has the same sentence (p. 11).
+
+Status: The text itself settles it.
+
 ### Does the 0.6 apply to the electricity only, or to all heat of the cooling?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `what-the-ratio-applies-to` · Eq. 978, p. 650, against the name of Ret in Table 109, p. 648
@@ -23836,6 +24277,77 @@ Status: The text itself settles it.
 - `with-the-supply`: Of all that goes into the supply.
 
 Status: The text itself settles it.
+
+### When does the tank ask for heat?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `when-the-tank-asks` · The test in step E3, p. 1848
+
+- `below-60-degrees-less-the-losses` **(chosen)**: If zone 1 is cooler than 60 °C by more than it loses in this hour.
+- `below-60-degrees-after-the-losses`: If zone 1 will be cooler than 60 °C once it has lost its heat of this hour. The minus sign of the test is then a plus sign.
+
+In 2012: The annex for Th-BCE 2012 prints the same test (p. 13).
+
+Status: The text itself settles it.
+
+### Is the tank refilled a second time in an hour of the heating season in which the rooms ask for nothing?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `second-refill` · The box on p. 1846 and 16.24.4.3.2, p. 1851
+
+- `in-the-whole-season` **(chosen)**: Yes, if the system also heats and the hour lies in the heating season.
+- `only-with-a-demand`: No. The steps for the rooms are done only if the rooms ask for heat. Pass 0 for Aut_ch in the other hours.
+
+Status: The text itself settles it. No official answer known.
+
+### How many passes can one hour have, four or five?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `number-of-passes` · The test i ≤ Nbiter after the calculation of pass i, p. 1847, with Eq. 3383, p. 1842
+
+- `five` **(chosen)**: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
+- `four`: Four, the number of zones. Leave out the run draw-5 and pass on what draw-4 left. A fifth gives no heat, so nothing changes.
+
+Status: The step itself settles it. No official answer known.
+
+### Is a part of the tank kept for the hot water?
+
+[Heat for the rooms from a tank warmed by refrigeration](components/refrigeration-tank-heat-for-the-rooms.yaml), `hot-water-before-the-rooms` · Step C1, p. 1852, with the order of pp. 1846 and 1851
+
+- `nothing-is-kept` **(chosen)**: No. The hot water only comes first in each hour. The rooms may then take all four zones down to the temperature of the heating.
+- `top-is-kept`: Yes, the top zone, as in the sheet on heat pumps around a tank (p. 1812).
+
+In 2012: The annex for Th-BCE 2012 prints the same sum (p. 17).
+
+Status: The step itself settles it.
+
+### Do the losses count with the temperatures at the start of the hour or after the draws?
+
+[Heat that a tank warmed by refrigeration loses in one hour](components/refrigeration-tank-losses.yaml), `time-of-the-losses` · Eq. 3386, p. 1843, against step E2, p. 1848
+
+- `start-of-the-hour` **(chosen)**: Those at the start, the end of the hour before.
+- `after-the-draws`: Those after the draws. Pass the results of the run draw-5 of refrigeration-tank-zones.
+
+In 2012: The annex for Th-BCE 2012 prints step E2 in the same way (p. 12).
+
+Status: The step itself settles it. No official answer known.
+
+### From which zones do the rooms take their heat?
+
+[Temperatures in a tank warmed by refrigeration after each step of the hour](components/refrigeration-tank-zones.yaml), `zone-that-warms-the-rooms` · Step C1, p. 1852
+
+- `top-zone` **(chosen)**: All of it from zone 4, although all zones that are warm enough count for how much there is. The mixing then evens out the zones.
+- `each-warm-zone`: From each zone the part that it has above the temperature of the heating.
+
+Status: The text itself settles it.
+
+### Which temperatures does the tank have at the end of an hour in which the system could heat and the steps for the rooms are not done?
+
+[Temperatures in a tank warmed by refrigeration after each step of the hour](components/refrigeration-tank-zones.yaml), `end-of-the-hour` · The last two lines of the box on p. 1846
+
+- `those-after-the-hot-water` **(chosen)**: Those that the steps for hot water gave. Here the runs rooms and heating are then done with zeros.
+- `those-of-the-hour-before`: Those of the hour before, because the line that keeps the new ones has a condition. The heat that was drawn and lost in this hour is then forgotten.
+
+In 2012: The annex for Th-BCE 2012 prints the same lines (p. 10).
+
+Status: No official answer known.
 
 ### Is it the temperature of the weather file, or the one corrected for the altitude of the house?
 

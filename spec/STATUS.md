@@ -115,6 +115,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [gas-engine-heat-pump-in-an-hour](components/gas-engine-heat-pump-in-an-hour.yaml) | 1371–1401 | One reader, 127 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-part-load-data](components/gas-engine-heat-pump-part-load-data.yaml) | 1369 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-power-tables](components/gas-engine-heat-pump-power-tables.yaml) | 1367, 1368, 1370 | Two readers of the tables, 141 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [heat-from-cold-rooms](components/heat-from-cold-rooms.yaml) | 3338–3380 | One reader, 124 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [heat-moved-between-rooms](components/heat-moved-between-rooms.yaml) | 978, 979 | One reader, 23 cases | Yes, then corrected | 0 | Python, agrees except on a refusal added later | Has none |
 | [hot-water-needs-of-other-uses](components/hot-water-needs-of-other-uses.yaml) | 1680–1682, 1691–1694 | One reader, 43 cases | Yes, then corrected | 1 of 92, a limit at a margin for rounding | Python, agrees | Has none |
 | [hot-water-table-of-a-hybrid-heat-pump](components/hot-water-table-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 12 cases | Yes, then corrected | 2 of 376 | Python, agrees | Has none |
@@ -124,6 +125,12 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml) | 2892, 2894–2897 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [pipes-inside-or-outside](components/pipes-inside-or-outside.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [radiator-with-computers](components/radiator-with-computers.yaml) | 3134–3146 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [refrigeration-heat](components/refrigeration-heat.yaml) | None with a number | One reader, 145 cases | Yes, then corrected | 1 of 238 | Python, agrees | Has none |
+| [refrigeration-tank-draw](components/refrigeration-tank-draw.yaml) | None with a number | One reader, 128 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [refrigeration-tank-heat-for-the-rooms](components/refrigeration-tank-heat-for-the-rooms.yaml) | None with a number | One reader, 20 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [refrigeration-tank-losses](components/refrigeration-tank-losses.yaml) | 3381–3384, 3386–3387 | One reader, 44 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [refrigeration-tank-totals](components/refrigeration-tank-totals.yaml) | None with a number | One reader, 62 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [refrigeration-tank-zones](components/refrigeration-tank-zones.yaml) | 1778 | One reader, 204 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml) | None with a number | One reader, 1 case | Yes, then corrected | 0 of 16 | Python, agrees | Has none |
 | [solar-air-ducts](components/solar-air-ducts.yaml) | 3296–3298, 3301, 3302 | One reader, 9 cases | Yes, then corrected | 6 of 220: the test for a length of 0 | Python, agrees | Has none |
 | [solar-air-flow-search](components/solar-air-flow-search.yaml) | 3291–3295, 3299, 3300, 3303–3306 | One reader, 46 cases, all for options that are not chosen | Yes, then corrected | 2 of 1,577 | Python, agrees | Has none |

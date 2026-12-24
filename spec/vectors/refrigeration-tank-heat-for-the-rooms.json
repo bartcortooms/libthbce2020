@@ -1,0 +1,2198 @@
+{
+ "component": "refrigeration-tank-heat-for-the-rooms",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-mixing-i1-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 55.9138721696761,
+    "theta_b2": 55.9138721696761,
+    "theta_b3": 55.9138721696761,
+    "theta_b4": 58.1141014617369,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 13332.55,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 55.0307943476451,
+    "theta_b2": 55.0307943476451,
+    "theta_b3": 55.0307943476451,
+    "theta_b4": 55.0307943476451,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 11665.8138263113,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 55.3346976359926,
+    "theta_b2": 55.3346976359926,
+    "theta_b3": 55.3346976359926,
+    "theta_b4": 55.3346976359926,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 12019.2533506594,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-mixing-i2-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 58.7038693035254,
+    "theta_b2": 53.655173402121,
+    "theta_b3": 55.3825738033821,
+    "theta_b4": 58.1141014617369,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 13332.55,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-mixing-i2-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 67.0463548698809,
+    "theta_b2": 53.581594368445,
+    "theta_b3": 55.3054300569262,
+    "theta_b4": 51.1667542432216,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 13694.3638263113,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-mixing-i2-3",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 66.9451414118519,
+    "theta_b2": 53.5081671745635,
+    "theta_b3": 55.2284455065078,
+    "theta_b4": 44.2337437687514,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 11828.2200025174,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-part-1",
+   "why": "hot water then heating in one hour, demand met",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 17445.0,
+    "Q_sto_fou_ch": 3000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-all-1",
+   "why": "heating asks more than is above Tch_max; T4 far below before mixing",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 30000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 58.1592433361995,
+    "theta_b2": 59.9133276010318,
+    "theta_b3": 59.9133276010318,
+    "theta_b4": 59.9133276010318,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 16834.2,
+    "Q_sto_fou_ch": 16834.2,
+    "Q_rest_ch": 13165.8
+   }
+  },
+  {
+   "id": "reader-heating-exactly-available-1",
+   "why": "demand equals what is available",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 17445.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 17445.0,
+    "Q_sto_fou_ch": 17445.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-too-warm-network-1",
+   "why": "Tch_max 60 equal to tank, 65 above: nothing",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 60.0,
+    "theta_b1": 59.9133276010318,
+    "theta_b2": 59.9133276010318,
+    "theta_b3": 59.9133276010318,
+    "theta_b4": 59.9133276010318,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0.0,
+    "Q_sto_fou_ch": 0.0,
+    "Q_rest_ch": 2000.0
+   }
+  },
+  {
+   "id": "reader-heating-too-warm-network-2",
+   "why": "Tch_max 60 equal to tank, 65 above: nothing",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 65.0,
+    "theta_b1": 59.9133276010318,
+    "theta_b2": 59.9133276010318,
+    "theta_b3": 59.9133276010318,
+    "theta_b4": 59.9133276010318,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0.0,
+    "Q_sto_fou_ch": 0.0,
+    "Q_rest_ch": 2000.0
+   }
+  },
+  {
+   "id": "reader-heating-stratified-1",
+   "why": "lower zones under Tch_max: the two top zones end exactly at Tch_max before the recharge",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 9000.0,
+    "theta_ch_max": 48.0,
+    "theta_b1": 40.7972484952708,
+    "theta_b2": 43.9463456577816,
+    "theta_b3": 51.9298366294067,
+    "theta_b4": 57.9174548581255,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 4026.1,
+    "Q_sto_fou_ch": 4026.1,
+    "Q_rest_ch": 4973.9
+   }
+  },
+  {
+   "id": "reader-heating-zero-1",
+   "why": "zero demand, heating season: C2 tops up the losses in the same hour",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 59.9133276010318,
+    "theta_b2": 59.9133276010318,
+    "theta_b3": 59.9133276010318,
+    "theta_b4": 59.9133276010318,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 17344.2,
+    "Q_sto_fou_ch": 0.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-shared-power-1",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 6000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 17445.0,
+    "Q_sto_fou_ch": 6000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-shared-power-2",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 6000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 56.2939831683263,
+    "theta_b2": 56.2939831683263,
+    "theta_b3": 56.2939831683263,
+    "theta_b4": 56.2939831683263,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 13134.9024247635,
+    "Q_sto_fou_ch": 6000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 55.6270759717249,
+    "theta_b2": 55.6270759717249,
+    "theta_b3": 55.6270759717249,
+    "theta_b4": 55.6270759717249,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 12359.2893551161,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-1",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 17445.0,
+    "Q_sto_fou_ch": 2000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-2",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 5000.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 250.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 17445.0,
+    "Q_sto_fou_ch": 5000.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-winter-day-1",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2500.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 375.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 26167.5,
+    "Q_sto_fou_ch": 2500.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "reader-winter-day-9",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 1200.0,
+    "theta_ch_max": 45.0,
+    "theta_b1": 60.0,
+    "theta_b2": 60.0,
+    "theta_b3": 60.0,
+    "theta_b4": 60.0,
+    "V_z": 375.0
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 26167.5,
+    "Q_sto_fou_ch": 1200.0,
+    "Q_rest_ch": 0.0
+   }
+  },
+  {
+   "id": "less-than-the-tank-has",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 6000,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 20497.875,
+    "Q_sto_fou_ch": 6000,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "more-than-the-tank-has",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 30000,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 20497.875,
+    "Q_sto_fou_ch": 20497.875,
+    "Q_rest_ch": 9502.125
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "exactly-what-the-tank-has",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 20497.875,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 20497.875,
+    "Q_sto_fou_ch": 20497.875,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "only-the-top-is-warm-enough",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 6000,
+    "theta_ch_max": 55,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 1744.5,
+    "Q_sto_fou_ch": 1744.5,
+    "Q_rest_ch": 4255.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "all-zones-are-warm-enough",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 60000,
+    "theta_ch_max": 25,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 34890,
+    "Q_sto_fou_ch": 34890,
+    "Q_rest_ch": 25110
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "heating-that-needs-too-much",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 6000,
+    "theta_ch_max": 65,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 6000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "evenly-warm",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 60000,
+    "theta_ch_max": 35,
+    "theta_b1": 48,
+    "theta_b2": 48,
+    "theta_b3": 48,
+    "theta_b4": 48,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 22678.5,
+    "Q_sto_fou_ch": 22678.5,
+    "Q_rest_ch": 37321.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 20497.875,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "system-for-hot-water-only",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 0,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 20497.875,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "system-for-hot-water-only-that-is-asked",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 6000,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 20497.875,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 6000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": -1,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 375
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-tank-without-water",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 6000,
+    "theta_ch_max": 35,
+    "theta_b1": 28,
+    "theta_b2": 41,
+    "theta_b3": 52,
+    "theta_b4": 59,
+    "V_z": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 42602,
+    "theta_ch_max": 37,
+    "theta_b1": 16,
+    "theta_b2": 35.9,
+    "theta_b3": 38.1,
+    "theta_b4": 42.4,
+    "V_z": 621
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 4694.4495,
+    "Q_sto_fou_ch": 4694.4495,
+    "Q_rest_ch": 37907.5505
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 22363,
+    "theta_ch_max": 35.2,
+    "theta_b1": 22.8,
+    "theta_b2": 26.6,
+    "theta_b3": 48,
+    "theta_b4": 52.2,
+    "V_z": 984
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 34102.8816,
+    "Q_sto_fou_ch": 22363,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 4459,
+    "theta_ch_max": 28.3,
+    "theta_b1": 15.1,
+    "theta_b2": 31.3,
+    "theta_b3": 37.2,
+    "theta_b4": 51,
+    "V_z": 184
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 7404.1232,
+    "Q_sto_fou_ch": 4459,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3068,
+    "theta_ch_max": 54.2,
+    "theta_b1": 21.8,
+    "theta_b2": 30.8,
+    "theta_b3": 35.8,
+    "theta_b4": 36.6,
+    "V_z": 147
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 3068
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 8727,
+    "theta_ch_max": 49.6,
+    "theta_b1": 25.5,
+    "theta_b2": 39.9,
+    "theta_b3": 41.5,
+    "theta_b4": 52.8,
+    "V_z": 554
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 2061.7664,
+    "Q_sto_fou_ch": 2061.7664,
+    "Q_rest_ch": 6665.2336
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 18599,
+    "theta_ch_max": 51.1,
+    "theta_b1": 18,
+    "theta_b2": 31.1,
+    "theta_b3": 33.1,
+    "theta_b4": 46.4,
+    "V_z": 1164
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 18599
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 41411,
+    "theta_ch_max": 49.6,
+    "theta_b1": 18.8,
+    "theta_b2": 29.1,
+    "theta_b3": 45.9,
+    "theta_b4": 52.1,
+    "V_z": 1068
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 3105.21,
+    "Q_sto_fou_ch": 3105.21,
+    "Q_rest_ch": 38305.79
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 41.2,
+    "theta_b1": 19.3,
+    "theta_b2": 30.5,
+    "theta_b3": 45.3,
+    "theta_b4": 52.9,
+    "V_z": 787
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 14461.4398,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3221,
+    "theta_ch_max": 55.9,
+    "theta_b1": 16.4,
+    "theta_b2": 25.9,
+    "theta_b3": 45.9,
+    "theta_b4": 58.2,
+    "V_z": 82
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 219.3418,
+    "Q_sto_fou_ch": 219.3418,
+    "Q_rest_ch": 3001.6582
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 35473,
+    "theta_ch_max": 57.4,
+    "theta_b1": 20.5,
+    "theta_b2": 21.4,
+    "theta_b3": 45.5,
+    "theta_b4": 52.7,
+    "V_z": 800
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 35473
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 51.1,
+    "theta_b1": 22.1,
+    "theta_b2": 25,
+    "theta_b3": 35.5,
+    "theta_b4": 51.9,
+    "V_z": 900
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 837.36,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 51.1,
+    "theta_b1": 29.9,
+    "theta_b2": 44.9,
+    "theta_b3": 53.7,
+    "theta_b4": 55.1,
+    "V_z": 594
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 4559.4252,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3230,
+    "theta_ch_max": 33.8,
+    "theta_b1": 27.7,
+    "theta_b2": 27.7,
+    "theta_b3": 35.5,
+    "theta_b4": 55.1,
+    "V_z": 250
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 6687.25,
+    "Q_sto_fou_ch": 3230,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 33505,
+    "theta_ch_max": 58.1,
+    "theta_b1": 26.1,
+    "theta_b2": 38.1,
+    "theta_b3": 41.3,
+    "theta_b4": 55.4,
+    "V_z": 486
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 33505
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 23369,
+    "theta_ch_max": 50.9,
+    "theta_b1": 19.5,
+    "theta_b2": 45.3,
+    "theta_b3": 47.3,
+    "theta_b4": 55.4,
+    "V_z": 462
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 2417.877,
+    "Q_sto_fou_ch": 2417.877,
+    "Q_rest_ch": 20951.123
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 37.3,
+    "theta_b1": 23.6,
+    "theta_b2": 38.6,
+    "theta_b3": 38.9,
+    "theta_b4": 56.8,
+    "V_z": 226
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 5887.5712,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 388,
+    "theta_ch_max": 32.9,
+    "theta_b1": 32.4,
+    "theta_b2": 52.7,
+    "theta_b3": 56.3,
+    "theta_b4": 59.4,
+    "V_z": 1052
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 85276.2772,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 388
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3843,
+    "theta_ch_max": 44,
+    "theta_b1": 24.3,
+    "theta_b2": 25.4,
+    "theta_b3": 41.8,
+    "theta_b4": 44.4,
+    "V_z": 214
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 99.5528,
+    "Q_sto_fou_ch": 99.5528,
+    "Q_rest_ch": 3743.4472
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 4798,
+    "theta_ch_max": 59.2,
+    "theta_b1": 17.1,
+    "theta_b2": 24.4,
+    "theta_b3": 49.6,
+    "theta_b4": 55.8,
+    "V_z": 90
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 4798
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 7244,
+    "theta_ch_max": 42.6,
+    "theta_b1": 16.7,
+    "theta_b2": 21.7,
+    "theta_b3": 38.2,
+    "theta_b4": 50.8,
+    "V_z": 134
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 1277.9044,
+    "Q_sto_fou_ch": 1277.9044,
+    "Q_rest_ch": 5966.0956
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 37,
+    "theta_b1": 28.1,
+    "theta_b2": 53.1,
+    "theta_b3": 58.1,
+    "theta_b4": 59.1,
+    "V_z": 843
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 58138.2537,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 14877,
+    "theta_ch_max": 51.3,
+    "theta_b1": 42.7,
+    "theta_b2": 52,
+    "theta_b3": 55.6,
+    "theta_b4": 59.4,
+    "V_z": 559
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 8516.5327,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 14877
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2942,
+    "theta_ch_max": 35.9,
+    "theta_b1": 19.8,
+    "theta_b2": 35.5,
+    "theta_b3": 47.8,
+    "theta_b4": 51.1,
+    "V_z": 517
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 16294.4441,
+    "Q_sto_fou_ch": 2942,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 16496,
+    "theta_ch_max": 59.3,
+    "theta_b1": 20.7,
+    "theta_b2": 37.8,
+    "theta_b3": 39,
+    "theta_b4": 39.6,
+    "V_z": 1181
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 16496
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 44.3,
+    "theta_b1": 19,
+    "theta_b2": 33.2,
+    "theta_b3": 42.1,
+    "theta_b4": 49.2,
+    "V_z": 279
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 1589.9373,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 1801,
+    "theta_ch_max": 43.7,
+    "theta_b1": 39.4,
+    "theta_b2": 49.8,
+    "theta_b3": 56.3,
+    "theta_b4": 56.9,
+    "V_z": 383
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 14209.1851,
+    "Q_sto_fou_ch": 1801,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 6262,
+    "theta_ch_max": 55.2,
+    "theta_b1": 17,
+    "theta_b2": 18.3,
+    "theta_b3": 23.9,
+    "theta_b4": 50.3,
+    "V_z": 147
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 6262
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 11239,
+    "theta_ch_max": 52.5,
+    "theta_b1": 35.2,
+    "theta_b2": 37.8,
+    "theta_b3": 41.2,
+    "theta_b4": 48,
+    "V_z": 216
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 11239
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 45921,
+    "theta_ch_max": 31.6,
+    "theta_b1": 25.1,
+    "theta_b2": 38.7,
+    "theta_b3": 46.6,
+    "theta_b4": 49.4,
+    "V_z": 790
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 36658.923,
+    "Q_sto_fou_ch": 36658.923,
+    "Q_rest_ch": 9262.077
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 64916,
+    "theta_ch_max": 27.3,
+    "theta_b1": 26,
+    "theta_b2": 26.5,
+    "theta_b3": 30.8,
+    "theta_b4": 31.4,
+    "V_z": 1154
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 10199.9752,
+    "Q_sto_fou_ch": 10199.9752,
+    "Q_rest_ch": 54716.0248
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3206,
+    "theta_ch_max": 46.2,
+    "theta_b1": 21.6,
+    "theta_b2": 22.1,
+    "theta_b3": 39.6,
+    "theta_b4": 42,
+    "V_z": 130
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 3206
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 20961,
+    "theta_ch_max": 47.9,
+    "theta_b1": 47.5,
+    "theta_b2": 52.4,
+    "theta_b3": 53.6,
+    "theta_b4": 59.7,
+    "V_z": 1047
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 26788.542,
+    "Q_sto_fou_ch": 20961,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 15396,
+    "theta_ch_max": 31.2,
+    "theta_b1": 21.2,
+    "theta_b2": 39.3,
+    "theta_b3": 41.4,
+    "theta_b4": 45.8,
+    "V_z": 699
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 26745.6273,
+    "Q_sto_fou_ch": 15396,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 2250,
+    "theta_ch_max": 39.7,
+    "theta_b1": 23.7,
+    "theta_b2": 24.4,
+    "theta_b3": 26,
+    "theta_b4": 56.9,
+    "V_z": 170
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 3400.612,
+    "Q_sto_fou_ch": 2250,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 21054,
+    "theta_ch_max": 48.5,
+    "theta_b1": 17.2,
+    "theta_b2": 20.5,
+    "theta_b3": 22.9,
+    "theta_b4": 41.6,
+    "V_z": 714
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 21054
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 19315,
+    "theta_ch_max": 39.7,
+    "theta_b1": 27.8,
+    "theta_b2": 45.8,
+    "theta_b3": 57.2,
+    "theta_b4": 57.9,
+    "V_z": 905
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 43995.127,
+    "Q_sto_fou_ch": 19315,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 8522,
+    "theta_ch_max": 30.5,
+    "theta_b1": 34.2,
+    "theta_b2": 39.7,
+    "theta_b3": 45.8,
+    "theta_b4": 47,
+    "V_z": 1186
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 61655.5146,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 8522
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 36102,
+    "theta_ch_max": 27.8,
+    "theta_b1": 20.6,
+    "theta_b2": 20.9,
+    "theta_b3": 35.2,
+    "theta_b4": 51.9,
+    "V_z": 635
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 23262.9075,
+    "Q_sto_fou_ch": 23262.9075,
+    "Q_rest_ch": 12839.0925
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 13085,
+    "theta_ch_max": 35.4,
+    "theta_b1": 25.5,
+    "theta_b2": 30.2,
+    "theta_b3": 30.5,
+    "theta_b4": 32,
+    "V_z": 582
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 13085
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 42307,
+    "theta_ch_max": 37.9,
+    "theta_b1": 16.9,
+    "theta_b2": 17.4,
+    "theta_b3": 40.9,
+    "theta_b4": 48.5,
+    "V_z": 646
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 10217.6528,
+    "Q_sto_fou_ch": 10217.6528,
+    "Q_rest_ch": 32089.3472
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 52,
+    "theta_b1": 20.7,
+    "theta_b2": 21,
+    "theta_b3": 21.6,
+    "theta_b4": 29.3,
+    "V_z": 864
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 24282,
+    "theta_ch_max": 34.2,
+    "theta_b1": 19.6,
+    "theta_b2": 23.6,
+    "theta_b3": 48.7,
+    "theta_b4": 51.3,
+    "V_z": 708
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 26019.5664,
+    "Q_sto_fou_ch": 24282,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 13013,
+    "theta_ch_max": 51.8,
+    "theta_b1": 27.7,
+    "theta_b2": 53.2,
+    "theta_b3": 53.3,
+    "theta_b4": 57.4,
+    "V_z": 545
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 5387.5975,
+    "Q_sto_fou_ch": 5387.5975,
+    "Q_rest_ch": 7625.4025
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 3005,
+    "theta_ch_max": 36.2,
+    "theta_b1": 16.8,
+    "theta_b2": 20,
+    "theta_b3": 20.2,
+    "theta_b4": 44,
+    "V_z": 370
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 3356.418,
+    "Q_sto_fou_ch": 3005,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 9662,
+    "theta_ch_max": 36.7,
+    "theta_b1": 15.5,
+    "theta_b2": 27.7,
+    "theta_b3": 29.6,
+    "theta_b4": 40.5,
+    "V_z": 375
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 1657.275,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 9662
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 46818,
+    "theta_ch_max": 26.6,
+    "theta_b1": 15,
+    "theta_b2": 42.1,
+    "theta_b3": 44.4,
+    "theta_b4": 59.7,
+    "V_z": 1158
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 89424.4656,
+    "Q_sto_fou_ch": 46818,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 1208,
+    "theta_ch_max": 35,
+    "theta_b1": 15.4,
+    "theta_b2": 18.7,
+    "theta_b3": 38.3,
+    "theta_b4": 41.5,
+    "V_z": 797
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 9083.7278,
+    "Q_sto_fou_ch": 1208,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 13923,
+    "theta_ch_max": 55,
+    "theta_b1": 25.4,
+    "theta_b2": 33,
+    "theta_b3": 47.7,
+    "theta_b4": 54.6,
+    "V_z": 227
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 13923
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 65030,
+    "theta_ch_max": 55.8,
+    "theta_b1": 23.2,
+    "theta_b2": 27.4,
+    "theta_b3": 40,
+    "theta_b4": 50.6,
+    "V_z": 988
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 65030
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 42064,
+    "theta_ch_max": 39.6,
+    "theta_b1": 24.9,
+    "theta_b2": 28.4,
+    "theta_b3": 32.4,
+    "theta_b4": 50.3,
+    "V_z": 922
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 11473.4602,
+    "Q_sto_fou_ch": 11473.4602,
+    "Q_rest_ch": 30590.5398
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 25988,
+    "theta_ch_max": 58.6,
+    "theta_b1": 17.2,
+    "theta_b2": 21.5,
+    "theta_b3": 55.8,
+    "theta_b4": 58,
+    "V_z": 721
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 25988
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 7535,
+    "theta_ch_max": 51.5,
+    "theta_b1": 32.7,
+    "theta_b2": 41.3,
+    "theta_b3": 47.9,
+    "theta_b4": 57.8,
+    "V_z": 286
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 2095.4934,
+    "Q_sto_fou_ch": 2095.4934,
+    "Q_rest_ch": 5439.5066
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 55.3,
+    "theta_b1": 27.7,
+    "theta_b2": 31.7,
+    "theta_b3": 39.2,
+    "theta_b4": 42.7,
+    "V_z": 390
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 39937,
+    "theta_ch_max": 35.7,
+    "theta_b1": 35.3,
+    "theta_b2": 39.5,
+    "theta_b3": 43.9,
+    "theta_b4": 46.2,
+    "V_z": 738
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 19311.615,
+    "Q_sto_fou_ch": 19311.615,
+    "Q_rest_ch": 20625.385
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 23115,
+    "theta_ch_max": 28.5,
+    "theta_b1": 22,
+    "theta_b2": 36.2,
+    "theta_b3": 53.8,
+    "theta_b4": 58.8,
+    "V_z": 366
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 26944.1514,
+    "Q_sto_fou_ch": 23115,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 64694,
+    "theta_ch_max": 59.6,
+    "theta_b1": 19.2,
+    "theta_b2": 25.1,
+    "theta_b3": 33,
+    "theta_b4": 38.1,
+    "V_z": 1097
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 64694
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 48.1,
+    "theta_b1": 21.2,
+    "theta_b2": 28.4,
+    "theta_b3": 39.9,
+    "theta_b4": 43.4,
+    "V_z": 1184
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 5840,
+    "theta_ch_max": 39.5,
+    "theta_b1": 30.2,
+    "theta_b2": 33.6,
+    "theta_b3": 41.3,
+    "theta_b4": 46.4,
+    "V_z": 386
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 3905.5866,
+    "Q_sto_fou_ch": 3905.5866,
+    "Q_rest_ch": 1934.4134
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 39118,
+    "theta_ch_max": 49.2,
+    "theta_b1": 16.4,
+    "theta_b2": 28.6,
+    "theta_b3": 36,
+    "theta_b4": 53.3,
+    "V_z": 627
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 2989.7241,
+    "Q_sto_fou_ch": 2989.7241,
+    "Q_rest_ch": 36128.2759
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 25491,
+    "theta_ch_max": 41.9,
+    "theta_b1": 21.4,
+    "theta_b2": 28.1,
+    "theta_b3": 29.6,
+    "theta_b4": 32.2,
+    "V_z": 1001
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 25491
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 22709,
+    "theta_ch_max": 36.9,
+    "theta_b1": 30.4,
+    "theta_b2": 33.5,
+    "theta_b3": 50.8,
+    "theta_b4": 59.3,
+    "V_z": 720
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 30396.168,
+    "Q_sto_fou_ch": 22709,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 47566,
+    "theta_ch_max": 32.5,
+    "theta_b1": 24.3,
+    "theta_b2": 33.6,
+    "theta_b3": 40.8,
+    "theta_b4": 47.7,
+    "V_z": 849
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 24289.7202,
+    "Q_sto_fou_ch": 24289.7202,
+    "Q_rest_ch": 23276.2798
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 14023,
+    "theta_ch_max": 54.3,
+    "theta_b1": 18.6,
+    "theta_b2": 21,
+    "theta_b3": 22.1,
+    "theta_b4": 59.4,
+    "V_z": 801
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 4750.9713,
+    "Q_sto_fou_ch": 4750.9713,
+    "Q_rest_ch": 9272.0287
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 77366,
+    "theta_ch_max": 45.3,
+    "theta_b1": 22.9,
+    "theta_b2": 36.4,
+    "theta_b3": 57.6,
+    "theta_b4": 59,
+    "V_z": 1136
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 34350.368,
+    "Q_sto_fou_ch": 34350.368,
+    "Q_rest_ch": 43015.632
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 9943,
+    "theta_ch_max": 30.7,
+    "theta_b1": 18.5,
+    "theta_b2": 32,
+    "theta_b3": 35.2,
+    "theta_b4": 51.8,
+    "V_z": 143
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 4473.7121,
+    "Q_sto_fou_ch": 4473.7121,
+    "Q_rest_ch": 5469.2879
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 34024,
+    "theta_ch_max": 42.3,
+    "theta_b1": 30.4,
+    "theta_b2": 36.7,
+    "theta_b3": 37,
+    "theta_b4": 46.7,
+    "V_z": 779
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 3986.2988,
+    "Q_sto_fou_ch": 3986.2988,
+    "Q_rest_ch": 30037.7012
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 11766,
+    "theta_ch_max": 56.3,
+    "theta_b1": 28.6,
+    "theta_b2": 44.8,
+    "theta_b3": 46.9,
+    "theta_b4": 49.1,
+    "V_z": 1151
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 0,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 11766
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 0,
+    "theta_ch_max": 27.4,
+    "theta_b1": 44.2,
+    "theta_b2": 48.8,
+    "theta_b3": 52.8,
+    "theta_b4": 53.8,
+    "V_z": 115
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 12037.05,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 19778,
+    "theta_ch_max": 46.2,
+    "theta_b1": 15.4,
+    "theta_b2": 27.6,
+    "theta_b3": 37.1,
+    "theta_b4": 53.4,
+    "V_z": 464
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 3885.3504,
+    "Q_sto_fou_ch": 3885.3504,
+    "Q_rest_ch": 15892.6496
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 12908,
+    "theta_ch_max": 27.2,
+    "theta_b1": 29.9,
+    "theta_b2": 31.6,
+    "theta_b3": 42.4,
+    "theta_b4": 57.5,
+    "V_z": 1008
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 61663.1904,
+    "Q_sto_fou_ch": 12908,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 18832,
+    "theta_ch_max": 29.8,
+    "theta_b1": 34.1,
+    "theta_b2": 44.9,
+    "theta_b3": 54.4,
+    "theta_b4": 59.1,
+    "V_z": 392
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 33417.1768,
+    "Q_sto_fou_ch": 18832,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 18268,
+    "theta_ch_max": 29.1,
+    "theta_b1": 15.3,
+    "theta_b2": 25,
+    "theta_b3": 48.9,
+    "theta_b4": 51.6,
+    "V_z": 769
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 37830.8781,
+    "Q_sto_fou_ch": 18268,
+    "Q_rest_ch": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 35532,
+    "theta_ch_max": 42,
+    "theta_b1": 19.7,
+    "theta_b2": 30.1,
+    "theta_b3": 32.5,
+    "theta_b4": 51.6,
+    "V_z": 984
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 10986.1632,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 35532
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 49847,
+    "theta_ch_max": 31.8,
+    "theta_b1": 29.6,
+    "theta_b2": 31.7,
+    "theta_b3": 36.7,
+    "theta_b4": 58.3,
+    "V_z": 848
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 30967.4336,
+    "Q_sto_fou_ch": 30967.4336,
+    "Q_rest_ch": 18879.5664
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 7385,
+    "theta_ch_max": 48.7,
+    "theta_b1": 37.4,
+    "theta_b2": 48.2,
+    "theta_b3": 58,
+    "theta_b4": 59.8,
+    "V_z": 110
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 2609.772,
+    "Q_sto_fou_ch": 2609.772,
+    "Q_rest_ch": 4775.228
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 24906,
+    "theta_ch_max": 55.6,
+    "theta_b1": 28.8,
+    "theta_b2": 30.6,
+    "theta_b3": 32,
+    "theta_b4": 59.3,
+    "V_z": 1192
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 5129.2952,
+    "Q_sto_fou_ch": 5129.2952,
+    "Q_rest_ch": 19776.7048
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water",
+    "Q_req_CH": 2923,
+    "theta_ch_max": 42.9,
+    "theta_b1": 18.9,
+    "theta_b2": 35.2,
+    "theta_b3": 35.5,
+    "theta_b4": 57.8,
+    "V_z": 300
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 5198.61,
+    "Q_sto_fou_ch": 0,
+    "Q_rest_ch": 2923
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_Systeme": "hot-water-and-heating",
+    "Q_req_CH": 10814,
+    "theta_ch_max": 44.1,
+    "theta_b1": 16,
+    "theta_b2": 19,
+    "theta_b3": 35.4,
+    "theta_b4": 50.5,
+    "V_z": 559
+   },
+   "expect": {
+    "Q_sto_dispo_ch": 4160.7488,
+    "Q_sto_fou_ch": 4160.7488,
+    "Q_rest_ch": 6653.2512
+   },
+   "intermediate": {}
+  }
+ ]
+}

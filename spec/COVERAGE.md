@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,543 of 3,387 equation numbers are cited (about 75 %). 5 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,592 of 3,387 equation numbers are cited (about 77 %). 3 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -144,8 +144,8 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.20 | Fresh air heated under solar panels (Systovi) | 1758–1783 | 24 of 24 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml), [solar-air-ducts](components/solar-air-ducts.yaml), [solar-air-flow-search](components/solar-air-flow-search.yaml), [solar-air-heat-and-fan](components/solar-air-heat-and-fan.yaml), [solar-air-heating-need](components/solar-air-heating-need.yaml), [solar-air-share-of-heating](components/solar-air-share-of-heating.yaml) | – | Every numbered equation is cited. Without a formula in the sheet: the extra fresh air in the balance of the zone, and the better yield of cooled panels. |
 | 16.21 | Heat pumps with a tank of heating water (YACK Bionic) | 1784–1817 | 5 of 14 | [cold-store-co2-heat-pump](components/cold-store-co2-heat-pump.yaml), [cold-store-demand-on-the-co2-heat-pump](components/cold-store-demand-on-the-co2-heat-pump.yaml), [cold-store-demand-on-the-water-heat-pump](components/cold-store-demand-on-the-water-heat-pump.yaml), [cold-store-draw](components/cold-store-draw.yaml), [cold-store-heat-for-the-rooms](components/cold-store-heat-for-the-rooms.yaml), [cold-store-losses](components/cold-store-losses.yaml), [cold-store-totals](components/cold-store-totals.yaml), [cold-store-water-heat-pump](components/cold-store-water-heat-pump.yaml), [cold-store-zones](components/cold-store-zones.yaml) | 3316, 3318–3320, 3323–3327 | The steps on pp. 1804–1817 have no numbers. The other equations fill the table of 8.23, which is used. |
 | 16.22 | Water heater on solar panels (TWIDO) | 1818–1824 | 9 of 10 | [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml), [solar-panels](components/solar-panels.yaml), [water-heater-on-solar-panels](components/water-heater-on-solar-panels.yaml) | 3337 | Eqs. 3328–3335 repeat 12.3 and are cited by solar-panels. Eq. 3337 is replaced: see the reading in water-heater-on-solar-panels. |
-| 16.23 | Heat from cold rooms (Boostherm) | 1825–1835 | 0 of 43 | – | 3338–3380 | Nothing written yet. |
-| 16.24 | Heat from refrigeration (Ridel Energy) | 1836–1854 | 0 of 7 | – | 3381–3387 | Nothing written yet. |
+| 16.23 | Heat from cold rooms (Boostherm) | 1825–1835 | 43 of 43 | [heat-from-cold-rooms](components/heat-from-cold-rooms.yaml) | – | Eq. 3360 is explained in the component. Everything else is cited. |
+| 16.24 | Heat from refrigeration (Ridel Energy) | 1836–1854 | 6 of 7 | [refrigeration-heat](components/refrigeration-heat.yaml), [refrigeration-tank-draw](components/refrigeration-tank-draw.yaml), [refrigeration-tank-heat-for-the-rooms](components/refrigeration-tank-heat-for-the-rooms.yaml), [refrigeration-tank-losses](components/refrigeration-tank-losses.yaml), [refrigeration-tank-totals](components/refrigeration-tank-totals.yaml), [refrigeration-tank-zones](components/refrigeration-tank-zones.yaml) | 3385 | Eq. 3385 gives start values, which the component explains. The sheet names cooling, but prints no steps for it. |
 
 These parts have no calculation of their own:
 
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,543 are cited by at least one of the 296 components, about 75 %.
+- 2,592 are cited by at least one of the 303 components, about 77 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

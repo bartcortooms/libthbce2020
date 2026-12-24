@@ -1,0 +1,494 @@
+id: heat-from-cold-rooms
+title: Heat from cold rooms for hot water
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.23, Eqs. 3338 to 3380
+  sheet: 16.23 C_GEN_Récupération de chaleur sur chambres froides BOOSTHERM
+  previous:
+    text: Annex to the arrêté du 23 juillet 2018 on this machine for Th-BCE 2012, Bulletin officiel MTES–MCT n° 2018/9 of 25 September 2018, pp. 3 to 12
+    edition: bd353fb52321d67137ca0be9cc39450ce9d5203cf59b72b96f90350fdf87c8ce
+    pages: pages of the Bulletin officiel
+summary: >
+  A restaurant has cold rooms, and the machine that cools them throws its heat away. This exchanger takes a part of that heat for the hot water, on the way from the compressor to the condenser.
+  For one hour this component says how much heat goes into the tank, how much is still missing, and how much electricity the pump and the control use.
+how_often: { is: hour, page: 1827 }
+how_to_use: >
+  Run it once per hour for the set of equal exchangers at one tank, after the hot water has been drawn. It is the main heater of a tank for hot water only, and the tank must also have a backup heater, electric or not (p. 1825). It is meant for buildings with a restaurant or a canteen.
+  The order of the hour: tank-losses, the draws, tank-thermostat for Q_req_ecs, tank-temperature-at-the-exchanger in the run base with z_ech 1 and hrel_ech 0 for theta_aval, this component, the tank, and last the backup. The thermostat aims at 55 °C (Eq. 1948, p. 1156), which is also the temperature at which this exchanger delivers.
+  With the backup in a second tank or behind the tank, Q_fou goes to tank-warmed-through-pipes, with 55 °C as the temperature sent in. With the backup inside the tank it goes into the lowest zone, as Q_inj_1 of tank-zones. See the reading where-the-heat-enters.
+  Q_cons goes to tank-totals, with electricity as the energy of this heater. W_aux_pro, phi_vc and Q_prelec are always 0. Q_rest needs no other taker: a backup inside the tank or in a second one looks at the water, one behind the tank warms the water that leaves, and what is missing in the tank is asked again in the next hour. See the reading what-the-backup-must-give.
+  No equation uses idfonction, Idfluide_aval and iECS_seule of Table 421 (p. 1827). The machine only warms water, and only for hot water. What it uses at rest counts for hot water too (Eq. 3380).
+  If the project lets the main heater of the tank work only at night (Eq. 1811, p. 1109), the thermostat asks for nothing in the hours of the cold rooms, and this machine never gives heat. If only by day (Eq. 1812), few of these hours are left.
+  The electricity of the compressors that cool the rooms is counted nowhere. See the reading electricity-of-the-cold-production.
+  Q_req_ecs is the demand on all the exchangers of this tank together. For several equal tanks, calculate one, with its own exchangers, and let tank-totals count the tanks.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The sheet leaves it out, see the reading power-over-one-hour' }
+  alpha_echangeur: { unit: '1', value: '0.9', eq: '3338, 3361', page: '1829, 1833', meaning: 'part of the heat of the condenser that the exchanger can take. See the reading quality-of-the-exchanger' }
+  c_eau: { unit: Wh/(kg*K), value: '1.16', eq: 3339 to 3365, page: '1830 to 1834', meaning: 'specific heat of water in this sheet. The name is ours. See the reading heat-that-water-holds' }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '281', page: 1090, meaning: 'the same in the general sheet on tanks. It counts only in an option of that reading' }
+  theta_sortie: { unit: degC, value: '55', eq: '3340, 3364', page: '1830, 1834', meaning: 'temperature at which the water goes back to the tank. The name is ours' }
+  dT_dim: { unit: K, value: '20', eq: '3339, 3362', page: '1830, 1833', meaning: 'warming of the water for which the flow is sized. The name is ours' }
+  P_aux_regulation: { unit: W, value: '5', table: '421', page: '1825, 1828, 1830', meaning: power of the control }
+
+tables:
+  T421_debit_maximal: { unit: kg/h, by: [Type_recuperation], table: '421', eq: '3344, 3345, 3349, 3353', page: '1828, 1832', meaning: 'greatest flow of the pump, printed débitmaximal01 to 03', values: { kW-5: '1500', kW-10: '1500', kW-20: '3300', kW-45: '3300', kW-70: '3300', kW-100: '8000' } }
+  T421_debit_bridage: { unit: kg/h, by: [Type_recuperation], table: '421', eq: '3347, 3351, 3355', page: '1828, 1832', meaning: 'flow from which the pump takes its greatest power, printed Débitbridage01 to 03. It counts only in an option of the reading flow-of-the-greatest-pump-power', values: { kW-5: '1000', kW-10: '1000', kW-20: '400', kW-45: '400', kW-70: '400', kW-100: '2000' } }
+  T421_puissance_bridage: { unit: W, by: [Type_recuperation], table: '421', eq: '3348, 3352, 3356', page: '1828, 1832', meaning: 'electric power of the pump without flow, printed Puissancebridage01 to 03', values: { kW-5: '17', kW-10: '17', kW-20: '35', kW-45: '35', kW-70: '35', kW-100: '70' } }
+  T421_puissance_max: { unit: W, by: [Type_recuperation], table: '421', eq: '3346, 3350, 3354', page: '1829, 1832', meaning: 'greatest electric power of the pump, printed Puissancemax01 to 03. See the reading limit-of-the-machine', values: { kW-5: '27', kW-10: '27', kW-20: '45', kW-45: '45', kW-70: '45', kW-100: '130' } }
+  P_nominale: { unit: W, by: [Type_recuperation], table: '421', page: 1827, meaning: 'power in the name of the machine. It counts only in an option of the reading limit-of-the-machine. The name is ours', values: { kW-5: '5000', kW-10: '10000', kW-20: '20000', kW-45: '45000', kW-70: '70000', kW-100: '100000' } }
+
+inputs:
+  Type_recuperation: { unit: choice, one_of: [kW-5, kW-10, kW-20, kW-45, kW-70, kW-100], meaning: 'size of the machine, printed Type_recuperation_Boostherm: 1 to 6 (Table 421, p. 1827, and Eq. 3344). The words are ours' }
+  P_condensation_constructeur: { unit: W, meaning: 'heat that the condenser of the cold rooms gives, as the maker states it, for one exchanger. See the reading power-of-the-condenser' }
+  Rdim: { unit: '1', meaning: 'number of equal exchangers at this tank (Table 421, p. 1827), 1 if nothing else is known. See the reading several-equal-exchangers' }
+  Q_req_ecs: { unit: Wh, from: tank-thermostat.Q_req_sto_base, only_with: [makes-hot-water, main-heater], meaning: 'heat that the thermostat of the tank asks of its main heater in this hour (Eq. 3359, p. 1833)' }
+  theta_aval: { unit: degC, from: tank-temperature-at-the-exchanger.theta_b_moy_ech, run: base, only_with: main-heater, meaning: 'temperature of the water that comes from the bottom of the tank (Eq. 3360, p. 1833). See the reading water-that-returns-from-the-tank' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. See the reading clock-of-the-cold-rooms' }
+
+equations:
+  nombre: { unit: '1', basis: 'No equation of the sheet has a number of machines', is: '1', meaning: 'number of equal exchangers that the calculation counts. The chosen option of the reading several-equal-exchangers makes it Rdim. The name is ours' }
+  Besoins_ECS: { unit: W, eq: '3359', page: 1833, is: Q_req_ecs / one_hour / nombre, meaning: 'heat asked of one exchanger, as a power (p. 1834)' }
+  Puissance_condensation: { unit: W, eq: '3357, 3358', page: 1833, is: P_condensation_constructeur, meaning: 'heat of the condenser of the cold rooms. See the reading power-of-the-condenser' }
+  heures: { unit: '1', basis: 'The condition on the hours, p. 1833', is: 1 if (Hleg_deb >= 7 * one_hour and Hleg_deb < 12 * one_hour) or (Hleg_deb >= 15 * one_hour and Hleg_deb < 21 * one_hour) else 0, meaning: '1 in the hours in which the cold rooms give heat. See the reading hours-of-the-cold-rooms. The name is ours' }
+  marche: { unit: '1', basis: 'The conditions on p. 1833, the first one that of Eq. 3358', is: 1 if Puissance_condensation > 0 and Besoins_ECS > 0 and theta_aval < theta_sortie and heures == 1 else 0, meaning: '1 if the exchanger gives heat in this hour. The name is ours' }
+  appel: { unit: '1', basis: 'The condition with the open brace, p. 1833', is: '1', meaning: '1 if the pump and the control count in this hour. The chosen option of the reading condenser-without-power makes it 0 without a condenser. The name is ours' }
+  Puissance_dispo: { unit: W, eq: '3338, 3361', page: '1829, 1833', is: alpha_echangeur * Puissance_condensation, meaning: 'heat that the exchanger can take from the refrigerant' }
+  capacite: { unit: Wh/(kg*K), basis: The 1.16 of Eqs. 3339 to 3365, is: c_eau, meaning: 'specific heat of water that is used. The name is ours' }
+  debit_dimensionnement: { unit: kg/h, eq: '3339, 3362', page: '1830, 1833', is: Puissance_dispo / (capacite * dT_dim), meaning: 'flow that would take all this heat with a warming of 20 K' }
+  debit_bridage: { unit: kg/h, eq: '3339, 3363', page: '1830, 1834', is: 'min(debit_dimensionnement, T421_debit_maximal[Type_recuperation])', meaning: 'flow that the pump may not pass' }
+  debit_pompe: { unit: kg/h, eq: '3340, 3364', page: '1830, 1834', is: 'min(Puissance_dispo / (capacite * (theta_sortie - theta_aval)), debit_bridage) if marche == 1 else 0 * debit_bridage', meaning: 'flow of the pump. 0 outside the three conditions, see the reading pump-when-nothing-is-taken' }
+  Puissance_dispo_fournie: { unit: W, eq: '3365', page: 1834, is: capacite * debit_pompe * (theta_sortie - theta_aval) if marche == 1 else 0 * Puissance_dispo, meaning: 'heat that this flow brings to the tank, printed Puissancedispo_pouvant_être_fournie' }
+  P_fou: { unit: W, eq: '3343, 3366', page: '1831, 1834', is: 'min(Besoins_ECS, Puissance_dispo_fournie)', meaning: 'heat that one exchanger gives. See the reading brackets-of-the-minimum' }
+  part_debit: { unit: '1', eq: '3341, 3368', page: '1830, 1834', is: debit_pompe / debit_bridage if debit_pompe > 0 else 0, meaning: 'flow of the pump as a share of the flow it may not pass. 0 without a flow. The name is ours: the text calls it taux_charge, and Eq. 3375 then sets that to 1' }
+  P_pompe: { unit: W, eq: 3367 to 3369, page: 1834, is: 'T421_puissance_bridage[Type_recuperation] + (T421_puissance_max[Type_recuperation] - T421_puissance_bridage[Type_recuperation]) * part_debit', meaning: 'electric power of one pump, also at rest. The three printed cases are one formula: part_debit is 0 without a flow and 1 at the limit. See the reading flow-of-the-greatest-pump-power' }
+  P_aux: { unit: W, eq: '3342, 3370', page: '1830, 1834', is: appel * (P_pompe + P_aux_regulation), meaning: 'electric power of one pump and its control. See the readings condenser-without-power, pump-when-nothing-is-taken and pump-with-a-small-demand' }
+  P_max: { unit: W, eq: '3371', page: 1835, is: nombre * P_fou, meaning: 'heat given, under the name of the greatest power. It is not a limit' }
+  Q_cons: { unit: Wh, eq: '3372', page: 1835, is: nombre * P_aux * one_hour, meaning: 'electricity of all pumps and controls' }
+  Q_fou: { unit: Wh, eq: '3373', page: 1835, is: nombre * P_fou * one_hour, meaning: 'heat that goes into the tank' }
+  Q_rest: { unit: Wh, eq: '3374', page: 1835, is: Q_req_ecs - Q_fou, meaning: 'heat that was asked and not given' }
+  Taux_charge: { unit: '1', eq: '3375', page: 1835, is: '1', meaning: 'charge ratio that the sheet returns. See the reading time-that-it-works' }
+  R_fonctecs: { unit: '1', eq: '3376', page: 1835, is: Taux_charge, meaning: 'part of the hour in which it works for hot water. Table 421 gives it in hours, for one hour the same number' }
+  W_aux_pro: { unit: Wh, eq: '3377', page: 1835, is: 0 * P_aux * one_hour, meaning: 'always 0: the electricity is in Q_cons. See the reading name-of-the-electricity' }
+  Q_prelec: { unit: Wh, eq: '3378', page: 1835, is: 0 * Q_fou, meaning: 'always 0. The sheet does not describe it' }
+  phi_vc: { unit: Wh, eq: '3379', page: 1835, is: 0 * Q_fou, meaning: 'heat lost to the rooms, always 0' }
+  Q_cef_ecs: { unit: Wh, eq: '3380', page: 1835, is: Q_cons + W_aux_pro, meaning: 'final energy for hot water, all electricity. The page prints Qcons alone, and W_aux_pro is 0' }
+
+outputs: [Q_fou, Q_rest, Q_cons, Q_cef_ecs, P_max, R_fonctecs, W_aux_pro, Q_prelec, phi_vc]
+
+readings:
+  hours-of-the-cold-rooms:
+    kind: contradiction
+    question: In which hours do the cold rooms give heat?
+    where: The first paragraph of 16.23.4.1, p. 1829, against the condition above Eq. 3361, p. 1833
+    options:
+      until-21:
+        says: From 7 to 12 h and from 15 to 21 h, eleven hours a day.
+      until-20:
+        says: From 7 to 12 h and from 15 to 20 h, ten hours a day.
+        sets:
+          heures: 1 if (Hleg_deb >= 7 * one_hour and Hleg_deb < 12 * one_hour) or (Hleg_deb >= 15 * one_hour and Hleg_deb < 20 * one_hour) else 0
+      both-ends-count:
+        says: In the hours that start at 7, 8, 9, 10, 11 and 12 h, and at 15 h up to 21 h, thirteen hours a day. The limits are then numbers of hours and both count.
+        sets:
+          heures: 1 if (Hleg_deb >= 7 * one_hour and Hleg_deb <= 12 * one_hour) or (Hleg_deb >= 15 * one_hour and Hleg_deb <= 21 * one_hour) else 0
+      both-ends-count-by-the-end:
+        says: In the hours that end at 7 up to 12 h, and at 15 up to 21 h. These start at 6 up to 11 h, and at 14 up to 20 h, thirteen hours a day.
+        sets:
+          heures: 1 if (Hleg_deb >= 6 * one_hour and Hleg_deb < 12 * one_hour) or (Hleg_deb >= 14 * one_hour and Hleg_deb < 21 * one_hour) else 0
+      no-end-counts:
+        says: In the hours that start after 7 and before 12 h, and after 15 and before 21 h, nine hours a day.
+        sets:
+          heures: 1 if (Hleg_deb > 7 * one_hour and Hleg_deb < 12 * one_hour) or (Hleg_deb > 15 * one_hour and Hleg_deb < 21 * one_hour) else 0
+    chosen: until-21
+    because: >
+      Page 1833 is the calculation itself, and its condition decides whether Eqs. 3361 to 3366 are done. Page 1829 describes the steps in advance. Both are direct, and no other page names these hours.
+      We take the numbers as times on a clock, so that the hour from 12 to 13 does not count. Page 1829 says « de 7h à 12h », which has that meaning. Two judges who saw only the pages chose this apart from each other, 60 and 62 % sure.
+    in_2012: The annex of 2018 has the same two sentences, on pp. 4 and 10.
+    status: No official answer known.
+    doubt: { level: high, sign: conflict, would_choose: until-20, against: 'Page 1829 says 20 h, as the assumption on which the calculation rests.' }
+  clock-of-the-cold-rooms:
+    kind: gap
+    question: Are these hours legal time, and do they hold on every day?
+    where: The condition on p. 1833
+    options:
+      legal-time-every-day:
+        says: Yes. They follow the clock on the wall, on every day of the year.
+      utc:
+        says: They are hours of the weather, in UTC, so one or two hours later on the clock.
+        effect: elsewhere
+        in: caller
+      open-days-only:
+        says: They hold only on days on which the restaurant is open.
+        effect: elsewhere
+        in: caller
+    chosen: legal-time-every-day
+    because: >
+      The sheet does not say. The hours are those in which a kitchen is used, and people follow legal time. The next sheet, on the same kind of heat, lists its hours in legal time (p. 1843). Cold rooms also run when the restaurant is closed, and the condition names no day. On a closed day little hot water is asked, so the tank is soon full.
+    in_2012: The annex of 2018 does not say it either (p. 10).
+    status: No official answer known.
+  flow-of-the-greatest-pump-power:
+    kind: contradiction
+    question: From which flow does the pump take its greatest power?
+    where: Eqs. 3363, 3368 and 3369, p. 1834, against Figure 235, p. 1830, and Eqs. 3347, 3351 and 3355, p. 1832
+    options:
+      flow-of-this-installation:
+        says: From the flow limit of Eq. 3363, which follows from the condenser. A small condenser then runs the pump at its greatest power with a small flow.
+      flow-of-the-table:
+        says: From 1000, 400 or 2000 kg/h, by the size of the machine, as the figure draws it.
+        sets:
+          P_pompe: 'T421_puissance_bridage[Type_recuperation] + (T421_puissance_max[Type_recuperation] - T421_puissance_bridage[Type_recuperation]) * min(1, debit_pompe / T421_debit_bridage[Type_recuperation])'
+    chosen: flow-of-this-installation
+    because: >
+      Equation 3363 gives débitbridage a new value just before Eqs. 3368 and 3369 use it, and the order of the steps leaves no doubt which value counts. Equations 3339 and 3341 (p. 1830) say the same: the share is the flow divided by the flow limit.
+      Against it, Figure 235 draws one line for each size, straight up to 1000, 400 and 2000 L/h and flat after that (a litre counts as a kilogram). Those are the numbers that Eqs. 3347, 3351 and 3355 take from Table 421, and with this choice they change nothing. A pump of 27 W reaches its full power at 388 kg/h if the condenser has 10 kW. The heat is the same. The electricity differs by at most 10 W, or 60 W for the largest size. Two judges who saw only the pages chose this apart from each other, 62 and 75 % sure.
+    in_2012: The annex of 2018 prints the same formulas and the same figure (pp. 5, 9 and 11).
+    status: No official answer known.
+    doubt: { level: high, sign: conflict, would_choose: flow-of-the-table, against: 'Figure 235 (p. 1830) bends at the flows of Table 421, which nothing else uses.' }
+  pump-when-nothing-is-taken:
+    kind: gap
+    question: Do the pump and the control use electricity in hours without heat from the cold rooms?
+    where: Eqs. 3367 and 3370, p. 1834, with the conditions on p. 1833
+    options:
+      power-without-flow:
+        says: Yes, in every hour of the year, also if the tank asks for nothing or has 55 °C. The pump takes its power without flow, 17, 35 or 70 W, and the control 5 W.
+      control-only:
+        says: The pump stands still. Only the control uses its 5 W.
+        sets:
+          P_aux: appel * ((P_pompe if debit_pompe > 0 else 0 * P_pompe) + P_aux_regulation)
+      flow-of-the-last-working-hour:
+        says: Yes, and the pump keeps the flow that it had in the last hour with heat.
+        effect: not-calculated
+      nothing:
+        says: Neither uses anything.
+        sets:
+          P_aux: appel * (P_pompe + P_aux_regulation) if debit_pompe > 0 else 0 * P_pompe
+    chosen: power-without-flow
+    because: >
+      Equation 3367 is for this case: a flow of 0 gives the pump the power Puissancebridage. It stands after the end of the three conditions, so it holds in every hour, and Figure 235 (p. 1830) starts at the same power. Only the flow outside the conditions is not said: the list of values that are set at the start gives examples and does not name it. We take 0. Any other value would be a flow without a taker.
+      Against it, Table 421 (p. 1828) gives the power of the pump a value of 0, which we take as the value before the calculation. For the smallest size the 13 hours of a day without heat add up to some 100 kWh in a year. Two judges who saw only the pages chose this apart from each other, 85 and 82 % sure.
+    in_2012: The annex of 2018 prints the same (p. 11).
+    status: The text itself settles the power. The flow of 0 is ours.
+  pump-with-a-small-demand:
+    kind: gap
+    question: Does the pump run for the whole hour if the tank asks for little heat?
+    where: Eqs. 3364 and 3366 to 3372, pp. 1834 and 1835
+    options:
+      whole-hour:
+        says: Yes. A demand of 1 Wh costs as much electricity as a large one.
+      time-needed:
+        says: It runs for the part of the hour that the heat needs, and rests for the other part.
+        sets:
+          P_aux: appel * (T421_puissance_bridage[Type_recuperation] + (P_pompe - T421_puissance_bridage[Type_recuperation]) * (P_fou / Puissance_dispo_fournie if Puissance_dispo_fournie > 0 else 0) + P_aux_regulation)
+    chosen: whole-hour
+    because: >
+      The flow of Eq. 3364 does not depend on the demand, and Eq. 3372 takes the power without a part of the hour. Equation 3376 gives a time that is always the whole hour.
+      Against it, Table 421 (p. 1828) describes a time from 0 to 1 h. Two judges who saw only the pages chose this apart from each other, 88 and 90 % sure.
+    in_2012: The annex of 2018 prints the same (pp. 11 and 12).
+    status: The text itself settles it.
+  electricity-of-the-cold-production:
+    kind: gap
+    question: Who bears the electricity of the compressors that cool the cold rooms?
+    where: 16.23 as a whole, with Eqs. 3372 and 3380, p. 1835
+    options:
+      not-counted:
+        says: Nobody. The heat is free but for the pump and the control, and the compressors are counted nowhere.
+      a-share-for-the-hot-water:
+        says: The hot water pays for a part of it. No page says how much.
+        effect: not-calculated
+    chosen: not-counted
+    because: >
+      Equation 3380 sets the final energy for hot water equal to Qcons, which is the electricity of the pump and the control. The heat of a cold room comes off anyway (p. 1825), and the sheet asks for no performance of the compressors. Whether the exchanger makes them use more or less electricity is not said. Two judges who saw only the pages chose this apart from each other, 92 and 92 % sure.
+    in_2012: The annex of 2018 has the same result (p. 12).
+    status: No official answer known. The formulas leave no other way.
+  heat-that-nobody-asks:
+    kind: gap
+    question: What happens to heat that the condenser gives and the tank does not ask?
+    where: Eq. 3366, p. 1834
+    options:
+      thrown-away:
+        says: It goes to the outdoor air through the condenser. It is not kept for a later hour and warms no rooms.
+      kept:
+        says: It is kept for a later hour.
+        effect: not-calculated
+    chosen: thrown-away
+    because: The minimum of Eq. 3366 takes no more than what is asked, and no result carries the rest. The exchanger stands before a condenser that works on air (p. 1825), which still takes what is left. The store of this system is the tank.
+    status: The text itself settles it.
+  what-the-backup-must-give:
+    kind: gap
+    question: Is the heat that is left over asked of the backup, or does the backup look at the tank?
+    where: Eq. 3374, p. 1835, with p. 1825 and step 4 on p. 1161
+    options:
+      from-the-tank:
+        says: The backup looks at the tank after this exchanger has warmed it. Nobody takes Q_rest.
+      passed-on:
+        says: Q_rest is the demand on the backup in the same hour.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-tank
+    because: >
+      Page 1825 makes this machine the base of a tank and asks for a backup on that tank. Page 1161 lets the backup of a tank work only if the base could not warm the water at its sensor. So it sees what is missing in the water. A backup behind the tank warms the water that leaves it, and sees it too. Asking for Q_rest too would count it twice. Two judges who saw only the pages chose this apart from each other, 92 and 93 % sure.
+      Table 421 (p. 1827) says that Qrest is what is still to be given, and not by whom.
+    in_2012: The annex of 2018 has the same words (p. 6).
+    status: No official answer known. The general sheet on tanks answers it.
+  where-the-heat-enters:
+    kind: contradiction
+    question: Where does the warmed water enter the tank?
+    where: The introduction, p. 1825, against pp. 1098 and 1156
+    options:
+      by-the-kind-of-tank:
+        says: At the top, through pipes, at 55 °C, if the four zones are for this heater alone. If the backup is inside the same tank, the heat goes into the lowest zone, as for any other main heater.
+      always-lowest-zone:
+        says: Into the lowest zone, for every tank.
+        effect: elsewhere
+        in: tank-zones
+      always-at-the-top:
+        says: At the top, also in a tank with the backup inside. The backup then has less to do.
+        effect: not-calculated
+    chosen: by-the-kind-of-tank
+    because: >
+      Page 1825 says that the water is taken at the foot of the tank and comes back at its head. That is Type_Raccordement_Base 1 (p. 1088), with its own formulas. But p. 1098 allows these only for a tank whose backup is not inside it, and prints none for the other. Equation 1947 (p. 1156) puts the main heater in the lowest zone.
+      Against it, p. 1825 makes no such difference. The heat of this hour is the same. What changes is how soon it reaches the water that leaves the tank, and how cool the bottom is in the next hours. Page 1098 prints the excluded kind with the number 2, which Table 291 (p. 1155) gives to a second tank. We follow the words of p. 1098 and its reason, that the four zones must be equal. Two judges who saw only the pages chose this apart from each other, 75 and 75 % sure.
+    status: No official answer known.
+  water-that-returns-from-the-tank:
+    kind: gap
+    question: Which temperature is θaval, that of the water from the bottom of the tank or a mean in the exchanger?
+    where: Eq. 3360, p. 1833, with pp. 1825 and 1829 and Table 421, p. 1827
+    options:
+      bottom-of-the-tank:
+        says: That of the lowest zone, halfway between the start of the hour and the end of the draws.
+      mean-in-the-exchanger:
+        says: The mean of the water that comes and the water that goes back, as for a heat pump on such a tank.
+        effect: elsewhere
+        in: exchanger-of-a-tank-heater
+      raised-for-an-exchanger:
+        says: That of the lowest zone with the correction of p. 1161 for the exchanger of a tank. Pass theta_aval of exchanger-of-a-tank-heater.
+        effect: elsewhere
+        in: exchanger-of-a-tank-heater
+      top-of-the-tank:
+        says: That of the hot water that leaves the tank.
+        effect: elsewhere
+        in: caller
+    chosen: bottom-of-the-tank
+    because: >
+      Page 1829 speaks of the temperature that comes back from the tank, and p. 1825 takes that water at its foot. Equation 3365 multiplies the flow by the warming from θaval to 55 °C, so θaval is the water before the exchanger. A mean would count half of the warming.
+      The general sheet gives a heater the temperature of its zone as a mean over the hour (Eqs. 1783 and 1785, pp. 1096 and 1097), and this heater stands in the lowest zone. That sheet adds a correction for an exchanger between a heater and a tank (pp. 1149 and 1161). Here the exchanger is the machine itself, and the water of the tank flows through it, so nothing stands between them.
+      Against it, Table 421 says only « température aval de l’ECS », and p. 1161 has the correction for every main heater with an exchanger. Two judges who saw only the pages chose this apart from each other, 88 and 88 % sure.
+    in_2012: The annex of 2018 has the same words (pp. 4 and 6).
+    status: No official answer known.
+  limit-of-the-machine:
+    kind: gap
+    question: Does the size of the machine, 5 to 100 kW, limit the heat that it gives?
+    where: Table 421, pp. 1827 and 1829, and Eqs. 3346, 3350, 3354 and 3365
+    options:
+      flow-only:
+        says: Only through the greatest flow of its pump. A machine of 5 kW at a condenser of 20 kW can give 18 kW.
+      power-in-the-name:
+        says: It gives no more than the power in its name.
+        sets:
+          Puissance_dispo_fournie: 'min(capacite * debit_pompe * (theta_sortie - theta_aval), P_nominale[Type_recuperation]) if marche == 1 else 0 * Puissance_dispo'
+      puissancemax:
+        says: It gives no more than Puissancemax, 27, 45 or 130 W, which Table 421 calls the greatest power of the machine.
+        sets:
+          Puissance_dispo_fournie: 'min(capacite * debit_pompe * (theta_sortie - theta_aval), T421_puissance_max[Type_recuperation]) if marche == 1 else 0 * Puissance_dispo'
+    chosen: flow-only
+    because: >
+      No formula uses the power in the name, and Eq. 3344 uses the size only to choose a pump. The limits that the text names are the demand and the greatest flow (p. 1829).
+      Puissancemax is the power of the pump: Eq. 3369 gives it to the pump, and Figure 235 (p. 1830) shows 27, 45 and 130 W under that title. Two judges who saw only the pages chose this apart from each other, 88 and 92 % sure.
+    in_2012: The annex of 2018 has the same table and formulas (pp. 8 to 11).
+    status: The text itself settles Puissancemax. No official answer known on the power in the name.
+  power-of-the-condenser:
+    kind: error
+    question: Where does the real power of the condenser come from?
+    where: Eqs. 3357 and 3358, p. 1833, with Table 421, p. 1827
+    options:
+      stated-by-the-maker:
+        says: It is the power that the maker of the cold rooms states, the only power that is entered.
+      as-printed:
+        says: Each of the two equations takes it from the other. Nothing can be calculated.
+        effect: not-calculated
+    chosen: stated-by-the-maker
+    because: >
+      Reason B: the two equations are a circle. Table 421 asks for P_condensation_constructeur, which no equation of the sheet uses. The condition above Eq. 3358 also keeps a power of 0 out. For what a power of 0 then does, see the reading condenser-without-power.
+    in_2012: The annex of 2018 prints P_condensation_constructeur on the right side of the first equation (p. 10).
+    status: No official answer known for 2020. The previous official text prints it.
+  condenser-without-power:
+    kind: gap
+    question: Do the pump and the control use electricity if the power of the condenser is 0?
+    where: The condition above Eq. 3358, p. 1833, with Eqs. 3367 and 3370, p. 1834
+    options:
+      nothing-is-calculated:
+        says: No. Without a condenser there is no machine, and it gives and uses nothing.
+        sets:
+          appel: 1 if Puissance_condensation > 0 else 0
+      pump-at-rest:
+        says: Yes. The pump takes its power without flow, and the control 5 W, as in any hour without heat.
+        effect: as-printed
+    chosen: nothing-is-calculated
+    because: >
+      The condition opens a brace that never closes, while each of the three conditions inside it has its own end (p. 1834). So all that follows depends on it. The heat and the electricity are then 0, and the whole demand is left over. R_fonctecs stays 1 here, which nothing uses.
+      Against it, the electricity is found for what comes after those three ends, and the missing brace could stand before it.
+    in_2012: The annex of 2018 leaves the brace open too (p. 10).
+    status: No official answer known.
+  brackets-of-the-minimum:
+    kind: contradiction
+    question: Is the heat the lower of the demand and the warming of the water, or do the brackets of Eq. 3343 hold?
+    where: Eq. 3343, p. 1831, against Eqs. 3365 and 3366, p. 1834
+    options:
+      lower-of-two-powers:
+        says: The lower of the demand and the heat that the flow brings from θaval to 55 °C.
+      brackets-as-printed:
+        says: The lower of 1.16 times the flow, and the warming times the demand. The two do not have the same unit.
+        effect: not-calculated
+    chosen: lower-of-two-powers
+    because: Eqs. 3365 and 3366 print it in two steps. The sentence above Eq. 3343 says the same, and Eq. 3343 has a bracket that never closes and two quantities of different units.
+    in_2012: The annex of 2018 prints this equation with the semicolon after the warming (p. 5).
+    status: The text itself settles it.
+  several-equal-exchangers:
+    kind: gap
+    question: What does the number of equal exchangers do?
+    where: Rdim in Table 421, p. 1827
+    options:
+      share-the-demand:
+        says: Each gets an equal part of the demand and has a condenser of its own. The results are then multiplied by their number.
+        sets:
+          nombre: Rdim
+      one-condenser-for-all:
+        says: The same, but the power of the condenser is that of all the cold rooms together, and is divided too.
+        sets:
+          nombre: Rdim
+          Puissance_condensation: P_condensation_constructeur / Rdim
+      no-effect:
+        says: The number changes nothing, because no equation uses it.
+        effect: as-printed
+    chosen: share-the-demand
+    because: >
+      The sheet names the number and prints no formula with it. The boiler sheet divides the demand by the same number (p. 704) and multiplies the energies by it (p. 708), and the sheet on heat pumps does so too (Eqs. 1295 and 1327, pp. 814 and 820). Table 421 calls the machines identical and speaks of the condenser of « la chambre froide », in the singular. No equation of the sheet uses the number, which speaks for no effect. Two judges who saw only the pages chose this apart from each other, 70 and 80 % sure.
+    in_2012: The annex of 2018 names the number and does not use it (p. 6).
+    status: No official answer known.
+  quality-of-the-exchanger:
+    kind: wording
+    question: Can another value than 0.9 be entered for the quality of the exchanger?
+    where: The line under Eq. 3338, p. 1829, against Eq. 3361, p. 1833
+    options:
+      fixed:
+        says: No. It is always 0.9.
+      entered:
+        says: Yes, 0.9 is only the default.
+        effect: not-calculated
+    chosen: fixed
+    because: Equation 3361 prints 0.9 as a number, and Table 421 lists no such input. The words « par défaut » on p. 1829 would allow one, but nothing says who could state it.
+    in_2012: The annex of 2018 prints both too (pp. 4 and 11).
+    status: The text itself settles it.
+  time-that-it-works:
+    kind: contradiction
+    question: Is the time that the machine works the whole hour, or the share of the flow?
+    where: Eqs. 3375 and 3376, p. 1835, against Eq. 3341, p. 1830, and Table 421, pp. 1828 and 1829
+    options:
+      always-one:
+        says: Always 1, also in an hour without heat.
+      share-of-the-flow:
+        says: The flow divided by the flow limit, and 0 without a flow.
+        sets:
+          Taux_charge: part_debit
+      one-while-it-works:
+        says: 1 in an hour with heat and 0 in any other.
+        sets:
+          Taux_charge: marche
+    chosen: always-one
+    because: >
+      Equation 3375 is printed among the results and has no condition. Table 421 speaks of a time and of a ratio, both from 0 to 1, and 1 is allowed. For a heater of a tank nothing takes this result. It would matter for a machine that also warmed the rooms, which this one does not. Other sheets set it to 0 in an hour without heat (pp. 704 and 737). Two judges who saw only the pages chose this apart from each other, 87 and 85 % sure.
+    in_2012: The annex of 2018 prints the same (p. 12).
+    status: No official answer known.
+  name-of-the-electricity:
+    kind: contradiction
+    question: Is the electricity of the pump and the control the use of the machine, or that of its auxiliaries?
+    where: Eqs. 3372, 3377 and 3380, p. 1835, against Waux_pro in Table 421, p. 1828
+    options:
+      use-of-the-machine:
+        says: It is in Qcons, and Waux_pro is 0.
+      auxiliaries:
+        says: It is in Waux_pro, and Qcons is 0.
+        sets:
+          Q_cons: 0 * P_aux * one_hour
+          W_aux_pro: nombre * P_aux * one_hour
+    chosen: use-of-the-machine
+    because: Equations 3372 and 3377 print it. Table 421 calls Waux_pro the electricity of the auxiliaries, but the two together would count it twice. The final energy for hot water is the same.
+    in_2012: The annex of 2018 prints the same (p. 12).
+    status: The text itself settles it.
+  heat-that-water-holds:
+    kind: contradiction
+    question: Does a kilogram of water hold 1.16 or 1.163 Wh for each kelvin?
+    where: Eqs. 3339 to 3365, pp. 1830 to 1834, against Table 281, p. 1090
+    options:
+      sheet-value:
+        says: 1.16, as this sheet prints it.
+      general-value:
+        says: 1.163, as in the tank that receives the water.
+        sets:
+          capacite: c_w
+    chosen: sheet-value
+    because: The sheet prints it at every place. It changes the flow by 0.3 %, and the heat only when the pump is at its greatest flow. The tank receives the energy and not the flow, so nothing is lost.
+    in_2012: The annex of 2018 prints 1.16 too (pp. 4 and 11).
+    status: The text itself settles it.
+  power-over-one-hour:
+    kind: wording
+    question: How can a heat in Wh be compared with, or set equal to, a power in W?
+    where: Eqs. 3366 and 3371 to 3374, pp. 1834 and 1835
+    options:
+      one-hour:
+        says: The power holds during the time step of one hour.
+      another-time:
+        says: The power holds for another time. No page gives one.
+        effect: not-calculated
+    chosen: one-hour
+    because: Page 1834 says that the demand was turned into watts with a time step of one hour.
+    in_2012: The annex of 2018 has the same sentence (p. 11).
+    status: The text itself settles it.
+
+domain:
+  - { require: P_condensation_constructeur >= 0, because: 'a condenser gives heat (Table 421, p. 1827)' }
+  - { require: Rdim >= 1 and Rdim == floor(Rdim), because: 'it counts machines. Table 421 allows 0, which is no machine, and the demand is divided by it' }
+  - { require: Q_req_ecs >= 0, because: 'a thermostat asks for heat, not for cold' }
+  - { require: Hleg_deb >= 0 and Hleg_deb < 24 * one_hour and Hleg_deb / one_hour == floor(Hleg_deb / one_hour), because: 'it is a whole hour of the clock' }
+
+properties:
+  - name: the heat given and the heat left over make up the demand
+    zero: Q_req_ecs - Q_fou - Q_rest
+  - name: no more heat than the condensers have
+    true: Q_fou <= Rdim * P_condensation_constructeur * one_hour
+  - name: nothing it returns is negative
+    true: Q_fou >= 0 and Q_rest >= 0 and Q_cons >= 0
+  - name: at night there is no heat
+    when: Hleg_deb < 6 * one_hour or Hleg_deb >= 22 * one_hour
+    true: Q_fou == 0
+  - name: water of 55 °C or more takes no heat
+    when: theta_aval >= theta_sortie
+    true: Q_fou == 0
+  - name: a condenser without power gives and uses nothing
+    when: P_condensation_constructeur == 0
+    true: Q_fou == 0 and Q_cons == 0 and Q_rest == Q_req_ecs
+  - name: the electricity stays between that of a pump without flow and that of a pump at its greatest power
+    when: P_condensation_constructeur > 0
+    true: Q_cons <= nombre * (T421_puissance_max[Type_recuperation] + P_aux_regulation) * one_hour * (1 + 1 / 10 ** 12) and Q_cons >= nombre * (T421_puissance_bridage[Type_recuperation] + P_aux_regulation) * one_hour * (1 - 1 / 10 ** 12)
+  - name: the electricity is counted once
+    zero: Q_cons + W_aux_pro - Q_cef_ecs
+  - name: a small demand in a working hour is met
+    when: marche == 1 and Q_req_ecs <= nombre * Puissance_dispo_fournie * one_hour
+    zero: Q_rest
+  - name: cool water and a pump that is large enough take all that the exchanger can take
+    when: marche == 1 and debit_dimensionnement <= T421_debit_maximal[Type_recuperation] and theta_aval <= theta_sortie - dT_dim
+    zero: Puissance_dispo_fournie - Puissance_dispo
+  - name: twice the machines with twice the demand give twice of everything
+    scale: { by: '2', of: [Q_req_ecs, Rdim], grows: [Q_fou, Q_rest, Q_cons, Q_cef_ecs, P_max, W_aux_pro, Q_prelec, phi_vc] }
+  - name: a larger demand never lowers the heat or the rest
+    rises: { by: '500', of: [Q_req_ecs], outputs: [Q_fou, Q_rest, P_max] }
+  - name: a larger condenser never lowers the heat or the electricity
+    rises: { by: '700', of: [P_condensation_constructeur], outputs: [Q_fou, Q_cons, P_max] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. The heat jumps from a full value to 0 at the limits of the hours, and has no jump at 55 °C. The electricity jumps there, at the same limits of the hours, and between no demand and a small one, from that of a pump with a flow to that of a pump without. It also jumps between a condenser without power and one with any.
