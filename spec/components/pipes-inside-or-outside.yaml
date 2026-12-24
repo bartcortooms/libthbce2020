@@ -41,7 +41,7 @@ runs:
   heating-of-the-group: { page: 623, meaning: 'the pipes to the heat emitters of one group. The names of the runs are ours' }
   hot-water-of-the-group: { page: 623, meaning: 'one network of hot water pipes in a group, for one emitter (p. 1070)' }
   shared-heating: { page: 623, meaning: 'the heating pipes shared by several groups. That we count those to hot water substations and to tanks in the homes among them is ours' }
-  shared-hot-water: { page: 623, meaning: 'the hot water pipes shared by several groups: the loop, or the pipe with a wire (Table 280, p. 1077)' }
+  shared-hot-water: { page: 623, meaning: 'the hot water pipes shared by several groups: the loop, or the pipe with a wire (Table 280, p. 1075)' }
   branches-to-the-modules: { page: 1539, meaning: 'the pipes between the shared pipes and the modules in the homes' }
   cooling-of-the-group: { because: 'Ours. See the reading which-networks', meaning: 'the pipes with cold water in one group' }
   shared-cooling: { because: 'Ours. See the reading which-networks', meaning: 'the pipes with cold water shared by several groups' }
@@ -214,8 +214,13 @@ readings:
         effect: elsewhere
         in: caller
     chosen: outside
-    because: 'The note says « Configuration interdite en façade. Sinon réseaux hors volume chauffé ». The first part is a rule for building, for which no source is given. The second part gives the place for the calculation, without a condition. The drawing shows an outer wall, and stands under the heading of the pipes outside the heated volume. Refusing would leave a building that has such pipes without a result. Against it, « Sinon » can mean a wall that is not a façade, and then nothing is said for a façade but that it is forbidden.'
+    because: 'The note says « Configuration interdite en façade. Sinon réseaux hors volume chauffé ». The first part is a rule for building, for which no source is given. The second part gives the place for the calculation, and names no other for a façade. The drawing shows an outer wall, and stands under the heading of the pipes outside the heated volume. Refusing would leave a building that has such pipes without a result. Against it, « Sinon » can mean a wall that is not a façade, and then nothing is said for a façade but that it is forbidden.'
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: refuse
+      against: 'The figure on p. 624 prints that this arrangement is forbidden in an outer wall.'
   which-networks:
     kind: gap
     question: Do the rules hold for pipes with cold water too?

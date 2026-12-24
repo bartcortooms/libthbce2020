@@ -33,7 +33,7 @@ constants:
   one_hour: { unit: h, value: '1', eq: '2889', page: 1541, meaning: 'length of a time step, printed (.1h). Eqs. 2883, 2884 and 2887 leave it out' }
 
 inputs:
-  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, collect: { each: emitter }, meaning: 'useful floor area of the group that the emitter of this network serves, halls and stairs included (Eq. 1674, p. 1046)' }
+  A_gr_em: { unit: m**2, per: ds_e, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, collect: { each: emitter }, meaning: 'useful floor area of the group that the emitter of this network serves, halls and stairs included (Eq. 1674, p. 1046)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
   Mod_pertes: { unit: '1', from: [heat-modules-for-heating-and-hot-water, hot-water-substation-of-a-dwelling], take: one, meaning: 'part of the hour in which the pipes are warm. It is always 1 there (Eqs. 2695 and 2875). Eq. 2807 prints "> 1": see the reading more-than-the-whole-hour of heat-modules-for-heating-and-hot-water' }

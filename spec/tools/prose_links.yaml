@@ -150,6 +150,7 @@ untaken:
       heater-that-takes-turns: [allume, Q_dem, i_ecs_fonction]
       heating-from-a-solar-tank: [UA_hx_bcl_ch, theta_puisage_ch, Q_sto_dispo_ch_SSC, marche_bcl_ch]
       hot-water-needs: [A_hab_em, N_adeq_em, V_uw_hebdo_corr]
+      hot-water-needs-of-other-uses: [V_uw_hebdo, V_uw_hebdo_corr]
       hot-water-pipes-between-groups: [W_aux_dp_e]
       hot-water-pipes-of-a-group: [L_vc_2nd_e, V_vc_2nd_e, V_hvc_2nd_e, Is_successif, phi_pertes_hvc_2nd_e]
       hot-water-substation-of-a-dwelling: [phi_module]
@@ -304,7 +305,6 @@ untaken:
       water-heater-test-draws: [a_gr_em, ah, Q_w_int, theta_b1_debut, theta_b2_debut, theta_b3_debut, theta_b4_debut]
       water-heater-test-match: all
       water-heater-test-setup: [theta_ext, theta_amb, theta_source, V_tot, Statut_UA, theta_max, type_gest_base, z_ech, hrel_ech, z_reg_base, dtheta_base, corr_e, theta_depart_aval_ECS, Fonc_compr, Taux, Statut_taux, Lim_theta, R_dim, Nb_assembl, Syst_Thermo_ECS, Id_fluide_amont]
-      zone-schedules: [ah]
   - reason: 'A value of a table of performance that is made once and then entered, in the arrangement that how_to_use describes'
     results:
       cooling-machine-of-a-ventilation-unit: all

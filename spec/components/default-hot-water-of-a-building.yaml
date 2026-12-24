@@ -24,7 +24,7 @@ how_to_use: >
   9. joule-generator takes id_fougen. For its power see the reading power-of-the-heaters.
 
   The highest temperature of the tank is the default (p. 1294). The sheet on tanks prints no number for it (p. 1088), and the only one elsewhere, 90 °C on p. 1280, is for heat pump water heaters. So tank-zones takes the value of its reading value-of-the-maximum. The heater aims at 55 °C, as in every tank for hot water only (Eq. 1948, p. 1156). Page 1294 also gives the height of the exchanger, 0.3 of the tank. It counts only for a heater whose efficiency depends on the temperature around its exchanger, such as a heat pump (pp. 1095 and 1096), so it has no effect here and is no result.
-  For the pipes see the reading pipes-to-the-taps. The amount of hot water of these uses is in Table 277 (pp. 1053 and 1054), by floor area. hot-water-needs covers homes only and does not have it.
+  For the pipes see the reading pipes-to-the-taps. The amount of hot water of these uses is in Table 277 (pp. 1053 and 1054), by floor area. hot-water-needs-of-other-uses calculates with it.
   Homes and all other uses have no such default. See the reading other-uses. An extension of an existing building has none either (p. 1294, and p. 70 for what counts as one).
 
 indexes:

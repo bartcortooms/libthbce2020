@@ -18,7 +18,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, with every thermal bridge of the group. The irradiances and Q_er_l already take
   account of the orientation, the slope and the shading (§3.2). A bridge entered in the simplified way (sheet 5.18,
-  Eq. 298, p. 296) has no orientation. Give it as four elements, each with a quarter of the length and the same Psi_l,
+  Eq. 298, p. 296) has no orientation. Give it as four elements, those of thermal-bridge-without-a-direction: each with a quarter of the length and the same Psi_l,
   S_f_c_l and S_f_e_l, vertical (β = 90°) and facing α = 0°, 90°, 180° and 270°, without shading or buffer space. Eq. 17 gives Q_er_l = 0 for a
   vertical surface, so these four exchange nothing with the sky. The four quarters add up to the
   whole length in L_gr_pt, so nothing more is to be done, although the figure on p. 297 sends the undivided length to
@@ -45,10 +45,12 @@ inputs:
     unit: choice
     one_of: [outdoors, buffer]
     per: bridge
+    from: thermal-bridge-without-a-direction
+    only_with: bridge-without-a-direction
     meaning: >
       what the bridge leads to: outdoors, or a buffer space (an unheated space between the group and outdoors). The text
       lists no such input. §5.19.3.2 (p. 301) makes the distinction in words
-  l_l: { unit: m, per: bridge, meaning: length }
+  l_l: { unit: m, per: bridge, from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: length }
   Psi_l: { unit: W/(m*K), per: bridge, meaning: linear thermal transmittance }
   S_f_c_l: { unit: m, per: bridge, meaning: solar factor in conditions c. See the reading unit-of-the-solar-factor }
   S_f_e_l: { unit: m, per: bridge, meaning: 'solar factor in conditions e. It has no effect in Th-B and Th-C, where any value within the domain will do' }
@@ -57,8 +59,8 @@ inputs:
   Rrp_l: { unit: W/m**2, per: bridge, from: shading-by-masks.Rrp_ev, meaning: reflected solar irradiance on the bridge after shading (Rrp*) }
   Q_er_l: { unit: W/m**2, per: bridge, from: sun-and-sky-on-a-surface.Q_er, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
   b_therm_l:
-    { unit: '1', per: bridge, from: [unglazed-buffer-space.b_therm, glazed-buffer-space.b_therm], take: one, meaning: 'reduction of the heat loss by a buffer space (Eqs. 110 and 111, or Eq. 126). Either can make it negative, and Eqs. 110 and 111 can also bring it above 1. 1 without a buffer space' }
-  b_solaire_l: { unit: '1', per: bridge, from: [unglazed-buffer-space.b_solaire, glazed-buffer-space.b_solaire], take: one, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
+    { unit: '1', per: bridge, from: [unglazed-buffer-space.b_therm, glazed-buffer-space.b_therm, thermal-bridge-without-a-direction.b_therm_l], take: one, only_with: { thermal-bridge-without-a-direction.b_therm_l: bridge-without-a-direction }, meaning: 'reduction of the heat loss by a buffer space (Eqs. 110 and 111, or Eq. 126). Either can make it negative, and Eqs. 110 and 111 can also bring it above 1. 1 without a buffer space' }
+  b_solaire_l: { unit: '1', per: bridge, from: [unglazed-buffer-space.b_solaire, glazed-buffer-space.b_solaire, thermal-bridge-without-a-direction.b_solaire_l], take: one, only_with: { thermal-bridge-without-a-direction.b_solaire_l: bridge-without-a-direction }, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
 
 equations:
   I_sr_l: { unit: W/m**2, per: bridge, eq: '299', page: 301, is: Drp_l + Dfp_l + Rrp_l, meaning: 'total solar irradiance on the bridge. Table 50 (p. 300) gives its unit as W/m, a misprint: the three terms are in W/m². It even gives that unit to the index l' }

@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,442 of 3,387 equation numbers are cited (about 72 %). 7 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,445 of 3,387 equation numbers are cited (about 72 %). 6 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -31,7 +31,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 5.14 | All windows of a group | 272–280 | 26 of 26 | [group-windows](components/group-windows.yaml) | – | Every numbered equation is cited. |
 | 5.16 | All opaque walls of a group | 284–287 | 5 of 5 | [opaque-walls](components/opaque-walls.yaml) | – | Every numbered equation is cited. |
 | 5.17 | An opaque wall | 288–293 | 10 of 10 | [opaque-walls](components/opaque-walls.yaml) | – | Every numbered equation is cited. |
-| 5.18 | Assembly of thermal bridges | 294–297 | 0 of 1 | – | 298 | Eq. 298, which splits a bridge into four orientations. thermal-bridges leaves that to the user. |
+| 5.18 | Assembly of thermal bridges | 294–297 | 1 of 1 | [thermal-bridge-without-a-direction](components/thermal-bridge-without-a-direction.yaml) | – | Every numbered equation is cited. |
 | 5.19 | A thermal bridge | 298–302 | 8 of 8 | [thermal-bridges](components/thermal-bridges.yaml) | – | Every numbered equation is cited. |
 | 5.20 | All thermal bridges of a group | 303–305 | 4 of 4 | [thermal-bridges](components/thermal-bridges.yaml) | – | Every numbered equation is cited. |
 | 5.21 | Thermal behaviour of a group | 306–321 | 62 of 63 | [group-exchanges](components/group-exchanges.yaml), [group-gains](components/group-gains.yaml), [group-heat-balance](components/group-heat-balance.yaml), [long-heat-storage](components/long-heat-storage.yaml) | 373 | Eq. 373, which only shows the matrix as a whole. |
@@ -85,7 +85,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.33 | Default electric heating for homes delivered without heating (*VEFA*) | 1003–1019 | 0 of 6 | [default-heating-of-a-home](components/default-heating-of-a-home.yaml) | 1667–1672 | Eqs. 1667–1672 print 1065–1070 of 8.18 again. joule-generator has them but does not cite these numbers. |
 | | **9. Hot water** | | | | | |
 | 9.5 | Hot water taps | 1042–1048 | 4 of 7 | [hot-water-taps](components/hot-water-taps.yaml) | 1673–1675 | The shares of the floor area (1673, 1674), which hot-water-needs takes from Eq. 1682, and Eq. 1675, which hot-water-taps mentions but does not cite. |
-| 9.6 | Hot water needs | 1049–1066 | 13 of 49 | [hot-water-needs](components/hot-water-needs.yaml) | 1680–1681, 1695–1728 | Uses other than homes (pp. 1053–1054). The two opening formulas (1680, 1681). Heat from waste water (1695–1728), which is specified from sheet 9.21. |
+| 9.6 | Hot water needs | 1049–1066 | 15 of 49 | [hot-water-needs](components/hot-water-needs.yaml), [hot-water-needs-of-other-uses](components/hot-water-needs-of-other-uses.yaml) | 1695–1728 | Heat from waste water (1695–1728), which is specified from sheet 9.21. |
 | 9.7 | Hot water pipes of a group | 1067–1073 | 6 of 6 | [hot-water-pipes-of-a-group](components/hot-water-pipes-of-a-group.yaml) | – | Every numbered equation is cited. |
 | 9.8 | Hot water pipes between groups | 1074–1085 | 30 of 31 | [hot-water-pipes-between-groups](components/hot-water-pipes-between-groups.yaml) | 1735 | Eq. 1735. |
 | 9.9 | Storage tank | 1086–1099 | 22 of 25 | [passes-of-a-tank](components/passes-of-a-tank.yaml), [tank-losses](components/tank-losses.yaml), [tank-temperature-at-the-exchanger](components/tank-temperature-at-the-exchanger.yaml), [tank-totals](components/tank-totals.yaml), [tank-warmed-through-pipes](components/tank-warmed-through-pipes.yaml), [tank-zones](components/tank-zones.yaml) | 1774–1775, 1790 | Which zones a draw takes (1772), cold water preheated by waste water (1774, 1775), a coil inside the tank (1777) and heat brought in at the top of the tank (1787–1790). Of the default losses, those of other tanks (last row of Table 282) and of solar tanks (Table 283). |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,442 are cited by at least one of the 284 components, about 72 %.
+- 2,445 are cited by at least one of the 286 components, about 72 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

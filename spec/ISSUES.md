@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 227 |
-| Contradictions | Two places in the text disagree | 789 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1070 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 478 |
+| Contradictions | Two places in the text disagree | 792 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1072 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 480 |
 
 ## Errors
 
@@ -5264,6 +5264,35 @@ Status: No official answer known. Page 668 supports the choice.
 In 2012: The same formula (Eq. 1032, p. 627) and the same words for Qcons (p. 625).
 
 Status: No official answer known.
+
+### How much hot water does a restaurant with two meals a day on six days need?
+
+[Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `restaurant-open-six-days` · Table 277, use 16, p. 1054, and the summary on p. 25, against p. 1055 and the workbook of 29 April 2026, sheet RES_2RJ-6J7, row 120
+
+- `as-in-the-table`: 19.5 litres per m² and per week, as p. 1054 and p. 25 print. That is four times as much.
+- `as-in-the-workbook` **(chosen)**: 4.7 litres, as the workbook prints.
+
+Status: No official answer known.
+
+### Is the water counted per square metre, or per bedroom or other piece of equipment?
+
+[Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `what-is-counted` · Page 19 against Table 277, pp. 1053 and 1054
+
+- `floor-area` **(chosen)**: Per square metre of useful floor area.
+- `equipment`: By the number of pieces of equipment, such as the bedrooms of a hotel. No amount per bedroom is printed.
+
+In 2012: The table of scenarios counts litres per bedroom for hotels, so the sentence on p. 19 looks like a remnant.
+
+Status: The table settles it.
+
+### Must the hourly shares of a week be scaled so that they add up to 1?
+
+[Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `weekly-total-of-the-key` · Eq. 46, p. 62, and §9.6.3.4, p. 1057, against the workbook of 29 April 2026, one sheet per use
+
+- `as-given` **(chosen)**: Use the values of the workbook as they are.
+- `scaled`: Divide each value by the total of its week before passing it on.
+
+Status: No official answer known. The difference is at most 0.3 %.
 
 ### If a cell beside the pivot was tested too, with another kind of proof, which proof counts for it?
 
@@ -19844,6 +19873,24 @@ In 2012: The same equations (Eq. 918, p. 559, and Eq. 925, p. 561).
 
 Status: No official answer known.
 
+### Is the simplified way chosen for each bridge or for all bridges of a group together?
+
+[A thermal bridge entered by its length only](components/thermal-bridge-without-a-direction.yaml), `per-bridge-or-per-group` · Niveau_detail_calcul in Table 49, p. 295, and the figure on p. 297
+
+- `whole-group` **(chosen)**: For the group. All its bridges are then entered in the same way.
+- `each-bridge`: For each bridge. A group can have bridges of both kinds. Run this component for the simplified ones only.
+
+Status: No official answer known. It decides what may be entered and not how it is calculated.
+
+### What if a bridge entered by its length only does touch an unheated space, or lies in the shade?
+
+[A thermal bridge entered by its length only](components/thermal-bridge-without-a-direction.yaml), `bridge-beside-a-buffer-space` · The sentence in bold print on p. 296
+
+- `as-outdoors` **(chosen)**: It is calculated as if it led outdoors, in full light. Whoever wants the unheated space or the shade to count describes the bridges of the group in detail.
+- `refuse`: Such a bridge must be described in detail.
+
+Status: No official answer known.
+
 ### What are the reduction coefficients of a bridge that leads outdoors?
 
 [Thermal bridges of a group](components/thermal-bridges.yaml), `sky-without-a-buffer` · §5.19.3.2, p. 301
@@ -23027,6 +23074,15 @@ In 2012: Eq. 1033, pp. 628 and 629, is the same.
 
 Status: The text itself settles it.
 
+### Does the user enter the number of square metres that an emitter serves, or does it follow from the area of the group?
+
+[Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `entered-or-calculated` · §9.6.3.2.2.1, p. 1055, and Table 276, p. 1050, against Eq. 1682, p. 1055
+
+- `entered` **(chosen)**: It is entered for each emitter.
+- `from-the-group`: It is the area of the group times the share of the emitter. Pass A_gr_em as Nu_em.
+
+Status: The text settles it. Both are the same if the entry is right.
+
 ### Is the COP compared with 2.3 before or after a tested value without a certificate loses its tenth?
 
 [Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `cop-that-is-compared` · {Performance(i,j)}ecs in step 3, p. 1434, with the lists on pp. 750 and 1436
@@ -25596,6 +25652,15 @@ Status: The text settles it.
 - `refuse`: Refuse the combination.
 
 In 2012: The note says it more clearly, that such pumps get credit only with variable flow (p. 561).
+
+Status: The text settles it.
+
+### Does the user of the simplified way enter anything but the length?
+
+[A thermal bridge entered by its length only](components/thermal-bridge-without-a-direction.yaml), `what-is-still-entered` · « seule la longueur est saisie », p. 296, with Table 50, pp. 299 and 300
+
+- `length-and-properties` **(chosen)**: Yes. The linear transmittance and the two solar factors of the bridge are entered as in the detailed way.
+- `length-only`: No. The method would then need default values for them, and prints none.
 
 Status: The text settles it.
 

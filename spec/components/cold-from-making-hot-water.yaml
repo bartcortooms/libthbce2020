@@ -24,7 +24,7 @@ indexes:
 inputs:
   R_ecs_fr: { unit: '1', from: cold-from-making-hot-water-data, meaning: 'cold that comes with each Wh of heat for the hot water' }
   Q_req_fr_gr: { unit: Wh, per: group, from: demand-shares-of-a-generation.Q_req_gr, run: cooling, meaning: 'cold that the group asks for in this hour, zero or positive, printed Qreq-fr with gr. See the readings cold-left-over and cold-of-the-rooms-or-of-the-generation' }
-  Q_w_bruts_gr: { unit: Wh, per: group, from: hot-water-needs, meaning: 'heat that the hot water at the taps of the group needs in this hour, before what saves water or gives heat back (Eq. 1694, p. 1057). See the reading which-hot-water' }
+  Q_w_bruts_gr: { unit: Wh, per: group, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, meaning: 'heat that the hot water at the taps of the group needs in this hour, before what saves water or gives heat back (Eq. 1694, p. 1057). See the reading which-hot-water' }
   Rat_bes_fr: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: cooling, meaning: 'share of the group in what is asked of the cooler. It counts only in an hour in which the cooler gives nothing' }
   EER_LR: { unit: '1', from: heat-pump-in-an-hour.eta_eff, run: cooling, meaning: 'cold for each unit of electricity of the cooler in this hour, printed EERLR, and EERLH in Eq. 2929. 0 if it gives nothing. See the readings which-efficiency and cooler-calculated-once' }
   Q_cons: { unit: Wh, from: heat-pump-in-an-hour, run: cooling, meaning: 'electricity that the cooler itself reports for this hour (Eq. 2930, p. 1588). It counts only if the cooler gives nothing' }

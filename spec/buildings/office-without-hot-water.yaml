@@ -1,17 +1,37 @@
 title: An office without hot water, with the water heaters that the method assumes
-about: 'An office building of 1,100 m² of one group on two floors. It has no hot water and no taps for it, so the method assumes small electric water heaters (sheet 9.24). The rooms have electric radiators.'
+about: 'An office building of 1,100 m² of one group on two floors. It has no hot water and no taps for it, so the method assumes small electric water heaters (sheet 9.24). The rooms have electric radiators. The thermal bridge along the edges of the floors is entered by its length only.'
 
 things:
   building:
     is: 'the office as a whole, with the weather and the calendar'
     words: [one-group, one-network, not-in-the-homes, whole-year, taps-by-default]
-    runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, reference-area: all }
+    runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, zone-schedules: all }
   group:
     is: 'the rooms and the taps'
     part_of: building
     with: [rooms-generation, water-generation, assumed-heaters]
     words: [emitters-without-pipes]
-    runs: { hot-water-taps: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, recovered-losses: all }
+    runs: { hot-water-taps: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, recovered-losses: all, hot-water-needs-of-other-uses: all, thermal-bridges: all }
+  edge-south:
+    is: 'the quarter of the edges of the floors that counts as facing south'
+    part_of: group
+    words: [bridge-without-a-direction]
+    runs: { thermal-bridge-without-a-direction: all, sun-and-sky-on-a-surface: all, shading-by-masks: all }
+  edge-west:
+    is: 'the quarter of the edges of the floors that counts as facing west'
+    part_of: group
+    words: [bridge-without-a-direction]
+    runs: { thermal-bridge-without-a-direction: all, sun-and-sky-on-a-surface: all, shading-by-masks: all }
+  edge-north:
+    is: 'the quarter of the edges of the floors that counts as facing north'
+    part_of: group
+    words: [bridge-without-a-direction]
+    runs: { thermal-bridge-without-a-direction: all, sun-and-sky-on-a-surface: all, shading-by-masks: all }
+  edge-east:
+    is: 'the quarter of the edges of the floors that counts as facing east'
+    part_of: group
+    words: [bridge-without-a-direction]
+    runs: { thermal-bridge-without-a-direction: all, sun-and-sky-on-a-surface: all, shading-by-masks: all }
   rooms-generation:
     is: 'the generation for the rooms'
     part_of: building
@@ -111,3 +131,74 @@ expected:
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1104', because: 'losses are not counted before the last iteration of the draws' }
   - { input: tank-zones@tank/heating.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: '1097', because: 'Eq. 1786 with the losses of zone 4, Eq. 1770 (p. 1092)' }
   - { input: tank-thermostat@tank.dtheta_base, from: default-hot-water-of-a-building@assumed-heaters.dtheta_base, page: '1294', because: 'hysteresis of 5 degrees' }
+  - { input: thermal-bridges@group.other_side, from: [thermal-bridge-without-a-direction@edge-south.other_side, thermal-bridge-without-a-direction@edge-west.other_side, thermal-bridge-without-a-direction@edge-north.other_side, thermal-bridge-without-a-direction@edge-east.other_side], page: '296', because: 'simplified entry: none of the 4 parts is linked to a buffer space, so all lead outdoors' }
+  - { input: thermal-bridges@group.l_l, from: [thermal-bridge-without-a-direction@edge-south.l_l, thermal-bridge-without-a-direction@edge-west.l_l, thermal-bridge-without-a-direction@edge-north.l_l, thermal-bridge-without-a-direction@edge-east.l_l], page: '296', because: '4 bridges, each a quarter of the length entered (l/4 in the figure on p. 297)' }
+  - { input: thermal-bridges@group.Drp_l, from: [shading-by-masks@edge-south.Drp_ev, shading-by-masks@edge-west.Drp_ev, shading-by-masks@edge-north.Drp_ev, shading-by-masks@edge-east.Drp_ev], page: '297', because: 'figure: the starred irradiance after shading of each of the 4 directions goes to its bridge' }
+  - { input: thermal-bridges@group.Dfp_l, from: [shading-by-masks@edge-south.Dfp_ev, shading-by-masks@edge-west.Dfp_ev, shading-by-masks@edge-north.Dfp_ev, shading-by-masks@edge-east.Dfp_ev], page: '297', because: 'figure: the starred irradiance after shading of each of the 4 directions goes to its bridge' }
+  - { input: thermal-bridges@group.Rrp_l, from: [shading-by-masks@edge-south.Rrp_ev, shading-by-masks@edge-west.Rrp_ev, shading-by-masks@edge-north.Rrp_ev, shading-by-masks@edge-east.Rrp_ev], page: '297', because: 'figure: the starred irradiance after shading of each of the 4 directions goes to its bridge' }
+  - { input: thermal-bridges@group.Q_er_l, from: [sun-and-sky-on-a-surface@edge-south.Q_er, sun-and-sky-on-a-surface@edge-west.Q_er, sun-and-sky-on-a-surface@edge-north.Q_er, sun-and-sky-on-a-surface@edge-east.Q_er], page: '297', because: 'figure: Qer* of the near environment of each of the 4 directions (Eq. 17, p. 41)' }
+  - { input: thermal-bridges@group.b_therm_l, from: [thermal-bridge-without-a-direction@edge-south.b_therm_l, thermal-bridge-without-a-direction@edge-west.b_therm_l, thermal-bridge-without-a-direction@edge-north.b_therm_l, thermal-bridge-without-a-direction@edge-east.b_therm_l], page: '296', because: 'no buffer space at the 4 parts, so no reduction' }
+  - { input: thermal-bridges@group.b_solaire_l, from: [thermal-bridge-without-a-direction@edge-south.b_solaire_l, thermal-bridge-without-a-direction@edge-west.b_solaire_l, thermal-bridge-without-a-direction@edge-north.b_solaire_l, thermal-bridge-without-a-direction@edge-east.b_solaire_l], page: '296', because: 'no buffer space at the 4 parts, so no reduction' }
+  - { input: sun-and-sky-on-a-surface@edge-south.alpha, from: thermal-bridge-without-a-direction@edge-south.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-south.beta, from: thermal-bridge-without-a-direction@edge-south.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-west.alpha, from: thermal-bridge-without-a-direction@edge-west.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-west.beta, from: thermal-bridge-without-a-direction@edge-west.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-north.alpha, from: thermal-bridge-without-a-direction@edge-north.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-north.beta, from: thermal-bridge-without-a-direction@edge-north.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-east.alpha, from: thermal-bridge-without-a-direction@edge-east.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: sun-and-sky-on-a-surface@edge-east.beta, from: thermal-bridge-without-a-direction@edge-east.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-south.Drp, from: sun-and-sky-on-a-surface@edge-south.Drp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-south.Dfp, from: sun-and-sky-on-a-surface@edge-south.Dfp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-south.Rrp, from: sun-and-sky-on-a-surface@edge-south.Rrp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-south.Erp, from: sun-and-sky-on-a-surface@edge-south.Erp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-south.Efp, from: sun-and-sky-on-a-surface@edge-south.Efp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-south.Errp, from: sun-and-sky-on-a-surface@edge-south.Errp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-south.alpha, from: thermal-bridge-without-a-direction@edge-south.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-south.beta, from: thermal-bridge-without-a-direction@edge-south.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-south.d_vg, from: thermal-bridge-without-a-direction@edge-south.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-south.d_vd, from: thermal-bridge-without-a-direction@edge-south.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-south.d_hm, from: thermal-bridge-without-a-direction@edge-south.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-south.hp_E, from: thermal-bridge-without-a-direction@edge-south.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-west.Drp, from: sun-and-sky-on-a-surface@edge-west.Drp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-west.Dfp, from: sun-and-sky-on-a-surface@edge-west.Dfp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-west.Rrp, from: sun-and-sky-on-a-surface@edge-west.Rrp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-west.Erp, from: sun-and-sky-on-a-surface@edge-west.Erp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-west.Efp, from: sun-and-sky-on-a-surface@edge-west.Efp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-west.Errp, from: sun-and-sky-on-a-surface@edge-west.Errp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-west.alpha, from: thermal-bridge-without-a-direction@edge-west.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-west.beta, from: thermal-bridge-without-a-direction@edge-west.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-west.d_vg, from: thermal-bridge-without-a-direction@edge-west.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-west.d_vd, from: thermal-bridge-without-a-direction@edge-west.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-west.d_hm, from: thermal-bridge-without-a-direction@edge-west.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-west.hp_E, from: thermal-bridge-without-a-direction@edge-west.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-north.Drp, from: sun-and-sky-on-a-surface@edge-north.Drp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-north.Dfp, from: sun-and-sky-on-a-surface@edge-north.Dfp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-north.Rrp, from: sun-and-sky-on-a-surface@edge-north.Rrp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-north.Erp, from: sun-and-sky-on-a-surface@edge-north.Erp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-north.Efp, from: sun-and-sky-on-a-surface@edge-north.Efp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-north.Errp, from: sun-and-sky-on-a-surface@edge-north.Errp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-north.alpha, from: thermal-bridge-without-a-direction@edge-north.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-north.beta, from: thermal-bridge-without-a-direction@edge-north.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-north.d_vg, from: thermal-bridge-without-a-direction@edge-north.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-north.d_vd, from: thermal-bridge-without-a-direction@edge-north.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-north.d_hm, from: thermal-bridge-without-a-direction@edge-north.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-north.hp_E, from: thermal-bridge-without-a-direction@edge-north.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-east.Drp, from: sun-and-sky-on-a-surface@edge-east.Drp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-east.Dfp, from: sun-and-sky-on-a-surface@edge-east.Dfp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-east.Rrp, from: sun-and-sky-on-a-surface@edge-east.Rrp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-east.Erp, from: sun-and-sky-on-a-surface@edge-east.Erp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-east.Efp, from: sun-and-sky-on-a-surface@edge-east.Efp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-east.Errp, from: sun-and-sky-on-a-surface@edge-east.Errp, page: '51', because: 'value on the unshaded surface of the same direction, multiplied by the shading factor' }
+  - { input: shading-by-masks@edge-east.alpha, from: thermal-bridge-without-a-direction@edge-east.alpha, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-east.beta, from: thermal-bridge-without-a-direction@edge-east.beta, page: '296', because: 'Eq. 298: direction and slope of this quarter' }
+  - { input: shading-by-masks@edge-east.d_vg, from: thermal-bridge-without-a-direction@edge-east.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-east.d_vd, from: thermal-bridge-without-a-direction@edge-east.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-east.d_hm, from: thermal-bridge-without-a-direction@edge-east.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: shading-by-masks@edge-east.hp_E, from: thermal-bridge-without-a-direction@edge-east.mask, page: '296', because: 'by hypothesis none of the 4 bridges has a mask, so depth or height 0' }
+  - { input: generation-totals@rooms-generation.Nb_sousdim_ch_1, from: generation-totals@rooms-generation.Nb_sousdim_ch, page: '688', because: 'UNCERTAIN only because questions.txt does not list this result: Eq. 1059 takes the count of the same generation in the hour before, 0 at the start' }
+  - { input: generation-totals@rooms-generation.id_sousdim_court_ch_1, from: generation-totals@rooms-generation.id_sousdim_court_ch, page: '659', because: 'value of the hour before of the same generation: one value per simulation, 0 at first, set to 1 by Eqs. 1060 and 1061 (p. 688)' }
+  - { input: generation-totals@rooms-generation.id_sousdim_long_ch_1, from: generation-totals@rooms-generation.id_sousdim_long_ch, page: '659', because: 'value of the hour before of the same generation: one value per simulation, 0 at first, set to 1 by Eqs. 1060 and 1061 (p. 688)' }
+  - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: generation-totals@water-generation.Nb_sousdim_ch, page: '688', because: 'UNCERTAIN only because questions.txt does not list this result: Eq. 1059 takes the count of the same generation in the hour before, 0 at the start' }
+  - { input: generation-totals@water-generation.id_sousdim_court_ch_1, from: generation-totals@water-generation.id_sousdim_court_ch, page: '659', because: 'value of the hour before of the same generation: one value per simulation, 0 at first, set to 1 by Eqs. 1060 and 1061 (p. 688)' }
+  - { input: generation-totals@water-generation.id_sousdim_long_ch_1, from: generation-totals@water-generation.id_sousdim_long_ch, page: '659', because: 'value of the hour before of the same generation: one value per simulation, 0 at first, set to 1 by Eqs. 1060 and 1061 (p. 688)' }
+  - { input: generation-control@water-generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '670', because: 'Eq. 1007: maximum of idencl of the hot water networks joined to the generation; only one here' }
