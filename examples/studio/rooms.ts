@@ -1,5 +1,5 @@
 // The rooms of a described house: how many stand on each floor, how large the living room usually is, and a list of rooms
-// that fills each floor. Only a stove needs their areas. How they were chosen: docs/studio.md, "The living room".
+// that fills each floor. Only a stove needs their areas. How they were chosen: docs/studio.md, "The living room around a stove".
 import type { Wet } from './own.ts'
 
 /** Bathrooms with a WC, bathrooms without one, separate WCs. */
