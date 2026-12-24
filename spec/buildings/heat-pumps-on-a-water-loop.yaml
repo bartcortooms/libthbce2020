@@ -4,29 +4,39 @@ about: Two groups of rooms, each with a reversible heat pump on one loop of wate
 things:
   building:
     is: the group with its weather, its people and the fictitious network of the air
-    words: [one-network, season-with-cooling]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, season-of-the-day: all, season-of-a-generation: all, running-season-of-a-group: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all }
+    words: [one-network, emitters-without-pipes, season-with-cooling]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, season-of-the-day: all, season-of-a-generation: all, running-season-of-a-group: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all, season-day-totals: all, season-running-sums: all, demand-of-a-group-on-the-generators: all }
   generation:
     is: "the loop with all that is on it, a generation of its own (p. 637)"
     part_of: building
     words: [heats-rooms, cools-rooms, heats-or-cools]
-    runs: { demand-shares-of-a-generation: [heating, cooling], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, ground-temperature-of-the-month: all, heat-pump-water-source: all, balance-of-a-water-loop: all, generation-totals: all }
+    runs: { demand-shares-of-a-generation: [heating, cooling], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, ground-temperature-of-the-month: all, heat-pump-water-source: all, balance-of-a-water-loop: all, generation-totals: all, heat-pump-source-pumps: all }
   pump:
     is: "the heat pump of the group"
     part_of: generation
     words: [heats-rooms, cools-rooms, heats-or-cools, on-a-water-loop]
     words_for: { heating: [heater-without-a-tank] }
-    runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling] }
+    runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], source-electricity-by-use: all }
   boiler:
     is: "the gas boiler of the loop"
     part_of: generation
-    words: [for-a-water-loop, heats-rooms, heater-without-a-tank]
+    words: [for-a-water-loop, not-in-the-homes, heats-rooms, heater-without-a-tank]
     runs: { combustion-boiler: all }
   tower:
     is: "the dry cooling tower of the loop"
     part_of: generation
+    with: [pump]
     words: [for-a-water-loop, cools-rooms]
     runs: { cooling-tower-water: all, cooling-tower-on-a-water-loop: all }
+
+has_none:
+  - { components: [return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals], page: '688', because: 'the loop has no tank, and the hot water is left out' }
+  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from the water loop. Eq. 1291 has this limit for extracted air only' }
+
+left_out:
+  - { components: [hot-water-pipes-between-groups, loop-heater-with-computers], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
 
 expected:
   - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: cooling-need-with-drying@building.Q_sys_fr_tot_em, page: '759, 527, 529, 585', because: 'the machine cools the air of the rooms itself, so its coil dries it. The cold with that share (Eq. 828) passes a fictitious network (Eq. 872)' }
@@ -57,3 +67,8 @@ expected:
   - { input: cooling-tower-on-a-water-loop@tower.theta_es_tour, from: cooling-tower-water@tower.theta_es_tour, page: 643 }
   - { input: generation-totals@generation.Q_cef_1_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '640, 642' }
   - { input: generation-totals@generation.Q_cef_2_50, from: [heat-pump-in-an-hour@pump/cooling.Q_cef_2_50, cooling-tower-on-a-water-loop@tower.Q_cef_2_50], page: '639, 644' }
+  - { input: temperature-of-a-generation@generation.Q_req_tot_ar_ch, from: [pipes-between-groups@building.Q_sys_ch, combustion-boiler@boiler.Q_rest_ch], no_link: true, page: '643, 673', because: 'Eq. 1014 adds what the generation still missed in the hour before, and in a loop that is the rest of its boiler (p. 643). generation-control adds up another rest' }
+  - { input: generation-totals@generation.Q_rep_ch, from: combustion-boiler@boiler.Q_rest_ch, no_link: true, page: '643', because: 'in a loop the heat still missing is what its boiler could not give' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '688', because: 'hot water is left out' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: nothing, page: '637, 688', because: 'the loop makes no hot water: idfonction is 1 or 2' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '637', because: 'the boiler of a loop only heats (idfougen = 1)' }

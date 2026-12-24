@@ -32,7 +32,7 @@ COMPONENTS = {
         outputs: []
         equations: {}''',
 }
-MADE = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in COMPONENTS.items()}
+MADE = {name: SimpleNamespace(id=name, data={'how_often': {'is': 'hour'}, 'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in COMPONENTS.items()}
 WORDS = 'words: [makes-hot-water, main-heater]'
 TWO = f'''
 title: A tank with its boiler, and a boiler that makes hot water at once
@@ -100,6 +100,52 @@ class Paper(unittest.TestCase):
         self.assertEqual({label: here for label, (_, here) in found.items() if 'tank' in label}, {'tank-totals@tank.Q_cons': ['boiler.Q_gas']})
         said = {'input': 'tank-totals@tank.Q_cons', 'from': 'nothing', 'because': 'the tank has no heater'}
         self.assertNotIn('tank-totals@tank.Q_cons', self.building([said], planted).without_source())
+
+    def test_energy_from_nowhere_is_a_fault_until_the_file_says_why(self):
+        label, planted = 'tank-totals@tank.Q_cons', TWO.replace('runs: { boiler: all }', 'runs: {}')
+        self.assertEqual([fault for fault in self.building().energy_from_nowhere() if 'tank' in fault], [])
+        self.assertIn(f'{label}: energy from nowhere', ''.join(self.building(text=planted).energy_from_nowhere()))
+        row = '{ components: [boiler], page: 1, because: the tank has no heater }'
+        with patch('pathlib.Path.exists', lambda path: True):
+            for text in (f'has_none: [{row}]', f'left_out: [{row}]'):
+                with self.subTest(text):
+                    toy = self.building(text=TWO.replace('runs: { boiler: all }', 'runs: {}').replace('runs: { boiler: all, second: all }', 'runs: {}') + text)
+                    self.assertEqual(toy.faults(), [])
+                    self.assertNotIn(label, ''.join(toy.energy_from_nowhere()))
+            self.assertIn('it runs here', ''.join(self.building(text=TWO + f'has_none: [{row}]').faults()))
+            self.assertIn('components, page and because', ''.join(self.building(text=planted + 'left_out: [{ components: [data], page: 1 }]').faults()))
+
+    def test_what_is_found_once_is_data_and_no_energy(self):
+        missing = TWO.replace('data: [heating, cooling], rests', 'rests')
+        self.assertIn('rests@machine/hot-water.W', ''.join(self.building(text=missing).energy_from_nowhere()))
+        with patch.dict(MADE['data'].data, {'how_often': {'is': 'once'}}):
+            toy = self.building(text=missing)
+            self.assertNotIn('rests@machine', ''.join(toy.energy_from_nowhere()))
+            self.assertIn('rests@machine/hot-water.W', toy.without_source())
+
+    def test_energy_of_the_hour_before_needs_a_source_too(self):
+        first = {'Q_1': {'unit': 'Wh', 'from': 'asks.Q_req', 'run': 'heating', 'meaning': 'x', 'initial': '0'}}
+        gone = TWO.replace('runs: { asks: all }', 'runs: {}')
+        with patch.dict(MADE['second'].data, {'state': first}):
+            self.assertNotIn('Q_1', ''.join(self.building().energy_from_nowhere()))
+            self.assertIn('second@direct.Q_1', ''.join(self.building(text=gone).energy_from_nowhere()))
+        with patch.dict(MADE['second'].data, {'state': {'Q_1': {**first['Q_1'], 'unit': 'degC'}}}):
+            self.assertNotIn('second@direct.Q_1', self.building(text=gone).without_source())
+
+    def test_a_link_that_is_known_to_be_missing_is_reported_once_it_is_there(self):
+        said = {'input': 'boiler@direct.Q_req_ecs', 'from': 'thermostat@tank.Q_req', 'no_link': 'true', 'because': 'no word says so'}
+        single = {'input': 'total@building.single', 'from': 'without-effect'}
+        gone = TWO.replace('hot-water: [heater-without-a-tank]', 'heating: [heater-without-a-tank]')
+        self.assertEqual(self.building([said, single], gone).compare()[0], [])
+        self.assertIn('no_link, and the link gives asks@asking/hot-water.Q_req', ''.join(self.building([said, single]).compare()[0]))
+        self.assertIn('says why', ''.join(self.building([{**said, 'because': ''}]).faults()))
+
+    def test_the_last_run_made_has_no_name_to_look_for(self):
+        state = {'before': {'unit': 'Wh', 'from': 'data.W', 'run': 'cooling', 'step': 'run', 'meaning': 'x', 'initial': '0'}}
+        only_heating = TWO.replace('data: [heating, cooling]', 'data: [heating]')
+        with patch.dict(MADE['rests'].data, {'state': state}):
+            self.assertNotIn('before', ''.join(self.building(text=only_heating).energy_from_nowhere()))
+            self.assertIn('before', ''.join(self.building(text=only_heating.replace('data: [heating], ', '')).energy_from_nowhere()))
 
     def test_runs_that_take_nothing_are_one_address_and_name_what_is_missing(self):
         found = self.building(text=TWO.replace('data: [heating, cooling], rests: [hot-water]', 'rests: [heating, hot-water]')).without_source()
@@ -207,6 +253,11 @@ class Buildings(unittest.TestCase):
         for building in buildings():
             with self.subTest(building.name):
                 self.assertEqual(building.faults() or building.compare()[0], [])
+
+    def test_no_energy_comes_from_nowhere(self):
+        for building in buildings():
+            with self.subTest(building.name):
+                self.assertEqual(building.energy_from_nowhere(), [])
 
 
 if __name__ == '__main__':

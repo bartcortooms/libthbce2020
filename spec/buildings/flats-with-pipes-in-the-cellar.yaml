@@ -5,7 +5,7 @@ things:
   building:
     is: 'the block as a whole, with the weather and the calendar'
     words: [one-group, one-network, whole-year]
-    runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all }
+    runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, light-of-common-parts: all, season-day-totals: all, season-running-sums: all }
   cellar:
     is: 'the cold cellar through which pipes run'
     part_of: building
@@ -16,7 +16,7 @@ things:
     part_of: building
     with: [cellar]
     words: []
-    runs: { pipes-inside-or-outside: [heating-of-the-group, hot-water-of-the-group], losses-of-the-heating-pipes: all, hot-water-pipes-of-a-group: all }
+    runs: { pipes-inside-or-outside: [heating-of-the-group, hot-water-of-the-group], losses-of-the-heating-pipes: all, hot-water-pipes-of-a-group: all, hot-water-needs: all, heating-and-cooling-need: all, demand-of-a-group-on-the-generators: all, temperatures-of-the-heating-pipes: all }
   shared-pipes:
     is: 'the pipes from the boiler room to the flats: one network for heating, and a loop for hot water'
     part_of: building
@@ -36,3 +36,4 @@ expected:
   - { input: hot-water-pipes-between-groups@shared-pipes.L_hvc_prim_bcl_e, from: pipes-inside-or-outside@shared-pipes/shared-hot-water.L_hvc, page: '1080', because: 'Eq. 1745: the shared hot water network is a loop; part outside the heated volume' }
   - { input: hot-water-pipes-between-groups@shared-pipes.L_hvc_prim_trac_e, from: without-effect, page: '1084', because: 'there is no pipe with a wire, so 0; a loop does not read Eq. 1757 either' }
   - { input: pipes-between-groups@shared-pipes.Q_sys_ch_ds, from: losses-of-the-heating-pipes@group.Q_sys_ch_ds, page: '586', because: 'Eq. 880: heat asked by the heating pipes of the group, with their losses' }
+  - { input: unglazed-buffer-space@cellar.Phi_rejet_gnr_previous, from: nothing, page: '821', because: 'no heat pump gives its heat or cold to the cellar' }

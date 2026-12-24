@@ -5,7 +5,7 @@ things:
   building:
     is: the home, with its weather, people and pipes
     words: [one-group, not-in-the-homes, one-network]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, heating-and-cooling-need: all, hot-water-needs: all, hot-water-pipes-of-a-group: all }
   generation:
     is: "the heat generation of the home"
     part_of: building
@@ -22,14 +22,30 @@ things:
     part_of: tank
     words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
     words_for: { heating: [heater-without-a-tank, in-a-cascade] }
-    runs: { heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating], heat-pump-at-full-load: [heating, hot-water], yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating] }
+    runs: { heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating], heat-pump-at-full-load: [heating, hot-water], yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating], yearly-energy-of-a-generation: all, source-electricity-by-use: all, heat-pump-air-source-fans: all }
   boiler:
     is: "a gas boiler: second of the cascade for the rooms, backup inside the tank"
     part_of: tank
     after: pump
     words: [heats-rooms, makes-hot-water, backup-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade, heater-before-this-one] }
-    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [backup], tank-temperature-at-the-exchanger: [backup], demand-on-one-of-several-heaters: [heating] }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [backup], tank-temperature-at-the-exchanger: [backup], demand-on-one-of-several-heaters: [heating], yearly-energy-of-a-generation: all }
+
+has_none:
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
+  - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the home has its own generation, so the shared network has length 0 and no pump: no losses and no electricity' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
+  - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
+  - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
+  - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
+  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
+
+left_out:
+  - { components: [fans-of-the-emitters], page: '524', because: 'whether the emitters have fans is not described. Their electricity would come on top' }
 
 expected:
   - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: 668 }
@@ -138,3 +154,6 @@ expected:
   - { input: tank-thermostat-of-a-backup@tank.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
   - { input: tank-thermostat-of-a-backup@tank.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
   - { input: tank-thermostat-of-a-backup@tank.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.P_max, from: nothing, page: '707, 1149', because: 'entered: the nominal power for hot water. P_max of the boiler is averaged over both services, and the exchanger sees only one' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
+  - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }

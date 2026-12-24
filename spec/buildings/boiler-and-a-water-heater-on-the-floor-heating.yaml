@@ -5,18 +5,18 @@ things:
   building:
     is: 'the home as a whole, with the weather and the calendar'
     words: [one-group, not-in-the-homes, one-network]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the rooms with their floor heating, and the taps'
     part_of: building
     with: [boiler-generation, water-generation]
     words: []
-    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all }
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, artificial-lighting: all, extract-fan: all, demand-of-a-group-on-the-generators: all }
   boiler-generation:
     is: 'the generation for the rooms'
     part_of: building
     words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
   boiler:
     is: 'the gas boiler, for the rooms only'
     part_of: boiler-generation
@@ -36,11 +36,28 @@ things:
     is: 'the heat pump of sheet 16.12, the only heater of the tank'
     part_of: tank
     words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade, on-the-return-of-the-heating]
-    runs: { water-heater-on-heating-water-source: all, ground-temperature-of-the-month: all, water-heater-on-heating-water-performance-table: all, water-heater-on-heating-water-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], water-heater-on-heating-water-effect-on-the-rooms: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all }
+    runs: { water-heater-on-heating-water-source: all, ground-temperature-of-the-month: all, water-heater-on-heating-water-performance-table: all, water-heater-on-heating-water-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], water-heater-on-heating-water-effect-on-the-rooms: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+
+has_none:
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
+  - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are a warm floor, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the home has its own generation, so the shared network has length 0 and no pump: no losses and no electricity' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
+  - { components: [electricity-of-a-generation-by-group], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
+  - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
+  - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
+  - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
 
 expected:
   - {input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [combustion-boiler@boiler.Q_cef_1_engen, generation-totals@boiler-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [tank-totals@tank.Q_cef_3_engen, combustion-boiler@boiler.Q_cef_3_engen, tank-totals@tank.Q_cef_1_engen, generation-totals@boiler-generation.Q_cef_gen_2_50, generation-totals@boiler-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50], page: 1390, because: 'Eq. 2500 sums the matrices of all generations of the group, for every use and energy (matrix: Eq. 1056-1057, p. 688); the only fuel is the gas of the boiler, and the electricity of the heat pump is already in the total of its generation'}
-  - {input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: 1394, because: 'Eq. 2535 takes the electricity of each use, the uses of Eq. 2518 (p. 1392); W_elec_hors_mobilier is their sum and would count them twice; one home has no cooling and no lift'}
+  - {input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, electricity-of-appliances@building.W_cef_mobilier], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: 1394, because: 'Eq. 2535 takes the electricity of each use, the uses of Eq. 2518 (p. 1392); W_elec_hors_mobilier is their sum and would count them twice; one home has no cooling and no lift'}
   - {input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'Eq. 2525 shares the panels of the plot among the buildings of the project, and here there is only one building'}
   - {input: cep-of-a-building@building.Q_imp, from: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, own-electricity-of-a-building@building.W_elec_IMP], zero: [energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: 1373, because: 'Eq. 2430 takes heating, cooling and hot water without their electricity, Eq. 2431 takes the imported electricity of every use; the only fuel here is gas for heating'}
   - {input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: 1338, because: 'only tanks of a shared production with decentralised backups (CESCI, PCAD) are decentralised; this tank belongs to a generation and its losses go through phi_vc_tot'}
@@ -50,10 +67,10 @@ expected:
   - {input: heating-and-cooling-need@group.Aut_ch_pro, from: [running-season-of-a-group@group.Aut_ch_eff], page: 524, because: 'Eq. 809: when energy use is calculated, the seasons are the effective ones of the group, Aut_ch,eff(j)'}
   - {input: heating-and-cooling-need@group.Aut_fr_pro, from: nothing, zero: [running-season-of-a-group@group.Aut_fr_eff], page: 554, because: 'its source would be Aut_fr,eff (p. 506), which stays 0 because no generation cools the group (Eq. 839-840)'}
   - {input: generation-control@boiler-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: 668, because: 'Eq. 993 sums Qsys_ch of the networks between groups; the heat taken by the water heater is not added, it acts only through the heat to the rooms (p. 1605)'}
-  - {input: generation-control@boiler-generation/heating.Q_fou_1, from: [combustion-boiler@boiler.Q_fou_ch], page: 677, because: 'Eq. 1028: what is carried over is the demand less the heating heat given by the heaters, of the hour before'}
+  - {input: generation-control@boiler-generation/heating.Q_fou_1, from: heat-of-several-heaters@boiler-generation/heating.Q_fou_tot, page: 677, because: 'the heat of all heaters for the rooms together, here one (Eq. 1028, p. 677). In a cascade heat-of-several-heaters leaves out what does not count during a restart (p. 670)' }
   - {input: generation-control@boiler-generation/heating.id_encl, from: without-effect, page: 677, because: 'the call for heating depends on the heating season Aut_ch only, not on the days with hot water'}
   - {input: temperature-of-a-generation@boiler-generation.Q_req_tot_ar_ch, from: [generation-control@boiler-generation/heating.Q_req_tot_ar], page: 673, because: 'Eq. 1014 gives the demand with what was carried over, for the heating run'}
-  - {input: generation-totals@boiler-generation.Q_cef_1_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: 688, because: 'Eq. 1056 sums the matrices of the heaters of this generation, here the boiler alone'}
+  - {input: generation-totals@boiler-generation.Q_cef_1_50, from: [heat-of-several-heaters@boiler-generation/heating.Q_cef_50_compte], page: 688, because: 'Eq. 1056 for the cell of heating and electricity: that of the only heater. In a cascade heat-of-several-heaters leaves out what does not count during a restart (p. 670)' }
   - {input: generation-totals@boiler-generation.Q_cef_2_50, from: nothing, page: 688, because: 'Eq. 1056: no machine of this generation cools'}
   - {input: generation-totals@boiler-generation.Q_cef_3_50, from: nothing, zero: [combustion-boiler@boiler.Q_cef_3_50], page: 688, because: 'Eq. 1056: the boiler serves the rooms only and is never called for hot water, so its hot water electricity (Eq. 1117) is 0'}
   - {input: generation-totals@boiler-generation.W_rechauffe, from: nothing, page: 688, because: 'Eq. 1057 sums over the hot water networks of this generation, and it has none'}
@@ -137,3 +154,7 @@ expected:
   - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: [generation-totals@water-generation.Nb_sousdim_ch], page: 688, because: 'Own count one hour earlier (Eq. 1059); the tank is judged separately (p. 688), so the count may stay at 0 here' }
   - { input: generation-totals@water-generation.id_sousdim_court_ch_1, from: [generation-totals@water-generation.id_sousdim_court_ch], page: 688, because: 'Own warning one hour earlier; one value for the simulation, 0 at the start (p. 659), set by Eq. 1060' }
   - { input: generation-totals@water-generation.id_sousdim_long_ch_1, from: [generation-totals@water-generation.id_sousdim_long_ch], page: 688, because: 'Own warning one hour earlier; one value for the simulation, 0 at the start (p. 659), set by Eq. 1061' }
+  - { input: generation-totals@boiler-generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: generation-totals@water-generation.Q_rep_ch, from: nothing, page: '677', because: 'this generation does not heat the rooms' }
+  - { input: generation-totals@water-generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }

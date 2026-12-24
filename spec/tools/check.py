@@ -11,7 +11,7 @@ import sys
 from fractions import Fraction
 
 from doubts import all_faults, doubt_faults
-from thspec import ROOT, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
+from thspec import ROOT, SERVICES, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
 import samples
 
 
@@ -120,7 +120,6 @@ WINDOWS = ('year', 'month', 'day-before', 'nine-to-nine')
 COLLECT = ('own', 'each', 'sum')
 TAKE = ('one', 'all')
 HOW_OFTEN = ('once', 'hour', 'day', 'day-at-nine', 'month', 'year-end', 'called')
-SERVICES = ('heating', 'cooling', 'hot-water')
 
 
 def options(component):
@@ -244,7 +243,7 @@ def serving(component):
         path = ROOT / 'components' / f'{source}.yaml'
         if run_of(item, source) == 'same' and 'serves' in item and isinstance(item['serves'], dict) and path.exists():
             theirs = Component.beside(path.stem).data.get('runs') or {}
-            faults += [f'{component.id}: {name}: {source} has no run {run}, so serves must leave it out of that run' for run in runs
+            faults += [f'{component.id}: {name}: {source} has no run {run}, so serves must leave it out of that run' for run in runs or SERVICES
                        if run not in theirs and serves(item, name, source, output, run)]
     return faults, missing
 

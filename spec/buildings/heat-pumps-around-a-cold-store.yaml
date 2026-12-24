@@ -5,7 +5,7 @@ things:
   building:
     is: 'the home, with its weather, people and pipes'
     words: [one-group, not-in-the-homes, one-network]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, reference-area: all, restart-of-heating: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, reference-area: all, restart-of-heating: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, heating-and-cooling-need: all, hot-water-needs: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all }
   generation:
     is: 'the generation of the home: the tank with its two machines'
     part_of: building
@@ -27,6 +27,19 @@ things:
     after: [water-machine]
     words: [heats-rooms, makes-hot-water, heater-before-this-one]
     runs: { cold-store-demand-on-the-co2-heat-pump: [hot-water, heating], heat-pump-performance-table: all, heat-pump-part-load-data: [hot-water], heat-pump-air-source: all, heat-pump-at-full-load: [hot-water, heating], cold-store-co2-heat-pump: all }
+
+has_none:
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
+  - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are warm floors, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the home has its own generation, so the shared network has length 0 and no pump: no losses and no electricity' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '1803', because: 'the page counts the auxiliaries of the machine on outdoor air as a part of its power (Taux)' }
+  - { components: [tank-totals, tank-totals-with-a-backup], page: '1338, 1811', because: 'the only tank is that of sheet 16.21, which belongs to the generation and has cold-store-totals' }
 
 expected:
   - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: 668, because: 'Eq. 993: sum over the shared heating networks of the generation' }
@@ -107,3 +120,19 @@ expected:
   - { input: heat-pump-at-full-load@co2-machine/hot-water.theta_aval, from: [cold-store-demand-on-the-co2-heat-pump@co2-machine/hot-water.theta_aval], page: 1810, because: 'theta_aval = T1(i), zone 1 (p. 1800)' }
   - { input: heat-pump-at-full-load@co2-machine/heating.theta_aval, from: [cold-store-demand-on-the-co2-heat-pump@co2-machine/heating.theta_aval], page: 1817, because: 'theta_aval = T1(i), zone 1 (p. 1800)' }
   - { input: generation-totals@generation.W_rechauffe, from: [hot-water-pipes-between-groups@building.W_rechauffe], page: 688, because: 'Eq. 1057 adds it to Qcef(3;50) for each hot water network of the generation; Eq. 1746 (p. 1080) gives it, exactly 0 without a loop heater' }
+  - { input: generation-totals@generation.phi_vc, from: nothing, page: '688, 1811', because: 'the two machines lose nothing to the rooms, and the losses of the tank are phi_vc_sto' }
+  - { input: generation-totals@generation.Q_rep_ch, from: nothing, page: '688', because: 'the heat for the rooms comes from the tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|co2-hot-water|rooms|co2-rooms.Q_sout, from: nothing, page: '1807, 1813', because: 'the heat pump takes heat from zone 1 in the steps E5 and C4 only, the runs hot-water and heating' }
+  - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|hot-water|rooms|heating.Q_fou_ball_CO2, from: nothing, page: '1808, 1815', because: 'the CO2 machine gives its heat in the steps after these: E8 and C7' }
+  - { input: cold-store-zones@tank/co2-rooms.Q_fou_ball_CO2, from: cold-store-co2-heat-pump@co2-machine/heating.Q_fou_ball, no_link: true, page: '1811, 1815', because: 'the link is that of the hot water, and a link names one run of its source. The meaning of the input says this one' }
+  - { input: cold-store-water-heat-pump@water-machine/hot-water.Q_rest_ch_avant, from: without-effect, page: '1807', because: 'the heat that the rooms miss counts in the run for heating only' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'only for a central production with tanks or backup heaters in the homes (Eq. 2359). There is none' }
+  - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|co2-hot-water|rooms|heating|co2-rooms.phi_pertes_1, from: nothing, page: '1807, 1808, 1813, 1815', because: 'the losses of the hour count once, in step E5, the run hot-water' }
+  - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|co2-hot-water|rooms|heating|co2-rooms.phi_pertes_2, from: nothing, page: '1807, 1808, 1813, 1815', because: 'the losses of the hour count once, in step E5, the run hot-water' }
+  - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|co2-hot-water|rooms|heating|co2-rooms.phi_pertes_3, from: nothing, page: '1807, 1808, 1813, 1815', because: 'the losses of the hour count once, in step E5, the run hot-water' }
+  - { input: cold-store-zones@tank/draw-1|draw-2|draw-3|draw-4|co2-hot-water|rooms|heating|co2-rooms.phi_pertes_4, from: nothing, page: '1807, 1808, 1813, 1815', because: 'the losses of the hour count once, in step E5, the run hot-water' }
+  - { input: cold-store-demand-on-the-water-heat-pump@water-machine/heating.phi_pertes_1, from: without-effect, page: '1813', because: 'step C2 has no losses in its formula' }
+  - { input: cold-store-demand-on-the-water-heat-pump@water-machine/heating.phi_pertes_3, from: without-effect, page: '1813', because: 'step C2 has no losses in its formula' }
+  - { input: cold-store-demand-on-the-water-heat-pump@water-machine/heating.phi_pertes_4, from: without-effect, page: '1813', because: 'step C2 has no losses in its formula' }

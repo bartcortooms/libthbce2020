@@ -74,6 +74,7 @@ UNITS = {
 }
 ONE = _unit(1)
 CHOICE = 'choice'
+SERVICES = ('heating', 'cooling', 'hot-water')
 
 
 def mul(a, b, sign=1):
@@ -610,9 +611,9 @@ class Component:
             return f'{self.id}: {name} names a run and adds them all up' if run else None
         if runs and run != 'same' and run not in runs:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
-        if run == 'same' and not set(runs) & set(self.data.get('runs') or {}):
+        if run == 'same' and not set(runs) & set(self.data.get('runs') or SERVICES):
             return f'{self.id}: {name}: {other.id} has no run with the name of one here'
-        if run and not runs and run not in ('heating', 'cooling', 'hot-water') and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
+        if run and not runs and run not in SERVICES and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
             return f'{self.id}: {name} names a run, and {other.id} has only one'
         return None
 
