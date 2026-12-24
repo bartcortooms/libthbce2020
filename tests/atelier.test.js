@@ -2136,16 +2136,16 @@ describe('A described house', () => {
     expect(refused).toBeLessThan(450)
   })
   it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
-    // 35 + 5 × 11 + 2 + 6 parts are 98. Of 120 m² the bathroom takes 7.3 and a bedroom 13.5: 99.2 m² are left for the stove.
-    // Of 124 m² the same leaves 102.5, so a second bedroom goes.
-    const fit = { rooms: 6, wet: 'one', floors: [120] },
+    // Beside a living room of 40 m², 5 × 11 + 2 + 6 parts are 63. Of 120 m² the bathroom takes 7.6 and a bedroom 14.0:
+    // 98.4 m² are left for the stove. Of 124 m² the same leaves 101.3, so a second bedroom goes.
+    const fit = { rooms: 6, wet: 'one', floors: [120], living: 40 },
       inputs = { ...describedInputs({ width: 15, depth: 9.8, rooms: 6, wet: 'one' }), heat: 'pellet', water: 'tank' },
       { emitter } = declare(inputs).installation.pelletHeatingInstallation,
       area = part => emitter.rooms.filter(room => room.part === part).reduce((sum, { areaM2 }) => sum + areaM2, 0)
     expect(beyondStove(fit)).toEqual(['bedroom-5'])
     expect(beyondStove({ ...fit, floors: [124] })).toEqual(['bedroom-5', 'bedroom-4'])
-    expect(beyondStove({ rooms: 4, wet: 'one', floors: [95] })).toEqual([])
-    expect(beyondStove({ rooms: 7, wet: 'two', floors: [100, 100] })).toBeUndefined()
+    expect(beyondStove({ rooms: 4, wet: 'one', floors: [95], living: 40 })).toEqual([])
+    expect(beyondStove({ rooms: 7, wet: 'two', floors: [100, 100], living: 58 })).toBeUndefined()
     expect(area('A') + area('B')).toBeLessThanOrEqual(100)
     expect(area('O')).toBeGreaterThan(0)
     expect(area('A')).toBeGreaterThan(area('O') + area('BATH'))
