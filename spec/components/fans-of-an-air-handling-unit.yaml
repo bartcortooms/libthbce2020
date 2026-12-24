@@ -16,7 +16,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour, for a unit of type 2, 3 or 4 (p. 353), after flows-of-an-air-handling-unit. A unit of type 1 has flows-of-a-balanced-ventilation-unit.
   The powers go to stale-air-of-an-air-unit, supply-fan-of-an-air-unit and supply-ducts-of-an-air-unit, which makes the electricity of them.
-  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools takes the powers of the active flow (Eq. 581, p. 388).
+  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools takes the powers of the active flow for that (Eq. 581, p. 388): see active-flows-of-an-air-handling-unit.
   At which flow the project gives the powers is asked in flow-of-the-fan-power of flows-of-a-balanced-ventilation-unit.
 
 indexes:

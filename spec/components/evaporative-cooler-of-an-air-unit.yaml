@@ -14,9 +14,9 @@ summary: >
   Air cools when water evaporates in it. An air handling unit can use this on warm days in two ways: in the supply air itself, which then reaches the rooms cooler and more humid, or in the stale air, which then cools the fresh air in the heat exchanger. This component gives the air behind such a humidifier and the electricity of its pump.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for a unit that has such a humidifier, as stale-air (indirect way) or as supply-air (direct way). A unit has one of the two.
-  This is the first calculation of the hour, in which the unit does not follow the needs of the rooms, for all types of unit. A unit of type 3 or 4 that then heats or cools calculates the indirect way once more with its new flow and air (p. 389) and shares out the electricity of the pump (Eqs. 615 to 617, p. 395). With the direct way it has no second calculation in the cooling season (p. 387). That part is not written yet. The flow comes from flows-of-a-balanced-ventilation-unit for type 1, and from flows-of-an-air-handling-unit or fresh-air-of-an-air-handling-unit for the others.
-  As stale-air it stands behind the extract fan, and theta_out goes to exchanger-of-an-air-unit. The humidity of that air leaves with it. As supply-air it stands behind the supply fan, and its air goes to supply-ducts-of-an-air-unit.
+  Run it once per hour for a unit that has such a humidifier, as neutral (indirect way) or as supply-air (direct way). A unit has one of the two.
+  This is the first calculation of the hour, in which the unit does not follow the needs of the rooms, for all types of unit. A unit of type 3 or 4 that then heats or cools calculates the indirect way once more with its new flow and air (p. 389) and shares out the electricity of the pump (Eqs. 615 to 617, p. 395). With the direct way it has no second calculation in the cooling season (p. 387). The second calculation of the indirect way is the run active, and results-of-an-air-handling-unit shares out the electricity. The flow comes from flows-of-a-balanced-ventilation-unit for type 1, and from flows-of-an-air-handling-unit or fresh-air-of-an-air-handling-unit for the others.
+  As neutral it stands behind the extract fan, and theta_out goes to exchanger-of-an-air-unit. The humidity of that air leaves with it. As supply-air it stands behind the supply fan, and its air goes to supply-ducts-of-an-air-unit.
   In an hour in which it rests the air passes unchanged. W_aux_adiab goes to supply-ducts-of-an-air-unit.
 
 constants:
@@ -52,7 +52,7 @@ functions:
   omega_sat:
     of: { theta: degC }
     unit: '1'
-    eq: 483 and 552
+    eq: 480 and 552
     page: '376, 384'
     is: 0.001 * exp(A - B / (theta + C))
     meaning: 'water vapour in saturated air of that temperature, in kg per kg of dry air'
@@ -65,14 +65,15 @@ functions:
     meaning: 'Ω of the procedure FADIAB: above 0 as long as the air can take up more water. The logarithm is the natural one, because Eq. 526 (p. 381) has the same numbers with exp. The name is ours'
 
 inputs:
-  theta_in: { unit: degC, from: [stale-air-of-an-air-unit.theta_extr2, winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: { stale-air-of-an-air-unit.theta_extr2: stale-air, winter-treatment-of-an-air-unit.theta_souf3: supply-air, supply-fan-of-an-air-unit.theta_souf2: supply-air }, run: { stale-air-of-an-air-unit: neutral, supply-fan-of-an-air-unit: neutral }, meaning: 'air before the humidifier: the stale air behind the extract fan, printed θextr2, or the supply air behind its fan, printed θsouf2. A unit that also treats the air in winter lets it pass unchanged outside the heating season. The name is ours, as are the next two' }
-  omega_in: { unit: '1', from: [stale-air-of-an-air-unit.omega_extr2, winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: { stale-air-of-an-air-unit.omega_extr2: stale-air, winter-treatment-of-an-air-unit.omega_souf3: supply-air, supply-fan-of-an-air-unit.omega_souf2: supply-air }, run: { stale-air-of-an-air-unit: neutral, supply-fan-of-an-air-unit: neutral }, meaning: 'its humidity, in kg of water vapour per kg of dry air' }
-  q_m: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit.q_m_rep_cond, flows-of-a-balanced-ventilation-unit.q_m_sou_cond, fresh-air-of-an-air-handling-unit.q_m_rep_cond, flows-of-an-air-handling-unit.q_m_sou_cond], take: one, serves: { flows-of-a-balanced-ventilation-unit.q_m_rep_cond: stale-air, flows-of-a-balanced-ventilation-unit.q_m_sou_cond: supply-air, fresh-air-of-an-air-handling-unit.q_m_rep_cond: stale-air, flows-of-an-air-handling-unit.q_m_sou_cond: supply-air }, run: neutral, meaning: 'mass of that air: qm,rep,cond, which is negative, or qm,sou,cond' }
-  active: { unit: '1', from: [cooling-season-of-an-air-unit.Aut_adiab_indirect, cooling-season-of-an-air-unit.Aut_adiab_direct], take: one, serves: { cooling-season-of-an-air-unit.Aut_adiab_indirect: stale-air, cooling-season-of-an-air-unit.Aut_adiab_direct: supply-air }, meaning: '1 if water evaporates in this hour, otherwise 0. The name is ours' }
+  theta_in: { unit: degC, from: [stale-air-of-an-air-unit.theta_extr2, winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: { stale-air-of-an-air-unit.theta_extr2: [neutral, active], winter-treatment-of-an-air-unit.theta_souf3: supply-air, supply-fan-of-an-air-unit.theta_souf2: supply-air }, run: { stale-air-of-an-air-unit: same, supply-fan-of-an-air-unit: neutral }, meaning: 'air before the humidifier: the stale air behind the extract fan, printed θextr2, or the supply air behind its fan, printed θsouf2. A unit that also treats the air in winter lets it pass unchanged outside the heating season. The name is ours, as are the next two' }
+  omega_in: { unit: '1', from: [stale-air-of-an-air-unit.omega_extr2, winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: { stale-air-of-an-air-unit.omega_extr2: [neutral, active], winter-treatment-of-an-air-unit.omega_souf3: supply-air, supply-fan-of-an-air-unit.omega_souf2: supply-air }, run: { stale-air-of-an-air-unit: same, supply-fan-of-an-air-unit: neutral }, meaning: 'its humidity, in kg of water vapour per kg of dry air' }
+  q_m: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit.q_m_rep_cond, flows-of-a-balanced-ventilation-unit.q_m_sou_cond, fresh-air-of-an-air-handling-unit.q_m_rep_cond, flows-of-an-air-handling-unit.q_m_sou_cond], take: one, serves: { flows-of-a-balanced-ventilation-unit.q_m_rep_cond: neutral, flows-of-a-balanced-ventilation-unit.q_m_sou_cond: supply-air, fresh-air-of-an-air-handling-unit.q_m_rep_cond: [neutral, active], flows-of-an-air-handling-unit.q_m_sou_cond: supply-air }, run: same, names: { supply-air: neutral }, meaning: 'mass of that air: qm,rep,cond, which is negative, or qm,sou,cond' }
+  active: { unit: '1', from: [cooling-season-of-an-air-unit.Aut_adiab_indirect, cooling-season-of-an-air-unit.Aut_adiab_direct], take: one, serves: { cooling-season-of-an-air-unit.Aut_adiab_indirect: [neutral, active], cooling-season-of-an-air-unit.Aut_adiab_direct: supply-air }, meaning: '1 if water evaporates in this hour, otherwise 0. The name is ours' }
 
 runs:
-  stale-air: { page: 375, meaning: 'the indirect way: water evaporates in the stale air (Type_Humidification_Ete = 2)' }
-  supply-air: { page: 384, meaning: 'the direct way: water evaporates in the supply air (Type_Humidification_Ete = 1)' }
+  neutral: { page: 375, meaning: 'the indirect way: water evaporates in the stale air (Type_Humidification_Ete = 2), in the first calculation of the hour. The names of the runs are ours' }
+  active: { page: 389, meaning: 'the same in the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms' }
+  supply-air: { page: 384, meaning: 'the direct way: water evaporates in the supply air (Type_Humidification_Ete = 1). It has no second calculation (p. 387)' }
 
 equations:
   theta_wet: { unit: degC, basis: 'Ours. theta_in while the procedure is needed, otherwise 20 °C, whose result is not used', is: theta_in if active == 1 else 20 * theta_one, meaning: 'temperature with which the procedure FADIAB starts, printed Θ' }
@@ -97,12 +98,12 @@ equations:
   FADIAB: { unit: '1', eq: '476', page: 375, is: d_last - step * Omega_last / (Omega_last - Omega_prev), meaning: 'most water that the air can take up without heat from outside, in g/kg. See the readings loop-that-never-runs and steps-or-the-exact-value' }
   omega_gain: { unit: '1', eq: 478 and 550, page: '375, 384', is: FADIAB, meaning: 'the result of the procedure as Eqs. 478 and 550 take it. The name is ours. See the reading grams-or-kilograms' }
   omega_hum_first: { unit: '1', eq: 478 and 550, page: '375, 384', is: omega_in + eta_hum * omega_gain, meaning: 'humidity that the humidifier would reach, printed ωextr,hum and ωsouf,hum. The name is ours' }
-  omega_hum_lim: { unit: '1', eq: 483 and 551, page: '376, 384', is: eta_hum * omega_sat(theta_in) if active == 1 else omega_in, meaning: 'highest humidity that is allowed, the first formula on p. 376 and Eq. 551: a share of that of saturated air as warm as the air before the humidifier' }
-  omega_hum: { unit: '1', eq: '483, 553 and 554', page: '376, 384', is: omega_hum_lim if omega_hum_lim < omega_hum_first else omega_hum_first, meaning: 'the same with that limit. See the reading air-above-the-limit' }
+  omega_hum_lim: { unit: '1', eq: '479 and 551', page: '376, 384', is: eta_hum * omega_sat(theta_in) if active == 1 else omega_in, meaning: 'highest humidity that is allowed, the first formula on p. 376 and Eq. 551: a share of that of saturated air as warm as the air before the humidifier' }
+  omega_hum: { unit: '1', eq: '481, 482, 553 and 554', page: '376, 384', is: omega_hum_lim if omega_hum_lim < omega_hum_first else omega_hum_first, meaning: 'the same with that limit. See the reading air-above-the-limit' }
   omega_out: { unit: '1', eq: '483, 484, 555 and 557', page: '376, 385', is: omega_hum if active == 1 else omega_in, meaning: 'humidity behind the humidifier, printed ωextr3 and ωsouf3' }
   theta_out: { unit: degC, eq: '483, 485, 556 and 558', page: '376, 385', is: theta_in - L_v / C_pa * (omega_out - omega_in) if active == 1 else theta_in, meaning: 'temperature there, printed θextr3 and θsouf3' }
   q_m_eau_ete: { unit: kg/s, eq: 486 and 559, page: '376, 385', is: 'q_m * max(omega_out - omega_in, 0)', meaning: 'water that evaporates. See the reading sign-of-the-stale-air' }
-  W_aux_adiab: { unit: W, eq: 566 and 567, page: 386, is: "(pump_1 * (q_m_eau_ete * per_flow) ** 2 + pump_2 * (q_m_eau_ete * per_flow) + pump_3) * ((q_m_eau_ete * per_flow) / s_per_h) / (pump_4 * (q_m_eau_ete * per_flow) ** 2 + pump_5 * (q_m_eau_ete * per_flow) + pump_6) * per_watt if active == 1 else 0", meaning: 'electricity of the pump, printed in Wh, which is the same number for one hour. See the reading units-of-the-pump' }
+  W_aux_adiab: { unit: W, eq: '566, 567 and 615', page: '386, 395', is: "(pump_1 * (q_m_eau_ete * per_flow) ** 2 + pump_2 * (q_m_eau_ete * per_flow) + pump_3) * ((q_m_eau_ete * per_flow) / s_per_h) / (pump_4 * (q_m_eau_ete * per_flow) ** 2 + pump_5 * (q_m_eau_ete * per_flow) + pump_6) * per_watt if active == 1 else 0", meaning: 'electricity of the pump, printed in Wh, which is the same number for one hour. See the reading units-of-the-pump' }
 
 outputs: [omega_out, theta_out, W_aux_adiab]
 

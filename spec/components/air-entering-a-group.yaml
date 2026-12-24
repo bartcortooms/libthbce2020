@@ -16,6 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, and pass q_entering, theta_a and omega_a to group-exchanges. The two sums serve the balance of water (Eq. 829, p. 546).
+  In an hour in which an air handling unit heats or cools the rooms, air-for-the-balance-of-water puts the air of its second calculation into the two sums.
   Make one entry for each of these. leaks: q_m_neuf_def of zone-air-balance. inlets: q_m_neuf_EA, with theta_o the T_neuf_EA of that component, which is its T_AN. windows: Qma_j of window-airflow. In one case that air counts as inlets: see the reading airing-through-a-buffer-space.
   system: q_m_spec_souffle, T_air_souffle and omega_air_souffle of bbio-ventilation in Th-B, and in Th-C and Th-D of the installed system (balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, supply-fan or natural-and-hybrid-ventilation), one entry per system, but none for a system that airs the group by opening its windows: see the reading airing-by-windows. hall: q_m_hall of zone-air-balance, with theta_hall and omega_hall
   of imaginary-hall, or with the air of the real hall. In hours when the imaginary hall has no air, leave this entry out. group: only if this group is itself the hall. One entry for each other group, with the q_m_hall, the temperature and the humidity of that group.

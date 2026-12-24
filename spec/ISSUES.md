@@ -9,9 +9,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1022 |
-| Gaps | The text does not say what to do, or leaves something undefined | 811 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 920 |
+| Contradictions | Two places in the text disagree | 1027 |
+| Gaps | The text does not say what to do, or leaves something undefined | 824 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 930 |
 
 ## Errors
 
@@ -2444,6 +2444,43 @@ Status: No official answer known for 2020. Read from the definitions of the prev
 
 ## Contradictions
 
+### Does a coil give new heat in an hour in which no room needs any, because energy of the hour before is still missing?
+
+[Heat and cold of the coils of an air handling unit that follows the need of the rooms](components/active-coils-of-an-air-handling-unit.yaml), `only-energy-left-over` · The titles of 6.3.3.5.8.3 and 6.3.3.5.8.4, p. 393, against the conditions on pp. 390 and 391
+
+- `only-with-a-need` **(chosen)**: No. The unit moves its active flow, and the generation gives the energy that was left over.
+- `also-without`: Yes. It warms or cools the air to the temperature of p. 390 or 391.
+
+Status: Read in the titles. No official answer known.
+
+### When does the unit work at its neutral flow in the second calculation, so that all air is fresh?
+
+[Flows and fans of an air handling unit while it heats or cools](components/active-flows-of-an-air-handling-unit.yaml), `same-flow` · Eq. 433, p. 368, with the flows of p. 387
+
+- `by-the-volumes` **(chosen)**: If the volume of the active flow is that of the neutral one.
+- `by-the-masses`: If both masses are the same, as Eq. 433 has it. The new flow has the density of this hour and the neutral one that of the hour before.
+
+Status: Follows from the meaning of the equation. No official correction known.
+
+### While a unit with a variable flow cools, is the heat of the first calculation added to its power or taken from it?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `cold-of-the-first-calculation` · The last term of Eq. 592, p. 391, against Eqs. 584 and 586, p. 390
+
+- `as-printed`: Added. If the first calculation already cooled the rooms, that counts as more power.
+- `as-for-heating` **(chosen)**: Taken from it, as Eq. 586 does for heating. Only what the unit adds to the first calculation can cover the need.
+
+Status: Shown by the balance of heat. No official correction known.
+
+### What does a unit with a variable flow do if energy was left over in the hour before and the need of this hour takes less than the whole hour?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `small-need-and-energy-left-over` · Eqs. 588 and 594, p. 391, with Eqs. 585 and 591
+
+- `whole-hour-at-the-nominal-temperature`: It works for the whole hour at the nominal temperature. The rooms then get more than they need.
+- `whole-hour-by-the-need` **(chosen)**: It works for the whole hour, with the temperature that covers the need.
+- `as-long-as-needed`: It works for the part of the hour that covers the need.
+
+Status: No official answer known.
+
 ### Does a cool day in the middle of the season belong to the period?
 
 [Adaptive comfort period](components/adaptive-comfort-period.yaml), `days-between` · The sentence above the algorithm, p. 32, against Eq. 2, p. 33, and §13.5.3.4, p. 1402
@@ -2832,6 +2869,16 @@ Status: No official answer known.
 - `after-every-hour`: Yes.
 
 Status: Read in the equations and in the table.
+
+### Which heat against frost counts in an hour with a second calculation?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `frost-heat-of-the-hour` · Eq. 940, p. 615, with p. 389
+
+- `second-calculation` **(chosen)**: That of the second calculation.
+- `by-the-time`: That of both calculations, each for its part of the hour.
+- `first-calculation`: That of the first calculation.
+
+Status: See there, also for the doubt.
 
 ### Which power counts in the sales area of a shop if its fixed lamps are weak?
 
@@ -6425,9 +6472,9 @@ Status: No official correction known. The rule in words and two drawings agree.
 
 [What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `frost-heat-of-which-run` · Eq. 940, p. 615, and Table 103, p. 611, against pp. 358 and 389, and Eq. 598, p. 393
 
-- `second` **(chosen)**: From the second if there was one, otherwise from the first. Pass that value.
-- `first`: Always from the first. Pass that value.
-- `weighted`: Both, the second for the part of the hour in which a unit with variable flow runs for the rooms (τCH/FR), and the first for the rest. Pass that sum.
+- `second` **(chosen)**: From the second if there was one, otherwise from the first. results-of-an-air-handling-unit gives that value.
+- `first`: Always from the first.
+- `weighted`: Both, the second for the part of the hour in which a unit with variable flow runs for the rooms (τCH/FR), and the first for the rest.
 
 In 2012: One equation for all units (Eq. 997, p. 596), with no mark of a second calculation.
 
@@ -7516,7 +7563,7 @@ Status: No official answer known.
 
 [Outdoor air that passes through a buried duct](components/ground-duct.yaml), `flow-of-which-hour` · Eq. 722, p. 437, which prints h, against pp. 364 and 409, and against p. 376
 
-- `as-the-unit-asks` **(chosen)**: Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). The two runs do this.
+- `as-the-unit-asks` **(chosen)**: Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). These two runs do this.
 - `this-hour`: That of this hour, always. Use only the run flow-of-this-hour.
 
 Status: Settled by pp. 364, 376 and 409 for one unit, except for the first hour.
@@ -7794,7 +7841,7 @@ Status: No official answer known. It does not matter for extraction alone.
 - `last-result` **(chosen)**: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
 - `first-result`: Always that of the first, with the rooms at the end of the hour before.
 
-Status: Page 348 and Figure 72 say the chosen option, the names on p. 388 speak for the other. It matters only for balanced-ventilation-with-a-heat-pump, and there the text says it. No official answer known.
+Status: Figure 72 speaks for the chosen option, the names on p. 388 for the other. For balanced-ventilation-with-a-heat-pump the text says it. For the units of results-of-an-air-handling-unit it does not. No official answer known.
 
 ### How do several machines on air share the electricity of the fan?
 
@@ -12812,6 +12859,63 @@ Status: No official answer known. No effect if all groups have one value, as Tab
 
 ## Gaps
 
+### How much of the air touches the coil if the air is as cold as the coil, or colder?
+
+[Heat and cold of the coils of an air handling unit that follows the need of the rooms](components/active-coils-of-an-air-handling-unit.yaml), `air-colder-than-the-coil` · Eq. 606, p. 394, which divides by the difference
+
+- `as-printed`: The equation has no value if both are equal. If the air is colder, the ratio is above 1 and the share stays 1.
+- `none` **(chosen)**: None. The coil does not dry the air.
+
+Status: Follows from the page.
+
+### Which humidity has the air blown into the rooms in the balance of water of this hour?
+
+[Heat and cold of the coils of an air handling unit that follows the need of the rooms](components/active-coils-of-an-air-handling-unit.yaml), `dried-air-in-the-rooms` · Eq. 613, p. 395, and ωmaj(h) in the list of p. 544
+
+- `second-calculation` **(chosen)**: That behind the coil, for the part of the hour in which it works. See air-for-the-balance-of-water of results-of-an-air-handling-unit.
+- `first-calculation`: That of the first calculation, as the balance of heat of this hour has it.
+
+Status: No official answer known.
+
+### What does the unit do if one group needs heat and another cold in the same hour?
+
+[Flows and fans of an air handling unit while it heats or cools](components/active-flows-of-an-air-handling-unit.yaml), `heat-and-cold-in-one-hour` · The two conditions on pp. 390 and 391, and Figure 72, p. 358
+
+- `each-by-itself` **(chosen)**: Both. It calculates each as if the other were not there, and asks for the heat and for the cold.
+- `cooling-first`: It cools. The heat that the other group needs is not delivered by this unit. Page 1722 lets that need count on for the generation, which this option leaves out.
+- `heating-first`: It heats.
+
+In 2012: One unit has groups that heat, groups that cool and groups in neither state in the same hour, each with its own flow (8.3.3.5.2, p. 393).
+
+Status: Read in the conditions. No official answer known.
+
+### When is energy of the hour before still missing?
+
+[Flows and fans of an air handling unit while it heats or cools](components/active-flows-of-an-air-handling-unit.yaml), `small-remainder` · isreport(h−1), Table 61, p. 343
+
+- `above-rounding` **(chosen)**: If more than a billionth of the demand was not given.
+- `any`: If any difference is left, also one that comes from rounding.
+
+Status: No official answer needed.
+
+### What if the air at its nominal temperature brings no more heat than the air of the first calculation, or no more cold?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `air-that-does-not-help` · Eqs. 587 and 593, which then divide by zero or give a negative time
+
+- `as-printed`: The equations have no value, or a time below 0.
+- `whole-hour` **(chosen)**: The unit works for the whole hour, with the temperature that covers the need.
+
+Status: Follows from the page.
+
+### What do Eqs. 589 and 595 give for a group without outlets?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `group-without-air` · Eq. 589, p. 391, which divides by its flow, and Eq. 595, p. 392, which then divides by 0
+
+- `as-printed`: They have no value.
+- `does-not-count` **(chosen)**: The group does not count, because its weight is 0.
+
+Status: Follows from the page.
+
 ### What are the two days when no day reaches 16 °C?
 
 [Adaptive comfort period](components/adaptive-comfort-period.yaml), `no-warm-day` · The algorithm, pp. 32–33
@@ -13051,6 +13155,54 @@ Status: Read in the text and the figure. No official answer known.
 - `no-value`: It has no value, so such an hour cannot be calculated.
 
 Status: No official answer known.
+
+### Which stale air does a heat pump get that uses the air thrown out by the unit?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `extracted-air-of-the-hour` · θair_extrait(h) and qm_air_extrait(h) in Figure 72, p. 358
+
+- `second-calculation` **(chosen)**: That of the second calculation, if there was one.
+- `by-the-time`: The mixture of both parts of the hour.
+
+Status: Read in the figure.
+
+### Which values of the unit do its pipes get in an hour in which it works at the active flow for a part only?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `values-for-the-pipes` · Eqs. 946, 948, 951 and 952, pp. 616 and 617, with Figure 72, p. 358
+
+- `second-calculation` **(chosen)**: The flow of the groups, the temperature behind the mixing box and that of the fresh air are those of the second calculation.
+- `by-the-time`: They are the mean of both calculations, each for its part of the hour.
+
+Status: No official answer known.
+
+### Which air of the unit enters the balance of water of a group in an hour with a second calculation?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `air-for-the-balance-of-water` · Qmaj and ωmaj in Eq. 829, p. 546, and in the list of p. 544, with Eq. 613, p. 395
+
+- `both-parts` **(chosen)**: The air and the water vapour of both calculations, each for its part of the hour.
+- `second-calculation`: The air of the second calculation, for the whole hour.
+- `first-calculation`: The air of the first calculation, as if no coil had dried it.
+- `water-of-the-coil`: The air of the first calculation, with so much less water as the coil took out.
+
+Status: No official answer known.
+
+### How long does the unit move its active flow in an hour in which it both heats and cools?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `time-of-heat-and-cold` · τCH/FR in Eqs. 614 to 618, p. 395, which has one value
+
+- `sum` **(chosen)**: The sum of both times, and an hour at most.
+- `longest`: The longer of the two.
+
+Status: No official answer known.
+
+### Which of the two calculations gives the values of « h−1 » that the next hour uses?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `values-for-the-next-hour` · Eqs. 413 to 417, p. 364, Eqs. 419 to 429 and 449, pp. 365 to 371
+
+- `last-flow-and-first-density` **(chosen)**: The fresh air through a ground duct or a ground water loop is that of the second calculation, if there was one. The density of the air blown in and the flows that the control keeps are those of the first.
+- `always-the-first`: All are those of the first calculation.
+- `always-the-second`: All are those of the second calculation.
+
+Status: Read in the symbols and in the sentence of p. 364.
 
 ### Which lamps does a bedroom of a hotel or a care home have outside the Bbio?
 
@@ -16057,6 +16209,28 @@ Status: No official answer known.
 
 - `this-table` **(chosen)**: This one, for both uses.
 - `table-of-the-heating`: The one of a machine that only heats rooms, with its pivot at 32.5 °C (pp. 1560 to 1562). Take heat-pump-performance-table with heating-solar-loop for the run heating.
+
+Status: No official answer known.
+
+### The second calculation needs the humidity of the rooms in this hour, and the balance of water that gives it needs the air of the second calculation. Which comes first?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `order-of-the-balance-of-water` · ωi,moy(h), p. 388, against pp. 543 to 549 and Eq. 613, p. 395
+
+- `balance-twice` **(chosen)**: The balance is made with the air of the first calculation (water-balance-of-a-group), then the second calculation, and then the balance once more with its air (water-balance-with-drying). The last one counts.
+- `until-both-agree`: As above, and again with the humidity of water-balance-with-drying in the place of the first, until the humidity of the rooms no longer changes.
+- `no-new-humidity`: The second calculation takes the humidity at the end of the hour before. Then there is one balance, after it.
+- `balance-once`: There is one balance, with the air of the first calculation. What the coil dries never reaches the rooms.
+- `one-hour-later`: The dried air enters the balance of the next hour.
+
+Status: No official answer known.
+
+### What is the mean humidity of the rooms in an hour?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `mean-humidity-of-the-hour` · ωi,moy(h), p. 388, and Table 89, p. 545
+
+- `mean-of-start-and-end` **(chosen)**: The mean of the humidity at the start and at the end of the hour.
+- `end-of-the-hour-before`: That at the end of the hour before, as in the first calculation.
+- `over-the-whole-hour`: The mean over the hour, along the curve of the balance of water.
 
 Status: No official answer known.
 
@@ -21068,6 +21242,71 @@ Status: No official answer known.
 
 ## Unclear wording
 
+### What if the rooms need air that is colder than the surface of the coil?
+
+[Heat and cold of the coils of an air handling unit that follows the need of the rooms](components/active-coils-of-an-air-handling-unit.yaml), `air-colder-than-the-coil-can-make-it` · Eqs. 605 and 606, p. 394
+
+- `as-printed` **(chosen)**: The calculation goes on, at most six hours in a row. The share of Eq. 606 is then negative, and the coil takes out more water than it could.
+- `no-more-than-the-coil`: The coil dries all air to its own humidity and no further.
+
+Status: Followed as printed.
+
+### With which density does the active flow become a mass?
+
+[Flows and fans of an air handling unit while it heats or cools](components/active-flows-of-an-air-handling-unit.yaml), `density-of-the-warm-air` · ρair_souffle(h) in Eq. 573, p. 387
+
+- `first-calculation` **(chosen)**: That of the air blown in by the first calculation of this hour.
+- `hour-before`: That of the hour before, as in Eq. 574 and in the first calculation (Eq. 421, p. 365).
+- `warm-air`: That of the air blown in by the second calculation. The flow then follows from its own result.
+
+Status: Read in the symbols.
+
+### Does the need for cold on these pages hold the cold that dries the air?
+
+[Flows and fans of an air handling unit while it heats or cools](components/active-flows-of-an-air-handling-unit.yaml), `drying-of-the-group` · Qsys_fr in Eqs. 584 and 593, pp. 390 and 391
+
+- `without` **(chosen)**: No. The unit adds what its own coil takes to dry the air (Eq. 610, p. 394).
+- `with`: Yes, and the drying at the coil comes on top.
+
+Status: Read in the text of p. 393.
+
+### Which temperature stands for the rooms of all groups?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `mean-of-the-rooms` · θi,moy with the index g in Eqs. 583 to 592, which have one result for the unit
+
+- `by-the-air-blown-in` **(chosen)**: The mean of the groups, weighted by the air blown into each.
+- `by-the-air-drawn-out`: The mean weighted by the air drawn out, as in the first calculation.
+- `of-each-group`: Each group has its own temperature at the outlets.
+
+Status: Read in the table. The weights follow from the balance of heat.
+
+### Is the temperature behind the coil the mean of what each duct would need, or the one with which the outlets get the right mean?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `one-temperature-for-all-ducts` · Eq. 595, p. 392, against the formula between Eqs. 589 and 591
+
+- `as-printed` **(chosen)**: The mean of what each duct would need, weighted by the air.
+- `exact`: The one temperature with which the mean at the outlets is that of p. 390 or 391.
+
+Status: Followed as printed.
+
+### Does a unit with a constant flow count the hours too in which its air would have to be too hot?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `units-that-count` · Nbsousdim_DAV in Eq. 597, p. 393, and « revoir le dimensionnement de la DAV »
+
+- `both-types` **(chosen)**: Yes. Both types of unit count.
+- `variable-flow-only`: No. DAV is the name of a unit with a variable flow (type 4).
+
+Status: No official answer known. It changes no energy, only the message.
+
+### Does the count of hours start again after an hour without heating?
+
+[Air that an air handling unit blows in while it heats or cools](components/active-supply-air-of-an-air-handling-unit.yaml), `hours-in-a-row` · Eq. 597, p. 393, and « sur plus de 6 pas de temps consécutifs »
+
+- `starts-again` **(chosen)**: Yes. The hours then do not follow each other. In an hour without a second calculation the caller sets it to 0.
+- `goes-on`: No. The count stays until an hour with heating ends it.
+
+Status: Read in the text.
+
 ### What happens on day 0, where the first search starts, and when does a search stop?
 
 [Adaptive comfort period](components/adaptive-comfort-period.yaml), `day-zero` · The two searches, pp. 32–33
@@ -21277,7 +21516,16 @@ Status: Pages 473 and 500 settle it.
 
 Status: Read in the equations.
 
-### Of which hour is the mean temperature of the rooms with which the outdoor air is compared?
+### With which temperature of the rooms does the second calculation of the hour compare the outdoor air?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `mean-temperature-in-the-second-calculation` · θi,moy(h) in Eq. 438, p. 369, with p. 388
+
+- `mean-of-this-hour` **(chosen)**: The mean of this hour, which is known by then.
+- `end-of-the-hour-before`: That of the end of the hour before, as in the first calculation.
+
+Status: Read in the symbol.
+
+### Of which hour is the mean temperature of the rooms with which the outdoor air is compared in the first calculation?
 
 [Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `hour-of-the-mean-temperature` · θi,moy(h) in Eq. 438, p. 369
 
@@ -21324,6 +21572,16 @@ Status: Read in the conditions.
 In 2012: Equation 659, p. 413, weights a mean of the groups by the extracted flows for the bypass.
 
 Status: Pages 348 and 369 settle it: a mean weighted by the extracted flows. The hour of those flows is ours.
+
+### Which electricity of the exchanger counts in an hour with a second calculation?
+
+[Results of an hour of an air handling unit that follows the need of the rooms](components/results-of-an-air-handling-unit.yaml), `motor-of-the-exchanger` · Wéch(h) without the mark (rec.) in Eq. 618, p. 395, against p. 389
+
+- `first-calculation` **(chosen)**: That of the first calculation, as the symbol says.
+- `by-the-time`: That of both calculations, each for its part of the hour, like the fans and the pumps.
+- `second-calculation`: That of the second calculation.
+
+Status: Followed as printed.
 
 ### What does an office without fixed lamps get, if nobody gives their efficiency?
 
@@ -24867,6 +25125,15 @@ Status: No official answer known.
 - `load-of-the-free-part`: No. The load is that of the free part of the hour, as in the general sheet. That the starts then count for that part only is our addition: Eq. 1302 has no such factor.
 
 Status: The page itself settles it. No official answer known.
+
+### Which temperature of the rooms opens the bypass in the second calculation of the hour?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `bypass-in-the-second-calculation` · 6.3.3.5.5.2, p. 389, with Eq. 494, p. 378
+
+- `end-of-the-hour-before` **(chosen)**: That of the end of the hour before, as in the first calculation.
+- `mean-of-this-hour`: The mean of this hour, as for the air drawn out (p. 388).
+
+Status: Read in the text of p. 389.
 
 ### How much of the ducts is outside the heated volume?
 

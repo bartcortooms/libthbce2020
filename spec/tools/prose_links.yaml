@@ -2,6 +2,7 @@
 # Before you add a line, ask whether a link is missing: a result that nobody takes is heat, air or electricity that a program can lose.
 
 goes-to:
+  results-of-an-air-handling-unit > supply-ducts-of-an-air-unit: 'It takes the place of a result of that component. The link is at energy-use-of-a-zone-or-building'
   balanced-ventilation-flows > ducts-for-extra-ventilation: 'The other way round. A_cond comes from there, as an entered project value for stronger ventilation'
   coil-for-hot-water > setpoint-of-a-tank: 'Only named beside it. Its theta_cons fixes a test point and is not the setpoint'
   cold-from-making-hot-water > heat-pump-in-an-hour: 'It takes the place of a result of that component. The link is at generation-totals'
@@ -43,7 +44,6 @@ goes-to:
   tank-totals > joule-generator: 'It takes the place of a result of that component. The link is at the taker'
   tank-totals-with-a-backup > tank-totals: 'Its results take the place of those of that component. The links are at the takers'
   unheated-space-factor > unheated-space-factor-default: 'Another way to the same result'
-  water-balance-with-drying > water-balance-of-a-group: 'It takes the place of a result of that component. The links are at the takers'
   water-heater-test-draws > generation-control: 'Only compared with it'
   water-heater-test-draws > tank-draw: 'For the simulated test only'
   water-heater-test-setup > heat-pump-at-full-load: 'For the simulated test only'
@@ -105,7 +105,7 @@ untaken:
       stale-air-of-an-air-unit: [theta_extr1]
       exchanger-of-an-air-unit: [delta_bypass, epsilon, theta_souf_ag]
       supply-fan-of-an-air-unit: [omega_souf_mel]
-      supply-ducts-of-an-air-unit: [W_vent]
+      results-of-an-air-handling-unit: [W_vent]
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
       buffer-space-heated-side: [H_et_th_int]
       pipes-inside-or-outside: [en_vc]
@@ -283,6 +283,9 @@ untaken:
       balanced-ventilation-of-a-dwelling: [omega_extr1]
       flows-of-a-balanced-ventilation-unit: [Taux_AN, q_m_sou_spec, q_m_rep_spec]
       flows-of-an-air-handling-unit: [q_m_sou_spec, q_m_rep_spec]
+      active-flows-of-an-air-handling-unit: [q_m_sou_spec]
+      active-supply-air-of-an-air-handling-unit: [P_ZN, theta_bouches]
+      active-coils-of-an-air-handling-unit: [Q_latent]
       fresh-air-of-an-air-handling-unit: [Taux_AN]
       hours-of-an-air-handling-unit: [i_relance_CTA]
       cogeneration-unit: [eta_eff]
@@ -366,6 +369,7 @@ untaken:
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
+      results-of-an-air-handling-unit: [q_m_air_neuf]
       cold-from-making-hot-water: [C_ef_fr]
       two-part-store-draw: [encore]
       grey-water-lift-pump: [Q_relevage_em]

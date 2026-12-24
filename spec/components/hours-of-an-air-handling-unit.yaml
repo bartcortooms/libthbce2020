@@ -16,6 +16,7 @@ how_often: { is: hour }
 how_to_use: >
   It is the first of the components for the units of types 2, 3 and 4 of sheet 6.3 (p. 353), in buildings other than homes. Run it once per unit and per hour, with all groups that the unit serves. A balanced unit without recirculated air, type 1, does not need it.
   in_use goes to flows-of-an-air-handling-unit and fans-of-an-air-handling-unit, and occupied to fresh-air-of-an-air-handling-unit. theta_s goes to flows-of-an-air-handling-unit, and to cooling-season-of-an-air-unit.
+  A unit of type 3 or 4 calculates an hour a second time if the rooms turn out to need heat or cold: see active-flows-of-an-air-handling-unit.
   For a unit that serves several zones see unit-for-several-zones of flows-of-a-balanced-ventilation-unit.
 
 indexes:

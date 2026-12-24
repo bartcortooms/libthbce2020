@@ -1,0 +1,152 @@
+id: active-coils-of-an-air-handling-unit
+title: Heat and cold of the coils of an air handling unit that follows the need of the rooms
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.5.8.3 and 6.3.3.5.8.4, Eqs. 598 to 600 and 602 to 613
+  sheet: 6.3 C_VEN_CTA et Double_flux
+summary: >
+  This component gives the heat or the cold that the coils of an air handling unit of type 3 or 4 need in an hour, to bring the air to the temperature that the rooms ask for. A cold coil also takes water out of the air. That costs more cold and dries the air blown into the rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it after active-supply-air-of-an-air-handling-unit, in the same runs: as heating in an hour in which active-flows-of-an-air-handling-unit gives chauffe = 1, and as cooling if it gives refroidit = 1. Without such a run Q_chaud_rec or Q_froid_rec is 0.
+  Q_chaud_rec and Q_froid_rec go to pipes-to-an-air-handling-unit. If trop_froid is above 6, the method stops with the message that the unit is too small (p. 394). Set trop_froid_1 to 0 after an hour without this run. See the readings hours-in-a-row and units-that-count of active-supply-air-of-an-air-handling-unit, which hold here too.
+
+constants:
+  A: { unit: '1', value: '18.8161', eq: '607', page: 394, table: '61', meaning: 'a number of the formula for saturated air (Table 61, p. 352). With it the humidity comes out in grams per kg' }
+  B: { unit: K, value: '4110.34', eq: '607', page: 394, meaning: the same }
+  C: { unit: K, value: '235.0', eq: '607', page: 394, meaning: the same }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: specific heat of air }
+  C_pv: { unit: J/(kg*K), value: '1830', table: '61', page: 352, meaning: specific heat of water vapour }
+  L_v: { unit: J/kg, value: '2501000', table: '61', page: 352, meaning: 'heat that one kg of water vapour gives when it settles on the coil, printed Lv' }
+  dtheta_batt: { unit: K, value: '2', eq: '604', page: 394, meaning: 'the printed 2 °C between the fluid and the surface of the coil. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
+
+inputs:
+  sens: { unit: choice, one_of: [heating, cooling], meaning: 'heating or cooling, as the name of the run. The name is ours' }
+  Q_besoin: { unit: Wh, from: active-supply-air-of-an-air-handling-unit, run: same, meaning: 'what all groups together need from the unit in this hour, positive for heat and negative for cold, without cold for drying' }
+  tau: { unit: '1', from: active-supply-air-of-an-air-handling-unit, run: same, meaning: 'part of the hour in which the unit heats or cools, printed τCH/FR' }
+  theta_souf_CHFR: { unit: degC, from: active-supply-air-of-an-air-handling-unit, run: same, meaning: 'temperature that the air must have behind the coil' }
+  theta_souf2: { unit: degC, from: supply-fan-of-an-air-unit, run: active, meaning: 'air behind the supply fan, before the coil, calculated again' }
+  omega_souf2: { unit: '1', from: supply-fan-of-an-air-unit, run: active, meaning: 'its humidity, in kg of water vapour per kg of dry air' }
+  q_m_sou_cond: { unit: kg/s, from: active-flows-of-an-air-handling-unit, run: active, meaning: 'mass that passes the supply fan (Eq. 575)' }
+  theta_dim_fr: { unit: degC, meaning: 'design temperature of the fluid in the coil that cools (p. 394), 0 °C or more. Table 61 (p. 346) has the symbol for the coil of a unit of type 1 or 2. Any such number without a coil' }
+
+state:
+  trop_froid_1: { unit: '1', from: active-coils-of-an-air-handling-unit.trop_froid, run: cooling, meaning: 'the count of the hour before, printed Nbsousdim_DAV_Fr(h−1)', initial: { is: '0', because: Not stated. No hour came before } }
+
+runs:
+  heating: { page: '390, 391, 393', meaning: 'the unit heats. The name is ours' }
+  cooling: { page: '390, 391, 393 to 395', meaning: 'it cools. The name is ours' }
+
+functions:
+  omega_sat:
+    of: { theta: degC }
+    unit: '1'
+    eq: '607'
+    page: 394
+    is: 0.001 * exp(A - B / (theta + C))
+    meaning: 'water vapour in saturated air of that temperature, in kg per kg of dry air'
+
+equations:
+  C_cond: { unit: W/K, basis: 'The common factor of Eqs. 598 and 602', is: (C_pa + C_pv * omega_souf2) * q_m_sou_cond, meaning: 'heat that all air of the unit carries per kelvin. The name is ours' }
+  Q_chaud_rec: { unit: Wh, eq: 598 and 599, page: 393, is: "max(0, tau * C_cond * (theta_souf_CHFR - theta_souf2) * one_hour) if sens == 'heating' and Q_besoin > 0 else 0", meaning: 'heat of the coil in this hour, printed Qchaud(rec). See the reading only-energy-left-over' }
+  Q_sensible: { unit: Wh, eq: 602 and 603, page: 393, is: "min(0, tau * C_cond * (theta_souf_CHFR - theta_souf2) * one_hour) if sens == 'cooling' and Q_besoin < 0 else 0", meaning: 'cold that cools the air, zero or negative, printed Qfroid(rec) too. The name is ours' }
+  theta_batt: { unit: degC, eq: '604', page: 394, is: theta_dim_fr + dtheta_batt, meaning: temperature of the surface of the coil }
+  trop_froid: { unit: '1', eq: '605', page: 394, is: trop_froid_1 + 1 if Q_sensible < 0 and theta_souf_CHFR < theta_batt else 0, meaning: 'number of hours in a row in which the air would have to be colder than the coil, printed Nbsousdim_DAV_Fr' }
+  BP: { unit: '1', eq: '606', page: 394, is: 'min(1, (theta_souf_CHFR - theta_batt) / (theta_souf2 - theta_batt)) if Q_sensible < 0 else 1', meaning: 'share of the air that passes as if it did not touch the coil. The condition on p. 393 prints Qsys_fr(rec.), which nothing defines. We take the cold of Eq. 603, because p. 394 calls the other case « besoin de refroidissement recalculé nul »' }
+  delta_omega_fr: { unit: '1', eq: 607 and 608, page: 394, is: 'min(omega_sat(theta_batt) - omega_souf2, 0) * (1 - BP)', meaning: 'water that the air loses to the coil, zero or negative' }
+  omega_air_souffle: { unit: '1', eq: '600, 609, 612 and 613', page: '393 to 395', is: omega_souf2 + delta_omega_fr, meaning: 'humidity of the air blown into every group while the unit works, printed ωair_soufflé(rec.). See the reading dried-air-in-the-rooms' }
+  Q_latent: { unit: Wh, eq: '610', page: 394, is: tau * q_m_sou_cond * L_v * delta_omega_fr * one_hour, meaning: 'cold that dries the air, zero or negative, printed Qsys_lat_fr' }
+  Q_froid_rec: { unit: Wh, eq: '611', page: 394, is: Q_sensible + Q_latent, meaning: 'all cold of the coil in this hour, zero or negative, printed Qfroid(rec)' }
+
+outputs: [Q_chaud_rec, Q_froid_rec, Q_latent, omega_air_souffle, trop_froid]
+
+readings:
+  only-energy-left-over:
+    kind: contradiction
+    question: Does a coil give new heat in an hour in which no room needs any, because energy of the hour before is still missing?
+    where: The titles of 6.3.3.5.8.3 and 6.3.3.5.8.4, p. 393, against the conditions on pp. 390 and 391
+    options:
+      only-with-a-need:
+        says: No. The unit moves its active flow, and the generation gives the energy that was left over.
+      also-without:
+        says: Yes. It warms or cools the air to the temperature of p. 390 or 391.
+        sets:
+          Q_chaud_rec: "max(0, tau * C_cond * (theta_souf_CHFR - theta_souf2) * one_hour) if sens == 'heating' else 0"
+          Q_sensible: "min(0, tau * C_cond * (theta_souf_CHFR - theta_souf2) * one_hour) if sens == 'cooling' else 0"
+    chosen: only-with-a-need
+    because: >
+      The titles of both paragraphs name a need of this hour as their condition: « Autch(j)>0 et Qsys,ch(h) > 0 Wh ». The energy that was left over is asked of the generation once more anyway (Eq. 1028, p. 677), so heat of the coil would come on top of it. Against it, the conditions on pp. 390 and 391 calculate a temperature for such an hour too.
+      Two judges who saw only the pages chose this apart from each other, 78 and 70 % sure.
+    status: Read in the titles. No official answer known.
+  air-colder-than-the-coil:
+    kind: gap
+    question: How much of the air touches the coil if the air is as cold as the coil, or colder?
+    where: Eq. 606, p. 394, which divides by the difference
+    options:
+      as-printed:
+        says: The equation has no value if both are equal. If the air is colder, the ratio is above 1 and the share stays 1.
+        effect: as-printed
+      none:
+        says: None. The coil does not dry the air.
+        sets:
+          BP: 'min(1, (theta_souf_CHFR - theta_batt) / (theta_souf2 - theta_batt)) if Q_sensible < 0 and theta_souf2 > theta_batt else 1'
+    chosen: none
+    because: Reason B, a division by zero. As in precooling-coil-of-an-air-unit. For colder air both give the same.
+    status: Follows from the page.
+  air-colder-than-the-coil-can-make-it:
+    kind: wording
+    question: What if the rooms need air that is colder than the surface of the coil?
+    where: Eqs. 605 and 606, p. 394
+    options:
+      as-printed:
+        says: 'The calculation goes on, at most six hours in a row. The share of Eq. 606 is then negative, and the coil takes out more water than it could.'
+      no-more-than-the-coil:
+        says: The coil dries all air to its own humidity and no further.
+        sets:
+          BP: 'max(0, min(1, (theta_souf_CHFR - theta_batt) / (theta_souf2 - theta_batt))) if Q_sensible < 0 and theta_souf2 > theta_batt else 1'
+    chosen: as-printed
+    because: The page counts these hours and says « SI aucun message n’a été généré, le calcul suit son cours ». So it knows the case and changes nothing in the formulas.
+    status: Followed as printed.
+  dried-air-in-the-rooms:
+    kind: gap
+    question: Which humidity has the air blown into the rooms in the balance of water of this hour?
+    where: Eq. 613, p. 395, and ωmaj(h) in the list of p. 544
+    options:
+      second-calculation:
+        says: That behind the coil, for the part of the hour in which it works. See air-for-the-balance-of-water of results-of-an-air-handling-unit.
+      first-calculation:
+        says: That of the first calculation, as the balance of heat of this hour has it.
+        effect: elsewhere
+        in: results-of-an-air-handling-unit
+    chosen: second-calculation
+    because: >
+      Equation 613 gives the humidity at the outlets for this calculation, and nothing else on these pages uses it. Page 544 takes the humidity of the air that enters from the air handling unit, and Eq. 610 charges the cold that dries it. Against it, Figure 72 (p. 358) lists no humidity among the results of the second calculation.
+      Two judges who saw only the pages chose this apart from each other, 77 and 60 % sure.
+    status: No official answer known.
+
+domain:
+  - { require: "(sens == 'heating' and Q_besoin >= 0) or (sens == 'cooling' and Q_besoin <= 0)", because: 'a need for heat is not negative and one for cold not positive (p. 358)' }
+  - { require: tau >= 0 and tau <= 1, because: it is a part of the hour }
+  - { require: q_m_sou_cond > 0, because: 'a unit that blows in no air cannot heat or cool the rooms' }
+  - { require: theta_dim_fr >= 0 * theta_dim_fr, because: 'Table 61 (p. 346) has the lower bound 0' }
+  - { require: C_pa + C_pv * omega_souf2 > 0 * C_pa, because: 'the outdoor humidity can be slightly negative, and no more' }
+  - { require: trop_froid_1 >= 0, because: it is a number of hours }
+
+properties:
+  - name: a coil heats or cools and never both
+    true: Q_chaud_rec >= 0 and Q_froid_rec <= 0 and (Q_chaud_rec == 0 or Q_froid_rec == 0)
+  - name: the coil takes all heat and all water that the air loses
+    when: Q_sensible < 0
+    zero: Q_froid_rec - tau * q_m_sou_cond * one_hour * ((C_pa + C_pv * omega_souf2) * (theta_souf_CHFR - theta_souf2) + L_v * (omega_air_souffle - omega_souf2))
+  - name: no coil moistens the air
+    true: omega_air_souffle <= omega_souf2
+  - name: half the time costs half the energy
+    scale: { by: '0.5', of: [tau], grows: [Q_chaud_rec, Q_froid_rec, Q_latent] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and exponentials. Nothing is rounded.

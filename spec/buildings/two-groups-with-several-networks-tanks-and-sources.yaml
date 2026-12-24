@@ -257,8 +257,60 @@ things:
     with: [water-plant, lower-collectors]
     words: [makes-hot-water]
     runs: { demand-shares-of-a-generation: [hot-water], yearly-production-of-a-generation: [group] }
+  lower-hall-unit:
+    is: 'a ventilation unit for the lower hall, with coils for its fresh air'
+    part_of: building
+    with: [lower-hall-warm-pipes, lower-hall-cold-pipes, unit-boiler, unit-cooler]
+    words: []
+    runs: { winter-treatment-of-an-air-unit: all, precooling-coil-of-an-air-unit: all }
+  upper-hall-unit:
+    is: 'a ventilation unit for the upper hall, with coils for its fresh air'
+    part_of: building
+    with: [upper-hall-warm-pipes, upper-hall-cold-pipes, unit-boiler, unit-cooler]
+    words: []
+    runs: { winter-treatment-of-an-air-unit: all, precooling-coil-of-an-air-unit: all }
+  unit-boiler:
+    is: 'the boiler for the coils of both ventilation units'
+    part_of: building
+    words: []
+  unit-cooler:
+    is: 'the machine that cools the air of both units'
+    part_of: building
+    words: []
+  lower-hall-warm-pipes:
+    is: 'the pipes with warm water to the coils of the unit for the lower hall'
+    part_of: unit-boiler
+    words: [air-unit-pipes-that-heat]
+    runs: { pipes-to-an-air-handling-unit: all }
+  lower-hall-cold-pipes:
+    is: 'the pipes with cold water to the coils of the unit for the lower hall'
+    part_of: unit-cooler
+    words: [air-unit-pipes-that-cool]
+    runs: { pipes-to-an-air-handling-unit: all }
+  upper-hall-warm-pipes:
+    is: 'the pipes with warm water to the coils of the unit for the upper hall'
+    part_of: unit-boiler
+    words: [air-unit-pipes-that-heat]
+    runs: { pipes-to-an-air-handling-unit: all }
+  upper-hall-cold-pipes:
+    is: 'the pipes with cold water to the coils of the unit for the upper hall'
+    part_of: unit-cooler
+    words: [air-unit-pipes-that-cool]
+    runs: { pipes-to-an-air-handling-unit: all }
 
 expected:
+  - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_prechaud, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_prechaud], page: '381, 612', because: 'Eq. 523: the heat of the coil of this unit, which these pipes serve' }
+  - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_chaudHR, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_HR], page: '381, 612', because: 'Eq. 529: the heat for moistening the air of this unit' }
+  - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_prefroid, from: [precooling-coil-of-an-air-unit@lower-hall-unit.Q_prefroid], page: '383, 612', because: 'Eq. 545: the cold of the coil of this unit' }
+  - { input: pipes-to-an-air-handling-unit@lower-hall-cold-pipes.Q_prechaud, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_prechaud], page: '381, 612', because: 'Eq. 523: the heat of the coil of this unit, which these pipes serve' }
+  - { input: pipes-to-an-air-handling-unit@lower-hall-cold-pipes.Q_chaudHR, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_HR], page: '381, 612', because: 'Eq. 529: the heat for moistening the air of this unit' }
+  - { input: pipes-to-an-air-handling-unit@lower-hall-cold-pipes.Q_prefroid, from: [precooling-coil-of-an-air-unit@lower-hall-unit.Q_prefroid], page: '383, 612', because: 'Eq. 545: the cold of the coil of this unit' }
+  - { input: pipes-to-an-air-handling-unit@upper-hall-warm-pipes.Q_prechaud, from: [winter-treatment-of-an-air-unit@upper-hall-unit.Q_prechaud], page: '381, 612', because: 'Eq. 523: the heat of the coil of this unit, which these pipes serve' }
+  - { input: pipes-to-an-air-handling-unit@upper-hall-warm-pipes.Q_chaudHR, from: [winter-treatment-of-an-air-unit@upper-hall-unit.Q_HR], page: '381, 612', because: 'Eq. 529: the heat for moistening the air of this unit' }
+  - { input: pipes-to-an-air-handling-unit@upper-hall-warm-pipes.Q_prefroid, from: [precooling-coil-of-an-air-unit@upper-hall-unit.Q_prefroid], page: '383, 612', because: 'Eq. 545: the cold of the coil of this unit' }
+  - { input: pipes-to-an-air-handling-unit@upper-hall-cold-pipes.Q_prechaud, from: [winter-treatment-of-an-air-unit@upper-hall-unit.Q_prechaud], page: '381, 612', because: 'Eq. 523: the heat of the coil of this unit, which these pipes serve' }
+  - { input: pipes-to-an-air-handling-unit@upper-hall-cold-pipes.Q_chaudHR, from: [winter-treatment-of-an-air-unit@upper-hall-unit.Q_HR], page: '381, 612', because: 'Eq. 529: the heat for moistening the air of this unit' }
+  - { input: pipes-to-an-air-handling-unit@upper-hall-cold-pipes.Q_prefroid, from: [precooling-coil-of-an-air-unit@upper-hall-unit.Q_prefroid], page: '383, 612', because: 'Eq. 545: the cold of the coil of this unit' }
   - { input: temperatures-of-the-heating-pipes@lower-floor-pipes.Q_sys_ch_em, from: heating-and-cooling-need@lower-floor.Q_sys_ch_em, page: 575, because: 'The floor heating is the only emitter on these pipes, and its demand decides whether water flows and how much (Eqs. 854 to 857)' }
   - { input: losses-of-the-heating-pipes@lower-radiator-pipes.Q_sys_ch_em, from: heating-and-cooling-need@lower-radiators.Q_sys_ch_em, page: 586, because: 'The radiators are the only emitter on these pipes, and Eq. 880 adds the losses of the pipes to what they ask for' }
   - { input: losses-of-the-shared-heating-pipes@lower-floor-pipes.Rat_eff_ch_ds, from: equivalent-emitter-of-a-group@lower-floor.Rat_eff_ch, page: '520, 593', because: 'Eqs. 890 and 891 add up the shares of the emitters on this network, here only the floor heating' }

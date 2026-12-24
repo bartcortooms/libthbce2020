@@ -1,0 +1,2726 @@
+{
+ "component": "air-for-the-balance-of-water",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "one unit, with leaks and air inlets",
+   "given": {
+    "sum_Qma": 0.247,
+    "sum_omega_Qma": 0.001453,
+    "q_m_spec_ZN": [
+     0.191
+    ],
+    "omega_ZN": [
+     0.0062
+    ],
+    "q_m_spec_souffle": [
+     0.33012
+    ],
+    "omega_air_souffle": [
+     0.00677
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.38612,
+    "Q_omega_eau": 0.0025037124
+   }
+  },
+  {
+   "id": "reader-02",
+   "origin": "independent-reading",
+   "why": "two units, with leaks and air from the hall",
+   "given": {
+    "sum_Qma": 0.5744,
+    "sum_omega_Qma": 0.00367098,
+    "q_m_spec_ZN": [
+     0.402,
+     0.118
+    ],
+    "omega_ZN": [
+     0.0065,
+     0.0058
+    ],
+    "q_m_spec_souffle": [
+     0.6277,
+     0.2043
+    ],
+    "omega_air_souffle": [
+     0.0069,
+     0.0063
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.8864000000000001,
+    "Q_omega_eau": 0.0059918
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "three units, with leaks, a window and a balanced unit",
+   "given": {
+    "sum_Qma": 0.8549,
+    "sum_omega_Qma": 0.00946748,
+    "q_m_spec_ZN": [
+     0.215,
+     0.327,
+     0.084
+    ],
+    "omega_ZN": [
+     0.0113,
+     0.0109,
+     0.0118
+    ],
+    "q_m_spec_souffle": [
+     0.3871,
+     0.4416,
+     0.1329
+    ],
+    "omega_air_souffle": [
+     0.0092,
+     0.0088,
+     0.0097
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.1905,
+    "Q_omega_eau": 0.01121901
+   }
+  },
+  {
+   "id": "reader-04",
+   "origin": "independent-reading",
+   "why": "one unit without a second calculation: the sums stay",
+   "given": {
+    "sum_Qma": 0.32130000000000003,
+    "sum_omega_Qma": 0.0016946700000000001,
+    "q_m_spec_ZN": [
+     0.276
+    ],
+    "omega_ZN": [
+     0.0055
+    ],
+    "q_m_spec_souffle": [
+     0.276
+    ],
+    "omega_air_souffle": [
+     0.0055
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.32130000000000003,
+    "Q_omega_eau": 0.0016946700000000001
+   }
+  },
+  {
+   "id": "reader-05",
+   "origin": "independent-reading",
+   "why": "two units, the second without a second calculation",
+   "given": {
+    "sum_Qma": 0.3909,
+    "sum_omega_Qma": 0.0035018700000000002,
+    "q_m_spec_ZN": [
+     0.142,
+     0.233
+    ],
+    "omega_ZN": [
+     0.0088,
+     0.0091
+    ],
+    "q_m_spec_souffle": [
+     0.2985,
+     0.233
+    ],
+    "omega_air_souffle": [
+     0.0079,
+     0.0091
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.5474,
+    "Q_omega_eau": 0.0046104200000000005
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "no other air than that of the unit",
+   "given": {
+    "sum_Qma": 0.167,
+    "sum_omega_Qma": 0.0012024,
+    "q_m_spec_ZN": [
+     0.167
+    ],
+    "omega_ZN": [
+     0.0072
+    ],
+    "q_m_spec_souffle": [
+     0.2914
+    ],
+    "omega_air_souffle": [
+     0.0066
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.2914,
+    "Q_omega_eau": 0.0019232399999999999
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "a unit that blew nothing in the first calculation, beside one that did",
+   "given": {
+    "sum_Qma": 0.1628,
+    "sum_omega_Qma": 0.00103148,
+    "q_m_spec_ZN": [
+     0.0,
+     0.128
+    ],
+    "omega_ZN": [
+     0.0067,
+     0.0064
+    ],
+    "q_m_spec_souffle": [
+     0.1974,
+     0.1753
+    ],
+    "omega_air_souffle": [
+     0.0075,
+     0.0071
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.40750000000000003,
+    "Q_omega_eau": 0.00293741
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "less air over the hour than in the first calculation",
+   "given": {
+    "sum_Qma": 0.5948,
+    "sum_omega_Qma": 0.00611968,
+    "q_m_spec_ZN": [
+     0.512
+    ],
+    "omega_ZN": [
+     0.0104
+    ],
+    "q_m_spec_souffle": [
+     0.3687
+    ],
+    "omega_air_souffle": [
+     0.0085
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.4515,
+    "Q_omega_eau": 0.00392883
+   }
+  },
+  {
+   "id": "more-and-drier-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.12
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.15,
+    "Q_omega_eau": 0.001234
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-units",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     0.03,
+     0.02
+    ],
+    "omega_ZN": [
+     0.009,
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.12,
+     0.06
+    ],
+    "omega_air_souffle": [
+     0.0082,
+     0.0075
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.21,
+    "Q_omega_eau": 0.001684
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-second-calculation",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.05
+    ],
+    "omega_air_souffle": [
+     0.009
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.08,
+    "Q_omega_eau": 0.0007
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "only-air-of-the-unit",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.00045,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.12
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.12,
+    "Q_omega_eau": 0.000984
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-air-in-the-first-calculation",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.12
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.12,
+    "Q_omega_eau": 0.000984
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "less-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.02
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.05,
+    "Q_omega_eau": 0.000414
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "slightly-negative-humidity-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": -8e-06,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     -0.0001
+    ],
+    "q_m_spec_souffle": [
+     0.12
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.15,
+    "Q_omega_eau": 0.000981
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-unit",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [],
+    "omega_ZN": [],
+    "q_m_spec_souffle": [],
+    "omega_air_souffle": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-first-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     -0.01
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.12
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.08,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     -0.01
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-less-air-than-the-unit-blows",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0007,
+    "q_m_spec_ZN": [
+     0.05
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0.12
+    ],
+    "omega_air_souffle": [
+     0.0082
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.2038,
+    "sum_omega_Qma": 0.0111,
+    "q_m_spec_ZN": [
+     0.3
+    ],
+    "omega_ZN": [
+     0.0117
+    ],
+    "q_m_spec_souffle": [
+     3.4
+    ],
+    "omega_air_souffle": [
+     0.0071
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.3038,
+    "Q_omega_eau": 0.03173
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.3,
+    "sum_omega_Qma": 0.0159,
+    "q_m_spec_ZN": [
+     1.2,
+     0.8,
+     0.3
+    ],
+    "omega_ZN": [
+     0.0164,
+     0.0043,
+     0.0119
+    ],
+    "q_m_spec_souffle": [
+     3.2,
+     2.3,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0144,
+     0.0175,
+     0.0109
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 5.5,
+    "Q_omega_eau": 0.07554
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.6,
+    "sum_omega_Qma": 0.0094,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     1.6
+    ],
+    "omega_ZN": [
+     0.0117,
+     0.0095,
+     0.0134
+    ],
+    "q_m_spec_souffle": [
+     1.4,
+     0.3,
+     2.8
+    ],
+    "omega_air_souffle": [
+     0.0033,
+     0.009,
+     0.0053
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.5,
+    "Q_omega_eau": 0.01012
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.7223,
+    "sum_omega_Qma": 0.0039,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0019
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0143
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.7223,
+    "Q_omega_eau": 0.0039
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0067,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0044
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0096
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.02,
+    "Q_omega_eau": 0.0067
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.22,
+    "sum_omega_Qma": 0.0136,
+    "q_m_spec_ZN": [
+     1.2
+    ],
+    "omega_ZN": [
+     0.0135
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0171
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.02,
+    "Q_omega_eau": -0.0026
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0031,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0094
+    ],
+    "q_m_spec_souffle": [
+     2.5
+    ],
+    "omega_air_souffle": [
+     0.0011
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.52,
+    "Q_omega_eau": 0.00585
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0045,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0029
+    ],
+    "q_m_spec_souffle": [
+     0.1
+    ],
+    "omega_air_souffle": [
+     0.004
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.12,
+    "Q_omega_eau": 0.0049
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0009,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0074
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0092
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.02,
+    "Q_omega_eau": 0.0009
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.5,
+    "sum_omega_Qma": 0.0172,
+    "q_m_spec_ZN": [
+     0.5
+    ],
+    "omega_ZN": [
+     0.0088
+    ],
+    "q_m_spec_souffle": [
+     0.2
+    ],
+    "omega_air_souffle": [
+     0.0051
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.2,
+    "Q_omega_eau": 0.01382
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.5723,
+    "sum_omega_Qma": 0.0196,
+    "q_m_spec_ZN": [
+     1.1,
+     1,
+     0
+    ],
+    "omega_ZN": [
+     0.0028,
+     0.0134,
+     0.0126
+    ],
+    "q_m_spec_souffle": [
+     0,
+     0,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0158,
+     0.0163,
+     0.0041
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.4723,
+    "Q_omega_eau": 0.00312
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.6032,
+    "sum_omega_Qma": 0.0131,
+    "q_m_spec_ZN": [
+     1.4,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0073,
+     0.01,
+     0.0053
+    ],
+    "q_m_spec_souffle": [
+     0.4,
+     0,
+     0.1
+    ],
+    "omega_air_souffle": [
+     0.0065,
+     0.0178,
+     0.0062
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.7032,
+    "Q_omega_eau": 0.0061
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.2506,
+    "sum_omega_Qma": 0.0043,
+    "q_m_spec_ZN": [
+     1,
+     0
+    ],
+    "omega_ZN": [
+     0.0095,
+     0.0126
+    ],
+    "q_m_spec_souffle": [
+     1.1,
+     0.1
+    ],
+    "omega_air_souffle": [
+     0.0123,
+     0.0159
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.4506,
+    "Q_omega_eau": 0.00992
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0206,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0086
+    ],
+    "q_m_spec_souffle": [
+     1.7
+    ],
+    "omega_air_souffle": [
+     0.006
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.72,
+    "Q_omega_eau": 0.0308
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0086,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0019,
+     0.015,
+     0.0116
+    ],
+    "q_m_spec_souffle": [
+     0.1,
+     2.2,
+     2.1
+    ],
+    "omega_air_souffle": [
+     0.01,
+     0.0136,
+     0.0101
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.42,
+    "Q_omega_eau": 0.06073
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0029,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0169,
+     0.0098,
+     0.0059
+    ],
+    "q_m_spec_souffle": [
+     0,
+     3.7,
+     2.5
+    ],
+    "omega_air_souffle": [
+     0.0044,
+     0.006,
+     0.0082
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 6.2,
+    "Q_omega_eau": 0.0456
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.8,
+    "sum_omega_Qma": 0.0019,
+    "q_m_spec_ZN": [
+     1.2,
+     1.6
+    ],
+    "omega_ZN": [
+     0.0026,
+     0.0083
+    ],
+    "q_m_spec_souffle": [
+     3.8,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0107,
+     0.0135
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.8,
+    "Q_omega_eau": 0.02616
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0149,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0076
+    ],
+    "q_m_spec_souffle": [
+     1.7
+    ],
+    "omega_air_souffle": [
+     0.0049
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.7,
+    "Q_omega_eau": 0.02323
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.5808,
+    "sum_omega_Qma": 0.0223,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     1.1
+    ],
+    "omega_ZN": [
+     0.0062,
+     0.0071,
+     0.0049
+    ],
+    "q_m_spec_souffle": [
+     3.1,
+     3,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0131,
+     0.0047,
+     0.0101
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 6.5808,
+    "Q_omega_eau": 0.07162
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.02,
+    "sum_omega_Qma": 0.0081,
+    "q_m_spec_ZN": [
+     0.7,
+     0,
+     0.3
+    ],
+    "omega_ZN": [
+     0.0117,
+     0.0101,
+     0.0053
+    ],
+    "q_m_spec_souffle": [
+     2.8,
+     0,
+     1.3
+    ],
+    "omega_air_souffle": [
+     0.0095,
+     0.017,
+     0.0075
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.12,
+    "Q_omega_eau": 0.03467
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0079,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0031
+    ],
+    "q_m_spec_souffle": [
+     3.7
+    ],
+    "omega_air_souffle": [
+     0.0151
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.72,
+    "Q_omega_eau": 0.06377
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.6,
+    "sum_omega_Qma": 0.0117,
+    "q_m_spec_ZN": [
+     0.6,
+     0
+    ],
+    "omega_ZN": [
+     0.0043,
+     0.0176
+    ],
+    "q_m_spec_souffle": [
+     0,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0069,
+     0.0179
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0,
+    "Q_omega_eau": 0.00912
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.52,
+    "sum_omega_Qma": 0.0256,
+    "q_m_spec_ZN": [
+     1.8,
+     0.7,
+     0
+    ],
+    "omega_ZN": [
+     0.0044,
+     0.0105,
+     0.004
+    ],
+    "q_m_spec_souffle": [
+     0.8,
+     0,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0104,
+     0.0148,
+     0.0089
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.82,
+    "Q_omega_eau": 0.01865
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.62,
+    "sum_omega_Qma": 0.0279,
+    "q_m_spec_ZN": [
+     1.6,
+     0
+    ],
+    "omega_ZN": [
+     0.0075,
+     0.0151
+    ],
+    "q_m_spec_souffle": [
+     3.5,
+     3.1
+    ],
+    "omega_air_souffle": [
+     0.0103,
+     0.0039
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 6.62,
+    "Q_omega_eau": 0.06404
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 3.4213,
+    "sum_omega_Qma": 0.0091,
+    "q_m_spec_ZN": [
+     1.5,
+     1,
+     0
+    ],
+    "omega_ZN": [
+     0.0177,
+     0.0176,
+     0.0067
+    ],
+    "q_m_spec_souffle": [
+     2.5,
+     0,
+     2.4
+    ],
+    "omega_air_souffle": [
+     0.0087,
+     0.0029,
+     0.0061
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 5.8213,
+    "Q_omega_eau": 0.00134
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.659,
+    "sum_omega_Qma": 0.0045,
+    "q_m_spec_ZN": [
+     0.7,
+     0.8,
+     0
+    ],
+    "omega_ZN": [
+     0.0098,
+     0.013,
+     0.0156
+    ],
+    "q_m_spec_souffle": [
+     3.6,
+     0.1,
+     1.6
+    ],
+    "omega_air_souffle": [
+     0.0112,
+     0.0119,
+     0.0161
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 5.459,
+    "Q_omega_eau": 0.05451
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0209,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0045,
+     0.0047,
+     0.0013
+    ],
+    "q_m_spec_souffle": [
+     0,
+     3.7,
+     1.2
+    ],
+    "omega_air_souffle": [
+     0.0139,
+     0.0057,
+     0.0129
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.92,
+    "Q_omega_eau": 0.05747
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.0078,
+    "sum_omega_Qma": 0.0214,
+    "q_m_spec_ZN": [
+     0.5,
+     0
+    ],
+    "omega_ZN": [
+     0.0096,
+     0.0027
+    ],
+    "q_m_spec_souffle": [
+     1.6,
+     0
+    ],
+    "omega_air_souffle": [
+     0.011,
+     0.0057
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.1078,
+    "Q_omega_eau": 0.0342
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.0506,
+    "sum_omega_Qma": 0.0191,
+    "q_m_spec_ZN": [
+     0.4
+    ],
+    "omega_ZN": [
+     0.0143
+    ],
+    "q_m_spec_souffle": [
+     1.5
+    ],
+    "omega_air_souffle": [
+     0.0088
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.1506,
+    "Q_omega_eau": 0.02658
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.1534,
+    "sum_omega_Qma": 0.0138,
+    "q_m_spec_ZN": [
+     0.5,
+     0
+    ],
+    "omega_ZN": [
+     0.0018,
+     0.0146
+    ],
+    "q_m_spec_souffle": [
+     2.5,
+     2.2
+    ],
+    "omega_air_souffle": [
+     0.0059,
+     0.0152
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 5.3534,
+    "Q_omega_eau": 0.06109
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.602,
+    "sum_omega_Qma": 0.0144,
+    "q_m_spec_ZN": [
+     0.1
+    ],
+    "omega_ZN": [
+     0.0147
+    ],
+    "q_m_spec_souffle": [
+     2.2
+    ],
+    "omega_air_souffle": [
+     0.0146
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.702,
+    "Q_omega_eau": 0.04505
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.3291,
+    "sum_omega_Qma": 0.0094,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.006
+    ],
+    "q_m_spec_souffle": [
+     2.7
+    ],
+    "omega_air_souffle": [
+     0.0158
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.0291,
+    "Q_omega_eau": 0.05206
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.4,
+    "sum_omega_Qma": 0.0275,
+    "q_m_spec_ZN": [
+     0.3,
+     1,
+     1.1
+    ],
+    "omega_ZN": [
+     0.0146,
+     0.0041,
+     0.0156
+    ],
+    "q_m_spec_souffle": [
+     0.6,
+     3.9,
+     3
+    ],
+    "omega_air_souffle": [
+     0.0097,
+     0.0176,
+     0.0144
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 7.5,
+    "Q_omega_eau": 0.11952
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1,
+    "sum_omega_Qma": 0.0206,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     1
+    ],
+    "omega_ZN": [
+     0.0126,
+     0.0058,
+     0.0102
+    ],
+    "q_m_spec_souffle": [
+     4,
+     1.3,
+     2.6
+    ],
+    "omega_air_souffle": [
+     0.0153,
+     0.0175,
+     0.0124
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 7.9,
+    "Q_omega_eau": 0.12659
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.4687,
+    "sum_omega_Qma": 0.0197,
+    "q_m_spec_ZN": [
+     1.6
+    ],
+    "omega_ZN": [
+     0.0087
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0086
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.8687,
+    "Q_omega_eau": 0.00578
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.5,
+    "sum_omega_Qma": 0.0195,
+    "q_m_spec_ZN": [
+     0,
+     0.5,
+     0
+    ],
+    "omega_ZN": [
+     0.0093,
+     0.0127,
+     0.01
+    ],
+    "q_m_spec_souffle": [
+     2.1,
+     0,
+     2.7
+    ],
+    "omega_air_souffle": [
+     0.0123,
+     0.0032,
+     0.008
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.8,
+    "Q_omega_eau": 0.06058
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.9,
+    "sum_omega_Qma": 0.0059,
+    "q_m_spec_ZN": [
+     0.1,
+     0.8
+    ],
+    "omega_ZN": [
+     0.0072,
+     0.002
+    ],
+    "q_m_spec_souffle": [
+     1.4,
+     0
+    ],
+    "omega_air_souffle": [
+     0.011,
+     0.0176
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.4,
+    "Q_omega_eau": 0.01898
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.42,
+    "sum_omega_Qma": 0.0227,
+    "q_m_spec_ZN": [
+     1.1,
+     0,
+     1.3
+    ],
+    "omega_ZN": [
+     0.0043,
+     0.0161,
+     0.0023
+    ],
+    "q_m_spec_souffle": [
+     0,
+     1.6,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0052,
+     0.0133,
+     0.0037
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.62,
+    "Q_omega_eau": 0.03626
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0186,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.014,
+     0.0111,
+     0.011
+    ],
+    "q_m_spec_souffle": [
+     1.1,
+     0,
+     3.2
+    ],
+    "omega_air_souffle": [
+     0.0149,
+     0.0154,
+     0.0059
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.32,
+    "Q_omega_eau": 0.05387
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.7924,
+    "sum_omega_Qma": 0.0131,
+    "q_m_spec_ZN": [
+     1.4
+    ],
+    "omega_ZN": [
+     0.009
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0158
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.3924,
+    "Q_omega_eau": 0.0005
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0128,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0032
+    ],
+    "q_m_spec_souffle": [
+     0.4
+    ],
+    "omega_air_souffle": [
+     0.0091
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.42,
+    "Q_omega_eau": 0.01644
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 3.4009,
+    "sum_omega_Qma": 0.0218,
+    "q_m_spec_ZN": [
+     0,
+     1.3,
+     1.5
+    ],
+    "omega_ZN": [
+     0.0157,
+     0.0113,
+     0.0039
+    ],
+    "q_m_spec_souffle": [
+     3,
+     0.9,
+     3
+    ],
+    "omega_air_souffle": [
+     0.0164,
+     0.0151,
+     0.0157
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 7.5009,
+    "Q_omega_eau": 0.11115
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.0475,
+    "sum_omega_Qma": 0.0234,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0074
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0048
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.0475,
+    "Q_omega_eau": 0.0234
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.7,
+    "sum_omega_Qma": 0.0184,
+    "q_m_spec_ZN": [
+     0.7
+    ],
+    "omega_ZN": [
+     0.0017
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0076
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0,
+    "Q_omega_eau": 0.01721
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.22,
+    "sum_omega_Qma": 0.029,
+    "q_m_spec_ZN": [
+     0.2,
+     0.1,
+     1.9
+    ],
+    "omega_ZN": [
+     0.0018,
+     0.0076,
+     0.0114
+    ],
+    "q_m_spec_souffle": [
+     1.9,
+     2.9,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0104,
+     0.0025,
+     0.0063
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.82,
+    "Q_omega_eau": 0.03323
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.2,
+    "sum_omega_Qma": 0.027,
+    "q_m_spec_ZN": [
+     1.2
+    ],
+    "omega_ZN": [
+     0.0113
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0045
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0,
+    "Q_omega_eau": 0.01344
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0175,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0178
+    ],
+    "q_m_spec_souffle": [
+     2.9
+    ],
+    "omega_air_souffle": [
+     0.0122
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.9,
+    "Q_omega_eau": 0.05288
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.9639,
+    "sum_omega_Qma": 0.0152,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0152
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0087
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.9639,
+    "Q_omega_eau": 0.0152
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.5413,
+    "sum_omega_Qma": 0.0189,
+    "q_m_spec_ZN": [
+     1.3
+    ],
+    "omega_ZN": [
+     0.0026
+    ],
+    "q_m_spec_souffle": [
+     2.3
+    ],
+    "omega_air_souffle": [
+     0.0086
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.5413,
+    "Q_omega_eau": 0.0353
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.52,
+    "sum_omega_Qma": 0.0134,
+    "q_m_spec_ZN": [
+     0.5
+    ],
+    "omega_ZN": [
+     0.0172
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0168
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.02,
+    "Q_omega_eau": 0.0048
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.2,
+    "sum_omega_Qma": 0.0168,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     0.2
+    ],
+    "omega_ZN": [
+     0.0166,
+     0.0103,
+     0.0076
+    ],
+    "q_m_spec_souffle": [
+     0,
+     0,
+     3.4
+    ],
+    "omega_air_souffle": [
+     0.0014,
+     0.0099,
+     0.0022
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.4,
+    "Q_omega_eau": 0.02276
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.42,
+    "sum_omega_Qma": 0.0204,
+    "q_m_spec_ZN": [
+     0.7,
+     1.7,
+     0
+    ],
+    "omega_ZN": [
+     0.007,
+     0.0162,
+     0.0022
+    ],
+    "q_m_spec_souffle": [
+     0,
+     0,
+     3.7
+    ],
+    "omega_air_souffle": [
+     0.009,
+     0.0178,
+     0.015
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.72,
+    "Q_omega_eau": 0.04346
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.72,
+    "sum_omega_Qma": 0.0276,
+    "q_m_spec_ZN": [
+     0.7
+    ],
+    "omega_ZN": [
+     0.0062
+    ],
+    "q_m_spec_souffle": [
+     2.6
+    ],
+    "omega_air_souffle": [
+     0.0091
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.62,
+    "Q_omega_eau": 0.04692
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.32,
+    "sum_omega_Qma": 0.0003,
+    "q_m_spec_ZN": [
+     0.3
+    ],
+    "omega_ZN": [
+     0.0082
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0145
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.02,
+    "Q_omega_eau": -0.00216
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.4,
+    "sum_omega_Qma": 0.005,
+    "q_m_spec_ZN": [
+     0,
+     0.4
+    ],
+    "omega_ZN": [
+     0.013,
+     0.0031
+    ],
+    "q_m_spec_souffle": [
+     2.9,
+     3.2
+    ],
+    "omega_air_souffle": [
+     0.0122,
+     0.0162
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 6.1,
+    "Q_omega_eau": 0.09098
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.2,
+    "sum_omega_Qma": 0.0227,
+    "q_m_spec_ZN": [
+     0.2
+    ],
+    "omega_ZN": [
+     0.0057
+    ],
+    "q_m_spec_souffle": [
+     1.4
+    ],
+    "omega_air_souffle": [
+     0.0077
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.4,
+    "Q_omega_eau": 0.03234
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.8,
+    "sum_omega_Qma": 0.0206,
+    "q_m_spec_ZN": [
+     1.8,
+     0
+    ],
+    "omega_ZN": [
+     0.0078,
+     0.0073
+    ],
+    "q_m_spec_souffle": [
+     2.6,
+     0.6
+    ],
+    "omega_air_souffle": [
+     0.0043,
+     0.0018
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.2,
+    "Q_omega_eau": 0.01882
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.32,
+    "sum_omega_Qma": 0.0126,
+    "q_m_spec_ZN": [
+     1.2,
+     1.1,
+     0
+    ],
+    "omega_ZN": [
+     0.0052,
+     0.0039,
+     0.0173
+    ],
+    "q_m_spec_souffle": [
+     3.2,
+     0,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0106,
+     0.0162,
+     0.002
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.22,
+    "Q_omega_eau": 0.03599
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0167,
+    "q_m_spec_ZN": [
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0027,
+     0.0063
+    ],
+    "q_m_spec_souffle": [
+     0,
+     0
+    ],
+    "omega_air_souffle": [
+     0.002,
+     0.014
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0,
+    "Q_omega_eau": 0.0167
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0044,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0087
+    ],
+    "q_m_spec_souffle": [
+     2.1
+    ],
+    "omega_air_souffle": [
+     0.0055
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.1,
+    "Q_omega_eau": 0.01595
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.3829,
+    "sum_omega_Qma": 0.0267,
+    "q_m_spec_ZN": [
+     0.6
+    ],
+    "omega_ZN": [
+     0.0161
+    ],
+    "q_m_spec_souffle": [
+     3.4
+    ],
+    "omega_air_souffle": [
+     0.0075
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.1829,
+    "Q_omega_eau": 0.04254
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2,
+    "sum_omega_Qma": 0.03,
+    "q_m_spec_ZN": [
+     2
+    ],
+    "omega_ZN": [
+     0.0079
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0,
+    "Q_omega_eau": 0.0142
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.6969,
+    "sum_omega_Qma": 0.0059,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     1.6
+    ],
+    "omega_ZN": [
+     0.0047,
+     0.007,
+     0.0111
+    ],
+    "q_m_spec_souffle": [
+     3,
+     2.1,
+     3.9
+    ],
+    "omega_air_souffle": [
+     0.0169,
+     0.0149,
+     0.0121
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 9.0969,
+    "Q_omega_eau": 0.11732
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.8256,
+    "sum_omega_Qma": 0.0221,
+    "q_m_spec_ZN": [
+     1.5
+    ],
+    "omega_ZN": [
+     0.006
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0166
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.3256,
+    "Q_omega_eau": 0.0131
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0191,
+    "q_m_spec_ZN": [
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0128,
+     0.0012
+    ],
+    "q_m_spec_souffle": [
+     2.6,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0149,
+     0.0126
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.6,
+    "Q_omega_eau": 0.05784
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.9502,
+    "sum_omega_Qma": 0.0253,
+    "q_m_spec_ZN": [
+     0,
+     0.4,
+     0
+    ],
+    "omega_ZN": [
+     0.006,
+     0.0106,
+     0.0161
+    ],
+    "q_m_spec_souffle": [
+     0,
+     1.4,
+     1.1
+    ],
+    "omega_air_souffle": [
+     0.0166,
+     0.0073,
+     0.0042
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 3.0502,
+    "Q_omega_eau": 0.0359
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.4118,
+    "sum_omega_Qma": 0.02,
+    "q_m_spec_ZN": [
+     1.7
+    ],
+    "omega_ZN": [
+     0.0069
+    ],
+    "q_m_spec_souffle": [
+     1.6
+    ],
+    "omega_air_souffle": [
+     0.0092
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.3118,
+    "Q_omega_eau": 0.02299
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.7169,
+    "sum_omega_Qma": 0.0191,
+    "q_m_spec_ZN": [
+     0.6,
+     0,
+     1.9
+    ],
+    "omega_ZN": [
+     0.0099,
+     0.017,
+     0.0109
+    ],
+    "q_m_spec_souffle": [
+     1.1,
+     1.8,
+     1.2
+    ],
+    "omega_air_souffle": [
+     0.0021,
+     0.002,
+     0.0038
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 4.3169,
+    "Q_omega_eau": 0.00292
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2,
+    "sum_omega_Qma": 0.0063,
+    "q_m_spec_ZN": [
+     2,
+     0
+    ],
+    "omega_ZN": [
+     0.0171,
+     0.0086
+    ],
+    "q_m_spec_souffle": [
+     1.3,
+     1.2
+    ],
+    "omega_air_souffle": [
+     0.0099,
+     0.0116
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.5,
+    "Q_omega_eau": -0.00111
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.8726,
+    "sum_omega_Qma": 0.0066,
+    "q_m_spec_ZN": [
+     0,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0108,
+     0.0025,
+     0.0112
+    ],
+    "q_m_spec_souffle": [
+     0,
+     1.4,
+     0
+    ],
+    "omega_air_souffle": [
+     0.007,
+     0.0035,
+     0.0145
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.2726,
+    "Q_omega_eau": 0.0115
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0122,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0145
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0025
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.02,
+    "Q_omega_eau": 0.0122
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.4263,
+    "sum_omega_Qma": 0.0123,
+    "q_m_spec_ZN": [
+     0.2
+    ],
+    "omega_ZN": [
+     0.0022
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0033
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.2263,
+    "Q_omega_eau": 0.01186
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 2.5829,
+    "sum_omega_Qma": 0.0022,
+    "q_m_spec_ZN": [
+     0,
+     1.8
+    ],
+    "omega_ZN": [
+     0.0102,
+     0.0047
+    ],
+    "q_m_spec_souffle": [
+     1.9,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0127,
+     0.0158
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.6829,
+    "Q_omega_eau": 0.01787
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.22,
+    "sum_omega_Qma": 0.0106,
+    "q_m_spec_ZN": [
+     0.2,
+     0,
+     0
+    ],
+    "omega_ZN": [
+     0.0024,
+     0.0073,
+     0.0172
+    ],
+    "q_m_spec_souffle": [
+     0,
+     1,
+     0
+    ],
+    "omega_air_souffle": [
+     0.0065,
+     0.0177,
+     0.0066
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 1.02,
+    "Q_omega_eau": 0.02782
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 1.3947,
+    "sum_omega_Qma": 0.0097,
+    "q_m_spec_ZN": [
+     1.3
+    ],
+    "omega_ZN": [
+     0.002
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.017
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.0947,
+    "Q_omega_eau": 0.0071
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.02,
+    "sum_omega_Qma": 0.0148,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0094
+    ],
+    "q_m_spec_souffle": [
+     2.2
+    ],
+    "omega_air_souffle": [
+     0.0091
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.22,
+    "Q_omega_eau": 0.03482
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.2361,
+    "sum_omega_Qma": 0.0094,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0049
+    ],
+    "q_m_spec_souffle": [
+     0.4
+    ],
+    "omega_air_souffle": [
+     0.0034
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.6361,
+    "Q_omega_eau": 0.01076
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.72,
+    "sum_omega_Qma": 0.012,
+    "q_m_spec_ZN": [
+     0.7
+    ],
+    "omega_ZN": [
+     0.0046
+    ],
+    "q_m_spec_souffle": [
+     2.9
+    ],
+    "omega_air_souffle": [
+     0.0042
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 2.92,
+    "Q_omega_eau": 0.02096
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.3274,
+    "sum_omega_Qma": 0.0266,
+    "q_m_spec_ZN": [
+     0
+    ],
+    "omega_ZN": [
+     0.0075
+    ],
+    "q_m_spec_souffle": [
+     0
+    ],
+    "omega_air_souffle": [
+     0.0116
+    ]
+   },
+   "expect": {
+    "Q_ma_eau": 0.3274,
+    "Q_omega_eau": 0.0266
+   },
+   "intermediate": {}
+  }
+ ]
+}

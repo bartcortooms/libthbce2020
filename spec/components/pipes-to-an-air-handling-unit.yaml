@@ -38,17 +38,17 @@ inputs:
   id_antigel: { unit: choice, one_of: ['0', '1'], meaning: '1 if it supplies the coil that keeps frost out of the heat exchanger' }
   id_chaudHR: { unit: choice, one_of: ['0', '1'], meaning: '1 if it supplies the heat for moistening the air in winter' }
   id_prefroid: { unit: choice, one_of: ['0', '1'], meaning: '1 if it supplies the coil that cools the supply air' }
-  i_relance_gr: { unit: '1', per: group, from: restart-of-heating.i_relance, meaning: '1 if a restart of heating or cooling is running in the group (Eq. 848, p. 561)' }
-  Q_prechaud: { unit: Wh, from: winter-treatment-of-an-air-unit, meaning: 'heat for the supply air (Eq. 523, p. 381), from the coils of the unit. It counts only for balanced and constant' }
-  Q_antigel: { unit: Wh, from: exchanger-of-an-air-unit.Q_ag, run: neutral, meaning: 'heat against frost (Eq. 508, p. 379), Q_ag of exchanger-of-an-air-unit, printed Qchaud,ag in Table 103. See the reading frost-heat-of-which-run' }
-  Q_chaudHR: { unit: Wh, from: winter-treatment-of-an-air-unit.Q_HR, meaning: 'heat for moistening the air (Eq. 529, p. 381), printed QHR there. It counts only for balanced and constant. See the reading moistening-in-a-variable-unit' }
-  Q_chaud_rec: { unit: Wh, meaning: 'heat that the unit gives to the air to heat the rooms (Eq. 599, p. 393), printed Qchaud(rec). It counts only for variable-temperature and variable-flow. 0 in an hour in which the rooms need no heat from it' }
-  Q_prefroid: { unit: Wh, from: precooling-coil-of-an-air-unit, meaning: 'cold for the supply air, zero or negative (Eq. 545, p. 383). It counts only for balanced and constant' }
-  Q_froid_rec: { unit: Wh, meaning: 'cold that the unit gives to the air to cool the rooms, with the drying, zero or negative (Eq. 611, p. 394), printed Qfroid(rec). It counts only for variable-temperature and variable-flow. 0 in an hour in which the rooms need no cold from it' }
-  theta_souf_mel: { unit: degC, from: supply-fan-of-an-air-unit, run: neutral, meaning: 'temperature of the supply air behind the mixing box (Eqs. 515 and 517, p. 380), from supply-fan-of-an-air-unit. In a variable unit it is that of the second calculation of the hour, if there was one (p. 389)' }
-  theta_AN: { unit: degC, per: system, from: [ground-duct.theta_an, ground-water-loop.theta_an, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: flow-of-this-hour, ground-water-loop: flow-of-this-hour }, collect: { own: unit }, meaning: 'temperature of the fresh air as the system gets it, printed θAN. Without a ground duct or a ground water loop it is the outdoor air. In a variable unit it is that of the second calculation of the hour, if there was one (p. 389)' }
+  i_relance_gr: { unit: '1', per: group, from: restart-of-heating.i_relance, only_with: networks-on-this-shared-network, meaning: '1 if a restart of heating or cooling is running in the group (Eq. 848, p. 561)' }
+  Q_prechaud: { unit: Wh, from: winter-treatment-of-an-air-unit, only_with: networks-on-this-shared-network, meaning: 'heat for the supply air (Eq. 523, p. 381), from the coils of the unit. It counts only for balanced and constant' }
+  Q_antigel: { unit: Wh, from: [results-of-an-air-handling-unit.Q_ag, exchanger-of-an-air-unit.Q_ag], take: one, run: { exchanger-of-an-air-unit: neutral }, only_with: networks-on-this-shared-network, meaning: 'heat against frost (Eq. 508, p. 379), Q_ag of exchanger-of-an-air-unit, printed Qchaud,ag in Table 103. See the reading frost-heat-of-which-run' }
+  Q_chaudHR: { unit: Wh, from: winter-treatment-of-an-air-unit.Q_HR, only_with: networks-on-this-shared-network, meaning: 'heat for moistening the air (Eq. 529, p. 381), printed QHR there. It counts only for balanced and constant. See the reading moistening-in-a-variable-unit' }
+  Q_chaud_rec: { unit: Wh, from: active-coils-of-an-air-handling-unit, run: heating, only_with: networks-on-this-shared-network, meaning: 'heat that the unit gives to the air to heat the rooms (Eq. 599, p. 393), printed Qchaud(rec). It counts only for variable-temperature and variable-flow. 0 in an hour in which the rooms need no heat from it' }
+  Q_prefroid: { unit: Wh, from: precooling-coil-of-an-air-unit, only_with: networks-on-this-shared-network, meaning: 'cold for the supply air, zero or negative (Eq. 545, p. 383). It counts only for balanced and constant' }
+  Q_froid_rec: { unit: Wh, from: active-coils-of-an-air-handling-unit, run: cooling, only_with: networks-on-this-shared-network, meaning: 'cold that the unit gives to the air to cool the rooms, with the drying, zero or negative (Eq. 611, p. 394), printed Qfroid(rec). It counts only for variable-temperature and variable-flow. 0 in an hour in which the rooms need no cold from it' }
+  theta_souf_mel: { unit: degC, from: [results-of-an-air-handling-unit, supply-fan-of-an-air-unit], take: one, run: { supply-fan-of-an-air-unit: neutral }, only_with: networks-on-this-shared-network, meaning: 'temperature of the supply air behind the mixing box (Eqs. 515 and 517, p. 380), from supply-fan-of-an-air-unit. In a variable unit it is that of the second calculation of the hour, if there was one (p. 389)' }
+  theta_AN: { unit: degC, per: system, from: [results-of-an-air-handling-unit.theta_an, ground-duct.theta_an, ground-water-loop.theta_an, outdoor-climate.theta_ext], take: one, only_with: { results-of-an-air-handling-unit.theta_an: networks-on-this-shared-network }, serves: {}, run: { ground-duct: flow-of-this-hour, ground-water-loop: flow-of-this-hour }, collect: { own: unit }, meaning: 'temperature of the fresh air as the system gets it, printed θAN. Without a ground duct or a ground water loop it is the outdoor air. In a variable unit it is that of the second calculation of the hour, if there was one (p. 389)' }
   q_souffle_max: { unit: m**3/h, per: group, meaning: 'highest flow blown into the group by all systems on this unit. It does not change during the year. balanced: the highest specific flow, qsoufflé,max (Table 103, p. 611). Otherwise the flow while the unit heats or cools, qsoufflé,CH,max (Eq. 942). See the reading flow-of-a-constant-unit' }
-  q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec, flows-of-an-air-handling-unit.q_spec_souffle], take: one, run: { balanced-ventilation-flows: supply, ventilation-flows-outside-homes: supply, flows-of-an-air-handling-unit: neutral }, meaning: 'volume blown into the group in this hour by this unit, printed qspec_souffle (Table 103, p. 611). In a variable unit it is the flow of the second calculation of the hour, if there was one (p. 387)' }
+  q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec, results-of-an-air-handling-unit.q_spec_souffle, flows-of-an-air-handling-unit.q_spec_souffle], take: one, only_with: networks-on-this-shared-network, run: { balanced-ventilation-flows: supply, ventilation-flows-outside-homes: supply, flows-of-an-air-handling-unit: neutral }, meaning: 'volume blown into the group in this hour by this unit, printed qspec_souffle (Table 103, p. 611). In a variable unit it is the flow of the second calculation of the hour, if there was one (p. 387)' }
   A_gr: { unit: m**2, per: group, meaning: useful floor area of the group }
   id_gest: { unit: choice, one_of: [constant-departure, constant-return, outdoor-temperature], meaning: 'what the control of the pipes keeps to (Table 103, p. 612), as in the components of the temperatures. outdoor-temperature is for heating only (p. 610) and refused for cooling. Otherwise no effect with none' }
   theta_dep_dim: { unit: degC, meaning: 'design departure temperature. No effect with constant-return or none' }
@@ -102,15 +102,17 @@ readings:
     where: 'Eq. 940, p. 615, and Table 103, p. 611, against pp. 358 and 389, and Eq. 598, p. 393'
     options:
       second:
-        says: From the second if there was one, otherwise from the first. Pass that value.
+        says: From the second if there was one, otherwise from the first. results-of-an-air-handling-unit gives that value.
       first:
-        says: Always from the first. Pass that value.
+        says: Always from the first.
         effect: elsewhere
-        in: caller
+        in: results-of-an-air-handling-unit
+        with: { results-of-an-air-handling-unit: { frost-heat-of-the-hour: first-calculation } }
       weighted:
-        says: Both, the second for the part of the hour in which a unit with variable flow runs for the rooms (τCH/FR), and the first for the rest. Pass that sum.
+        says: Both, the second for the part of the hour in which a unit with variable flow runs for the rooms (τCH/FR), and the first for the rest.
         effect: elsewhere
-        in: caller
+        in: results-of-an-air-handling-unit
+        with: { results-of-an-air-handling-unit: { frost-heat-of-the-hour: by-the-time } }
     chosen: second
     because: >
       Page 389 calculates the protection against frost again for such an hour, with the new flows, and p. 358 calls the second phase the one that describes how the unit really runs. Figure 72 there lists the electricity for this heat among its results. So the value of the hour is the new one.
