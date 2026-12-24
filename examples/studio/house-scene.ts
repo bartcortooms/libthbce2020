@@ -125,7 +125,7 @@ const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + 
 const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
 
 /** One plane of the roof over an L, or a free gable, as corners on the drawing. */
-interface Plane {
+export interface Plane {
   corners: Corner[]
   /** The way down, in plan. A gable has none: it faces the way of its wing. */
   down?: Point
@@ -136,7 +136,7 @@ interface Plane {
  * Two ridges over an L with one pitch: a hip over the outer corner, a valley over the inner one, and a gable at the end
  * of each wing. `u` runs from the outer corner along the wider wing, `w` along the other one.
  */
-function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
+export function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
   const { corner, ends, widths } = wingsOf(footprint),
     // The wing along x is the wider one, or the axes change places.
     along = widths[0] >= widths[1] ? 0 : 1,

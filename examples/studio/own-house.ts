@@ -1,5 +1,5 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
-import { describedBy, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { describedBy, siteOf, typicalBox, typicalDoor, typicalGlazing, type Described } from './own.ts'
 import { fit } from './fitted.ts'
 import type { House, ShapedHouse } from '../../dist/index.js'
 import type { Inputs } from './types.ts'
@@ -38,8 +38,8 @@ function glazed(clear: WindowType): WindowType {
  * The entrance door and the boxes of the shutters. The shape has no place for them, so they are counted in the walls,
  * by area: the walls keep their U, and what they lose has these two in it.
  */
-function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
-  const { surfaces, shape } = describedBy(inputs),
+function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs, described: Described) {
+  const { surfaces, shape, doorM2 = typicalDoor.areaM2 } = described,
     area = surfaces.walls.reduce((sum, { netM2 }) => sum + netM2, 0),
     along = shape.levels.flatMap(({ openings }) => openings).reduce((sum, { widthM }) => sum + widthM, 0),
     boxM2 = inputs.shutters ? along * typicalBox.heightM : 0,
@@ -47,14 +47,12 @@ function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
   if (!area) return wall
   return {
     ...wall,
-    uValue:
-      uValue +
-      ((typicalDoor.uValue - uValue) * typicalDoor.areaM2 + (typicalBox.uValue.inWall - uValue) * boxM2) / area,
+    uValue: uValue + ((typicalDoor.uValue - uValue) * doorM2 + (typicalBox.uValue.inWall - uValue) * boxM2) / area,
     source:
       wall.source +
       ' · ' +
       note(
-        `wall U = ${uValue} averaged with a door of ${typicalDoor.areaM2} m² (Ud = ${typicalDoor.uValue}) and ` +
+        `wall U = ${uValue} averaged with a door of ${doorM2} m² (Ud = ${typicalDoor.uValue}) and ` +
           `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall})`
       )
   }
@@ -76,8 +74,8 @@ function windowTypes(clear: WindowType, side: number) {
   }
 }
 /** Takes the rectangular house of these settings apart, and builds the described one with it. */
-export function intoShape(house: House, inputs: Inputs): ShapedHouse {
-  const { answers, shape, floors } = describedBy(inputs),
+export function intoShape(house: House, inputs: Inputs, described: Described = describedBy(inputs)): ShapedHouse {
+  const { answers, shape, floors } = described,
     { envelope, limits } = house,
     rest = without(structuredClone(house), 'geometry', 'envelope', 'limits'),
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
@@ -90,7 +88,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     limits: { maxima },
     shape,
     envelope: {
-      wall: withDoorAndBoxes(wall, inputs),
+      wall: withDoorAndBoxes(wall, inputs, described),
       // The same insulation as the example houses: R = 4.49 m²·K/W.
       slab: { ...slab, effectiveFloorResistance: 4.49 },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'

@@ -5,7 +5,7 @@ import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { shuttered } from './typical.ts'
 import { equipment, equipped, sized } from './equip.ts'
-import { write, zoneFor, type Own } from './own.ts'
+import { write, zoneFor, type Described, type Own } from './own.ts'
 import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
 import type { BioclimaticDeclaration, Drawing, House, HouseShape } from '../../dist/index.js'
@@ -149,8 +149,8 @@ const filed = ({ filing, size }: Inputs) => ({
       }
     : {})
 })
-/** Build the declaration for the current controls. Throws on invalid custom JSON. */
-export function declare(inputs: Inputs): Declared {
+/** Build the declaration for the current controls. Throws on invalid custom JSON. `described` is a house from a plan. */
+export function declare(inputs: Inputs, described?: Described): Declared {
   const type = inputs.example
   if (type === 'custom') return ownDeclaration(inputs.json)
   const drawn = isDrawn(type)
@@ -179,7 +179,7 @@ export function declare(inputs: Inputs): Declared {
     const ground = isSection(type) ? house.house.levels[0].drawing : house.house
     const bay = ground.bays.find((item: { id: string }) => item.id === 'living')
     bay.widthM = inputs.bay / bay.heightM
-  } else if (type === 'mine') return intoShape(house as House, inputs)
+  } else if (type === 'mine') return intoShape(house as House, inputs, described)
   else {
     setOut(house, inputs)
     if (inputs.turn) turned(house, inputs.turn / 90)

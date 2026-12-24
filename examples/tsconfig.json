@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["*.ts", "studio", "weather"]
+  "include": ["*.ts", "studio", "plan", "weather"]
 }

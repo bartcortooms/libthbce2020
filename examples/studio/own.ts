@@ -460,13 +460,15 @@ export function shapeOf(answers: Answers): HouseShape {
 }
 
 // ---- What the rest of the page asks
-interface Described {
+export interface Described {
   own: Own
   answers: Answers
   shape: HouseShape
   surfaces: ShapeSurfaces
   /** Habitable area of each floor. */
   floors: number[]
+  /** The area of the doors that were drawn. Without it one usual door is assumed. */
+  doorM2?: number
 }
 const recent = new Map<string, Described>()
 /** The description behind the settings of a house. The last ones stay, because the page asks for them all the time. */
