@@ -19,7 +19,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 ## Its assumptions can be defended
 
 9. **Assume what is usual, from a published source.** A regulation's fallback values are often unfavourable on purpose, for someone who proves nothing. They do not describe a usual house. A value of our own is named as ours.
-10. **Choose first, measure afterwards.** The rule for a value is written down before its effect on the comparison with real studies is known. A better match is no reason to choose a value, and a worse one is no reason to drop it. When a mistake is found after a result was seen, correct it and say that it happened in that order.
+10. **Do not pick a value because it makes our results look better.** We compare the page with real studies. It is tempting to try values until the two agree, but then the agreement proves nothing, and the page may be wrong for the next house. So pick the value with the best source, and only then look at what it does to the comparison. Keep it when the match gets worse. If the result makes you find a real mistake, correct it, and write down that you had already seen the result.
 11. **Ask when the answer matters and the visitor can know it.** Otherwise assume, and say so. When an open question moves the result a lot, show a range and not one figure.
 
 ## It respects the reader's attention
@@ -28,7 +28,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 13. **Say it once, briefly, where it is needed.** A long explanation usually means that the thing itself is unclear. Improve the thing.
 14. **Keep things still.** One quantity keeps its colour, its scale and its place, so that a difference on the screen is a difference in the house. When a scale has to change, the page says so.
 15. **Keep choices in sight** when seeing them tells the visitor what there is to discover. A tidier screen is not worth a hidden possibility.
-16. **Quiet.** It should look like a well-made book. Decoration that explains nothing takes attention from what does.
+16. **Do not overload.** Everything on the screen asks for attention. Show what helps someone understand at that moment, and leave out what explains nothing, decoration included. This is about how much there is to take in, and prescribes no style.
 
 ## Tried and dropped
 
