@@ -1976,7 +1976,7 @@ describe('An estimate', () => {
     await calculated(page)
     expect(await headline(page)).toBe('Estimation : trop de valeurs supposées pour conclure')
     for (const words of await page.locator('.tab .standing').allInnerTexts())
-      expect(words).toMatch(/^Sous ou au-dessus du plafond de /)
+      expect(words).toMatch(/^Sous ou au-dessus (du plafond )?de /)
     expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)
     await close()
   })

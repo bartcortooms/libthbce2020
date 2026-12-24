@@ -416,13 +416,16 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
     return h(
       'span.standing',
       h('b.either', L('Trop proche ', 'Too close ')),
-      L('du plafond de ', 'to the ceiling of ') + n(limit, digits[by])
+      L('', 'to '),
+      h('span.spare', L('du plafond ', 'the ceiling of ')),
+      L('de ', '') + n(limit, digits[by])
     )
   if (stand === 'open' || over !== high.over)
     return h(
       'span.standing',
       h('b.either', L('Sous ou au-dessus ', 'Under or above ')),
-      L('du plafond de ', 'the ceiling of ') + n(limit, digits[by])
+      h('span.spare', L('du plafond ', 'the ceiling of ')),
+      L('de ', '') + n(limit, digits[by])
     )
   if (warm(key, near) && warm(key, high))
     return h(
