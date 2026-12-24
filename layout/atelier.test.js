@@ -1193,12 +1193,12 @@ describe('The plan of the visitor’s house', () => {
     await page.keyboard.press('Enter')
     await calculated(page)
     const figure = await value(page),
-      high = page.locator('.planSide li.on input').nth(2),
+      high = page.locator('.planSide li.on input').nth(1),
       was = await high.inputValue()
     await high.fill('2,9')
     await high.press('Enter')
     expect(await page.locator('.planSide .bad').innerText()).toMatch(/plafond.*Au plus/s)
-    expect(await page.locator('.planSide li.on input').nth(2).inputValue()).toBe(was)
+    expect(await page.locator('.planSide li.on input').nth(1).inputValue()).toBe(was)
     expect(await value(page)).toBe(figure)
     // Placed where it is, it holds the ceiling up.
     await page.locator('[data-key="plan-opening-g0"]').focus()

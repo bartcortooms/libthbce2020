@@ -52,7 +52,7 @@ function lowerFields({ lower: said = {} }: Plan, { kind, rise }: LowerFacts, mai
       'lower-u',
       L('Son isolation', 'Its insulation'),
       [
-        ['', L('comme le toit du haut (supposé)', 'like the upper roof (assumed)')],
+        ['', L('comme en haut (supposé)', 'as above (assumed)')],
         ...names.map(([value, name]) => [String(value), `${name}, U ${n(value, 2)}`] as const),
         ...(said.u && !word(said.u) ? [[String(said.u), 'U ' + n(said.u, 3)] as const] : [])
       ],
@@ -143,8 +143,8 @@ export function upperPanel(mainU: number): Child {
     head(
       L('Étage plus petit', 'Smaller upper floor'),
       L(
-        `${n(areaOf(innerOf(upper)), 0)} m² entre les murs, sur ${n(areaOf(innerOf(plan)), 0)} m² en bas. En tirets : le rez-de-chaussée.`,
-        `${n(areaOf(innerOf(upper)), 0)} m² between the walls, on ${n(areaOf(innerOf(plan)), 0)} m² below. Dashed: the ground floor.`
+        `${n(areaOf(innerOf(upper)), 0)} m² entre les murs, sur ${n(areaOf(innerOf(plan)), 0)} m² en bas. Trait fin : le rez-de-chaussée.`,
+        `${n(areaOf(innerOf(upper)), 0)} m² between the walls, on ${n(areaOf(innerOf(plan)), 0)} m² below. Thin line: the ground floor.`
       ),
       false
     ),

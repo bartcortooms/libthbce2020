@@ -137,8 +137,8 @@ export function garagePanel(plan: Plan): Child {
       'garage-insulated',
       L('Ses murs et son toit', 'Its walls and roof'),
       [
-        ['', L('non isolés (supposé)', 'not insulated (assumed)')],
-        ['no', L('non isolés', 'not insulated')],
+        ['', L('non isolés (supposé)', 'uninsulated (assumed)')],
+        ['no', L('non isolés', 'uninsulated')],
         ['yes', L('isolés', 'insulated')]
       ],
       garage.insulated === undefined ? '' : garage.insulated ? 'yes' : 'no',

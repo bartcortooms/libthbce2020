@@ -27,7 +27,12 @@ import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { state } from '../examples/studio/store.ts'
 
-const copy = plan => ({ ...plan, pts: [...plan.pts], walls: plan.walls.map(wall => ({ ...wall })), openings: plan.openings.map(opening => ({ ...opening })) })
+const copy = plan => ({
+  ...plan,
+  pts: [...plan.pts],
+  walls: plan.walls.map(wall => ({ ...wall })),
+  openings: plan.openings.map(opening => ({ ...opening }))
+})
 const behind = own => planBehind(describedBy({ own: write(own) }))
 const lengths = plan => plan.pts.map((_, i) => lengthOf(plan, i))
 const room = { ceiling: 2.5, pitch: 45, knee: 1 }
@@ -68,8 +73,16 @@ describe('The walls of a drawn plan', () => {
       expect(measuresOf(plan)).toMatchObject({ width: 12, depth: 10, corner, cutWidth: 4.2, cutDepth: 3.5 })
       // What was known of the whole walls is still known.
       expect(known(plan).filter(Boolean)).toHaveLength(2)
-      expect(() => cutCorner(copy(plan), plan.pts.findIndex((_, i) => !insideAt(plan, i)))).toThrow(/un seul coin/)
-      cutCorner(plan, plan.pts.findIndex((_, i) => insideAt(plan, i)))
+      expect(() =>
+        cutCorner(
+          copy(plan),
+          plan.pts.findIndex((_, i) => !insideAt(plan, i))
+        )
+      ).toThrow(/un seul coin/)
+      cutCorner(
+        plan,
+        plan.pts.findIndex((_, i) => insideAt(plan, i))
+      )
       expect(measuresOf(plan)).toMatchObject({ width: 12, depth: 10, corner: 'none' })
     })
   })
@@ -85,11 +98,22 @@ describe('The walls of a drawn plan', () => {
     expect(measuresOf(walked(paper))).toEqual(outline)
     expect(measuresOf(walked([...paper.slice(3), ...paper.slice(0, 3)]))).toEqual(outline)
     const back = { left: 'right', right: 'left', up: 'down', down: 'up' }
-    expect(measuresOf(walked(paper.toReversed().map(({ way, length }) => ({ way: back[way], length }))))).toEqual(outline)
+    expect(measuresOf(walked(paper.toReversed().map(({ way, length }) => ({ way: back[way], length }))))).toEqual(
+      outline
+    )
     // A start in the middle of a wall leaves no corner there.
     expect(walked([{ way: 'right', length: 4 }, ...paper.slice(1), { way: 'right', length: 4.4 }]).pts).toHaveLength(6)
     expect(closing(paper.slice(0, 1))).toBeUndefined()
-    const step = legs(['right', 4], ['up', 2], ['right', 4], ['down', 2], ['right', 4], ['up', 9], ['left', 12], ['down', 9])
+    const step = legs(
+      ['right', 4],
+      ['up', 2],
+      ['right', 4],
+      ['down', 2],
+      ['right', 4],
+      ['up', 9],
+      ['left', 12],
+      ['down', 9]
+    )
     expect(() => walked(step)).toThrow(/un seul coin/)
   })
   it('read a length as people write it', () => {
@@ -175,7 +199,15 @@ describe('One description for the questions and the plan', () => {
       { answers, doorM2 } = describedBy(inputs)
     expect(own).not.toHaveProperty('frontGlass')
     expect(shape.levels[0].openings).toEqual([
-      { id: 'g0', sideId: 'right', typeId: 'casement-right-120-125', startM: 3.9, sillM: 0.9, widthM: 1.2, heightM: 1.25 }
+      {
+        id: 'g0',
+        sideId: 'right',
+        typeId: 'casement-right-120-125',
+        startM: 3.9,
+        sillM: 0.9,
+        widthM: 1.2,
+        heightM: 1.25
+      }
     ])
     expect(answers).toMatchObject({ frontGlass: 0, rightGlass: 1.5, backGlass: 0, leftGlass: 0 })
     // The door that was drawn is averaged into the walls in the place of the assumed one: 2.15 m² at 1.1.
@@ -272,7 +304,10 @@ describe('An upper floor smaller than the ground floor', () => {
     // It hides the wall above the floor between the storeys.
     expect(hidden).toEqual([{ wall: 1, areaM2: expect.closeTo((9 - 0.7) * (rise - 0.3), 9) }])
     // Joined houses at both ends leave the slope alone.
-    expect(lowerFacts(plan.upper, plan, {}, { ...above, joined: () => true }).outerM2).toBeCloseTo((ceilingM2 * Math.hypot(5, rise)) / 5, 9)
+    expect(lowerFacts(plan.upper, plan, {}, { ...above, joined: () => true }).outerM2).toBeCloseTo(
+      (ceilingM2 * Math.hypot(5, rise)) / 5,
+      9
+    )
     // A window with its sill at 0.90 m keeps it at 0.90 + 0.30 − 0.05 m, and a door-high one leaves it flat.
     const window = sill => ({ ...above, pitch: 35, openings: [{ wall: 1, at: 2, w: 1, sill }] })
     expect(lowerFacts(plan.upper, plan, {}, window(0.9))).toMatchObject({ rise: 1.15, most: 1.15, kind: 'attic' })
@@ -320,7 +355,10 @@ describe('An upper floor smaller than the ground floor', () => {
       { shape, envelope } = declare(inputs),
       { step, windowsM2, habitableM2 } = measureShape(shape)
     expect(planText(readPlan(own.plan))).toBe(own.plan)
-    expect(step).toMatchObject({ upperFootprintM2: expect.closeTo(6.3 * 8.3, 9), lowerRoofM2: expect.closeTo(4.65 * 8.3, 9) })
+    expect(step).toMatchObject({
+      upperFootprintM2: expect.closeTo(6.3 * 8.3, 9),
+      lowerRoofM2: expect.closeTo(4.65 * 8.3, 9)
+    })
     expect(windowsM2).toBeCloseTo(1.5, 9)
     // The joined house stands before the upper wall that steps back, and touches the one below.
     expect(shape.sides[1]).toMatchObject({ beyond: 'HEATED_NEIGHBOUR' })
@@ -351,7 +389,14 @@ describe('A garage against the house', () => {
   it('touches two walls in the hollow corner of an L', () => {
     // The hollow is 5 × 4 m, in front on the right.
     const plan = readPlan('e700.n400.e500.n500.w1200.s900_c1-0-400-300')
-    expect(plan.pts.map((_, i) => coveredBy(plan, i))).toEqual([undefined, [0, 4], [0, 3], undefined, undefined, undefined])
+    expect(plan.pts.map((_, i) => coveredBy(plan, i))).toEqual([
+      undefined,
+      [0, 4],
+      [0, 3],
+      undefined,
+      undefined,
+      undefined
+    ])
     expect(garageFacts(plan, { roof: 'flat', pitch: 0 }).outerM2).toBeCloseTo((14 - 7) * 2.5 + 12, 9)
   })
   it('says where it cannot stand', () => {
@@ -360,13 +405,17 @@ describe('A garage against the house', () => {
     expect(why('c1-200-600-350', i => i === 1)).toMatch(/maison voisine/)
     expect(why('c1-200-600-350.h300', undefined, true)).toMatch(/le long de l’étage/)
     expect(why('c1-200-600-350.h300')).toBeUndefined()
-    expect(garageTrouble(readPlan('e700.n400.e500.n500.w1200.s900_c2--100-600-350'), () => false, 2.5, false)).toMatch(/dans la maison/)
+    expect(garageTrouble(readPlan('e700.n400.e500.n500.w1200.s900_c2--100-600-350'), () => false, 2.5, false)).toMatch(
+      /dans la maison/
+    )
   })
   it('leaves no window behind it', () => {
     const own = { plan: 'e1200.n900.w1200.s900_c1-200-600-350' },
       { shape } = declare(describedInputs(own))
     expect(measureShape(shape).garage.wallM2).toBeCloseTo(6 * 2.5, 9)
-    expect(behind(own).openings.filter(({ wall, at: from, w }) => wall === 'm1' && from < 8 && from + w > 2)).toEqual([])
+    expect(behind(own).openings.filter(({ wall, at: from, w }) => wall === 'm1' && from < 8 && from + w > 2)).toEqual(
+      []
+    )
     expect(objection({ plan: own.plan + '_gw1-100-150-100-90' })).toMatch(/Derrière le garage/)
     expect(objection({ plan: own.plan + '_gw1-50-150-100-90' })).toBeUndefined()
     expect(objection({ ...own, rightBeside: 'joined' })).toMatch(/maison voisine/)
@@ -383,7 +432,10 @@ describe('The windows of the plan and those of the form', () => {
         // The plan keeps whole centimetres.
         sizes = ({ shape }) =>
           shape.levels.flatMap(({ openings }) =>
-            openings.map(({ sideId, startM, widthM, heightM, sillM }) => [sideId, ...[startM, widthM, heightM, sillM].map(value => Math.round(value * 100))])
+            openings.map(({ sideId, startM, widthM, heightM, sillM }) => [
+              sideId,
+              ...[startM, widthM, heightM, sillM].map(value => Math.round(value * 100))
+            ])
           )
       expect(sizes(drawn)).toEqual(sizes(form))
       // Each has the sun and the light of its own size and orientation.

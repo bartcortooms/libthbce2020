@@ -17,11 +17,14 @@ export function describedMassing({ own, answers, shape, plan, lower }: Described
     ...massing,
     ...(massing.lower && lower?.kind === 'attic' ? { lower: { rise: lower.rise } } : {}),
     ...(massing.garage && plan ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } } : {}),
-    guess: {
-      roof: (answers.storeys !== 'slopes' && !own.roof) || (pitched && own.pitch === undefined),
-      lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),
-      garage: Boolean(garage) && Boolean(garage!.assumed || !garage!.height || !garage!.roof),
-      windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
-    }
+    // The short questions say beside each answer what is assumed: only a drawn house has it in its picture.
+    ...(plan && {
+      guess: {
+        roof: (answers.storeys !== 'slopes' && !own.roof) || (pitched && own.pitch === undefined),
+        lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),
+        garage: Boolean(garage) && Boolean(garage!.assumed || !garage!.height || !garage!.roof),
+        windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
+      }
+    })
   }
 }

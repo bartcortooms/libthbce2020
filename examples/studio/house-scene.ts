@@ -267,7 +267,10 @@ export function scene(
 
   // A frame that does not change with the azimuth, so the house turns in place.
   const plinth = offset(footprint, PLINTH, orient)
-  const radius = Math.max(least.radius, ...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy)))
+  const radius = Math.max(
+    least.radius,
+    ...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy))
+  )
   const top = Math.max(least.top, ridge === undefined ? roofTop : ridge + SLAB)
   const reach = Math.max(radius, radius + CAST[0] * (top - ground) * 0.75)
   const minX = -reach - 0.3,

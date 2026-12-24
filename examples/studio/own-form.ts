@@ -707,7 +707,12 @@ export function ownForm() {
     ),
     h(
       'div.ownPlan',
-      h('div.ownViews', planOf(described), small ? null : viewOf(described, Boolean(inputs.shutters)), dashes(described)),
+      h(
+        'div.ownViews',
+        planOf(described),
+        small ? null : viewOf(described, Boolean(inputs.shutters)),
+        dashes(described)
+      ),
       range
     ),
     h(

@@ -172,7 +172,11 @@ function readPlan(run: NeedRun): Plan | undefined {
       )
     })
     windowsOf()
-    put('roof', lines('roof').filter(line => !isLower(line)), roofM2)
+    put(
+      'roof',
+      lines('roof').filter(line => !isLower(line)),
+      roofM2
+    )
     if (step) put('roof:low', lines('roof').filter(isLower), step.lowerRoofM2)
     put('floor', lines('floor'), footprintM2)
     return { shape, parts }
@@ -408,7 +412,9 @@ export function flowPicture({
           key = settings[part]
         const lowU = source === 'roof:low' ? describedBy(run.inputs).plan?.lower?.u : undefined,
           u =
-            ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (lowU ?? (run.inputs[key!] as number)) : undefined
+            ['wall', 'glass', 'roof'].includes(key!) && canPick(key)
+              ? (lowU ?? (run.inputs[key!] as number))
+              : undefined
         tooltip(
           event,
           h(
