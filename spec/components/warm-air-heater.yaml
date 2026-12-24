@@ -164,7 +164,7 @@ outputs: [R_pn, R_pint, Q_po_30, Waux_nom, Q_fou, Q_rest, tau_charge, eta_eff, Q
 
 readings:
   percent-in-the-test:
-    kind: error
+    kind: wording
     question: Is the efficiency divided by 100 before it is compared with 1?
     where: Eq. 1120, p. 716, with Table 123, pp. 712 and 713
     options:
@@ -178,7 +178,7 @@ readings:
     chosen: percent
     because: Table 123 lists Rpn and Rpint twice, in percent among the data (p. 712) and as numbers up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 84 the printed quotient is 76, and no heater would pass.
     in_2012: Eq. 1116, p. 682, prints the same quotient.
-    status: No official answer known.
+    status: 'Table 123 settles it: the results on p. 713 are numbers and the data on p. 712 percentages.'
   efficiency-of-exactly-100:
     kind: contradiction
     question: Is an efficiency of exactly 100 % on the higher heating value refused?

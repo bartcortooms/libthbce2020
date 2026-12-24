@@ -42,7 +42,7 @@ outputs: [Cep_ch_simulation_n1, B_chauffage, mode]
 
 readings:
   primary-energy:
-    kind: error
+    kind: contradiction
     question: Is the need of an hour spread from the primary energy of the electric heating, or from its heat?
     where: Eq. 3290, p. 1769, and the definition of Cep_ch_simulation_n°1, p. 1770
     options:
@@ -56,7 +56,7 @@ readings:
     because: >
       The formula has Cep, p. 1770 says that it is in primary energy, and Figure 232 shows primary energy, marked in red. That is clear, and no other passage has another value. Against it, a need 2.3 times too large is compared with the real heat of the air in Eq. 3308.
       The share α of the sun is then smaller than the part of the heat that the sun gives: by a factor of 2.3 if the sun never gives more than the real need. The result is possible and all shares still add up to 1.
-    status: No official answer known.
+    status: 'The formula and p. 1770 say primary energy, and pp. 1765 and 1770 call the result the need for heat. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

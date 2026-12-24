@@ -50,7 +50,7 @@ inputs:
   T_e: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature at the site, after the altitude correction of p. 31' }
   alpha: { unit: '1', from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. A horizontal surface has none, and any value within the domain gives the same irradiances. Unlike the sun, it is given in degrees' }
   beta: { unit: '1', from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down' }
-  alb: { unit: '1', meaning: 'share of the sunlight that the ground reflects. Table 2 (p. 35) gives the conventional value 0.2' }
+  alb: { unit: '1', meaning: 'share of the sunlight that the ground reflects. 0.2 by convention (Table 2, p. 35)' }
   alb_ecl: { unit: '1', meaning: 'the same for visible light, also 0.2 by convention' }
 
 equations:
@@ -123,7 +123,7 @@ outputs: [theta, gamma_p_k, gamma_p_b, Drp, Dfp, Rrp, E_Dn, E_di, Erp, Efp, Errp
 
 readings:
   unit-of-the-sun-height-in-the-illuminance:
-    kind: error
+    kind: contradiction
     question: Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
     where: §3.1.3, p. 32, against Table 1, pp. 28–29
     options:
@@ -142,7 +142,7 @@ readings:
       often. In seven invented houses degrees instead of radians change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9. The next
       sheet, which takes the same angle, says that all angles are in radians (p. 34).
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
-    status: No official answer known.
+    status: 'Table 1 settles the unit as printed. The other figures on p. 32 speak for degrees. No official answer known.'
     doubt:
       level: high
       sign: probable-misprint

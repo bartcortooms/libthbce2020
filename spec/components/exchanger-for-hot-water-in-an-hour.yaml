@@ -61,7 +61,7 @@ readings:
       Eq. 1887 has a lower limit and no upper one. Eq. 1908 limits the power to the nominal one, so its author knew of larger flows. It happens only if the exchanger is too small for the draws of the home.
     status: No official answer known.
   factor-3600:
-    kind: error
+    kind: wording
     question: What does the factor 3600 in the number of transfer units do?
     where: Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
     options:
@@ -77,7 +77,7 @@ readings:
     chosen: left-out
     because: >
       With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only: the exchanger would be 3600 times too large or too small.
-    status: Units. It changes no temperature.
+    status: 'It changes no temperature. Only the size of the coefficient differs.'
   pump-without-a-draw:
     kind: gap
     question: Does the pump run in an hour in which no heat is asked?

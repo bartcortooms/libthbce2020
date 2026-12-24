@@ -8,10 +8,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 253 |
-| Contradictions | Two places in the text disagree | 940 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1076 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 687 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
+| Contradictions | Two places in the text disagree | 953 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1075 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 693 |
 
 ## Errors
 
@@ -84,28 +84,6 @@ Status: Shown from the equations. No official correction known.
 
 - `as-printed`: The table prints 0?75 and 0?7 for the controls 2 and 3. These are no numbers.
 - `with-a-comma` **(chosen)**: 0.75 and 0.70. The question mark stands for a comma.
-
-Status: No official answer known.
-
-### How much light does a meeting room in an office building need?
-
-[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `meeting-room-in-an-office-building` · Table 78, use 3, p. 488
-
-- `as-printed` **(chosen)**: 50 lux.
-- `like-other-meeting-rooms`: 500 lux, as in the table of 2012.
-
-In 2012: Table 75, p. 493, has 500 lux.
-
-Status: No official answer known.
-
-### For which part of the time are the lamps in the rest room of a primary school on, with a switch only?
-
-[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `rest-room-of-a-primary-school` · Table 78, use 4, p. 488
-
-- `as-printed` **(chosen)**: 0.60. With a switch and a clock it is 0.75.
-- `like-other-rooms`: 0.80, as in the table of 2012.
-
-In 2012: Table 75, p. 493, has 0.80.
 
 Status: No official answer known.
 
@@ -393,16 +371,6 @@ Status: No official answer known. The energy balance decides.
 
 Status: No official answer known. Medium confidence.
 
-### How are fuel and electricity shared in an hour with both hot water and heating?
-
-[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `who-bears-the-fuel` · Eq. 1224, p. 743, with Eq. 1055, p. 687
-
-- `by-the-heat-given`: In proportion to the heat that each service gets.
-- `by-the-time-of-hot-water` **(chosen)**: Hot water bears the part of the hour that it would take at full power, and heating the rest.
-- `by-its-part-of-the-load`: Hot water bears that part divided by the load of the hour, as in Eq. 1055.
-
-Status: No official answer known. Low confidence.
-
 ### What is left over with several equal machines, the demand less the heat of one or of all?
 
 [Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `rest-of-several-machines` · Eqs. 1190 and 1194, pp. 737 and 738, with R_dim on p. 743
@@ -500,17 +468,6 @@ Status: No official answer known.
 In 2012: Eqs. 1182 and 1184, p. 698, multiply the heat first and then take it off the demand.
 
 Status: No official answer known. The 2012 text agrees.
-
-### Does half of a gap that is too warm count, or the whole gap?
-
-[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `factor-of-the-warm-gap` · Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
-
-- `as-printed` **(chosen)**: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
-- `whole-gap`: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
-
-In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
-
-Status: No official answer known. Two editions print it.
 
 ### Are the flows of air multiplied, as printed, or subtracted and added?
 
@@ -900,24 +857,6 @@ Status: Shown from the units. No official correction known.
 
 Status: Units. No official answer known.
 
-### What does the factor 3600 in the number of transfer units do?
-
-[How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `factor-3600` · Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
-
-- `left-out` **(chosen)**: Nothing. Leave it out of both equations.
-- `as-printed`: Keep it in both. The coefficient is then 3600 times smaller, and the results of the hour are the same.
-
-Status: Units. It changes no temperature.
-
-### What does the factor 3600 in the number of transfer units do?
-
-[How warm a tank must be for an exchanger beside it to make hot water](components/exchanger-for-hot-water-in-an-hour.yaml), `factor-3600` · Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
-
-- `left-out` **(chosen)**: Nothing. Leave it out of both equations.
-- `as-printed`: Keep it in both. The coefficient UA_ech is then 3600 times smaller, and the results are the same.
-
-Status: Units. It changes no temperature.
-
 ### How warm is the stale air behind the exchanger if the two flows are not equal?
 
 [Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `unequal-flows` · Eq. 513, p. 380, next to Eq. 512, and Eq. 506, p. 379
@@ -929,18 +868,6 @@ Status: Units. It changes no temperature.
 In 2012: Eqs. 675 and 702 weigh the two flows for the stale air in the detailed method. Eq. 676, p. 416, does not for an exchanger with a fixed efficiency.
 
 Status: Shown from the equations. No official correction known.
-
-### Does a share at rest with less proof become smaller or larger?
-
-[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `correction-of-the-share-at-rest` · The list for Statut_Taux_Ch, p. 1471, against p. 808
-
-- `smaller` **(chosen)**: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
-- `larger`: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2 by the same step. No page has that number.
-- `larger-by-division`: Larger, divided by 0.9 if justified and by 0.8 if declared. The printed factors then lower the quality of the machine and not the number.
-
-In 2012: A justified share is multiplied by 1.1 (p. 791).
-
-Status: No official answer known.
 
 ### Is the whole sum in the formula for the mixture divided by the total flow, or only its second part?
 
@@ -1042,17 +969,6 @@ Status: Shown from the page itself. No official correction known.
 
 Status: No official answer known.
 
-### From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
-
-[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `losses-of-a-medium-machine` · The third line of Eq. 1365, p. 888
-
-- `from-ten` **(chosen)**: From 10 kW, as printed. The losses jump from 900 to 1021 W just above 20 kW, and fall from 5621 to 5500 W at 400 kW.
-- `from-twenty`: From 20 kW, on a straight line between the two values of the lines above.
-
-In 2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
-
-Status: No official correction known. The previous official text says from 20 kW.
-
 ### What do the lines for the gas test where they name ValCOP?
 
 [Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures](components/gas-absorption-heat-pump-power-tables.yaml), `names-in-the-lines-for-the-gas` · The lines for the row of each column, pp. 835, 840 and 846
@@ -1061,15 +977,6 @@ Status: No official correction known. The previous official text says from 20 kW
 - `not-defined`: ValCOP, as printed. This sheet has no such table, so it cannot be calculated.
 
 Status: Shown from the page itself. No official correction known.
-
-### Does a machine that cools water work worse when the outdoor air is cooler than 25 °C?
-
-[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `cooling-in-cool-air` · Table 239, p. 905, lines (15, 25) and (5, 15)
-
-- `as-printed` **(chosen)**: Yes. Its EER falls to 0.82 times the one at 25 °C, and then to 0.78 times that.
-- `better`: No, it rises as for every other machine that cools. The table would need other numbers, so this cannot be calculated.
-
-Status: No official correction known.
 
 ### What is still missing when the machine can give all that is asked?
 
@@ -1088,24 +995,6 @@ Status: No official correction known.
 - `ever-less`: The equation goes on beyond the lowest load without stops, and the power falls below that of full load.
 
 Status: No official answer known.
-
-### Does a value for hot water without a certificate go up or down?
-
-[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `direction-of-the-correction` · The list on hot water, p. 898
-
-- `up` **(chosen)**: Up, by 10 percent if it was tested and by 20 percent if it is only declared.
-- `down`: Down by the same shares, like every other performance without a certificate.
-
-Status: No official correction known.
-
-### How much electricity does the outdoor unit of a machine that heats air need at −15 °C?
-
-[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `electricity-in-hard-frost` · Tables 236, pp. 903 and 904, lines (−7, 7) and (−15, −7)
-
-- `a-third-twice` **(chosen)**: 0.3 times that at −7 °C, which is 0.3 times that at 7 °C. So 9 percent.
-- `a-third-once`: 0.3 times that at 7 °C, the same as at −7 °C.
-
-Status: No official correction known.
 
 ### Where does the real power of the condenser come from?
 
@@ -1139,17 +1028,6 @@ Status: No official answer known.
 In 2012: Page 627 prints the same 4.
 
 Status: The text itself settles it.
-
-### Is the area that a unit serves the sum of its groups, or their average?
-
-[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `area-of-several-groups` · Eq. 943, p. 616, against its words and Table 103, p. 613
-
-- `as-printed` **(chosen)**: The average of the groups, weighted by their flows. Two groups of 100 m² with the same flow count as 100 m².
-- `sum`: The sum of the areas of the groups.
-
-In 2012: The same equation (Eq. 1000, p. 597).
-
-Status: No official answer known. No effect with one group.
 
 ### Does the cold of the coil include the cooling of the air, or only its drying?
 
@@ -1237,15 +1115,6 @@ Status: No official answer known. Settled by the units.
 
 Status: No official answer known. Settled by the units.
 
-### Is the need of an hour spread from the primary energy of the electric heating, or from its heat?
-
-[How much heat a house with solar air needs in an hour](components/solar-air-heating-need.yaml), `primary-energy` · Eq. 3290, p. 1769, and the definition of Cep_ch_simulation_n°1, p. 1770
-
-- `as-printed` **(chosen)**: From the primary energy. The need is then 2.3 times the heat that the imaginary heater gives.
-- `heat`: From the heat, which is the final energy of an electric heater.
-
-Status: No official answer known.
-
 ### What is the heat of the system divided by, to give a share?
 
 [Share of a year's heating that solar air takes over](components/solar-air-share-of-heating.yaml), `units-of-the-share` · Eq. 3310, p. 1778
@@ -1254,15 +1123,6 @@ Status: No official answer known.
 - `as-printed`: By Cep alone, in kWh/m². For a house of 100 m² the share is then 100,000 times too large.
 
 Status: No official answer known. Settled by the units.
-
-### For which part of the hour do the pumps run for the heating?
-
-[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `time-of-the-pumps` · Waux_pro in the box of results, pp. 1559 and 1564
-
-- `share-times-load` **(chosen)**: For the free part of the hour times the load, as printed.
-- `load`: For the load, as for hot water (p. 1558).
-
-Status: No official answer known.
 
 ### What is the power absorbed with hot water at 55 °C?
 
@@ -2219,17 +2079,6 @@ In 2012: Eq. 1354 (p. 901) has the same line.
 
 Status: Settled by the other equations of the section.
 
-### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
-
-[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
-
-- `radians` **(chosen)**: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
-- `degrees`: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
-
-In 2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
-
-Status: No official answer known.
-
 ### Is the difference between the two azimuths brought back into −π to π?
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `difference-of-two-azimuths` · Eqs. 3 and 4, pp. 39–40
@@ -2393,28 +2242,6 @@ Status: Shown from the same step. No official correction known.
 
 Status: No official correction known.
 
-### Is the efficiency divided by 100 before it is compared with 1?
-
-[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
-
-- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
-- `as-printed`: No. Every heater is then refused.
-
-In 2012: Eq. 1116, p. 682, prints the same quotient.
-
-Status: No official answer known.
-
-### Are these the warnings for cooling, although the words say that they are for heating and hot water?
-
-[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `text-about-heating` · The first lines of §8.17.3.9.3, p. 688
-
-- `cooling` **(chosen)**: Yes.
-- `heating-and-hot-water`: No. The words repeat those of §8.17.3.9.2 and name heating and hot water. Not calculated here.
-
-In 2012: The same words (p. 671).
-
-Status: The text itself settles it.
-
 ### From which column are the powers of the other two columns made?
 
 [COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `column-of-the-pivot` · The last two lines of the table of the powers, p. 1644
@@ -2441,15 +2268,6 @@ Status: No official answer known.
 - `only-with-heat-of-the-other-parts` **(chosen)**: Yes, as printed, if the parts that follow have the heat for it. If not, cold water stays as cold as it is in that hour.
 - `always`: Yes, as printed. The heat that is missing comes from nothing.
 - `never`: No. Cold water stays as cold as it is.
-
-Status: No official answer known.
-
-### Can the buffer tank become warmer than the waste water that warms it?
-
-[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `buffer-tank-warmer-than-the-vat` · Eqs. 3062 and 3068, p. 1631
-
-- `as-printed` **(chosen)**: In the calculation yes. Its temperature includes the heat that the machine uses in the same hour, and that heat is subtracted only in the next.
-- `never-warmer`: No. The heat stops when the buffer tank is as warm as the vat.
 
 Status: No official answer known.
 
@@ -3902,6 +3720,16 @@ Status: The text itself settles it.
 
 Status: No official answer known.
 
+### How are fuel and electricity shared in an hour with both hot water and heating?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `who-bears-the-fuel` · Eq. 1224, p. 743, with Eq. 1055, p. 687
+
+- `by-the-heat-given`: In proportion to the heat that each service gets.
+- `by-the-time-of-hot-water` **(chosen)**: Hot water bears the part of the hour that it would take at full power, and heating the rest.
+- `by-its-part-of-the-load`: Hot water bears that part divided by the load of the hour, as in Eq. 1055.
+
+Status: Eq. 1224 is clear, and Eq. 1055 shares by another rule. No official answer known. Low confidence.
+
 ### Does the engine make electricity while it goes on and off below its least power?
 
 [Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `electricity-when-cycling` · Eq. 1205 and p. 741 against p. 740
@@ -4148,6 +3976,17 @@ Status: No official answer known.
 In 2012: The same sentences and Eq. 1177, p. 697.
 
 Status: No official answer known. The equation is clear.
+
+### Does half of a gap that is too warm count, or the whole gap?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `factor-of-the-warm-gap` · Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
+
+- `as-printed` **(chosen)**: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
+- `whole-gap`: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
+
+In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
+
+Status: Eqs. 60 and 61 have different factors. No official answer known. Two editions print it.
 
 ### Which of the gaps is the cold one?
 
@@ -5440,6 +5279,18 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does a share at rest with less proof become smaller or larger?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `correction-of-the-share-at-rest` · The list for Statut_Taux_Ch, p. 1471, against p. 808
+
+- `smaller` **(chosen)**: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
+- `larger`: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2 by the same step. No page has that number.
+- `larger-by-division`: Larger, divided by 0.9 if justified and by 0.8 if declared. The printed factors then lower the quality of the machine and not the number.
+
+In 2012: A justified share is multiplied by 1.1 (p. 791).
+
+Status: The page is clear, and sheets 8.23 and 16.5 correct the other way. No official answer known.
+
 ### Does the electricity of a machine that switches on and off contain the power at rest?
 
 [What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `power-at-rest-while-it-cycles` · Eq. 2591, p. 1470, against the list of three parts on p. 1467 and Eq. 2587, p. 1469
@@ -5789,6 +5640,17 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
+
+[Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `losses-of-a-medium-machine` · The third line of Eq. 1365, p. 888
+
+- `from-ten` **(chosen)**: From 10 kW, as printed. The losses jump from 900 to 1021 W just above 20 kW, and fall from 5621 to 5500 W at 400 kW.
+- `from-twenty`: From 20 kW, on a straight line between the two values of the lines above.
+
+In 2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
+
+Status: The denominator of the same line speaks for 20 kW. No official correction known. The previous official text says from 20 kW.
+
 ### How does a burner work of which nothing is known?
 
 [Fixed data of a gas absorption heat pump for part load and rest](components/gas-absorption-heat-pump-part-load-data.yaml), `burner-by-default` · The first default on p. 887, with the meaning of Fonc_brûl on pp. 823 and 884
@@ -5837,6 +5699,15 @@ Status: The text itself settles it. No official answer known.
 - `of-the-inputs`: 2 is water and 3 is air, as the list of inputs on p. 891 says.
 
 Status: The text itself settles it. No official answer known.
+
+### Does a machine that cools water work worse when the outdoor air is cooler than 25 °C?
+
+[Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `cooling-in-cool-air` · Table 239, p. 905, lines (15, 25) and (5, 15)
+
+- `as-printed` **(chosen)**: Yes. Its EER falls to 0.82 times the one at 25 °C, and then to 0.78 times that.
+- `better`: No, it rises as for every other machine that cools. The table would need other numbers, so this cannot be calculated.
+
+Status: The tables of similar machines go the other way (pp. 871 and 907). No official correction known.
 
 ### Do these sheets also hold for a machine that heats or cools water?
 
@@ -5927,6 +5798,24 @@ Status: The definition settles it. No official answer known.
 - `largest`: A largest one, as the verb says.
 
 Status: No official answer known.
+
+### Does a value for hot water without a certificate go up or down?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `direction-of-the-correction` · The list on hot water, p. 898
+
+- `up` **(chosen)**: Up, by 10 percent if it was tested and by 20 percent if it is only declared.
+- `down`: Down by the same shares, like every other performance without a certificate.
+
+Status: The page prints it twice, and pp. 896 to 898 correct the other way. No official correction known.
+
+### How much electricity does the outdoor unit of a machine that heats air need at −15 °C?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `electricity-in-hard-frost` · Tables 236, pp. 903 and 904, lines (−7, 7) and (−15, −7)
+
+- `a-third-twice` **(chosen)**: 0.3 times that at −7 °C, which is 0.3 times that at 7 °C. So 9 percent.
+- `a-third-once`: 0.3 times that at 7 °C, the same as at −7 °C.
+
+Status: The line and p. 903 agree, and p. 902 speaks for the other. No official correction known.
 
 ### In which hours do the cold rooms give heat?
 
@@ -6212,6 +6101,17 @@ In 2012: The headings follow the table, CTA DAC for the first equation and CTA D
 
 Status: No official answer known. No effect with one group.
 
+### Is the area that a unit serves the sum of its groups, or their average?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `area-of-several-groups` · Eq. 943, p. 616, against its words and Table 103, p. 613
+
+- `as-printed` **(chosen)**: The average of the groups, weighted by their flows. Two groups of 100 m² with the same flow count as 100 m².
+- `sum`: The sum of the areas of the groups.
+
+In 2012: The same equation (Eq. 1000, p. 597).
+
+Status: The equation is an average, and the page calls it the total area served. No official answer known. No effect with one group.
+
 ### Is the extreme temperature of the network that of the departure, or the average of departure and return?
 
 [What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `departure-or-average` · Eqs. 953 and 956, p. 618, against Eqs. 900 and 910, pp. 597 and 600
@@ -6353,6 +6253,15 @@ Status: No official answer known.
 
 Status: Settled by Eq. 3312.
 
+### Is the need of an hour spread from the primary energy of the electric heating, or from its heat?
+
+[How much heat a house with solar air needs in an hour](components/solar-air-heating-need.yaml), `primary-energy` · Eq. 3290, p. 1769, and the definition of Cep_ch_simulation_n°1, p. 1770
+
+- `as-printed` **(chosen)**: From the primary energy. The need is then 2.3 times the heat that the imaginary heater gives.
+- `heat`: From the heat, which is the final energy of an electric heater.
+
+Status: The formula and p. 1770 say primary energy, and pp. 1765 and 1770 call the result the need for heat. No official answer known.
+
 ### Does the first calculation have fans in its emitters?
 
 [How much heat a house with solar air needs in an hour](components/solar-air-heating-need.yaml), `fans-in-the-first-calculation` · Émission pour le chauffage, p. 1766
@@ -6370,6 +6279,15 @@ Status: No official answer known.
 - `two`: Two: the warm air, and one like the main heating of the house. The sheet does not say how to join their results.
 
 Status: No official answer known.
+
+### For which part of the hour do the pumps run for the heating?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `time-of-the-pumps` · Waux_pro in the box of results, pp. 1559 and 1564
+
+- `share-times-load` **(chosen)**: For the free part of the hour times the load, as printed.
+- `load`: For the load, as for hot water (p. 1558).
+
+Status: Two pages print it, and p. 1558 takes the load alone for hot water. No official answer known.
 
 ### Is the power at rest taken off the heat that the machine draws from the liquid?
 
@@ -9966,6 +9884,18 @@ In 2012: Table 221, p. 997, has 3 K for every loop. We have not looked for a rul
 
 Status: No official answer known.
 
+### Are the conventional values fixed, or may the user enter others?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `conventional-values` · Table 292, pp. 1165–1166, with p. 16 and § 2.2 of Annexe II
+
+- `parameters-only`: Yes for the exchanger, the heat of the pump and the least sunlight. No for the flow of heat in the loop, which the table lists among the constants.
+- `all-fixed` **(chosen)**: No. Pass 100 W/K for each m², 0.5 and 200 W/m².
+- `all-free`: Yes for the flow of heat too. This component has no input for it.
+
+In 2012: Table 221, p. 997, lists the flow of heat among the parameters, with 84 times the area.
+
+Status: Annexe II settles what the word means. No official answer known for this sheet. A judge who saw only the pages chose the same, 72 % sure.
+
 ### Does the pump of a kit in a home run from 2 K on, or from 1 K?
 
 [Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `control-value-of-a-kit` · Eq. 2273, p. 1293, against Eq. 1968, p. 1169
@@ -10135,6 +10065,17 @@ Status: The formula settles it.
 - `one-hour`: Of an hour, as the right side prints. Give the loops of one hour only.
 
 Status: The table of symbols settles it.
+
+### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
+
+- `radians` **(chosen)**: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+- `degrees`: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
+
+In 2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
+
+Status: Table 1 settles the unit as printed. The other figures on p. 32 speak for degrees. No official answer known.
 
 ### What is the corrected height of the sun when it is behind a window?
 
@@ -11431,6 +11372,15 @@ Status: No official answer known.
 - `this-hour`: Of this hour, as the table prints. It depends on the result of this component.
 
 Status: The equation settles it.
+
+### Can the buffer tank become warmer than the waste water that warms it?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `buffer-tank-warmer-than-the-vat` · Eqs. 3062 and 3068, p. 1631
+
+- `as-printed` **(chosen)**: In the calculation yes. Its temperature includes the heat that the machine uses in the same hour, and that heat is subtracted only in the next.
+- `never-warmer`: No. The heat stops when the buffer tank is as warm as the vat.
+
+Status: The formulas allow it, and p. 1631 speaks against it. No official answer known.
 
 ### In which unit do the scenarios give the moisture?
 
@@ -20449,18 +20399,6 @@ In 2012: Page 1001 has the same two rules, and Table 221, p. 997, the same five 
 
 Status: No official answer known.
 
-### May the user enter other values than those in the column for conventional values?
-
-[Solar collectors that heat a tank of water](components/solar-loop.yaml), `conventional-values` · Table 292, pp. 1165–1166
-
-- `parameters-only` **(chosen)**: Yes for the exchanger, the heat of the pump and the least sunlight. No for the flow of heat in the loop, which the table lists among the constants.
-- `all-fixed`: No. Pass 100 W/K for each m², 0.5 and 200 W/m².
-- `all-free`: Yes for the flow of heat too. This component has no input for it.
-
-In 2012: Table 221, p. 997, lists the flow of heat among the parameters, with 84 times the area.
-
-Status: No official answer known.
-
 ### What is the factor for the angle of the sunlight, and does it change during the day?
 
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `angle-factor` · K_theta in Table 292, p. 1165, with Eqs. 1964 to 1967, p. 1168
@@ -23280,6 +23218,28 @@ Status: Read in the equation. No official answer known.
 
 Status: Read in the conditions.
 
+### How much light does a meeting room in an office building need?
+
+[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `meeting-room-in-an-office-building` · Table 78, use 3, p. 488
+
+- `as-printed` **(chosen)**: 50 lux.
+- `like-other-meeting-rooms`: 500 lux, as in the table of 2012.
+
+In 2012: Table 75, p. 493, has 500 lux.
+
+Status: Followed as printed. No official answer known on whether the number was meant.
+
+### For which part of the time are the lamps in the rest room of a primary school on, with a switch only?
+
+[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `rest-room-of-a-primary-school` · Table 78, use 4, p. 488
+
+- `as-printed` **(chosen)**: 0.60. With a switch and a clock it is 0.75.
+- `like-other-rooms`: 0.80, as in the table of 2012.
+
+In 2012: Table 75, p. 493, has 0.80.
+
+Status: Followed as printed. No official answer known on whether the number was meant.
+
 ### In which unit is Pngen in the two equations for the temperature?
 
 [What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `unit-of-the-nominal-power` · Eqs. 969, p. 642, and 975, p. 645, with Table 108, p. 634
@@ -24920,6 +24880,15 @@ Status: Settled by the text.
 
 Status: Settled by pp. 964 and 967.
 
+### What does the factor 3600 in the number of transfer units do?
+
+[How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `factor-3600` · Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+
+- `left-out` **(chosen)**: Nothing. Leave it out of both equations.
+- `as-printed`: Keep it in both. The coefficient is then 3600 times smaller, and the results of the hour are the same.
+
+Status: It changes no temperature. Only the size of the coefficient differs.
+
 ### Is the ratio of the flows in the search that of the hour or that of the test?
 
 [How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `ratio-in-the-search` · Eq. 1881, p. 1134
@@ -24928,6 +24897,15 @@ Status: Settled by pp. 964 and 967.
 - `of-the-hour`: That of the hour, as Rd(h) prints below the line.
 
 Status: The text itself settles it.
+
+### What does the factor 3600 in the number of transfer units do?
+
+[How warm a tank must be for an exchanger beside it to make hot water](components/exchanger-for-hot-water-in-an-hour.yaml), `factor-3600` · Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+
+- `left-out` **(chosen)**: Nothing. Leave it out of both equations.
+- `as-printed`: Keep it in both. The coefficient UA_ech is then 3600 times smaller, and the results are the same.
+
+Status: It changes no temperature. Only the size of the coefficient differs.
 
 ### Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
 
@@ -29173,6 +29151,17 @@ Status: The equations support the choice.
 
 Status: The equation supports the choice.
 
+### Is the efficiency divided by 100 before it is compared with 1?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+
+- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+- `as-printed`: No. Every heater is then refused.
+
+In 2012: Eq. 1116, p. 682, prints the same quotient.
+
+Status: Table 123 settles it: the results on p. 713 are numbers and the data on p. 712 percentages.
+
 ### Are the efficiencies tested as they are entered, or after the reduction for a tested or declared value?
 
 [Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `test-before-the-reduction` · Eq. 1120 and the sentences above it, p. 716, with pp. 718–719
@@ -29345,6 +29334,17 @@ Status: The text itself settles it.
 In 2012: The same formulas (pp. 671 and 672).
 
 Status: The text itself settles it.
+
+### Are these the warnings for cooling, although the words say that they are for heating and hot water?
+
+[Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `text-about-heating` · The first lines of §8.17.3.9.3, p. 688
+
+- `cooling` **(chosen)**: Yes.
+- `heating-and-hot-water`: No. The words repeat those of §8.17.3.9.2 and name heating and hot water. Not calculated here.
+
+In 2012: The same words (p. 671).
+
+Status: The title, the names in the equations and p. 659 settle it. Only the words are wrong.
 
 ### Is the heat that leaves the buffer tank that which the machine takes, or that which it gives to the hot water?
 

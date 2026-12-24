@@ -184,7 +184,7 @@ readings:
     in_2012: The headings follow the table, CTA DAC for the first equation and CTA DAV for the second (Eqs. 998 and 999, p. 596).
     status: No official answer known. No effect with one group.
   area-of-several-groups:
-    kind: error
+    kind: contradiction
     question: Is the area that a unit serves the sum of its groups, or their average?
     where: 'Eq. 943, p. 616, against its words and Table 103, p. 613'
     options:
@@ -198,7 +198,7 @@ readings:
     because: >
       The equation is clear and can be calculated. The page also speaks of equivalent areas. The area counts only in an hour in which the generation is asked for nothing. It then divides what the generation still uses (Eqs. 990, 991, 996 and 997, and Eq. 1492 for cogeneration), and such a division keeps the total. Against it, the page calls it the total area served, and for the other networks the areas of the groups are added up (Eq. 890, p. 593). A unit for several groups then counts for less beside another network of the same generation.
     in_2012: The same equation (Eq. 1000, p. 597).
-    status: No official answer known. No effect with one group.
+    status: 'The equation is an average, and the page calls it the total area served. No official answer known. No effect with one group.'
   departure-or-average:
     kind: contradiction
     question: Is the extreme temperature of the network that of the departure, or the average of departure and return?

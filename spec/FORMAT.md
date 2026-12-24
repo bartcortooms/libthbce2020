@@ -159,6 +159,8 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 
+**An input with a conventional value must get that value.** The official tables print it in the column “Conv.”. Annexe II calls such a value « un paramètre de modélisation d’utilisation obligatoire, non modifiable » (§ 2.2, page numbered 18), so it is not a default that a project may replace. The `meaning` says so with the value and the words `by convention`, then the place: `0.5 by convention (Table 292, p. 1165)`. Where another page lets the user enter something else, the `meaning` names that page and writes `conventional value` instead.
+
 ### Buildings on paper
 
 Each file in [`buildings/`](buildings) describes an invented building and says **which result an input must take there**. The sources are written by hand from the official pages. Nothing is calculated, so any program can be tested with them: a wrong source gives a plausible number and no error.

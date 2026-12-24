@@ -247,7 +247,7 @@ readings:
     because: As printed there is nothing to calculate with. The same row has 0.80 and 0.60 beside them, and the halls of offices, libraries, hotels, industry and sports have 0.80, 0.75, 0.70 and 0.60.
     status: No official answer known.
   meeting-room-in-an-office-building:
-    kind: error
+    kind: wording
     question: How much light does a meeting room in an office building need?
     where: Table 78, use 3, p. 488
     options:
@@ -262,14 +262,14 @@ readings:
       The number is clear and possible, and no other page gives another one for this room. In the Bbio the meeting rooms of offices then have 1 W/m², where 500 lux would give 10.
       The whole table is marked as changed by the order of 2026, so what stood there before cannot be seen in this edition.
     in_2012: Table 75, p. 493, has 500 lux.
-    status: No official answer known.
+    status: 'Followed as printed. No official answer known on whether the number was meant.'
     doubt:
       level: high
       sign: probable-misprint
       would_choose: like-other-meeting-rooms
       against: 'The table of 2012 has 500 lux, and 50 looks like 500 without its last zero. Meeting rooms need 300 or 500 lux in all other uses of Table 78. By pp. 478 and 492 the values come from the standard NF EN 12464-1, which we have not read.'
   rest-room-of-a-primary-school:
-    kind: error
+    kind: wording
     question: For which part of the time are the lamps in the rest room of a primary school on, with a switch only?
     where: Table 78, use 4, p. 488
     options:
@@ -284,7 +284,7 @@ readings:
       The number is clear and possible, and no other page gives another one. A clock that makes people use the lamps more is strange, but it is what the table says.
       The halls of an airport are odd as well, with 1.00 for a switch and 0.75 with a clock (p. 490). The table of 2012 has the same two numbers, so nothing speaks against them.
     in_2012: Table 75, p. 493, has 0.80.
-    status: No official answer known.
+    status: 'Followed as printed. No official answer known on whether the number was meant.'
     doubt:
       level: high
       sign: probable-misprint

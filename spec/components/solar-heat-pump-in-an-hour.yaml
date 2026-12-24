@@ -104,7 +104,7 @@ readings:
     because: 'The table lists the kind of compressor and no flowchart asks for it. The sheet lists none of the data that the general sheet needs for such a compressor: its lowest load and the correction there. All flowcharts have one formula for the part load, that of a machine that switches on and off.'
     status: No official answer known.
   time-of-the-pumps:
-    kind: error
+    kind: contradiction
     question: For which part of the hour do the pumps run for the heating?
     where: 'Waux_pro in the box of results, pp. 1559 and 1564'
     options:
@@ -117,7 +117,7 @@ readings:
     chosen: share-times-load
     because: >
       Both pages print the product, and it can be calculated. But the load is already the heat of this hour divided by that of a whole hour at full load, and so holds the free part. A machine that makes hot water for half of the hour and heats at full power in the other half has a load of 0.5, and its pumps then count for a quarter of an hour. The electricity of the pumps is small, and the difference is 0 without hot water.
-    status: No official answer known.
+    status: 'Two pages print it, and p. 1558 takes the load alone for hot water. No official answer known.'
     doubt:
       level: high
       sign: probable-misprint

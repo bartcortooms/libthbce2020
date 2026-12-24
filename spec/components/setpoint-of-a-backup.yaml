@@ -29,7 +29,7 @@ constants:
 
 inputs:
   id_fou_sto: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the tanks serve, printed idfousto (Table 290, p. 1153), as in setpoint-of-a-tank' }
-  theta_c_ap_saisi: { unit: degC, meaning: 'setpoint of the backup that the user enters, from 0 to 110 °C. Table 284 (p. 1102) gives 55 °C as its conventional value, so take that if the project says nothing. No effect with hot-water, for example 55. The name is ours' }
+  theta_c_ap_saisi: { unit: degC, meaning: 'setpoint of the backup that the user enters, from 0 to 110 °C. Table 284 (p. 1102) gives 55 °C as its conventional value, so take that if the project says nothing. Page 1156 fixes it for a tank that makes hot water alone and gives only lowest limits for the others, so there the project may enter another. No effect with hot-water, for example 55. The name is ours' }
   theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'setpoint of the main heater, printed θc_base. With the sun as the main heater pass 55, the value that p. 1179 prints (Eq. 1982)' }
   theta_max_ecs: { unit: degC, meaning: 'highest temperature at which hot water leaves for the pipes in the year, printed θmax,ECSgen, as in setpoint-of-a-tank. No effect with heating, for example 0' }
   theta_max_ch: { unit: degC, meaning: 'highest departure temperature of the heating networks behind the tank, printed θmax,CHgen, as in setpoint-of-a-tank. No effect with hot-water, for example 0. See the reading departure-or-mean there' }

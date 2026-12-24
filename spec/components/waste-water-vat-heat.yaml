@@ -169,7 +169,7 @@ readings:
       would_choose: one-machine
       against: 'Eq. 3062 (p. 1631) prints no number of machines, while Eq. 3047 (p. 1629) does.'
   buffer-tank-warmer-than-the-vat:
-    kind: error
+    kind: contradiction
     question: Can the buffer tank become warmer than the waste water that warms it?
     where: Eqs. 3062 and 3068, p. 1631
     options:
@@ -184,7 +184,7 @@ readings:
       The formulas are clear and keep the heat. A buffer tank of 500 L next to a machine of 30 kW can so reach 50 K above the waste water, which no exchanger can do. But the number stands for the heat that passes through it in the hour, not for a state. The next hour takes off what the machine used.
       Without the second term the machine could use in an hour no more than the small buffer tank holds, and the sheet adds the term for that reason (p. 1631). Above 22 °C the COP no longer changes (Table 392, p. 1639, with p. 1641).
       It goes wrong in an hour in which the machine stands still: the buffer tank then stays too warm until it runs again.
-    status: No official answer known.
+    status: 'The formulas allow it, and p. 1631 speaks against it. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways

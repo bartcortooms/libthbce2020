@@ -102,7 +102,7 @@ readings:
     in_2012: The same formulas (pp. 671 and 672).
     status: The text itself settles it.
   text-about-heating:
-    kind: error
+    kind: wording
     question: Are these the warnings for cooling, although the words say that they are for heating and hot water?
     where: The first lines of §8.17.3.9.3, p. 688
     options:
@@ -114,7 +114,7 @@ readings:
     chosen: cooling
     because: The title says cooling, Eqs. 1062 to 1064 use the names for cooling, and Table 110 has warnings for cooling of their own (p. 659).
     in_2012: The same words (p. 671).
-    status: The text itself settles it.
+    status: 'The title, the names in the equations and p. 659 settle it. Only the words are wrong.'
   rest-that-waits-for-the-season:
     kind: gap
     question: Does the count go on when the machines are switched off for the season and cold is still missing?

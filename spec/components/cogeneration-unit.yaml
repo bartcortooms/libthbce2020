@@ -329,7 +329,7 @@ readings:
       Reason A. Page 667 gives what a heater uses without a load to heating. Page 687 prints just the chosen rule for the auxiliaries at the source of a heater without a load (Eq. 1055), and p. 724 says the same of the losses at rest in the heating season. The steps on pp. 675 and 677 then call the machine for heating only. As printed a machine without hot water would use energy for it. An hour with hot water and no heating stays as printed.
     status: No official answer known.
   who-bears-the-fuel:
-    kind: error
+    kind: contradiction
     question: How are fuel and electricity shared in an hour with both hot water and heating?
     where: Eq. 1224, p. 743, with Eq. 1055, p. 687
     options:
@@ -345,9 +345,12 @@ readings:
           part_double: R_fonctecs / tau_charge
     chosen: by-the-time-of-hot-water
     because: >
-      As printed. The equation is clear and is written for just this hour, and its two parts add up to the whole. It divides what was used and takes nothing from the balance, so Cep does not change, only the results by use.
-      Against it, a machine of 10 kW that gives 1 kWh to each service uses about 2.2 kWh of fuel, and hot water then bears 0.2 kWh of it for 1 kWh of heat. The rule fits a machine that works at full load all hour. Then all options agree. Eq. 1055 (p. 687) divides this same part by the load of the hour.
-    status: No official answer known. Low confidence.
+      As printed. The equation is clear and is written for just this hour, and its two parts add up to the whole. It divides what was used and takes nothing
+      from the balance, so Cep does not change, only the results by use. Against it, a machine of 10 kW that gives 1 kWh to each service uses about 2.2 kWh
+      of fuel, and hot water then bears 0.2 kWh of it for 1 kWh of heat. The rule fits a machine that works at full load all hour. Then all options agree.
+      Eq. 1055 (p. 687) divides this same part by the load of the hour. Page 737 announces this use of the part for hot water, « utilisée dans le cas double
+      service », so the print is meant.
+    status: 'Eq. 1224 is clear, and Eq. 1055 shares by another rule. No official answer known. Low confidence.'
     doubt:
       level: high
       sign: probable-misprint

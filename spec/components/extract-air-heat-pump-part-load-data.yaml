@@ -131,7 +131,7 @@ readings:
       This specification uses words, so no formula changes. A program that reads numbers must know which list they follow.
     status: No official answer known.
   correction-of-the-share-at-rest:
-    kind: error
+    kind: contradiction
     question: Does a share at rest with less proof become smaller or larger?
     where: The list for Statut_Taux_Ch, p. 1471, against p. 808
     options:
@@ -152,7 +152,7 @@ readings:
       The factors are printed clearly behind each status, and the result can be calculated and is possible. But it rewards a maker who proves less, against every other correction of this sheet. Sheets 8.23 (p. 808) and 16.5 (p. 1446) multiply a justified share by 1.1. The two factors are those for a COP, where smaller is worse, so they were probably copied.
       The effect is small: 2 % at rest of 1.3 kW is 26 W, and a factor changes that by a few watts.
     in_2012: A justified share is multiplied by 1.1 (p. 791).
-    status: No official answer known.
+    status: 'The page is clear, and sheets 8.23 and 16.5 correct the other way. No official answer known.'
     doubt:
       level: high
       sign: probable-misprint

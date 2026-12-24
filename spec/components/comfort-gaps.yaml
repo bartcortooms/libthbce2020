@@ -56,7 +56,7 @@ outputs: [i_inconf_cons_ch, i_inconf_cons_fr, i_inconf_C1_fr, i_inconf_C2_fr, i_
 
 readings:
   factor-of-the-warm-gap:
-    kind: error
+    kind: contradiction
     question: Does half of a gap that is too warm count, or the whole gap?
     where: Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
     options:
@@ -75,7 +75,7 @@ readings:
       whole gap speaks Eq. 60: there the factor holds the indicator of the gap itself, and only removes the −1 of an empty hour. Eq. 61 may be a copy with one index not changed, but
       no passage says so. The choice moves the start of the cooling season, which waits for a sum of these gaps (Eqs. 82 to 84, pp. 91–92).
     in_2012: Eq. 53, p. 76, prints the same factor in all four lines.
-    status: No official answer known. Two editions print it.
+    status: 'Eqs. 60 and 61 have different factors. No official answer known. Two editions print it.'
     doubt:
       level: high
       sign: probable-misprint

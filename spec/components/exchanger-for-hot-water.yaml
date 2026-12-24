@@ -88,7 +88,7 @@ readings:
       The page asks for a difference below 0.01, starting from 50 W/K per kW, but does not give the bounds or the steps of the search, so the value at which it stops is not defined. All of them lie around the exact one. An error of 0.01 in the effectiveness can change the coefficient by about 10 %.
     status: No official answer known.
   factor-3600:
-    kind: error
+    kind: wording
     question: What does the factor 3600 in the number of transfer units do?
     where: Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
     options:
@@ -104,7 +104,7 @@ readings:
     chosen: left-out
     because: >
       With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only.
-    status: Units. It changes no temperature.
+    status: 'It changes no temperature. Only the size of the coefficient differs.'
   ratio-in-the-search:
     kind: wording
     question: Is the ratio of the flows in the search that of the hour or that of the test?

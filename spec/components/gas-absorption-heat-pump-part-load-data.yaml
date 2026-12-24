@@ -151,7 +151,7 @@ outputs: [LRcontmin_util, Ccp_util, Paux0, Pertes40, Rdtcomb, D_eq, D_fou0]
 
 readings:
   losses-of-a-medium-machine:
-    kind: error
+    kind: contradiction
     question: From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
     where: The third line of Eq. 1365, p. 888
     options:
@@ -166,7 +166,7 @@ readings:
       The equation is clear and can be calculated, and the result is possible. But it looks like a slip. The line divides by 400 − 20, so it is meant to begin at 20, as in Eq. 1364 just above, whose lines all meet. The 10 belongs to the machine that cools, whose losses stand below it with 200 − 10.
       We looked at pp. 822 to 889 for another passage on these losses. Page 885 refers to this one, and none contradicts the number. So the print stays. The difference is 121 W of losses for every power between 20 and 400 kW, and nothing up to 20 kW, as in most houses.
     in_2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
-    status: No official correction known. The previous official text says from 20 kW.
+    status: 'The denominator of the same line speaks for 20 kW. No official correction known. The previous official text says from 20 kW.'
     doubt:
       level: high
       sign: probable-misprint
