@@ -78,7 +78,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #top .link:hover { text-decoration: underline; }
 #top .seg { border: 0; background: none; gap: 2px; } #top .seg button { padding: 3px 5px; font-size: 12.5px; border: 0; border-radius: 4px; }
 #top .seg button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 700; }
-#top > .official { display: none; } #top .unofficial { font-size: 12px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+#top .unofficial { font-size: 12px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .verdictLine h1 { font: 600 20px/1.18 var(--ui); letter-spacing: -.012em; text-wrap: pretty; }
 .verdictLine h1:focus, #sheet-title:focus { outline: none; }
 .verdictLine p { font-size: 13px; color: var(--soft); }

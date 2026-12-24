@@ -2823,7 +2823,7 @@ describe('What explains itself', () => {
   })
   it('names no input of the library in the origin and limits', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
-    await page.locator('.official .link').click()
+    await page.locator('.unofficial').click()
     const text = await page.locator('#sheet').innerText()
     expect(text).toMatch(/\d+ valeurs déclarées et \d+ hypothèses/)
     expect(text).not.toMatch(/[a-z]+\.[a-z]+[A-Z]/)
@@ -2863,11 +2863,14 @@ describe('A phone gives its height to the picture', () => {
         // The rows of the headline are kept close, for the picture under them.
         return down - up + 1 >= (node.closest('#verdict') ? 30 : 43)
       }
-      // The words inside a sentence are left out: a line of text is lower than a finger.
+      // The words inside a sentence are left out: a line of text is lower than a finger. So are the walls as a keyboard
+      // reaches them: a finger touches the drawn wall.
       return [
         ...document.querySelectorAll('#top button, #verdict button, #verdict summary, #stage button, #foot button')
       ]
-        .filter(node => node.offsetWidth && !node.matches('.term, .skip, .brand *, .readings *') && !tall(node))
+        .filter(
+          node => node.offsetWidth && !node.matches('.term, .skip, .unseen, .brand *, .readings *') && !tall(node)
+        )
         .map(node => node.className + ' ' + node.textContent)
     })
     expect(small).toEqual([])

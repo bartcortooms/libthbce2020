@@ -33,7 +33,7 @@ export function renderTop() {
     h(
       'p.brand',
       h('b', 'Atelier', h('i', ' Th-BCE')),
-      // On a phone the notice is this one word under the name: what the tool is not comes with what it is.
+      // What the tool is not comes with what it is, and leads to its origin and limits.
       h(
         'button.unofficial',
         {
@@ -44,7 +44,6 @@ export function renderTop() {
         L('non officiel', 'unofficial')
       )
     ),
-    h('span.official', origin()),
     h(
       'nav',
       { 'aria-label': L('Aide et fichiers', 'Help and files') },
@@ -334,10 +333,6 @@ function details(before: Run | undefined, run: Run | undefined) {
     )
   )
 }
-const origin = () => [
-  L('Outil non officiel. ', 'Unofficial tool. '),
-  link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
-]
 
 /** The headline alone, when a new figure changes what it says. Nothing beside it is drawn again. */
 export function renderHeadline() {
