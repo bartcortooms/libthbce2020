@@ -17,7 +17,7 @@ things:
     part_of: building
     with: [group]
     words: [supply-air-through-a-flue-exchanger]
-    runs: { balanced-ventilation-of-a-dwelling: all }
+    runs: { balanced-ventilation-of-a-dwelling: all, balanced-ventilation-flows: [extract, supply] }
   stove-generation:
     is: 'the generation that is the stove'
     part_of: building
@@ -136,6 +136,8 @@ left_out:
   - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, loop-heater-with-computers, pipes-to-the-hot-water-substations], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
 
 expected:
+  - { input: balanced-ventilation-flows@ventilation/supply.Ratfuitevc_projet, from: flue-heat-exchanger-of-a-stove@group.Ratfuitevc_sou, page: '1418, 1419', because: 'the exchanger stands in the supply network of the unit. Nothing is known of the ducts, so none count as inside the heated volume' }
+  - { input: balanced-ventilation-flows@ventilation/supply.A_cond_projet, from: flue-heat-exchanger-of-a-stove@group.A_cond_sou, page: '339, 340', because: 'the ordinary default area of a house, which has to be given together with the share' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@stove-generation.Q_cef_gen_1_50, generation-totals@exchanger-generation.Q_cef_gen_1_50, generation-totals@electric-generation.Q_cef_gen_1_50, wood-stove@stove.Q_cef_1_40, wood-stove@exchanger.Q_cef_1_40], zero: [generation-totals@stove-generation.Q_cef_gen_2_50, generation-totals@stove-generation.Q_cef_gen_3_50, generation-totals@exchanger-generation.Q_cef_gen_2_50, generation-totals@exchanger-generation.Q_cef_gen_3_50, generation-totals@electric-generation.Q_cef_gen_2_50, generation-totals@electric-generation.Q_cef_gen_3_50], page: "688, 747, 1389", because: 'electricity for heating of all three generations, and the wood of the stove and of the exchanger, which is a type 403 generator (p. 1420). The electric heaters use no fuel. The cells for cooling and hot water are 0 in this house' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], page: "1390, 1391, 1392, 1394", because: 'one value for each use (Eq. 2535). The sums W_elec_hors_mobilier and W_elec_tous_usages would count them twice. Cooling, hot water, pumps and lifts are 0 here' }
   - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'there is one building, so no other building shares panels on the plot (Eq. 2525)' }

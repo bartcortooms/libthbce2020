@@ -136,7 +136,7 @@ readings:
       Page 1159 describes the loop for every kind of tank, and allows no more than Nb_iter,vp passes. Equation 1905, for an exchanger beside the tank, lists the ends of the loop without that one. Figure 190 shows the end of the loop as pass Nb_iter_vp, and that is 4 for a tank with one heater (Eq. 1950, p. 1157). Four passes give at most 8 °C of the tank in one hour: 1.9 kWh for 200 L. A larger demand stays owed for the next hour.
     status: No official answer known.
   heat-carried-from-pass-to-pass:
-    kind: gap
+    kind: wording
     question: Does the next pass start from what the last one left, and who sets its temperatures?
     where: Eqs. 1932 and 1940, pp. 1144 and 1145, with p. 1129
     options:

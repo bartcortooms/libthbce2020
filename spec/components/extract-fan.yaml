@@ -268,11 +268,13 @@ readings:
           theta_i_cond: theta_i_fin if q_repris_cond == 0 else (q_spec_repris * theta_i_fin + (q_repris_cond - q_spec_repris) * T_lnc) / q_repris_cond
           T_extr1_g: theta_i_cond if q_repris_cond == 0 else theta_i_cond - (theta_i_cond - T_lnc) * (1 - exp(-(s_per_h * H_cond_rep_ext / (C_pa * abs(rho_i_g_prev * q_repris_cond)))))
     chosen: does-not-count
-    because: Equation 652 weights each group by its flow, so any temperature between that of the group and T_lnc gives the same mixture. The caller may as well leave such a group out.
+    because: >
+      Equation 652 weights each group by its flow, so any temperature between that of the group and T_lnc gives the same mixture. The caller may as well
+      leave such a group out. Page 339 also sets the leaks of an outlet without flow to 0.
     in_2012: Eqs. 766 and 767, p. 436, divide by the flow too.
     status: Algebra.
   density-of-the-leaks:
-    kind: gap
+    kind: wording
     question: Do the leaks have the density of the air of the group, or that of the colder or warmer air around the ducts?
     where: Eq. 648, p. 408, which mixes volumes and does not mention density
     options:
@@ -290,7 +292,7 @@ readings:
       It is what Eq. 648 prints, and Eqs. 647 and 652 to 654 give the whole flow the density of the group. Equation 470 (p. 374), for double flow, looks different because it mixes masses. But Eq. 451 (p. 371) gives the leaks the density of the group there too, so the result is the same.
       With 20 % leaks at 5.55 °C and air of 19.5 °C, the other option makes the mixture 0.1 K colder.
     in_2012: Eq. 767, p. 436, is the same.
-    status: No official answer known.
+    status: 'Eqs. 451, 648 and 654 settle it as printed.'
   share-of-leaks-or-of-ducts:
     kind: wording
     question: Is Ratfuitevc the share of the leaks or the share of the ducts inside the heated volume?

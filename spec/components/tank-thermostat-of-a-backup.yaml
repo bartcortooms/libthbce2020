@@ -201,7 +201,7 @@ readings:
       would_choose: after-the-base
       against: 'The introduction on p. 1109 ties the conditions to the tank after the draws. Page 1161 says that the backup acts only if the main heater could not warm its part of the tank.'
   forbidden-hour:
-    kind: gap
+    kind: wording
     question: Is the backup switched on in an hour in which its programme forbids it to work?
     where: The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
     options:
@@ -215,7 +215,7 @@ readings:
     chosen: 'off'
     because: >
       Page 1109 sets the heat to 0 if f_p = 0 and has the rest calculated only in the other case. The test of the thermostat (Eq. 1813, p. 1110) belongs to that other case. So the text gives i_active,appoint no value in a forbidden hour. A heater that may give no heat is off. The heat is 0 in any case, so only the output i_active_ap differs.
-    status: No official answer known.
+    status: 'Pages 1103 and 1109 settle it: 0 means switched off, and the test belongs to the other hours.'
   condition-for-the-base-alone:
     kind: wording
     question: Does the condition of Eq. 1814 hold for a backup?
@@ -232,7 +232,7 @@ readings:
     in_2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). The other one stood in the sheet of the base (Eq. 1489, p. 983).
     status: The text itself settles it.
   zone-of-the-backup:
-    kind: gap
+    kind: contradiction
     question: In which zone does the backup give its heat, and how much of the tank does it heat?
     where: Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
     options:
@@ -250,8 +250,12 @@ readings:
           phi_chauffe: phi_pertes_3 + phi_pertes_4
     chosen: entered
     because: >
-      The table gives the limits 1 and 4 and no conventional value, and Figure 198 (p. 1158) lists z_ap among the data entered. Page 1086 puts the backup in zone 3 “generally”, so not always, and Eq. 1815 adds up the zones from z_ap. Against it, Table 281 describes the volume of the backup as that of the two upper zones also if it is not in zone 3 (p. 1090), and p. 1091 gives the two upper zones together the share f_aux of the tank, which is the part that the backup heats, and Figure 183 draws the backup in zone 3. Only zone 3 fits both. If the data of the house say nothing, 3 is the best supported value. For zone 3 all options agree.
-    status: No official answer known.
+      The table gives the limits 1 and 4 and no conventional value, and Figure 198 (p. 1158) lists z_ap among the data entered. Page 1086 puts the backup in
+      zone 3 “generally”, so not always, and Eq. 1815 adds up the zones from z_ap. Against it, Table 281 describes the volume of the backup as that of the
+      two upper zones also if it is not in zone 3 (p. 1090), and p. 1091 gives the two upper zones together the share f_aux of the tank, which is the part
+      that the backup heats, and Figure 183 draws the backup in zone 3. Only zone 3 fits both. If the data of the house say nothing, 3 is the best supported
+      value. For zone 3 all options agree. Page 1095 gives the heat to the zone z_ap, whatever the height of the exchanger.
+    status: 'Page 1095 and Eq. 1815 say the chosen option. Pages 1090 and 1091 speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

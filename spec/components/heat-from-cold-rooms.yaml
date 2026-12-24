@@ -170,9 +170,9 @@ readings:
       Equation 3367 is for this case: a flow of 0 gives the pump the power Puissancebridage. It stands after the end of the three conditions, so it holds in every hour, and Figure 235 (p. 1830) starts at the same power. Only the flow outside the conditions is not said: the list of values that are set at the start gives examples and does not name it. We take 0. Any other value would be a flow without a taker.
       Against it, Table 421 (p. 1828) gives the power of the pump a value of 0, which we take as the value before the calculation. For the smallest size the 13 hours of a day without heat add up to some 100 kWh in a year. Two judges who saw only the pages chose this apart from each other, 85 and 82 % sure.
     in_2012: The annex of 2018 prints the same (p. 11).
-    status: The text itself settles the power. The flow of 0 is ours.
+    status: 'The power is that of Eq. 3367. The flow of 0 is ours. No official answer known.'
   pump-with-a-small-demand:
-    kind: gap
+    kind: wording
     question: Does the pump run for the whole hour if the tank asks for little heat?
     where: Eqs. 3364 and 3366 to 3372, pp. 1834 and 1835
     options:
@@ -204,7 +204,7 @@ readings:
     in_2012: The annex of 2018 has the same result (p. 12).
     status: No official answer known. The formulas leave no other way.
   heat-that-nobody-asks:
-    kind: gap
+    kind: wording
     question: What happens to heat that the condenser gives and the tank does not ask?
     where: Eq. 3366, p. 1834
     options:
@@ -298,7 +298,7 @@ readings:
       No formula uses the power in the name, and Eq. 3344 uses the size only to choose a pump. The limits that the text names are the demand and the greatest flow (p. 1829).
       Puissancemax is the power of the pump: Eq. 3369 gives it to the pump, and Figure 235 (p. 1830) shows 27, 45 and 130 W under that title. Two judges who saw only the pages chose this apart from each other, 88 and 92 % sure.
     in_2012: The annex of 2018 has the same table and formulas (pp. 8 to 11).
-    status: The text itself settles Puissancemax. No official answer known on the power in the name.
+    status: 'Page 1830 shows what Puissancemax is. No official answer known on the power in the name.'
   power-of-the-condenser:
     kind: error
     question: Where does the real power of the condenser come from?

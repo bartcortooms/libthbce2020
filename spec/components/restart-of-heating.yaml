@@ -155,7 +155,7 @@ readings:
       would_choose: week-only
       against: 'The sheet on schedules (Eq. 55, p. 63) hands out indicators for the restart that follow the weekly table alone. It hands out no others under that title.'
   late-restart:
-    kind: error
+    kind: contradiction
     question: Does heating or cooling start when it is already later than it should have started?
     where: Eq. 846, p. 560, and Eq. 847, p. 561, with Eq. 844, p. 560
     options:

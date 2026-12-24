@@ -1,6 +1,6 @@
 id: flue-heat-exchanger-of-a-stove
 title: Heat exchanger in the flue of a wood stove, which warms air for the bedrooms
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,7 +21,7 @@ how_to_use: >
   In the rooms with warm air only one emitter gets the share of the other heater. With alliance the kit BOOSTY is always there. If radiators or a main heating already have that share, leave the kit out as an emitter: with both, the shares would add up to more than 1.
   The shares of the floor area are then: Rat_s_A and Rat_s_SDB of emitter-shares-with-a-stove, and Rat_s_B_air, Rat_s_B_reste, Rat_s_C_air and Rat_s_C_reste from here in place of its Rat_s_B and Rat_s_hors. The stove has all of part B, with and without warm air.
 
-  With the assembly alliance the supply fan of the balanced ventilation moves the air. It gets the raised powers Pvent_base_sou and Pvent_pointe_sou, and P_aux_vent is 0. The electric heater that belongs to this assembly (kit BOOSTY) is another heater of the rooms: see the reading electric-heater-in-the-duct.
+  With the assembly alliance the supply fan of the balanced ventilation moves the air. It gets the raised powers Pvent_base_sou and Pvent_pointe_sou, and P_aux_vent is 0. Its supply ducts are then the ducts of the exchanger: give balanced-ventilation-flows, for the inlets only, Is_surf_cond_def = 0 with A_cond_sou as A_cond_projet and Ratfuitevc_sou as Ratfuitevc_projet. The ducts of the outlets keep the ordinary defaults. The electric heater that belongs to this assembly (kit BOOSTY) is another heater of the rooms: see the reading electric-heater-in-the-duct.
   Table 349 (p. 1423) also limits the number of air outlets, 2 to 4, by the setting of the fan and the flow of each outlet. That is a rule for the design and changes no result. The electric heater of the kit BOOSTY has its own emitter and generation: see emitter-of-the-heater-in-the-duct. The air that moves from the living room to the bedrooms has no effect of its own, since the house is one group. The method of 2012 has no such sheet.
 
 indexes:
@@ -36,6 +36,9 @@ constants:
   P_8: { unit: kW, value: '8', table: '348', page: 1422, meaning: where the second column ends }
   P_max_poele: { unit: kW, value: '12', table: '348', page: 1422, meaning: 'largest nominal power, also on p. 1418' }
   Rat_t_seul: { unit: '1', value: '1.0', table: '350, 353', page: '1424, 1427', meaning: 'share of an emitter that is alone in its rooms, as in Table 354 (p. 1428), where the exchanger takes a part of it. The name is ours' }
+  part_inconnue: { unit: '1', value: '0', section: 16.2.2, page: 1419, meaning: 'share of the ducts in the heated volume if nothing is known, for the network of this exchanger. The name is ours' }
+  part_table_60: { unit: '1', value: '0.25', table: '60', page: 340, meaning: 'the same in a house without the exchanger, printed Ratfuitevc. The name is ours' }
+  Ratsurfcond: { unit: '1', value: '0.05', table: '60', page: 340, meaning: 'm² of duct per m² of living area in a house, on each side' }
   rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far the floor area of the rooms may exceed that of their part, because sums are rounded' }
 
 tables:
@@ -85,6 +88,9 @@ inputs:
   P_Modul_R: { unit: W, meaning: 'largest electric power of the fan Modul-R. Only for sunwood. The sheet gives no value. The name is ours' }
   P_sou_base: { unit: W, meaning: 'electric power of the supply fan of the balanced ventilation at the normal flow, as the project gives it, before the increase of 10 % (p. 1421). Only for alliance. The name is ours' }
   P_sou_pointe: { unit: W, meaning: the same at the high flow }
+  gaines_sou: { unit: choice, one_of: [default, project], meaning: 'whether the project gives the area of the supply ducts of the balanced ventilation and their share in the heated volume. In a house that requires an airtightness test at completion (note 6, p. 339). Only for alliance. The name is ours' }
+  A_cond_sou_projet: { unit: m**2, meaning: 'area of these ducts, inside and outside the heated volume. Used with project only. The name is ours' }
+  Ratfuitevc_sou_projet: { unit: '1', meaning: 'share of them in the heated volume, 0 to 1. Used with project only. The name is ours' }
 
 equations:
   bande: { unit: choice, one_of: [below-6, from-6-to-8, above-8], basis: 'The head of Table 348, p. 1422. The name is ours', is: "'below-6' if P_poele < P_6 else ('from-6-to-8' if P_poele <= P_8 else 'above-8')", meaning: 'column of the table. 6 and 8 kW belong to the second' }
@@ -110,6 +116,8 @@ equations:
   P_aux_vent: { unit: W, basis: 'P_aux,vent of Table 141, p. 744', is: Pelec_aux_Ech, meaning: 'electric power of the auxiliaries of the heater that stands for the exchanger, as wood-stove takes it. See the readings hours-of-the-fan and power-of-the-ventilation-fan' }
   Pvent_base_sou: { unit: W, basis: 'Montage 2, p. 1421', is: "majoration * P_sou_base if montage == 'alliance' else P_sou_base", meaning: 'power of the supply fan at the normal flow, as balanced-ventilation-of-a-dwelling takes it' }
   Pvent_pointe_sou: { unit: W, basis: 'Montage 2, p. 1421', is: "majoration * P_sou_pointe if montage == 'alliance' else P_sou_pointe", meaning: the same at the high flow }
+  A_cond_sou: { unit: m**2, basis: 'Is_surf_cond_def and Eqs. 421 and 423, pp. 339 and 340, as in balanced-ventilation-flows. Page 1419 gives no other area', is: "A_cond_sou_projet if gaines_sou == 'project' else SHab_Tot * Ratsurfcond", meaning: 'area of the supply ducts of the balanced ventilation' }
+  Ratfuitevc_sou: { unit: '1', basis: 'The end of §16.2.2, p. 1419, and Table 60, p. 340', is: "Ratfuitevc_sou_projet if gaines_sou == 'project' else (part_inconnue if montage == 'alliance' else part_table_60)", meaning: 'share of them in the heated volume. With the other assemblies the ventilation stands apart (pp. 1417 and 1418) and keeps the ordinary default. See the reading ducts-of-this-network' }
   appliance: { unit: choice, one_of: [other, stove-or-insert], basis: 'Point 2, pp. 1420 and 1421', is: "'other'", meaning: 'kind of the emitter, as equivalent-emitter-of-a-group takes it, like the next five. See the reading emitter-of-a-stove' }
   convection: { unit: choice, one_of: [warm-air, floor-or-stove], basis: 'Point 2, p. 1420, with Table 85, p. 515', is: "'warm-air'", meaning: 'it blows air, so 95 % of the heat goes straight to the air. See the reading heat-that-goes-to-the-air' }
   spatial_source: { unit: choice, one_of: [class], basis: 'Point 2, p. 1421', is: "'class'", meaning: the variation in space follows from the class }
@@ -117,9 +125,36 @@ equations:
   temporal_source: { unit: choice, one_of: [default], basis: 'Point 2, p. 1421', is: "'default'", meaning: the variation in time is the default of Table 87 (p. 518) }
   full_stop: { unit: choice, one_of: ['no'], basis: 'Point 2, p. 1421', is: "'no'", meaning: 'people cannot stop it, which makes that 2.0 K' }
 
-outputs: [Pmoy_Ech, P_ngen, eta_H_sys_n, R_dim, P_aux_vent, Rats_Ech, Ratt_Ech, Rat_s_B_air, Rat_s_B_reste, Rat_s_C_air, Rat_s_C_reste, Rat_t_Ech_B, Rat_t_Ech_C, Rat_t_autre_B_air, Rat_t_autre_C_air, Rat_ch_Ech, Pelec_aux_Ech, Pvent_base_sou, Pvent_pointe_sou, appliance, convection, spatial_source, class_em, temporal_source, full_stop]
+outputs: [Pmoy_Ech, P_ngen, eta_H_sys_n, R_dim, P_aux_vent, Rats_Ech, Ratt_Ech, Rat_s_B_air, Rat_s_B_reste, Rat_s_C_air, Rat_s_C_reste, Rat_t_Ech_B, Rat_t_Ech_C, Rat_t_autre_B_air, Rat_t_autre_C_air, Rat_ch_Ech, Pelec_aux_Ech, Pvent_base_sou, Pvent_pointe_sou, A_cond_sou, Ratfuitevc_sou, appliance, convection, spatial_source, class_em, temporal_source, full_stop]
 
 readings:
+  ducts-of-this-network:
+    kind: contradiction
+    question: Which ducts count as wholly outside the heated volume if nothing is known about them?
+    where: The end of §16.2.2, p. 1419, against Table 60, p. 340, with pp. 1418 and 1421
+    options:
+      supply-ducts:
+        says: With alliance all supply ducts of the balanced ventilation. Its extract ducts keep the 0.25 of Table 60.
+      no-duct-of-the-ventilation:
+        says: 'None: the sentence is about ducts of the exchanger that no equation has. All ducts of the ventilation keep 0.25.'
+        sets:
+          Ratfuitevc_sou: "Ratfuitevc_sou_projet if gaines_sou == 'project' else part_table_60"
+      both-sides:
+        says: The supply and the extract ducts. To calculate it, give balanced-ventilation-flows the share 0 for the outlets too.
+        effect: elsewhere
+        in: caller
+      branch-to-the-bedrooms:
+        says: Only the branch in which the exchanger stands. The other supply ducts keep 0.25. No page says how the area is divided over the branches.
+        effect: not-calculated
+    chosen: supply-ducts
+    because: >
+      Page 1419 says of the network (le réseau) that without knowledge its class is D, E or F and its share in the heated volume is taken as zero. A rule for one product goes before the general default.
+      Page 1418 puts the exchanger in a branch of the supply network of the ventilation, so that is the network. The sheet names no extract ducts, and p. 1421 limits its 10 % to the supply side.
+      With confort and sunwood the ventilation stands apart, and the ducts of the exchanger have no losses in the calculation (pp. 1420 and 1421), so the sentence would then change nothing anywhere if it did not hold here.
+      Against it, the sentence stands under the field of application and not among the three points of the calculation, and sheet 16.20 has nearly the same one for ducts of its own (p. 1759).
+      Two judges who saw only the pages chose this apart from each other, 70 and 60 % sure.
+      In a house of 90 m² with the default class the supply ducts then lose 20 m³/h outside the heated volume instead of 15.
+    status: No official answer known.
   share-that-is-too-large:
     kind: error
     question: What if the exchanger could provide more than the stove leaves over?
@@ -165,7 +200,7 @@ readings:
     because: 'It stands in the row of Ratt, and Point 2 (p. 1421) gives Ratt_Ech for the same place. The product would count the floor area twice. The page gives both shares in percent and subtracts them from 0.5, so they are fractions.'
     status: The text itself settles it.
   power-as-a-share-of-the-year:
-    kind: gap
+    kind: wording
     question: Is a ratio of powers also the share of the heating over the year?
     where: Eq. 2569, p. 1422, against the table on p. 540
     options:
@@ -178,7 +213,7 @@ readings:
     because: Equation 2569 is defined as the part of the need that this emitter provides, and p. 1421 enters it as such. Page 536 leaves houses with a wood stove out of the section with that table. Against it, a power and an energy are not the same share, and p. 540 shows that the method knows it.
     status: The text itself settles it.
   heat-losses-of-both-parts:
-    kind: gap
+    kind: wording
     question: If bedrooms in part B and in zone C get warm air, over which of them is the heat loss added up?
     where: Eq. 2569, p. 1422, with Tables 352 and 354, pp. 1426 and 1428
     options:
@@ -267,7 +302,7 @@ readings:
     because: 'The heat comes from the smoke of that stove. Page 1420 names only the type 403, a wood stove, and p. 1374 divides wood by fuel. No page links the two.'
     status: No official answer known. It changes greenhouse gas only, not the energy.
   stove-beside-its-exchanger:
-    kind: gap
+    kind: wording
     question: Does the exchanger change the power, the efficiency or the shares of the stove itself?
     where: §16.2.3, p. 1419, with Tables 350 to 354, pp. 1424–1428
     options:
@@ -280,7 +315,7 @@ readings:
     because: Page 1419 refers to sheet 8.2.4 for the stove, and the tables repeat its shares, 1 and 0.5 or 0.5 and 0.25. The gain is in the second heater without losses. A higher efficiency as well would count it twice.
     status: The text itself settles it.
   heat-in-the-supply-air:
-    kind: gap
+    kind: wording
     question: Does the exchanger also raise the temperature of the air that the ventilation of ALLIANCE blows in?
     where: Montage 2, p. 1418, with Point 2, pp. 1420 and 1421
     options:
@@ -442,7 +477,7 @@ readings:
     because: It follows from the reading hours-of-the-fan. As the auxiliary of a heater of type 403 the fan falls under Eq. 1235. Against it, the fan blows its heat into the bedrooms. For ALLIANCE the ventilation unit decides, whose supply fan warms the air.
     status: No official answer known. It is a matter of a few watts.
   hours-of-the-ventilation:
-    kind: gap
+    kind: wording
     question: Is the supply fan of ALLIANCE raised by 10 % in every hour?
     where: Montage 2, p. 1421
     options:
@@ -453,7 +488,7 @@ readings:
         effect: not-calculated
     chosen: every-hour
     because: 'Page 1421 calls the increase fixed and gives it for the normal and the high flow, without a condition. The air passes the exchanger all year, since it lies in the duct to the bedrooms (p. 1418).'
-    status: No official answer known.
+    status: 'Page 1421 settles it.'
   units-of-the-pair:
     kind: gap
     question: In which unit is the temperature of the smoke?
@@ -602,7 +637,7 @@ readings:
       would_choose: convector
       against: 'Page 1012 gives class C and 1.8 K to an electric heater that blows warm air, in a home delivered without heating.'
   bathroom-with-warm-air:
-    kind: gap
+    kind: wording
     question: What if a bathroom gets warm air too?
     where: Zone D, p. 1423, with Eq. 2568, p. 1422
     options:
@@ -740,6 +775,8 @@ domain:
   - { require: Rat_t_autre_B > 0 and Rat_t_autre_B < 1, because: 'the stove and the others share the heating of part B (Tables 350 to 354)' }
   - { require: "autre_en_B == 'yes' or poele == 'wood-with-thermostat'", because: 'beside a stove without a thermostat the rooms need a main heating with one (p. 534), so Tables 353 and 354 always have it' }
   - { require: "montage != 'alliance' or autre_en_B == 'yes'", because: 'the kit BOOSTY belongs to this assembly. See the reading alliance-without-its-heater' }
+  - { require: A_cond_sou_projet >= 0, because: an area is not negative }
+  - { require: Ratfuitevc_sou_projet >= 0 and Ratfuitevc_sou_projet <= 1, because: 'it is a share (Table 56, p. 328)' }
   - { require: P_Modul_R >= 0 and P_sou_base >= 0 and P_sou_pointe >= 0, because: a fan uses electricity and does not make it }
 
 properties:
@@ -768,7 +805,19 @@ properties:
     when: "montage != 'alliance'"
     zero: Pvent_base_sou - P_sou_base + Pvent_pointe_sou - P_sou_pointe
   - name: only the proportions of the areas count
-    scale: { by: '1/2', of: [S_B, S_hors, SHab_Tot, SHab_Ch] }
+    scale: { by: '1/2', of: [S_B, S_hors, SHab_Tot, SHab_Ch, A_cond_sou_projet], grows: [A_cond_sou] }
+  - name: ducts of which nothing is known lose all their leaks outside if the exchanger is in their network
+    when: "montage == 'alliance' and gaines_sou == 'default'"
+    true: Ratfuitevc_sou == 0
+  - name: a quarter of the ordinary ducts of a house lies inside
+    when: "montage != 'alliance' and gaines_sou == 'default'"
+    zero: 4 * Ratfuitevc_sou - 1
+  - name: a house has 1 m² of duct on this side per 20 m² of living area if the project gives none
+    when: "gaines_sou == 'default'"
+    zero: 20 * A_cond_sou - SHab_Tot
+  - name: known ducts are taken as the project gives them
+    when: "gaines_sou == 'project'"
+    true: A_cond_sou == A_cond_sou_projet and Ratfuitevc_sou == Ratfuitevc_sou_projet
   - name: hotter smoke never lowers the power or the share
     rises: { by: '40', of: [Tf_nom], outputs: [Pmoy_Ech, Ratt_Ech, Rat_t_Ech_B, Rat_t_Ech_C, Rat_ch_Ech] }
 

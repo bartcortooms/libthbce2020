@@ -134,7 +134,7 @@ readings:
     because: The condition prints Aut_fr(j) = 1. The text above it only lists what counts, among it « la saison en cours (période de chauffage ou non) ».
     status: Settled by the condition.
   hysteresis:
-    kind: gap
+    kind: wording
     question: Does a unit with constant flows let water evaporate fully or not at all, or in part?
     where: Table 61, p. 346 (Δθi1, Δθi2) and p. 351 (θhum_1 to θhum_4 and ξhum), with pp. 363 and 366
     options:

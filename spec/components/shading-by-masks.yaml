@@ -151,7 +151,7 @@ outputs: [FfDir, FfDif, Drp_ev, Dfp_ev, Rrp_ev, I_sr, Erp_ev, Efp_ev, Errp_ev, E
 
 readings:
   undefined-distance-of-the-overhang:
-    kind: gap
+    kind: wording
     question: What is dhg, the distance that Eq. 20 takes off the shadow of the overhang?
     where: Eq. 20, p. 44, against Figure 8, p. 44, Table 2, p. 36, and Eq. 21, p. 46
     options:
@@ -170,7 +170,7 @@ readings:
       Table 2 and Figure 8 have no dhg. Both have dhp, and the figure draws the shadow dh from the overhang down, so the
       first dhp of it falls above the surface. Eq. 19 takes off the matching distance of a fin.
     in_2012: Eq. 14, p. 52, prints dhp at this place. The letter changed in 2020.
-    status: No official answer known for 2020. The previous official text prints dhp.
+    status: 'Figure 8 and the matching Eq. 19 settle it. The previous official text prints dhp.'
   which-side-is-left:
     kind: wording
     question: Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
@@ -191,7 +191,7 @@ readings:
     in_2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
     status: No official answer known. It follows from the signs in the equation.
   direction-of-a-mask-beside-a-flat-surface:
-    kind: gap
+    kind: wording
     question: Which direction does alpha give for a distant plane beside a horizontal surface?
     where: Table 2, p. 35, with Eq. 22, p. 47
     options:
@@ -207,7 +207,7 @@ readings:
       only when the sun stands on the side of alpha. For a wall that is the side where the mask stands. The other option
       needs a half turn that the text does not print. Without it, a mask given by the direction it faces would shade the wrong half of the sky.
     in_2012: The same words in Table 2, p. 44, and the same equation (Eq. 16, p. 54).
-    status: No official answer known.
+    status: 'Eq. 22 and Figure 9 settle it.'
   mask-in-another-direction:
     kind: gap
     question: What if a distant plane stands in another direction than the surface faces?
@@ -325,7 +325,7 @@ readings:
     in_2012: The same maximum of seven, p. 45, and the same six names, p. 56.
     status: No official answer known.
   total-on-a-horizontal-surface:
-    kind: gap
+    kind: wording
     question: Is the total on a horizontal surface taken with or without its masks?
     where: Eq. 26, p. 51, against Table 2, p. 37
     options:
@@ -340,7 +340,7 @@ readings:
       The equation adds the terms with a star and has a star itself. Against it, Isr_horiz* has no index for a surface, and
       Table 2 describes it as the global horizontal irradiance, without a word about masks.
     in_2012: Page 57 has no such equation.
-    status: No official answer known.
+    status: 'Eq. 26 settles it as printed.'
   sun-below-the-horizon:
     kind: gap
     question: What happens when the weather gives a sun below the horizon?

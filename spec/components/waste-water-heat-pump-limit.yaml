@@ -81,7 +81,7 @@ readings:
           P_max_source_act: P_max_source
     chosen: its-part
     because: 'The machines stand on one tank. If each could take all of its heat, three machines would take three times what the water has (reason C). Page 929 divides the extracted air by the same number (Eq. 1453). Two judges who saw only the pages both divided it.'
-    status: The balance of the source settles it. No effect with one machine.
+    status: 'No official answer known. The heat balance of the source allows the chosen option only. No effect with one machine.'
   cop-of-one-or-less:
     kind: gap
     question: What is the limit for a machine that gives no more heat than the electricity it uses?

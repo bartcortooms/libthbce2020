@@ -188,7 +188,7 @@ readings:
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:
-    kind: gap
+    kind: wording
     question: Does the cascade for cooling begin with its own demand, or with what the hot water left?
     where: Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
     options:

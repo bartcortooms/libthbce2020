@@ -120,7 +120,7 @@ readings:
     in_2012: Eqs. 308 to 310, p. 224, print the double sum for all kinds of energy, as Eq. 2500 does. There is no equation for the electricity alone.
     status: The printed result is impossible. No official answer known.
   light-of-a-group:
-    kind: gap
+    kind: wording
     question: What is the electricity for light of a group?
     where: Eq. 2510, p. 1391, which adds a value of each group that no equation gives
     options:
@@ -135,7 +135,7 @@ readings:
     in_2012: Eq. 319, p. 226, adds the light of the group straight from the hourly value.
     status: Settled by Table 337.
   own-electricity-of-a-generator:
-    kind: gap
+    kind: wording
     question: Which use gets the electricity that a boiler takes for its own fan and controls?
     where: Sheet 13.4, which does not name it. Table 338, p. 1389, and Eq. 2505, p. 1390
     options:

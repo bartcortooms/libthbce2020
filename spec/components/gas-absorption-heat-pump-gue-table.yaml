@@ -558,7 +558,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: the-classic-table
-    because: Syst_Thermo_ECS is an input of its own, with three values (p. 823), three largest useful values (p. 826) and three parts of the sheet (pp. 859 to 870), and nothing ties it to the type for heating. The entries for high temperatures of the previous text are gone and the others are numbered anew, so this is not an entry that was forgotten.
+    because: >
+      Syst_Thermo_ECS is an input of its own, with three values (p. 823), three largest useful values (p. 826) and three parts of the sheet (pp. 859 to
+      870), and nothing ties it to the type for heating. The entries for high temperatures of the previous text are gone and the others are numbered anew,
+      so this is not an entry that was forgotten. The headings on pp. 859 and 864 name the source only, and so does p. 886.
     in_2012: Pages 836 and 843 had an entry for each, with the table of the heating.
     status: No official answer known.
   hot-water-in-summer:

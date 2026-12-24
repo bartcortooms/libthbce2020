@@ -242,7 +242,7 @@ readings:
     in_2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
     status: No official answer known for 2020. The previous official text has one name.
   cut-off-formulas:
-    kind: gap
+    kind: wording
     question: What do Eqs. 235 to 237 say beyond the right edge?
     where: Eqs. 235, 236 and 237, p. 244
     options:

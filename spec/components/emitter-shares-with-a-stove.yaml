@@ -70,7 +70,7 @@ outputs: [Rat_s_A, Rat_s_B, Rat_s_SDB, Rat_s_hors, Rat_t_poele_A, Rat_t_poele_B,
 
 readings:
   rooms-out-of-reach:
-    kind: gap
+    kind: wording
     question: How do the rooms that the stove does not serve enter the shares?
     where: The tables on pp. 533, 534 and 536, against the rule on rooms above 100 m², pp. 532 and 536
     options:
@@ -83,9 +83,11 @@ readings:
         effect: as-printed
     chosen: as-a-fourth-part
     because: >
-      The tables have three parts, and a house above 100 m² has a fourth. Pages 532 and 536 say that its emitters provide all of its heat, which is a share of 1. Page 518 divides by the whole floor area of the group, and p. 533 makes the house one group.
-      Table 350 (p. 1424), for a stove with a chimney exchanger, has this fourth part and divides by the whole area. Without such rooms both options are the same.
-    status: No official answer known. Pages 518 and 1424 support the choice.
+      The tables have three parts, and a house above 100 m² has a fourth. Pages 532 and 536 say that its emitters provide all of its heat, which is a share
+      of 1. Page 518 divides by the whole floor area of the group, and p. 533 makes the house one group. Table 350 (p. 1424), for a stove with a chimney
+      exchanger, has this fourth part and divides by the whole area. Without such rooms both options are the same. Page 531 has the same fourth part for
+      warm air units.
+    status: 'Pages 518, 531 and 1424 settle it.'
   rooms-of-part-b:
     kind: contradiction
     question: Is part B every other room, the night rooms, or only the rooms next to the stove?

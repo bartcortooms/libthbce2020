@@ -507,7 +507,7 @@ readings:
     in_2012: Pages 262, 278 and 282 use the two in the same places.
     status: No official answer known. No effect if the scenarios agree.
   day-of-an-overruled-window:
-    kind: gap
+    kind: contradiction
     question: Who decides between day and night where someone overrules the automatic control?
     where: Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
     options:
@@ -523,7 +523,7 @@ readings:
       (type_horl 0), Jour is always 1, and the night values of the tables for these windows would never serve.
       Jour has no other effect here in automatic hours, because Rprot1_auto already contains the day or night of the clock.
     in_2012: Pages 262 and 276 are the same.
-    status: No official answer known.
+    status: 'Pages 182 and 191 say the chosen option, p. 206 speaks for the other. No official answer known.'
   empty-rooms-of-an-occupied-zone:
     kind: contradiction
     question: Without automatic control, do the protections of the empty rooms go to their night position when it gets dark while the zone is occupied?
@@ -577,7 +577,7 @@ readings:
     in_2012: 'Page 287 has a simpler rule for summer comfort (Th-E): the first protection is closed for 90 or 100 %, and the second counts for nothing.'
     status: No official answer known.
   hot-days-outside-the-cooling-season:
-    kind: gap
+    kind: contradiction
     question: Does Table 34 also apply when the group is not in its cooling season?
     where: §5.9.3.6, pp. 216 and 217
     options:
@@ -596,7 +596,7 @@ readings:
       Eqs. 203 and 204 print two conditions and no season. The paragraph speaks of a new row in the tables after a hot day, and there such rows stand under summer only.
       But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM. Page 180 lists an input Isperiode_chaude(h), but no equation or table uses it.
     in_2012: Page 287 has another rule for summer comfort, without seasons or hot days.
-    status: No official answer known.
+    status: 'Eqs. 203 and 204 say the chosen option. The words on p. 216 speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -674,7 +674,7 @@ readings:
     in_2012: The method has no such table.
     status: No official answer known.
   a-ratio-or-a-maximum:
-    kind: gap
+    kind: wording
     question: Is the 50 % for roller blinds at night a value or a maximum?
     where: Table 34, p. 218
     options:
@@ -694,7 +694,7 @@ readings:
       The table writes =min where it means a maximum, also for the blinds of restaurants and hospitals. Against it, one stated aim is more night ventilation (p. 216), and
       a value of 50 % closes these blinds further. With the option maximum, the 70 % for the family other counts as a maximum too.
     in_2012: The method has no such table.
-    status: No official answer known.
+    status: 'Table 34 settles it as printed. No official answer known on whether it was meant.'
   same-values-as-which-section:
     kind: wording
     question: Which values hold in the summer comfort calculation when Table 34 does not apply?

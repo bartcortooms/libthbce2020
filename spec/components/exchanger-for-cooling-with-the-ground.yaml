@@ -121,7 +121,7 @@ readings:
       The sheets of other generators do the same with this number: Eq. 1467 divides the demand by it and Eq. 1469 multiplies the result (p. 937). The control of the generation multiplies the nominal power by it too (Eq. 1017, p. 674), so that is the power of one. The table gives 1 as the usual value.
     status: No official answer known. No effect with one exchanger.
   what-the-condition-does:
-    kind: gap
+    kind: wording
     question: What happens if the water of the ground is not cold enough?
     where: Eq. 1573, p. 967. No later equation uses Is_On
     options:

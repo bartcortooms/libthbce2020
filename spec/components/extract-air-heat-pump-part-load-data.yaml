@@ -250,7 +250,7 @@ readings:
     because: Page 1469 calls it a property of the machine that can be fitted to tests, with 0.5 as the default. The list of inputs has it with bounds of 0 and 60. The other sheet fixes it by convention, but this one replaces that section.
     status: No official answer known.
   heavier-emitters:
-    kind: gap
+    kind: wording
     question: What holds for radiators or a heated floor in the structure?
     where: Table 379, p. 1470, and Typo_Emetteur_Ch, p. 1452
     options:

@@ -68,7 +68,7 @@ outputs: [P_cond_dispo, Q_req_sto_recup, Q_fou_sto_recup]
 
 readings:
   electricity-of-the-refrigeration:
-    kind: gap
+    kind: wording
     question: Who bears the electricity of the machines that cool the food?
     where: 16.24 as a whole, with the results on pp. 1846 and 1851
     options:
@@ -81,9 +81,9 @@ readings:
     because: >
       Page 1846 sets Qcons to 0 and the final energy for hot water to that of the pump. Page 1851 sets all energy for the heating to 0. The sheet asks for no performance of the machines. Their work is to cool food, which this method does not count. Two judges who saw only the pages chose this apart from each other, 90 and 90 % sure.
     in_2012: The annex for Th-BCE 2012 has the same results (pp. 10 and 16).
-    status: No official answer known. The formulas leave no other way.
+    status: 'Pages 1846 and 1851 settle it.'
   heat-that-nobody-asks:
-    kind: gap
+    kind: wording
     question: What happens to heat of the condensers that the tank does not ask?
     where: Steps E4 and C3, pp. 1850 and 1854
     options:

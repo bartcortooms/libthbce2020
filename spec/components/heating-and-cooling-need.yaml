@@ -316,7 +316,7 @@ readings:
     in_2012: The limits of Table 77, p. 507, are 0 for both.
     status: Settled by p. 513 and by Annexe II.
   presence-detection:
-    kind: gap
+    kind: contradiction
     question: Does heating that reacts to people in the room lower the setpoint in Th-B?
     where: Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
     options:
@@ -328,10 +328,13 @@ readings:
         in: caller
     chosen: never
     because: >
-      Table 81 gives this device to an emitter. Page 513 replaces the emitters by one conventional emitter, and p. 168 says that only Cep takes the emission of the project. Annexe II, §5.2.1 (page numbered 93), leaves the
-      equipment out of Bbio. No page says in words that this correction is 0.
+      Table 81 gives this device to an emitter. Page 513 replaces the emitters by one conventional emitter, and p. 168 says that only Cep takes the emission
+      of the project. Annexe II, §5.2.1 (page numbered 93), leaves the equipment out of Bbio. No page says in words that this correction is 0. It also says
+      that the setpoint holds there « hors impact des systèmes énergétiques – variations spatiales et temporelles nulles » (page numbered 94).
     in_2012: Eq. 864, p. 518, has no such term.
-    status: No official answer known. Pages 168 and 513 support the choice.
+    status: >
+      Annexe II says the chosen option for the Bbio in general terms, without naming this correction. Eqs. 799 and 800 have it without a condition. No
+      official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways

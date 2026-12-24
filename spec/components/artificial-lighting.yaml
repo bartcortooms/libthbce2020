@@ -274,7 +274,7 @@ readings:
     in_2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
     status: Units and algebra.
   power-outside-Th-B:
-    kind: gap
+    kind: contradiction
     question: Does the power of 1 W/m² also hold in Th-C and Th-D?
     where: §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
     options:
@@ -293,14 +293,14 @@ readings:
       Page 473 calls the lighting of dwellings conventional for Bbio and for C, p. 18 entirely so, and p. 470 says that the method covers
       B, C and D.
     in_2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
-    status: No official answer known.
+    status: 'Pages 473 and 500 say the chosen option. The heading on p. 481 speaks for the other. No official answer known.'
     doubt:
       level: medium
       sign: outvoted
       would_choose: declared-power
       against: 'Pages 481 and 482 print the fixed 1 W/m² under the heading for the Bbio only. For the energy calculation, rooms that are not shops or offices have their lighting as input data.'
   values-missing-from-Th-B:
-    kind: gap
+    kind: wording
     question: Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
     where: §7.1.3.1, p. 481, against §7.1.3.6.2, p. 500
     options:
@@ -322,14 +322,14 @@ readings:
           CTRL_ecl_einat: C2_sombre
     chosen: the-values-of-page-500
     because: >
-      Page 481 gives the power and the kinds of control for Th-B, and neither C1 nor the share. Page 500 gives both, names
-      no calculation and calls the calculation conventional, with the windows as the only influence. Table 78 has no C1 for a dwelling.
-      With a share of 1 the value of Fr_Grad_ecl has no effect, because the reduction on p. 495 is then
-      2.5 × 1 − 1.5 = 1. A dwelling without windows also has the share 1 here, although p. 492 says that such rooms have no
-      access. The result is the same: no light enters, and p. 495 sets C2 to 1 for a share of 0.
+      Page 481 gives the power and the kinds of control for Th-B, and neither C1 nor the share. Page 500 gives both, names no calculation and calls the
+      calculation conventional, with the windows as the only influence. Table 78 has no C1 for a dwelling. With a share of 1 the value of Fr_Grad_ecl has no
+      effect, because the reduction on p. 495 is then 2.5 × 1 − 1.5 = 1. A dwelling without windows also has the share 1 here, although p. 492 says that
+      such rooms have no access. The result is the same: no light enters, and p. 495 sets C2 to 1 for a share of 0. Page 473 calls the lighting of homes
+      conventional for the Bbio and for C alike.
     in_2012: >
       Page 486 gives the power for Th-B and no other value for dwellings, and p. 501 gives C1 = 0.9 and the share 1. The gap is the same.
-    status: No official answer known.
+    status: 'Pages 473 and 500 settle it.'
   rooms-of-a-dwelling:
     kind: gap
     question: Are the lamps of 7.1 counted over the whole group, circulation areas included?

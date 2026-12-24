@@ -135,7 +135,7 @@ readings:
     chosen: zero
     because: >
       Eq. 3290 gives a negative need above 14 °C. Page 1776 has rules for a need above 0 and p. 1777 for a need of exactly 0, and no page has any for less. The mode that cools the panels, which is for warm weather, would never run. A need of heat below 0 has no meaning.
-    status: No official answer known. Settled by the condition on p. 1777.
+    status: 'No official answer known. The condition on p. 1777 fits the chosen option only.'
   need-outside-the-season:
     kind: gap
     question: Does the house need heat in a cold hour outside the heating season?

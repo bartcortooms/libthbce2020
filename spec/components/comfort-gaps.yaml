@@ -122,7 +122,7 @@ readings:
     in_2012: Page 72 has the same descriptions.
     status: Settled by the equations and Table 8.
   setpoint-without-cooling:
-    kind: gap
+    kind: contradiction
     question: Which cooling setpoint does a group without a cooling system have?
     where: Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
     options:
@@ -145,7 +145,7 @@ readings:
       For the degree-hours the guide of the ministries starts from « 26°C » in every building and names no 28 °C for homes without cooling
       (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73). It does not speak of this sheet.
     in_2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
-    status: Read from Eq. 30 and p. 1402. No official answer known.
+    status: 'Eq. 30 and pp. 1399 and 1402 say the chosen option, p. 978 speaks for another. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

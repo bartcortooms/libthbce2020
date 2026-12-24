@@ -197,7 +197,7 @@ readings:
       All three conditions and the equation print it. Against it, the boiler stands at the end of the loop (p. 1675), and the sentences speak of the water at the entry of the boiler. The mean is a simplification that breaks no balance.
     status: The text itself settles it.
   heat-asked-of-the-loop-heater:
-    kind: gap
+    kind: wording
     question: What is asked of the boiler in the loop?
     where: Qreq(h) in Eq. 3155, p. 1678
     options:
@@ -212,7 +212,7 @@ readings:
       No table defines this Qreq. Page 1678 says that the boiler makes up for the losses of the loop, and Table 398 calls the rest the energy still needed to make up for them. Equation 3156 adds the whole demand of the groups to the rest, so with the second option it would count twice. Equation 1746 (p. 1080) gives the same losses to an electric heater in the loop.
     status: The text itself settles it.
   heat-that-nobody-asks-for:
-    kind: gap
+    kind: wording
     question: Do the computers go on and give their heat when less is asked, or nothing?
     where: Page 1678, with p. 1672
     options:
@@ -286,7 +286,7 @@ readings:
       Against it, the computers stand in the building, and neither sheet names the other.
     status: No official answer known.
   cut-off-of-the-internet:
-    kind: gap
+    kind: wording
     question: Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
     where: Page 1678, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
     options:
@@ -300,7 +300,7 @@ readings:
     because: This sheet says that only the auxiliaries count, and has no such number in its tables. Sheet 16.14 prints the number for that radiator only, as what its processors use while the connection is lost (pp. 1668 and 1670).
     status: The text itself settles it.
   pump-of-the-loop:
-    kind: gap
+    kind: wording
     question: Is the pump of the loop one of the auxiliaries of the boiler?
     where: Pcirc in Table 398, p. 1676, with Eq. 3150, p. 1674, and Eqs. 1747 and 1749, pp. 1080 and 1081
     options:

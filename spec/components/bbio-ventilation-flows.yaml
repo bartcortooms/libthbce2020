@@ -327,7 +327,7 @@ readings:
     in_2012: The sheet has no such floor on pp. 373 to 378.
     status: The formula as printed.
   more-air-without-people:
-    kind: gap
+    kind: wording
     question: Can a group get more air when it is empty than when it is occupied?
     where: Eqs. 399 to 408 and Table 56-1, pp. 334–335
     options:
@@ -342,7 +342,7 @@ readings:
       The formulas have no such limit. Table 56-1 itself prints 2 for occupied and 2.2 for empty hours in use 9. The names highest and lowest flow then
       do not fit, and 2.2 may be a slip, but nothing on the page shows it.
     in_2012: The sheet has no such table on pp. 373 to 378.
-    status: The formula as printed. No official answer known.
+    status: 'Eqs. 399 to 408 and Table 56-1 settle it as printed. No official answer known on whether it was meant.'
   partly-occupied:
     kind: contradiction
     question: Which flow belongs to an hour whose indicator lies between 0 and 1?

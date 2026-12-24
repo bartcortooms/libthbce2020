@@ -221,7 +221,7 @@ readings:
     because: Table 403 says that the rows are the uses (p. 1740), and gives heating the number 1, cooling 2 and hot water 3 (p. 1737). The three figures repeat the line of the first. The total does not change.
     status: Table 403 settles it. No official answer known.
   common-power-at-rest:
-    kind: gap
+    kind: wording
     question: What is the common power at rest?
     where: Paux_commune, pp. 1743 to 1757, which Table 403 does not have
     options:
@@ -274,7 +274,7 @@ readings:
           Pcompma_LR: 0 * Pabs_pc
     chosen: as-sheet-8.23
     because: Page 1742 takes the calculation at part load from section 8.23.3.7.4. The lines that can be seen are its formulas, and the sum of the last box has the cost of the starts by name. Page 1809 prints a figure of the same form whole for another machine, with these formulas, and 0 for the starts in continuous running.
-    status: Page 1809 settles it for a figure of the same form. No official answer known.
+    status: 'No official answer known. Page 1809 prints a figure of the same form whole.'
   tables-for-the-rooms:
     kind: contradiction
     question: Which tables hold for heating and cooling, those for water or those for air?

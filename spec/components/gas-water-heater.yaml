@@ -184,7 +184,7 @@ readings:
       would_choose: heat-and-losses
       against: 'The sentence above the formula on p. 722 says that the gas used is the heat given plus the losses. The 2012 method calculated it that way (Eq. 1158, p. 693).'
   percent-in-the-test:
-    kind: error
+    kind: wording
     question: Is the efficiency divided by 100 before it is compared with 1?
     where: Eq. 1120, p. 716, with Table 123, pp. 712 and 713
     options:
@@ -196,9 +196,12 @@ readings:
         says: No. Every heater is then refused.
         effect: as-printed
     chosen: percent
-    because: Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 84 the printed quotient is 76, and no heater would pass.
+    because: >
+      Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). With the number the equation is
+      right as printed. The formulas and the defaults here use percent, so it is divided first. With 84 in place of 0.84 the quotient would be 76, and no
+      heater would pass.
     in_2012: Eq. 1116, p. 682, prints the same quotient.
-    status: No official answer known.
+    status: 'Table 123 (p. 713) settles it.'
   efficiency-of-exactly-100:
     kind: contradiction
     question: Is an efficiency of exactly 100 % on the higher heating value refused?
@@ -289,7 +292,7 @@ readings:
     in_2012: Page 696 has the same two cases, in the same words.
     status: No official answer known.
   heater-with-a-tank:
-    kind: gap
+    kind: wording
     question: Is a gas heater with a tank calculated as a heater that gives its heat at once, or with the sheets of the tanks?
     where: Table 124, p. 715, and §8.20.3.7, p. 721, against p. 673
     options:
@@ -300,9 +303,14 @@ readings:
         effect: not-calculated
     chosen: as-one-heater
     because: >
-      Sheet 8.20 has the type as a heater of its own, with an efficiency and a loss at rest, and gives the tank no volume. Page 673 speaks of assemblies of tanks and one or two heaters, and does not name this type. A tank calculated apart, with this loss at rest too, would lose its heat twice. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 40), a proposal from before the text, describes that risk: for such heaters both a loss of the tank and a loss at rest were entered. So a description as a tank was in use. It wants the loss entered with the tank, which speaks for the other option. We found no such rule in this sheet.
+      Sheet 8.20 has the type as a heater of its own, with an efficiency and a loss at rest, and gives the tank no volume. Page 673 speaks of assemblies of
+      tanks and one or two heaters, and does not name this type. A tank calculated apart, with this loss at rest too, would lose its heat twice. The report
+      GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 40), a proposal from before the text, describes that risk: for such heaters both a loss of the
+      tank and a loss at rest were entered. So a description as a tank was in use. It wants the loss entered with the tank, which speaks for the other
+      option. We found no such rule in this sheet. The sheet counts this type among its own heaters throughout (pp. 710, 715 and 721), and p. 1024 describes
+      such a heater with the parameters of this sheet.
     in_2012: Table 111, p. 681, lists the type in the same way.
-    status: No official answer known.
+    status: 'Sheet 8.20 settles it. The report GE7 describes another practice from before the text.'
   exactly-10-kW:
     kind: gap
     question: What is the default efficiency of a heater without a tank of exactly 10 kW?
@@ -337,7 +345,7 @@ readings:
     in_2012: Page 682 has 20 °C for heaters that are not boilers, and 30 °C for a condensing boiler.
     status: The text itself settles it.
   water-above-the-highest-temperature:
-    kind: gap
+    kind: wording
     question: What does the heater do if the water should be hotter than 100 °C?
     where: §8.20.3.2.1 and Eq. 1119, p. 716
     options:
@@ -510,7 +518,7 @@ readings:
     in_2012: Eq. 1170, p. 696, is the same as Eq. 1157.
     status: No official answer known.
   value-without-a-certificate:
-    kind: gap
+    kind: contradiction
     question: What if the efficiency is known from a test or from the maker, but not certified?
     where: The two ways on p. 721, against the four on pp. 719–720
     options:
@@ -525,7 +533,7 @@ readings:
       Page 721 names only two ways for these heaters, a certified value and the default. Page 716 gives the default to a value that is not known, which is not quite this case. The input decides, so no formula changes.
       FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name these heaters.
     in_2012: Page 692 has the same two ways.
-    status: No official answer known. The page is clear on the ways. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
+    status: 'Page 721 names two ways only. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -547,7 +555,7 @@ readings:
     in_2012: Table 117, p. 697, names no default either.
     status: No official answer known.
   day-without-hot-water:
-    kind: gap
+    kind: wording
     question: What does the heater use on a day on which no water is heated?
     where: §8.20.3.8.2, p. 724, with p. 674
     options:
@@ -562,7 +570,7 @@ readings:
     because: Page 674 switches the heater off for the service on such a day, and p. 668 sets all results to 0 at the start of the hour. Sheet 8.20 itself does not mention such days.
     status: The text itself settles it, in sheet 8.17.
   first-hour:
-    kind: gap
+    kind: wording
     question: What did the heater do before the first hour of the calculation?
     where: Table 123, p. 713
     options:

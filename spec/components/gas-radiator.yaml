@@ -121,7 +121,7 @@ outputs: [R_pn, Waux_nom, f_maj, Q_fou, Q_rest, tau_charge, eta_eff, Q_cons, W_a
 
 readings:
   percent-in-the-test:
-    kind: error
+    kind: wording
     question: Is the efficiency divided by 100 before it is compared with 1?
     where: Eq. 1120, p. 716, with Table 123, pp. 712 and 713
     options:
@@ -133,9 +133,12 @@ readings:
         says: No. Every appliance is then refused.
         effect: as-printed
     chosen: percent
-    because: Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 80 the printed quotient is 72, and no appliance would pass.
+    because: >
+      Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). With the number the equation is
+      right as printed. The formulas and the defaults here use percent, so it is divided first. With 80 in place of 0.80 the quotient would be 72, and no
+      appliance would pass.
     in_2012: Eq. 1116, p. 682, prints the same quotient.
-    status: No official answer known.
+    status: 'Table 123 (p. 713) settles it.'
   efficiency-of-exactly-100:
     kind: contradiction
     question: Is an efficiency of exactly 100 % on the higher heating value refused?
@@ -328,7 +331,7 @@ readings:
     in_2012: Section 10.18.3, pp. 700–702, has no such sentence.
     status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
   outside-the-season:
-    kind: gap
+    kind: wording
     question: What does the appliance use outside the heating season?
     where: Eq. 1156, p. 724, with p. 677
     options:

@@ -256,7 +256,11 @@ readings:
           i_active_base: 1 if premiere_heure == 1 or f_p == 1 and (V_p_h > 0 or theta_sonde < theta_c_base - dtheta or (demande == 1 and (ajout == 0 or assez_froid == 1))) else 0
     chosen: both
     because: >
-      The page says that a condition is added and joins it to the other three by no word. With “or”, Eq. 1814 alone would switch the heater on below 55 °C whenever the zone loses heat. The hysteresis and the look at the hour before would then never matter, and the parameter Δθ_base would be of no use for a tank with one heater. The same holds if Eq. 1814 stands alone. If it belongs to the last line only, it does almost nothing: that line already asks for less than 55 °C.
+      The page says that a condition is added and joins it to the other three by no word. With “or”, Eq. 1814 alone would switch the heater on below 55 °C
+      whenever the zone loses heat. The hysteresis and the look at the hour before would then never matter, and the parameter Δθ_base would be of no use for
+      a tank with one heater. The same holds if Eq. 1814 stands alone. If it belongs to the last line only, it does almost nothing: that line already asks
+      for less than 55 °C. The sheet on another heat pump with a tank draws the same two conditions in a flow chart, one after the other, so that both must
+      hold (pp. 1572 and 1573).
     in_2012: The same condition is Eq. 1489 (p. 983). There the words “and if” lead on to Eq. 1490, the three conditions of Eq. 1813.
     status: No official answer known. The 2012 text agrees.
   before-or-after-the-draw:

@@ -247,7 +247,7 @@ readings:
     in_2012: The sheets refer to each other in the same way (pp. 598 and 599).
     status: No official answer known. It changes the losses of the pipes in every hour with flow, and the temperature of the water in hours without flow or with a departure that follows the weather.
   network-that-heats-and-cools:
-    kind: gap
+    kind: wording
     question: What holds for pipes that carry warm water in winter and cold water in summer?
     where: 'Eq. 937, p. 615, with Table 104, p. 617'
     options:

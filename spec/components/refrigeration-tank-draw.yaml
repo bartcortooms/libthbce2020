@@ -155,7 +155,7 @@ readings:
     in_2012: The annex for Th-BCE 2012 prints the same test (p. 11).
     status: Shown from the formula. No official correction known.
   heat-left-over:
-    kind: gap
+    kind: wording
     question: Is heat that the tank could not give asked again in the next hour?
     where: 'Qw_sto_unit_report, pp. 1839 and 1847'
     options:

@@ -236,7 +236,7 @@ readings:
     in_2012: Tables 193 to 195, pp. 882–886, are the same.
     status: No official answer known.
   no-time-left:
-    kind: gap
+    kind: wording
     question: What is the load for heating if hot water took the whole hour?
     where: Eq. 1470, p. 937, with p. 677
     options:

@@ -15,7 +15,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `how_often` | When the component runs. See [How often](#how-often) |
 | `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
-| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
+| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds. See [Gaps](#gaps) before you write one |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
 | `accuracy` | How far a result may lie from the expected one. Its `basis` can also hold a rule for the caller about rounding, so read it |
@@ -41,6 +41,18 @@ A component is one calculation of the method, small enough to be read, implement
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 `eq` holds numbers only, as in `12, 14 to 16`. Words beside them go to `basis`, `table` or `section`. An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
+
+### Gaps
+
+A `gap` says in public that an official text leaves something out. It is one only after a search of the whole document, Annexe II and the Th-Bat rules included, and not of the sheet alone:
+
+1. by the symbol, in every spelling that the text uses, also in the tables of symbols
+2. by the words for the thing and for the case, in French
+3. in the sheets that calculate the same for another machine, and in those that give or take the value.
+
+Name in `because` the passages that bear on the question, with their pages, also those that speak against the choice. If a passage answers the question, the reading is `wording`, and `status` names the passage. If another passage says something else, it is a `contradiction`. A formula that gives an answer without a condition is an answer too. Where the text settles only a part, `status` says what stays open, and does not use the word settled. `check.py` refuses a gap that calls itself settled.
+
+An `error` needs a result that cannot be right when the print is followed. A misprint on which no result depends, or a wrong unit in a table whose formulas are right, is `wording`.
 
 ### Doubt
 

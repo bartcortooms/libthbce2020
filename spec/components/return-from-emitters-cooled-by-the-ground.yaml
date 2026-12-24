@@ -198,7 +198,7 @@ readings:
       Reasons A and C, as in sign-of-the-pipes-back of emitter-cooled-by-the-ground, so follow both together. Two judges who saw only the pages chose this apart from each other, 94 and 93 % sure.
     status: Shown from the balance. No official correction known.
   more-heat-than-the-exchanger-can-pass:
-    kind: gap
+    kind: wording
     question: How much heat goes into the ground if the rooms give off more than the exchanger can pass?
     where: Eq. 1634, p. 987, with Eqs. 1640 and 1641
     options:

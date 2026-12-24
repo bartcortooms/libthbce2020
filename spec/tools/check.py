@@ -114,6 +114,12 @@ def cut_texts(component):
     return faults
 
 
+def settled_gaps(component):
+    """A gap whose status says that something settles it is none: FORMAT.md, Gaps."""
+    return [f'{component.id}: the gap {name} calls itself settled: {reading["status"]}' for name, reading in (component.data.get('readings') or {}).items()
+            if reading.get('kind') == 'gap' and re.search(r'(?i)\b(?<!not )settle[sd]?\b(?! in part)', str(reading.get('status')))]
+
+
 EFFECTS = ('as-printed', 'none', 'elsewhere', 'not-calculated')
 STEPS = ('hour', '2 hours', 'day', 'run')
 WINDOWS = ('year', 'month', 'day-before', 'nine-to-nine')
@@ -414,7 +420,7 @@ def connections(component):
 def check(component, tries=None, seed=1):
     # A component that solves a balance is slow to calculate. mutate.py tries it further.
     tries = tries or (60 if any('zero' in item for item in component.data['equations'].values()) else 200)
-    faults = cut_texts(component) + component.check()
+    faults = cut_texts(component) + settled_gaps(component) + component.check()
     if not faults:
         wrong, missing = notation(component)
         faults = [*connections(component), *wrong, *(f'missing: {text}' for text in missing)]

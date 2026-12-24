@@ -198,7 +198,7 @@ readings:
       would_choose: printed-energy
       against: 'Table 306 (p. 1277) prints an energy for the day that the printed volume does not reach. Page 1275 wants the draws to be strictly those of the test standard, which is the energy.'
   from-kelvins-to-heat:
-    kind: gap
+    kind: wording
     question: Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
     where: Eq. 2227, p. 1275, and p. 1278
     options:

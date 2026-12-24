@@ -148,8 +148,10 @@ readings:
             else (f_Ccp * Ccp if Statut_fonct_continu == 'justified' else Ccp_defaut))
     chosen: as-on-off
     because: >
-      Section 8.23.3.6 never uses Statut_fonct_part, although the sheet has it as an input (p. 751). Figure 224 gives it a meaning. It belongs to the sheet on water heaters, and shows machines for hot water alone and for heating with hot water. The heading on p. 751 names the same two kinds. We take the
-      same for the others, for which nothing is printed.
+      Section 8.23.3.6 never uses Statut_fonct_part, although the sheet has it as an input (p. 751). Figure 224 gives it a meaning. It belongs to the sheet
+      on water heaters, and shows machines for hot water alone and for heating with hot water. The heading on p. 751 names the same two kinds. We take the
+      same for the others, for which nothing is printed. Page 1689 introduces the figure with the words that the description of part load is identical to
+      that of this section.
     status: No official answer known.
     doubt:
       level: medium
@@ -199,7 +201,7 @@ readings:
     in_2012: A similar check, in a method that has no correction for these values (p. 787).
     status: No official answer known.
   check-of-an-on-off-machine:
-    kind: gap
+    kind: wording
     question: Does the check of the data also hold for a machine that only switches on and off?
     where: Section 8.23.3.6.4, p. 810, with Figure 224, p. 1690
     options:
@@ -213,7 +215,7 @@ readings:
     because: >
       The check comes once all parameters are known, and prints no exception. For these machines p. 751 gives 1 for the minimum load, and Figure 224 gives 1 for both numbers (p. 1690). Against this, p. 809 introduces the two numbers only for machines that can slow down. The default of 0.02 always passes.
     in_2012: A similar check of the same data, with the power of each hour in place of 0.3 times the power at the pivot (p. 787). It stands in the part on compressors that can slow down.
-    status: No official answer known.
+    status: 'The text settles it: the check has no exception, and p. 751 gives both values for these machines.'
   check-of-a-shared-machine-in-cooling:
     kind: gap
     question: To which power does the share at rest refer in the check, if a machine with several uses cools?

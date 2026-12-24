@@ -135,11 +135,12 @@ readings:
           gamma_E: gamma * 180 / pi()
     chosen: radians
     because: >
-      Table 1 gives γ in radians, and nothing in the text says degrees. The formula can be calculated with it and gives a possible value, so we follow the print.
-      Degrees were probably meant. The same page gives 116 to 128 lm/W for diffuse light, direct sunlight carries roughly 100 lm/W when the sun is high, and only degrees give that
-      order. But an unlikely result is not a contradiction. The drop between 70° and 90° that degrees give has no physical reason that we know either.
-      With radians rooms get much less light from direct sun, so lamps burn longer and blinds that follow the light close less often. In seven invented houses degrees instead of radians
-      change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9.
+      Table 1 gives γ in radians, and nothing in the text says degrees. The formula can be calculated with it and gives a possible value, so we follow the
+      print. Degrees were probably meant. The same page gives 116 to 128 lm/W for diffuse light, direct sunlight carries roughly 100 lm/W when the sun is
+      high, and only degrees give that order. But an unlikely result is not a contradiction. The drop between 70° and 90° that degrees give has no physical
+      reason that we know either. With radians rooms get much less light from direct sun, so lamps burn longer and blinds that follow the light close less
+      often. In seven invented houses degrees instead of radians change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9. The next
+      sheet, which takes the same angle, says that all angles are in radians (p. 34).
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
     status: No official answer known.
     doubt:

@@ -191,7 +191,7 @@ readings:
       Page 1599 takes over section 8.23.3.4.4, which starts with this value. Against it, 3.7 belongs to ground water with a mean of 8.5 °C at the pivot, and here the water has 25 °C, with which any machine is better. The limit is thus severe, but only for a COP that nobody has proved.
     status: No official answer known. No effect with a certified or justified COP.
   power-at-the-pivot:
-    kind: gap
+    kind: wording
     question: Which power counts if it is not certified, or not known?
     where: Val_Pabs_ecs, p. 1596, with p. 758
     options:
@@ -276,7 +276,7 @@ readings:
       The line tests whether the power is empty, and then prints COP_util on the left side. That gives a COP in kW and leaves a hole in the table (reason C). All other lines fill the cell that they test. The formula above therefore holds the corrected line.
     status: Shown from the equation. No official correction known.
   cop-of-the-tool:
-    kind: gap
+    kind: wording
     question: The tool looks for the COP of a machine on ground water, whose pivot is at 8.5 °C. Does its result hold for 25 °C here?
     where: Page 1591 with pp. 788, 1271 and 1281
     options:
@@ -290,7 +290,7 @@ readings:
       Page 1591 says that the machine is tested with water at 25 °C, that the tool gives the COP at the pivot, and that this value is entered. Page 1281 explains why the temperature of the source does not matter in the tool: only the column of the pivot is used, with factors for the tank that are the same for every source.
     status: The two pages settle it. No official answer known.
   between-the-points:
-    kind: gap
+    kind: wording
     question: How are COP and power found between the temperatures of the table?
     where: Section 16.12.5.3.1, pp. 1599 to 1601, which prints no rule
     options:

@@ -249,7 +249,7 @@ readings:
     chosen: passes-the-air-on
     because: >
       Reason C: several sections write to the same names, θsouf3, ωsouf3 and qeau,ETE. Taken one after the other, Eqs. 557 and 558 would undo the coil and the humidifier of winter in every hour, after their heat was counted, and Eq. 559 would leave the pump of Eq. 566 without water. Equations 560 and 561 (p. 385) take the air « en sortie de l’humidificateur, de la batterie de pré-refroidissement ou du dispositif de rafraichissement adiabatique », so of the device that the unit has.
-    status: Settled by the conservation of energy.
+    status: 'No official answer known. The conservation of energy allows the chosen option only.'
   entered-efficiency:
     kind: gap
     question: Is the efficiency of a humidifier for summer always 80 %, or does the project give it?

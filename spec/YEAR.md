@@ -31,7 +31,7 @@ The text gives this order nowhere as a whole. It follows from what each calculat
    | `origin` | `q_m` | `theta_o` and `omega_o` |
    | --- | --- | --- |
    | `leaks` | `q_m_neuf_def` of zone-air-balance | Not used |
-   | `inlets` | `q_m_neuf_EA` of zone-air-balance, 0 in the Bbio | `theta_ext` and not used |
+   | `inlets` | `q_m_neuf_EA` of zone-air-balance. It is 0 here because this house has no inlets. Inlets do count in the Bbio (`inlets-of-the-project` of bbio-ventilation): 120 m³/h would give 76.2 points | `theta_ext` and not used |
    | `windows` | `Qma_j` of window-airflow | Not used |
    | `system` | `q_m_spec_souffle` of bbio-ventilation | `T_air_souffle` and `omega_air_souffle` |
 8. **The temperatures.** group-exchanges, then group-gains and group-heat-balance four times:

@@ -67,7 +67,7 @@ readings:
     in_2012: Table 85, p. 528, and Eq. 897, p. 532, give none either.
     status: Ours. No official answer known.
   no-air-enters:
-    kind: gap
+    kind: wording
     question: What is the humidity after an hour in which no air enters?
     where: Eq. 831, p. 547
     options:
@@ -82,7 +82,7 @@ readings:
     chosen: moisture-stays
     because: This is what Eq. 829 (p. 546), of which Eq. 831 is the solution, gives without entering air. It is also the limit of Eq. 831 for ever smaller flows.
     in_2012: Eqs. 892 and 894, pp. 530–531, are the same.
-    status: Algebra, from the equation on p. 546.
+    status: 'Eq. 829 (p. 546) settles it.'
   moisture-per-hour-or-per-second:
     kind: contradiction
     question: In which unit do the scenarios give the moisture?

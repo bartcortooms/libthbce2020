@@ -515,7 +515,9 @@ readings:
         in: caller
     chosen: default-values
     because: >
-      Sheet 6.6 replaces sheet 6.2 (p. 417) and gives no default, so this is our extension. For collective housing it needs a high flow, which p. 332 calls "sans objet" with purely natural ventilation. Then only an own value is possible.
+      Sheet 6.6 replaces sheet 6.2 (p. 417) and gives no default, so this is our extension. For collective housing it needs a high flow, which p. 332 calls
+      "sans objet" with purely natural ventilation. Then only an own value is possible. For the option chosen: p. 340 counts natural ventilation through
+      ducts among the low pressure systems of sheet 6.2, in the section with these defaults.
     status: No official answer known.
     doubt:
       level: medium

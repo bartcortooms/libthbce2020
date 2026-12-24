@@ -224,7 +224,7 @@ readings:
       would_choose: entered
       against: 'The table of names (p. 1068) lists the number of plugs as a parameter from 0 up without a conventional value, and the figure on p. 1035 shows it among the entered data.'
   negative-need:
-    kind: gap
+    kind: wording
     question: Does a negative need for hot water count as a draw?
     where: Eq. 1731, p. 1073
     options:
@@ -239,7 +239,7 @@ readings:
       Eq. 1731 only asks whether the need differs from 0. hot-water-needs gives a negative one if the cold water is warmer than 40 °C. The case is
       very rare. Water is drawn then too, but no heat is needed for it.
     in_2012: The equation has the same test (p. 955).
-    status: No official answer known.
+    status: 'Eq. 1731 settles it as printed.'
   hour-after-a-draw:
     kind: contradiction
     question: Do the pipes lose heat in an hour without a draw that follows an hour with one?

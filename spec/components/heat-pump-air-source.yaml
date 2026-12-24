@@ -78,7 +78,7 @@ readings:
       Eqs. 109 to 111 is for spaces without glass. The input decides, so no formula changes.
     status: Pages 124 and 748 settle it for electric heat pumps.
   hour-of-the-stale-air:
-    kind: gap
+    kind: contradiction
     question: Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
     where: Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
     options:
@@ -90,9 +90,14 @@ readings:
         in: caller
     chosen: last-result
     because: >
-      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. Pages 1708 and 1712 give a heat pump in a ventilation unit the recalculated values. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
-      rooms at the end of the hour before. The input decides, so no formula changes.
-    status: No official answer known. It matters only for balanced-ventilation-with-a-heat-pump, and there the text says it.
+      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values
+      have a name of their own (p. 388), and the sheet of the source does not use it. Pages 1708 and 1712 give a heat pump in a ventilation unit the
+      recalculated values. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the rooms at the end of the
+      hour before. The input decides, so no formula changes. Page 348 calls this one output of the unit the temperature « utilisée pour les machines
+      thermodynamiques sur air extrait ».
+    status: >
+      Page 348 and Figure 72 say the chosen option, the names on p. 388 speak for the other. It matters only for balanced-ventilation-with-a-heat-pump, and
+      there the text says it. No official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways

@@ -124,7 +124,7 @@ readings:
     in_2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
     status: The words of the page, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73. No official correction known.
   start-or-end-of-the-hour:
-    kind: gap
+    kind: contradiction
     question: Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
     where: Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
     options:
@@ -146,7 +146,9 @@ readings:
       numbered 10 to 17, so a number there is the end of an hour (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, and p. 74). That is 6 to 22 h. Its text says « 7h-22h », which differs in the
       morning and agrees in the evening.
     in_2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
-    status: No official answer known. The example in the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
+    status: >
+      Pages 28, 31 and 56 lead to the end of the hour. Page 462, and the limit of 24 on p. 31, speak for the start. No official answer known. The example in
+      the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
   uses-with-a-night:
     kind: wording
     question: In which uses does the limit stop adapting at night?

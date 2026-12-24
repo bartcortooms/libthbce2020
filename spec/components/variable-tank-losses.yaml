@@ -154,9 +154,9 @@ readings:
       would_choose: before
       against: 'Eqs. 3123 and 3124 stand before the draw and overwrite the temperature from which the first pass draws. Two other readers followed them.'
   volume-of-the-losses:
-    kind: gap
+    kind: contradiction
     question: Do the losses follow the water that was there at the start of the hour, or what is left after the draws?
-    where: 'Eqs. 3119, 3123 and 3124, pp. 1660 and 1661'
+    where: 'Page 1653, against the place of Eqs. 3119, 3123 and 3124 before Eq. 3125, pp. 1660 and 1661'
     options:
       after-the-draws:
         says: 'What is left.'
@@ -165,13 +165,17 @@ readings:
         sets:
           U_z: UA_S_util * (V_z_1 / 2) / V_tot
     chosen: after-the-draws
-    because: 'The page prints one name for the volume in the loss and in the temperature after it, so it is the same water. It then cools by the same amount at every level. Against it, the list on p. 1660 calculates the losses first. Page 1660 gives the temperatures for them, those at the end of the hour before, and no volume. Two judges who saw only the pages were divided.'
-    status: No official answer known.
+    because: >
+      Page 1653 says that no loss counts before the last pass, and its drawing puts the losses after the draws. What then cools is the water that is left.
+      The page also prints one name for the volume in the loss and in the temperature after it, so it is the same water, and it cools by the same amount at
+      every level. Against it, the list on p. 1660 calculates the losses first, and Eqs. 3119, 3123 and 3124 stand before Eq. 3125, which takes the draw off
+      the volume. This follows the answer to loss-before-the-draw. Two judges who saw only the pages were divided.
+    status: 'No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: start-of-the-hour
-      against: 'The list on p. 1660 calculates the losses as the first step of the hour, before any water is drawn.'
+      against: 'Eqs. 3119, 3123 and 3124 (pp. 1660 and 1661) stand before Eq. 3125, which takes the hot water drawn off the volume. Read in that order, the losses follow the water at the start of the hour.'
 
   air-warmer-than-the-water:
     kind: gap

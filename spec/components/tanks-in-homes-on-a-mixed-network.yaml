@@ -347,7 +347,7 @@ readings:
       a and Nu belong to all the homes that a hot water emitter serves (Eqs. 1688 to 1691, p. 1056), and the table on p. 1701 stands for the building with one tank of Nb × V. So water and storage are both those of the building. The symbol Vstockage occurs only in Eq. 3169. Page 1693 speaks of a design calculation, without saying whose. If the emitters lie in several groups, their water is added up, because one network supplies all.
     status: No official answer known.
   correction-for-the-taps:
-    kind: gap
+    kind: wording
     question: Do economical taps reduce the water that sets the number of charges?
     where: p. 1697, with Eqs. 1691 and 1692, pp. 1056 and 1057
     options:
@@ -665,7 +665,7 @@ readings:
       That table has only these two values and no speed. A pump of constant speed without anything else is one without control. For another hot water pump, p. 1126 gives constant speed the number 0 too. For homes both give the same, because hot water is made on every day (p. 62).
     status: The text itself settles it.
   setpoint-of-the-tank:
-    kind: gap
+    kind: wording
     question: To which temperature is the equivalent tank warmed?
     where: The table on p. 1701, with Eq. 1948, p. 1156
     options:

@@ -145,7 +145,7 @@ readings:
       One motor loses its losses once. It changes the part of the load only.
     status: Physics. No official answer known.
   up-and-down:
-    kind: gap
+    kind: contradiction
     question: Is the mass M carried up and again down, or half of it each way?
     where: Step 1, p. 1314, and Eqs. 2318 and 2321, pp. 1315 and 1316
     options:
@@ -158,9 +158,9 @@ readings:
     chosen: whole-each-way
     because: >
       Page 1314 supposes that M is the same up and down, and Eq. 2321 gives the whole M_h to both terms. Against it, Eq. 2318 calls M the total for all escalators, and for lifts one trip is one way, with the same table of trips. The load differs by a factor of 2.
-    status: No official answer known.
+    status: 'Page 1314 and Eq. 2321 say the chosen option, Eq. 2318 the other. No official answer known.'
   when-closed:
-    kind: gap
+    kind: contradiction
     question: In which hours are the escalators at rest?
     where: Page 1315, and step 4, pp. 1316 and 1317
     options:

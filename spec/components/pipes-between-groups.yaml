@@ -196,7 +196,7 @@ readings:
     in_2012: The same notes (pp. 579 and 588). Table 96 (p. 579) has no type 2.
     status: The text itself settles it. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer.
   lowest-flow-of-the-others:
-    kind: gap
+    kind: wording
     question: Does the lowest flow of a network also count while that network is at rest?
     where: Eqs. 903 and 907, pp. 597 and 598, with Eq. 918, p. 602
     options:
@@ -211,7 +211,7 @@ readings:
       Eq. 903 adds up all networks, once, among the design values. Page 602 expects a flow below the lowest one, with the rest passing to the return. If every running network had at least its own lowest flow, that could only happen through networks at rest. temperatures-of-the-heating-pipes applies the lowest flow only with variable flow.
       For other networks pass 0, unless the pipes really have such a flow. The choice counts only with two networks or more.
     in_2012: The same equations (Eqs. 965 and 967, p. 580, and Eq. 976, p. 583).
-    status: No official answer known.
+    status: 'Eqs. 903 and 907 and p. 602 settle it.'
   restart-of-cooling:
     kind: gap
     question: Does a restart of cooling count as a restart for a heating network?

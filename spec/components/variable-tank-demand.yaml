@@ -32,7 +32,7 @@ outputs: [Q_req_sto_base, en_service, theta_aval]
 
 readings:
   temperature-for-the-machine:
-    kind: gap
+    kind: wording
     question: At which temperature of the hot water does the machine work?
     where: 'Taval, p. 1649, with θaval, p. 1634'
     options:

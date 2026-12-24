@@ -8,10 +8,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 263 |
-| Contradictions | Two places in the text disagree | 904 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1239 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 547 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 253 |
+| Contradictions | Two places in the text disagree | 940 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1074 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 687 |
 
 ## Errors
 
@@ -846,17 +846,6 @@ In 2012: Eqs. 181 to 183, p. 161, print the area of each direction.
 
 Status: Shown from the equations. The previous official text prints it.
 
-### What does the second line of Eq. 2388 define?
-
-[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `ratio-of-the-opaque-walls` · Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
-
-- `as-printed` **(chosen)**: The vertical walls per m² of floor, which Eq. 2389 defines once more. There is no ratio of all opaque walls.
-- `all-opaque-walls`: All opaque walls per m² of floor. To calculate it, divide A_op_zn by SREF_zn.
-
-In 2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
-
-Status: The repetition is shown. No official answer known on what was meant.
-
 ### Which mass do the escalators carry in this hour?
 
 [Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `mass-of-an-hour` · Eqs. 2319 and 2321, pp. 1315 and 1316, with Eq. 2320 and the line above it
@@ -1315,17 +1304,6 @@ In 2012: Eq. 786, p. 438, is the same.
 
 Status: Shown from the units. No official correction known. We found no equation that uses the value.
 
-### Is the efficiency divided by 100 before it is compared with 1?
-
-[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
-
-- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
-- `as-printed`: No. Every appliance is then refused.
-
-In 2012: Eq. 1116, p. 682, prints the same quotient.
-
-Status: No official answer known.
-
 ### Is the greatest power the number of kilowatts, taken as watts?
 
 [Gas water heater, with or without a tank](components/gas-water-heater.yaml), `kilowatts-as-watts` · Eq. 1139, p. 722, against Table 123, p. 711
@@ -1347,17 +1325,6 @@ Status: No official answer known. The table and two equations agree.
 - `heat-and-losses-on-pci`: The same sum, divided by PCSI. The flame takes 1190 Wh, and the gas for the rest of the hour is divided by PCSI too.
 
 In 2012: Eq. 1158, p. 693, is the heat and the losses, as in the sentence, which 2020 kept. The formula is new. Eq. 1157 also multiplied the losses of the flame by Rfonctecs.
-
-Status: No official answer known.
-
-### Is the efficiency divided by 100 before it is compared with 1?
-
-[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
-
-- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
-- `as-printed`: No. Every heater is then refused.
-
-In 2012: Eq. 1116, p. 682, prints the same quotient.
 
 Status: No official answer known.
 
@@ -1621,17 +1588,6 @@ In 2012: Page 661 prints Qfou_ch.
 
 Status: No official answer known. The 2012 text agrees.
 
-### What is the unit of Pvent,gaine?
-
-[Fans that bring air to a heat pump through ducts](components/heat-pump-air-source-fans.yaml), `unit-of-the-power` · Table 243, p. 915, against Eq. 1443, p. 926
-
-- `watt` **(chosen)**: W, a power.
-- `as-printed`: °C, as in the table. Not calculated here.
-
-In 2012: Page 867 prints °C too, and Eq. 1289 (p. 878) is the same.
-
-Status: Shown from the equation. No official correction known.
-
 ### How is the fan divided if one machine heated and another cooled in the hour before?
 
 [Fans that bring air to a heat pump through ducts](components/heat-pump-air-source-fans.yaml), `heat-in-both-directions` · Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
@@ -1707,15 +1663,6 @@ Status: Shown from the equation. No official correction known. No effect on a ma
 In 2012: The same numbers, with the upstream temperature first (pp. 743 and 744). In that order they are right.
 
 Status: Shown from the equations. No official correction known.
-
-### What number of columns does a maker enter for a machine from extracted air to fresh air that was tested at all five temperatures?
-
-[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `fifth-column-of-extract-air` · Figure 119 and Table 156, p. 768
-
-- `five` **(chosen)**: Five. The column at 5 °C comes fifth.
-- `as-printed`: Six. The figure gives that column the priority 6, and the table has a line 5 that adds nothing to line 4. This component counts the columns that are entered, so pass 5 for a printed 6, and 4 for a printed 5.
-
-Status: Shown from the figure. No official correction known.
 
 ### If hot water takes only a part of the hour, does the machine use its full power for that part or for the whole hour?
 
@@ -1902,15 +1849,6 @@ Status: No official answer known.
 - `flow-and-time` **(chosen)**: Yes. Each flow counts with the part of the hour in which it runs, as in Eq. 2869.
 
 Status: No official answer known. The chosen option departs from the print.
-
-### Is 1.16 the heat that a cubic metre or a kilogram of water holds per kelvin?
-
-[Small substations in the flats that make hot water at once](components/hot-water-substation-of-a-dwelling.yaml), `unit-of-the-specific-heat` · Table of constants, p. 1530, with Eqs. 2829, 2844 and 2845
-
-- `per-kilogram` **(chosen)**: A kilogram.
-- `as-printed`: A cubic metre, 1.16 Wh/(m³ K). Then the density in the equations is too much, and without it the power is a thousand times too small. It is not calculated here.
-
-Status: Physics.
 
 ### Which weight does the motor lift while the lift speeds up?
 
@@ -2140,17 +2078,6 @@ In 2012: The same indexes (Eq. 1756, p. 1125, and Eq. 1758, p. 1126).
 
 Status: No official answer known.
 
-### Does heating or cooling start when it is already later than it should have started?
-
-[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `late-restart` · Eq. 846, p. 560, and Eq. 847, p. 561, with Eq. 844, p. 560
-
-- `as-printed` **(chosen)**: No. A restart begins only if the return is exactly as many hours away as the duration found in this hour. If that hour is missed, there is none.
-- `at-once`: Yes. It begins as soon as the return is not further away than the duration.
-
-In 2012: Eqs. 909 and 910, pp. 544 and 545, have the same conditions.
-
-Status: No official answer known. Uncertain.
-
 ### Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
 
 [Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `seconds-or-hours` · Eqs. 1605, 1626 to 1628 and 1640, pp. 981, 985 and 987, against Table 254 and Eq. 1635
@@ -2235,17 +2162,6 @@ Status: Shown from the equations. No official answer known.
 In 2012: Eq. 1509, p. 1002, has no condition either.
 
 Status: No official answer known. The chosen option departs from the print. The energy balance is the reason, and not a sentence of the page.
-
-### What is the sign of the second-order loss when the loop is colder than the outdoor air?
-
-[Solar collectors that heat a tank of water](components/solar-loop.yaml), `second-order-loss-of-a-cold-loop` · Eqs. 1963, 1964, 1966 and 1967, p. 1168
-
-- `as-printed` **(chosen)**: Always a loss, because the difference in temperature is squared.
-- `with-its-sign`: A gain when the loop is the colder one, as for the first-order term.
-
-In 2012: Eqs. 1500, 1501, 1503 and 1504, p. 1000, are the same.
-
-Status: No official answer known.
 
 ### Does the −1 in Fopt belong to the denominator?
 
@@ -2468,15 +2384,6 @@ Status: No official answer known. The 2012 text agrees.
 
 Status: Shown from the same step. No official correction known.
 
-### Are the values of Table 6 in W/(m.K) or in W/(m²K)?
-
-[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `unit-of-table-6` · Heading of Table 6, p. 26, against Formula 7, p. 21
-
-- `per-area` **(chosen)**: W/(m²K).
-- `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
-
-Status: No official correction known.
-
 ### By which temperature is the energy of a later pass divided when the water is warm enough?
 
 [Hot water drawn from a tank with a changing level](components/variable-tank-draw.yaml), `temperature-in-a-later-pass` · Eq. 3108 against Eq. 3109 and its condition, p. 1655
@@ -2692,17 +2599,6 @@ Status: Shown from the other equations of the sheet.
 In 2012: Eqs. 271 and 272, p. 191, print ΔP ≤ 0 and ΔP > 0 with these densities. The comparisons were lost in 2020.
 
 Status: No official answer known for 2020. The previous official text prints it.
-
-### Which flow belongs to which height?
-
-[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `labels-high-and-low` · Tables 26 and 29, pp. 150 and 152
-
-- `as-printed`: The row for the high openings holds the flows marked b, for low, and the other row those marked h. One cell of Table 29 repeats vb where sb belongs. All four places have the same share, so no result changes.
-- `by-altitude` **(chosen)**: b is at z_b and h is at z_h.
-
-In 2012: Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside low. 2020 corrected the altitudes and not the flows.
-
-Status: No result depends on it.
 
 ### What is C_p in the formula of H_v_def?
 
@@ -2967,6 +2863,17 @@ In 2012: The light has no types there (Table 74, p. 482). It does not help.
 
 Status: No official answer known.
 
+### Does the power of 1 W/m² also hold in Th-C and Th-D?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `power-outside-Th-B` · §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
+
+- `in-every-calculation` **(chosen)**: 1 W/m² in Th-B, Th-C and Th-D.
+- `declared-power`: Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have their lighting as input data. The lamps of a dwelling would then be declared. Pass that power in Th-C and Th-D, and 1 in Th-B. The page does not say whether it is the installed power: p. 500 counts a tenth of that as in use at once.
+
+In 2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
+
+Status: Pages 473 and 500 say the chosen option. The heading on p. 481 speaks for the other. No official answer known.
+
 ### Which power does the supply fan have while stronger ventilation runs?
 
 [Power of the two fans of an air handling unit](components/fans-of-an-air-handling-unit.yaml), `power-of-the-supply-fan` · Eq. 457, p. 372, against Eq. 779, p. 469
@@ -3230,6 +3137,15 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does a rotary exchanger use electricity in an hour in which it stops because of frost?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `power-of-an-exchanger-in-frost` · Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
+
+- `as-printed` **(chosen)**: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
+- `nothing`: No. It stands still, as with an open bypass.
+
+Status: No official answer known.
+
 ### Does the air go past the exchanger while stronger ventilation runs, if the unit has no bypass?
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `exchanger-without-a-bypass` · Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
@@ -3424,6 +3340,15 @@ Status: Settled by the equations.
 In 2012: Page 367 has the same sentence, and Eqs. 543 and 544, p. 377, the same weighted mean for homes.
 
 Status: The words of sheet 6.2 for other uses. No effect on homes with the weekly mean.
+
+### Do the air inlets of the project let air in during the calculation of the Bbio?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `inlets-of-the-project` · Annexe III, p. 136 and Eq. 167, p. 157, against Annexe II, §§2.3.10 and 5.2.1, pp. 36, 93 and 94
+
+- `none`: No. Give zone-air-balance a module M of 0 for every group in Th-B. Leaks still count.
+- `as-designed` **(chosen)**: Yes, with the modules of the project. Air then enters through them besides the air that the fans move.
+
+Status: No sentence says it outright, and no official answer is known.
 
 ### Which formulas give the flow of a home in the Bbio?
 
@@ -3829,6 +3754,15 @@ In 2012: Cep,nr does not exist. Table 249, p. 1173, gives wood a renewable share
 
 Status: Settled by Annexe II.
 
+### How is Cep per occupant calculated?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `cep-per-occupant` · O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
+
+- `whole-building` **(chosen)**: Cep times the reference area, divided by the number of occupants. Not calculated here, but in the component cep-per-occupant.
+- `as-the-unit`: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
+
+Status: Settled by Annexe II.
+
 ### Is the whole energy of the building divided by the number of people, or its energy per m²?
 
 [Cep for each occupant](components/cep-per-occupant.yaml), `with-or-without-the-area` · Eq. 2553, p. 1406, against the text on p. 1405 and the unit in Table 332, p. 1367
@@ -4226,6 +4160,18 @@ In 2012: Page 72 has the same descriptions.
 
 Status: Settled by the equations and Table 8.
 
+### Which cooling setpoint does a group without a cooling system have?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-without-cooling` · Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
+
+- `as-in-the-scenario` **(chosen)**: That of the scenario of its zone, as if it were cooled. zone-schedules gives it.
+- `twenty-eight-in-homes`: 28 °C in homes and 26 °C elsewhere while the zone is occupied, as p. 978 recalls for cooling from the ground, in groups without a cooling system (p. 971). To calculate it, pass 28 in homes.
+- `none`: None, so it is never too warm. To calculate it, use 0 for the four warm gaps.
+
+In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
+
+Status: Eq. 30 and pp. 1399 and 1402 say the chosen option, p. 978 speaks for another. No official answer known.
+
 ### Do the limits of the categories follow the setpoint of this hour or that of normal occupation?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-of-the-limits` · Eq. 58, p. 76, against Eq. 2543, p. 1401, and the note on p. 1400
@@ -4357,6 +4303,17 @@ Status: Page 1748 settles it for this unit. No official answer known.
 In 2012: Eq. 882, p. 525, prints the same.
 
 Status: No official answer known. The formula as printed, in both official texts.
+
+### Which design temperature has the coil if idgest_fr is 3?
+
+[How cold the cooling coils in the emitters are, and how much air they cool, in one hour](components/cooling-coils-of-the-emitters.yaml), `third-control` · Table 81, p. 509, which allows 1 to 3, against Eq. 818, p. 527
+
+- `not-covered` **(chosen)**: None. The value does not occur when a network cools.
+- `as-constant-departure`: The same as with a constant departure. To calculate it, pass constant-departure.
+
+In 2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
+
+Status: Pages 569 and 579 say the chosen option. Table 81 and p. 571 speak for the other. No official answer known.
 
 ### Which column of Table 336 holds at exactly 400 m and at exactly 800 m?
 
@@ -4610,6 +4567,15 @@ Status: No effect. Both give 1.8 K. With the option no of complete-stop, only a 
 - `whole-building-only`: No. It is only for a building without any heater, as p. 1003 prints.
 
 Status: Article 45 and the FAQ support the choice. The text of p. 1003 has not been changed. Article 45 was read in a copy of 2021.
+
+### What if a group is delivered with a little heating, such as one towel heater?
+
+[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `group-with-some-heating` · The remark in bold on p. 1003, with article 45 of the arrêté du 4 août 2021
+
+- `its-own-heating` **(chosen)**: It has heating, so it does not get the default. Its emitters then provide the whole heating of the group. See the reading rooms-without-heating of equivalent-emitter-of-a-group.
+- `default-in-the-other-rooms`: The rooms without heating get the default convectors, beside the heating that is there. Table 265 would then not hold, because its convectors heat the whole group.
+
+Status: No official answer known. Uncertain for a home where only the bathroom is heated.
 
 ### Does the default heating hold only for homes sold before completion, whose buyer installs the heating?
 
@@ -5264,6 +5230,24 @@ Status: Page 518 supports the choice. No effect on the other results.
 
 Status: Physics. No official answer known.
 
+### Is the mass M carried up and again down, or half of it each way?
+
+[Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `up-and-down` · Step 1, p. 1314, and Eqs. 2318 and 2321, pp. 1315 and 1316
+
+- `whole-each-way` **(chosen)**: All of it up, and as much down.
+- `half-each-way`: Half of it up and half of it down.
+
+Status: Page 1314 and Eq. 2321 say the chosen option, Eq. 2318 the other. No official answer known.
+
+### In which hours are the escalators at rest?
+
+[Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `when-closed` · Page 1315, and step 4, pp. 1316 and 1317
+
+- `no-traffic` **(chosen)**: When T(h) is 0, so nobody rides.
+- `nobody-in-the-zones`: When the timetable of occupation says that all zones with C = 1 are empty.
+
+Status: Settled by p. 1315, if the two timetables agree.
+
 ### Which power is left in the closed hours?
 
 [Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `power-when-closed` · Eq. 2322, p. 1317, against step 2, pp. 1315 and 1316, and Table 318, p. 1311
@@ -5365,6 +5349,15 @@ Status: No official answer known. It depends on how-warm-is-the-water-sent-in of
 - `only-with-a-bypass`: Yes, but only an exchanger that has a bypass or can stop. Another one goes on in frost.
 
 In 2012: Page 409 lists a balanced unit without a coil against frost. For larger units p. 418 has no check for frost if the coil is absent.
+
+Status: No official answer known.
+
+### Does a rotary exchanger use electricity in an hour in which it stops because of frost?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `power-of-an-exchanger-in-frost` · Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
+
+- `as-printed` **(chosen)**: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
+- `nothing`: No. It stands still, as with an open bypass.
 
 Status: No official answer known.
 
@@ -5624,6 +5617,17 @@ Status: No official answer known.
 
 - `zone-by-zone` **(chosen)**: Once for each zone, with its groups and its part of the powers of the fans by floor area. No formula changes.
 - `as-a-whole`: Once for the unit, with the groups of all zones. No formula changes.
+
+Status: No official answer known.
+
+### Which ducts count as wholly outside the heated volume if nothing is known about them?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `ducts-of-this-network` · The end of §16.2.2, p. 1419, against Table 60, p. 340, with pp. 1418 and 1421
+
+- `supply-ducts` **(chosen)**: With alliance all supply ducts of the balanced ventilation. Its extract ducts keep the 0.25 of Table 60.
+- `no-duct-of-the-ventilation`: None: the sentence is about ducts of the exchanger that no equation has. All ducts of the ventilation keep 0.25.
+- `both-sides`: The supply and the extract ducts. To calculate it, give balanced-ventilation-flows the share 0 for the outlets too.
+- `branch-to-the-bedrooms`: Only the branch in which the exchanger stands. The other supply ducts keep 0.25. No page says how the area is divided over the branches.
 
 Status: No official answer known.
 
@@ -6433,6 +6437,17 @@ In 2012: Table 63, p. 408, has 20 °C in this sheet too.
 
 Status: No official answer known.
 
+### Which calculations use this sheet?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `calculations-that-use-it` · §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
+
+- `consumption-and-summer` **(chosen)**: Consumption, and the summer indicator Th-D for the air that it blows in. The Bbio does not. No formula changes.
+- `consumption-only`: Only consumption. Th-D then has the imaginary system of the Bbio.
+
+In 2012: Page 431 names only the calculation of the Cep.
+
+Status: Page 456 says the chosen option for the older name Th-DC. Page 400 speaks for the other. No official answer known.
+
 ### Does Cvent_g include the fan of a ground duct?
 
 [Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `fan-of-a-ground-duct` · Table 64, pp. 401 and 404, against Eq. 646, p. 408
@@ -6477,6 +6492,15 @@ Status: No official answer known.
 In 2012: Table 65, pp. 432 and 434, has the same two units.
 
 Status: Settled by the equations.
+
+### Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `system-in-th-d` · §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
+
+- `installed` **(chosen)**: The installed one, as for consumption. This component applies.
+- `as-the-bbio`: That of the Bbio. Use bbio-ventilation-flows and bbio-ventilation instead of this component.
+
+Status: Annexe II names the predefined system for Th-B only. The words on pp. 331 and 400 of Annexe III speak against it. No official answer known.
 
 ### Does the high flow of an installed system run in hours of its own, or is it spread over the week?
 
@@ -6523,6 +6547,15 @@ Status: No official answer known. Medium confidence.
 In 2012: Pages 370 and 380 have the same four classes and the same table.
 
 Status: No official answer known.
+
+### Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
+
+- `as-in-other-hours` **(chosen)**: Yes. The leaks are the same in every hour.
+- `none`: No. Ducts in which no air moves have no pressure.
+
+Status: Page 468 says the chosen option. The condition on p. 339 speaks for the other. No official answer known.
 
 ### Does the excess Cdep of Table 58 come on top of the extra flow?
 
@@ -6723,6 +6756,28 @@ Status: The text itself settles it.
 In 2012: The same sentences and Eq. 1177, p. 697.
 
 Status: No official answer known. The equation is clear.
+
+### What if the efficiency is known from a test or from the maker, but not certified?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `value-without-a-certificate` · The two ways on p. 721, against the four on pp. 719–720
+
+- `default` **(chosen)**: It is not used. The default counts.
+- `lowered`: It is lowered as for a gas radiator, to 0.9 or 0.8 times the value. Pass the result as if it were certified.
+
+In 2012: Page 692 has the same two ways.
+
+Status: Page 721 names two ways only. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
+
+### What happens to heat that is still missing when the heater is switched off for the season?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `demand-outside-the-season` · pp. 674 and 677, with Eq. 1028, p. 677
+
+- `it-waits` **(chosen)**: It stays, hour after hour, until the heater works again.
+- `it-is-dropped`: It is dropped. While the heater is off, nothing is taken over from the hour before.
+
+In 2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
+
+Status: Eq. 1028 has no condition. Page 80 speaks for the other option. No official answer known.
 
 ### Does the only water heater of a house work in summer?
 
@@ -7348,6 +7403,15 @@ In 2012: Table 65 (p. 434) describes T_air_extrait as the temperature used for t
 
 Status: No official answer known. It does not matter for extraction alone.
 
+### Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
+
+[Temperature of the air that a heat pump draws on](components/heat-pump-air-source.yaml), `hour-of-the-stale-air` · Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
+
+- `last-result` **(chosen)**: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
+- `first-result`: Always that of the first, with the rooms at the end of the hour before.
+
+Status: Page 348 and Figure 72 say the chosen option, the names on p. 388 speak for the other. It matters only for balanced-ventilation-with-a-heat-pump, and there the text says it. No official answer known.
+
 ### How do several machines on air share the electricity of the fan?
 
 [Fans that bring air to a heat pump through ducts](components/heat-pump-air-source-fans.yaml), `how-machines-share-the-fan` · Eq. 1452, p. 928, against φrejet in Table 243, pp. 914 and 917
@@ -7782,6 +7846,15 @@ Status: No official answer known.
 
 Status: The text itself settles it.
 
+### The tool takes 90 °C as highest temperature of the tank and 0 as height of the exchanger. Do they also hold in the year?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `highest-temperature-and-height` · The table on p. 1280, against the list on pp. 1287–1289 and Table 281, p. 1088
+
+- `from-the-product` **(chosen)**: No. Enter those of the product, as for every tank.
+- `as-in-the-tool`: Yes. Pass 90 °C as theta_max and 0 as hrel_ech.
+
+Status: Page 1275 and the lists on pp. 1287 to 1289 say the chosen option. That the tool repeats the test only with its own height speaks for the other. No official answer known.
+
 ### If a kind of heater counts for several equal ones, whose number belongs to the power of the next kind in the limit, that of this kind or that of the next?
 
 [Whether a heater that takes turns with others is on, and what it is asked for](components/heater-that-takes-turns.yaml), `number-in-the-limit` · The condition for the count, pp. 681, 683, 684 and 685, against the words in brackets behind it and Figure 109, p. 655
@@ -7881,6 +7954,17 @@ Status: Settled by the equations and p. 522.
 In 2012: The limits of Table 77, p. 507, are 0 for both.
 
 Status: Settled by p. 513 and by Annexe II.
+
+### Does heating that reacts to people in the room lower the setpoint in Th-B?
+
+[Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `presence-detection` · Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
+
+- `never` **(chosen)**: No.
+- `if-the-project-has-it`: Yes, by 0.15 K. To calculate it, pass delta_presence_eq_ch = -0.15.
+
+In 2012: Eq. 864, p. 518, has no such term.
+
+Status: Annexe II says the chosen option for the Bbio in general terms, without naming this correction. Eqs. 799 and 800 have it without a condition. No official answer known.
 
 ### Do ceiling fans change the cooling setpoint?
 
@@ -8310,6 +8394,15 @@ Status: Settled by Table 317 and Eq. 2283.
 
 Status: No official answer known.
 
+### Does the light of the cabin go out while the lift waits?
+
+[Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `timer-of-the-light` · Tempec, p. 1300, and Eqs. 2274 to 2276, p. 1304
+
+- `always-on` **(chosen)**: Not by default. The light is a part of Pti, and Pti does not fall if nothing is known.
+- `timer`: Yes, after Tempec. To calculate it, take first-step with Pti as by default, dP1 = Pec and T1 = 120 s.
+
+Status: Settled by the note on p. 1304. What the time is for is not known.
+
 ### May the kind of lift be left unknown?
 
 [Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `default-of-the-kind` · Page 1295 against p. 1304
@@ -8536,6 +8629,18 @@ Status: No official answer known.
 In 2012: The same table (p. 586) and the same sentence (p. 589).
 
 Status: No official answer known.
+
+### Which density is ρi,g?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `density-of-the-air` · Eqs. 622 and 627, p. 399. Table 63 does not list it
+
+- `moist` **(chosen)**: That of Eq. 132 (p. 142), from the temperature and the humidity of the group at the end of the previous hour.
+- `reference`: The 1.2 kg/m³ of Table 21.
+- `dry`: That of Eq. 656 (p. 408), from the temperature alone.
+
+In 2012: Eqs. 749 and 754, p. 430, print the same symbol.
+
+Status: Page 139 defines the symbol as the chosen option. Eq. 656 of the next sheet speaks for the other. No official answer known.
 
 ### Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
 
@@ -9167,6 +9272,17 @@ In 2012: Table 87, p. 541, prints the same symbols without the s.
 
 Status: No official answer known.
 
+### Does heating or cooling start when it is already later than it should have started?
+
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `late-restart` · Eq. 846, p. 560, and Eq. 847, p. 561, with Eq. 844, p. 560
+
+- `as-printed` **(chosen)**: No. A restart begins only if the return is exactly as many hours away as the duration found in this hour. If that hour is missed, there is none.
+- `at-once`: Yes. It begins as soon as the return is not further away than the duration.
+
+In 2012: Eqs. 909 and 910, pp. 544 and 545, have the same conditions.
+
+Status: No official answer known. Uncertain.
+
 ### From which outdoor temperature does an optimiser need no time after a long absence?
 
 [Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `nil-from-15-degrees` · Table 91, p. 557, against Eq. 844, p. 560
@@ -9517,6 +9633,17 @@ In 2012: The setpoint of a tank with one heater is 55 °C in every case (Eq. 151
 
 Status: No official answer known.
 
+### Do the trees have their own heights, or those of the horizon?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `heights-of-the-trees` · §3.2.3.15.1, p. 50, with Table 2, p. 36
+
+- `their-own` **(chosen)**: The trees have a list of 36 heights of their own.
+- `the-same-list`: Table 2 lists one set of heights γi. Use it for both masks.
+
+In 2012: Table 2, p. 45, and pp. 55 and 56 are the same.
+
+Status: Annexe II says the chosen option, Table 2 of Annexe III speaks for the other. No official answer known.
+
 ### Do the trees have leaves in the first hour of the season, 2161?
 
 [Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `ends-of-the-leafy-season` · §3.2.3.15.1, p. 50, against Table 2, p. 36
@@ -9593,6 +9720,17 @@ Status: No official answer known.
 In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
 
 Status: No official answer known. The choice changes no result that both options give.
+
+### Does the clock look at the legal time at the start or at the end of the hour?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `start-or-end-of-the-hour` · Eq. 182, p. 191, and Table 33, p. 180, with p. 31
+
+- `end` **(chosen)**: At the end. A day from 8 to 18 lasts from 8 to 18 h.
+- `start`: At the start. It then lasts from 9 to 19 h.
+
+In 2012: Page 262 prints the same condition, and Table 39, p. 250, the same range of 1 to 24. Page 41 has the same formula for the hour.
+
+Status: Pages 28, 31 and 56 lead to the end of the hour. Page 462, and the limit of 24 on p. 31, speak for the start. No official answer known.
 
 ### Is the hour that ends at midnight hour 24 or hour 0?
 
@@ -9716,6 +9854,17 @@ In 2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353,
 
 Status: No official answer known.
 
+### Who decides between day and night where someone overrules the automatic control?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `day-of-an-overruled-window` · Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
+
+- `the-clock` **(chosen)**: The clock of the automatic control (Eq. 182), as for the other windows.
+- `the-light`: The light on the window and the occupancy (Eq. 183), as for manual management.
+
+In 2012: Pages 262 and 276 are the same.
+
+Status: Pages 182 and 191 say the chosen option, p. 206 speaks for the other. No official answer known.
+
 ### Without automatic control, do the protections of the empty rooms go to their night position when it gets dark while the zone is occupied?
 
 [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `empty-rooms-of-an-occupied-zone` · Eq. 183, p. 192, and Eqs. 188 and 192, pp. 208, 211 and 212, against the text on p. 191
@@ -9726,6 +9875,18 @@ Status: No official answer known.
 In 2012: Page 262 has the same text and the same equation, and Eqs. 366 (p. 278) and 370 (p. 282) use one Jour as well.
 
 Status: No official answer known. In a dark occupied hour, the shutters of the empty rooms of a house, moved by hand, go from 20 or 40 % to 70 %.
+
+### Does Table 34 also apply when the group is not in its cooling season?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `hot-days-outside-the-cooling-season` · §5.9.3.6, pp. 216 and 217
+
+- `whenever-hot` **(chosen)**: Yes. Only the adaptive comfort period and the day before count. The ordinary value inside max and min (valeur Th-BC) and the light limit Eclman are those of the season.
+- `with-the-hot-summer-row`: Yes, and the ordinary values and the light limit are then those of a hot day in summer, whatever the season.
+- `cooling-season`: No. Only the summer rows of the tables distinguish hot days.
+
+In 2012: Page 287 has another rule for summer comfort, without seasons or hot days.
+
+Status: Eqs. 203 and 204 say the chosen option. The words on p. 216 speak for the other. No official answer known.
 
 ### Does a presence detector still matter after a hot day in the summer comfort calculation?
 
@@ -9771,6 +9932,17 @@ Status: No official answer known.
 In 2012: The rule is new. In 2012 the screen has no effect in summer comfort (Eq. 382, p. 287).
 
 Status: No official answer known.
+
+### Do the rooms lose the heat that a loop colder than the room takes from them?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `heat-from-a-warmer-room` · Eq. 1964, p. 1168, against Eq. 1973, p. 1170
+
+- `never` **(chosen)**: No. phi_vc is at least 0, as printed.
+- `counted`: Yes, while the pump runs. phi_vc is then negative.
+
+In 2012: Eqs. 1501, p. 1000, and 1509, p. 1002, are the same.
+
+Status: Eq. 1973 says the chosen option. Eq. 1964 has no such limit, so heat appears from nowhere. No official answer known.
 
 ### Which temperature does the first kind of control look at?
 
@@ -9833,6 +10005,29 @@ Status: No official answer known.
 In 2012: The same sentence and the same formula (Eq. 1097, p. 670).
 
 Status: No official answer known.
+
+### In which hours do the fans and pumps of the source count?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hours-in-which-it-counts` · The sentence above Eq. 1053, p. 687, with Eq. 1055
+
+- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone, and outside the heating season for one that also heats, the caller leaves out the days without hot water, but not if the machine warms a tank, which asks for heat on those days too (days-without-hot-water in tank-thermostat).
+- `with-load`: Only in hours in which it works. Without load all parts are 0.
+- `always`: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer, and one that only cools has some for heating in winter.
+
+In 2012: The same words and the same lines (p. 670).
+
+Status: Pages 926 and 927 say the chosen option, the words on p. 687 speak for the other. No official answer known.
+
+### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
+
+- `end` **(chosen)**: At the end. The limit of a home adapts from 6 to 22 h.
+- `start`: At the start. It adapts from 7 to 23 h.
+
+In 2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
+
+Status: Pages 28, 31 and 56 lead to the end of the hour. Page 462, and the limit of 24 on p. 31, speak for the start. No official answer known. The example in the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
 
 ### Is the limit that of sheet 4.5?
 
@@ -10206,6 +10401,15 @@ Status: No official answer known.
 
 Status: No official answer known. Medium confidence.
 
+### Are the four zones equal if the backup heater stands outside the tank?
+
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `zones-of-a-tank-for-preheating` · The list on p. 1091, with Eq. 1950, p. 1157
+
+- `equal` **(chosen)**: Yes. Pass V_z of tank-losses, a quarter of the tank.
+- `two-sizes`: No. The two upper zones share f_aux of the tank and the two lower ones the rest. Pass the smallest of the two volumes. tank-zones covers only equal zones.
+
+Status: The first item on p. 1091 and Eq. 1950 say the chosen option, the words of the second item speak for the other. No official answer known.
+
 ### Do the losses of an hour follow the temperatures at its start or at its end?
 
 [Heat lost by a storage tank](components/tank-losses.yaml), `temperature-of-the-losses` · Table 281, p. 1089, against Eq. 1770 and §9.9.3.2, p. 1092
@@ -10340,6 +10544,16 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 1493 (p. 987) prints i − 1 in the second condition and h − 1 and h − 2 in the third, after the same words “at the start of the time step”. The third option follows that print.
 
 Status: No official answer known.
+
+### In which zone does the backup give its heat, and how much of the tank does it heat?
+
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `zone-of-the-backup` · Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
+
+- `entered` **(chosen)**: In the zone that the user enters. It heats that zone and all zones above it.
+- `third-zone`: Always in zone 3, so that the two upper zones are its part of the tank. Pass 3.
+- `always-the-upper-half`: In the zone that the user enters, but the part of the tank that it heats is always the two upper zones.
+
+Status: Page 1095 and Eq. 1815 say the chosen option. Pages 1090 and 1091 speak for the other. No official answer known.
 
 ### Does the element go on in the hour after it worked?
 
@@ -10820,6 +11034,15 @@ Status: No official answer known.
 
 Status: Answered by FAQ RE2020 004 of the ministry (last changed on 8 October 2026). It differs from Annexe III, p. 118, and does not replace it. Both stand.
 
+### May the resistance Ru of an uninsulated attic or garage replace the factor?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `resistance-instead` · §4.3.1.1.1.4, pp. 239 and 240, with the note on p. 21
+
+- `factor` **(chosen)**: Use the factor. The wall keeps its own transmittance.
+- `resistance`: Add Ru to the resistance of the wall, which then faces outdoors with a factor 1. The outer envelope of the space must be uninsulated. It is for an insulated ceiling below an attic that is not in use (Table 58, p. 239), or for a small space beside the building, such as a garage (Formula 230, p. 240). Not calculated here.
+
+Status: Both ways are official. The choice is the project’s.
+
 ### Does a veranda have a fixed factor or one for each hour?
 
 [How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `veranda` · Tables 2 to 6, pp. 22 to 26, against Annexe III, p. 118
@@ -10871,6 +11094,15 @@ Status: The page settles it.
 
 - `after` **(chosen)**: After the last draw, and before the machine fills the tank.
 - `before`: Before the first draw, which then starts from the cooled water.
+
+Status: No official answer known.
+
+### Do the losses follow the water that was there at the start of the hour, or what is left after the draws?
+
+[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `volume-of-the-losses` · Page 1653, against the place of Eqs. 3119, 3123 and 3124 before Eq. 3125, pp. 1660 and 1661
+
+- `after-the-draws` **(chosen)**: What is left.
+- `start-of-the-hour`: What was there at the start. The water that is left then gives up all of this heat.
 
 Status: No official answer known.
 
@@ -11500,6 +11732,15 @@ Status: No official answer known.
 
 Status: The text on p. 1279 settles it.
 
+### How warm must the water be to leave the tank in the test?
+
+[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `temperature-to-deliver` · Sheet 9.22 is silent. p. 1275, with Table 271, p. 1044, and Table 278, p. 1069
+
+- `forty-eight` **(chosen)**: 48 °C, the value of the sheet on the taps.
+- `fifty-three`: 53 °C, the value of the sheet on the pipes. A tank whose top is not above 53 °C then gives nothing.
+
+Status: The general rules lead to 53 °C, but then the test that p. 1279 describes cannot be repeated. No official answer known.
+
 ### Is water number 1 or number 2 in Id_fluide_amont?
 
 [Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `number-of-the-fluid` · Eq. 2259, p. 1288, and Table 304, p. 1272, against p. 788
@@ -11530,6 +11771,17 @@ Status: No official answer known.
 In 2012: Eqs. 420 and 421, pp. 317–318, print the formula that the table describes.
 
 Status: No official answer known.
+
+### Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `tall-buildings-and-windy-sites` · The note on dCp, p. 270, with Table 23, p. 145
+
+- `always-this-value` **(chosen)**: 0.75 as well.
+- `as-in-table-23`: That of Table 23, by the mean height of the zone. It is 0.95 from 15 to 50 m, and the formula here is for such a zone. Below 15 m it is 0.75 as well.
+
+In 2012: The method has no such coefficient.
+
+Status: Page 270 and Table 41 say the chosen option. Table 23 of another sheet speaks for the other. No official answer known.
 
 ### Must all rooms of a group be tall for the second exception, or most of them?
 
@@ -11641,6 +11893,18 @@ Status: No official answer known for 2020. The same reading is made in the compo
 In 2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
 
 Status: No official answer known for 2020. The previous official text agrees with the figure.
+
+### Do the windows of a cooled group open during the cooling season?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `cooled-groups` · The hypotheses on p. 255, against Eqs. 240 and 246, pp. 260 and 264
+
+- `as-the-equations`: Yes. No equation looks at it.
+- `shut-in-the-cooling-season` **(chosen)**: No, on no day of the cooling season of the group, except in Th-B.
+- `shut-while-cooling-is-on`: They are shut only in the hours in which the cooling setpoint is that of normal occupation. This needs the indicator Pfr_s of Table 41 (p. 256), which no equation uses, so it is not calculated here.
+
+In 2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
+
+Status: Page 255 says the chosen option, the equations have no such condition. No official answer known on the indicator.
 
 ### Which share of an automatic window do people operate if they cannot overrule the control?
 
@@ -11950,17 +12214,6 @@ In 2012: The method has no such period.
 
 Status: A convention for the two numbers. No official answer known.
 
-### Which season counts for a tank whose generation heats no rooms?
-
-[Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `generation-for-hot-water-only` · p. 670, with Eq. 839, p. 554, and p. 653
-
-- `season-of-the-generation` **(chosen)**: That of its own generation, which never heats or cools rooms. Pass 0 and 0. The air is then at 23 °C all year.
-- `season-of-the-house`: That of the house. Pass its seasons. The air is then at 20 °C in winter.
-
-In 2012: The same cases with the same indicators (Eq. 1054, p. 649).
-
-Status: No official answer known.
-
 ### What is b_therm if the generation stands outside the heated volume but in no unheated space, for example outdoors?
 
 [Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `outside-without-a-buffer-space` · p. 670, with b_therm in Table 110, p. 656
@@ -12261,29 +12514,6 @@ In 2012: Page 373 has the same paragraph.
 
 Status: No official answer known.
 
-### Does the power of 1 W/m² also hold in Th-C and Th-D?
-
-[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `power-outside-Th-B` · §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
-
-- `in-every-calculation` **(chosen)**: 1 W/m² in Th-B, Th-C and Th-D.
-- `declared-power`: Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have their lighting as input data. The lamps of a dwelling would then be declared. Pass that power in Th-C and Th-D, and 1 in Th-B. The page does not say whether it is the installed power: p. 500 counts a tenth of that as in use at once.
-
-In 2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
-
-Status: No official answer known.
-
-### Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
-
-[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `values-missing-from-Th-B` · §7.1.3.1, p. 481, against §7.1.3.6.2, p. 500
-
-- `the-values-of-page-500` **(chosen)**: Yes. Page 500 completes the list for Th-B, and the two lists serve every calculation.
-- `declared-share-divided`: The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control, Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room then have their own C2. The group is one room here, so this takes one share for all of it. Pass 1 in Th-C and Th-D, where p. 500 holds.
-- `declared-share-undivided`: The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the whole room (p. 495, Fr_Grad_ecl = 1). The same input, in the same way.
-
-In 2012: Page 486 gives the power for Th-B and no other value for dwellings, and p. 501 gives C1 = 0.9 and the share 1. The gap is the same.
-
-Status: No official answer known.
-
 ### Are the lamps of 7.1 counted over the whole group, circulation areas included?
 
 [Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `rooms-of-a-dwelling` · §7.1.3.6.2, p. 500, against p. 60 and sheet 7.2, p. 502
@@ -12500,15 +12730,6 @@ In 2012: Eqs. 648, 649 and 670, pp. 411 and 415, divide by the flow too.
 
 Status: Algebra.
 
-### Does a rotary exchanger use electricity in an hour in which it stops because of frost?
-
-[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `power-of-an-exchanger-in-frost` · Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
-
-- `as-printed` **(chosen)**: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
-- `nothing`: No. It stands still, as with an open bypass.
-
-Status: No official answer known.
-
 ### What density does the supplied air have before the first hour?
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `first-hour` · ρair_souffle(h−1) in Eq. 420, p. 365
@@ -12549,24 +12770,6 @@ Status: No official answer known. Read on the same page.
 - `does-not-count` **(chosen)**: Without extraction the group adds nothing to the stale air. Without supply its supplied air has the temperature behind the fan, and there is none of it.
 
 Status: Algebra.
-
-### Does a group that asks for no heat pay for the extra outdoor air that the unit blows in for another group, or for what was left over?
-
-[Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `extra-heat-without-a-demand` · Eq. 3238, p. 1725, with Figure 229, p. 1722
-
-- `every-group` **(chosen)**: Yes. The equation holds for every group as soon as the unit heats.
-- `only-groups-that-ask`: No. Only a group that asks for heat itself gets it.
-
-Status: Settled by the print.
-
-### Does the unit run at the flow for heating for the whole hour, or only for the part that the demand needs?
-
-[Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `whole-hour-at-the-flow-for-heating` · Figure 229, p. 1722, and Eq. 3221, p. 1723, against Eqs. 588 and 593, p. 391
-
-- `whole-hour` **(chosen)**: For the whole hour.
-- `part-of-the-hour`: For the part of the hour that the demand needs. Sheet 6.3 does this for an active system of another kind.
-
-Status: Settled by the print.
 
 ### Which temperature has the fresh air if it comes through a duct in the ground?
 
@@ -12650,15 +12853,6 @@ Status: Algebra.
 
 Status: No official answer known. It hardly matters.
 
-### Does a group that asks for no heat pay for the air that the unit blows in for another group, or for what was left over?
-
-[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `extra-heat-without-a-demand` · Eq. 3266, p. 1728, with Figure 229, p. 1722
-
-- `every-group` **(chosen)**: Yes. The equation holds for every group as soon as the unit heats.
-- `only-groups-that-ask`: No. Only a group that asks for heat itself gets it.
-
-Status: Settled by the print.
-
 ### Which temperature has the fresh air if it comes through a duct in the ground?
 
 [Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `fresh-air-from-a-ground-duct` · Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
@@ -12677,17 +12871,6 @@ Status: No official answer known. It has no effect for a unit without a ground d
 
 Status: No official answer known. It does not matter for a plate exchanger.
 
-### When one system serves several groups, which extracted air warms the supplied air of a group?
-
-[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `whose-extracted-air` · Eqs. 377 and 378, pp. 324–325
-
-- `own-group` **(chosen)**: The air of that group. In effect every group has its own exchanger.
-- `mixed`: The air of all groups, mixed in proportion to their flows. All groups then get the same supplied air. Not calculated here, because it needs the other groups.
-
-In 2012: Eqs. 516 and 517, pp. 367–368, have the same indexes.
-
-Status: No official answer known.
-
 ### What does the fan do to the temperature when no air passes?
 
 [Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `no-air` · Eqs. 377 and 379, pp. 324–325
@@ -12699,17 +12882,6 @@ In 2012: Eqs. 516 and 518, pp. 367–368, are the same.
 
 Status: Algebra.
 
-### Does the exchanger warm the supplied air when less air is drawn out of the group than is blown in?
-
-[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `exchanger-without-extracted-air` · Eq. 378, p. 325
-
-- `always-half` **(chosen)**: Yes. The efficiency stays 0.5, and the exchanger works with the air of the group itself.
-- `only-with-extracted-air`: Without extracted air it does nothing.
-
-In 2012: Eq. 517, p. 368, is the same.
-
-Status: The formula as printed. No official answer known.
-
 ### Does the exchanger also work when recovery warms a house that is already too warm?
 
 [Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `recovery-all-year` · §6.1.3, pp. 324–325, with Table 55, p. 322
@@ -12720,15 +12892,6 @@ Status: The formula as printed. No official answer known.
 In 2012: The sheet on pp. 365–368 has none either.
 
 Status: Inferred. No official answer known.
-
-### Do the air inlets of the project let air in during the calculation of the Bbio?
-
-[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `inlets-of-the-project` · §6.1.3, p. 324, with Table 21, p. 137, and Annexe II, §§2.3.10 and 5.2.1, pp. 36, 93 and 94
-
-- `none` **(chosen)**: No. Give zone-air-balance a module M of 0 for every group in Th-B. Leaks still count.
-- `as-designed`: Yes, with the modules of the project. Air then enters through them besides the air that the fans move.
-
-Status: Read in the two Annexes together. No sentence says it outright, and no official answer is known.
 
 ### What are the normal and the high flow of a home?
 
@@ -12772,17 +12935,6 @@ Status: No official answer known.
 - `zone`: To the zone or the system, shared among its groups. Not calculated here, because it needs the other groups.
 
 In 2012: The sheet has no such floor on pp. 373 to 378.
-
-Status: The formula as printed. No official answer known.
-
-### Can a group get more air when it is empty than when it is occupied?
-
-[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `more-air-without-people` · Eqs. 399 to 408 and Table 56-1, pp. 334–335
-
-- `as-printed` **(chosen)**: Yes. This happens in a small group, for offices below 15 m², and in every group of the night part of hotels with 3 to 5 stars.
-- `never-more`: No. The flow of occupied hours is the limit.
-
-In 2012: The sheet has no such table on pp. 373 to 378.
 
 Status: The formula as printed. No official answer known.
 
@@ -12885,15 +13037,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
-
-[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `cut-off-of-the-internet` · Page 1675, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
-
-- `no` **(chosen)**: No. Only the auxiliaries count.
-- `yes`: Yes, a thousandth of the electricity of the computers.
-
-Status: The text itself settles it.
-
 ### What is rounded up when there are spaces for motorcycles?
 
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `rounding-up` · Page 1323
@@ -12920,15 +13063,6 @@ Status: No official answer known.
 - `zones-of-its-use`: Only those of the use that the car park serves. To calculate it, give only these.
 
 Status: No official answer known.
-
-### Can {0; 0} be a range of one hour?
-
-[Electricity of the light of a car park in one hour, and the share of each zone](components/car-park-light.yaml), `first-hour-of-the-day` · Page 1331, which has {0; 0} for no detection
-
-- `like-any-range` **(chosen)**: It follows the rule of every range. It has no hour, because the second number does not count. The hour from midnight to 1 is {0; 1}. With the option included of end-of-detection, {0; 0} with yes is that hour.
-- `never-a-range`: {0; 0} is never a range. This makes a difference only with the option included of end-of-detection.
-
-Status: The equation settles it. It makes no difference with the chosen readings.
 
 ### Which zones pay for the car park?
 
@@ -13026,15 +13160,6 @@ Status: No official answer known.
 
 Status: The text supports it. No official answer known.
 
-### How is Cep per occupant calculated?
-
-[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `cep-per-occupant` · O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
-
-- `whole-building` **(chosen)**: Cep times the reference area, divided by the number of occupants. Not calculated here, but in the component cep-per-occupant.
-- `as-the-unit`: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
-
-Status: Settled by Annexe II.
-
 ### How many people count in a home with more than seven main rooms?
 
 [Cep for each occupant](components/cep-per-occupant.yaml), `more-than-seven-rooms` · Table 342, p. 1405, which ends at 7
@@ -13062,15 +13187,6 @@ Status: No official answer known.
 - `number-of-the-table-on-20-degrees`: From the cell at 20 °C, with the 1.5 of the table. Without entered values the COP at 35 °C is then 1.875 times that at 7 °C.
 
 Status: No official answer known.
-
-### Is a power that was tested and not certified, or only declared, corrected as the COP is?
-
-[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `status-of-the-power` · Page 1444, which corrects the values of performance, and p. 1445 on the powers
-
-- `as-entered` **(chosen)**: No. It is used as it was entered.
-- `corrected-as-the-cop`: Yes. The caller then corrects each entered power before giving it here. The page prints no factor for a power.
-
-Status: Page 758 settles it. No official answer known.
 
 ### Do the greatest values with declared or no data also hold for a condensing machine?
 
@@ -13120,15 +13236,6 @@ Status: No official answer known. Medium confidence.
 
 Status: No official answer known.
 
-### What is the load of heating in an hour that hot water takes completely?
-
-[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `hour-taken-by-hot-water` · Eq. 1193, p. 738, with p. 677
-
-- `none` **(chosen)**: 0. The machine gives nothing to the rooms.
-- `as-printed`: Zero divided by zero. There is no result.
-
-Status: The text itself settles it.
-
 ### How much does the pilot flame use?
 
 [Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `pilot-flame` · Pveilleuse in Eq. 1204, p. 741
@@ -13137,15 +13244,6 @@ Status: The text itself settles it.
 - `to-be-declared`: A power that the maker gives. Not calculated here.
 
 Status: No official answer known.
-
-### What does a machine use outside the periods of its services?
-
-[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `hour-without-a-call` · §8.21.3.2.7, p. 742, with pp. 668, 674, 675 and 677
-
-- `nothing` **(chosen)**: Nothing. A machine for rooms uses nothing in summer.
-- `always-standby`: What a machine at rest uses, in every hour of the year.
-
-Status: The text itself settles it.
 
 ### What is the electricity in an hour in which the cooler gives nothing and its efficiency is 0?
 
@@ -13164,15 +13262,6 @@ Status: Shown from the equation. No official answer known.
 - `what-hot-water-leaves`: No. The time for hot water is taken off, as for a machine for both uses.
 
 Status: No official answer known.
-
-### Is the cold that comes with the hot water also limited by the cold power of the machine?
-
-[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cold-power-of-the-machine` · The sentence before Eq. 2926, p. 1584, with Eq. 2927, p. 1585
-
-- `ratio-only` **(chosen)**: No. The ratio is the only limit from the machine.
-- `power-for-an-hour`: Yes. In one hour it cannot be more than the cold power of Table 386 for one hour.
-
-Status: The page itself settles it. No official answer known.
 
 ### The cooler is entered as two or four equal machines. Is the power that is entered that of the whole machine or of one compressor?
 
@@ -13294,17 +13383,6 @@ In 2012: Eq. 1148, p. 692, has one straight line from Wveille to Waux,nom, and n
 
 Status: No official answer known.
 
-### What does a boiler use for a service that it is not called for?
-
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `hour-without-a-call` · p. 705, where a boiler without a hot water demand is described only for iECS_seule = 1, with pp. 667, 668, 674, 675 and 677
-
-- `nothing` **(chosen)**: Nothing. In the heating season an hour without hot water demand counts under heating alone. Outside the season heating counts nothing, and on a day without hot water neither does hot water.
-- `always-standby`: The losses and electricity at rest. The boiler then counts them twice in each hour of the season without hot water.
-
-In 2012: Page 696 says that the losses of a combined boiler count under heating in the season, and under hot water outside it.
-
-Status: The text itself settles it.
-
 ### What if the correction for cool water brings an efficiency above 100 % of the higher heating value?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `efficiency-above-100` · Eqs. 1078, 1079, 1087 and 1088, pp. 703 and 705, with the test on p. 700
@@ -13316,17 +13394,6 @@ Status: The text itself settles it.
 In 2012: Eq. 1115, p. 682, refuses a boiler that would exceed 100 % at its lowest temperature.
 
 Status: No official answer known. Medium confidence.
-
-### What does the boiler do if the water should be hotter than 100 °C?
-
-[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-above-the-highest-temperature` · §8.19.3.1.2, p. 699, with Eq. 1083, p. 704
-
-- `refused` **(chosen)**: Such an installation is refused.
-- `limited`: The boiler works at 100 °C. The domain excludes this.
-
-In 2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature was 70 °C.
-
-Status: The text itself settles it.
 
 ### Does a boiler that is always connected to the pipes lose heat in every hour of rest?
 
@@ -13394,27 +13461,6 @@ In 2012: Table 117, p. 697, is the same.
 
 Status: No official answer known.
 
-### Which cooling setpoint does a group without a cooling system have?
-
-[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-without-cooling` · Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
-
-- `as-in-the-scenario` **(chosen)**: That of the scenario of its zone, as if it were cooled. zone-schedules gives it.
-- `twenty-eight-in-homes`: 28 °C in homes and 26 °C elsewhere while the zone is occupied, as p. 978 recalls for cooling from the ground, in groups without a cooling system (p. 971). To calculate it, pass 28 in homes.
-- `none`: None, so it is never too warm. To calculate it, use 0 for the four warm gaps.
-
-In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
-
-Status: Read from Eq. 30 and p. 1402. No official answer known.
-
-### What if the ventilation gives more air than the unit needs at the evaporator?
-
-[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `more-stale-air-than-the-total` · The formula for Qv_air_exterieur_add, p. 1743
-
-- `no-outdoor-air` **(chosen)**: No outdoor air is added, and all the stale air passes.
-- `negative-flow`: The flow of outdoor air is below 0, and the mixture is warmer than the stale air while it is colder outside.
-
-Status: Table 403 settles it. No official answer known.
-
 ### With which density does the mass of the stale air become a volume?
 
 [Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `density-of-the-stale-air` · ρair_extrait, pp. 1741 and 1743
@@ -13424,15 +13470,6 @@ Status: Table 403 settles it. No official answer known.
 
 Status: No official answer known.
 
-### What is the common power at rest?
-
-[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `common-power-at-rest` · Paux_commune, pp. 1743 to 1757, which Table 403 does not have
-
-- `from-the-heating` **(chosen)**: The share at rest of the heating times the power absorbed at the pivot for heating.
-- `one-for-each-service`: One value for each service, from its own pivot.
-
-Status: Pages 1686 and 1764 settle it. No official answer known.
-
 ### What stands in the lines that the boxes of the figures cut off, and what are COP_pc_net, COP_LRcontmin_net and Pcompma_LR?
 
 [What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `lines-that-the-figures-cut-off` · The four boxes of pp. 1747, 1752 and 1757
@@ -13440,7 +13477,7 @@ Status: Pages 1686 and 1764 settle it. No official answer known.
 - `as-sheet-8.23` **(chosen)**: What sheet 8.23 has there (Eqs. 1302, 1306, 1307, 1309 and 1316), and for COP_LRcontmin_net the product of COP_pc_net and CCP_net.
 - `no-cost-of-the-starts`: The same, but the starts cost nothing, because no formula for them can be seen.
 
-Status: Page 1809 settles it for a figure of the same form. No official answer known.
+Status: No official answer known. Page 1809 prints a figure of the same form whole.
 
 ### Is the electricity of the fan for the added outdoor air a part of Q_cons, and where is it counted?
 
@@ -13517,17 +13554,6 @@ In 2012: Eq. 880, p. 524, and Table 77, p. 506, print the same.
 
 Status: No official answer known.
 
-### Which design temperature has the coil if idgest_fr is 3?
-
-[How cold the cooling coils in the emitters are, and how much air they cool, in one hour](components/cooling-coils-of-the-emitters.yaml), `third-control` · Table 81, p. 509, which allows 1 to 3, against Eq. 818, p. 527
-
-- `not-covered` **(chosen)**: None. The value does not occur when a network cools.
-- `as-constant-departure`: The same as with a constant departure. To calculate it, pass constant-departure.
-
-In 2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
-
-Status: No official answer known.
-
 ### How many degree-hours are the high threshold?
 
 [Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `value-of-the-high-threshold` · Table 334, p. 1382, which gives 0 to infinity, and p. 1379
@@ -13569,15 +13595,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### What are the cells of the final table that lie outside the temperatures of the results?
-
-[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `outside-the-calculated-temperatures` · Step 3, p. 1735, with step 3 for heating, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
-
-- `value-at-the-edge` **(chosen)**: The value at the edge.
-- `lines-continued`: The value from the lines of Eqs. 3279 and 3280, taken further.
-
-Status: Settled by the reference of the page.
-
 ### Must the machine also take away the heat of the supply fan, on top of the cold of the test?
 
 [The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `heat-of-the-supply-fan` · Eq. 3271, p. 1732, and Eqs. 3277 and 3278, p. 1734
@@ -13587,15 +13604,6 @@ Status: Settled by the reference of the page.
 
 Status: No official answer known.
 
-### Does the sum replace the need everywhere?
-
-[The need for cold of a group, with the drying of the air](components/cooling-need-with-drying.yaml), `who-uses-the-sum` · Eq. 828, p. 529, which keeps the name Qsys_fr
-
-- `after-the-emitters` **(chosen)**: Only in what is calculated after it for the same hour.
-- `in-the-fans-too`: Also where the sheet uses the name before, in Eqs. 812, 820 and 822. Not calculated here, because the drying follows from those equations.
-
-Status: Settled by the order of the sheet.
-
 ### Do networks at rest count in the lowest departure temperature?
 
 [What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `networks-at-rest` · Eq. 916, p. 601, with Eqs. 868 and 869, p. 579
@@ -13604,17 +13612,6 @@ Status: Settled by the order of the sheet.
 - `only-those-that-run`: No.
 
 In 2012: The same equation (Eq. 974, p. 582) and introduction (p. 572).
-
-Status: No official answer known.
-
-### Does the lowest flow of a network also count while that network is at rest?
-
-[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `lowest-flow-of-the-others` · Eqs. 912 and 916, pp. 600 and 601, with Eq. 918, p. 602
-
-- `all-networks` **(chosen)**: Yes. While one network runs, the lowest flows of all count.
-- `only-those-that-run`: No. Then nothing passes by the emitters as long as each network keeps to its own lowest flow.
-
-In 2012: The same equations (Eqs. 972 and 974, p. 582, and Eq. 976, p. 583).
 
 Status: No official answer known.
 
@@ -13647,15 +13644,6 @@ Status: No official answer known.
 
 Status: Read in the same sheet.
 
-### Does a unit with constant flows let water evaporate fully or not at all, or in part?
-
-[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `hysteresis` · Table 61, p. 346 (Δθi1, Δθi2) and p. 351 (θhum_1 to θhum_4 and ξhum), with pp. 363 and 366
-
-- `one-limit` **(chosen)**: Fully or not at all, by the one condition of p. 363.
-- `in-part`: In part, by the share ξhum of the table, for which no equation is printed.
-
-Status: Settled by the equations.
-
 ### If a generator stands for several equal machines, are Pngen and the powers of the tower those of one or of all?
 
 [Pumps and fans of a cooling tower](components/cooling-tower-electricity.yaml), `equal-machines` · Eqs. 1402, p. 919, 1449 and 1450, p. 928, against Eq. 1018, p. 674
@@ -13676,7 +13664,7 @@ Status: No official answer known. No effect with one machine.
 
 In 2012: The same equation (p. 623).
 
-Status: No official answer known.
+Status: No official answer known for this sheet.
 
 ### Which difference applies if the machine rested in the hour before, or took heat from the water?
 
@@ -13689,15 +13677,6 @@ Status: No official answer known.
 In 2012: Equation 1282 (p. 876) has ΔθCond_FR, and no lines below it.
 
 Status: No official answer known.
-
-### What if a group is delivered with a little heating, such as one towel heater?
-
-[Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `group-with-some-heating` · The remark in bold on p. 1003, with article 45 of the arrêté du 4 août 2021
-
-- `its-own-heating` **(chosen)**: It has heating, so it does not get the default. Its emitters then provide the whole heating of the group. See the reading rooms-without-heating of equivalent-emitter-of-a-group.
-- `default-in-the-other-rooms`: The rooms without heating get the default convectors, beside the heating that is there. Table 265 would then not hold, because its convectors heat the whole group.
-
-Status: No official answer known. Uncertain for a home where only the bathroom is heated.
 
 ### For which uses does the chapter hold?
 
@@ -13963,15 +13942,6 @@ In 2012: The same numbers (p. 635) and the same condition (p. 654).
 
 Status: No official answer known.
 
-### Does the cascade for cooling begin with its own demand, or with what the hot water left?
-
-[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `one-start-for-all-services` · Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
-
-- `its-own-demand` **(chosen)**: With its own demand. The step is done again for each service.
-- `what-hot-water-left`: With what the last heater of the loop for hot water left, because the step is printed only once. This is not calculated here.
-
-Status: The text itself settles it.
-
 ### Without priority, who gives the part of a machine that is too weak in this hour or has no time left?
 
 [What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `part-of-a-machine-that-is-too-weak` · Eq. 1023, p. 676, with Eq. 1028, p. 677
@@ -14025,15 +13995,6 @@ Status: No official answer known.
 In 2012: The same modes (p. 635) and the same rule for tanks (p. 652).
 
 Status: No official answer known on how they share the demand. That the backup counts is answered by FAQ RE2020 230 of the ministry (20 October 2026).
-
-### Does the cascade for heating begin with its own demand, or with what the hot water left?
-
-[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `one-start-for-all-services` · Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
-
-- `its-own-demand` **(chosen)**: With its own demand. The step is done again for each service.
-- `what-was-left-before`: With what the last heater or cooler of the loop before left, because the step is printed only once. This is not calculated here.
-
-Status: The text itself settles it.
 
 ### Does a heater for hot water work outside its months if there is demand?
 
@@ -14156,17 +14117,6 @@ In 2012: Tables 193 to 195, pp. 882–886, are the same.
 
 Status: No official answer known.
 
-### What is the load for heating if hot water took the whole hour?
-
-[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `no-time-left` · Eq. 1470, p. 937, with p. 677
-
-- `refused` **(chosen)**: There is no run. The formula divides by 0.
-- `load-of-zero`: The load and all energies are 0, and the whole demand is left over. This is not calculated here.
-
-In 2012: Eq. 1307, p. 884, divides by it too.
-
-Status: Page 677 settles it.
-
 ### Do the default ducts of a house grow with the extra flow?
 
 [Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `ducts-of-a-house` · Eqs. 760 and 761, p. 465, against Eq. 421, p. 339, and Table 60, p. 340
@@ -14232,15 +14182,6 @@ Status: No official answer known.
 - `own-programme`: Yes. The element has a demand of its own in that hour.
 
 Status: No official answer known.
-
-### If the machine also heats rooms, does the element cover heat that is missing for the rooms?
-
-[Electric element that helps a heat pump warm the top of a tank](components/element-beside-a-backup-heat-pump.yaml), `element-and-the-heating` · Eq. 3166, p. 1692, with Qrest,ch and Qrest,ecs, p. 1685
-
-- `hot-water-only` **(chosen)**: No, only heat that is missing in the tank.
-- `both`: Yes, the rest of both services.
-
-Status: Settled by the page.
 
 ### Do the efficiency, the load, the time of work and the heat from the source also change when the element works?
 
@@ -14341,15 +14282,6 @@ Status: The text supports the choice.
 - `cooling-too`: Yes, with the same numbers. To calculate it, pass the results as Rat_t_fr.
 
 Status: No official answer known.
-
-### How do the rooms that the stove does not serve enter the shares?
-
-[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `rooms-out-of-reach` · The tables on pp. 533, 534 and 536, against the rule on rooms above 100 m², pp. 532 and 536
-
-- `as-a-fourth-part` **(chosen)**: As a part of their own, with an emitter that heats them alone. The areas are divided by the whole group.
-- `as-printed`: They are left out of the sum below the line. In a house with such rooms the shares then add up to more than 1.
-
-Status: No official answer known. Pages 518 and 1424 support the choice.
 
 ### If more than 100 m² are in reach, which rooms does the stove serve?
 
@@ -14471,16 +14403,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### If the unit stands twice in the list of emitters, how much power and air do its fans have there?
-
-[Which part of a home an air unit without ducts heats](components/emitter-shares-with-an-air-unit.yaml), `unit-in-two-lines` · The table on p. 532, which has two columns for one unit, with Eqs. 812 and 815, pp. 525 and 526
-
-- `divided`: Divide the electric powers and the air flows of its fans between the two lines, in proportion to Rat_s times Rat_t.
-- `one-line` **(chosen)**: Give the unit one line, with a Rat_s_ch of Rat_s_A + Rat_s_B and a Rat_t_ch of Rat_ch_air divided by that sum. Its fans then count once.
-- `twice`: Give both lines the whole values. The fans then count twice.
-
-Status: Settled by p. 532. The formula for one line is algebra.
-
 ### Do the shares also hold when the unit cools?
 
 [Which part of a home an air unit without ducts heats](components/emitter-shares-with-an-air-unit.yaml), `shares-for-cooling` · §8.2.1, p. 530, against Table 81, p. 509, which has Ratt for cooling
@@ -14520,28 +14442,6 @@ Status: Follows from the two equations. No official answer known.
 In 2012: The same three equations (Eqs. 1321 to 1323, p. 895).
 
 Status: No official answer known. No effect if these machines make no hot water.
-
-### What is the electricity for light of a group?
-
-[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `light-of-a-group` · Eq. 2510, p. 1391, which adds a value of each group that no equation gives
-
-- `input-of-the-sheet` **(chosen)**: Wecl, which Table 337 lists as the use of light of the group.
-- `nothing`: It is not defined. Count only the light of car parks and of halls and stairs.
-
-In 2012: Eq. 319, p. 226, adds the light of the group straight from the hourly value.
-
-Status: Settled by Table 337.
-
-### Which use gets the electricity that a boiler takes for its own fan and controls?
-
-[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `own-electricity-of-a-generator` · Sheet 13.4, which does not name it. Table 338, p. 1389, and Eq. 2505, p. 1390
-
-- `use-that-it-serves` **(chosen)**: To heating, cooling or hot water. Give it as electricity with that poste.
-- `pumps`: To the pumps. Give it with the networks of pipes.
-
-In 2012: Eq. 312, p. 224, has networks of pipes only too.
-
-Status: Settled by Annexe II.
 
 ### What is the share of the horizontal windows?
 
@@ -14642,28 +14542,6 @@ Status: No official answer known.
 In 2012: Page 515 adds the same −0.5 K and has no limit.
 
 Status: No official answer known.
-
-### Does an emitter that heats and cools lose the same share behind it in both uses?
-
-[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `one-back-loss-for-both` · Eq. 795, p. 517, with Eq. 810, p. 524
-
-- `one-value` **(chosen)**: Yes. P_per is the value that equivalent-emitter-of-a-group calculates, also for an emitter that only cools.
-- `each-its-own`: No. The surface resistance R_si inside R_i differs between a warm and a cold floor. Not calculated here.
-
-In 2012: Page 515 also has one Pper for heat and cold, and Eq. 874, p. 522, uses it for both. It prints no formula for the loss.
-
-Status: Settled by Eq. 810 for the one value. No official answer known on R_si.
-
-### Is the 0.5 of the thermostat fixed, or a default that a project may replace?
-
-[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `conventional-thermostat` · Table 81, p. 508, which gives limits and a conventional value, and §8.1.3.1.7, p. 518
-
-- `fixed` **(chosen)**: Fixed, for every emitter.
-- `default`: A default. An emitter could have its own value, from 0 to 1. Not calculated here.
-
-In 2012: Page 516 has the same sentence, and Table 77, p. 507, the same limits.
-
-Status: Settled by p. 518.
 
 ### What happens if the shares add up to more than 1?
 
@@ -14837,7 +14715,7 @@ Status: No official answer known.
 
 In 2012: Page 516 has the same sentence on 0.5, and Table 77, p. 507, the same limits. There was no presence detection.
 
-Status: Settled by p. 518 for the 0.5. No official answer known for the −0.15 K.
+Status: Page 518 gives the 0.5 for every control. No official answer known for the −0.15 K.
 
 ### What happens if the shares add up to more than 1?
 
@@ -14890,24 +14768,6 @@ Status: No official answer known.
 - `without-the-hour`: The mass times gravity times the second argument of Eq. 2321, taken as W. That is the work of an hour done in one second.
 
 Status: Algebra. No official answer known.
-
-### Is the mass M carried up and again down, or half of it each way?
-
-[Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `up-and-down` · Step 1, p. 1314, and Eqs. 2318 and 2321, pp. 1315 and 1316
-
-- `whole-each-way` **(chosen)**: All of it up, and as much down.
-- `half-each-way`: Half of it up and half of it down.
-
-Status: No official answer known.
-
-### In which hours are the escalators at rest?
-
-[Electricity of the escalators of a building in one hour, and the share of each zone](components/escalators.yaml), `when-closed` · Page 1315, and step 4, pp. 1316 and 1317
-
-- `no-traffic` **(chosen)**: When T(h) is 0, so nobody rides.
-- `nobody-in-the-zones`: When the timetable of occupation says that all zones with C = 1 are empty.
-
-Status: Settled by p. 1315, if the two timetables agree.
 
 ### What is Pslowspeed for the two directions?
 
@@ -14964,7 +14824,7 @@ Status: No official answer known.
 - `passes-the-air-on` **(chosen)**: No. The air of the device before it passes unchanged, and each humidifier has its own water.
 - `last-equation-counts`: Yes. The supply air is then that behind the fan, and the water in the stale air is 0 in every hour.
 
-Status: Settled by the conservation of energy.
+Status: No official answer known. The conservation of energy allows the chosen option only.
 
 ### Is the efficiency of a humidifier for summer always 80 %, or does the project give it?
 
@@ -14983,15 +14843,6 @@ Status: No official answer known.
 - `each-its-part` **(chosen)**: Each gets an equal part of the demand, and the results are added. Flows, size, pump and nominal power are those of one.
 
 Status: No official answer known. No effect with one exchanger.
-
-### What happens if the water of the ground is not cold enough?
-
-[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `what-the-condition-does` · Eq. 1573, p. 967. No later equation uses Is_On
-
-- `not-used`: Nothing. Only the power decides, and it is never below 0.
-- `it-stops` **(chosen)**: The ground does not cool in this hour.
-
-Status: Settled by pp. 964 and 967.
 
 ### Which mean temperature has the water of the ground in an hour after one without cooling?
 
@@ -15045,7 +14896,7 @@ Status: No official answer known.
 - `only-when-asked` **(chosen)**: No. It runs only if hot water is asked, or was still owed.
 - `always`: Yes, for the time of one draw in every hour of the year, because Eq. 1868 never counts less than 1 draw.
 
-Status: The text settles it for hours without a demand (p. 1134) and for a tank that is too cool (p. 1137). No official answer known for heat that is still owed in an hour without a draw.
+Status: Page 1134 answers it for hours without a demand, and p. 1137 for a tank that is too cool. No official answer known for heat that is still owed in an hour without a draw.
 
 ### How much warmer than the tank is the fluid of the heater?
 
@@ -15070,11 +14921,11 @@ Status: No official answer known for 2020. The previous official text prints the
 
 In 2012: The formula and its four numbers (Eq. 1497, p. 990). Table 219 (p. 989) also has a constant UAhx of 800 W/K, which no formula there uses.
 
-Status: No official answer known for 2020. The previous official text prints the formula.
+Status: No official answer known for this exchanger. The previous official text prints the formula for it.
 
 ### Does the straight line also hold for a tank below 200 or above 2000 litres?
 
-[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `volume-outside-the-two-tanks` · Eq. 1497 of 2012, p. 990
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `volume-outside-the-two-tanks` · Eq. 1497 of 2012, p. 990, and the same line in Eq. 2118, p. 1217, for another exchanger
 
 - `line-goes-on` **(chosen)**: Yes.
 - `value-of-the-nearest-tank`: No. A smaller tank has 1200 W/K and a larger one 12000 W/K.
@@ -15116,17 +14967,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
-
-[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `mean-or-hottest-fluid` · The words “température de fluide primaire”, p. 1149
-
-- `mean` **(chosen)**: The mean of what leaves the heater and what returns.
-- `leaving`: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for an exchanger.
-
-In 2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
-
-Status: No official answer known.
-
 ### Does a heat pump water heater, whose refrigerant pipe is wound around the tank, have this exchanger too?
 
 [Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `condenser-of-a-water-heater` · p. 1147, with pp. 1155 and 1269
@@ -15165,15 +15005,6 @@ Status: No official answer known.
 - `high-flow`: In a home, at the high flow. No formula changes. The caller takes the efficiency at that flow.
 
 Status: No official answer known. Read on the same page.
-
-### Does a rotary exchanger use electricity in an hour in which it stops because of frost?
-
-[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `power-of-an-exchanger-in-frost` · Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
-
-- `as-printed` **(chosen)**: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
-- `nothing`: No. It stands still, as with an open bypass.
-
-Status: No official answer known.
 
 ### Does the function depend on whether people are there, or on whether the heating or the cooling runs?
 
@@ -15240,15 +15071,6 @@ Status: No official answer known.
 - `full-load-of-the-hour`: To the power absorbed at full load in each hour. The power at rest would then change with the weather. This is not calculated here.
 
 Status: No official answer known. No effect on a machine that never mixes.
-
-### What holds for radiators or a heated floor in the structure?
-
-[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `heavier-emitters` · Table 379, p. 1470, and Typo_Emetteur_Ch, p. 1452
-
-- `default-for-water` **(chosen)**: Six minutes, the value for water distribution by default. Pass type 3.
-- `as-sheet-8.23`: The 32 and 19 minutes of Table 216 (p. 809). They would be two more rows. This is not calculated here.
-
-Status: The text itself settles it. No official answer known.
 
 ### What if the correction lifts the smallest load above 1?
 
@@ -15389,17 +15211,6 @@ In 2012: Eqs. 766 and 767, p. 436, divide by the flow too.
 
 Status: Algebra.
 
-### Do the leaks have the density of the air of the group, or that of the colder or warmer air around the ducts?
-
-[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `density-of-the-leaks` · Eq. 648, p. 408, which mixes volumes and does not mention density
-
-- `same-density` **(chosen)**: That of the group. Mixing volumes is then the same as mixing masses.
-- `own-density`: That of their own temperature, at the same share of water. Cold leaks weigh more. Only the mixture changes here, not the mass that passes the fan.
-
-In 2012: Eq. 767, p. 436, is the same.
-
-Status: No official answer known.
-
 ### What does a system give that draws no air from any group?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `system-without-air` · Eqs. 642, 647, 648, 652 and 653, pp. 407 and 408, which all divide by a flow
@@ -15460,24 +15271,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Is a ratio of powers also the share of the heating over the year?
-
-[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `power-as-a-share-of-the-year` · Eq. 2569, p. 1422, against the table on p. 540
-
-- `as-printed` **(chosen)**: Yes. The ratio is the share in every hour.
-- `by-the-table-for-linked-emitters`: No. In mild weather the same power covers more of the need. Page 540 gives an emitter with half of the power needed 0.69 of the heating, or 0.59 in the south (H3).
-
-Status: The text itself settles it.
-
-### If bedrooms in part B and in zone C get warm air, over which of them is the heat loss added up?
-
-[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-losses-of-both-parts` · Eq. 2569, p. 1422, with Tables 352 and 354, pp. 1426 and 1428
-
-- `all-of-them` **(chosen)**: Over all bedrooms with warm air. One share holds in both parts.
-- `each-part-apart`: Over those of each part, so each part has a share of its own.
-
-Status: The text itself settles it.
-
 ### What provides the rest of the heating of part B if there are only the stove and the exchanger, as in Table 350?
 
 [Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `night-rooms-without-another-heater` · Table 350, p. 1424, against Tables 351 and 352, pp. 1425 and 1426
@@ -15496,24 +15289,6 @@ Status: No official answer known.
 - `not-divided`: The text names no fuel. Its wood then has no place among the parts that greenhouse-gas-of-energy needs.
 
 Status: No official answer known. It changes greenhouse gas only, not the energy.
-
-### Does the exchanger change the power, the efficiency or the shares of the stove itself?
-
-[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `stove-beside-its-exchanger` · §16.2.3, p. 1419, with Tables 350 to 354, pp. 1424–1428
-
-- `unchanged` **(chosen)**: No.
-- `cooler-smoke`: Yes. A part of the lost heat becomes useful, so the stove counts with a higher efficiency.
-
-Status: The text itself settles it.
-
-### Does the exchanger also raise the temperature of the air that the ventilation of ALLIANCE blows in?
-
-[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-in-the-supply-air` · Montage 2, p. 1418, with Point 2, pp. 1420 and 1421
-
-- `only-the-emitter` **(chosen)**: No. Its heat reaches the rooms through its emitter only, and the ventilation is calculated as if the exchanger were not there, apart from the power of the fan.
-- `supply-air-too`: Yes. The air enters the bedrooms warmer.
-
-Status: The text itself settles it.
 
 ### How is a house with two stoves and two exchangers calculated?
 
@@ -15560,15 +15335,6 @@ Status: No official answer known.
 - `in-the-rooms`: Yes, all of it, as p. 1338 says for the fans of emitters. To calculate it, follow the option fan-only of the reading heat-of-the-fan of wood-stove for this heater.
 
 Status: No official answer known. It is a matter of a few watts.
-
-### Is the supply fan of ALLIANCE raised by 10 % in every hour?
-
-[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `hours-of-the-ventilation` · Montage 2, p. 1421
-
-- `every-hour` **(chosen)**: Yes, also in summer and while the stove rests.
-- `while-the-stove-burns`: No, only while the exchanger warms the air.
-
-Status: No official answer known.
 
 ### In which unit is the temperature of the smoke?
 
@@ -15625,15 +15391,6 @@ Status: No official answer known.
 - `as-the-exchanger`: With the emitter of the exchanger, class C and 2.0 K, because both blow through the same outlets.
 
 Status: No official answer known.
-
-### What if a bathroom gets warm air too?
-
-[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `bathroom-with-warm-air` · Zone D, p. 1423, with Eq. 2568, p. 1422
-
-- `not-covered` **(chosen)**: The sheet gives no share for it. The bathroom keeps its own heater, with a share of 1.
-- `as-a-bedroom`: Count its area and its heat loss among the bedrooms, with a share of the exchanger in zone D too.
-
-Status: The text itself settles it.
 
 ### Which part of the heat of this emitter goes straight to the air?
 
@@ -15790,15 +15547,6 @@ In 2012: The same line is missing (p. 823).
 
 Status: Shown from the figure. No official correction known.
 
-### What holds for temperatures outside the table?
-
-[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `below-the-table` · Page 908, which refers to sheet 8.23
-
-- `nearest-value` **(chosen)**: The value at the edge of the table stays.
-- `extend-the-line`: The line through the last two temperatures goes on. This is not calculated here.
-
-Status: The text itself settles it. No official answer known.
-
 ### Must the heat for hot water be taken off the heat that goes to the outdoor air?
 
 [Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `heat-for-hot-water-and-the-source` · Eqs. 1399 and 1400, p. 911, with Eqs. 1389 and 1401
@@ -15870,7 +15618,7 @@ Status: No official answer known.
 - `one-for-all`: One for all machines together.
 - `under-hot-water`: One for each, but its electricity counts for hot water. This is not calculated here.
 
-Status: The equation settles the number. No official answer known.
+Status: No official answer known on the use. The number of pumps follows from Eq. 1397.
 
 ### Does a value for Ccp count for an engine that only goes on and off?
 
@@ -15917,15 +15665,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Does the largest useful part for hot water also limit a value that was tested?
-
-[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `cap-on-a-tested-part` · The list on hot water, p. 898
-
-- `False`: No. It limits a declared value only.
-- `True`: Yes, every value.
-
-Status: The text itself settles it. No official answer known.
-
 ### Are these hours legal time, and do they hold on every day?
 
 [Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `clock-of-the-cold-rooms` · The condition on p. 1833
@@ -15949,18 +15688,7 @@ Status: No official answer known.
 
 In 2012: The annex of 2018 prints the same (p. 11).
 
-Status: The text itself settles the power. The flow of 0 is ours.
-
-### Does the pump run for the whole hour if the tank asks for little heat?
-
-[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `pump-with-a-small-demand` · Eqs. 3364 and 3366 to 3372, pp. 1834 and 1835
-
-- `whole-hour` **(chosen)**: Yes. A demand of 1 Wh costs as much electricity as a large one.
-- `time-needed`: It runs for the part of the hour that the heat needs, and rests for the other part.
-
-In 2012: The annex of 2018 prints the same (pp. 11 and 12).
-
-Status: The text itself settles it.
+Status: The power is that of Eq. 3367. The flow of 0 is ours. No official answer known.
 
 ### Who bears the electricity of the compressors that cool the cold rooms?
 
@@ -15972,15 +15700,6 @@ Status: The text itself settles it.
 In 2012: The annex of 2018 has the same result (p. 12).
 
 Status: No official answer known. The formulas leave no other way.
-
-### What happens to heat that the condenser gives and the tank does not ask?
-
-[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `heat-that-nobody-asks` · Eq. 3366, p. 1834
-
-- `thrown-away` **(chosen)**: It goes to the outdoor air through the condenser. It is not kept for a later hour and warms no rooms.
-- `kept`: It is kept for a later hour.
-
-Status: The text itself settles it.
 
 ### Is the heat that is left over asked of the backup, or does the backup look at the tank?
 
@@ -16016,7 +15735,7 @@ Status: No official answer known.
 
 In 2012: The annex of 2018 has the same table and formulas (pp. 8 to 11).
 
-Status: The text itself settles Puissancemax. No official answer known on the power in the name.
+Status: Page 1830 shows what Puissancemax is. No official answer known on the power in the name.
 
 ### Do the pump and the control use electricity if the power of the condenser is 0?
 
@@ -16052,17 +15771,6 @@ In 2012: The loop of the cascade has the same note as the other one (p. 660).
 
 Status: No official answer known. The 2012 text agrees.
 
-### Can the heat of the cooling be more than the machine could give if it worked for the heating?
-
-[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `heat-beyond-the-heating-power` · The second branch of Eq. 979, p. 652
-
-- `no-limit` **(chosen)**: Yes. All that is asked is given, up to the heat that the cooling leaves.
-- `up-to-the-power`: No. The full power for heating is a limit here too, and the rest is asked of the next heater.
-
-In 2012: Eq. 1033, p. 629, is the same.
-
-Status: The text itself settles it.
-
 ### What if the rooms ask for more cold than the machine makes while it works for the heating?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `cold-without-its-own-electricity` · The first branch of Eq. 979, p. 651, and the note in it
@@ -16074,15 +15782,6 @@ In 2012: Eq. 1033, p. 628, has the same note.
 
 Status: No official answer known.
 
-### Is the electricity of an hour with both services shared between heating and cooling?
-
-[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `electricity-under-one-service` · Eq. 979, pp. 651 and 652
-
-- `all-to-one` **(chosen)**: No. All of it counts under the service for which the machine works.
-- `by-the-energy-given`: Yes, by the heat and the cold that it gives.
-
-Status: The text itself settles it.
-
 ### Under which service count the pumps or fans of the source if the machine cooled but works for the heating?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `electricity-at-the-source` · Eq. 1055, p. 687, with Eq. 979, p. 651
@@ -16091,15 +15790,6 @@ Status: The text itself settles it.
 - `under-heating`: Under heating, where the load of the machine is.
 
 Status: No official answer known.
-
-### What is the COP for heating if the heat comes from the cooling?
-
-[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `efficiency-of-heat-that-costs-nothing` · The second branch of Eq. 979, p. 652
-
-- `zero` **(chosen)**: 0, as for a machine that was not called for heating.
-- `not-defined`: There is none, because no electricity counts under heating.
-
-Status: The text itself settles it.
 
 ### Does a group without any tap have this need, in a building that has hot water elsewhere?
 
@@ -16261,24 +15951,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### What is asked of the boiler in the loop?
-
-[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heat-asked-of-the-loop-heater` · Qreq(h) in Eq. 3155, p. 1678
-
-- `losses-of-the-loop` **(chosen)**: What the loop loses in this hour, and 0 if it takes in heat.
-- `losses-and-draws`: The losses and the demand of the groups together.
-
-Status: The text itself settles it.
-
-### Do the computers go on and give their heat when less is asked, or nothing?
-
-[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heat-that-nobody-asks-for` · Page 1678, with p. 1672
-
-- `never` **(chosen)**: No. The boiler gives no more than the loop loses.
-- `always`: Yes. The loop, and then the tank, would get all of its power.
-
-Status: The text itself settles it.
-
 ### Do the auxiliaries count in an hour in which the boiler gives no heat, because the loop loses nothing or the water is too warm?
 
 [Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `auxiliaries-at-rest` · Eq. 3157, p. 1678, with p. 1672
@@ -16297,24 +15969,6 @@ Status: No official answer known.
 - `own-use-of-the-panels`: It is free for the hot water, but solar electricity that it takes counts as used on the spot.
 
 Status: No official answer known.
-
-### Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
-
-[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `cut-off-of-the-internet` · Page 1678, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
-
-- `no` **(chosen)**: No. Only the auxiliaries count.
-- `yes`: Yes, a thousandth of the electricity of the computers.
-
-Status: The text itself settles it.
-
-### Is the pump of the loop one of the auxiliaries of the boiler?
-
-[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `pump-of-the-loop` · Pcirc in Table 398, p. 1676, with Eq. 3150, p. 1674, and Eqs. 1747 and 1749, pp. 1080 and 1081
-
-- `counted-apart` **(chosen)**: No. It counts with the shared pipes, as in every loop. Only a pump of the boiler itself belongs here.
-- `part-of-the-boiler`: Yes. Pass its power here, and 0 to hot-water-pipes-between-groups.
-
-Status: The text itself settles it.
 
 ### How warm is the water that enters a tank if the boiler leaves a part of the losses to it?
 
@@ -16433,17 +16087,6 @@ In 2012: The sheets refer to each other in the same way (pp. 598 and 599).
 
 Status: No official answer known. It changes the losses of the pipes in every hour with flow, and the temperature of the water in hours without flow or with a departure that follows the weather.
 
-### What holds for pipes that carry warm water in winter and cold water in summer?
-
-[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `network-that-heats-and-cools` · Eq. 937, p. 615, with Table 104, p. 617
-
-- `two-networks` **(chosen)**: Describe them twice, once for heating and once for cooling.
-- `one-network`: One network with both functions.
-
-In 2012: The same table (p. 598).
-
-Status: The text settles it.
-
 ### How much of the air touches the coil if the air is as cold as the coil, or colder?
 
 [Cooling and drying the supply air in an air handling unit with a cold coil](components/precooling-coil-of-an-air-unit.yaml), `air-colder-than-the-coil` · Eq. 540, p. 383, which divides by the difference
@@ -16477,42 +16120,6 @@ In 2012: Equation 717, p. 422, takes the air behind the humidifier for the cold 
 
 Status: No official answer known.
 
-### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `who-pays-for-the-computing` · Pages 1667 and 1669, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
-
-- `nowhere` **(chosen)**: No, except the thousandth of Eq. 3146 and the extra losses of a poor supply (Eq. 3142), which are part of the heating. The rest is in no use, no import and no own use of solar electricity.
-- `own-use-of-the-panels`: It is free for the heating, but solar electricity that it takes counts as used on the spot.
-
-Status: The text itself settles it.
-
-### Can the computers work, and warm the room, while nobody asks for heat?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `computers-without-a-demand` · Page 1667
-
-- `never` **(chosen)**: No. Without a demand the radiators are on standby, or off outside the season.
-- `sometimes`: Yes, for example in summer. That heat would then be missing in the calculation of the summer comfort.
-
-Status: The text itself settles it.
-
-### What do the radiators use outside the heating season?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `outside-the-season` · Page 1667, with p. 677
-
-- `nothing` **(chosen)**: Nothing. They are switched off.
-- `standby`: The standby electricity, in every hour of the year.
-
-Status: The text itself settles it, in sheet 8.17.
-
-### Do the radiators give the rooms any heat besides Q_fou while they work?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `losses-in-service` · Eq. 3140, p. 1669, with Table 396, p. 1665
-
-- `none` **(chosen)**: No. phi_vc is always 0.
-- `losses-of-the-supply`: Yes. The losses of the supply and the auxiliaries come on top.
-
-Status: The text itself settles it.
-
 ### Is the standby electricity also the electricity of the auxiliaries of the heater, Waux,pro?
 
 [Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `standby-as-an-auxiliary` · Table 396, p. 1665, with pp. 659, 677 and 959
@@ -16521,15 +16128,6 @@ Status: The text itself settles it.
 - `yes`: Yes. It is given once more as Waux,pro. The yearly electricity of auxiliaries then holds it.
 
 Status: No official answer known.
-
-### Does a power supply above 95 % lower the electricity that counts?
-
-[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `better-supply-than-the-reference` · Eq. 3142, p. 1669
-
-- `no` **(chosen)**: No. Its losses count as 0.
-- `credit`: Yes. The difference is negative and lowers the other terms.
-
-Status: The text itself settles it.
 
 ### What is the load of the radiators?
 
@@ -16548,26 +16146,6 @@ Status: No official answer known. Sheet 8.18 supports the choice.
 - `all-electricity`: For all electricity. It is 1 in service, as for every electric radiator.
 
 Status: No official answer known. The table supports the choice.
-
-### Who bears the electricity of the machines that cool the food?
-
-[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `electricity-of-the-refrigeration` · 16.24 as a whole, with the results on pp. 1846 and 1851
-
-- `not-counted` **(chosen)**: Nobody. The heat is free but for the pump of the exchanger, and the machines are counted nowhere.
-- `a-share-for-the-heat`: The hot water and the heating pay for a part of it. No page says how much.
-
-In 2012: The annex for Th-BCE 2012 has the same results (pp. 10 and 16).
-
-Status: No official answer known. The formulas leave no other way.
-
-### What happens to heat of the condensers that the tank does not ask?
-
-[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `heat-that-nobody-asks` · Steps E4 and C3, pp. 1850 and 1854
-
-- `lost` **(chosen)**: It is not used. It is not kept for a later hour and warms no rooms.
-- `kept`: It is kept for a later hour.
-
-Status: The text itself settles it.
 
 ### Is hour 7 of the table the hour that ends at 7 or the one that starts at 7?
 
@@ -16614,17 +16192,6 @@ Status: No official answer known.
 In 2012: The annex for Th-BCE 2012 prints 3.0 in the same table (p. 5).
 
 Status: No official answer known for 2020. The previous official text prints it.
-
-### Is heat that the tank could not give asked again in the next hour?
-
-[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `heat-left-over` · Qw_sto_unit_report, pp. 1839 and 1847
-
-- `by-the-hot-water-tank` **(chosen)**: Only through the hot water tank, which stays cooler and asks for more. Nothing is added here.
-- `added-here`: It is added to the demand of the next hour, as in the sheet on heat pumps around a tank (p. 1805).
-
-In 2012: The annex for Th-BCE 2012 prints the same first box (p. 11).
-
-Status: The step itself settles it. No official answer known.
 
 ### Which temperature of the heating networks must the tank exceed?
 
@@ -16712,7 +16279,7 @@ Status: No official answer known.
 - `nothing` **(chosen)**: No. It counts for 0.
 - `takes-off`: Yes. The sum is that of 14 − Te over the hours of the season, with its sign.
 
-Status: No official answer known. Settled by the heating of the year, which the hours must add up to.
+Status: No official answer known. The hours must add up to the heating of the year, and only the chosen option does that.
 
 ### Do the ducts of the columns have the radius of 80 mm too?
 
@@ -16905,7 +16472,7 @@ Status: No official answer known.
 - `zero` **(chosen)**: 0.
 - `as-printed`: Below 0.
 
-Status: No official answer known. Settled by the condition on p. 1777.
+Status: No official answer known. The condition on p. 1777 fits the chosen option only.
 
 ### Does the house need heat in a cold hour outside the heating season?
 
@@ -17077,15 +16644,6 @@ In 2012: Eq. 652, p. 411, has this formula in the same sheet.
 
 Status: Read in sheet 6.5 and in the previous official text.
 
-### What if a group has several ducts on one side, with different lengths or insulation?
-
-[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `several-ducts-in-a-group` · The indices g and s in Eqs. 395, 469 and 470, pp. 360 and 374, with the note on p. 340
-
-- `each-on-its-own` **(chosen)**: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
-- `taken-together`: They count as one duct, with their total flow and area. No formula changes.
-
-Status: Settled by the text.
-
 ### Who gets the electricity of an hour in which the unit blows no air into any group?
 
 [Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `hour-without-air` · Eq. 570, p. 386, which divides by the flow
@@ -17119,26 +16677,6 @@ Status: Algebra.
 In 2012: Eq. 672, p. 415, has this formula in the same sheet.
 
 Status: Read in sheet 6.5 and in the previous official text.
-
-### What if a group has several ducts on one side, with different lengths or insulation?
-
-[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `several-ducts-in-a-group` · The indices g and s in Eqs. 395 and 562, pp. 360 and 385, with the note on p. 340
-
-- `each-on-its-own` **(chosen)**: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
-- `taken-together`: They count as one duct, with their total flow and area. No formula changes.
-
-Status: Settled by the text.
-
-### Which calculations use this sheet?
-
-[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `calculations-that-use-it` · §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
-
-- `consumption-and-summer` **(chosen)**: Consumption, and the summer indicator Th-D for the air that it blows in. The Bbio does not. No formula changes.
-- `consumption-only`: Only consumption. Th-D then has the imaginary system of the Bbio.
-
-In 2012: Page 431 names only the calculation of the Cep.
-
-Status: No official answer known.
 
 ### At which flow is the power of the fan entered, that of the inlets or that of the fan with excess and leaks?
 
@@ -17250,26 +16788,6 @@ In 2012: Page 437 has no density of the fresh air.
 
 Status: No official answer known.
 
-### Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
-
-[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `system-in-th-d` · §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
-
-- `installed` **(chosen)**: The installed one, as for consumption. This component applies.
-- `as-the-bbio`: That of the Bbio. Use bbio-ventilation-flows and bbio-ventilation instead of this component.
-
-Status: No official answer known.
-
-### Does Cdep also multiply the mean flow Qvarepspec of an assessment, or does that flow already include the excess?
-
-[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `excess-on-an-assessed-flow` · Table 58 and Eq. 412, p. 338, with note 4, p. 337
-
-- `multiply` **(chosen)**: Cdep multiplies it like any other flow.
-- `already-included`: It is included. Cdep is 1 for an outlet with such a flow.
-
-In 2012: Page 377 has a note like note 4. In Table 59, p. 379, the third line covers all products with an assessment, not only those that follow humidity.
-
-Status: No official answer known.
-
 ### Are the ducts free of leaks when their own outlet draws no air, or only when the whole network draws none?
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `outlet-without-flow` · The condition qrep,dep = 0, p. 339, whose flow has the index of the group and the system
@@ -17347,24 +16865,6 @@ In 2012: Table 61, p. 381, has the same two words. Page 380 has no choice betwee
 
 Status: No official answer known.
 
-### Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
-
-[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
-
-- `as-in-other-hours` **(chosen)**: Yes. The leaks are the same in every hour.
-- `none`: No. Ducts in which no air moves have no pressure.
-
-Status: No official answer known.
-
-### Do ducts leak at the extra flow if they carry no air in other hours?
-
-[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `leaks-of-a-side-used-for-extra-flow-only` · Eq. 775, p. 468, against p. 339
-
-- `none` **(chosen)**: No. The leaks are those of sheet 6.2, which are 0 there.
-- `at-the-usual-pressure`: Yes, at the pressure of Table 60.
-
-Status: The pages lead to the choice. No official answer known.
-
 ### Which components must be certified for the lower excess of 1.15?
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `components-that-are-certified` · Table 58, p. 338
@@ -17373,15 +16873,6 @@ Status: The pages lead to the choice. No official answer known.
 - `whole-system`: All of them, with the fan and the air inlets. No formula changes. The caller gives default if one is not certified, and the flow is then 13 % higher.
 
 Status: No official answer known.
-
-### Does the cold that dries the air count in the need that sets the speed?
-
-[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `need-to-dry-the-air` · Eq. 812, pp. 525 and 526, with Eq. 828, p. 529
-
-- `without` **(chosen)**: No. Only the need of Eq. 810 counts.
-- `with`: Yes, the sum of Eq. 828 counts. Not calculated here.
-
-Status: Settled by the order of the sheet.
 
 ### Does a fan react to a need, or a restart, for a use that its emitter does not have?
 
@@ -17486,15 +16977,6 @@ In 2012: Table 124, p. 702, is the same.
 
 Status: No official answer known.
 
-### What does the appliance use outside the heating season?
-
-[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `outside-the-season` · Eq. 1156, p. 724, with p. 677
-
-- `nothing` **(chosen)**: Nothing. It is switched off.
-- `as-at-rest`: The electricity of an hour without demand, with that of a pilot light.
-
-Status: The text itself settles it, in sheet 8.17.
-
 ### Is a water heater that works alone connected all the time, or can it be shut off?
 
 [Gas water heater, with or without a tank](components/gas-water-heater.yaml), `connection-of-a-single-heater` · idraccord_gnr in Table 123, p. 711, and p. 724
@@ -17503,17 +16985,6 @@ Status: The text itself settles it, in sheet 8.17.
 - `permanent`: It stays connected, and loses heat in every hour of the day.
 
 In 2012: Page 696 has the same two cases, in the same words.
-
-Status: No official answer known.
-
-### Is a gas heater with a tank calculated as a heater that gives its heat at once, or with the sheets of the tanks?
-
-[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `heater-with-a-tank` · Table 124, p. 715, and §8.20.3.7, p. 721, against p. 673
-
-- `as-one-heater` **(chosen)**: As one heater, here. The loss at rest is that of the whole appliance, tank included.
-- `tank-and-burner`: As a tank with a burner, with tank-draw and the components around it. This is not calculated here.
-
-In 2012: Table 111, p. 681, lists the type in the same way.
 
 Status: No official answer known.
 
@@ -17528,17 +16999,6 @@ Status: No official answer known.
 In 2012: Table 121, p. 701, is the same.
 
 Status: No official answer known.
-
-### What does the heater do if the water should be hotter than 100 °C?
-
-[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `water-above-the-highest-temperature` · §8.20.3.2.1 and Eq. 1119, p. 716
-
-- `refused` **(chosen)**: Such an installation is refused.
-- `limited`: The heater works at 100 °C. The domain excludes this.
-
-In 2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature of water heaters was 70 °C.
-
-Status: The text itself settles it.
 
 ### What is the electric power at rest if it is not known?
 
@@ -17573,17 +17033,6 @@ In 2012: Eq. 1170, p. 696, is the same as Eq. 1157.
 
 Status: No official answer known.
 
-### What if the efficiency is known from a test or from the maker, but not certified?
-
-[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `value-without-a-certificate` · The two ways on p. 721, against the four on pp. 719–720
-
-- `default` **(chosen)**: It is not used. The default counts.
-- `lowered`: It is lowered as for a gas radiator, to 0.9 or 0.8 times the value. Pass the result as if it were certified.
-
-In 2012: Page 692 has the same two ways.
-
-Status: No official answer known. The page is clear on the ways. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
-
 ### Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?
 
 [Gas water heater, with or without a tank](components/gas-water-heater.yaml), `unknown-walls` · idpertes_parois in Table 123, p. 712, and Table 131, p. 725
@@ -17595,24 +17044,6 @@ In 2012: Table 117, p. 697, names no default either.
 
 Status: No official answer known.
 
-### What does the heater use on a day on which no water is heated?
-
-[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `day-without-hot-water` · §8.20.3.8.2, p. 724, with p. 674
-
-- `nothing` **(chosen)**: Nothing. It is switched off.
-- `as-at-rest`: The losses and electricity of an hour without demand.
-
-Status: The text itself settles it, in sheet 8.17.
-
-### What did the heater do before the first hour of the calculation?
-
-[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `first-hour` · Table 123, p. 713
-
-- `nothing` **(chosen)**: Nothing. Pass 0 for the state.
-- `warm-up`: What a calculation of the hours before gives. Pass those values.
-
-Status: The text itself settles it.
-
 ### What is left if the heater gave a little more than it was asked, only through rounding?
 
 [What a heater is asked for in one hour](components/generation-control.yaml), `remainder-of-rounding` · Eq. 1028, p. 677
@@ -17621,17 +17052,6 @@ Status: The text itself settles it.
 - `as-printed`: The small negative number. The next demand is then lower by it.
 
 Status: Our choice. It changes no result by more than rounding.
-
-### What happens to heat that is still missing when the heater is switched off for the season?
-
-[What a heater is asked for in one hour](components/generation-control.yaml), `demand-outside-the-season` · pp. 674 and 677, with Eq. 1028, p. 677
-
-- `it-waits` **(chosen)**: It stays, hour after hour, until the heater works again.
-- `it-is-dropped`: It is dropped. While the heater is off, nothing is taken over from the hour before.
-
-In 2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
-
-Status: No official answer known.
 
 ### What is left over before the first hour of the calculation?
 
@@ -17685,18 +17105,6 @@ Status: No official answer known.
 - `given-for-nothing`: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again. Pass Q_req_tot_ar less Q_rep of heat-of-several-heaters here as Q_fou_1.
 
 In 2012: The rule is not between Eqs. 1052 and 1053, p. 649.
-
-Status: No official answer known.
-
-### What does an hour in which the heating restarts do to the count?
-
-[Energy and warnings of all heaters together](components/generation-totals.yaml), `hour-of-a-restart` · Eq. 1059, p. 688
-
-- `back-to-zero` **(chosen)**: It sets it back to 0, as printed, also when hot water is missing.
-- `left-out`: Nothing. If heat is missing the count waits and goes on after the restart.
-- `for-heating-only`: It sets it back to 0, unless hot water is missing.
-
-In 2012: Eq. 1101, p. 671, has no exception for a restart.
 
 Status: No official answer known.
 
@@ -18012,15 +17420,6 @@ Status: No official answer known. It matters on a few days around the end of a m
 
 Status: No official answer known. No effect without stronger ventilation.
 
-### Does the electricity of the pump count for a unit that only blows air in?
-
-[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-of-a-unit-that-only-blows-air-in` · Pages 409 and 448, against Eqs. 645 and 646
-
-- `added` **(chosen)**: Yes. Add it to the electricity of the fan.
-- `left-out`: No. Those equations hold the fan only.
-
-Status: Settled by p. 448, although no equation of that sheet shows it.
-
 ### What if the pump runs in an hour in which no unit takes air?
 
 [Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-without-air` · Eqs. 746 to 749, pp. 447 and 448
@@ -18030,17 +17429,6 @@ Status: Settled by p. 448, although no equation of that sheet shows it.
 - `pump-rests`: The pump stops when there is no air.
 
 Status: No official answer known. No effect while air flows, as in homes, whose ventilation always runs.
-
-### Is a mass flow that of dry air or of moist air?
-
-[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air` · Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
-
-- `dry-air` **(chosen)**: Dry air. The flows are used as they are given.
-- `moist-air`: Moist air. Divide each flow by 1 + omega_ma to get the dry air that Eqs. 333 and 337 need.
-
-In 2012: Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
-
-Status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text gives flows in dry air too.
 
 ### What if the humidity of outdoor air comes out below zero?
 
@@ -18341,15 +17729,6 @@ In 2012: The same equation (Eq. 1071, p. 657).
 
 Status: No official answer known.
 
-### Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
-
-[Temperature of the air that a heat pump draws on](components/heat-pump-air-source.yaml), `hour-of-the-stale-air` · Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
-
-- `last-result` **(chosen)**: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
-- `first-result`: Always that of the first, with the rooms at the end of the hour before.
-
-Status: No official answer known. It matters only for balanced-ventilation-with-a-heat-pump, and there the text says it.
-
 ### What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?
 
 [Temperature of the air that a heat pump draws on](components/heat-pump-air-source.yaml), `air-of-a-heated-room` · p. 919, with the kinds of source in Table 243, p. 915, and “air ambiant”, p. 786
@@ -18519,17 +17898,6 @@ Status: No official answer known.
 
 Status: No official answer known. No effect on a machine with one service, or on other air.
 
-### Which COP has the compressor at its minimum load, when it goes on and off there?
-
-[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `cop-at-the-minimum-load` · COPLRcontmin_net in Eq. 1313, p. 817
-
-- `end-of-the-line` **(chosen)**: That of Eq. 1308 at the minimum load, the COP of the compressor alone at full load times CCP_net.
-- `whole-machine`: The COP of the whole machine at that load, COPpc × Ccp.
-
-In 2012: The same name without an equation (Eq. 1218, p. 788).
-
-Status: No official answer known. The nomenclature and Eq. 1308 point the same way.
-
 ### What holds for a compressor that can slow down, but whose smallest load is full load?
 
 [Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `minimum-load-of-1` · Eq. 1308, p. 817, with LRcontmin on p. 751
@@ -18579,17 +17947,6 @@ Status: No official answer known.
 - `at-most-1`: The minimum load is 1.
 
 In 2012: The method takes both values as they are entered. It has no status and no correction for them (pp. 715, 787 and 788).
-
-Status: No official answer known.
-
-### Does the check of the data also hold for a machine that only switches on and off?
-
-[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `check-of-an-on-off-machine` · Section 8.23.3.6.4, p. 810, with Figure 224, p. 1690
-
-- `for-all` **(chosen)**: Yes, with 1 for the minimum load and for Ccp. The share at rest can then be 0.3 at most.
-- `only-if-it-can-slow-down`: No. The two other numbers are defined only for a compressor that can slow down.
-
-In 2012: A similar check of the same data, with the power of each hour in place of 0.3 times the power at the pivot (p. 787). It stands in the part on compressors that can slow down.
 
 Status: No official answer known.
 
@@ -18715,15 +18072,6 @@ Status: No official answer known. The figure agrees with the choice.
 
 Status: No official answer known.
 
-### What are the cells of the final table that lie outside the temperatures of the results?
-
-[The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test](components/heat-pump-of-a-ventilation-unit.yaml), `outside-the-calculated-temperatures` · Step 3, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
-
-- `value-at-the-edge` **(chosen)**: The value at the edge.
-- `lines-continued`: The value from the lines of Eqs. 3275 and 3276, taken further.
-
-Status: Settled by the reference of the page.
-
 ### Is the heat of the supply fan a part of the heat that the test gives to the heat pump?
 
 [The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test](components/heat-pump-of-a-ventilation-unit.yaml), `heat-of-the-supply-fan` · Eqs. 3271 to 3273, p. 1732
@@ -18809,15 +18157,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### The tool takes 90 °C as highest temperature of the tank and 0 as height of the exchanger. Do they also hold in the year?
-
-[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `highest-temperature-and-height` · The table on p. 1280, against the list on pp. 1287–1289 and Table 281, p. 1088
-
-- `from-the-product` **(chosen)**: No. Enter those of the product, as for every tank.
-- `as-in-the-tool`: Yes. Pass 90 °C as theta_max and 0 as hrel_ech.
-
-Status: No official answer known.
-
 ### What of an electric element inside the water heater, which the test keeps off?
 
 [Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `electric-element-in-the-tank` · p. 1270 and Table 304, p. 1271
@@ -18838,17 +18177,6 @@ Status: No official answer known.
 In 2012: Page 875 has the same two lines and says nothing about 0.
 
 Status: No official answer known.
-
-### Which sign has the difference if the machine changes from heating to cooling, or if one machine heats while another cools?
-
-[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `sign-for-several-modes` · The two lines below Eq. 1427, p. 923, with Eqs. 1404, p. 919, and 1440, p. 926
-
-- `sum-of-the-hour-before` **(chosen)**: That of the heat of all machines in the hour before, as printed. All machines get the same temperature.
-- `own-mode-of-this-hour`: Each machine gets the sign of what it does in this hour. Not calculated here, because Eq. 1440 gives one temperature to all.
-
-In 2012: Page 875 has the same two lines.
-
-Status: The equations settle it as printed. No official answer known on whether these cases were meant. No effect on a machine that only heats.
 
 ### Which kind of source is the water of the sea or of a lake?
 
@@ -18948,17 +18276,6 @@ Status: No official answer known.
 In 2012: Page 512 has the same two sentences and names only Bbio and Th-C.
 
 Status: No official answer known. Uncertain.
-
-### Does heating that reacts to people in the room lower the setpoint in Th-B?
-
-[Heat or cold that a group needs in one hour](components/heating-and-cooling-need.yaml), `presence-detection` · Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
-
-- `never` **(chosen)**: No.
-- `if-the-project-has-it`: Yes, by 0.15 K. To calculate it, pass delta_presence_eq_ch = -0.15.
-
-In 2012: Eq. 864, p. 518, has no such term.
-
-Status: No official answer known. Pages 168 and 513 support the choice.
 
 ### What happens in a group that needs heat or cold and whose emitters cannot give it, or not all of it?
 
@@ -19147,17 +18464,6 @@ Status: No official answer known.
 - `not-recovered`: No. Pass 0 to recovered-losses.
 
 In 2012: The same sentences and equations (pp. 964 to 966). We did not look up the sheet on recovered heat.
-
-Status: No official answer known.
-
-### Does a negative need for hot water count as a draw?
-
-[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `negative-need` · Eq. 1731, p. 1073
-
-- `as-printed` **(chosen)**: Yes. Every need other than 0 is a draw, however small.
-- `only-above-0`: No. Only a need above 0 is a draw, in this hour and in the one before.
-
-In 2012: The equation has the same test (p. 955).
 
 Status: No official answer known.
 
@@ -19402,18 +18708,7 @@ Status: No official answer known.
 
 In 2012: Table 108, p. 672, and Eq. 1111, p. 674, are the same.
 
-Status: No official answer known.
-
-### What is the working time for hot water of a heater for rooms?
-
-[Electric heater for rooms or for hot water](components/joule-generator.yaml), `working-time-when-heating` · Eq. 1071, p. 692
-
-- `zero` **(chosen)**: 0. It gives no hot water.
-- `equal-to-the-load`: The load, as if Eq. 1071 held for both uses.
-
-In 2012: Eq. 1113, p. 674, stands under hot water too.
-
-Status: No official answer known. The table agrees.
+Status: No official answer known for this sheet.
 
 ### What does the heater do if the demand is below 0?
 
@@ -19502,15 +18797,6 @@ Status: No official answer known.
 
 Status: Shown from the equations. No official correction known.
 
-### Does the light of the cabin go out while the lift waits?
-
-[Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `timer-of-the-light` · Tempec, p. 1300, and Eqs. 2274 to 2276, p. 1304
-
-- `always-on` **(chosen)**: Not by default. The light is a part of Pti, and Pti does not fall if nothing is known.
-- `timer`: Yes, after Tempec. To calculate it, take first-step with Pti as by default, dP1 = Pec and T1 = 120 s.
-
-Status: Settled by the note on p. 1304. What the time is for is not known.
-
 ### What about a lift between two levels only?
 
 [Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `two-levels` · Table 309, p. 1297
@@ -19539,15 +18825,6 @@ Status: No official answer known on this sheet. FAQ RE2020 008 of the ministry (
 
 Status: No official answer known.
 
-### What does a zone that no lift serves add?
-
-[Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `zone-without-a-lift` · Eqs. 2282, 2296 and 2305, pp. 1305, 1306 and 1308
-
-- `as-printed`: Zero divided by zero. Leave such zones out.
-- `nothing` **(chosen)**: Nothing.
-
-Status: Settled by the meaning of C(i,z).
-
 ### What about a lift in a house?
 
 [Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `lift-in-a-house` · Table 310, pp. 1300 and 1301
@@ -19556,15 +18833,6 @@ Status: Settled by the meaning of C(i,z).
 - `as-a-flat`: It counts as a lift in a block of flats. To calculate it, give the use 2.
 
 Status: No official answer known.
-
-### What does ScVeille decide?
-
-[Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `flag-of-the-standby` · Pages 1295 and 1296, and the rules on p. 1304
-
-- `the-rules-decide` **(chosen)**: Nothing. What is known of the five numbers decides, by the rules of p. 1304.
-- `all-or-nothing`: With 0 all five numbers take their default, also those that are known. To calculate it, give nothing for veille_connue.
-
-Status: Settled by p. 1304, unless somebody gives 0 together with known numbers.
 
 ### What does a lift use if its zones have no people?
 
@@ -19592,15 +18860,6 @@ Status: No official answer known.
 - `stays` **(chosen)**: A mass that exchanges no heat keeps its temperature. Its heat flow is 0.
 
 Status: Algebra. No effect on the heat flows.
-
-### Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
-
-[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `start-of-the-14-day-mean` · Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
-
-- `as-printed` **(chosen)**: 19 °C.
-- `same-as-the-others`: 18 °C, taking 19 as a slip.
-
-Status: No official answer known.
 
 ### Which run of the hour gives the daily temperature that goes into the means?
 
@@ -19691,17 +18950,6 @@ Status: No official answer known.
 - `counted`: Yes. Add them to L_vc.
 
 In 2012: The same words (pp. 553 and 566).
-
-Status: No official answer known.
-
-### What happens to the other half of the pump's electricity?
-
-[Heat lost by the heating pipes of a group, and electricity of their pump](components/losses-of-the-heating-pipes.yaml), `rest-of-the-pump` · Eqs. 879 and 880, p. 586
-
-- `lost` **(chosen)**: It is lost.
-- `warms-the-water`: It warms the water, and the heaters give that much less.
-
-In 2012: The same equations (Eqs. 942 and 943, p. 570).
 
 Status: No official answer known.
 
@@ -19829,18 +19077,6 @@ In 2012: The same equation (Eq. 968, p. 581).
 
 Status: No official answer known.
 
-### Which density is ρi,g?
-
-[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `density-of-the-air` · Eqs. 622 and 627, p. 399. Table 63 does not list it
-
-- `moist` **(chosen)**: That of Eq. 132 (p. 142), from the temperature and the humidity of the group at the end of the previous hour.
-- `reference`: The 1.2 kg/m³ of Table 21.
-- `dry`: That of Eq. 656 (p. 408), from the temperature alone.
-
-In 2012: Eqs. 749 and 754, p. 430, print the same symbol.
-
-Status: No official answer known.
-
 ### What does each group get of the electricity of a fan that serves several groups?
 
 [Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `fan-for-several-groups` · §6.4.4.1 and §6.4.4.2, p. 399, against Eqs. 642 and 646, pp. 407 and 408
@@ -19959,17 +19195,6 @@ Status: No official answer known.
 In 2012: Eq. 823, p. 456, is the same.
 
 Status: Algebra.
-
-### Is Acond,rep in Eq. 712 the area of one duct or of all identical ones?
-
-[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `area-that-loses-heat` · Eq. 712, p. 428. Table 65 does not list Acond,rep
-
-- `one-duct` **(chosen)**: That of one duct, the Acond of the leaks.
-- `all-ducts`: That of all identical ducts.
-
-In 2012: Eq. 826, p. 456, is the same.
-
-Status: Settled by Eq. 709.
 
 ### Is the power that of one fan, or of all fans of identical ducts?
 
@@ -20193,15 +19418,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Which class has a window with no road in range and outside all airport zones?
-
-[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `no-source-near` · The sheet as a whole, pp. 245 to 250
-
-- `BR1` **(chosen)**: BR1.
-- `no-class`: None. The sheet does not apply.
-
-Status: Settled by the last rows of the tables.
-
 ### Which class has a window of a room where people only pass through?
 
 [How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `rooms-of-passing-occupation` · The last line of §5.11.2.1, p. 245
@@ -20223,17 +19439,6 @@ Status: No official answer known.
 - `the-order`: The order. A window is BR3 where that order asks for more than 30 dB of sound insulation.
 
 Status: No official answer known.
-
-### Are 7 and 22 numbers of hours in the table or times on the clock?
-
-[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `hours-7-and-22` · Eq. 52, p. 62, with the calendar on p. 56
-
-- `numbers` **(chosen)**: Numbers of the table. An absence by day starts at 6 h or later and ends at 22 h or earlier.
-- `start-of-the-hour`: Times at which the hour starts. It then starts at 7 h or later and ends at 23 h or earlier.
-
-In 2012: Eq. 44, p. 68, has the same loops.
-
-Status: The numbering of p. 56. No official answer known.
 
 ### How many dwellings has a zone of houses?
 
@@ -20301,17 +19506,6 @@ In 2012: Page 62 prints the same table of iterations from 0, and Table 50, p. 33
 
 Status: No official answer known. The choice moves both ends of the growing season by one hour. The formulas stay the same.
 
-### What is b_voute for a wall that leads outdoors?
-
-[Opaque walls of a group](components/opaque-walls.yaml), `sky-without-a-buffer` · §5.17.3.2, p. 291
-
-- `as-printed`: The only value printed is 0. Taken for every wall, no wall would ever exchange heat with the sky.
-- `one-without-a-buffer` **(chosen)**: 0 holds for a wall next to a buffer space. Any other wall has 1.
-
-In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
-
-Status: No official answer known.
-
 ### How does a floor above a crawl space or an unheated cellar enter, or a wall against the ground?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `ground-crawl-space-or-cellar` · §5.17.3.2, p. 291, with the Th-Bat rules (Annexe IV), §1.4.3, p. 20, and §§4.3.1.2.1 and 4.3.1.2.3, pp. 243 and 253
@@ -20351,17 +19545,6 @@ Status: No official answer known. Two editions have the same gap.
 - `limit-to-saturation`: Take the most that the air can hold at its corrected temperature. Table 1 lists the saturation pressure Pvs and the pressure P, but this sheet prints no formula with them, so this option cannot be calculated here.
 
 In 2012: Page 41 prints the same two formulas, and p. 40 lists Pvs and P, also without a formula on those pages.
-
-Status: No official answer known.
-
-### Does the sky temperature follow the altitude correction of the air temperature?
-
-[Outdoor climate at the site](components/outdoor-climate.yaml), `sky-temperature-at-altitude` · §3.1.3, p. 31, and Table 1, pp. 28–29
-
-- `as-given` **(chosen)**: No. The sky temperature of the file is used unchanged, as p. 31 says of outputs that have the name of an input. The air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
-- `same-difference`: Yes. Keep the difference between sky and air that the file has. Table 1 calls it dTeciel. The text does not print this.
-
-In 2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
 
 Status: No official answer known.
 
@@ -20470,7 +19653,7 @@ Status: No official answer known.
 
 In 2012: Page 1040 says it. Each of the two tanks has one source of heat, and so four zones of equal volume, also the second, although it is called a backup.
 
-Status: No official answer known for 2020. The previous official text settles it.
+Status: No official answer known for 2020. The previous official text has our answer.
 
 ### Do networks at rest count in the highest departure temperature?
 
@@ -20480,17 +19663,6 @@ Status: No official answer known for 2020. The previous official text settles it
 - `only-those-that-run`: No.
 
 In 2012: The same equation (Eq. 967, p. 580) and introduction (p. 572).
-
-Status: No official answer known.
-
-### Does the lowest flow of a network also count while that network is at rest?
-
-[What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `lowest-flow-of-the-others` · Eqs. 903 and 907, pp. 597 and 598, with Eq. 918, p. 602
-
-- `all-networks` **(chosen)**: Yes. While one network runs, the lowest flows of all count.
-- `only-those-that-run`: No. Then nothing passes by the emitters as long as each network keeps to its own lowest flow.
-
-In 2012: The same equations (Eqs. 965 and 967, p. 580, and Eq. 976, p. 583).
 
 Status: No official answer known.
 
@@ -20685,15 +19857,6 @@ Status: Follows from pp. 980 and 985.
 
 Status: No official answer known.
 
-### How much heat goes into the ground if the rooms give off more than the exchanger can pass?
-
-[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `more-heat-than-the-exchanger-can-pass` · Eq. 1634, p. 987, with Eqs. 1640 and 1641
-
-- `all-of-it` **(chosen)**: All of it. The water is warmer in the next hour (Eq. 1600, p. 980).
-- `what-it-can-pass`: What the exchanger can pass.
-
-Status: Settled by p. 986.
-
 ### Which water can the exchanger make if none flows?
 
 [Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `hour-without-flow` · Eqs. 1635 to 1639, p. 987, which divide by the flow, and Eq. 1600, p. 980
@@ -20701,17 +19864,6 @@ Status: Settled by p. 986.
 - `no-drift` **(chosen)**: Water at its set value, so that the next hour begins without a correction.
 - `as-cold-as-the-ground`: Water as cold as the ground, where the equations go when the flow goes to 0.
 - `last-value`: The water of the last hour with a flow. This is not calculated here.
-
-Status: No official answer known.
-
-### What holds for a group that no generation serves?
-
-[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `group-without-a-generation` · The condition above Eq. 840, p. 554
-
-- `own-season` **(chosen)**: It keeps its own season.
-- `refuse`: There is no result, because there is nothing to take a maximum of.
-
-In 2012: The same condition (p. 538).
 
 Status: No official answer known.
 
@@ -20791,7 +19943,7 @@ Status: No official answer known.
 
 In 2012: Its sums run over whole days, and the test is made at the first step of the day (pp. 84 to 91).
 
-Status: The number of hours is settled by the text. Which hour drops out is not.
+Status: The text gives the number of hours, and not which hour drops out. No official answer known.
 
 ### Which cooling need ends the cooling season that a group without cooling is given for its fans and its ventilation?
 
@@ -20944,17 +20096,6 @@ In 2012: Page 55 also admits every slope, and Table 2, p. 44, has the same words
 
 Status: No official answer known.
 
-### Do the trees have their own heights, or those of the horizon?
-
-[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `heights-of-the-trees` · §3.2.3.15.1, p. 50, with Table 2, p. 36
-
-- `their-own` **(chosen)**: The trees have a list of 36 heights of their own.
-- `the-same-list`: Table 2 lists one set of heights γi. Use it for both masks.
-
-In 2012: Table 2, p. 45, and pp. 55 and 56 are the same.
-
-Status: No official answer known.
-
 ### Is the first hour of the year number 0 or number 1?
 
 [Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `number-of-the-hour` · §3.2.3.15, p. 50, and Table 2, p. 36, against pp. 28, 56 and 1325
@@ -20977,29 +20118,6 @@ In 2012: Page 55 also fixes the width at 10°, with 18 sectors, and Table 2, p. 
 
 Status: No official answer known.
 
-### What is dhg, the distance that Eq. 20 takes off the shadow of the overhang?
-
-[Shading of a surface by masks](components/shading-by-masks.yaml), `undefined-distance-of-the-overhang` · Eq. 20, p. 44, against Figure 8, p. 44, Table 2, p. 36, and Eq. 21, p. 46
-
-- `height-of-the-overhang-above-the-surface` **(chosen)**: dhg is dhp, the distance between the surface and the overhang.
-- `distance-of-the-left-fin`: dhg is dpg, because g stands for left elsewhere.
-- `zero`: Take off nothing, as if the overhang touched the surface.
-
-In 2012: Eq. 14, p. 52, prints dhp at this place. The letter changed in 2020.
-
-Status: No official answer known for 2020. The previous official text prints dhp.
-
-### Which direction does alpha give for a distant plane beside a horizontal surface?
-
-[Shading of a surface by masks](components/shading-by-masks.yaml), `direction-of-a-mask-beside-a-flat-surface` · Table 2, p. 35, with Eq. 22, p. 47
-
-- `towards-the-mask` **(chosen)**: The direction in which one sees the mask from the surface. A building south of a flat roof has alpha = 0.
-- `the-side-that-the-mask-shows`: The direction that the mask itself faces. The same building shows the roof its north side and has alpha = 180.
-
-In 2012: The same words in Table 2, p. 44, and the same equation (Eq. 16, p. 54).
-
-Status: No official answer known.
-
 ### What if a distant plane stands in another direction than the surface faces?
 
 [Shading of a surface by masks](components/shading-by-masks.yaml), `mask-in-another-direction` · Eq. 22, p. 47, with Table 2, p. 35
@@ -21019,17 +20137,6 @@ Status: No official answer known.
 - `in-the-shade`: Count equality as shade.
 
 In 2012: Eq. 16, p. 54, has the same gap, p. 47 the same start at 1, and p. 55 the same rule for sectors.
-
-Status: No official answer known.
-
-### Is the total on a horizontal surface taken with or without its masks?
-
-[Shading of a surface by masks](components/shading-by-masks.yaml), `total-on-a-horizontal-surface` · Eq. 26, p. 51, against Table 2, p. 37
-
-- `with-masks` **(chosen)**: Add the three irradiances after shading, those with a star. Each horizontal surface then has its own total.
-- `without-masks`: One value for the whole site, before any shading.
-
-In 2012: Page 57 has no such equation.
 
 Status: No official answer known.
 
@@ -21062,17 +20169,6 @@ Status: The pages lead to the choice. No official answer known.
 - `the-others-take-it`: No. The other tanks share it. Not calculated here, because the page has no formula for it.
 
 In 2012: Page 1075 has the same sentence and the same equation.
-
-Status: No official answer known.
-
-### Does the clock look at the legal time at the start or at the end of the hour?
-
-[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `start-or-end-of-the-hour` · Eq. 182, p. 191, and Table 33, p. 180, with p. 31
-
-- `end` **(chosen)**: At the end. A day from 8 to 18 lasts from 8 to 18 h.
-- `start`: At the start. It then lasts from 9 to 19 h.
-
-In 2012: Page 262 prints the same condition, and Table 39, p. 250, the same range of 1 to 24. Page 41 has the same formula for the hour.
 
 Status: No official answer known.
 
@@ -21149,17 +20245,6 @@ In 2012: Pages 262, 278 and 282 use the two in the same places.
 
 Status: No official answer known. No effect if the scenarios agree.
 
-### Who decides between day and night where someone overrules the automatic control?
-
-[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `day-of-an-overruled-window` · Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
-
-- `the-clock` **(chosen)**: The clock of the automatic control (Eq. 182), as for the other windows.
-- `the-light`: The light on the window and the occupancy (Eq. 183), as for manual management.
-
-In 2012: Pages 262 and 276 are the same.
-
-Status: No official answer known.
-
 ### Which reduction of the light holds for a window that several buffer spaces touch?
 
 [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `several-buffer-spaces` · Eq. 176, p. 187, with Table 33, p. 180, and Table 20, p. 129
@@ -21182,18 +20267,6 @@ In 2012: Page 287 has a simpler rule for summer comfort (Th-E): the first protec
 
 Status: No official answer known.
 
-### Does Table 34 also apply when the group is not in its cooling season?
-
-[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `hot-days-outside-the-cooling-season` · §5.9.3.6, pp. 216 and 217
-
-- `whenever-hot` **(chosen)**: Yes. Only the adaptive comfort period and the day before count. The ordinary value inside max and min (valeur Th-BC) and the light limit Eclman are those of the season.
-- `with-the-hot-summer-row`: Yes, and the ordinary values and the light limit are then those of a hot day in summer, whatever the season.
-- `cooling-season`: No. Only the summer rows of the tables distinguish hot days.
-
-In 2012: Page 287 has another rule for summer comfort, without seasons or hot days.
-
-Status: No official answer known.
-
 ### Does strong wind still raise the blinds when Table 34 applies?
 
 [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `wind-after-a-hot-day` · §5.9.3.6, pp. 216 to 218
@@ -21202,17 +20275,6 @@ Status: No official answer known.
 - `not-raised`: No. Table 34 gives the ratio. An automatic control still raises its own blinds.
 
 In 2012: Page 287 does not mention the wind for summer comfort either.
-
-Status: No official answer known.
-
-### Is the 50 % for roller blinds at night a value or a maximum?
-
-[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `a-ratio-or-a-maximum` · Table 34, p. 218
-
-- `value` **(chosen)**: A value. Homes, offices and teaching print 50 % alone. The blinds are then closed further than the 10 to 20 % of an ordinary night.
-- `maximum`: A maximum, as for the shutters of the same families. The blinds then stay as on an ordinary night.
-
-In 2012: The method has no such table.
 
 Status: No official answer known.
 
@@ -21325,17 +20387,6 @@ In 2012: Eqs. 1732 and 1747 (PDF pp. 1111 and 1120) print the demand too.
 
 Status: No official answer known. The equations are clear.
 
-### Do the rooms lose the heat that a loop colder than the room takes from them?
-
-[Solar collectors that heat a tank of water](components/solar-loop.yaml), `heat-from-a-warmer-room` · Eq. 1964, p. 1168, against Eq. 1973, p. 1170
-
-- `never` **(chosen)**: No. phi_vc is at least 0, as printed.
-- `counted`: Yes, while the pump runs. phi_vc is then negative.
-
-In 2012: Eqs. 1501, p. 1000, and 1509, p. 1002, are the same.
-
-Status: No official answer known. The equation is clear.
-
 ### What happens if the pump runs although the loop would cool the tank?
 
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `loop-that-cools-the-tank` · Eqs. 1965 and 1967, p. 1168, with the conditions of Eqs. 1970 and 1971, p. 1169
@@ -21410,17 +20461,6 @@ Status: No official answer known.
 - `only-inside`: No. Pass 0 for phi_vc to generation-totals if the generation stands outside the heated volume.
 
 In 2012: Eq. 1509, p. 1002, is the same.
-
-Status: No official answer known.
-
-### Is Pc in Eq. 2366 the peak power as entered, or the lower one for the calculation?
-
-[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `peak-power-in-the-efficiency` · Eq. 2366, p. 1350, and the four ways on p. 1349
-
-- `for-the-calculation` **(chosen)**: The lower one, after the factor 0.9 or 0.8.
-- `as-entered`: The one that was entered. The panel then stays a little cooler, because more of the sunlight leaves it as electricity.
-
-In 2012: Pages 1136 and 1137 print the same ways and the same formula, with the same doubt.
 
 Status: No official answer known.
 
@@ -21534,29 +20574,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Is the load for heating or cooling a part of the whole hour or of the time that hot water has left?
-
-[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `load-in-the-time-left` · The updates after the call of the heater, pp. 677 and 680
-
-- `of-the-time-left` **(chosen)**: Of the time that is left. So it is multiplied by that time, as the page prints.
-- `of-the-whole-hour`: Of the whole hour. The loads are simply added.
-
-In 2012: The same line (pp. 657 and 661).
-
-Status: No official answer known.
-
-### In which hours do the fans and pumps of the source count?
-
-[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `hours-in-which-it-counts` · The sentence above Eq. 1053, p. 687, with Eq. 1055
-
-- `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone, and outside the heating season for one that also heats, the caller leaves out the days without hot water, but not if the machine warms a tank, which asks for heat on those days too (days-without-hot-water in tank-thermostat).
-- `with-load`: Only in hours in which it works. Without load all parts are 0.
-- `always`: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer, and one that only cools has some for heating in winter.
-
-In 2012: The same words and the same lines (p. 670).
-
-Status: No official answer known.
-
 ### If a heat pump warms one tank for the rooms and for hot water, how is the electricity of the fans or pumps at its source divided?
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `tank-for-both-services` · Eq. 1055, p. 687, against Eq. 1960, p. 1163
@@ -21565,17 +20582,6 @@ Status: No official answer known.
 - `by-the-demands`: By what was drawn for each service, as the rest of what the machine uses. Take part_ch of tank-totals for heating and 1 less that for hot water, in the place of the parts found here.
 
 Status: No official answer known.
-
-### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
-
-[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
-
-- `end` **(chosen)**: At the end. The limit of a home adapts from 6 to 22 h.
-- `start`: At the start. It adapts from 7 to 23 h.
-
-In 2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
-
-Status: No official answer known. The example in the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
 
 ### What is Δθconf_adapt outside the summer comfort calculation?
 
@@ -21683,15 +20689,6 @@ Status: Conservation of energy for the limit itself. Medium confidence that it h
 
 Status: No official answer known.
 
-### Does the next pass start from what the last one left, and who sets its temperatures?
-
-[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `heat-carried-from-pass-to-pass` · Eqs. 1932 and 1940, pp. 1144 and 1145, with p. 1129
-
-- `as-for-other-tanks` **(chosen)**: It starts from Q_w_sto_unit_report, and tank-zones gives the temperatures.
-- `demand-of-the-hour`: Every pass starts from the demand of the hour. The same heat is then given again.
-
-Status: The text settles it.
-
 ### After how many passes does the hour end if heat is still missing?
 
 [Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `number-of-passes` · pp. 1145 and 1146, with Eq. 1950, p. 1157, and p. 1159
@@ -21727,15 +20724,6 @@ Status: The text supports it. No official answer known. It hardly ever matters.
 - `coldest-case-as-lukewarm`: The page has no such case. Go on with that of lukewarm water, which would cool the hot water.
 
 Status: The text supports it.
-
-### Are the four zones equal if the backup heater stands outside the tank?
-
-[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `zones-of-a-tank-for-preheating` · The list on p. 1091, with Eq. 1950, p. 1157
-
-- `equal` **(chosen)**: Yes. Pass V_z of tank-losses, a quarter of the tank.
-- `two-sizes`: No. The two upper zones share f_aux of the tank and the two lower ones the rest. Pass the smallest of the two volumes. tank-zones covers only equal zones.
-
-Status: No official answer known.
 
 ### Which default loss has a tank with an electric element that also serves the heating, or that a heat pump warms too?
 
@@ -21914,25 +20902,6 @@ Status: No official answer known.
 - `cooler`: Less, for example the 0 of a memory that was never filled. The water then counts as rising.
 
 In 2012: The same note stands beside a table that says 55 °C (pp. 971 and 968).
-
-Status: No official answer known.
-
-### Is the backup switched on in an hour in which its programme forbids it to work?
-
-[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `forbidden-hour` · The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
-
-- `off` **(chosen)**: No. It is then off, whatever the temperatures.
-- `as-printed`: Eq. 1813 is used in a forbidden hour too, although p. 1109 calls for it only in the other hours. The thermostat then decides i_active,appoint alone, and the programme only sets the heat to 0.
-
-Status: No official answer known.
-
-### In which zone does the backup give its heat, and how much of the tank does it heat?
-
-[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `zone-of-the-backup` · Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
-
-- `entered` **(chosen)**: In the zone that the user enters. It heats that zone and all zones above it.
-- `third-zone`: Always in zone 3, so that the two upper zones are its part of the tank. Pass 3.
-- `always-the-upper-half`: In the zone that the user enters, but the part of the tank that it heats is always the two upper zones.
 
 Status: No official answer known.
 
@@ -22147,15 +21116,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Do economical taps reduce the water that sets the number of charges?
-
-[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `correction-for-the-taps` · p. 1697, with Eqs. 1691 and 1692, pp. 1056 and 1057
-
-- `without-the-correction` **(chosen)**: No. a × Nu is the water of Eq. 1691, before the correction.
-- `with-the-correction`: Yes. Pass V_uw_hebdo_corr of hot-water-needs as V_uw_hebdo.
-
-Status: The text itself settles it.
-
 ### What if some homes have a tank of 80 litres and others one of 120?
 
 [Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `tanks-of-two-sizes` · pp. 1693 to 1695 and the table on p. 1701
@@ -22256,15 +21216,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### To which temperature is the equivalent tank warmed?
-
-[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `setpoint-of-the-tank` · The table on p. 1701, with Eq. 1948, p. 1156
-
-- `fifty-five` **(chosen)**: To 55 °C, as every tank for hot water only.
-- `highest-temperature`: To Theta_max_LOGIX.
-
-Status: The text itself settles it.
-
 ### At which temperature is hot water made while it is used?
 
 [Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `value-for-hot-water` · Table 110, p. 658
@@ -22284,17 +21235,6 @@ Status: No official answer known.
 - `one-each`: One for each network of a group. The warmest network then decides, or the air counts by demand.
 
 In 2012: The same rules and notes (pp. 572, 579, 584 and 588).
-
-Status: No official answer known.
-
-### Which temperature is that of the hour before, if the heating season has ended in between?
-
-[Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `hour-before-outside-the-season` · Eq. 1010, p. 672, with p. 677
-
-- `every-hour` **(chosen)**: That of the hour just before. The equation holds in every hour of the year.
-- `last-heating-hour`: That of the last hour of the season. Pass it.
-
-In 2012: The same equation (Eq. 1057, p. 651).
 
 Status: No official answer known.
 
@@ -22364,17 +21304,6 @@ In 2012: The same equations (Eqs. 920, 922 and 923, pp. 559 and 560, and Eq. 934
 
 Status: No official answer known.
 
-### What is θdim_ch, from which the line of the departure temperature starts?
-
-[Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `undefined-design-temperature` · Eq. 861, p. 577, third case
-
-- `design-departure` **(chosen)**: The design departure temperature, theta_dep_dim_ch.
-- `design-average`: The average of departure and return under design conditions.
-
-In 2012: The same symbol (Eq. 924, p. 561).
-
-Status: No official answer known.
-
 ### What holds if the lowest departure temperature is above the design one?
 
 [Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `lowest-above-the-design` · Eq. 861, p. 577, with Figure 97, p. 576
@@ -22383,17 +21312,6 @@ Status: No official answer known.
 - `refused`: Such a network is refused.
 
 In 2012: The same equation (Eq. 924, p. 561).
-
-Status: No official answer known.
-
-### What happens with intermittent flow if the emitters ask for more than the design flow and drop can bring?
-
-[Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `more-than-the-design-power` · Eq. 856, p. 575, with §8.7.3.3.2.4, p. 576
-
-- `as-printed` **(chosen)**: The pump runs for the whole hour and the drop stays at its design value. The emitters get their heat all the same.
-- `larger-drop`: The drop grows until the water brings the heat, as with continuous.
-
-In 2012: The same equation (Eq. 919, p. 559) and the same sentence (p. 560).
 
 Status: No official answer known.
 
@@ -22423,18 +21341,6 @@ Status: No official answer known. It decides what may be entered and not how it 
 
 - `as-outdoors` **(chosen)**: It is calculated as if it led outdoors, in full light. Whoever wants the unheated space or the shade to count describes the bridges of the group in detail.
 - `refuse`: Such a bridge must be described in detail.
-
-Status: No official answer known.
-
-### What are the reduction coefficients of a bridge that leads outdoors?
-
-[Thermal bridges of a group](components/thermal-bridges.yaml), `sky-without-a-buffer` · §5.19.3.2, p. 301
-
-- `as-printed`: The only value printed is 0. Taken for every bridge, no bridge would ever exchange heat with the sky.
-- `zero-in-the-detailed-calculation`: The heading limits the paragraph to the detailed calculation, so 0 could hold for every detailed bridge and 1 for the simplified ones. Those are vertical and Eq. 17 gives them no exchange, so the results are those of as-printed.
-- `one-without-a-buffer` **(chosen)**: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
-
-In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
 
 Status: No official answer known.
 
@@ -22549,7 +21455,7 @@ Status: No official answer known.
 
 In 2012: Eq. 149, p. 137, has the same minus sign. It uses Due, the conductance from the space to outdoors, where 2020 has a term with b_et_ns and H_et_th_int_eq. The two are equal if b_et_ns is Due divided by the sum of Due and H_et_th_int_eq.
 
-Status: No official answer known. Page 820 settles the sign of the generator.
+Status: No official answer known. Page 820 has the sign of the generator.
 
 ### Does only the heat for hot water count, or all heat that the generator exchanges with the space?
 
@@ -22667,15 +21573,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### May the resistance Ru of an uninsulated attic or garage replace the factor?
-
-[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `resistance-instead` · §4.3.1.1.1.4, pp. 239 and 240, with the note on p. 21
-
-- `factor` **(chosen)**: Use the factor. The wall keeps its own transmittance.
-- `resistance`: Add Ru to the resistance of the wall, which then faces outdoors with a factor 1. The outer envelope of the space must be uninsulated. It is for an insulated ceiling below an attic that is not in use (Table 58, p. 239), or for a small space beside the building, such as a garage (Formula 230, p. 240). Not calculated here.
-
-Status: Both ways are official. The choice is the project's.
-
 ### When may a project take the default instead of the calculation?
 
 [How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `when-allowed` · §1.5.2.1, p. 22, "en absence de toute justification particulière"
@@ -22764,15 +21661,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### At which temperature of the hot water does the machine work?
-
-[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `temperature-for-the-machine` · Taval, p. 1649, with θaval, p. 1634
-
-- `mean` **(chosen)**: At the mean of the setpoint and the cold water, as printed.
-- `setpoint`: At the setpoint, at which the water leaves the machine.
-
-Status: The page settles it.
-
 ### Does the machine get cold water, or water that the static preheater has already warmed?
 
 [Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `static-preheater` · Page 1606, with Eq. 3115, p. 1656, and Taval, p. 1649
@@ -22825,15 +21713,6 @@ Status: No official answer known.
 - `as-the-sheet-on-tanks` **(chosen)**: Certified by 1, justified by 1.1, declared by 1.2. The default of Eq. 3116 stays as it is.
 - `declared-only`: Only a declared one, by 1.2. A justified one stays as it is.
 - `default-too`: All that is not certified or justified by 1.2, also the default.
-
-Status: No official answer known.
-
-### Do the losses follow the water that was there at the start of the hour, or what is left after the draws?
-
-[Heat that a hot water tank with a changing level loses](components/variable-tank-losses.yaml), `volume-of-the-losses` · Eqs. 3119, 3123 and 3124, pp. 1660 and 1661
-
-- `after-the-draws` **(chosen)**: What is left.
-- `start-of-the-hour`: What was there at the start. The water that is left then gives up all of this heat.
 
 Status: No official answer known.
 
@@ -22962,15 +21841,6 @@ Status: No official answer known.
 In 2012: Pages 263, 283 and 284 use the two in the same places.
 
 Status: No official answer known. No effect with the components zone-schedules and occupancy-for-shutters, which always agree.
-
-### Which flow enters through the windows?
-
-[Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `where-the-flow-comes-from` · §6.7.1, p. 429, which announces the flows, and Table 68, p. 430, which lists the same flow as an input and as an output
-
-- `sheet-6-2` **(chosen)**: That of sheet 6.2. The caller supplies it. No formula changes.
-- `calculated-here`: One from the size of the windows and the weather. Not calculated here, because no equation of the sheet gives it.
-
-Status: Read in both sheets.
 
 ### Does the air keep the humidity of outdoors when it has passed a buffer space?
 
@@ -23144,15 +22014,6 @@ In 2012: Table 124, p. 702, is the same.
 
 Status: No official answer known.
 
-### What does the heater use outside the heating season?
-
-[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `outside-the-season` · §8.20.3.8.1, pp. 723–724, with p. 677
-
-- `nothing` **(chosen)**: Nothing. It is switched off.
-- `as-at-rest`: The losses and electricity of an hour without demand.
-
-Status: The text itself settles it, in sheet 8.17.
-
 ### Which part of the losses goes through the walls if the heater has both a fan and a damper in the flue?
 
 [Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `fan-and-damper` · Table 131, p. 725
@@ -23175,24 +22036,6 @@ In 2012: Table 117, p. 697, names no default either.
 
 Status: No official answer known.
 
-### Can a warm-air heater burn oil?
-
-[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `oil-as-a-fuel` · Tables 124 and 125, p. 715, and Table 126, p. 717
-
-- `gas-only` **(chosen)**: No. Such a heater has no place in this sheet.
-- `oil-too`: Yes, with 1.07 for PCSI. Not calculated here.
-
-Status: The text itself settles it.
-
-### What did the heater do before the first hour of the calculation?
-
-[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `first-hour` · Table 123, p. 713
-
-- `nothing` **(chosen)**: Nothing. Pass 0 for the state.
-- `warm-up`: What a calculation of the hours before gives. Pass those values.
-
-Status: The text itself settles it.
-
 ### What if a heater has only one power, so that part load and full load are the same?
 
 [Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `heater-with-one-power` · Table 123, p. 712, with Eqs. 1094 and 1097, pp. 705 and 706
@@ -23203,17 +22046,6 @@ Status: The text itself settles it.
 In 2012: Eq. 1133, p. 687, for loads from part load up, divides 0 by 0 for such a heater.
 
 Status: No official answer known.
-
-### Do the highest efficiencies of 86 and 81 % also hold for a tested value?
-
-[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `ceiling-for-a-tested-value` · The second and third way, p. 719
-
-- `declared-only` **(chosen)**: No, only for a declared one. A tested 100 % becomes 90 %.
-- `tested-too`: Yes. A tested 100 % becomes 86 %.
-
-In 2012: Page 689 has the same four ways with the same limits.
-
-Status: The text itself settles it.
 
 ### Is a measured loss at rest or electric power made worse if no certificate confirms it?
 
@@ -23280,7 +22112,7 @@ Status: No official answer known.
 - `its-part` **(chosen)**: Its part: the source divided by the number of machines.
 - `all-of-it`: The whole. No formula divides it.
 
-Status: The balance of the source settles it. No effect with one machine.
+Status: No official answer known. The heat balance of the source allows the chosen option only. No effect with one machine.
 
 ### What is the limit for a machine that gives no more heat than the electricity it uses?
 
@@ -23290,25 +22122,6 @@ Status: The balance of the source settles it. No effect with one machine.
 - `no-limit` **(chosen)**: There is none, because the machine takes no heat from the water. Its full load is returned.
 
 Status: No official answer known.
-
-### Is the temperature of the hot water in the table that of the water that leaves the machine, or the mean of in and out?
-
-[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `temperature-of-the-rows` · Tav in Table 392, p. 1639, with θaval on p. 1634, against p. 758
-
-- `mean` **(chosen)**: The mean. It is what the sheets on the tanks give for the machine.
-- `water-that-leaves`: That of the water that leaves. Pass it to heat-pump-at-full-load as theta_aval.
-
-Status: The two pages settle it.
-
-### Which COP counts at the pivot when nothing was tested?
-
-[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `declared-value` · ValECS_pivot_inter, p. 1640, which no page of this sheet defines, with Eq. 1238, p. 763, and p. 859
-
-- `as-in-the-general-sheet` **(chosen)**: 0.8 times the declared COP, and never more than 3.7. Without a declared COP, 0.8 times 3.7.
-- `cap-before-the-factor`: 0.8 times the declared COP, or 0.8 times 3.7 if it is higher than 3.7.
-- `without-the-factor`: The declared COP itself, and never more than 3.7. The default stays 0.8 times 3.7.
-
-Status: The reference on p. 1640 and the same name on p. 859 settle it.
 
 ### What does the pump use in an hour in which the machine works at part load?
 
@@ -23479,17 +22292,6 @@ In 2012: Table 85, p. 528, and Eq. 897, p. 532, give none either.
 
 Status: Ours. No official answer known.
 
-### What is the humidity after an hour in which no air enters?
-
-[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `no-air-enters` · Eq. 831, p. 547
-
-- `as-printed`: A division by zero, so no value.
-- `moisture-stays` **(chosen)**: All moisture given off in the group stays in its air.
-
-In 2012: Eqs. 892 and 894, pp. 530–531, are the same.
-
-Status: Algebra, from the equation on p. 546.
-
 ### Which volume of the group counts?
 
 [Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `which-volume` · Table 89, p. 544
@@ -23545,17 +22347,6 @@ In 2012: Eqs. 895 and 898, pp. 531 and 533, are the same.
 
 Status: Algebra. It changes no other result.
 
-### What is the humidity of a group that no emitter cools?
-
-[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `group-without-cooling` · Eq. 837, p. 550, against p. 549
-
-- `as-in-bbio` **(chosen)**: That of the whole group without drying, as in Bbio.
-- `as-printed`: The sum has no terms, or only shares of 0. So 0, perfectly dry air.
-
-In 2012: Page 533 says the same.
-
-Status: Settled by p. 549.
-
 ### What is the mean humidity of the group, which Table 89 lists as a result?
 
 [Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `mean-humidity-of-the-hour` · Table 89, p. 545, ωi,g,moy(h)
@@ -23575,24 +22366,6 @@ Status: No official answer known. No result here depends on it.
 
 Status: Page 1590 leads to the choice. No official answer known.
 
-### What if the water heater stands outside the heated volume, for example in a garage?
-
-[Heat that a water heater takes from the rooms through the floor heating](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), `machine-outside-the-rooms` · Pages 1590 and 1605
-
-- `entered-as-inside` **(chosen)**: The generation is entered as inside all the same, as the page asks. The loss of the tank then counts for the rooms too.
-- `only-this-heat`: This heat counts for the rooms, and the loss of the tank does not. Enter the real place of the generation.
-
-Status: The page settles it. No official answer known.
-
-### Must the heating also make up for this heat in the water of its pipes?
-
-[Heat that a water heater takes from the rooms through the floor heating](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), `through-the-pipes-instead` · Section 16.12.5.4, p. 1605, with p. 1590
-
-- `only-through-the-rooms` **(chosen)**: No. The rooms lose it, and the heating follows from their need.
-- `also-in-the-pipes`: Yes. Add it to what is asked of the heating.
-
-Status: The section settles it.
-
 ### What holds for a compressor of the kind 0, “sans objet”?
 
 [What a heat pump water heater on the return of the heating uses at rest, and how it works below full load](components/water-heater-on-heating-water-part-load-data.yaml), `compressor-without-a-kind` · Fonct_Comp, pp. 1592 and 1594
@@ -23601,15 +22374,6 @@ Status: The section settles it.
 - `as-the-default`: It counts as one that can slow down, with the default values 0.4 and 1.
 
 Status: No official answer known.
-
-### Does Rpuis_dispo, an input of this sheet, reduce the power of the machine?
-
-[What a heat pump water heater on the return of the heating uses at rest, and how it works below full load](components/water-heater-on-heating-water-part-load-data.yaml), `part-of-the-hour-that-is-free` · Page 1593, with no equation of sheet 16.12 that uses it
-
-- `not-for-this-machine` **(chosen)**: No. The machine only makes hot water, so it is always free. Pass 1 to heat-pump-in-an-hour.
-- `reduces-the-power`: Yes, as in Eq. 1293 (p. 813). Pass the value of the hour.
-
-Status: Page 1590 settles it.
 
 ### What if the correction of a justified value lifts the minimum load above 1?
 
@@ -23664,33 +22428,6 @@ Status: The reference on p. 1599 leads to the choice. No official answer known.
 - `no-limit`: There is none. A declared COP is reduced and not capped. The default is still 0.8 times 3.7, because nothing else is printed.
 
 Status: No official answer known. No effect with a certified or justified COP.
-
-### Which power counts if it is not certified, or not known?
-
-[Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `power-at-the-pivot` · Val_Pabs_ecs, p. 1596, with p. 758
-
-- `as-entered` **(chosen)**: The entered one, without a correction. There is no default, so it must be given.
-- `with-the-factor-of-the-cop`: The entered one, corrected like the COP. No page gives a factor.
-
-Status: The general sheet settles it. No official answer known.
-
-### The tool looks for the COP of a machine on ground water, whose pivot is at 8.5 °C. Does its result hold for 25 °C here?
-
-[Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `cop-of-the-tool` · Page 1591 with pp. 788, 1271 and 1281
-
-- `as-the-pivot-of-this-table` **(chosen)**: Yes. Enter it as it is.
-- `converted-from-8.5-degrees`: No. Convert it from 8.5 to 25 °C first. No page gives a factor for that.
-
-Status: The two pages settle it. No official answer known.
-
-### How are COP and power found between the temperatures of the table?
-
-[Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `between-the-points` · Section 16.12.5.3.1, pp. 1599 to 1601, which prints no rule
-
-- `as-in-the-general-sheet` **(chosen)**: By the linear interpolation of Eqs. 1283 to 1290 (pp. 811 to 813), in heat-pump-at-full-load. Below 5 °C and above 65 °C in the tank the value of the last row holds.
-- `nearest-point`: By the nearest cell.
-
-Status: The reference on p. 1599 settles it.
 
 ### Is there a limit to the heat that the machine can take from the water, for example in summer when the heating is off?
 
@@ -23814,37 +22551,6 @@ In 2012: The 2012 text does not have this water heater.
 
 Status: No official answer known.
 
-### Where does the electricity of the grid warm the water?
-
-[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `place-of-the-backup` · The second paragraph of p. 1818, and p. 1824
-
-- `inside` **(chosen)**: Inside the tank. It is a tank with a base heater and a backup (Type_prod_stockage 1).
-- `behind`: Behind the tank, as the water flows (Type_prod_stockage 3).
-
-In 2012: The 2012 text does not have this water heater.
-
-Status: Settled by p. 1818.
-
-### What is the efficiency ηSTC in Eq. 3334?
-
-[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `efficiency-of-the-panels` · Eq. 3334, p. 1823, and Table 418, p. 1820
-
-- `general-sheet` **(chosen)**: That of Eq. 2366 (p. 1350), Pc divided by the area of a panel and 1000 W/m².
-- `to-be-entered`: A value of the project. Not calculated here.
-
-In 2012: Page 1137 prints the formula in the general sheet on panels.
-
-Status: Settled by Table 418 and Eq. 2366.
-
-### Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
-
-[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `from-kelvins-to-heat` · Eq. 2227, p. 1275, and p. 1278
-
-- `forty-less-cold` **(chosen)**: 40 °C less the temperature of the cold water, 30 K in the test.
-- `setpoint-less-cold`: The setpoint of the tank less the cold water. The heat is then about half as much again.
-
-Status: The tables of the sheet settle it.
-
 ### Which part of its last hour does the heat pump need to finish the heating?
 
 [Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `part-of-the-last-hour` · The ratio RatfoncECS, pp. 1282 and 1283
@@ -23893,15 +22599,6 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### How warm must the water be to leave the tank in the test?
-
-[Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `temperature-to-deliver` · Sheet 9.22 is silent. p. 1275, with Table 271, p. 1044, and Table 278, p. 1069
-
-- `forty-eight` **(chosen)**: 48 °C, the value of the sheet on the taps.
-- `fifty-three`: 53 °C, the value of the sheet on the pipes. A tank whose top is not above 53 °C then gives nothing.
-
-Status: No official answer known.
-
 ### In which zone of the tank is the sensor of the thermostat?
 
 [Conditions of the simulated test of a heat pump water heater](components/water-heater-test-setup.yaml), `zone-of-the-sensor-in-the-test` · Table on p. 1280, with Table 284, p. 1102
@@ -23920,17 +22617,6 @@ Status: No official answer known.
 - `as-not-crossed`: 0, and the group then follows Eq. 251, as one that air cannot cross. The same goes for a group with roof windows only.
 
 In 2012: With one group C_corr is 1 (Eq. 420, p. 317), and Eq. 422 (p. 318) is then the same as Eq. 418 (p. 316). Both add the effects of wind and temperature, where 2020 takes the larger.
-
-Status: No official answer known.
-
-### Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
-
-[Outdoor air through open windows](components/window-airflow.yaml), `tall-buildings-and-windy-sites` · The note on dCp, p. 270, with Table 23, p. 145
-
-- `always-this-value` **(chosen)**: 0.75 as well.
-- `as-in-table-23`: That of Table 23, by the mean height of the zone. It is 0.95 from 15 to 50 m, and the formula here is for such a zone. Below 15 m it is 0.75 as well.
-
-In 2012: The method has no such coefficient.
 
 Status: No official answer known.
 
@@ -23995,17 +22681,6 @@ Status: No official answer known.
 In 2012: Page 305 has the same sentence.
 
 Status: The page itself, for where the parts come from. No official answer known for a default without them.
-
-### What do Eqs. 235 to 237 say beyond the right edge?
-
-[Heat and light through one window](components/window-heat-and-light.yaml), `cut-off-formulas` · Eqs. 235, 236 and 237, p. 244
-
-- `completed` **(chosen)**: The last factor of each bracket is that of the bare window, as its first letters show. The three brackets of Eq. 236 are multiplied by the direct, the diffuse and the reflected illuminance, in that order.
-- `as-shown`: The page is cut off after the first letters, and Eq. 236 shows no illuminance at all. It cannot be calculated.
-
-In 2012: Eqs. 412 to 414, p. 310, print the three formulas in full. They are the completed ones.
-
-Status: Settled by the two official documents.
 
 ### Can a window have a second protection without a first one?
 
@@ -24077,18 +22752,6 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Table 38, p. 246, and the sentence above Eq. 350, p. 247. Page 41 has the formula for the end of the hour.
 
 Status: No official answer known.
-
-### Do the windows of a cooled group open during the cooling season?
-
-[How far a window is opened against the heat](components/window-opening.yaml), `cooled-groups` · The hypotheses on p. 255, against Eqs. 240 and 246, pp. 260 and 264
-
-- `as-the-equations`: Yes. No equation looks at it.
-- `shut-in-the-cooling-season` **(chosen)**: No, on no day of the cooling season of the group, except in Th-B.
-- `shut-while-cooling-is-on`: They are shut only in the hours in which the cooling setpoint is that of normal occupation. This needs the indicator Pfr_s of Table 41 (p. 256), which no equation uses, so it is not calculated here.
-
-In 2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
-
-Status: The sentence on p. 255. No official answer known on the indicator.
 
 ### Is the window shut above the limit when that limit lies below the end of the ramp?
 
@@ -24162,15 +22825,6 @@ In 2012: Equation 743, p. 426, calls the energy of the steam an electric power t
 
 Status: No official answer known.
 
-### Does the unit warm the air again after water has cooled it by evaporating?
-
-[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `heat-after-the-humidifier` · Eqs. 532 and 533, p. 382
-
-- `False` **(chosen)**: No. The air can reach the rooms cooler than the set temperature of the coil, and the rooms then need more heat.
-- `warmed-again`: Yes, up to the set temperature. No equation has this.
-
-Status: Settled by the equations.
-
 ### Which kinds of energy of the heater count?
 
 [Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `only-the-wood` · Eq. 2444, p. 1374, which leaves the index énergie open
@@ -24199,18 +22853,7 @@ Status: Conservation of energy. No official answer known.
 
 In 2012: Eq. 1209, p. 712, is the same.
 
-Status: No official answer known.
-
-### Which power counts for a stove that can burn at several?
-
-[Wood stove or insert that heats a house](components/wood-stove.yaml), `several-powers` · P_ngen in Table 141, p. 744, with §8.22.3.1.2, p. 746
-
-- `nominal` **(chosen)**: The nominal one only. At a lower demand the stove burns at nominal power for part of the hour.
-- `power-of-the-hour`: The power at which it burns, with the efficiency measured there. The sheet has no input for it.
-
-In 2012: Page 711 has the same sentence.
-
-Status: The text itself settles it.
+Status: No official answer known for stoves. Their sheet has no such note.
 
 ### Is the average efficiency the one at nominal power?
 
@@ -24299,17 +22942,6 @@ Status: No official answer known.
 In 2012: Table 127, p. 709, and Eq. 1199, p. 711, are the same.
 
 Status: No official answer known.
-
-### Does the heat that is left over go to another heater or to the next hour?
-
-[Wood stove or insert that heats a house](components/wood-stove.yaml), `what-becomes-of-the-rest` · Table 141, p. 745
-
-- `decided-elsewhere` **(chosen)**: This sheet only returns it. The control of the generation decides, and Q_req already holds what came from earlier.
-- `added-here`: This sheet keeps it and adds it to the demand of the next hour.
-
-In 2012: Table 127, p. 710, has the same description.
-
-Status: Sheet 8.17 settles it.
 
 ### What is the efficiency for a service that used no energy?
 
@@ -24432,17 +23064,6 @@ In 2012: Table 23, p. 179, is the same.
 
 Status: No official answer known. Our choice.
 
-### Is the 1 for use 20, the night part of health establishments, meant?
-
-[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `night-part-of-hospitals` · Table 22, p. 144
-
-- `as-printed` **(chosen)**: Yes. Air can cross such a zone.
-- `like-the-others`: No. It should be 0, as for hotels at night (8, 9) and use 19.
-
-In 2012: Table 22, p. 174, has an indicator that the user enters.
-
-Status: As printed. No official answer known.
-
 ### Is a wall at exactly 30° from the vertical a facade or a roof?
 
 [Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `exactly-thirty-degrees` · The definitions on p. 146, against Eqs. 279, 281 and 287, pp. 279–280 and 287
@@ -24487,6 +23108,17 @@ Status: No official answer known.
 In 2012: The method has no such period.
 
 Status: The text itself, read as a whole.
+
+### Which season counts for a tank whose generation heats no rooms?
+
+[Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `generation-for-hot-water-only` · p. 670, with Eq. 839, p. 554, and p. 653
+
+- `season-of-the-generation` **(chosen)**: That of its own generation, which never heats or cools rooms. Pass 0 and 0. The air is then at 23 °C all year.
+- `season-of-the-house`: That of the house. Pass its seasons. The air is then at 20 °C in winter.
+
+In 2012: The same cases with the same indicators (Eq. 1054, p. 649).
+
+Status: Eq. 839 settles it: it gives 0 for a generation that heats no rooms.
 
 ### What is the temperature when neither the heating nor the cooling may run?
 
@@ -24580,6 +23212,18 @@ Status: No official answer known.
 - `one-sash`: Over the inlets of one sash. The flow of that sash is then divided by the number of sashes once more.
 
 Status: No official answer known.
+
+### Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `values-missing-from-Th-B` · §7.1.3.1, p. 481, against §7.1.3.6.2, p. 500
+
+- `the-values-of-page-500` **(chosen)**: Yes. Page 500 completes the list for Th-B, and the two lists serve every calculation.
+- `declared-share-divided`: The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control, Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room then have their own C2. The group is one room here, so this takes one share for all of it. Pass 1 in Th-C and Th-D, where p. 500 holds.
+- `declared-share-undivided`: The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the whole room (p. 495, Fr_Grad_ecl = 1). The same input, in the same way.
+
+In 2012: Page 486 gives the power for Th-B and no other value for dwellings, and p. 501 gives C1 = 0.9 and the share 1. The gap is the same.
+
+Status: Pages 473 and 500 settle it.
 
 ### While the flow is kept, does its mass stay the same or its volume?
 
@@ -24706,6 +23350,24 @@ Status: The definitions support the choice.
 
 Status: Settled by the print.
 
+### Does a group that asks for no heat pay for the extra outdoor air that the unit blows in for another group, or for what was left over?
+
+[Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `extra-heat-without-a-demand` · Eq. 3238, p. 1725, with Figure 229, p. 1722
+
+- `every-group` **(chosen)**: Yes. The equation holds for every group as soon as the unit heats.
+- `only-groups-that-ask`: No. Only a group that asks for heat itself gets it.
+
+Status: Settled by the print.
+
+### Does the unit run at the flow for heating for the whole hour, or only for the part that the demand needs?
+
+[Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `whole-hour-at-the-flow-for-heating` · Figure 229, p. 1722, and Eq. 3221, p. 1723, against Eqs. 588 and 593, p. 391
+
+- `whole-hour` **(chosen)**: For the whole hour.
+- `part-of-the-hour`: For the part of the hour that the demand needs. Sheet 6.3 does this for an active system of another kind.
+
+Status: Settled by the print.
+
 ### Can the unit cool on a day of its heating season, or heat on a day of its cooling season?
 
 [Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `season-of-each-mode` · The first test of Figure 229, p. 1722
@@ -24733,6 +23395,15 @@ Status: The equations settle it.
 
 Status: Settled by the print.
 
+### Does a group that asks for no heat pay for the air that the unit blows in for another group, or for what was left over?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `extra-heat-without-a-demand` · Eq. 3266, p. 1728, with Figure 229, p. 1722
+
+- `every-group` **(chosen)**: Yes. The equation holds for every group as soon as the unit heats.
+- `only-groups-that-ask`: No. Only a group that asks for heat itself gets it.
+
+Status: Settled by the print.
+
 ### Over which groups does the sum for the building run?
 
 [Bbio of a zone or of the building](components/bbio-of-a-zone-or-building.yaml), `groups-of-the-building` · The paragraph for each building, p. 1360, which repeats that the groups belong to the zone
@@ -24744,6 +23415,28 @@ In 2012: Eqs. 87 to 90, p. 108, run over the groups of the building.
 
 Status: Settled by p. 1355.
 
+### When one system serves several groups, which extracted air warms the supplied air of a group?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `whose-extracted-air` · Eqs. 377 and 378, pp. 324–325
+
+- `own-group` **(chosen)**: The air of that group. In effect every group has its own exchanger.
+- `mixed`: The air of all groups, mixed in proportion to their flows. All groups then get the same supplied air. Not calculated here, because it needs the other groups.
+
+In 2012: Eqs. 516 and 517, pp. 367–368, have the same indexes.
+
+Status: Page 171 settles it.
+
+### Does the exchanger warm the supplied air when less air is drawn out of the group than is blown in?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `exchanger-without-extracted-air` · Eq. 378, p. 325
+
+- `always-half` **(chosen)**: Yes. The efficiency stays 0.5, and the exchanger works with the air of the group itself.
+- `only-with-extracted-air`: Without extracted air it does nothing.
+
+In 2012: Eq. 517, p. 368, is the same.
+
+Status: Table 55 and Eq. 378 settle it as printed. No official answer known on whether it was meant.
+
 ### Does the lowest flow of 60 m³/h also hold for a use whose Param_inoccupation is 0?
 
 [Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `floor-where-the-table-has-0` · Eqs. 405 and 408 and Table 56-1, pp. 334–335
@@ -24754,6 +23447,17 @@ Status: Settled by p. 1355.
 In 2012: The sheet has no such floor on pp. 373 to 378.
 
 Status: The formula as printed.
+
+### Can a group get more air when it is empty than when it is occupied?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `more-air-without-people` · Eqs. 399 to 408 and Table 56-1, pp. 334–335
+
+- `as-printed` **(chosen)**: Yes. This happens in a small group, for offices below 15 m², and in every group of the night part of hotels with 3 to 5 stars.
+- `never-more`: No. The flow of occupied hours is the limit.
+
+In 2012: The sheet has no such table on pp. 373 to 378.
+
+Status: Eqs. 399 to 408 and Table 56-1 settle it as printed. No official answer known on whether it was meant.
 
 ### Is log the decimal or the natural logarithm?
 
@@ -24806,6 +23510,15 @@ Status: The text itself settles it.
 
 Status: The text itself settles it.
 
+### Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `cut-off-of-the-internet` · Page 1675, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
+
+- `no` **(chosen)**: No. Only the auxiliaries count.
+- `yes`: Yes, a thousandth of the electricity of the computers.
+
+Status: The text itself settles it.
+
 ### Which temperature decides whether the computers still cool?
 
 [Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `temperature-that-counts` · θaval in Table 397, p. 1673, against the sentences on p. 1674
@@ -24841,6 +23554,15 @@ Status: Settled by the number. No effect on the result.
 - `excluded` **(chosen)**: No, as the open bracket has it. {20; 23} runs until 23 h.
 
 Status: Eq. 2351 as printed. No official answer known.
+
+### Can {0; 0} be a range of one hour?
+
+[Electricity of the light of a car park in one hour, and the share of each zone](components/car-park-light.yaml), `first-hour-of-the-day` · Page 1331, which has {0; 0} for no detection
+
+- `like-any-range` **(chosen)**: It follows the rule of every range. It has no hour, because the second number does not count. The hour from midnight to 1 is {0; 1}. With the option included of end-of-detection, {0; 0} with yes is that hour.
+- `never-a-range`: {0; 0} is never a range. This makes a difference only with the option included of end-of-detection.
+
+Status: The equation settles it. It makes no difference with the chosen readings.
 
 ### Can a group with cooling have fans in the summer comfort calculation?
 
@@ -25002,6 +23724,15 @@ Status: Pages 763 and 1800 settle it. No official answer known.
 
 Status: The equations settle it. No official answer known.
 
+### Is a power that was tested and not certified, or only declared, corrected as the COP is?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `status-of-the-power` · Page 1444, which corrects the values of performance, and p. 1445 on the powers
+
+- `as-entered` **(chosen)**: No. It is used as it was entered.
+- `corrected-as-the-cop`: Yes. The caller then corrects each entered power before giving it here. The page prints no factor for a power.
+
+Status: Page 758 settles it. No official answer known.
+
 ### Does an exchanger between the machine and the tank, or the water in the tank, raise the temperature with which the table is read?
 
 [Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `temperature-behind-the-exchanger` · Eq. 2571, p. 1443, and p. 1437, against pp. 1149 and 1161
@@ -25029,12 +23760,30 @@ Status: The text itself settles it.
 
 Status: The text itself settles it.
 
+### What is the load of heating in an hour that hot water takes completely?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `hour-taken-by-hot-water` · Eq. 1193, p. 738, with p. 677
+
+- `none` **(chosen)**: 0. The machine gives nothing to the rooms.
+- `as-printed`: Zero divided by zero. There is no result.
+
+Status: The text itself settles it.
+
 ### Is the heat for the house multiplied twice by the number of machines?
 
 [Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `losses-of-several-machines` · Eq. 1222, p. 742, with the sentence on R_dim, p. 743
 
 - `once` **(chosen)**: No. It is that of one machine times their number.
 - `electricity-twice`: Yes for the electricity. Waux,pro is multiplied as an output, goes into Eq. 1222, and the result is multiplied again.
+
+Status: The text itself settles it.
+
+### What does a machine use outside the periods of its services?
+
+[Heat, electricity and fuel of a machine that makes heat and electricity](components/cogeneration-unit.yaml), `hour-without-a-call` · §8.21.3.2.7, p. 742, with pp. 668, 674, 675 and 677
+
+- `nothing` **(chosen)**: Nothing. A machine for rooms uses nothing in summer.
+- `always-standby`: What a machine at rest uses, in every hour of the year.
 
 Status: The text itself settles it.
 
@@ -25121,6 +23870,15 @@ Status: The page itself settles it. No official answer known.
 
 Status: The page itself settles it. No official answer known.
 
+### Is the cold that comes with the hot water also limited by the cold power of the machine?
+
+[Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `cold-power-of-the-machine` · The sentence before Eq. 2926, p. 1584, with Eq. 2927, p. 1585
+
+- `ratio-only` **(chosen)**: No. The ratio is the only limit from the machine.
+- `power-for-an-hour`: Yes. In one hour it cannot be more than the cold power of Table 386 for one hour.
+
+Status: The page itself settles it. No official answer known.
+
 ### Do the other results of the cooler change, such as the cold that it gives and its load?
 
 [Cooling that comes for free while a heat pump makes hot water, in one hour](components/cold-from-making-hot-water.yaml), `other-results-of-the-cooler` · Eqs. 2930 and 2932 to 2936, pp. 1588 and 1589
@@ -25193,6 +23951,17 @@ Status: The steps settle it. No official answer known.
 
 Status: The step settles it. No official answer known.
 
+### What does a boiler use for a service that it is not called for?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `hour-without-a-call` · p. 705, where a boiler without a hot water demand is described only for iECS_seule = 1, with pp. 667, 668, 674, 675 and 677
+
+- `nothing` **(chosen)**: Nothing. In the heating season an hour without hot water demand counts under heating alone. Outside the season heating counts nothing, and on a day without hot water neither does hot water.
+- `always-standby`: The losses and electricity at rest. The boiler then counts them twice in each hour of the season without hot water.
+
+In 2012: Page 696 says that the losses of a combined boiler count under heating in the season, and under hot water outside it.
+
+Status: The text itself settles it.
+
 ### What is the loss at rest if the air is warmer than the water?
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-colder-than-the-air` · Eq. 1080, p. 704
@@ -25225,6 +23994,17 @@ Status: The text itself settles it.
 In 2012: Eq. 1183, p. 698, multiplies the heat of one boiler once. Eq. 1180 does the same for the electricity.
 
 Status: No official answer known.
+
+### What does the boiler do if the water should be hotter than 100 °C?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-above-the-highest-temperature` · §8.19.3.1.2, p. 699, with Eq. 1083, p. 704
+
+- `refused` **(chosen)**: Such an installation is refused.
+- `limited`: The boiler works at 100 °C. The domain excludes this.
+
+In 2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature was 70 °C.
+
+Status: The text itself settles it.
 
 ### Does a boiler at rest lose less after an hour with hot water than after an hour with heating?
 
@@ -25280,6 +24060,24 @@ In 2012: Pages 71 and 74 have the same symbol and words.
 
 Status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
 
+### What if the ventilation gives more air than the unit needs at the evaporator?
+
+[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `more-stale-air-than-the-total` · The formula for Qv_air_exterieur_add, p. 1743
+
+- `no-outdoor-air` **(chosen)**: No outdoor air is added, and all the stale air passes.
+- `negative-flow`: The flow of outdoor air is below 0, and the mixture is warmer than the stale air while it is colder outside.
+
+Status: Table 403 settles it. No official answer known.
+
+### What is the common power at rest?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `common-power-at-rest` · Paux_commune, pp. 1743 to 1757, which Table 403 does not have
+
+- `from-the-heating` **(chosen)**: The share at rest of the heating times the power absorbed at the pivot for heating.
+- `one-for-each-service`: One value for each service, from its own pivot.
+
+Status: Pages 1686 and 1764 settle it. No official answer known.
+
 ### Does the unit lose time to change from hot water to cooling?
 
 [What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `time-to-change-over` · RECS-REF, p. 1740, against Eq. 1294, p. 814
@@ -25326,6 +24124,15 @@ Status: Settled by p. 1704 for the hourly calculation. Page 1729 does not repeat
 - `without-the-sign`: No. The cold of the exchanger would be added to that of the machine.
 
 Status: Settled by the print.
+
+### What are the cells of the final table that lie outside the temperatures of the results?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `outside-the-calculated-temperatures` · Step 3, p. 1735, with step 3 for heating, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
+
+- `value-at-the-edge` **(chosen)**: The value at the edge.
+- `lines-continued`: The value from the lines of Eqs. 3279 and 3280, taken further.
+
+Status: Settled by the reference of the page.
 
 ### Which kind is a machine whose water runs through pipes in the ground?
 
@@ -25393,6 +24200,35 @@ Status: The equation settles it. No official answer known.
 In 2012: Eq. 891, p. 526, prints the same sum.
 
 Status: Settled by p. 550.
+
+### Does the sum replace the need everywhere?
+
+[The need for cold of a group, with the drying of the air](components/cooling-need-with-drying.yaml), `who-uses-the-sum` · Eq. 828, p. 529, which keeps the name Qsys_fr
+
+- `after-the-emitters` **(chosen)**: Only in what is calculated after it for the same hour.
+- `in-the-fans-too`: Also where the sheet uses the name before, in Eqs. 812, 820 and 822. Not calculated here, because the drying follows from those equations.
+
+Status: Settled by the order of the sheet.
+
+### Does the lowest flow of a network also count while that network is at rest?
+
+[What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `lowest-flow-of-the-others` · Eqs. 912 and 916, pp. 600 and 601, with Eq. 918, p. 602
+
+- `all-networks` **(chosen)**: Yes. While one network runs, the lowest flows of all count.
+- `only-those-that-run`: No. Then nothing passes by the emitters as long as each network keeps to its own lowest flow.
+
+In 2012: The same equations (Eqs. 972 and 974, p. 582, and Eq. 976, p. 583).
+
+Status: Eqs. 912 and 916 and p. 602 settle it.
+
+### Does a unit with constant flows let water evaporate fully or not at all, or in part?
+
+[When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `hysteresis` · Table 61, p. 346 (Δθi1, Δθi2) and p. 351 (θhum_1 to θhum_4 and ξhum), with pp. 363 and 366
+
+- `one-limit` **(chosen)**: Fully or not at all, by the one condition of p. 363.
+- `in-part`: In part, by the share ξhum of the table, for which no equation is printed.
+
+Status: Settled by the equations.
 
 ### What happens if the project gives a base temperature below 22 °C?
 
@@ -25569,6 +24405,15 @@ In 2012: The same place in the loop (p. 658).
 
 Status: The text itself settles it.
 
+### Does the cascade for cooling begin with its own demand, or with what the hot water left?
+
+[What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `one-start-for-all-services` · Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
+
+- `its-own-demand` **(chosen)**: With its own demand. The step is done again for each service.
+- `what-hot-water-left`: With what the last heater of the loop for hot water left, because the step is printed only once. This is not calculated here.
+
+Status: The text itself settles it.
+
 ### What do the machines do if both seasons run and the group asks for cold, alone or together with heat?
 
 [What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `heat-and-cold-in-one-hour` · The two conditions on pp. 638 and 639
@@ -25590,6 +24435,15 @@ Status: Settled by p. 667.
 In 2012: The same (p. 617).
 
 Status: The page settles it.
+
+### Does the cascade for heating begin with its own demand, or with what the hot water left?
+
+[What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `one-start-for-all-services` · Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
+
+- `its-own-demand` **(chosen)**: With its own demand. The step is done again for each service.
+- `what-was-left-before`: With what the last heater or cooler of the loop before left, because the step is printed only once. This is not calculated here.
+
+Status: The text itself settles it.
 
 ### What becomes of the demand on a heater of a cascade that is not switched on?
 
@@ -25656,6 +24510,17 @@ Status: The text itself settles it.
 In 2012: Eqs. 1308, p. 885, and 1319, p. 887, are the same.
 
 Status: The text itself settles it.
+
+### What is the load for heating if hot water took the whole hour?
+
+[Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `no-time-left` · Eq. 1470, p. 937, with p. 677
+
+- `refused` **(chosen)**: There is no run. The formula divides by 0.
+- `load-of-zero`: The load and all energies are 0, and the whole demand is left over. This is not calculated here.
+
+In 2012: Eq. 1307, p. 884, divides by it too.
+
+Status: Page 677 settles it.
 
 ### Is the demand for cold a positive number?
 
@@ -25733,6 +24598,15 @@ Status: Settled by the equation.
 
 Status: Settled by the page.
 
+### If the machine also heats rooms, does the element cover heat that is missing for the rooms?
+
+[Electric element that helps a heat pump warm the top of a tank](components/element-beside-a-backup-heat-pump.yaml), `element-and-the-heating` · Eq. 3166, p. 1692, with Qrest,ch and Qrest,ecs, p. 1685
+
+- `hot-water-only` **(chosen)**: No, only heat that is missing in the tank.
+- `both`: Yes, the rest of both services.
+
+Status: Settled by the page.
+
 ### In the alternating configuration, which system heats in cold weather?
 
 [How two heaters with linked controls share the same rooms](components/emitter-shares-of-linked-emitters.yaml), `which-one-is-the-first` · The table on p. 542, which has no numbers, with Figure 91, p. 539
@@ -25741,6 +24615,15 @@ Status: Settled by the page.
 - `second`: The second. To calculate it, exchange the two results.
 
 Status: Settled by Figure 91.
+
+### How do the rooms that the stove does not serve enter the shares?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `rooms-out-of-reach` · The tables on pp. 533, 534 and 536, against the rule on rooms above 100 m², pp. 532 and 536
+
+- `as-a-fourth-part` **(chosen)**: As a part of their own, with an emitter that heats them alone. The areas are divided by the whole group.
+- `as-printed`: They are left out of the sum below the line. In a house with such rooms the shares then add up to more than 1.
+
+Status: Pages 518, 531 and 1424 settle it.
 
 ### Do the bathrooms and the rooms out of reach count in the condition?
 
@@ -25778,6 +24661,16 @@ Status: No official answer known. The text supports the choice.
 
 Status: The text itself settles the shares, not the limit.
 
+### If the unit stands twice in the list of emitters, how much power and air do its fans have there?
+
+[Which part of a home an air unit without ducts heats](components/emitter-shares-with-an-air-unit.yaml), `unit-in-two-lines` · The table on p. 532, which has two columns for one unit, with Eqs. 812 and 815, pp. 525 and 526
+
+- `divided`: Divide the electric powers and the air flows of its fans between the two lines, in proportion to Rat_s times Rat_t.
+- `one-line` **(chosen)**: Give the unit one line, with a Rat_s_ch of Rat_s_A + Rat_s_B and a Rat_t_ch of Rat_ch_air divided by that sum. Its fans then count once.
+- `twice`: Give both lines the whole values. The fans then count twice.
+
+Status: Settled by p. 532. The formula for one line is algebra.
+
 ### Which results contain the lump sum for cooling of a building without cooling?
 
 [Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `lump-sum-in-a-month` · Pages 1384 and 1385, Eqs. 2494 to 2496
@@ -25810,6 +24703,28 @@ In 2012: The same words and equations (p. 895).
 
 Status: The text itself settles it.
 
+### What is the electricity for light of a group?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `light-of-a-group` · Eq. 2510, p. 1391, which adds a value of each group that no equation gives
+
+- `input-of-the-sheet` **(chosen)**: Wecl, which Table 337 lists as the use of light of the group.
+- `nothing`: It is not defined. Count only the light of car parks and of halls and stairs.
+
+In 2012: Eq. 319, p. 226, adds the light of the group straight from the hourly value.
+
+Status: Settled by Table 337.
+
+### Which use gets the electricity that a boiler takes for its own fan and controls?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `own-electricity-of-a-generator` · Sheet 13.4, which does not name it. Table 338, p. 1389, and Eq. 2505, p. 1390
+
+- `use-that-it-serves` **(chosen)**: To heating, cooling or hot water. Give it as electricity with that poste.
+- `pumps`: To the pumps. Give it with the networks of pipes.
+
+In 2012: Eq. 312, p. 224, has networks of pipes only too.
+
+Status: Settled by Annexe II.
+
 ### Is the electricity of one ventilation system counted, or that of all systems of the group?
 
 [Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `several-ventilation-systems` · Eq. 2504, p. 1390, whose first term has the index s and no sum
@@ -25820,6 +24735,17 @@ Status: The text itself settles it.
 In 2012: Eq. 311, p. 224, prints the same term without a sum, below the same sentence.
 
 Status: Settled by the sentence on p. 1390.
+
+### What does the second line of Eq. 2388 define?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `ratio-of-the-opaque-walls` · Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
+
+- `as-printed` **(chosen)**: The vertical walls per m² of floor, which Eq. 2389 defines once more. There is no ratio of all opaque walls.
+- `all-opaque-walls`: All opaque walls per m² of floor. To calculate it, divide A_op_zn by SREF_zn.
+
+In 2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
+
+Status: A line that is printed twice. No result is wrong, and no official answer is known on what was meant.
 
 ### Does the variation in space raise or lower the cooling setpoint?
 
@@ -25832,6 +24758,28 @@ Status: Settled by the sentence on p. 1390.
 In 2012: Table 80, p. 514, has the same values, and p. 515 has a like note, also about time only.
 
 Status: Follows the equation. No official answer known. FAQ RE2020 013 of the ministry (last changed on 19 June 2024) is evidence for the choice, not an answer. No effect if all ceilings are below 4 m and no value is justified.
+
+### Does an emitter that heats and cools lose the same share behind it in both uses?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `one-back-loss-for-both` · Eq. 795, p. 517, with Eq. 810, p. 524
+
+- `one-value` **(chosen)**: Yes. P_per is the value that equivalent-emitter-of-a-group calculates, also for an emitter that only cools.
+- `each-its-own`: No. The surface resistance R_si inside R_i differs between a warm and a cold floor. Not calculated here.
+
+In 2012: Page 515 also has one Pper for heat and cold, and Eq. 874, p. 522, uses it for both. It prints no formula for the loss.
+
+Status: Settled by Eq. 810 for the one value. No official answer known on R_si.
+
+### Is the 0.5 of the thermostat fixed, or a default that a project may replace?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `conventional-thermostat` · Table 81, p. 508, which gives limits and a conventional value, and §8.1.3.1.7, p. 518
+
+- `fixed` **(chosen)**: Fixed, for every emitter.
+- `default`: A default. An emitter could have its own value, from 0 to 1. Not calculated here.
+
+In 2012: Page 516 has the same sentence, and Table 77, p. 507, the same limits.
+
+Status: Settled by p. 518.
 
 ### What if the shares add up to less than 1, because some rooms have no cooling?
 
@@ -25944,6 +24892,15 @@ Status: Settled by that sentence.
 
 Status: Settled by the text.
 
+### What happens if the water of the ground is not cold enough?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `what-the-condition-does` · Eq. 1573, p. 967. No later equation uses Is_On
+
+- `not-used`: Nothing. Only the power decides, and it is never below 0.
+- `it-stops` **(chosen)**: The ground does not cool in this hour.
+
+Status: Settled by pp. 964 and 967.
+
 ### Is the ratio of the flows in the search that of the hour or that of the test?
 
 [How well an exchanger beside a tank of heating water heats the hot water](components/exchanger-for-hot-water.yaml), `ratio-in-the-search` · Eq. 1881, p. 1134
@@ -25952,6 +24909,17 @@ Status: Settled by the text.
 - `of-the-hour`: That of the hour, as Rd(h) prints below the line.
 
 Status: The text itself settles it.
+
+### Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `mean-or-hottest-fluid` · The words “température de fluide primaire”, p. 1149
+
+- `mean` **(chosen)**: The mean of what leaves the heater and what returns.
+- `leaving`: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for an exchanger.
+
+In 2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
+
+Status: Pages 671, 695 and 758 settle it, in the sheets that take the temperature.
 
 ### Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
 
@@ -26013,6 +24981,15 @@ Status: The equations and the table settle it. Someone who enters the time on a 
 
 Status: The equations support the choice.
 
+### What holds for radiators or a heated floor in the structure?
+
+[What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `heavier-emitters` · Table 379, p. 1470, and Typo_Emetteur_Ch, p. 1452
+
+- `default-for-water` **(chosen)**: Six minutes, the value for water distribution by default. Pass type 3.
+- `as-sheet-8.23`: The 32 and 19 minutes of Table 216 (p. 809). They would be two more rows. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
 ### Is 2.64 or 2.46 for hot water the COP to use for this machine, or the largest useful value that still gets the reduction?
 
 [Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `values-of-the-maker` · The values below Tables 371 and 372, pp. 1463 and 1464, against Table 362, p. 1457
@@ -26032,6 +25009,17 @@ Status: The symbol settles it. No official answer known.
 In 2012: Eq. 759, p. 435, and Table 65, p. 434, are the same.
 
 Status: Read in the equation.
+
+### Do the leaks have the density of the air of the group, or that of the colder or warmer air around the ducts?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `density-of-the-leaks` · Eq. 648, p. 408, which mixes volumes and does not mention density
+
+- `same-density` **(chosen)**: That of the group. Mixing volumes is then the same as mixing masses.
+- `own-density`: That of their own temperature, at the same share of water. Cold leaks weigh more. Only the mixture changes here, not the mass that passes the fan.
+
+In 2012: Eq. 767, p. 436, is the same.
+
+Status: Eqs. 451, 648 and 654 settle it as printed.
 
 ### Is Ratfuitevc the share of the leaks or the share of the ducts inside the heated volume?
 
@@ -26094,12 +25082,48 @@ Status: No effect with steps of one hour.
 
 Status: The text itself settles it.
 
+### Is a ratio of powers also the share of the heating over the year?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `power-as-a-share-of-the-year` · Eq. 2569, p. 1422, against the table on p. 540
+
+- `as-printed` **(chosen)**: Yes. The ratio is the share in every hour.
+- `by-the-table-for-linked-emitters`: No. In mild weather the same power covers more of the need. Page 540 gives an emitter with half of the power needed 0.69 of the heating, or 0.59 in the south (H3).
+
+Status: The text itself settles it.
+
+### If bedrooms in part B and in zone C get warm air, over which of them is the heat loss added up?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-losses-of-both-parts` · Eq. 2569, p. 1422, with Tables 352 and 354, pp. 1426 and 1428
+
+- `all-of-them` **(chosen)**: Over all bedrooms with warm air. One share holds in both parts.
+- `each-part-apart`: Over those of each part, so each part has a share of its own.
+
+Status: The text itself settles it.
+
 ### Does the heat of the exchanger count as wood that is burnt?
 
 [Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `wood-for-the-exchanger` · Point 1, p. 1420, against the introduction, p. 1417
 
 - `as-wood` **(chosen)**: Yes. The heater that stands for it is a wood stove with an efficiency of 100 %, so 1 kWh of heat counts as 1 kWh of wood.
 - `free-heat`: No. The heat comes from smoke that would be lost, and the wood was already counted with the stove. To calculate it, leave the wood of this heater out of the energy use.
+
+Status: The text itself settles it.
+
+### Does the exchanger change the power, the efficiency or the shares of the stove itself?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `stove-beside-its-exchanger` · §16.2.3, p. 1419, with Tables 350 to 354, pp. 1424–1428
+
+- `unchanged` **(chosen)**: No.
+- `cooler-smoke`: Yes. A part of the lost heat becomes useful, so the stove counts with a higher efficiency.
+
+Status: The text itself settles it.
+
+### Does the exchanger also raise the temperature of the air that the ventilation of ALLIANCE blows in?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-in-the-supply-air` · Montage 2, p. 1418, with Point 2, pp. 1420 and 1421
+
+- `only-the-emitter` **(chosen)**: No. Its heat reaches the rooms through its emitter only, and the ventilation is calculated as if the exchanger were not there, apart from the power of the fan.
+- `supply-air-too`: Yes. The air enters the bedrooms warmer.
 
 Status: The text itself settles it.
 
@@ -26111,6 +25135,15 @@ Status: The text itself settles it.
 - `only-the-increase`: Only the increase: 1.5 W.
 
 Status: The text itself settles it.
+
+### Is the supply fan of ALLIANCE raised by 10 % in every hour?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `hours-of-the-ventilation` · Montage 2, p. 1421
+
+- `every-hour` **(chosen)**: Yes, also in summer and while the stove rests.
+- `while-the-stove-burns`: No, only while the exchanger warms the air.
+
+Status: Page 1421 settles it.
 
 ### Which floor area is meant?
 
@@ -26127,6 +25160,15 @@ Status: The text itself settles it.
 
 - `whole-house` **(chosen)**: By the whole living area, zone C included.
 - `without-the-rooms-out-of-reach`: By parts A and B and the bathrooms, as the tables without an exchanger print it. With a zone C the shares then add up to more than 1. To calculate it, pass that sum as SHab_Tot. The domain refuses it if zone C is larger than part A and the bathrooms.
+
+Status: The text itself settles it.
+
+### What if a bathroom gets warm air too?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `bathroom-with-warm-air` · Zone D, p. 1423, with Eq. 2568, p. 1422
+
+- `not-covered` **(chosen)**: The sheet gives no share for it. The bathroom keeps its own heater, with a share of 1.
+- `as-a-bedroom`: Count its area and its heat loss among the bedrooms, with a share of the exchanger in zone D too.
 
 Status: The text itself settles it.
 
@@ -26270,6 +25312,15 @@ Status: The equations settle it. No official answer known.
 
 Status: The text itself settles it. No official answer known.
 
+### What holds for temperatures outside the table?
+
+[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `below-the-table` · Page 908, which refers to sheet 8.23
+
+- `nearest-value` **(chosen)**: The value at the edge of the table stays.
+- `extend-the-line`: The line through the last two temperatures goes on. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
 ### At which water temperature is the pivot of a machine that heats water?
 
 [Performance of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-gue-table.yaml), `pivot-of-a-machine-on-water` · Figure 169 and the text below it, p. 899
@@ -26333,6 +25384,35 @@ Status: The definition settles it. No official answer known.
 
 Status: The equation settles it. No official answer known.
 
+### Does the largest useful part for hot water also limit a value that was tested?
+
+[Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `cap-on-a-tested-part` · The list on hot water, p. 898
+
+- `False`: No. It limits a declared value only.
+- `True`: Yes, every value.
+
+Status: The text itself settles it. No official answer known.
+
+### Does the pump run for the whole hour if the tank asks for little heat?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `pump-with-a-small-demand` · Eqs. 3364 and 3366 to 3372, pp. 1834 and 1835
+
+- `whole-hour` **(chosen)**: Yes. A demand of 1 Wh costs as much electricity as a large one.
+- `time-needed`: It runs for the part of the hour that the heat needs, and rests for the other part.
+
+In 2012: The annex of 2018 prints the same (pp. 11 and 12).
+
+Status: The text itself settles it.
+
+### What happens to heat that the condenser gives and the tank does not ask?
+
+[Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `heat-that-nobody-asks` · Eq. 3366, p. 1834
+
+- `thrown-away` **(chosen)**: It goes to the outdoor air through the condenser. It is not kept for a later hour and warms no rooms.
+- `kept`: It is kept for a later hour.
+
+Status: The text itself settles it.
+
 ### Can another value than 0.9 be entered for the quality of the exchanger?
 
 [Heat from cold rooms for hot water](components/heat-from-cold-rooms.yaml), `quality-of-the-exchanger` · The line under Eq. 3338, p. 1829, against Eq. 3361, p. 1833
@@ -26366,6 +25446,17 @@ In 2012: Eq. 1032, p. 627, is the same.
 
 Status: The text itself settles it.
 
+### Can the heat of the cooling be more than the machine could give if it worked for the heating?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `heat-beyond-the-heating-power` · The second branch of Eq. 979, p. 652
+
+- `no-limit` **(chosen)**: Yes. All that is asked is given, up to the heat that the cooling leaves.
+- `up-to-the-power`: No. The full power for heating is a limit here too, and the rest is asked of the next heater.
+
+In 2012: Eq. 1033, p. 629, is the same.
+
+Status: The text itself settles it.
+
 ### What if the demand for heating is just the heat that the cooling leaves, or both are 0?
 
 [What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `heat-that-is-just-enough` · Figure 106, p. 650, with Eq. 979, pp. 651 and 652
@@ -26374,6 +25465,24 @@ Status: The text itself settles it.
 - `as-in-the-figure`: The figure has only smaller and larger, and says nothing of equal numbers.
 
 In 2012: Eq. 1033, pp. 628 and 629, is the same.
+
+Status: The text itself settles it.
+
+### Is the electricity of an hour with both services shared between heating and cooling?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `electricity-under-one-service` · Eq. 979, pp. 651 and 652
+
+- `all-to-one` **(chosen)**: No. All of it counts under the service for which the machine works.
+- `by-the-energy-given`: Yes, by the heat and the cold that it gives.
+
+Status: The text itself settles it.
+
+### What is the COP for heating if the heat comes from the cooling?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `efficiency-of-heat-that-costs-nothing` · The second branch of Eq. 979, p. 652
+
+- `zero` **(chosen)**: 0, as for a machine that was not called for heating.
+- `not-defined`: There is none, because no electricity counts under heating.
 
 Status: The text itself settles it.
 
@@ -26419,6 +25528,42 @@ Status: The text itself settles it.
 
 - `power-that-is-left` **(chosen)**: The power that is left.
 - `power-that-is-lost`: The loss. It is taken off the nominal power.
+
+Status: The text itself settles it.
+
+### What is asked of the boiler in the loop?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heat-asked-of-the-loop-heater` · Qreq(h) in Eq. 3155, p. 1678
+
+- `losses-of-the-loop` **(chosen)**: What the loop loses in this hour, and 0 if it takes in heat.
+- `losses-and-draws`: The losses and the demand of the groups together.
+
+Status: The text itself settles it.
+
+### Do the computers go on and give their heat when less is asked, or nothing?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heat-that-nobody-asks-for` · Page 1678, with p. 1672
+
+- `never` **(chosen)**: No. The boiler gives no more than the loop loses.
+- `always`: Yes. The loop, and then the tank, would get all of its power.
+
+Status: The text itself settles it.
+
+### Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `cut-off-of-the-internet` · Page 1678, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
+
+- `no` **(chosen)**: No. Only the auxiliaries count.
+- `yes`: Yes, a thousandth of the electricity of the computers.
+
+Status: The text itself settles it.
+
+### Is the pump of the loop one of the auxiliaries of the boiler?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `pump-of-the-loop` · Pcirc in Table 398, p. 1676, with Eq. 3150, p. 1674, and Eqs. 1747 and 1749, pp. 1080 and 1081
+
+- `counted-apart` **(chosen)**: No. It counts with the shared pipes, as in every loop. Only a pump of the boiler itself belongs here.
+- `part-of-the-boiler`: Yes. Pass its power here, and 0 to hot-water-pipes-between-groups.
 
 Status: The text itself settles it.
 
@@ -26519,12 +25664,59 @@ In 2012: The same convention (p. 598).
 
 Status: The text settles it.
 
+### What holds for pipes that carry warm water in winter and cold water in summer?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `network-that-heats-and-cools` · Eq. 937, p. 615, with Table 104, p. 617
+
+- `two-networks` **(chosen)**: Describe them twice, once for heating and once for cooling.
+- `one-network`: One network with both functions.
+
+In 2012: The same table (p. 598).
+
+Status: The text settles it.
+
+### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `who-pays-for-the-computing` · Pages 1667 and 1669, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+
+- `nowhere` **(chosen)**: No, except the thousandth of Eq. 3146 and the extra losses of a poor supply (Eq. 3142), which are part of the heating. The rest is in no use, no import and no own use of solar electricity.
+- `own-use-of-the-panels`: It is free for the heating, but solar electricity that it takes counts as used on the spot.
+
+Status: The text itself settles it.
+
+### Can the computers work, and warm the room, while nobody asks for heat?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `computers-without-a-demand` · Page 1667
+
+- `never` **(chosen)**: No. Without a demand the radiators are on standby, or off outside the season.
+- `sometimes`: Yes, for example in summer. That heat would then be missing in the calculation of the summer comfort.
+
+Status: The text itself settles it.
+
 ### Is a radiator on standby only without a demand, or also with a demand up to its standby power?
 
 [Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `demand-below-the-standby` · Page 1667 and the first condition on p. 1669
 
 - `up-to-the-standby-power` **(chosen)**: Also with a small demand, up to and including the standby power.
 - `only-at-zero`: Only without a demand. For a small one Eq. 3141 would give the computers less than nothing.
+
+Status: The text itself settles it.
+
+### What do the radiators use outside the heating season?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `outside-the-season` · Page 1667, with p. 677
+
+- `nothing` **(chosen)**: Nothing. They are switched off.
+- `standby`: The standby electricity, in every hour of the year.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### Do the radiators give the rooms any heat besides Q_fou while they work?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `losses-in-service` · Eq. 3140, p. 1669, with Table 396, p. 1665
+
+- `none` **(chosen)**: No. phi_vc is always 0.
+- `losses-of-the-supply`: Yes. The losses of the supply and the auxiliaries come on top.
 
 Status: The text itself settles it.
 
@@ -26555,6 +25747,35 @@ Status: The text itself settles it.
 
 Status: The text itself settles it.
 
+### Does a power supply above 95 % lower the electricity that counts?
+
+[Electric radiator that heats a room with computers](components/radiator-with-computers.yaml), `better-supply-than-the-reference` · Eq. 3142, p. 1669
+
+- `no` **(chosen)**: No. Its losses count as 0.
+- `credit`: Yes. The difference is negative and lowers the other terms.
+
+Status: The text itself settles it.
+
+### Who bears the electricity of the machines that cool the food?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `electricity-of-the-refrigeration` · 16.24 as a whole, with the results on pp. 1846 and 1851
+
+- `not-counted` **(chosen)**: Nobody. The heat is free but for the pump of the exchanger, and the machines are counted nowhere.
+- `a-share-for-the-heat`: The hot water and the heating pay for a part of it. No page says how much.
+
+In 2012: The annex for Th-BCE 2012 has the same results (pp. 10 and 16).
+
+Status: Pages 1846 and 1851 settle it.
+
+### What happens to heat of the condensers that the tank does not ask?
+
+[Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `heat-that-nobody-asks` · Steps E4 and C3, pp. 1850 and 1854
+
+- `lost` **(chosen)**: It is not used. It is not kept for a later hour and warms no rooms.
+- `kept`: It is kept for a later hour.
+
+Status: The text itself settles it.
+
 ### When does the tank ask for heat?
 
 [Heat that refrigeration gives to a tank in one hour](components/refrigeration-heat.yaml), `when-the-tank-asks` · The test in step E3, p. 1848
@@ -26574,6 +25795,17 @@ Status: The text itself settles it.
 - `only-with-a-demand`: No. The steps for the rooms are done only if the rooms ask for heat. Pass 0 for Aut_ch in the other hours.
 
 Status: The text itself settles it. No official answer known.
+
+### Is heat that the tank could not give asked again in the next hour?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `heat-left-over` · Qw_sto_unit_report, pp. 1839 and 1847
+
+- `by-the-hot-water-tank` **(chosen)**: Only through the hot water tank, which stays cooler and asks for more. Nothing is added here.
+- `added-here`: It is added to the demand of the next hour, as in the sheet on heat pumps around a tank (p. 1805).
+
+In 2012: The annex for Th-BCE 2012 prints the same first box (p. 11).
+
+Status: The step itself settles it. No official answer known.
 
 ### Is a part of the tank kept for the hot water?
 
@@ -26690,6 +25922,15 @@ Status: No official answer known.
 
 Status: The page itself settles it. No official answer known.
 
+### What if a group has several ducts on one side, with different lengths or insulation?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `several-ducts-in-a-group` · The indices g and s in Eqs. 395, 469 and 470, pp. 360 and 374, with the note on p. 340
+
+- `each-on-its-own` **(chosen)**: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
+- `taken-together`: They count as one duct, with their total flow and area. No formula changes.
+
+Status: Settled by the text.
+
 ### Is the 0.8 of a fan the share of its electricity that becomes heat in the air, or its efficiency?
 
 [Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `heat-or-efficiency` · ηel,vent and Pel in Table 61, p. 352, "Rendement des ventilateurs", with Eq. 474, p. 375
@@ -26698,6 +25939,15 @@ Status: The page itself settles it. No official answer known.
 - `efficiency`: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
 
 Status: Settled by the equation. No effect on the results.
+
+### What if a group has several ducts on one side, with different lengths or insulation?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `several-ducts-in-a-group` · The indices g and s in Eqs. 395 and 562, pp. 360 and 385, with the note on p. 340
+
+- `each-on-its-own` **(chosen)**: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
+- `taken-together`: They count as one duct, with their total flow and area. No formula changes.
+
+Status: Settled by the text.
 
 ### Do the supply ducts still exchange heat with their surroundings while stronger ventilation runs?
 
@@ -26730,6 +25980,26 @@ In 2012: Table 65, p. 433, calls it an efficiency, and Eq. 777, p. 437, uses it 
 
 Status: Settled by the equation. No effect on the results.
 
+### Does Cdep also multiply the mean flow Qvarepspec of an assessment, or does that flow already include the excess?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `excess-on-an-assessed-flow` · Table 58 and Eq. 412, p. 338, with note 4, p. 337
+
+- `multiply` **(chosen)**: Cdep multiplies it like any other flow.
+- `already-included`: It is included. Cdep is 1 for an outlet with such a flow.
+
+In 2012: Page 377 has a note like note 4. In Table 59, p. 379, the third line covers all products with an assessment, not only those that follow humidity.
+
+Status: Table 58 and Eq. 412 settle it as printed.
+
+### Do ducts leak at the extra flow if they carry no air in other hours?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `leaks-of-a-side-used-for-extra-flow-only` · Eq. 775, p. 468, against p. 339
+
+- `none` **(chosen)**: No. The leaks are those of sheet 6.2, which are 0 there.
+- `at-the-usual-pressure`: Yes, at the pressure of Table 60.
+
+Status: Pages 339 and 468 settle it together.
+
 ### Does an extra flow that is lower than the normal one replace it?
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `extra-flow-below-the-normal-flow` · Eq. 775, p. 468, against p. 461
@@ -26738,6 +26008,15 @@ Status: Settled by the equation. No effect on the results.
 - `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
 
 Status: The equation supports the choice.
+
+### Does the cold that dries the air count in the need that sets the speed?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `need-to-dry-the-air` · Eq. 812, pp. 525 and 526, with Eq. 828, p. 529
+
+- `without` **(chosen)**: No. Only the need of Eq. 810 counts.
+- `with`: Yes, the sum of Eq. 828 counts. Not calculated here.
+
+Status: Settled by the order of the sheet.
 
 ### Which density of the air is that of the previous hour?
 
@@ -26769,6 +26048,17 @@ Status: Settled by Eqs. 812 and 815.
 In 2012: Eq. 876, pp. 523 and 524, prints the same.
 
 Status: Settled by Table 81. The number does not change.
+
+### Is the efficiency divided by 100 before it is compared with 1?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+
+- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+- `as-printed`: No. Every appliance is then refused.
+
+In 2012: Eq. 1116, p. 682, prints the same quotient.
+
+Status: Table 123 (p. 713) settles it.
 
 ### Is the reduction of 10 % for a tested value a part of the efficiency, or 10 points?
 
@@ -26838,6 +26128,26 @@ In 2012: Section 10.18.3, pp. 700–702, has no such sentence.
 
 Status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
 
+### What does the appliance use outside the heating season?
+
+[Gas radiator, gas stove, radiant tube or radiant panel](components/gas-radiator.yaml), `outside-the-season` · Eq. 1156, p. 724, with p. 677
+
+- `nothing` **(chosen)**: Nothing. It is switched off.
+- `as-at-rest`: The electricity of an hour without demand, with that of a pilot light.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### Is the efficiency divided by 100 before it is compared with 1?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+
+- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+- `as-printed`: No. Every heater is then refused.
+
+In 2012: Eq. 1116, p. 682, prints the same quotient.
+
+Status: Table 123 (p. 713) settles it.
+
 ### Does a heater that can be shut off lose heat at rest in an hour in which it works?
 
 [Gas water heater, with or without a tank](components/gas-water-heater.yaml), `rest-of-a-working-hour` · Eqs. 1144 to 1146, pp. 722–723, with p. 724
@@ -26846,6 +26156,28 @@ Status: No official answer known. The sentence is clear on electricity, and the 
 - `only-if-connected`: No. Only a heater that stays connected does.
 
 In 2012: Eqs. 1157 and 1159, pp. 693–694, are the same in this respect.
+
+Status: The text itself settles it.
+
+### Is a gas heater with a tank calculated as a heater that gives its heat at once, or with the sheets of the tanks?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `heater-with-a-tank` · Table 124, p. 715, and §8.20.3.7, p. 721, against p. 673
+
+- `as-one-heater` **(chosen)**: As one heater, here. The loss at rest is that of the whole appliance, tank included.
+- `tank-and-burner`: As a tank with a burner, with tank-draw and the components around it. This is not calculated here.
+
+In 2012: Table 111, p. 681, lists the type in the same way.
+
+Status: Sheet 8.20 settles it. The report GE7 describes another practice from before the text.
+
+### What does the heater do if the water should be hotter than 100 °C?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `water-above-the-highest-temperature` · §8.20.3.2.1 and Eq. 1119, p. 716
+
+- `refused` **(chosen)**: Such an installation is refused.
+- `limited`: The heater works at 100 °C. The domain excludes this.
+
+In 2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature of water heaters was 70 °C.
 
 Status: The text itself settles it.
 
@@ -26906,6 +26238,24 @@ In 2012: Eq. 1177, p. 697, uses QPX too, and Eq. 1157, p. 693, has the higher he
 
 Status: The text itself settles it.
 
+### What does the heater use on a day on which no water is heated?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `day-without-hot-water` · §8.20.3.8.2, p. 724, with p. 674
+
+- `nothing` **(chosen)**: Nothing. It is switched off.
+- `as-at-rest`: The losses and electricity of an hour without demand.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### What did the heater do before the first hour of the calculation?
+
+[Gas water heater, with or without a tank](components/gas-water-heater.yaml), `first-hour` · Table 123, p. 713
+
+- `nothing` **(chosen)**: Nothing. Pass 0 for the state.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+Status: The text itself settles it.
+
 ### Eq. 1054 adds the electricity at the source to the auxiliaries of the machine, and Eq. 1055 adds it to its consumption. Does it count twice?
 
 [Energy and warnings of all heaters together](components/generation-totals.yaml), `electricity-at-the-source-once` · Eqs. 1054 and 1055, p. 687, with Table 110, p. 659, and Eq. 2497, p. 1389
@@ -26916,6 +26266,18 @@ Status: The text itself settles it.
 In 2012: Eqs. 1096 and 1097, p. 670, print the same two steps.
 
 Status: The text itself settles it.
+
+### What does an hour in which the heating restarts do to the count?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `hour-of-a-restart` · Eq. 1059, p. 688
+
+- `back-to-zero` **(chosen)**: It sets it back to 0, as printed, also when hot water is missing.
+- `left-out`: Nothing. If heat is missing the count waits and goes on after the restart.
+- `for-heating-only`: It sets it back to 0, unless hot water is missing.
+
+In 2012: Eq. 1101, p. 671, has no exception for a restart.
+
+Status: Eq. 1059 settles it as printed. No official answer known on whether it was meant.
 
 ### Does a warning go out when the heaters can meet the demand again?
 
@@ -27041,6 +26403,15 @@ Status: The equation settles it.
 
 Status: No official answer known. No effect with one unit, or with the efficiency by default.
 
+### Does the electricity of the pump count for a unit that only blows air in?
+
+[Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `pump-of-a-unit-that-only-blows-air-in` · Pages 409 and 448, against Eqs. 645 and 646
+
+- `added` **(chosen)**: Yes. Add it to the electricity of the fan.
+- `left-out`: No. Those equations hold the fan only.
+
+Status: Settled by p. 448, although no equation of that sheet shows it.
+
 ### Which area does Eq. 317 multiply?
 
 [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `area-of-the-heavy-surface` · Eq. 317, p. 313, against Eqs. 313 and 320, pp. 312–313, and Table 52, p. 308
@@ -27073,6 +26444,17 @@ In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sh
 
 Status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
 
+### Is a mass flow that of dry air or of moist air?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air` · Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
+
+- `dry-air` **(chosen)**: Dry air. The flows are used as they are given.
+- `moist-air`: Moist air. Divide each flow by 1 + omega_ma to get the dry air that Eqs. 333 and 337 need.
+
+In 2012: Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
+
+Status: Table 89 (p. 544) and p. 136 settle it. The previous official text gives flows in dry air too.
+
 ### Can any heat pump take its heat from any unheated space?
 
 [Temperature of the air that a heat pump draws on](components/heat-pump-air-source.yaml), `which-machines-use-an-unheated-space` · Eq. 1406, p. 919, against pp. 124 and 748
@@ -27081,6 +26463,17 @@ Status: No official answer known for 2020. The previous official text defines θ
 - `any`: Yes, as Eq. 1406 has no condition. For a glazed space pass theta_et of glazed-buffer-space.
 
 Status: Pages 124 and 748 settle it for electric heat pumps.
+
+### What is the unit of Pvent,gaine?
+
+[Fans that bring air to a heat pump through ducts](components/heat-pump-air-source-fans.yaml), `unit-of-the-power` · Table 243, p. 915, against Eq. 1443, p. 926
+
+- `watt` **(chosen)**: W, a power.
+- `as-printed`: °C, as in the table. Not calculated here.
+
+In 2012: Page 867 prints °C too, and Eq. 1289 (p. 878) is the same.
+
+Status: The words of the same row and Eq. 1443 settle it.
 
 ### What holds for air or water that is colder than the first temperature of the table?
 
@@ -27104,6 +26497,17 @@ Status: No official answer known. The 2012 text says it in words.
 In 2012: The same line (p. 729), and the same words for cooling (p. 769).
 
 Status: The text itself settles it. No official answer known.
+
+### Which COP has the compressor at its minimum load, when it goes on and off there?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `cop-at-the-minimum-load` · COPLRcontmin_net in Eq. 1313, p. 817
+
+- `end-of-the-line` **(chosen)**: That of Eq. 1308 at the minimum load, the COP of the compressor alone at full load times CCP_net.
+- `whole-machine`: The COP of the whole machine at that load, COPpc × Ccp.
+
+In 2012: The same name without an equation (Eq. 1218, p. 788).
+
+Status: Eq. 1308 (p. 817) and the nomenclature (p. 754) settle it.
 
 ### What does a machine with limits give when the temperatures are within them?
 
@@ -27147,6 +26551,17 @@ In 2012: A similar check, in a method that has no correction for these values (p
 
 Status: No official answer known.
 
+### Does the check of the data also hold for a machine that only switches on and off?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `check-of-an-on-off-machine` · Section 8.23.3.6.4, p. 810, with Figure 224, p. 1690
+
+- `for-all` **(chosen)**: Yes, with 1 for the minimum load and for Ccp. The share at rest can then be 0.3 at most.
+- `only-if-it-can-slow-down`: No. The two other numbers are defined only for a compressor that can slow down.
+
+In 2012: A similar check of the same data, with the power of each hour in place of 0.3 times the power at the pivot (p. 787). It stands in the part on compressors that can slow down.
+
+Status: The text settles it: the check has no exception, and p. 751 gives both values for these machines.
+
 ### Which column is completed first for a water heater on extracted air, ground water or brine?
 
 [Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-column-of-extract-air` · The reference to Eq. 1256, pp. 785, 789 and 793, against the pivots (5,4), p. 784, and (5,2), pp. 788 and 792
@@ -27157,6 +26572,15 @@ Status: No official answer known.
 In 2012: The equation is written out, with the fourth column for extracted air (p. 754) and the second for ground water (p. 762).
 
 Status: The text itself settles it. No official answer known.
+
+### What number of columns does a maker enter for a machine from extracted air to fresh air that was tested at all five temperatures?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `fifth-column-of-extract-air` · Figure 119 and Table 156, p. 768
+
+- `five` **(chosen)**: Five. The column at 5 °C comes fifth.
+- `as-printed`: Six. The figure gives that column the priority 6, and the table has a line 5 that adds nothing to line 4. This component counts the columns that are entered, so pass 5 for a printed 6, and 4 for a printed 5.
+
+Status: No result depends on it.
 
 ### Does the largest useful COP also limit the cells beside the pivot?
 
@@ -27196,6 +26620,15 @@ Status: The text itself settles it. No official answer known.
 - `only-the-test-at-7`: All from the test at 7 °C. The other tests fill their own cell only.
 
 Status: Settled by the figure.
+
+### What are the cells of the final table that lie outside the temperatures of the results?
+
+[The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test](components/heat-pump-of-a-ventilation-unit.yaml), `outside-the-calculated-temperatures` · Step 3, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
+
+- `value-at-the-edge` **(chosen)**: The value at the edge.
+- `lines-continued`: The value from the lines of Eqs. 3275 and 3276, taken further.
+
+Status: Settled by the reference of the page.
 
 ### The text speaks of three ways to control the pumps, and gives two numbers. What is the third?
 
@@ -27254,6 +26687,17 @@ Status: The text itself settles it. FAQ RE2020 036 of the ministry (last changed
 - `corrected`: Yes, like the COP. Not calculated here, because no page gives a factor.
 
 Status: The text itself settles it.
+
+### Which sign has the difference if the machine changes from heating to cooling, or if one machine heats while another cools?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `sign-for-several-modes` · The two lines below Eq. 1427, p. 923, with Eqs. 1404, p. 919, and 1440, p. 926
+
+- `sum-of-the-hour-before` **(chosen)**: That of the heat of all machines in the hour before, as printed. All machines get the same temperature.
+- `own-mode-of-this-hour`: Each machine gets the sign of what it does in this hour. Not calculated here, because Eq. 1440 gives one temperature to all.
+
+In 2012: Page 875 has the same two lines.
+
+Status: The equations settle it as printed. No official answer known on whether these cases were meant. No effect on a machine that only heats.
 
 ### Which difference is ΔθCond_CH, which Table 243 does not list?
 
@@ -27399,6 +26843,17 @@ In 2012: The same note and equation (p. 962).
 
 Status: The text itself settles it, and FAQ RE2020 048 of the ministry (last changed on 19 June 2024) confirms it.
 
+### Does a negative need for hot water count as a draw?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `negative-need` · Eq. 1731, p. 1073
+
+- `as-printed` **(chosen)**: Yes. Every need other than 0 is a draw, however small.
+- `only-above-0`: No. Only a need above 0 is a draw, in this hour and in the one before.
+
+In 2012: The equation has the same test (p. 955).
+
+Status: Eq. 1731 settles it as printed.
+
 ### Which floor area gives the default length of the pipes in a home, the useful area of the group or the living area?
 
 [Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `area-of-the-default-length` · Eq. 1729 and « surface de plancher », p. 1071, with Table 278, p. 1068, and Eq. 1674, p. 1046
@@ -27409,6 +26864,15 @@ Status: The text itself settles it, and FAQ RE2020 048 of the ministry (last cha
 In 2012: The same equation (Eq. 1427, p. 953).
 
 Status: The definitions of the symbol settle it. No official answer known on the words of p. 1071.
+
+### Is 1.16 the heat that a cubic metre or a kilogram of water holds per kelvin?
+
+[Small substations in the flats that make hot water at once](components/hot-water-substation-of-a-dwelling.yaml), `unit-of-the-specific-heat` · Table of constants, p. 1530, with Eqs. 2829, 2844 and 2845
+
+- `per-kilogram` **(chosen)**: A kilogram.
+- `as-printed`: A cubic metre, 1.16 Wh/(m³ K). Then the density in the equations is too much, and without it the power is a thousand times too small. It is not calculated here.
+
+Status: The other sheets settle it.
 
 ### Does one calculation cover the network or one group?
 
@@ -27494,6 +26958,17 @@ In 2012: Eqs. 1109 and 1111, p. 674, leave it out too.
 
 Status: The text itself settles it.
 
+### What is the working time for hot water of a heater for rooms?
+
+[Electric heater for rooms or for hot water](components/joule-generator.yaml), `working-time-when-heating` · Eq. 1071, p. 692
+
+- `zero` **(chosen)**: 0. It gives no hot water.
+- `equal-to-the-load`: The load, as if Eq. 1071 held for both uses.
+
+In 2012: Eq. 1113, p. 674, stands under hot water too.
+
+Status: Pages 668 and 692 settle it.
+
 ### Is the heat left over the demand less the electricity used, or less the heat given?
 
 [Electric heater for rooms or for hot water](components/joule-generator.yaml), `what-is-taken-off` · Eq. 1068, p. 692, against Table 112, p. 691
@@ -27547,6 +27022,24 @@ Status: The text itself, read as a whole.
 
 Status: Settled by the equation.
 
+### What does a zone that no lift serves add?
+
+[Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `zone-without-a-lift` · Eqs. 2282, 2296 and 2305, pp. 1305, 1306 and 1308
+
+- `as-printed`: Zero divided by zero. Leave such zones out.
+- `nothing` **(chosen)**: Nothing.
+
+Status: Settled by the meaning of C(i,z).
+
+### What does ScVeille decide?
+
+[Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `flag-of-the-standby` · Pages 1295 and 1296, and the rules on p. 1304
+
+- `the-rules-decide` **(chosen)**: Nothing. What is known of the five numbers decides, by the rules of p. 1304.
+- `all-or-nothing`: With 0 all five numbers take their default, also those that are known. To calculate it, give nothing for veille_connue.
+
+Status: Settled by p. 1304, unless somebody gives 0 together with known numbers.
+
 ### What are the units of the height, of gravity and of the acceleration?
 
 [Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `units-of-the-table` · Table 309, pp. 1297 to 1299, against pp. 1300 and 1302
@@ -27583,6 +27076,15 @@ Status: No official answer known.
 - `the-missing-hours-are-fixed`: The hours before the start count as 18 °C or 19 °C, and the mean blends them with the hours already calculated.
 
 Status: No official answer known.
+
+### Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `start-of-the-14-day-mean` · Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+
+- `as-printed` **(chosen)**: 19 °C.
+- `same-as-the-others`: 18 °C, taking 19 as a slip.
+
+Status: The note on p. 318 settles it as printed. No official answer known on whether it was meant.
 
 ### Do the means contain the temperature at the end of each hour or its average over the hour?
 
@@ -27702,6 +27204,17 @@ Status: The text settles it.
 In 2012: The same words (pp. 566 and 570).
 
 Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
+
+### What happens to the other half of the pump's electricity?
+
+[Heat lost by the heating pipes of a group, and electricity of their pump](components/losses-of-the-heating-pipes.yaml), `rest-of-the-pump` · Eqs. 879 and 880, p. 586
+
+- `lost` **(chosen)**: It is lost.
+- `warms-the-water`: It warms the water, and the heaters give that much less.
+
+In 2012: The same equations (Eqs. 942 and 943, p. 570).
+
+Status: Eq. 880 settles it: it gives the whole demand and has no term for the pump.
 
 ### Does the pump follow the factor of the shared pipes, or that of the networks inside the groups?
 
@@ -27954,6 +27467,17 @@ In 2012: Eqs. 820 and 822, pp. 454 and 455, print it too.
 
 Status: Settled by the equations.
 
+### Is Acond,rep in Eq. 712 the area of one duct or of all identical ones?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `area-that-loses-heat` · Eq. 712, p. 428. Table 65 does not list Acond,rep
+
+- `one-duct` **(chosen)**: That of one duct, the Acond of the leaks.
+- `all-ducts`: That of all identical ducts.
+
+In 2012: Eq. 826, p. 456, is the same.
+
+Status: Settled by Eq. 709.
+
 ### Is Cvent a power in W or an energy in Wh?
 
 [Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `power-or-energy` · Table 65, p. 416, and the last line of Eq. 708, p. 427, which have Wh, against the powers in the same equation
@@ -28068,6 +27592,15 @@ Status: The page allows both.
 
 Status: Settled by p. 248.
 
+### Which class has a window with no road in range and outside all airport zones?
+
+[How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `no-source-near` · The sheet as a whole, pp. 245 to 250
+
+- `BR1` **(chosen)**: BR1.
+- `no-class`: None. The sheet does not apply.
+
+Status: Settled by the last rows of the tables.
+
 ### Do the loops include their last hour?
 
 [Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `last-hour-of-a-loop` · Eq. 52, p. 62
@@ -28090,6 +27623,17 @@ In 2012: Eq. 45, p. 68, is the same.
 
 Status: The page settles it.
 
+### Are 7 and 22 numbers of hours in the table or times on the clock?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `hours-7-and-22` · Eq. 52, p. 62, with the calendar on p. 56
+
+- `numbers` **(chosen)**: Numbers of the table. An absence by day starts at 6 h or later and ends at 22 h or earlier.
+- `start-of-the-hour`: Times at which the hour starts. It then starts at 7 h or later and ends at 23 h or earlier.
+
+In 2012: Eq. 44, p. 68, has the same loops.
+
+Status: The numbering of p. 56 settles it.
+
 ### Which area of a house counts for the number of adults?
 
 [People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `useful-or-habitable-area-of-a-house` · The formula above Eq. 32, p. 60, against pp. 19 to 21
@@ -28100,6 +27644,17 @@ Status: The page settles it.
 In 2012: Eq. 24, p. 66, takes the area of the group, which p. 64 calls useful.
 
 Status: The formula settles it.
+
+### What is b_voute for a wall that leads outdoors?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `sky-without-a-buffer` · §5.17.3.2, p. 291
+
+- `as-printed`: The only value printed is 0. Taken for every wall, no wall would ever exchange heat with the sky.
+- `one-without-a-buffer` **(chosen)**: 0 holds for a wall next to a buffer space. Any other wall has 1.
+
+In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: Page 118 settles it: the reduction is for walls beside a buffer space only.
 
 ### Which walls does the last case of Eq. 287 cover?
 
@@ -28122,6 +27677,17 @@ Status: No official answer known.
 In 2012: Pages 41–42 print the same three cases.
 
 Status: The text itself.
+
+### Does the sky temperature follow the altitude correction of the air temperature?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `sky-temperature-at-altitude` · §3.1.3, p. 31, and Table 1, pp. 28–29
+
+- `as-given` **(chosen)**: No. The sky temperature of the file is used unchanged, as p. 31 says of outputs that have the name of an input. The air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
+- `same-difference`: Yes. Keep the difference between sky and air that the file has. Table 1 calls it dTeciel. The text does not print this.
+
+In 2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
+
+Status: Page 31 settles it as printed. No official answer known on whether it was meant.
 
 ### Are the irradiances IDn and Idi those of the weather file?
 
@@ -28196,6 +27762,17 @@ Status: The text itself settles it.
 In 2012: The same notes (pp. 579 and 588). Table 96 (p. 579) has no type 2.
 
 Status: The text itself settles it. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer.
+
+### Does the lowest flow of a network also count while that network is at rest?
+
+[What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `lowest-flow-of-the-others` · Eqs. 903 and 907, pp. 597 and 598, with Eq. 918, p. 602
+
+- `all-networks` **(chosen)**: Yes. While one network runs, the lowest flows of all count.
+- `only-those-that-run`: No. Then nothing passes by the emitters as long as each network keeps to its own lowest flow.
+
+In 2012: The same equations (Eqs. 965 and 967, p. 580, and Eq. 976, p. 583).
+
+Status: Eqs. 903 and 907 and p. 602 settle it.
 
 ### Does the generation supply this heat as heating or as hot water?
 
@@ -28281,6 +27858,15 @@ Status: The equations. No official answer known.
 
 Status: The text of p. 556.
 
+### How much heat goes into the ground if the rooms give off more than the exchanger can pass?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `more-heat-than-the-exchanger-can-pass` · Eq. 1634, p. 987, with Eqs. 1640 and 1641
+
+- `all-of-it` **(chosen)**: All of it. The water is warmer in the next hour (Eq. 1600, p. 980).
+- `what-it-can-pass`: What the exchanger can pass.
+
+Status: Settled by p. 986.
+
 ### Which 24 hours does the average for day j cover?
 
 [Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `which-day-is-averaged` · Eq. 1, p. 32, and Table 1, p. 29
@@ -28312,6 +27898,17 @@ Status: The text itself, for the description that names a clock.
 In 2012: Eq. 49, p. 75, writes θei.
 
 Status: The text itself.
+
+### What holds for a group that no generation serves?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `group-without-a-generation` · The condition above Eq. 840, p. 554
+
+- `own-season` **(chosen)**: It keeps its own season.
+- `refuse`: There is no result, because there is nothing to take a maximum of.
+
+In 2012: The same condition (p. 538).
+
+Status: Pages 554 and 555 settle it: the rule is for each group of the project, and Eq. 841 for every one that has no permanent connection.
 
 ### Can other groups also start the season of a group earlier, or only keep it on longer?
 
@@ -28374,6 +27971,18 @@ In 2012: The method has no restart.
 
 Status: The text itself.
 
+### What is dhg, the distance that Eq. 20 takes off the shadow of the overhang?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `undefined-distance-of-the-overhang` · Eq. 20, p. 44, against Figure 8, p. 44, Table 2, p. 36, and Eq. 21, p. 46
+
+- `height-of-the-overhang-above-the-surface` **(chosen)**: dhg is dhp, the distance between the surface and the overhang.
+- `distance-of-the-left-fin`: dhg is dpg, because g stands for left elsewhere.
+- `zero`: Take off nothing, as if the overhang touched the surface.
+
+In 2012: Eq. 14, p. 52, prints dhp at this place. The letter changed in 2020.
+
+Status: Figure 8 and the matching Eq. 19 settle it. The previous official text prints dhp.
+
 ### Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
 
 [Shading of a surface by masks](components/shading-by-masks.yaml), `which-side-is-left` · §3.2.3.11 and Figure 7, p. 42, with Eq. 19
@@ -28384,6 +27993,28 @@ Status: The text itself.
 In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
 
 Status: No official answer known. It follows from the signs in the equation.
+
+### Which direction does alpha give for a distant plane beside a horizontal surface?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `direction-of-a-mask-beside-a-flat-surface` · Table 2, p. 35, with Eq. 22, p. 47
+
+- `towards-the-mask` **(chosen)**: The direction in which one sees the mask from the surface. A building south of a flat roof has alpha = 0.
+- `the-side-that-the-mask-shows`: The direction that the mask itself faces. The same building shows the roof its north side and has alpha = 180.
+
+In 2012: The same words in Table 2, p. 44, and the same equation (Eq. 16, p. 54).
+
+Status: Eq. 22 and Figure 9 settle it.
+
+### Is the total on a horizontal surface taken with or without its masks?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `total-on-a-horizontal-surface` · Eq. 26, p. 51, against Table 2, p. 37
+
+- `with-masks` **(chosen)**: Add the three irradiances after shading, those with a star. Each horizontal surface then has its own total.
+- `without-masks`: One value for the whole site, before any shading.
+
+In 2012: Page 57 has no such equation.
+
+Status: Eq. 26 settles it as printed.
 
 ### By which volume are the temperatures averaged and the heat divided?
 
@@ -28428,6 +28059,17 @@ Status: The text itself. The only reading with a meaning.
 In 2012: The method has no such table.
 
 Status: The text itself, by the name.
+
+### Is the 50 % for roller blinds at night a value or a maximum?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `a-ratio-or-a-maximum` · Table 34, p. 218
+
+- `value` **(chosen)**: A value. Homes, offices and teaching print 50 % alone. The blinds are then closed further than the 10 to 20 % of an ordinary night.
+- `maximum`: A maximum, as for the shutters of the same families. The blinds then stay as on an ordinary night.
+
+In 2012: The method has no such table.
+
+Status: Table 34 settles it as printed. No official answer known on whether it was meant.
 
 ### Which values hold in the summer comfort calculation when Table 34 does not apply?
 
@@ -28481,6 +28123,17 @@ In 2012: Pages 1000 and 1001 have the same words and equations.
 
 Status: The equations settle the name. No page says how to calculate it without an exchanger.
 
+### What is the sign of the second-order loss when the loop is colder than the outdoor air?
+
+[Solar collectors that heat a tank of water](components/solar-loop.yaml), `second-order-loss-of-a-cold-loop` · Eqs. 1963, 1964, 1966 and 1967, p. 1168
+
+- `as-printed` **(chosen)**: Always a loss, because the difference in temperature is squared.
+- `with-its-sign`: A gain when the loop is the colder one, as for the first-order term.
+
+In 2012: Eqs. 1500, 1501, 1503 and 1504, p. 1000, are the same.
+
+Status: The equations settle it as printed. No official answer known on whether it was meant.
+
 ### Which condition does the control on sunlight replace?
 
 [Solar collectors that heat a tank of water](components/solar-loop.yaml), `condition-that-is-replaced` · The sentence above Eq. 1971, p. 1169
@@ -28524,6 +28177,17 @@ Status: Settled by the definition of the peak power in Table 327. The previous o
 In 2012: Page 1137 prints 110⁻⁴ too.
 
 Status: No answer is needed, because the result is the same.
+
+### Is Pc in Eq. 2366 the peak power as entered, or the lower one for the calculation?
+
+[Power of a set of solar panels before the inverter](components/solar-panels.yaml), `peak-power-in-the-efficiency` · Eq. 2366, p. 1350, and the four ways on p. 1349
+
+- `for-the-calculation` **(chosen)**: The lower one, after the factor 0.9 or 0.8.
+- `as-entered`: The one that was entered. The panel then stays a little cooler, because more of the sunlight leaves it as electricity.
+
+In 2012: Pages 1136 and 1137 print the same ways and the same formula, with the same doubt.
+
+Status: Pages 1349 and 1350 settle it.
 
 ### Is S the area of one panel, or of all the panels?
 
@@ -28586,6 +28250,17 @@ Status: No official answer known. The limit to certified kits supports it.
 - `as-in-the-table`: They count.
 
 Status: The other pages settle it.
+
+### Is the load for heating or cooling a part of the whole hour or of the time that hot water has left?
+
+[Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `load-in-the-time-left` · The updates after the call of the heater, pp. 677 and 680
+
+- `of-the-time-left` **(chosen)**: Of the time that is left. So it is multiplied by that time, as the page prints.
+- `of-the-whole-hour`: Of the whole hour. The loads are simply added.
+
+In 2012: The same line (pp. 657 and 661).
+
+Status: Eqs. 1293 and 1299 and Figure 139 (pp. 813 to 818) settle it for heat pumps.
 
 ### In which uses does the limit stop adapting at night?
 
@@ -28667,6 +28342,15 @@ Status: The text itself settles it.
 - `below-the-temperature-asked`: Whenever it is below theta_entree_ech, as the condition reads. The second case would then never apply.
 
 Status: The order of the cases settles it.
+
+### Does the next pass start from what the last one left, and who sets its temperatures?
+
+[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `heat-carried-from-pass-to-pass` · Eqs. 1932 and 1940, pp. 1144 and 1145, with p. 1129
+
+- `as-for-other-tanks` **(chosen)**: It starts from Q_w_sto_unit_report, and tank-zones gives the temperatures.
+- `demand-of-the-hour`: Every pass starts from the demand of the hour. The same heat is then given again.
+
+Status: The text settles it.
 
 ### Do the upper zones and the water that leaves the coil start from another temperature than the lowest zone?
 
@@ -28801,6 +28485,15 @@ In 2012: Eq. 1489 (p. 983) is the same.
 
 Status: No official answer known.
 
+### Is the backup switched on in an hour in which its programme forbids it to work?
+
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `forbidden-hour` · The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
+
+- `off` **(chosen)**: No. It is then off, whatever the temperatures.
+- `as-printed`: Eq. 1813 is used in a forbidden hour too, although p. 1109 calls for it only in the other hours. The thermostat then decides i_active,appoint alone, and the programme only sets the heat to 0.
+
+Status: Pages 1103 and 1109 settle it: 0 means switched off, and the test belongs to the other hours.
+
 ### Does the condition of Eq. 1814 hold for a backup?
 
 [Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `condition-for-the-base-alone` · The sentences above and below Eq. 1814, p. 1110
@@ -28922,6 +28615,15 @@ In 2012: The same reference (p. 976) to a paragraph with the same limit (Eq. 146
 
 Status: No official answer known.
 
+### Do economical taps reduce the water that sets the number of charges?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `correction-for-the-taps` · p. 1697, with Eqs. 1691 and 1692, pp. 1056 and 1057
+
+- `without-the-correction` **(chosen)**: No. a × Nu is the water of Eq. 1691, before the correction.
+- `with-the-correction`: Yes. Pass V_uw_hebdo_corr of hot-water-needs as V_uw_hebdo.
+
+Status: The text itself settles it.
+
 ### Is the return at least 20 °C with a constant departure too?
 
 [Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `lowest-return-with-a-constant-departure` · p. 1700
@@ -28946,6 +28648,15 @@ Status: The text itself settles it.
 
 - `both-ways` **(chosen)**: Of both together. Half of it is the way out.
 - `route-only`: Of the route. Pass twice that length, here and for the heating pipes.
+
+Status: The text itself settles it.
+
+### To which temperature is the equivalent tank warmed?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `setpoint-of-the-tank` · The table on p. 1701, with Eq. 1948, p. 1156
+
+- `fifty-five` **(chosen)**: To 55 °C, as every tank for hot water only.
+- `highest-temperature`: To Theta_max_LOGIX.
 
 Status: The text itself settles it.
 
@@ -28979,6 +28690,17 @@ Status: The text itself settles it.
 In 2012: The same order (Eq. 1057, p. 651, and Eq. 1061, p. 652).
 
 Status: The text itself settles it.
+
+### Which temperature is that of the hour before, if the heating season has ended in between?
+
+[Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `hour-before-outside-the-season` · Eq. 1010, p. 672, with p. 677
+
+- `every-hour` **(chosen)**: That of the hour just before. The equation holds in every hour of the year.
+- `last-heating-hour`: That of the last hour of the season. Pass it.
+
+In 2012: The same equation (Eq. 1057, p. 651).
+
+Status: Eq. 1010 settles it: it prints h−1 and has no condition.
 
 ### Do heaters that warm the air also keep the temperature of the hour before, if there is only heat left over?
 
@@ -29112,6 +28834,28 @@ In 2012: The same sentence (p. 560) and the same equation (Eq. 934, p. 564).
 
 Status: The text itself settles it.
 
+### What is θdim_ch, from which the line of the departure temperature starts?
+
+[Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `undefined-design-temperature` · Eq. 861, p. 577, third case
+
+- `design-departure` **(chosen)**: The design departure temperature, theta_dep_dim_ch.
+- `design-average`: The average of departure and return under design conditions.
+
+In 2012: The same symbol (Eq. 924, p. 561).
+
+Status: Figure 97, to which the equation belongs, settles it.
+
+### What happens with intermittent flow if the emitters ask for more than the design flow and drop can bring?
+
+[Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `more-than-the-design-power` · Eq. 856, p. 575, with §8.7.3.3.2.4, p. 576
+
+- `as-printed` **(chosen)**: The pump runs for the whole hour and the drop stays at its design value. The emitters get their heat all the same.
+- `larger-drop`: The drop grows until the water brings the heat, as with continuous.
+
+In 2012: The same equation (Eq. 919, p. 559) and the same sentence (p. 560).
+
+Status: Eq. 856 and p. 576 settle it as printed.
+
 ### Is the flow of an intermittent network that while the pump runs, or the average of the hour?
 
 [Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `flow-of-an-intermittent-network` · Eq. 856, p. 575, with Table 95, p. 572
@@ -29142,6 +28886,18 @@ Status: The text settles it.
 - `length-only`: No. The method would then need default values for them, and prints none.
 
 Status: The text settles it.
+
+### What are the reduction coefficients of a bridge that leads outdoors?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `sky-without-a-buffer` · §5.19.3.2, p. 301
+
+- `as-printed`: The only value printed is 0. Taken for every bridge, no bridge would ever exchange heat with the sky.
+- `zero-in-the-detailed-calculation`: The heading limits the paragraph to the detailed calculation, so 0 could hold for every detailed bridge and 1 for the simplified ones. Those are vertical and Eq. 17 gives them no exchange, so the results are those of as-printed.
+- `one-without-a-buffer` **(chosen)**: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
+
+In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: Page 118 settles it: the reduction is for bridges beside a buffer space only.
 
 ### Does "*l" after a name multiply by the length?
 
@@ -29255,6 +29011,24 @@ Status: Settled for Formula 4. No use of the lower limit −5 is known.
 
 Status: Settled by the note.
 
+### Are the values of Table 6 in W/(m.K) or in W/(m²K)?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `unit-of-table-6` · Heading of Table 6, p. 26, against Formula 7, p. 21
+
+- `per-area` **(chosen)**: W/(m²K).
+- `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
+
+Status: Pages 21 to 25 of the Th-Bat rules settle it.
+
+### At which temperature of the hot water does the machine work?
+
+[Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `temperature-for-the-machine` · Taval, p. 1649, with θaval, p. 1634
+
+- `mean` **(chosen)**: At the mean of the setpoint and the cold water, as printed.
+- `setpoint`: At the setpoint, at which the water leaves the machine.
+
+Status: The page settles it.
+
 ### Does the machine also heat the water again that has cooled in the tank?
 
 [Heat that fills a tank with a changing level again](components/variable-tank-demand.yaml), `water-that-became-cooler` · Eq. 3115, p. 1656
@@ -29341,6 +29115,15 @@ Status: The text itself. shutter-closing has the contradiction for roller blinds
 In 2012: The list on p. 275 and Eqs. 372 to 375, pp. 283 and 284, are the same.
 
 Status: The text itself, by the equations and the tables.
+
+### Which flow enters through the windows?
+
+[Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `where-the-flow-comes-from` · §6.7.1, p. 429, which announces the flows, and Table 68, p. 430, which lists the same flow as an input and as an output
+
+- `sheet-6-2` **(chosen)**: That of sheet 6.2. The caller supplies it. No formula changes.
+- `calculated-here`: One from the size of the windows and the weather. Not calculated here, because no equation of the sheet gives it.
+
+Status: Sheet 6.2 settles it.
 
 ### Which density has air that comes through a buffer space?
 
@@ -29451,6 +29234,15 @@ In 2012: Section 10.18.3, pp. 700–702, has no such sentence.
 
 Status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
 
+### What does the heater use outside the heating season?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `outside-the-season` · §8.20.3.8.1, pp. 723–724, with p. 677
+
+- `nothing` **(chosen)**: Nothing. It is switched off.
+- `as-at-rest`: The losses and electricity of an hour without demand.
+
+Status: The text itself settles it, in sheet 8.17.
+
 ### Which part of the losses at rest reaches the rooms in an hour in which the heater also works?
 
 [Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `walls-in-a-working-hour` · Eq. 1164 and Tables 131 and 132, p. 725
@@ -29473,6 +29265,24 @@ In 2012: Eqs. 1128, 1134 and 1177, pp. 686, 687 and 697, are the same.
 
 Status: The text itself settles it.
 
+### Can a warm-air heater burn oil?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `oil-as-a-fuel` · Tables 124 and 125, p. 715, and Table 126, p. 717
+
+- `gas-only` **(chosen)**: No. Such a heater has no place in this sheet.
+- `oil-too`: Yes, with 1.07 for PCSI. Not calculated here.
+
+Status: The text itself settles it.
+
+### What did the heater do before the first hour of the calculation?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `first-hour` · Table 123, p. 713
+
+- `nothing` **(chosen)**: Nothing. Pass 0 for the state.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+Status: The text itself settles it.
+
 ### Is it the losses or the efficiency that lies on a straight line between part load and full load?
 
 [Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `losses-or-efficiency-on-the-line` · Eqs. 1095 and 1097, p. 706, with §8.20.3.6.1.4, p. 719
@@ -29481,6 +29291,17 @@ Status: The text itself settles it.
 - `efficiency`: The efficiency. The same heater uses 80.7 kWh.
 
 In 2012: Eq. 1133, p. 687, has the efficiency on the line, for warm-air heaters too. The 2020 text changed it.
+
+Status: The text itself settles it.
+
+### Do the highest efficiencies of 86 and 81 % also hold for a tested value?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `ceiling-for-a-tested-value` · The second and third way, p. 719
+
+- `declared-only` **(chosen)**: No, only for a declared one. A tested 100 % becomes 90 %.
+- `tested-too`: Yes. A tested 100 % becomes 86 %.
+
+In 2012: Page 689 has the same four ways with the same limits.
 
 Status: The text itself settles it.
 
@@ -29524,6 +29345,15 @@ Status: The text and the balance settle it.
 
 Status: The balance of the buffer tank settles it.
 
+### Is the temperature of the hot water in the table that of the water that leaves the machine, or the mean of in and out?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `temperature-of-the-rows` · Tav in Table 392, p. 1639, with θaval on p. 1634, against p. 758
+
+- `mean` **(chosen)**: The mean. It is what the sheets on the tanks give for the machine.
+- `water-that-leaves`: That of the water that leaves. Pass it to heat-pump-at-full-load as theta_aval.
+
+Status: The two pages settle it.
+
 ### Are the empty cells completed from the tested COP, or from the COP after its correction?
 
 [COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `defaults-from-which-value` · Pages 1640 and 1641
@@ -29532,6 +29362,16 @@ Status: The balance of the buffer tank settles it.
 - `before-the-correction`: Before it. Only the tested cells lose a tenth.
 
 Status: The order of the page settles it.
+
+### Which COP counts at the pivot when nothing was tested?
+
+[COP and power of a heat pump on waste water that makes hot water](components/waste-water-heat-pump-performance-table.yaml), `declared-value` · ValECS_pivot_inter, p. 1640, which no page of this sheet defines, with Eq. 1238, p. 763, and p. 859
+
+- `as-in-the-general-sheet` **(chosen)**: 0.8 times the declared COP, and never more than 3.7. Without a declared COP, 0.8 times 3.7.
+- `cap-before-the-factor`: 0.8 times the declared COP, or 0.8 times 3.7 if it is higher than 3.7.
+- `without-the-factor`: The declared COP itself, and never more than 3.7. The default stays 0.8 times 3.7.
+
+Status: The reference on p. 1640 and the same name on p. 859 settle it.
 
 ### Which cells may hold tested values?
 
@@ -29605,6 +29445,17 @@ Status: No official answer known. Without effect with one machine.
 
 Status: No official answer known.
 
+### What is the humidity after an hour in which no air enters?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `no-air-enters` · Eq. 831, p. 547
+
+- `as-printed`: A division by zero, so no value.
+- `moisture-stays` **(chosen)**: All moisture given off in the group stays in its air.
+
+In 2012: Eqs. 892 and 894, pp. 530–531, are the same.
+
+Status: Eq. 829 (p. 546) settles it.
+
 ### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
 
 [Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `which-density` · Eq. 831, p. 547, against the second note on p. 548. Table 89 (p. 544) does not list the symbol
@@ -29638,6 +29489,17 @@ In 2012: Page 532 says the same.
 
 Status: Settled by p. 548.
 
+### What is the humidity of a group that no emitter cools?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `group-without-cooling` · Eq. 837, p. 550, against p. 549
+
+- `as-in-bbio` **(chosen)**: That of the whole group without drying, as in Bbio.
+- `as-printed`: The sum has no terms, or only shares of 0. So 0, perfectly dry air.
+
+In 2012: Page 533 says the same.
+
+Status: Settled by p. 549.
+
 ### Has each emitter its own time of drying, or has the group one?
 
 [Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `one-time-or-one-per-emitter` · Eqs. 835 and 836, pp. 549 and 550, and Table 89, pp. 544 and 545
@@ -29670,6 +29532,15 @@ Status: Settled by Table 89.
 
 Status: Equation 2362 explains it. No official answer known.
 
+### What if the water heater stands outside the heated volume, for example in a garage?
+
+[Heat that a water heater takes from the rooms through the floor heating](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), `machine-outside-the-rooms` · Pages 1590 and 1605
+
+- `entered-as-inside` **(chosen)**: The generation is entered as inside all the same, as the page asks. The loss of the tank then counts for the rooms too.
+- `only-this-heat`: This heat counts for the rooms, and the loss of the tank does not. Enter the real place of the generation.
+
+Status: The page settles it. No official answer known.
+
 ### Does the heat of the power at rest also go to the rooms?
 
 [Heat that a water heater takes from the rooms through the floor heating](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), `heat-of-the-electronics` · Eq. 2977 and the sentence above it, p. 1605, with Øvc on p. 1596
@@ -29678,6 +29549,15 @@ Status: Equation 2362 explains it. No official answer known.
 - `counted`: Yes. The power at rest is taken off the heat that the rooms lose.
 
 Status: The equation settles it.
+
+### Must the heating also make up for this heat in the water of its pipes?
+
+[Heat that a water heater takes from the rooms through the floor heating](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), `through-the-pipes-instead` · Section 16.12.5.4, p. 1605, with p. 1590
+
+- `only-through-the-rooms` **(chosen)**: No. The rooms lose it, and the heating follows from their need.
+- `also-in-the-pipes`: Yes. Add it to what is asked of the heating.
+
+Status: The section settles it.
 
 ### Is the power at rest a share of the power at the pivot, or of the power at full load in the hour?
 
@@ -29690,6 +29570,24 @@ In 2012: Paux = Taux × Pabs_nom, with Pabs_nom as the power at the pivot (p. 78
 
 Status: Equation 1277 settles it. No official answer known.
 
+### Does Rpuis_dispo, an input of this sheet, reduce the power of the machine?
+
+[What a heat pump water heater on the return of the heating uses at rest, and how it works below full load](components/water-heater-on-heating-water-part-load-data.yaml), `part-of-the-hour-that-is-free` · Page 1593, with no equation of sheet 16.12 that uses it
+
+- `not-for-this-machine` **(chosen)**: No. The machine only makes hot water, so it is always free. Pass 1 to heat-pump-in-an-hour.
+- `reduces-the-power`: Yes, as in Eq. 1293 (p. 813). Pass the value of the hour.
+
+Status: Page 1590 settles it.
+
+### Which power counts if it is not certified, or not known?
+
+[Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `power-at-the-pivot` · Val_Pabs_ecs, p. 1596, with p. 758
+
+- `as-entered` **(chosen)**: The entered one, without a correction. There is no default, so it must be given.
+- `with-the-factor-of-the-cop`: The entered one, corrected like the COP. No page gives a factor.
+
+Status: The general sheet settles it. No official answer known.
+
 ### Which factors do Eqs. 2948 and 2950 mean by Cnnam with two temperatures of the tank?
 
 [Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `names-of-the-factors` · Cnnam_COP(5, 45) and the others in Eqs. 2948, p. 1600, and 2950, p. 1601, against Tables 389 and 390
@@ -29698,6 +29596,24 @@ Status: Equation 1277 settles it. No official answer known.
 - `those-for-the-source`: Cnnam as printed. The tables have none for these temperatures, so nothing could be calculated.
 
 Status: The tables settle it.
+
+### The tool looks for the COP of a machine on ground water, whose pivot is at 8.5 °C. Does its result hold for 25 °C here?
+
+[Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `cop-of-the-tool` · Page 1591 with pp. 788, 1271 and 1281
+
+- `as-the-pivot-of-this-table` **(chosen)**: Yes. Enter it as it is.
+- `converted-from-8.5-degrees`: No. Convert it from 8.5 to 25 °C first. No page gives a factor for that.
+
+Status: The two pages settle it. No official answer known.
+
+### How are COP and power found between the temperatures of the table?
+
+[Performance at full load of a heat pump water heater on the return of the heating](components/water-heater-on-heating-water-performance-table.yaml), `between-the-points` · Section 16.12.5.3.1, pp. 1599 to 1601, which prints no rule
+
+- `as-in-the-general-sheet` **(chosen)**: By the linear interpolation of Eqs. 1283 to 1290 (pp. 811 to 813), in heat-pump-at-full-load. Below 5 °C and above 65 °C in the tank the value of the last row holds.
+- `nearest-point`: By the nearest cell.
+
+Status: The reference on p. 1599 settles it.
 
 ### With a constant return temperature, which value does the user enter?
 
@@ -29717,6 +29633,28 @@ Status: The text itself settles it.
 
 Status: The text itself settles it.
 
+### Where does the electricity of the grid warm the water?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `place-of-the-backup` · The second paragraph of p. 1818, and p. 1824
+
+- `inside` **(chosen)**: Inside the tank. It is a tank with a base heater and a backup (Type_prod_stockage 1).
+- `behind`: Behind the tank, as the water flows (Type_prod_stockage 3).
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: Settled by p. 1818.
+
+### What is the efficiency ηSTC in Eq. 3334?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `efficiency-of-the-panels` · Eq. 3334, p. 1823, and Table 418, p. 1820
+
+- `general-sheet` **(chosen)**: That of Eq. 2366 (p. 1350), Pc divided by the area of a panel and 1000 W/m².
+- `to-be-entered`: A value of the project. Not calculated here.
+
+In 2012: Page 1137 prints the formula in the general sheet on panels.
+
+Status: Settled by Table 418 and Eq. 2366.
+
 ### How can a heat be equal to a power in Eq. 3336?
 
 [Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `power-over-one-hour` · Eq. 3336, p. 1824, and the unit of PPV in Table 418, p. 1820
@@ -29727,6 +29665,15 @@ Status: The text itself settles it.
 In 2012: The 2012 text does not have this water heater.
 
 Status: Settled by p. 28.
+
+### Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
+
+[Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `from-kelvins-to-heat` · Eq. 2227, p. 1275, and p. 1278
+
+- `forty-less-cold` **(chosen)**: 40 °C less the temperature of the cold water, 30 K in the test.
+- `setpoint-less-cold`: The setpoint of the tank less the cold water. The heat is then about half as much again.
+
+Status: The tables of the sheet settle it.
 
 ### Stage E can last longer than 24 hours. Does the programme of draws start again?
 
@@ -29814,6 +29761,17 @@ In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020
 
 Status: No official answer known for 2020. The previous official text has one name.
 
+### What do Eqs. 235 to 237 say beyond the right edge?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `cut-off-formulas` · Eqs. 235, 236 and 237, p. 244
+
+- `completed` **(chosen)**: The last factor of each bracket is that of the bare window, as its first letters show. The three brackets of Eq. 236 are multiplied by the direct, the diffuse and the reflected illuminance, in that order.
+- `as-shown`: The page is cut off after the first letters, and Eq. 236 shows no illuminance at all. It cannot be calculated.
+
+In 2012: Eqs. 412 to 414, p. 310, print the three formulas in full. They are the completed ones.
+
+Status: Settled by the two official documents.
+
 ### Which setpoint for cooling limits the opening in Th-B?
 
 [How far a window is opened against the heat](components/window-opening.yaml), `setpoint-in-th-b` · The two replacements and the sentence below them, p. 263, and Table 41, p. 256
@@ -29863,6 +29821,15 @@ Status: Settled by the text.
 
 Status: Settled by the text.
 
+### Does the unit warm the air again after water has cooled it by evaporating?
+
+[Warming and moistening the supply air in an air handling unit in winter](components/winter-treatment-of-an-air-unit.yaml), `heat-after-the-humidifier` · Eqs. 532 and 533, p. 382
+
+- `False` **(chosen)**: No. The air can reach the rooms cooler than the set temperature of the coil, and the rooms then need more heat.
+- `warmed-again`: Yes, up to the set temperature. No equation has this.
+
+Status: Settled by the equations.
+
 ### What are the twelve parts?
 
 [Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `other-heaters` · The sentence below Eq. 2444, p. 1374, with the names in Table 332, p. 1369
@@ -29882,6 +29849,28 @@ Status: Settled by Table 332.
 In 2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
 
 Status: The text itself settles it.
+
+### Which power counts for a stove that can burn at several?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `several-powers` · P_ngen in Table 141, p. 744, with §8.22.3.1.2, p. 746
+
+- `nominal` **(chosen)**: The nominal one only. At a lower demand the stove burns at nominal power for part of the hour.
+- `power-of-the-hour`: The power at which it burns, with the efficiency measured there. The sheet has no input for it.
+
+In 2012: Page 711 has the same sentence.
+
+Status: The text itself settles it.
+
+### Does the heat that is left over go to another heater or to the next hour?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `what-becomes-of-the-rest` · Table 141, p. 745
+
+- `decided-elsewhere` **(chosen)**: This sheet only returns it. The control of the generation decides, and Q_req already holds what came from earlier.
+- `added-here`: This sheet keeps it and adds it to the demand of the next hour.
+
+In 2012: Table 127, p. 710, has the same description.
+
+Status: Sheet 8.17 settles it.
 
 ### Does the energy below the line contain the electricity of fans and pumps?
 
@@ -29924,6 +29913,17 @@ Status: The text itself.
 In 2012: Eq. 353, p. 257, has the same order.
 
 Status: The text itself.
+
+### Which flow belongs to which height?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `labels-high-and-low` · Tables 26 and 29, pp. 150 and 152
+
+- `as-printed`: The row for the high openings holds the flows marked b, for low, and the other row those marked h. One cell of Table 29 repeats vb where sb belongs. All four places have the same share, so no result changes.
+- `by-altitude` **(chosen)**: b is at z_b and h is at z_h.
+
+In 2012: Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside low. 2020 corrected the altitudes and not the flows.
+
+Status: Table 21 (p. 140) settles it. No result depends on it.
 
 ### Must the inlets of all groups first be added up and then shared out?
 
@@ -30012,6 +30012,17 @@ Status: The words of the page. No official answer known.
 In 2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
 
 Status: The words of the page.
+
+### Is the 1 for use 20, the night part of health establishments, meant?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `night-part-of-hospitals` · Table 22, p. 144
+
+- `as-printed` **(chosen)**: Yes. Air can cross such a zone.
+- `like-the-others`: No. It should be 0, as for hotels at night (8, 9) and use 19.
+
+In 2012: Table 22, p. 174, has an indicator that the user enters.
+
+Status: Table 22 settles it as printed. No official answer known on whether it was meant.
 
 ### Must flats meet both conditions of the list to count as crossing in winter?
 

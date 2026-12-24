@@ -93,7 +93,7 @@ readings:
     in_2012: Eqs. 181 to 183, p. 161, print the area of each direction.
     status: Shown from the equations. The previous official text prints it.
   ratio-of-the-opaque-walls:
-    kind: error
+    kind: wording
     question: What does the second line of Eq. 2388 define?
     where: Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
     options:
@@ -107,7 +107,7 @@ readings:
     because: >
       The line can be calculated, and it says the same as Eq. 2389, so nothing contradicts it. It stands below the area of all opaque walls, and in the equations around it the second line divides the area of the first, so another ratio may have been meant. No page names or uses one.
     in_2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
-    status: The repetition is shown. No official answer known on what was meant.
+    status: 'A line that is printed twice. No result is wrong, and no official answer is known on what was meant.'
   share-in-the-roof:
     kind: gap
     question: What is the share of the horizontal windows?

@@ -208,7 +208,7 @@ readings:
     in_2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
     status: Follows the equation. It hardly ever matters.
   need-to-dry-the-air:
-    kind: gap
+    kind: wording
     question: Does the cold that dries the air count in the need that sets the speed?
     where: Eq. 812, pp. 525 and 526, with Eq. 828, p. 529
     options:

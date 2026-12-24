@@ -88,7 +88,7 @@ readings:
       would_choose: as-in-heating
       against: 'A machine that starts in this hour does cool the water, and the tables of performances are made for the mean of the water in and out. Page 923 has no line for an hour after rest.'
   sign-for-several-modes:
-    kind: gap
+    kind: wording
     question: Which sign has the difference if the machine changes from heating to cooling, or if one machine heats while another cools?
     where: The two lines below Eq. 1427, p. 923, with Eqs. 1404, p. 919, and 1440, p. 926
     options:

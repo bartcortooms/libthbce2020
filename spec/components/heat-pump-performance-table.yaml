@@ -815,7 +815,7 @@ readings:
       would_choose: 'water-at-23.5'
       against: 'The figure on p. 778 puts water at 23.5 °C third and 51 °C fourth. The text refers to the order of the table above, which can also mean this figure.'
   fifth-column-of-extract-air:
-    kind: error
+    kind: wording
     question: What number of columns does a maker enter for a machine from extracted air to fresh air that was tested at all five temperatures?
     where: Figure 119 and Table 156, p. 768
     options:
@@ -826,8 +826,10 @@ readings:
         effect: none
     chosen: five
     because: >
-      The table has five columns, and the printed list goes to six. Line 5 repeats the four temperatures of line 4 and ends with a comma, so a temperature seems to be missing there. The hot-water table for extracted air has 30 °C as its fifth (Table 180, p. 784), and this table has no such column. Both ways of counting enter the same cells, so no result depends on it.
-    status: Shown from the figure. No official correction known.
+      The table has five columns, and the printed list goes to six. The number only selects a line of the list, so the printed 6 works: it stands for all
+      five columns. We count the columns instead. Line 5 repeats the four temperatures of line 4 and ends with a comma, so a temperature seems to be missing
+      there. Page 750 describes the number as a count. Both ways enter the same cells, so no result depends on it.
+    status: 'No result depends on it.'
   rows-for-a-solar-loop:
     kind: gap
     question: What are the COP and the power in the other rows for a machine on solar collectors that only heats rooms?

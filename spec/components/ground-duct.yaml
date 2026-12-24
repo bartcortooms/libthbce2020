@@ -375,8 +375,10 @@ readings:
           I_climatique: "1 if calculation == 'Th-C' else 0"
     chosen: with-the-duct
     because: >
-      The equations number the calculations 0 to 3, with two for summer comfort: one for needs, without the duct, and one for consumption, with it. Table 74 allows 0 to 5. Table 1 (p. 28) has 0 for Th-B, 4 for Th-D and 5 for all together, and neither 4 nor 5 has an equation.
-      We take Th-D as the second one, as the reading system-in-th-d of extract-ventilation-of-a-dwelling does for the installed ventilation.
+      The equations number the calculations 0 to 3, with two for summer comfort: one for needs, without the duct, and one for consumption, with it. Table 74
+      allows 0 to 5. Table 1 (p. 28) has 0 for Th-B, 4 for Th-D and 5 for all together, and neither 4 nor 5 has an equation. We take Th-D as the second one,
+      as the reading system-in-th-d of extract-ventilation-of-a-dwelling does for the installed ventilation. Page 456 leaves the duct out for Th-B only.
+      Annexe II names a predefined ventilation system for Th-B alone (Table 2, page numbered 9).
     in_2012: Eqs. 850 and 851, p. 476, are the same, with the numbers 0 to 3 in the table of p. 473.
     status: No official answer known.
     doubt:

@@ -304,7 +304,7 @@ readings:
     in_2012: Page 657 has the same condition as p. 677, and Eq. 1169, p. 695, gives 0 too.
     status: No official answer known. Sheet 8.17 answers it.
   hour-without-a-call:
-    kind: gap
+    kind: wording
     question: What does a boiler use for a service that it is not called for?
     where: p. 705, where a boiler without a hot water demand is described only for iECS_seule = 1, with pp. 667, 668, 674, 675 and 677
     options:
@@ -495,7 +495,7 @@ readings:
       would_choose: better
       against: 'The line in the figure on page 703 rises, so warmer water would make the boiler better.'
   water-above-the-highest-temperature:
-    kind: gap
+    kind: wording
     question: What does the boiler do if the water should be hotter than 100 °C?
     where: §8.19.3.1.2, p. 699, with Eq. 1083, p. 704
     options:

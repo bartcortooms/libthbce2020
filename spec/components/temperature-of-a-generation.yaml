@@ -121,9 +121,12 @@ readings:
         in: caller
     chosen: one
     because: >
-      The text allows both. A group network has exactly one shared network, a shared network has one generation and may serve several group networks, and a generation may have several shared networks. The notes speak of one component with a length of 0. In a house the water of a heated floor and of radiators comes back to the same heater, and mixes.
-      Against it, Eq. 1012 weighs the air by demand, and with one network that has no effect: a group without demand then counts as much as one that is heated. If the pipes really are separate up to the heater, or each group has its own indoor unit, one each is as good a description. With one group there is no difference.
-      The lists of inputs decide, so no formula changes.
+      The text allows both. A group network has exactly one shared network, a shared network has one generation and may serve several group networks, and a
+      generation may have several shared networks. The notes speak of one component with a length of 0. In a house the water of a heated floor and of
+      radiators comes back to the same heater, and mixes. Against it, Eq. 1012 weighs the air by demand, and with one network that has no effect: a group
+      without demand then counts as much as one that is heated. If the pipes really are separate up to the heater, or each group has its own indoor unit,
+      one each is as good a description. With one group there is no difference. The lists of inputs decide, so no formula changes. For the option chosen: p.
+      595 describes individual heating by one such component with a length of 0.
     in_2012: The same rules and notes (pp. 572, 579, 584 and 588).
     status: No official answer known.
     doubt:
@@ -201,7 +204,7 @@ readings:
     in_2012: The same order (Eq. 1057, p. 651, and Eq. 1061, p. 652).
     status: The text itself settles it.
   hour-before-outside-the-season:
-    kind: gap
+    kind: wording
     question: Which temperature is that of the hour before, if the heating season has ended in between?
     where: Eq. 1010, p. 672, with p. 677
     options:
@@ -216,7 +219,7 @@ readings:
       The page prints h−1, and p. 677 switches off the heaters and not this calculation. It matters only if heat was still missing at the end of the season and is kept (see demand-outside-the-season of generation-control). As long as it waits, Eq. 1010 keeps the temperature from hour to hour, so both options give the same.
       They part only if a restart is marked in summer, for example of cooling. The state decides, so no formula changes.
     in_2012: The same equation (Eq. 1057, p. 651).
-    status: No official answer known.
+    status: 'Eq. 1010 settles it: it prints h−1 and has no condition.'
   demand-or-average-of-the-groups:
     kind: contradiction
     question: With air, does each network count by its demand, or do all groups count, whatever they ask for?

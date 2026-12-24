@@ -180,7 +180,7 @@ readings:
       The other option changes much: with an entered Ccp of 1.15 the machine would use about 13 % less at half load. A justified value of 1 would even become 0.9, and the machine would use 11 % more.
     status: The definition settles it. No official answer known.
   part-of-the-hour-that-is-free:
-    kind: gap
+    kind: wording
     question: Does Rpuis_dispo, an input of this sheet, reduce the power of the machine?
     where: Page 1593, with no equation of sheet 16.12 that uses it
     options:

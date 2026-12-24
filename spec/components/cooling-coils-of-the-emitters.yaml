@@ -247,7 +247,7 @@ readings:
       would_choose: own-value
       against: 'Page 527 gives 9 °C for lack of information, which suggests that a known value may replace it. Table 81 (p. 508) lists the design temperature of the coil as a property from 0 to 25 °C.'
   third-control:
-    kind: gap
+    kind: contradiction
     question: Which design temperature has the coil if idgest_fr is 3?
     where: Table 81, p. 509, which allows 1 to 3, against Eq. 818, p. 527
     options:
@@ -260,7 +260,7 @@ readings:
     chosen: not-covered
     because: The sheet on the pipes describes only the cases 1 and 2 for cooling (Eqs. 868 and 869, p. 579), although its table allows 3 as well (p. 571). Its introduction gives 3, a departure that follows the outdoor temperature, to heating only (p. 569). Against it, p. 571 describes the design departure temperature, for heating and for cooling, as that of a constant departure or of one that follows the outdoor temperature.
     in_2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
-    status: No official answer known.
+    status: 'Pages 569 and 579 say the chosen option. Table 81 and p. 571 speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

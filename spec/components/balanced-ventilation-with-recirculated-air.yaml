@@ -455,7 +455,7 @@ readings:
       Equation 3266 puts the largest of 0 and the difference around the extra heat only. Equation 3268 puts the smallest of 0 around the whole demand. Both are clear, so we follow them. Recirculation brings no more outdoor air, and the fans warm more in this mode, so the difference is often below 0 here. Then the warmth of the fans does not lower the demand, although their electricity is counted.
     status: Settled by the print.
   extra-heat-without-a-demand:
-    kind: gap
+    kind: wording
     question: Does a group that asks for no heat pay for the air that the unit blows in for another group, or for what was left over?
     where: Eq. 3266, p. 1728, with Figure 229, p. 1722
     options:

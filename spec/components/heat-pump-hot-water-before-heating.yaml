@@ -143,9 +143,14 @@ readings:
         effect: not-calculated
     chosen: nothing
     because: >
-      This departs from Eq. 1300, because it gives an impossible quantity: a compressor cannot give electricity back. With 1 W at full load, 1.65 W of heat and 20 W at rest the source would give 20.65 W. So the difference stops at 0. Normally only the table of a hybrid heat pump has such powers: there 1 W stands for a heat pump that is out of use for hot water. Another machine has its power at rest inside its full power.
-      At most the power at rest is at stake, and only in the heat that the source gives. With the full power the balance would close to the last watt-hour, but for every other machine the power at rest stays out of it too.
-      The electricity stays the power of the table, for the part of the hour in which the machine makes hot water (see the reading electricity-for-a-part-of-the-hour), also where that is less than it uses at rest. While only hot water is in season the power at rest of the other part comes on top (Eq. 1322, p. 818).
+      This departs from Eq. 1300, because it gives an impossible quantity: a compressor cannot give electricity back. With 1 W at full load, 1.65 W of heat
+      and 20 W at rest the source would give 20.65 W. So the difference stops at 0. Normally only the table of a hybrid heat pump has such powers: there 1 W
+      stands for a heat pump that is out of use for hot water. Another machine has its power at rest inside its full power. At most the power at rest is at
+      stake, and only in the heat that the source gives. With the full power the balance would close to the last watt-hour, but for every other machine the
+      power at rest stays out of it too. The electricity stays the power of the table, for the part of the hour in which the machine makes hot water (see
+      the reading electricity-for-a-part-of-the-hour), also where that is less than it uses at rest. While only hot water is in season the power at rest of
+      the other part comes on top (Eq. 1322, p. 818). Page 818 replaces Eq. 1300 for hot water by Eqs. 1319 to 1323, which subtract nothing. So the question
+      is open only for the heat from the source (Eq. 1333, p. 820).
     status: Shown from the equation. No official answer known.
   time-that-hot-water-takes:
     kind: gap

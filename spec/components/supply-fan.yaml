@@ -122,7 +122,7 @@ outputs: [Cvent, Cvent_g, T_air_souffle, omega_air_souffle, q_m_spec_souffle, rh
 
 readings:
   calculations-that-use-it:
-    kind: gap
+    kind: contradiction
     question: Which calculations use this sheet?
     where: §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
     options:
@@ -134,10 +134,12 @@ readings:
         in: [bbio-ventilation-flows, bbio-ventilation]
     chosen: consumption-and-summer
     because: >
-      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright. Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461).
-      Against it, p. 400 speaks of the C alone. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here.
+      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright.
+      Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461). Against it, p. 400 speaks of the C alone. The
+      reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here. Page 456 names this very sheet among the
+      systems to which a ground duct can be connected in Th-C and in the summer comfort calculation Th-DC.
     in_2012: Page 431 names only the calculation of the Cep.
-    status: No official answer known.
+    status: 'Page 456 says the chosen option for the older name Th-DC. Page 400 speaks for the other. No official answer known.'
     doubt:
       level: medium
       sign: judged-again
@@ -156,9 +158,13 @@ readings:
         in: caller
     chosen: through-the-fan
     because: >
-      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without excess and leaks.
-      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that.
-      Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the high flow. extract-fan has the same question.
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the
+      heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without
+      excess and leaks. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on
+      this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page
+      answers that. Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the
+      high flow. extract-fan has the same question. For air handling units the powers entered belong to the flows with excess and leaks (Eqs. 466 and 467,
+      p. 373).
     in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
     status: No official answer known.
     doubt:

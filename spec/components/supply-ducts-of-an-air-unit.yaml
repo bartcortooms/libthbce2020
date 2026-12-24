@@ -209,7 +209,7 @@ readings:
     in_2012: Eq. 672, p. 415, has this formula in the same sheet.
     status: Read in sheet 6.5 and in the previous official text.
   several-ducts-in-a-group:
-    kind: gap
+    kind: wording
     question: What if a group has several ducts on one side, with different lengths or insulation?
     where: The indices g and s in Eqs. 395 and 562, pp. 360 and 385, with the note on p. 340
     options:

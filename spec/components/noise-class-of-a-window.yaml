@@ -609,7 +609,7 @@ readings:
     because: The class depends on the category that an order of the prefect gives, and there is a table for each category only.
     status: No official answer known.
   no-source-near:
-    kind: gap
+    kind: wording
     question: Which class has a window with no road in range and outside all airport zones?
     where: The sheet as a whole, pp. 245 to 250
     options:

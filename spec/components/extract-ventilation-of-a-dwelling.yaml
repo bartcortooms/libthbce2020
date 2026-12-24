@@ -145,7 +145,7 @@ outputs: [q_spec_repris, q_repris_cond, q_m_spec_repris, q_m_spec_souffle, A_con
 
 readings:
   system-in-th-d:
-    kind: gap
+    kind: contradiction
     question: Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
     where: §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
     options:
@@ -157,11 +157,14 @@ readings:
         in: [bbio-ventilation-flows, bbio-ventilation]
     chosen: installed
     because: >
-      No page says it outright, and sheet 6.2 never names Th-D. For the installed system: functions of installed equipment count in Th-D, namely stronger ventilation against heat (p. 461), ceiling fans (p. 993) and humidification (p. 1397).
-      The imaginary system of sheet 6.1 is for the Bbio (p. 321). Against it: p. 331 describes the flows for the Bbio and for consumption only, and p. 400 introduces extract systems as part of the C.
-      Pages 28 and 1397 list Th-D as a mode of its own next to Th-B, and p. 28 calls it a new indicator. That does not say which system it has. Pages 342, 456 and 458 still have two calculations of summer comfort, "Th-DB" for needs, without a ground duct, and "Th-DC" for consumption, with installed systems. No page seen says which of the two became Th-D.
-      The three functions above point to the second.
-    status: No official answer known.
+      No page says it outright, and sheet 6.2 never names Th-D. For the installed system: functions of installed equipment count in Th-D, namely stronger
+      ventilation against heat (p. 461), ceiling fans (p. 993) and humidification (p. 1397). The imaginary system of sheet 6.1 is for the Bbio (p. 321).
+      Against it: p. 331 describes the flows for the Bbio and for consumption only, and p. 400 introduces extract systems as part of the C. Pages 28 and
+      1397 list Th-D as a mode of its own next to Th-B, and p. 28 calls it a new indicator. That does not say which system it has. Pages 342, 456 and 458
+      still have two calculations of summer comfort, "Th-DB" for needs, without a ground duct, and "Th-DC" for consumption, with installed systems. No page
+      seen says which of the two became Th-D. The three functions above point to the second. Table 2 of Annexe II (page numbered 9) lists what is special in
+      each calculation. It names the « système de ventilation prédéfini » for Th-B alone, and for Th-D only the weather file and the use of sun protection.
+    status: 'Annexe II names the predefined system for Th-B only. The words on pp. 331 and 400 of Annexe III speak against it. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -185,7 +188,7 @@ readings:
     in_2012: Page 377 has the mean of Eqs. 543 and 544, and no hourly formula.
     status: Read in the sheets and in the previous official text. No official answer known.
   excess-on-an-assessed-flow:
-    kind: gap
+    kind: wording
     question: Does Cdep also multiply the mean flow Qvarepspec of an assessment, or does that flow already include the excess?
     where: Table 58 and Eq. 412, p. 338, with note 4, p. 337
     options:
@@ -200,7 +203,7 @@ readings:
       Table 58 has a line for systems that follow humidity and takes their Cdep from the assessment, next to its flow. Eq. 412 makes no exception. Against it, note 4 calls the flow the equivalent energy flow of the assessment, which could be the real one.
       If an assessment says that its flow includes the excess, its Cdep is 1 and both options agree.
     in_2012: Page 377 has a note like note 4. In Table 59, p. 379, the third line covers all products with an assessment, not only those that follow humidity.
-    status: No official answer known.
+    status: 'Table 58 and Eq. 412 settle it as printed.'
   outlet-without-flow:
     kind: gap
     question: Are the ducts free of leaks when their own outlet draws no air, or only when the whole network draws none?
@@ -412,7 +415,7 @@ readings:
       against: 'Table 56 (p. 328) allows a class D and does not list the default class DEF, while the table of leaks (Table 59, p. 339) has no D. So D may be another name for the default.'
 
   leaks-of-a-side-that-stands-still:
-    kind: gap
+    kind: contradiction
     question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -427,9 +430,9 @@ readings:
     because: >
       Page 468 takes the leaks from sheet 6.2, which finds them once for all hours. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339), and air that leaks through ducts with a stopped fan has no cause.
       It matters if the project gives no extra flow for one side of a group.
-    status: No official answer known.
+    status: 'Page 468 says the chosen option. The condition on p. 339 speaks for the other. No official answer known.'
   leaks-of-a-side-used-for-extra-flow-only:
-    kind: gap
+    kind: wording
     question: Do ducts leak at the extra flow if they carry no air in other hours?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -443,7 +446,7 @@ readings:
     chosen: none
     because: >
       Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
-    status: The pages lead to the choice. No official answer known.
+    status: 'Pages 339 and 468 settle it together.'
   excess-on-the-extra-flow:
     kind: contradiction
     question: Does the excess Cdep of Table 58 come on top of the extra flow?

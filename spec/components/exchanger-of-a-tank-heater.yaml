@@ -130,19 +130,22 @@ readings:
         in: caller
     chosen: from-the-volume
     because: >
-      Sheet 9.22 lists the data of the tank and of the heat pump one by one, and says that all that is not stated follows the general rules (p. 1275). It has no UA of an exchanger, although it speaks of an exchanger between the two (p. 1269). So a value that nobody enters must exist, as in 2012. Against it, Figure 197 shows UAhx on the side of what the user enters. The figure of 2012 did so too, and there it followed from the volume.
-      A tank of 200 litres that receives 1500 W makes the fluid 1.25 K warmer. With 800 W/K it is 1.9 K.
+      Sheet 9.22 lists the data of the tank and of the heat pump one by one, and says that all that is not stated follows the general rules (p. 1275). It
+      has no UA of an exchanger, although it speaks of an exchanger between the two (p. 1269). So a value that nobody enters must exist, as in 2012. Against
+      it, Figure 197 shows UAhx on the side of what the user enters. The figure of 2012 did so too, and there it followed from the volume. A tank of 200
+      litres that receives 1500 W makes the fluid 1.25 K warmer. With 800 W/K it is 1.9 K. The text of 2020 does print the same line with the same two
+      points, in Table 296 and Eq. 2118 (pp. 1216 and 1217). There it is for the exchanger through which a solar tank warms the rooms.
     in_2012: The formula and its four numbers (Eq. 1497, p. 990). Table 219 (p. 989) also has a constant UAhx of 800 W/K, which no formula there uses.
-    status: No official answer known for 2020. The previous official text prints the formula.
+    status: 'No official answer known for this exchanger. The previous official text prints the formula for it.'
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: must-be-entered
-      against: 'Figure 197 (p. 1150) shows the coefficient of the exchanger on the side of what the user enters, and the text of 2020 prints no default value.'
+      against: 'Figure 197 (p. 1150) shows the coefficient of the exchanger on the side of what the user enters. The text of 2020 prints the default only for another exchanger (p. 1217).'
   volume-outside-the-two-tanks:
     kind: gap
     question: Does the straight line also hold for a tank below 200 or above 2000 litres?
-    where: Eq. 1497 of 2012, p. 990
+    where: 'Eq. 1497 of 2012, p. 990, and the same line in Eq. 2118, p. 1217, for another exchanger'
     options:
       line-goes-on:
         says: Yes.
@@ -213,7 +216,7 @@ readings:
       It matters mostly for a water heater on the extracted air of a home, where the air can hold less heat than the machine could give.
     status: No official answer known.
   mean-or-hottest-fluid:
-    kind: gap
+    kind: wording
     question: Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
     where: The words “température de fluide primaire”, p. 1149
     options:
@@ -224,9 +227,11 @@ readings:
         effect: not-calculated
     chosen: mean
     because: >
-      The result goes to the tables of a heat pump, whose downstream temperature is the mean of the two for water (p. 758). A single difference with the tank, divided through UA, also needs one temperature for the whole exchanger. Page 1149 itself does not say which one.
+      The result goes to the tables of a heat pump, whose downstream temperature is the mean of the two for water (p. 758). A single difference with the
+      tank, divided through UA, also needs one temperature for the whole exchanger. Page 1149 itself does not say which one. The sheets that take this
+      temperature define it as the mean for water, also for boilers (p. 695) and for the generation (p. 671).
     in_2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
-    status: No official answer known.
+    status: 'Pages 671, 695 and 758 settle it, in the sheets that take the temperature.'
   condenser-of-a-water-heater:
     kind: gap
     question: Does a heat pump water heater, whose refrigerant pipe is wound around the tank, have this exchanger too?

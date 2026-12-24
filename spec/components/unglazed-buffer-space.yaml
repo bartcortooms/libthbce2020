@@ -89,7 +89,7 @@ readings:
     in_2012: >
       Eq. 149, p. 137, has the same minus sign. It uses Due, the conductance from the space to outdoors, where 2020 has a term with b_et_ns
       and H_et_th_int_eq. The two are equal if b_et_ns is Due divided by the sum of Due and H_et_th_int_eq.
-    status: No official answer known. Page 820 settles the sign of the generator.
+    status: 'No official answer known. Page 820 has the sign of the generator.'
   which-heat-counts:
     kind: gap
     question: Does only the heat for hot water count, or all heat that the generator exchanges with the space?

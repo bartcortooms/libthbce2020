@@ -115,11 +115,14 @@ readings:
         says: The load is 1, because all of the power, which is none, is in use. This is not calculated here either.
         effect: not-calculated
     chosen: refused
-    because: Table 112 allows a power of 0, for which the load is 0 divided by 0. Table 110 of sheet 8.17 asks for at least 1 W (p. 657). A heater without power is the same as no heater. We accept values between 0 and 1 W too.
+    because: >
+      Table 112 allows a power of 0, for which the load is 0 divided by 0. Table 110 of sheet 8.17 asks for at least 1 W (p. 657). A heater without power is
+      the same as no heater. We accept values between 0 and 1 W too. Three other sheets give a machine without power a load of 0 (pp. 886, 970 and 987), so
+      the other option is the custom of the text.
     in_2012: Table 108, p. 672, and Eq. 1111, p. 674, are the same.
-    status: No official answer known.
+    status: 'No official answer known for this sheet.'
   working-time-when-heating:
-    kind: gap
+    kind: wording
     question: What is the working time for hot water of a heater for rooms?
     where: Eq. 1071, p. 692
     options:
@@ -131,9 +134,11 @@ readings:
           R_fonctecs: tau_charge
     chosen: zero
     because: >
-      The equation stands under hot water only and is said to be added there. Sheet 8.17 gives heating the part 1 − Rfonctecs of the power (pp. 667 and 677), so any other value would keep a heater from giving its full power to the room. Table 112 names the time for hot water.
+      The equation stands under hot water only and is said to be added there. Sheet 8.17 gives heating the part 1 − Rfonctecs of the power (pp. 667 and
+      677), so any other value would keep a heater from giving its full power to the room. Table 112 names the time for hot water. Page 668 sets the
+      variables of a heater to 0 at the start of every hour, and after a call for heating nothing changes this one (p. 684).
     in_2012: Eq. 1113, p. 674, stands under hot water too.
-    status: No official answer known. The table agrees.
+    status: 'Pages 668 and 692 settle it.'
   negative-demand:
     kind: gap
     question: What does the heater do if the demand is below 0?

@@ -264,7 +264,7 @@ readings:
       would_choose: table-41
       against: 'Table 41 (p. 258) describes this area as the square root of the sum of the products of the open areas, two by two, which is another formula.'
   tall-buildings-and-windy-sites:
-    kind: gap
+    kind: contradiction
     question: Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
     where: The note on dCp, p. 270, with Table 23, p. 145
     options:
@@ -276,11 +276,14 @@ readings:
           Qv_traversant: 's_per_h * max(Cd_go * Sors * min(V_ventc, V_ventmax) * dCp_15_50**0.5, Aouv / 2 * tirage**0.5)'
     chosen: always-this-value
     because: >
-      The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259). The sheet has no input for the height of the zone or for the exposure of the site.
-      Against it, Table 23 (p. 145) gives the coefficients of both sides by height, and for a normal exposure below 15 m they differ by exactly 0.75: 0.25 + 0.50. From 15 to 50 m they differ by 0.45 + 0.50 = 0.95, which gives 13 % more air where the wind drives it. Above 50 m the table has only an open site, with 1.50, while p. 145 sets every site to normal. The table belongs to the sheets on vents and leaks, and no page sends the reader from here to there.
-      Homes below 15 m are the same in both. Two judges who saw only the pages chose the one value apart from each other, 77 and 88 % sure.
+      The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259). The
+      sheet has no input for the height of the zone or for the exposure of the site. Against it, Table 23 (p. 145) gives the coefficients of both sides by
+      height, and for a normal exposure below 15 m they differ by exactly 0.75: 0.25 + 0.50. From 15 to 50 m they differ by 0.45 + 0.50 = 0.95, which gives
+      13 % more air where the wind drives it. Above 50 m the table has only an open site, with 1.50, while p. 145 sets every site to normal. The table
+      belongs to the sheets on vents and leaks, and no page sends the reader from here to there. Homes below 15 m are the same in both. Two judges who saw
+      only the pages chose the one value apart from each other, 77 and 88 % sure. Table 41 lists the value among the constants (p. 259).
     in_2012: The method has no such coefficient.
-    status: No official answer known.
+    status: 'Page 270 and Table 41 say the chosen option. Table 23 of another sheet speaks for the other. No official answer known.'
   several-houses:
     kind: gap
     question: Which difference in height counts in a group of several houses with different ones?

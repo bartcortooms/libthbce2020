@@ -192,7 +192,7 @@ readings:
     in_2012: The same words (pp. 553 and 566).
     status: No official answer known.
   rest-of-the-pump:
-    kind: gap
+    kind: wording
     question: What happens to the other half of the pump's electricity?
     where: Eqs. 879 and 880, p. 586
     options:
@@ -203,9 +203,11 @@ readings:
         sets:
           Q_sys_ch_ds: 'sum_over(emitter, Q_sys_ch_em) + phi_pertes_vc_ds + phi_pertes_hvc_ds - (W_aux_ds - phi_aux_vc_ds)'
     chosen: lost
-    because: The page does not say where it goes. Eq. 880 adds up the demand and the losses, and takes nothing off for the pump.
+    because: >
+      The page does not say where it goes. Eq. 880 adds up the demand and the losses, and takes nothing off for the pump. For the pipes of hot water p. 1081
+      says in words that the pumps give no heat to the water.
     in_2012: The same equations (Eqs. 942 and 943, p. 570).
-    status: No official answer known.
+    status: 'Eq. 880 settles it: it gives the whole demand and has no term for the pump.'
   several-spaces-outside:
     kind: gap
     question: What is b_therm if the pipes outside the heated volume run through several spaces, for example a cellar and the open air?

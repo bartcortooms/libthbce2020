@@ -113,7 +113,7 @@ readings:
     in_2012: Eq. 45, p. 68, is the same.
     status: The page settles it.
   hours-7-and-22:
-    kind: gap
+    kind: wording
     question: Are 7 and 22 numbers of hours in the table or times on the clock?
     where: Eq. 52, p. 62, with the calendar on p. 56
     options:
@@ -129,7 +129,7 @@ readings:
       which exists too, so the bounds prove nothing. The table of p. 56 numbers an hour by its end; the small drawing under it is garbled and settles nothing. It makes a difference only for an
       absence that starts in the hour after 6 h or ends in the hour before 23 h. The timetables of the workbook have none, so both options give the same for all 28 uses.
     in_2012: Eq. 44, p. 68, has the same loops.
-    status: The numbering of p. 56. No official answer known.
+    status: 'The numbering of p. 56 settles it.'
 
 domain:
   - { require: p_a_occ == 0 or p_a_occ == 1, because: 'Eq. 50 covers these two values. The workbook has 0.5 in the last week of December for industry (uses 23 and 24), which is refused: see the reading half-a-week of zone-schedules, and pass 1 or 0' }

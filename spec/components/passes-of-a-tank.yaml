@@ -62,7 +62,7 @@ readings:
     because: >
       The first item of the list is for a tank into which only one heater gives its heat, and that is so for both tanks here. Table 290 (p. 1153) describes f_aux only for a tank with the main heater and the backup together. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same.
     in_2012: Page 1040 says it. Each of the two tanks has one source of heat, and so four zones of equal volume, also the second, although it is called a backup.
-    status: No official answer known for 2020. The previous official text settles it.
+    status: 'No official answer known for 2020. The previous official text has our answer.'
   passes-for-each-service:
     kind: wording
     question: Is the number of passes that of each service, or of hot water and heating together?

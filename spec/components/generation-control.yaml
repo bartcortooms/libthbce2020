@@ -104,7 +104,7 @@ readings:
     because: The page does not speak of rounding. The heat of several heaters is a sum, and in rounded arithmetic it can come out just above the demand. heat-of-several-heaters does the same.
     status: Our choice. It changes no result by more than rounding.
   demand-outside-the-season:
-    kind: gap
+    kind: contradiction
     question: What happens to heat that is still missing when the heater is switched off for the season?
     where: pp. 674 and 677, with Eq. 1028, p. 677
     options:
@@ -121,7 +121,7 @@ readings:
       The two differ only if something is missing in the last hour of the season, or if heat is asked while the heater is off. heating-and-cooling-need asks for nothing outside the season. In homes water is heated every day.
       Page 80 says that outside the effective season all systems are off and that « les besoins éventuels transmis par les émetteurs ne sont pas pris en compte ». That speaks of new needs in those hours and not of heat still missing from before, but it can be read as dropping both. Two judges who saw only the pages chose that it waits, apart from each other, 70 and 78 % sure.
     in_2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
-    status: No official answer known.
+    status: 'Eq. 1028 has no condition. Page 80 speaks for the other option. No official answer known.'
     doubt:
       level: medium
       sign: medium-confidence

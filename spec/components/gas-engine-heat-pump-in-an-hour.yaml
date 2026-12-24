@@ -388,7 +388,7 @@ readings:
     chosen: one-each-with-this-run
     because: >
       Equation 1397 multiplies the pump by the number of machines, and puts it in one number with the rest of the electricity. If one pump serves them all, enter its power divided by the number of machines. The sheet has no use for hot water (p. 890), so this electricity stands under heating or cooling.
-    status: The equation settles the number. No official answer known.
+    status: 'No official answer known on the use. The number of pumps follows from Eq. 1397.'
   power-in-between:
     kind: contradiction
     question: Is the electric power proportional to the load?

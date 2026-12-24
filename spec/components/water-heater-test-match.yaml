@@ -78,8 +78,11 @@ readings:
         effect: not-calculated
     chosen: any-method
     because: >
-      The page names the method, and not its settings, its first numbers, the range of the random ones, or in which units the distance counts, although the three numbers have different units. So nobody can repeat its steps, and the page itself expects each search to differ. It says that the result does not depend on them.
-      An error of 0.0001 alone leaves about 0.01 % of freedom in each number. Search until they move by less than 1e-9, as the page does, and the freedom goes as well.
+      The page names the method, and not its settings, its first numbers, the range of the random ones, or in which units the distance counts, although the
+      three numbers have different units. So nobody can repeat its steps, and the page itself expects each search to differ. It says that the result does
+      not depend on them. An error of 0.0001 alone leaves about 0.01 % of freedom in each number. Search until they move by less than 1e-9, as the page
+      does, and the freedom goes as well. Page 1285 does name the method, that of Nelder and Mead, and p. 1286 a new start from random numbers. We leave the
+      method open because the result is the same.
     status: No official answer known.
 domain:
   - { require: t_h > 0 and t_h <= 2 * duree_jour, because: 'range of Table 304, p. 1270: up to 48 hours' }

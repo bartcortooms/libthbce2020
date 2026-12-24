@@ -60,7 +60,7 @@ readings:
     because: The product of two flows is no flow. Table 403 calls the first an additional flow and the second the flow after mixing (p. 1741), and the total is what passes the evaporator (p. 1738). Only the difference and the sum fit these words, and only then does the temperature lie between those of the two parts.
     status: The units settle it. No official answer known.
   more-stale-air-than-the-total:
-    kind: gap
+    kind: wording
     question: What if the ventilation gives more air than the unit needs at the evaporator?
     where: The formula for Qv_air_exterieur_add, p. 1743
     options:

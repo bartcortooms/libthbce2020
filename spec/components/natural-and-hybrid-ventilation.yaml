@@ -343,7 +343,7 @@ readings:
     in_2012: Eqs. 823 and 824, p. 456, are the same.
     status: Read in the table of inputs. No official correction known.
   area-that-loses-heat:
-    kind: gap
+    kind: wording
     question: Is Acond,rep in Eq. 712 the area of one duct or of all identical ones?
     where: Eq. 712, p. 428. Table 65 does not list Acond,rep
     options:

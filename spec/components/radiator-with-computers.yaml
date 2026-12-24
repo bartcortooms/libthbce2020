@@ -83,7 +83,7 @@ readings:
       would_choose: as-printed
       against: 'Eq. 3139 (p. 1669) clearly prints Qfou on its left side.'
   who-pays-for-the-computing:
-    kind: gap
+    kind: wording
     question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
     where: Pages 1667 and 1669, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
     options:
@@ -99,7 +99,7 @@ readings:
       Against it, the computers stand in the building, and neither sheet names the other.
     status: The text itself settles it.
   computers-without-a-demand:
-    kind: gap
+    kind: wording
     question: Can the computers work, and warm the room, while nobody asks for heat?
     where: Page 1667
     options:
@@ -125,7 +125,7 @@ readings:
     because: Page 1669 prints the condition with ≤. Page 1667 only describes the case without a need. The router and the sensors give that little heat.
     status: The text itself settles it.
   outside-the-season:
-    kind: gap
+    kind: wording
     question: What do the radiators use outside the heating season?
     where: Page 1667, with p. 677
     options:
@@ -141,7 +141,7 @@ readings:
       Against it, p. 1667 says that the radiator works “generally” in the heating season, and describes the standby as the state without a need for heat. A real router may stay on in summer.
     status: The text itself settles it, in sheet 8.17.
   losses-in-service:
-    kind: gap
+    kind: wording
     question: Do the radiators give the rooms any heat besides Q_fou while they work?
     where: Eq. 3140, p. 1669, with Table 396, p. 1665
     options:
@@ -212,7 +212,7 @@ readings:
       Against it, p. 659 describes Qcons as the energy without the auxiliaries of the heater, and p. 1668 calls the router and the sensors auxiliaries.
     status: No official answer known.
   better-supply-than-the-reference:
-    kind: gap
+    kind: wording
     question: Does a power supply above 95 % lower the electricity that counts?
     where: Eq. 3142, p. 1669
     options:

@@ -276,7 +276,7 @@ readings:
     because: 'Pages 380 and 383 say that the control rests « uniquement sur la température extérieure », and the conditions print θext. The table says « régulée en fonction de la température d’air neuf ». Without a duct or a loop both are the same.'
     status: Settled by the text and the conditions.
   heat-after-the-humidifier:
-    kind: gap
+    kind: wording
     question: Does the unit warm the air again after water has cooled it by evaporating?
     where: Eqs. 532 and 533, p. 382
     options:

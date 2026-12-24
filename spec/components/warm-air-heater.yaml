@@ -580,7 +580,7 @@ readings:
     in_2012: Section 10.18.3, pp. 700–702, has no such sentence.
     status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
   outside-the-season:
-    kind: gap
+    kind: wording
     question: What does the heater use outside the heating season?
     where: §8.20.3.8.1, pp. 723–724, with p. 677
     options:
@@ -676,7 +676,7 @@ readings:
     in_2012: Table 117, p. 697, names no default either.
     status: No official answer known.
   oil-as-a-fuel:
-    kind: gap
+    kind: wording
     question: Can a warm-air heater burn oil?
     where: Tables 124 and 125, p. 715, and Table 126, p. 717
     options:
@@ -689,7 +689,7 @@ readings:
     because: Table 124 lists only the energy 10, gas, for these heaters, and Table 126 calls them gas heaters. Table 125 has a line for oil, but none of the heaters of Table 124 uses it.
     status: The text itself settles it.
   first-hour:
-    kind: gap
+    kind: wording
     question: What did the heater do before the first hour of the calculation?
     where: Table 123, p. 713
     options:
@@ -732,7 +732,7 @@ readings:
     in_2012: Eq. 1133, p. 687, has the efficiency on the line, for warm-air heaters too. The 2020 text changed it.
     status: The text itself settles it.
   ceiling-for-a-tested-value:
-    kind: gap
+    kind: wording
     question: Do the highest efficiencies of 86 and 81 % also hold for a tested value?
     where: The second and third way, p. 719
     options:

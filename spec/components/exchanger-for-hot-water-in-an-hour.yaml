@@ -92,7 +92,9 @@ readings:
     chosen: only-when-asked
     because: >
       Page 1134 applies the whole paragraph only in hours with a draw. If heat is owed from the hour before, the volume of the last draw counts (p. 1108), and the pump runs too. Page 1137 counts the pump whether the tank could give the heat or not. Sheet 9.11 stops the pump in that case (Eq. 1842, p. 1119).
-    status: The text settles it for hours without a demand (p. 1134) and for a tank that is too cool (p. 1137). No official answer known for heat that is still owed in an hour without a draw.
+    status: >
+      Page 1134 answers it for hours without a demand, and p. 1137 for a tank that is too cool. No official answer known for heat that is still owed in an
+      hour without a draw.
 
 domain:
   - { require: Q_req_ECS >= 0 and Pw_circ_prim >= 0, because: heat is asked and the pump uses electricity }

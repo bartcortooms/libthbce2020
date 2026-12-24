@@ -269,7 +269,11 @@ readings:
           Pfou_brut_dispo: "min(Pfou_pc_brut * R_dispo, Pfou_source_amont_maxi) if air == 'extract' or air == 'waste-water' else Pfou_pc_brut * R_dispo"
     chosen: both
     because: >
-      The two equations stand under different headings, give the same name a value, and do not mention each other. The air flows through the machine all the time, so in half of the hour half of its heat can be taken. Against it, Eq. 1293 starts again from the product of Eq. 1289, and p. 929 gives the limit of the air only for Idfougen 1, 3 and 2, the machines with one service. Both speak for time-only. See the reading machine-for-several-services of heat-pump-extract-air-limit.
+      The two equations stand under different headings, give the same name a value, and do not mention each other. The air flows through the machine all the
+      time, so in half of the hour half of its heat can be taken. Against it, Eq. 1293 starts again from the product of Eq. 1289, and p. 929 gives the limit
+      of the air only for Idfougen 1, 3 and 2, the machines with one service. Both speak for time-only. See the reading machine-for-several-services of
+      heat-pump-extract-air-limit. The lists of machines with several uses have none on extracted air (pp. 760 and 761). So the question comes up only where
+      another sheet adds one, as sheet 16.6 does (p. 1448).
     status: No official answer known. No effect on a machine with one service, or on other air.
     doubt:
       level: high
@@ -300,7 +304,7 @@ readings:
     in_2012: The same line (p. 729), and the same words for cooling (p. 769).
     status: The text itself settles it. No official answer known.
   cop-at-the-minimum-load:
-    kind: gap
+    kind: wording
     question: Which COP has the compressor at its minimum load, when it goes on and off there?
     where: COPLRcontmin_net in Eq. 1313, p. 817
     options:
@@ -312,9 +316,11 @@ readings:
           COP_LRcontmin_net: Pfou_ref / (Pcomp_dispo + W_aux_0) * Ccp_util
     chosen: end-of-the-line
     because: >
-      No equation gives the name a value. Its “net” means without the power at rest (p. 754), and p. 817 says that the power of the compressor falls in a straight line from its value at the minimum load. With Eq. 1308 both branches give the same there. With the other option the electricity jumps, and the power at rest counts twice.
+      No equation gives the name a value. Its “net” means without the power at rest (p. 754), and p. 817 says that the power of the compressor falls in a
+      straight line from its value at the minimum load. With Eq. 1308 both branches give the same there. With the other option the electricity jumps, and
+      the power at rest counts twice. Page 816 also defines “net” as calculated without the consumption at no load.
     in_2012: The same name without an equation (Eq. 1218, p. 788).
-    status: No official answer known. The nomenclature and Eq. 1308 point the same way.
+    status: 'Eq. 1308 (p. 817) and the nomenclature (p. 754) settle it.'
   limits-that-are-not-reached:
     kind: wording
     question: What does a machine with limits give when the temperatures are within them?

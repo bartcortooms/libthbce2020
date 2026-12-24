@@ -261,7 +261,7 @@ readings:
     in_2012: Eqs. 895 and 898, pp. 531 and 533, are the same.
     status: Algebra. It changes no other result.
   group-without-cooling:
-    kind: gap
+    kind: wording
     question: What is the humidity of a group that no emitter cools?
     where: Eq. 837, p. 550, against p. 549
     options:

@@ -101,7 +101,7 @@ readings:
     in_2012: The same sentences and the same formulas (Eqs. 1102 and 1103, p. 671).
     status: No official answer known.
   hour-of-a-restart:
-    kind: gap
+    kind: wording
     question: What does an hour in which the heating restarts do to the count?
     where: Eq. 1059, p. 688
     options:
@@ -119,7 +119,7 @@ readings:
     because: >
       The page prints “otherwise 0”, its brackets put the exception on both services, and the text says that the count is common to them. Against it, a restart says nothing about hot water. In a house where the heating restarts every day, the long warning can never come. For homes that share solar collectors Eq. 2019 (p. 1192) counts the hours of a restart too: it has no such condition.
     in_2012: Eq. 1101, p. 671, has no exception for a restart.
-    status: No official answer known.
+    status: 'Eq. 1059 settles it as printed. No official answer known on whether it was meant.'
   warning-that-stays:
     kind: wording
     question: Does a warning go out when the heaters can meet the demand again?

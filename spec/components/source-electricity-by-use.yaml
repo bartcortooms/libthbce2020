@@ -96,7 +96,7 @@ readings:
     in_2012: The same sentence and the same formula (Eq. 1097, p. 670).
     status: No official answer known.
   load-in-the-time-left:
-    kind: gap
+    kind: wording
     question: Is the load for heating or cooling a part of the whole hour or of the time that hot water has left?
     where: The updates after the call of the heater, pp. 677 and 680
     options:
@@ -108,11 +108,13 @@ readings:
           tau_charge_gnr: tau_charge_ecs + tau_charge_fr + tau_charge_ch
     chosen: of-the-time-left
     because: >
-      The page multiplies, which is only right for a load in the time that is left. heat-pump-in-an-hour gives it so. The sheet of another heater may divide by the power of the whole hour: then the time would count twice.
+      The page multiplies, which is only right for a load in the time that is left. heat-pump-in-an-hour gives it so. The sheet of another heater may divide
+      by the power of the whole hour: then the time would count twice. The sheet of the heat pump confirms it: Eq. 1293 (p. 813) takes the time for hot
+      water off the power, and Eq. 1299 (p. 816) divides by that lower power.
     in_2012: The same line (pp. 657 and 661).
-    status: No official answer known.
+    status: 'Eqs. 1293 and 1299 and Figure 139 (pp. 813 to 818) settle it for heat pumps.'
   hours-in-which-it-counts:
-    kind: gap
+    kind: contradiction
     question: In which hours do the fans and pumps of the source count?
     where: The sentence above Eq. 1053, p. 687, with Eq. 1055
     options:
@@ -133,10 +135,14 @@ readings:
           part_aux_ecs: "0 if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0))"
     chosen: in-its-season
     because: >
-      The page says that it is calculated only in the periods in which the machine works, and does not define them. It uses a similar expression for the season of a service (pp. 676 and 677). Eq. 1055 has a line for hours without load, so load cannot be the condition. That line speaks of Autch = 0 as the state of a machine that makes only hot water then, so it is not meant for one that never does.
-      The same holds for a machine that cools: as printed, an air conditioner at rest in summer would use electricity for hot water. We count it under cooling, as the condition on p. 676 does with the machine itself. It matters only for a pump that runs all the time, because fans use nothing without load.
+      The page says that it is calculated only in the periods in which the machine works, and does not define them. It uses a similar expression for the
+      season of a service (pp. 676 and 677). Eq. 1055 has a line for hours without load, so load cannot be the condition. That line speaks of Autch = 0 as
+      the state of a machine that makes only hot water then, so it is not meant for one that never does. The same holds for a machine that cools: as
+      printed, an air conditioner at rest in summer would use electricity for hot water. We count it under cooling, as the condition on p. 676 does with the
+      machine itself. It matters only for a pump that runs all the time, because fans use nothing without load. The sheet of the source agrees: a pump that
+      always runs does so during the heating or cooling season (Eq. 1444, p. 926), and outside the seasons the sheet is not called (p. 927).
     in_2012: The same words and the same lines (p. 670).
-    status: No official answer known.
+    status: 'Pages 926 and 927 say the chosen option, the words on p. 687 speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways

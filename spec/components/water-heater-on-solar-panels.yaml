@@ -226,7 +226,7 @@ readings:
     in_2012: The 2012 text does not have this water heater.
     status: No official answer known.
   place-of-the-backup:
-    kind: gap
+    kind: wording
     question: Where does the electricity of the grid warm the water?
     where: The second paragraph of p. 1818, and p. 1824
     options:
@@ -243,7 +243,7 @@ readings:
     in_2012: The 2012 text does not have this water heater.
     status: Settled by p. 1818.
   efficiency-of-the-panels:
-    kind: gap
+    kind: wording
     question: What is the efficiency ηSTC in Eq. 3334?
     where: Eq. 3334, p. 1823, and Table 418, p. 1820
     options:

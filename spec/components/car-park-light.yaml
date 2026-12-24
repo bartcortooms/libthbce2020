@@ -147,7 +147,7 @@ readings:
       would_choose: included
       against: 'As printed on page 1332, detection can never work from 23 h to midnight, which the reading calls strange. The opening hours are written in the same way and include their last hour (page 1331).'
   first-hour-of-the-day:
-    kind: gap
+    kind: wording
     question: Can {0; 0} be a range of one hour?
     where: Page 1331, which has {0; 0} for no detection
     options:

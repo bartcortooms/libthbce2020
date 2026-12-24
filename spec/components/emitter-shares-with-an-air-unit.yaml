@@ -198,7 +198,7 @@ readings:
     because: Page 531 names it for both the rooms and the group. It gives the 100 m² without a kind of area. Pages 533 and 534 speak of the living area, but for another kind of appliance. Measure all parts in the same way.
     status: The text itself settles the shares, not the limit.
   unit-in-two-lines:
-    kind: gap
+    kind: wording
     question: If the unit stands twice in the list of emitters, how much power and air do its fans have there?
     where: The table on p. 532, which has two columns for one unit, with Eqs. 812 and 815, pp. 525 and 526
     options:

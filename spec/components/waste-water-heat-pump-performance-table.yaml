@@ -164,7 +164,7 @@ readings:
       would_choose: water-against-water
       against: 'Eq. 3071 (p. 1632) gives the temperature of the water that enters the machine, and Table 392 prints 25, 30 and 35 °C for that water.'
   temperature-of-the-rows:
-    kind: gap
+    kind: wording
     question: Is the temperature of the hot water in the table that of the water that leaves the machine, or the mean of in and out?
     where: 'Tav in Table 392, p. 1639, with θaval on p. 1634, against p. 758'
     options:
@@ -207,7 +207,7 @@ readings:
     because: 'There is no column 5 (reason B). The factors of both lines are named after 19 °C, and the same two lines for the COP have column 2 (p. 1641).'
     status: Shown from the table. No official correction known.
   declared-value:
-    kind: gap
+    kind: wording
     question: Which COP counts at the pivot when nothing was tested?
     where: 'ValECS_pivot_inter, p. 1640, which no page of this sheet defines, with Eq. 1238, p. 763, and p. 859'
     options:

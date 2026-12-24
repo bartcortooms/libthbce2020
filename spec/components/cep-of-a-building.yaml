@@ -259,7 +259,7 @@ readings:
       would_choose: as-table-251
       against: 'The second column of factors in the table on page 948 gives wood 1 and not 0. Its entry for heating networks shows that this column is about non-renewable energy.'
   cep-per-occupant:
-    kind: gap
+    kind: contradiction
     question: How is Cep per occupant calculated?
     where: O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
     options:

@@ -221,7 +221,7 @@ readings:
     because: 'The symbol is that of the gross need for hot water of a group (Eq. 1694, p. 1057), and the sentence says hourly needs for hot water. Table 384 (p. 1577) also lists Qreq,ecs, the demand at the generation, and the equation does not use it. The heat pump warms the tank in other hours than those in which water is drawn, so the machine itself would follow the last option. The page sets the hourly need as the limit. Against it, p. 1057 says that this need only serves as an indicator to show.'
     status: The page itself settles it. No official answer known.
   cold-power-of-the-machine:
-    kind: gap
+    kind: wording
     question: Is the cold that comes with the hot water also limited by the cold power of the machine?
     where: 'The sentence before Eq. 2926, p. 1584, with Eq. 2927, p. 1585'
     options:

@@ -70,7 +70,7 @@ outputs: [W_aux_am, W_aux_am_gnr]
 
 readings:
   unit-of-the-power:
-    kind: error
+    kind: wording
     question: What is the unit of Pvent,gaine?
     where: Table 243, p. 915, against Eq. 1443, p. 926
     options:
@@ -82,7 +82,7 @@ readings:
     chosen: watt
     because: The table itself describes a part of a power, and Eq. 1443 gives an energy only with a power. The equation also spells the name differently, Pvent_gainé.
     in_2012: Page 867 prints °C too, and Eq. 1289 (p. 878) is the same.
-    status: Shown from the equation. No official correction known.
+    status: 'The words of the same row and Eq. 1443 settle it.'
   heat-in-both-directions:
     kind: error
     question: How is the fan divided if one machine heated and another cooled in the hour before?

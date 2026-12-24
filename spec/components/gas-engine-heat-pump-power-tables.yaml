@@ -565,7 +565,7 @@ readings:
     because: Page 896 asks for the gas beside each GUE and says nothing of the electricity. Page 892 gives the electricity a status of its own, and p. 897 lists its four cases by themselves. The sheet on absorption machines ties the two together with one test (p. 836), but this sheet has no such test.
     status: No official answer known.
   cap-on-a-tested-part:
-    kind: gap
+    kind: wording
     question: Does the largest useful part for hot water also limit a value that was tested?
     where: The list on hot water, p. 898
     options:

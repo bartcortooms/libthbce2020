@@ -51,7 +51,7 @@ readings:
     in_2012: Eq. 891, p. 526, prints the same sum.
     status: Settled by p. 550.
   who-uses-the-sum:
-    kind: gap
+    kind: wording
     question: Does the sum replace the need everywhere?
     where: Eq. 828, p. 529, which keeps the name Qsys_fr
     options:

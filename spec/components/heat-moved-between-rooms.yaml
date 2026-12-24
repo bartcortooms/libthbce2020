@@ -173,7 +173,7 @@ readings:
     in_2012: Eq. 1032, p. 627, is the same.
     status: The text itself settles it.
   heat-beyond-the-heating-power:
-    kind: gap
+    kind: wording
     question: Can the heat of the cooling be more than the machine could give if it worked for the heating?
     where: The second branch of Eq. 979, p. 652
     options:
@@ -217,7 +217,7 @@ readings:
     in_2012: Eq. 1033, p. 628, has the same note.
     status: No official answer known.
   electricity-under-one-service:
-    kind: gap
+    kind: wording
     question: Is the electricity of an hour with both services shared between heating and cooling?
     where: Eq. 979, pp. 651 and 652
     options:
@@ -251,7 +251,7 @@ readings:
       would_choose: under-heating
       against: 'Page 687 shares this electricity by the load of the services, and the only load of such an hour is for heating.'
   efficiency-of-heat-that-costs-nothing:
-    kind: gap
+    kind: wording
     question: What is the COP for heating if the heat comes from the cooling?
     where: The second branch of Eq. 979, p. 652
     options:

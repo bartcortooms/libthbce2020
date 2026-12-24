@@ -188,7 +188,7 @@ readings:
       would_choose: both
       against: 'Equation 910 (p. 600) clearly takes the lower result of both, and the table of this sheet (Table 99, p. 590) lists both temperatures without naming a control.'
   lowest-flow-of-the-others:
-    kind: gap
+    kind: wording
     question: Does the lowest flow of a network also count while that network is at rest?
     where: Eqs. 912 and 916, pp. 600 and 601, with Eq. 918, p. 602
     options:
@@ -203,7 +203,7 @@ readings:
       Eq. 912 adds up all networks, once, among the design values. Page 602 expects a flow below the lowest one, with the rest passing to the return. If every running network had at least its own lowest flow, that could only happen through networks at rest.
       temperatures-of-the-cooling-pipes applies the lowest flow only with variable flow. For other networks pass 0, unless the pipes really have such a flow. The same choice as for heating in pipes-between-groups.
     in_2012: The same equations (Eqs. 972 and 974, p. 582, and Eq. 976, p. 583).
-    status: No official answer known.
+    status: 'Eqs. 912 and 916 and p. 602 settle it.'
   restart-of-heating-too:
     kind: gap
     question: Does a restart of heating count as a restart for a cooling network?

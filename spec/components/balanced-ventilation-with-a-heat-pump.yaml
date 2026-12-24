@@ -345,7 +345,7 @@ readings:
       calculation finds the mass with moist air at 19 °C (sheet 5.6), the second with dry air at 20 °C, which is about 0.3 % more. So the demand rises by a few Wh even if the unit changes nothing while it heats.
     status: Settled by the print.
   extra-heat-without-a-demand:
-    kind: gap
+    kind: wording
     question: Does a group that asks for no heat pay for the extra outdoor air that the unit blows in for another group, or for what was left over?
     where: Eq. 3238, p. 1725, with Figure 229, p. 1722
     options:
@@ -360,7 +360,7 @@ readings:
       The equation has no condition on the group. The extra outdoor air really enters the group and cools it, and nothing else in the hour counts that.
     status: Settled by the print.
   whole-hour-at-the-flow-for-heating:
-    kind: gap
+    kind: wording
     question: Does the unit run at the flow for heating for the whole hour, or only for the part that the demand needs?
     where: Figure 229, p. 1722, and Eq. 3221, p. 1723, against Eqs. 588 and 593, p. 391
     options:

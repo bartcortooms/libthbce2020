@@ -247,7 +247,7 @@ readings:
       would_choose: by-its-own-rule
       against: 'Eqs. 419 (p. 365), 775 (p. 468) and 779 (p. 469) apply the larger flow and power only with the mark of Eq. 766, which does not look at the pump.'
   pump-of-a-unit-that-only-blows-air-in:
-    kind: gap
+    kind: wording
     question: Does the electricity of the pump count for a unit that only blows air in?
     where: Pages 409 and 448, against Eqs. 645 and 646
     options:

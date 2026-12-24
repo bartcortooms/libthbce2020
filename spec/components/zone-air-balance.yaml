@@ -65,7 +65,7 @@ inputs:
   C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of all facades of the group: Rat_f × C_def_façade of the zone (Eqs. 140 and 150). Table 29 divides it over four places, which this component does' }
   C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of the roof of the group: Rat_t × C_def_toit of the zone (Table 29, p. 152). 0 for a group without a roof' }
   T_AN: { unit: degC, per: group, from: [unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext], take: one, meaning: 'temperature of the air that reaches the inlets of the group: theta_ext, or that of the buffer space it passes first (p. 142, printed T_air_out). See the reading inlets-behind-a-buffer-space. The text has one value per group, also when only some inlets are behind a buffer space' }
-  M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets, and in Th-B: see the reading inlets-of-the-project of bbio-ventilation' }
+  M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets. In Th-B they count too: see the reading inlets-of-the-project of bbio-ventilation' }
   M_prime: { unit: m**3/h, per: group, meaning: 'module of their regulation defect (Table 21, printed M′)' }
   r: { unit: '1', per: group, meaning: 'what remains of the flow when it goes backward through the inlets of the group (Eq. 146, p. 148). 1 without an anti-backflow device, 0 when it closes fully. The pages call it a reduction or an attenuation, but it is the share that is left' }
   q_m_spec_souffle: { unit: kg/s, per: group, run: { supply-ducts-of-an-air-unit: neutral }, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, extract-ventilation-of-a-dwelling, supply-fan, natural-and-hybrid-ventilation, ventilation-by-opening-windows], take: all, collect: { sum: system }, only_with: systems-of-this-group, meaning: 'air that ventilation systems blow into the group, all systems together (Eqs. 153, 155, 157, 158 and 162). bbio-ventilation gives it in Th-B, and the component of the installed system in Th-C and Th-D' }
@@ -440,7 +440,7 @@ readings:
     in_2012: Tables 28 and 29, p. 187, and the list on p. 188 contradict each other in the same way.
     status: No official answer known. The previous official text prints the same.
   labels-high-and-low:
-    kind: error
+    kind: wording
     question: Which flow belongs to which height?
     where: Tables 26 and 29, pp. 150 and 152
     options:
@@ -455,7 +455,7 @@ readings:
     in_2012: >
       Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside
       low. 2020 corrected the altitudes and not the flows.
-    status: No result depends on it.
+    status: 'Table 21 (p. 140) settles it. No result depends on it.'
   share-of-the-zone-inlet:
     kind: wording
     question: Must the inlets of all groups first be added up and then shared out?

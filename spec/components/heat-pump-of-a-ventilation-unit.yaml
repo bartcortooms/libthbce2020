@@ -444,7 +444,7 @@ readings:
       Both texts are clear, each for its own calculation, so we follow both. The share moves a temperature by 0.1 to 0.2 K. The place of the fan moves the upstream temperature by about half a kelvin with an exchanger of 80 %. The table is then read at temperatures that are not quite those for which it was made.
     status: No official answer known.
   outside-the-calculated-temperatures:
-    kind: gap
+    kind: wording
     question: What are the cells of the final table that lie outside the temperatures of the results?
     where: Step 3, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
     options:

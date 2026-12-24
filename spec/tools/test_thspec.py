@@ -15,7 +15,7 @@ import yaml
 import samples
 import vectors
 from chain import broken_links
-from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, flat, how_often, in_words, joins, notation, options, serving, times
+from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, flat, how_often, in_words, joins, notation, options, serving, settled_gaps, times
 from compare import at_a_limit
 from doubts import Effects, doubt_faults, question_faults, render
 from mutate import Replayed, comparisons, mutants, notices
@@ -113,6 +113,17 @@ class CutTexts(unittest.TestCase):
         cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
         self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
         self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
+
+
+class SettledGaps(unittest.TestCase):
+    def test_a_gap_that_calls_itself_settled_is_a_fault(self):
+        def faults(kind, status):
+            return settled_gaps(SimpleNamespace(id='toy', data={'readings': {'which-one': {'kind': kind, 'status': status}}}))
+        for status in ('The text itself settles it. No official answer known.', 'Settled by p. 12.'):
+            self.assertEqual(len(faults('gap', status)), 1)
+            self.assertEqual(faults('wording', status), [])
+        for status in ('No official answer known.', 'Settled in part by FAQ RE2020 006.', 'The text does not settle it.'):
+            self.assertEqual(faults('gap', status), [])
 
 
 class Cases(unittest.TestCase):

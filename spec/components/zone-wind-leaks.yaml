@@ -238,7 +238,7 @@ readings:
     in_2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
     status: The words of the page.
   night-part-of-hospitals:
-    kind: gap
+    kind: wording
     question: Is the 1 for use 20, the night part of health establishments, meant?
     where: Table 22, p. 144
     options:
@@ -249,9 +249,11 @@ readings:
         sets:
           delta_trav_zone: "0 if Usage_number == '20' else (crossing_flats if Usage_number == '2' else T22[Usage_number])"
     chosen: as-printed
-    because: The table calls itself conventional and gives no reason for any value. Uses 19 and 20 are alike, and only this one differs, but nothing on the page shows a misprint.
+    because: >
+      The table calls itself conventional and gives no reason for any value. Uses 19 and 20 are alike, and only this one differs, but nothing on the page
+      shows a misprint. Page 143 allows one exception to this table only, for flats.
     in_2012: Table 22, p. 174, has an indicator that the user enters.
-    status: As printed. No official answer known.
+    status: 'Table 22 settles it as printed. No official answer known on whether it was meant.'
   two-conditions-for-flats:
     kind: wording
     question: Must flats meet both conditions of the list to count as crossing in winter?

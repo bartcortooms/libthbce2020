@@ -64,7 +64,7 @@ readings:
     chosen: nothing
     because: >
       A sum of degree-hours below a base counts the hours below it. The need of an hour is not negative either: p. 1777 has a mode for a need of 0 and none for less. With the other option the needs of the cold hours would add up to more than the heating of the year.
-    status: No official answer known. Settled by the heating of the year, which the hours must add up to.
+    status: 'No official answer known. The hours must add up to the heating of the year, and only the chosen option does that.'
   temperature-at-the-site:
     kind: wording
     question: Is it the temperature of the weather file, or the one corrected for the altitude of the house?

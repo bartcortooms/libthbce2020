@@ -206,7 +206,7 @@ readings:
       The element covers what the heat pump could not give (p. 1691), and that is the rest of a demand. In a forbidden hour the demand is 0 (p. 1109). The page also says that both heaters follow one sensor. So with a heat pump by day only and an element at night only, the element never works. Against it, p. 1679 says that the element mainly takes over while the other two heaters are stopped, but a stop by a limit of temperature or by the temperature of the sources is one too.
     status: No official answer known.
   element-and-the-heating:
-    kind: gap
+    kind: wording
     question: If the machine also heats rooms, does the element cover heat that is missing for the rooms?
     where: Eq. 3166, p. 1692, with Qrest,ch and Qrest,ecs, p. 1685
     options:

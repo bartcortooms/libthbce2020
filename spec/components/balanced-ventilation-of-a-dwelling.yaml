@@ -441,7 +441,7 @@ readings:
       would_choose: by-supplied-air
       against: 'The equation on page 386 shares the fan power over all groups that the unit serves, by the air blown in, and does not mention zones or floor area.'
   power-of-an-exchanger-in-frost:
-    kind: gap
+    kind: contradiction
     question: Does a rotary exchanger use electricity in an hour in which it stops because of frost?
     where: Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
     options:
@@ -452,7 +452,9 @@ readings:
         sets:
           W_ech: 0 if delta_bypass == 1 or theta_an < theta_e_ech_min else P_ech
     chosen: as-printed
-    because: Equation 509 changes the efficiency and Eq. 511 the heat of the coil, and neither line mentions Wech. Against it, the text says that the exchanger is bypassed, and Eq. 496 gives a bypassed exchanger no electricity. Plates use none anyway.
+    because: >
+      Equation 509 changes the efficiency and Eq. 511 the heat of the coil, and neither line mentions Wech. Against it, the text says that the exchanger is
+      bypassed, and Eq. 496 gives a bypassed exchanger no electricity. Plates use none anyway. A judge who saw only the pages chose this too, 62 % sure.
     status: No official answer known.
     doubt:
       level: high

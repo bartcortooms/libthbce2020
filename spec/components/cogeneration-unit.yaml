@@ -454,7 +454,7 @@ readings:
     because: Reason B. The equation takes the larger of 0 and the loss, so it means a loss of 0. The same loss of a gas water heater has the larger of the two inside the power (Eq. 1127, p. 718).
     status: The text itself settles it.
   hour-taken-by-hot-water:
-    kind: gap
+    kind: wording
     question: What is the load of heating in an hour that hot water takes completely?
     where: Eq. 1193, p. 738, with p. 677
     options:
@@ -569,7 +569,7 @@ readings:
     because: Page 740 leaves the limits out of every range, so it gives no answer there, and p. 741 puts them in the range below. An engine without a burner that cannot run below its full power never makes electricity then.
     status: The text itself settles it.
   hour-without-a-call:
-    kind: gap
+    kind: wording
     question: What does a machine use outside the periods of its services?
     where: §8.21.3.2.7, p. 742, with pp. 668, 674, 675 and 677
     options:
