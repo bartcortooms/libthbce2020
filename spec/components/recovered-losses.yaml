@@ -63,8 +63,8 @@ inputs:
   phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }
   Rat_surf_gen: { unit: '1', per: gen, from: floor-area-shares-of-a-generation.Rat_surf, collect: { own: group }, meaning: 'floor area of this group divided by that of all groups that the generation serves, for all services together. For shared solar collectors with a backup in each home it is Rat_surf of demand-on-shared-solar-tanks, added up over the sets of tanks of this group, from its run for hot water. See the reading area-share-of-a-generation' }
   phi_vc_tot: { unit: Wh, per: gen, from: generation-totals, meaning: 'heat that the whole generation gives off inside the heated volume, before it is shared among the groups (Eq. 1058, p. 688: the sum over its heaters and tanks). Do not pass the result of Eq. 2062 (p. 1196), which has the share of the group in it already. For a solar installation with decentralised tanks it is the loss of the solar pipes (Eq. 2059, p. 1196). See the readings auxiliaries-of-the-heaters, solar-pipes and central-tank-of-a-cescai' }
-  phi_pertes_vc_em: { unit: Wh, per: geo, meaning: 'recoverable heat of an emission of direct geocooling, fan included, with the 60 % of shared pipes already applied (Eqs. 1632 and 1633, p. 986). See the readings direct-geocooling and sign-of-cooling-pipes' }
-  W_aux_vent_em: { unit: Wh, per: geo, meaning: 'the electricity of its local fan, which is a part of phi_pertes_vc_em (Eqs. 1622 and 1623, p. 984). Do not count this fan in phi_vent_loc_vc too' }
+  phi_pertes_vc_em: { unit: Wh, per: geo, from: return-from-emitters-cooled-by-the-ground, collect: { each: em }, meaning: 'recoverable heat of an emission of direct geocooling, fan included, with the 60 % of shared pipes already applied (Eqs. 1632 and 1633, p. 986). See the readings direct-geocooling and sign-of-cooling-pipes' }
+  W_aux_vent_em: { unit: Wh, per: geo, from: emitter-cooled-by-the-ground, meaning: 'the electricity of its local fan, which is a part of phi_pertes_vc_em (Eqs. 1622 and 1623, p. 984). Do not count this fan in phi_vent_loc_vc too' }
 
 equations:
   phi_vent_loc_recup: { unit: Wh, eq: '2355', page: 1338, is: Part_recup_vent_loc * (phi_vent_loc_vc + phi_th_BA_vc), meaning: heat recovered from the fans }
@@ -383,7 +383,7 @@ readings:
     because: >
       This sheet adds heating and cooling pipes and says nothing of a sign. The two equations that calculate the losses of cooling pipes limit them to at most 0. A
       cold pipe takes heat from the room. Pages 567 and 631 speak of recoverable cold as well as heat. For geocooling, Eqs. 1605 and 1607 (p. 981) give a negative number for the pipes that
-      bring the water and Eqs. 1621 (p. 984) and 1627 (p. 985) a positive one for those that take it back, though the water gets warmer in both. That is a fault of sheet 8.31, to be settled there. The input decides, so no formula changes.
+      bring the water and Eqs. 1621 (p. 984) and 1627 (p. 985) a positive one for those that take it back, though the water gets warmer in both. That is a fault of sheet 8.31. The readings sign-of-the-pipes-back of emitter-cooled-by-the-ground and sign-of-the-shared-pipes-back of return-from-emitters-cooled-by-the-ground make all four negative. The input decides, so no formula changes.
     status: Follows from Eqs. 882 and 931. This sheet does not say it.
 
 domain:

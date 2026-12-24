@@ -47,7 +47,7 @@ inputs:
 
 state:
   Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: Q_req_tot_ar_fr of the hour before, initial: { is: 0, because: See the reading first-hour } }
-  Q_fou_fr_1: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou], take: one, run: { heat-pump-in-an-hour: cooling }, meaning: 'cold that each machine gave in the hour before, a positive number. 0 if it was not switched on (p. 668)', initial: { is: 0, because: See the reading first-hour } }
+  Q_fou_fr_1: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { heat-pump-in-an-hour: cooling }, meaning: 'cold that each machine gave in the hour before, a positive number. 0 if it was not switched on (p. 668)', initial: { is: 0, because: See the reading first-hour } }
   Q_req_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_sr_fr, meaning: 'demand of the hour before without what was left over, printed Qreq_fr(h−1). With one group Eq. 1003 (p. 669) makes it Q_req_tot_sr_fr. It has no effect in the chosen option of what-is-carried-over', initial: { is: 0, because: See the reading first-hour } }
   theta_aval_fr_1: { unit: degC, from: demand-and-temperature-for-cooling.theta_aval_fr, meaning: theta_aval_fr of the hour before, initial: { is: 26, because: 'The text gives none. Any value will do: it counts only if cold was left over, and at the start nothing is' } }
 

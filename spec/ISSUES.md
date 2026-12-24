@@ -6,9 +6,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 166 |
-| Contradictions | Two places in the text disagree | 592 |
-| Gaps | The text does not say what to do, or leaves something undefined | 778 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 173 |
+| Contradictions | Two places in the text disagree | 606 |
+| Gaps | The text does not say what to do, or leaves something undefined | 791 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 368 |
 
 ## Errors
@@ -440,6 +440,33 @@ Status: Shown from the units. No official answer known.
 
 Status: The missing area is shown from the unit. No official answer known on which one. It changes only this result, not the balance of the building.
 
+### Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `seconds-or-hours` · Eqs. 1606, 1607, 1609, 1611, 1614, 1615 and 1619 to 1621, pp. 981 to 984, against Table 254 and Eq. 1635
+
+- `as-printed`: No. The water then carries 3600 times too much heat.
+- `per-hour` **(chosen)**: Yes. The flow is in m³/h, as in the table.
+
+Status: Shown from the units. No official correction known.
+
+### To which power does the straight line below 30 % of the flow lead?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `line-below-30-percent` · Eq. 1618, p. 984, against Figure 177, p. 983
+
+- `as-printed`: To the power at the nominal flow.
+- `power-at-30-percent` **(chosen)**: To the power at 30 % of the flow.
+
+Status: Shown from the figure. No official correction known.
+
+### Does the water that leaves the emitter hold the heat from behind it too?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `heat-from-behind-the-emitter` · Eq. 1619, p. 984, against Eqs. 1610, 1611, 1615 and 1616, pp. 982 and 983
+
+- `as-printed`: No. Only what the room gave.
+- `with-the-back` **(chosen)**: Yes.
+
+Status: Shown from the balance. No official correction known. No effect if P_per is 0.
+
 ### In which unit are the energies that are added?
 
 [Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `watt-hours-or-kilowatt-hours` · Eqs. 2416, 2417, 2421, 2422, 2430 to 2432 and 2462 to 2464, pp. 1371 to 1376, against Table 332, pp. 1366 to 1370
@@ -493,6 +520,15 @@ Status: The repetition is shown. No official answer known on what was meant.
 - `share-of-the-year` **(chosen)**: The mass of the year times that share.
 
 Status: Algebra, with the lines around Eq. 2320. No official answer known.
+
+### Do the equations for the flow and for the power take 3600 seconds in an hour into account?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `seconds-or-hours` · Eqs. 1574, 1581 and 1582, pp. 968 and 969, against Eq. 1576 and Table 253
+
+- `as-printed`: No. The flow is 3600 times too small, and the power is calculated from it as if it were in m³/s.
+- `per-hour` **(chosen)**: Yes. The flow is in m³/h, as in the table.
+
+Status: Shown from the units. No official correction known.
 
 ### What does the factor 3600 in the number of transfer units do?
 
@@ -1328,6 +1364,15 @@ In 2012: Nothing comparable was looked for.
 
 Status: The unit and the level are settled by p. 1395 and Table 332. No official answer known on heat or fuel.
 
+### Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
+
+[When the ground may cool rooms, and how cold its water arrives](components/permission-to-cool-with-the-ground.yaml), `seconds-or-hours` · Eq. 1602, p. 980, against Table 254 and Eq. 1635
+
+- `as-printed`: No. The water then carries 3600 times too much heat.
+- `per-hour` **(chosen)**: Yes. The flow is in m³/h, as in the table.
+
+Status: Shown from the units. No official correction known.
+
 ### How much heat do the pipes outside the heated volume lose?
 
 [Shared pipes that bring heating water to the substations in the flats](components/pipes-to-the-hot-water-substations.yaml), `loss-outside-the-heated-volume` · Eq. 2886, p. 1541, under the last sentence of p. 1540, and Eq. 2891, p. 1541
@@ -1362,6 +1407,24 @@ Status: No official answer known.
 In 2012: Eqs. 909 and 910, pp. 544 and 545, have the same conditions.
 
 Status: No official answer known. Uncertain.
+
+### Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `seconds-or-hours` · Eqs. 1605, 1626 to 1628 and 1640, pp. 981, 985 and 987, against Table 254 and Eq. 1635
+
+- `as-printed`: No. The heat is then 3600 times too large.
+- `per-hour` **(chosen)**: Yes. The flow is in m³/h, as in the table.
+
+Status: Shown from the units. No official correction known.
+
+### Does the exchanger cool the water of the building or warm it?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `sign-in-the-exchanger` · Eq. 1639, p. 987, against Eq. 1580, p. 969
+
+- `as-printed`: It warms it. The water leaves warmer than it came.
+- `it-cools` **(chosen)**: It cools it.
+
+Status: Shown from the balance and Eq. 1580. No official correction known.
 
 ### When is the running mean set to 0?
 
@@ -3180,6 +3243,24 @@ Status: The equation. No official answer known.
 
 Status: Table 12. The official workbook was searched and has no negative value.
 
+### How much heat do the pipes to the emitter take up when less water flows than nominal?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `flow-in-the-pipes-to-the-emitter` · Eq. 1607, p. 981, with Eq. 1628, p. 985
+
+- `as-printed`: As much as with the nominal flow.
+- `flow-of-the-hour` **(chosen)**: As much as the water of this hour takes along, and nothing without flow.
+
+Status: No official answer known. No effect at the nominal flow.
+
+### Do the cold pipes back cool the rooms or warm them?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `sign-of-the-pipes-back` · Eq. 1621, p. 984, against Eq. 1607, p. 981, with Eq. 1632, p. 986
+
+- `as-printed`: They warm them. The number is positive.
+- `they-cool` **(chosen)**: They cool them, like the pipes to the emitter. The number is negative.
+
+Status: Shown from the balance. No official correction known.
+
 ### Which table counts if the first system blows air and the second only helps in cold weather?
 
 [How two heaters with linked controls share the same rooms](components/emitter-shares-of-linked-emitters.yaml), `air-as-the-first-system` · The convention on p. 537, against the first example on p. 538
@@ -3403,6 +3484,33 @@ Status: No official answer known.
 - `d-is-up`: H_d.
 
 Status: Settled by p. 1316.
+
+### Does the ground cool at all if there is no exchanger?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `cooling-without-an-exchanger` · Section 8.30.3.6.2 and Eq. 1588, p. 970, against pp. 963 and 964 and Eqs. 1582 to 1586, p. 969
+
+- `as-printed`: No. Its power is 0 in every hour.
+- `it-cools` **(chosen)**: Yes. The water of the ground runs through the building, so it leaves at the temperature at which it comes from the ground.
+
+Status: No official correction known.
+
+### Does the pump of the exchanger use electricity in an hour in which the ground does not cool?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `pump-while-the-ground-rests` · Eq. 1593, p. 970, against pp. 963, 966 and 969
+
+- `as-printed`: Yes. It follows the demand, whoever meets it.
+- `it-rests` **(chosen)**: No. No water of the building runs through the exchanger then.
+
+Status: No official correction known. No effect without a pump of the exchanger itself.
+
+### Which way to work together does the number 1 mean?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `number-of-the-association` · Table 253, p. 965, against pp. 969 and 970
+
+- `by-the-table` **(chosen)**: The ground and the next cooler alternate. 0 is base and complement.
+- `by-the-pages-after-it`: The ground gives the base and the next cooler the rest. 2 is alternating.
+
+Status: No official answer known. It counts for whoever reads the number from a file.
 
 ### If there are several identical tanks, does all the water of the networks run through each exchanger, or a share?
 
@@ -5911,6 +6019,44 @@ In 2012: Nothing comparable was found.
 
 Status: No official answer known.
 
+### Does cooling stop when the ground is too warm if there is no exchanger?
+
+[When the ground may cool rooms, and how cold its water arrives](components/permission-to-cool-with-the-ground.yaml), `warm-ground-without-an-exchanger` · The conditions on p. 978, against p. 977
+
+- `as-printed`: No. Page 978 names the condition only for an installation with an exchanger.
+- `it-stops` **(chosen)**: Yes. The water of the ground must be colder than the limit in both cases.
+
+Status: No official answer known. No effect with an exchanger.
+
+### How warm is the water that leaves for the building if there is no exchanger?
+
+[When the ground may cool rooms, and how cold its water arrives](components/permission-to-cool-with-the-ground.yaml), `supply-without-an-exchanger` · Eq. 1601, p. 980, against Eq. 1642, p. 988
+
+- `set-value` **(chosen)**: As warm as the set value.
+- `as-the-ground-gives-it`: As warm as the water that comes from the ground.
+- `the-warmer`: As the warmer of the two.
+- `set-value-and-half-the-hysteresis`: As with an exchanger, half of the hysteresis warmer than the set value.
+
+Status: No official answer known.
+
+### To which temperature does the ground cool a home while people are there?
+
+[When the ground may cool rooms, and how cold its water arrives](components/permission-to-cool-with-the-ground.yaml), `setpoint-in-homes` · The last lines on the setpoint, p. 978, against the lines above them and Eq. 30, p. 59
+
+- `as-in-the-scenario` **(chosen)**: To the cooling setpoint of the scenario of its use, normally 26 °C.
+- `twenty-eight`: To 28 °C, the number on p. 978.
+
+Status: No official answer known.
+
+### Does b_dist = 1 mean pipes among the rooms, or pipes outdoors?
+
+[When the ground may cool rooms, and how cold its water arrives](components/permission-to-cool-with-the-ground.yaml), `direction-of-b` · Eq. 1603, p. 980, against Eqs. 883, 924 and 932, pp. 587, 608 and 609
+
+- `as-printed`: Among the rooms, at 26 °C.
+- `outdoors` **(chosen)**: Outdoors, like the coefficient of the other pipes.
+
+Status: No official answer known.
+
 ### Does the shared network leave at the highest or at the lowest temperature that the groups need?
 
 [What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `highest-or-lowest-departure` · Eq. 905, p. 597, against Eq. 907, p. 598, both for heating, with §8.9.1, p. 588
@@ -5972,6 +6118,16 @@ Status: No official answer known.
 - `False`: No. They lose heat only if water flows to the modules. This component does not get that flow, so it cannot calculate it. Pass 0 for q_moyen in such an hour, and Mod_circ as it was.
 
 Status: No official answer known.
+
+### Does a pump of constant speed use electricity in an hour in which no water flows?
+
+[Electricity of the pumps when the ground cools rooms](components/pumps-of-cooling-with-the-ground.yaml), `pump-of-constant-speed-without-flow` · Eq. 1629, p. 986, against the first sentence of the section, with Eq. 917, p. 602
+
+- `as-printed`: Yes, in every hour of the year.
+- `it-stops` **(chosen)**: No. It stops with the last emitter.
+- `while-cooling-is-permitted`: In every hour in which the ground may cool. This is not calculated here.
+
+Status: No official answer known. No effect with variable speed.
 
 ### Do all bridges count, or only vertical ones?
 
@@ -6100,6 +6256,42 @@ Status: No official answer known. The cooling setpoint does not depend on it.
 In 2012: Eq. 911, p. 545, and Table 89, p. 543, are the same.
 
 Status: No official answer known. Uncertain. It has no effect without local fans or an air handling unit.
+
+### How much heat do the shared pipes to the groups take up when less water flows than nominal?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `flow-in-the-shared-pipes-to-the-groups` · Eq. 1605, p. 981, with Eq. 1628, p. 985
+
+- `as-printed`: As much as with the nominal flow.
+- `flow-of-the-hour` **(chosen)**: As much as the water of this hour takes along.
+
+Status: No official answer known. No effect at the nominal flow.
+
+### Is the mixed water that of the emitters, or that at the end of the pipes of the groups?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `which-water-comes-back` · Eq. 1625, p. 985, against the sentence above it
+
+- `as-printed`: That of the emitters.
+- `end-of-the-pipes` **(chosen)**: That at the end of the pipes of the groups.
+
+Status: Shown from the words and the balance. No official correction known.
+
+### Do the cold shared pipes back cool what is around them or warm it?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `sign-of-the-shared-pipes-back` · Eq. 1627, p. 985, against Eq. 1605, p. 981, with Eq. 1632, p. 986
+
+- `as-printed`: They warm it. The number is positive.
+- `they-cool` **(chosen)**: They cool it, like the pipes to the groups. The number is negative.
+
+Status: Shown from the balance. No official correction known.
+
+### Does the source hear of the heat from the rooms if there is no exchanger?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `heat-into-the-ground-without-an-exchanger` · Eq. 1634, p. 987, against the last sentence of p. 985, p. 977 and Table 254, p. 974
+
+- `as-printed`: Yes. The equation stands before the two cases are separated.
+- `not-passed-on` **(chosen)**: No. The heat is calculated and not used.
+
+Status: No official answer known.
 
 ### Does a permanent connection for one service decide about the other service too?
 
@@ -9284,6 +9476,42 @@ Status: No official answer known.
 
 Status: The sentence on p. 465. No official answer known.
 
+### What does the emitter do if the water is warmer than the room?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `water-warmer-than-the-room` · Eq. 1612, p. 982
+
+- `as-printed`: It warms the room, also without a demand, because the larger of the two numbers counts.
+- `nothing` **(chosen)**: It gives nothing, and no water flows.
+
+Status: No official answer known.
+
+### Can the water leave the emitter warmer than the room?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `very-large-emitter` · Eqs. 1609 and 1614, pp. 982 and 983
+
+- `as-printed` **(chosen)**: Yes, if the emitter is large against the flow.
+- `no-warmer-than-the-room`: No. It leaves as warm as the room at most.
+
+Status: No official answer known.
+
+### Can water in a pipe get warmer than the air around it?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `very-little-water-in-the-pipes-back` · Eq. 1620, p. 984
+
+- `as-printed`: Yes. With very little water the equation goes past the temperature of the air.
+- `no-further-than-the-air` **(chosen)**: No. It takes that temperature at most, or at least if the air is the colder one.
+
+Status: No official answer known.
+
+### Do the fans on standby count in every hour of the year?
+
+[Cold that ground water brings to rooms without a cooling machine](components/emitter-cooled-by-the-ground.yaml), `fans-on-standby-in-winter` · Eq. 1623, p. 984, with Eq. 811, p. 525
+
+- `every-hour` **(chosen)**: Yes, in every hour in which the ground does not cool.
+- `outside-the-heating-season`: No. In the heating season of the group give P_VCV_veille the value 0.
+
+Status: No official answer known. No effect without a standby power.
+
 ### At which outdoor temperature does the power of the first system count?
 
 [How two heaters with linked controls share the same rooms](components/emitter-shares-of-linked-emitters.yaml), `power-at-which-temperature` · Tables and notes on pp. 540 and 541
@@ -9915,6 +10143,51 @@ Status: No official answer known.
 - `not-covered`: The method covers only buildings in which all machines are alike.
 
 Status: No official answer known.
+
+### What does the number of equal exchangers change?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `several-equal-exchangers` · Rdim in Table 253, p. 965. No equation of the sheet uses it
+
+- `not-used`: Nothing. All values are those of the exchangers together.
+- `each-its-part` **(chosen)**: Each gets an equal part of the demand, and the results are added. Flows, size, pump and nominal power are those of one.
+
+Status: No official answer known. No effect with one exchanger.
+
+### What happens if the water of the ground is not cold enough?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `what-the-condition-does` · Eq. 1573, p. 967. No later equation uses Is_On
+
+- `not-used`: Nothing. Only the power decides, and it is never below 0.
+- `it-stops` **(chosen)**: The ground does not cool in this hour.
+
+Status: Settled by pp. 964 and 967.
+
+### Which mean temperature has the water of the ground in an hour after one without cooling?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `source-after-an-hour-of-rest` · Eq. 1572, p. 967, with the two lines below Eq. 1427, p. 923
+
+- `as-when-it-cools` **(chosen)**: That of a source that takes heat. Use the option as-in-cooling of the reading difference-after-an-hour-of-rest of heat-pump-water-source.
+- `as-that-sheet-gives-it`: That of the water that comes in, without any difference.
+
+Status: No official answer known. It counts for the first hour after each rest.
+
+### Must the source and the exchanger have the same difference between the water that goes into the ground and the water that comes out?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `difference-on-the-side-of-the-ground` · Eq. 1572, p. 967, with Eq. 1427, p. 923
+
+- `the-same` **(chosen)**: Yes. Give delta_theta_Cond_FR of the source the value of dtheta_amont.
+- `each-its-own`: No. The source keeps its own, 5 K by default.
+
+Status: No official answer known. No effect if both are 5 K.
+
+### What is the nominal power if there is no exchanger?
+
+[Exchanger that cools the cold water of a building with the ground](components/exchanger-for-cooling-with-the-ground.yaml), `nominal-power-without-an-exchanger` · Section 8.30.3.7, p. 970, against Eq. 1588
+
+- `from-the-nominal-flow` **(chosen)**: That of the nominal flow of the building, cooled from 20 to 10 °C.
+- `zero`: 0, as Eq. 1588 has for every hour.
+
+Status: Page 970 names the flow. That the water leaves as cold as the ground, so that the efficiency is 1, follows from Eq. 1585.
 
 ### Does the coefficient depend on where the search stops?
 
@@ -11002,8 +11275,8 @@ Status: No official answer known. It matters on a few days around the end of a m
 
 [Fresh air warmed or cooled by water from the ground](components/ground-water-loop.yaml), `stronger-ventilation-with-the-pump` · Page 440, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
 
-- `by-its-own-rule` **(chosen)**: When the rule for stronger ventilation says so. The loop does not start it.
-- `whenever-the-pump-runs`: In every hour outside the heating season in which the pump runs, as p. 440 suggests. Your caller then gives the larger flow.
+- `by-its-own-rule`: When the rule for stronger ventilation says so. The loop does not start it.
+- `whenever-the-pump-runs` **(chosen)**: In every hour outside the heating season in which the pump runs, besides the hours of its own rule. Your caller gives the larger flow.
 
 Status: No official answer known. No effect without stronger ventilation.
 
@@ -13634,6 +13907,43 @@ Status: No official answer known. Uncertain.
 In 2012: Table 87, p. 541, asks for the same hours and is silent too.
 
 Status: Ours. No official answer known.
+
+### Which pipe do Uvc,Lmax and Lmax stand for?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `pipe-with-an-unknown-name` · Eq. 1626, p. 985. No table has these names
+
+- `half-of-the-shared-pipes` **(chosen)**: The shared pipes back, half of the total length.
+- `all-of-them`: All shared pipes, there and back.
+
+Status: Follows from pp. 980 and 985.
+
+### Can water in a pipe get warmer than the air around it?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `very-little-water-in-the-shared-pipes-back` · Eq. 1626, p. 985
+
+- `as-printed`: Yes. With very little water the equation goes past the temperature of the air.
+- `no-further-than-the-air` **(chosen)**: No. It takes that temperature at most, or at least if the air is the colder one.
+
+Status: No official answer known.
+
+### How much heat goes into the ground if the rooms give off more than the exchanger can pass?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `more-heat-than-the-exchanger-can-pass` · Eq. 1634, p. 987, with Eqs. 1640 and 1641
+
+- `all-of-it` **(chosen)**: All of it. The water is warmer in the next hour (Eq. 1600, p. 980).
+- `what-it-can-pass`: What the exchanger can pass.
+
+Status: Settled by p. 986.
+
+### Which water can the exchanger make if none flows?
+
+[Water that comes back from cooled rooms, and the heat that goes into the ground](components/return-from-emitters-cooled-by-the-ground.yaml), `hour-without-flow` · Eqs. 1635 to 1639, p. 987, which divide by the flow, and Eq. 1600, p. 980
+
+- `no-drift` **(chosen)**: Water at its set value, so that the next hour begins without a correction.
+- `as-cold-as-the-ground`: Water as cold as the ground, where the equations go when the flow goes to 0.
+- `last-value`: The water of the last hour with a flow. This is not calculated here.
+
+Status: No official answer known.
 
 ### What holds for a group that no generation serves?
 

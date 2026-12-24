@@ -31,8 +31,8 @@ inputs:
   id_gest_pompe_captage_cont_var: { unit: choice, one_of: [on-off, variable-speed], meaning: '1 or 2 (Table 243, p. 915). No effect on pumps that always run' }
   P_pompes_captage: { unit: W, meaning: 'electric power of the pump in the probes, the well or the loop, for all machines on the source together (Table 243, p. 915). See the reading part-of-the-pump-in-the-tests. No effect on soil' }
   P_pompes_inter: { unit: W, meaning: 'the same for the pump between the exchanger and the machine. No effect without an exchanger' }
-  P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine, or of all equal ones together. See the readings equal-machines and power-of-a-reversible-machine of heat-pump-air-source-fans' }
-  tau_charge_gnr: { unit: '1', per: generator, from: source-electricity-by-use, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
+  P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine, or of all equal ones together. An exchanger that cools with the ground counts as a machine: P_ngen_fr of exchanger-for-cooling-with-the-ground, or P_n_geo of return-from-emitters-cooled-by-the-ground, which changes from hour to hour. See the readings equal-machines and power-of-a-reversible-machine of heat-pump-air-source-fans' }
+  tau_charge_gnr: { unit: '1', per: generator, from: [source-electricity-by-use, return-from-emitters-cooled-by-the-ground.tau_charge], take: one, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
 
 state:
   phi_rejet_gnr_previous:
@@ -41,7 +41,7 @@ state:
     from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
-    meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    meaning: 'heat that the machine gave to the source in the hour before, in W. For an exchanger that cools with the ground and no machine it is phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: 'The text gives none for most sources. With 0 for all, Eq. 1452 divides by nominal power' }
 
 equations:

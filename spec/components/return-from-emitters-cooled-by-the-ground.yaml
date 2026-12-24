@@ -1,0 +1,326 @@
+id: return-from-emitters-cooled-by-the-ground
+title: Water that comes back from cooled rooms, and the heat that goes into the ground
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.31.3.3.1, 8.31.3.4.2, 8.31.3.5.1, 8.31.3.5.3 and 8.31.3.5.4
+  sheet: 8.31 C_Sys_Rafraichissement par geocooling (en groupe non-climatisé)
+summary: >
+  When ground water has cooled the rooms of a building, it comes back warmer and gives that heat to the ground, straight or through an exchanger. This component mixes the water of all emitters and follows it through the shared pipes to the ground.
+  It gives the heat that goes into the ground, how hard the exchanger works, how cold its water can be in the next hour, and how much heat the cold pipes and the fans take from or give to each group of rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each installation, after emitter-cooled-by-the-ground for all its emitters. Keep the emitters in the same order as in permission-to-cool-with-the-ground.
+  phi_rejet goes to heat-pump-water-source for the next hour, and P_n_geo and tau_charge to heat-pump-source-pumps for this one. theta_d_aval_pc goes to permission-to-cool-with-the-ground for the next hour. phi_pertes_vc_em and the fans of the emitters go to recovered-losses, as emissions of direct geocooling.
+  Do not count phi_pertes_vc_em as energy use. It is heat for the rooms, and mostly negative.
+  Without an exchanger the page gives no load for the pumps of the source, and Table 254 (p. 972) lists their electricity only with one. phi_rejet, P_n_geo and tau_charge are then 0. The power of the pump of the building then includes the primary circuit (p. 973), see pumps-of-cooling-with-the-ground.
+  Without an exchanger the water that goes into the ground is as warm as theta_r_aval (Eq. 1643, p. 988). With one the page gives no temperature for it.
+  The heat from behind the emitters is in the water and so in the ground. No equation gives it back to a room.
+
+indexes:
+  em: { meaning: 'an emitter of the installation with the pipes of its group (Geocooling - Emission, p. 971), in the same order as in permission-to-cool-with-the-ground' }
+
+constants:
+  rho_e: { unit: kg/m**3, value: '1006', table: '254', page: 976, meaning: 'density of water. Sheet 8.30 has 1000 (p. 966)' }
+  c_e: { unit: J/(kg*K), value: '4190', table: '254', page: 976, meaning: specific heat of water }
+  s_per_h: { unit: s/h, value: '3600', eq: '1635', page: 987, meaning: the printed 3600 }
+  facteur: { unit: '1', value: '3600', basis: 'Ours, for the reading seconds-or-hours', meaning: what is missing in the printed equations. Only an option that is not chosen uses it }
+  Part_recup_intgr: { unit: '1', value: '0.6', table: '254', page: 976, meaning: 'part of the heat exchanged by the shared pipes that counts for the rooms' }
+  one_hour: { unit: h, value: '1', eq: '1634', page: 987, meaning: length of a time step. The equation sets a power equal to an energy }
+
+inputs:
+  Is_Echangeur_Intermediaire: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether an exchanger stands between the water of the ground and that of the building (Eqs. 1596 and 1597, p. 977)' }
+  theta_d_geo_nom: { unit: degC, meaning: 'set value for the water that leaves for the building (Table 254, p. 973)' }
+  UA_geo_nom: { unit: W/K, meaning: 'size of the exchanger: the heat that it passes for each kelvin between the two sides (Table 254, p. 973). It is taken for every flow (p. 987). No effect without an exchanger' }
+  q_nom_geo: { unit: m**3/h, meaning: 'flow of the water of the ground through the exchanger. It always has this value (p. 987). No effect without an exchanger, but give a number above 0' }
+  theta_r_amont: { unit: degC, from: permission-to-cool-with-the-ground, meaning: water that comes from the ground }
+  theta_d_aval: { unit: degC, from: permission-to-cool-with-the-ground, meaning: water that leaves for the building }
+  theta_d_dist: { unit: degC, from: permission-to-cool-with-the-ground, meaning: water where the pipes of the groups begin }
+  theta_amb_fr: { unit: degC, from: permission-to-cool-with-the-ground, meaning: temperature around the shared pipes }
+  UA_vc_dist: { unit: W/K, from: permission-to-cool-with-the-ground, meaning: 'heat that the shared pipes of one direction take up for each kelvin. See the reading pipe-with-an-unknown-name' }
+  q_nom_dist: { unit: m**3/h, from: permission-to-cool-with-the-ground, meaning: nominal flow through the shared pipes }
+  q_eff_em: { unit: m**3/h, per: em, from: emitter-cooled-by-the-ground, meaning: flow through the emitter in this hour }
+  theta_s_eff: { unit: degC, per: em, from: emitter-cooled-by-the-ground, meaning: 'water that leaves the emitter. Only an option that is not chosen uses it, see the reading which-water-comes-back' }
+  theta_r_dist_em: { unit: degC, per: em, from: emitter-cooled-by-the-ground, meaning: water at the end of the pipes of the group }
+  phi_pertes_d_em: { unit: W, per: em, from: emitter-cooled-by-the-ground, meaning: 'heat that the pipes to the emitter give to the rooms, negative for cold pipes' }
+  phi_pertes_r_em: { unit: W, per: em, from: emitter-cooled-by-the-ground, meaning: the same for the pipes back }
+  W_aux_vent_em: { unit: Wh, per: em, from: emitter-cooled-by-the-ground, meaning: electricity of the local fans }
+
+equations:
+  q_eff_dist: { unit: m**3/h, eq: '1624', page: 985, is: 'sum_over(em, q_eff_em)', meaning: flow through the shared pipes in this hour }
+  H_nom_dist: { unit: W/K, basis: 'qnom,dist × ρe × ce in Eq. 1605. The name is ours', is: q_nom_dist * rho_e * c_e / s_per_h * facteur, meaning: 'heat that the nominal flow carries for each kelvin. See the reading seconds-or-hours' }
+  H_eff_dist: { unit: W/K, basis: 'qeff,dist × ρe × ce in Eqs. 1626 to 1628 and 1640. The name is ours', is: q_eff_dist * rho_e * c_e / s_per_h * facteur, meaning: the same for the flow of this hour }
+  phi_pertes_d_dist: { unit: W, eq: '1605', page: 981, is: H_nom_dist * (theta_d_aval - theta_d_dist), meaning: 'heat that the shared pipes to the groups give off, negative if they are colder than what is around them. See the reading flow-in-the-shared-pipes-to-the-groups' }
+  theta_r_dist:
+    unit: degC
+    eq: '1625'
+    page: 985
+    is: sum_over(em, q_eff_em * theta_s_eff) / q_eff_dist if q_eff_dist > 0 else theta_d_dist
+    meaning: 'mixed water where the shared pipes back begin. See the reading which-water-comes-back'
+  UA_retour: { unit: W/K, basis: 'Uvc,Lmax × Lmax in Eq. 1626, p. 985. The name is ours', is: UA_vc_dist, meaning: 'heat that the shared pipes back take up for each kelvin. See the reading pipe-with-an-unknown-name' }
+  theta_r_aval: { unit: degC, eq: '1626', page: 985, is: ((H_eff_dist - UA_retour / 2) * theta_r_dist + UA_retour * theta_amb_fr) / (H_eff_dist + UA_retour / 2) if q_eff_dist > 0 else theta_r_dist, meaning: 'water that comes back to the exchanger, or to the ground without one. Without flow it is theta_r_dist, which is ours and has no effect' }
+  phi_pertes_r_dist: { unit: W, eq: '1627', page: 985, is: H_eff_dist * (theta_r_aval - theta_r_dist), meaning: 'heat that the shared pipes back give off. See the reading sign-of-the-shared-pipes-back' }
+  Q_geo_eff: { unit: Wh, eq: '1628', page: 985, is: H_eff_dist * (theta_r_aval - theta_d_aval) * one_hour, meaning: 'heat that the water has to leave behind in this hour. It can be negative if cold air around the shared pipes cools the water below the set value' }
+  q_min: { unit: m**3/h, basis: 'The MIN in Eqs. 1635, 1636 and 1639. The name is ours', is: 'min(q_eff_dist, q_nom_geo)', meaning: the smaller of the two flows }
+  NUT: { unit: '1', eq: '1635', page: 987, is: s_per_h * UA_geo_nom / (rho_e * c_e * q_min) if q_min > 0 else 0, meaning: 'size of the exchanger against the flow. The 0 without flow is ours and has no effect' }
+  C: { unit: '1', eq: '1636', page: 987, is: 'q_min / max(q_eff_dist, q_nom_geo)', meaning: ratio of the two flows }
+  epsilon_geo: { unit: '1', eq: '1637, 1638', page: 987, is: NUT / (NUT + 1) if C == 1 else (1 - exp(-NUT * (1 - C))) / (1 - C * exp(-NUT * (1 - C))), meaning: 'part of the greatest possible exchange that takes place, for flows against each other' }
+  theta_d_aval_pc:
+    unit: degC
+    eq: '1639, 1642'
+    page: '987, 988'
+    is: >
+      theta_d_aval if Is_Echangeur_Intermediaire == 'no' else
+      (theta_r_aval + epsilon_geo * (q_min / q_eff_dist) * (theta_r_aval - theta_r_amont) if q_eff_dist > 0 else theta_d_geo_nom)
+    meaning: 'coldest water that the exchanger can make with the full flow of the ground. Without an exchanger it is the water that leaves, and nothing uses it. See the readings sign-in-the-exchanger and hour-without-flow'
+  Q_transmis: { unit: Wh, basis: 'Ours, for the reading more-heat-than-the-exchanger-can-pass. The page uses Q_geo_eff', is: Q_geo_eff, meaning: 'heat that the source gets from the water' }
+  phi_rejet: { unit: W, eq: '1634', page: 987, is: Q_transmis / one_hour, meaning: 'heat that goes into the ground, positive while the ground cools, printed Φrejet,geo. See the readings more-heat-than-the-exchanger-can-pass and heat-into-the-ground-without-an-exchanger' }
+  P_n_geo:
+    unit: W
+    eq: '1640'
+    page: 987
+    is: "max(0 * phi_rejet, H_eff_dist * (theta_r_aval - theta_d_aval_pc)) if Is_Echangeur_Intermediaire == 'yes' else 0 * phi_rejet"
+    meaning: 'most heat that the exchanger can pass in this hour. The page says that it is never below 0, and the MAX that keeps it so is ours, as in Eq. 1581 of sheet 8.30. The 0 without an exchanger is ours'
+  tau_charge: { unit: '1', eq: '1641', page: 987, is: 'min(1, abs(phi_rejet / P_n_geo)) if P_n_geo > 0 else 0', meaning: 'load of the exchanger, printed τcharge,geo. 0 without an exchanger, which is ours' }
+  phi_pertes_vc_em:
+    unit: Wh
+    per: em
+    eq: '1632, 1633'
+    page: 986
+    is: >
+      W_aux_vent_em + (phi_pertes_d_em + phi_pertes_r_em + Part_recup_intgr * (q_eff_em / q_eff_dist) * (phi_pertes_d_dist + phi_pertes_r_dist)) * one_hour
+      if q_eff_dist > 0 else W_aux_vent_em
+    meaning: 'heat that fans and pipes give to the group of this emitter, printed Φpertes,vc. Negative if the cold pipes take up more than the fan gives. The 60 % of the shared pipes is in it'
+
+outputs: [q_eff_dist, theta_r_aval, phi_pertes_d_dist, phi_pertes_r_dist, Q_geo_eff, phi_rejet, theta_d_aval_pc, P_n_geo, tau_charge, phi_pertes_vc_em]
+
+readings:
+  seconds-or-hours:
+    kind: error
+    question: Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
+    where: Eqs. 1605, 1626 to 1628 and 1640, pp. 981, 985 and 987, against Table 254 and Eq. 1635
+    options:
+      as-printed:
+        says: No. The heat is then 3600 times too large.
+        effect: as-printed
+      per-hour:
+        says: Yes. The flow is in m³/h, as in the table.
+        sets:
+          H_nom_dist: q_nom_dist * rho_e * c_e / s_per_h
+          H_eff_dist: q_eff_dist * rho_e * c_e / s_per_h
+    chosen: per-hour
+    because: >
+      Reason C, broken units, as in the same reading of emitter-cooled-by-the-ground. Equation 1635 has the factor. Two judges who saw only the pages chose this apart from each other, 98 and 99 % sure.
+    status: Shown from the units. No official correction known.
+  flow-in-the-shared-pipes-to-the-groups:
+    kind: contradiction
+    question: How much heat do the shared pipes to the groups take up when less water flows than nominal?
+    where: Eq. 1605, p. 981, with Eq. 1628, p. 985
+    options:
+      as-printed:
+        says: As much as with the nominal flow.
+        effect: as-printed
+      flow-of-the-hour:
+        says: As much as the water of this hour takes along.
+        sets:
+          phi_pertes_d_dist: H_eff_dist * (theta_d_aval - theta_d_dist)
+    chosen: flow-of-the-hour
+    because: >
+      Reason C, conservation of energy. The same choice for the same reasons as flow-in-the-pipes-to-the-emitter of emitter-cooled-by-the-ground, so follow both together. Of three judges who saw only the pages, two chose this, 62 and 88 % sure, and one the print, 60 % sure.
+    status: No official answer known. No effect at the nominal flow.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Eq. 1605 (p. 981) has the nominal flow.'
+  which-water-comes-back:
+    kind: contradiction
+    question: Is the mixed water that of the emitters, or that at the end of the pipes of the groups?
+    where: Eq. 1625, p. 985, against the sentence above it
+    options:
+      as-printed:
+        says: That of the emitters.
+        effect: as-printed
+      end-of-the-pipes:
+        says: That at the end of the pipes of the groups.
+        sets:
+          theta_r_dist: sum_over(em, q_eff_em * theta_r_dist_em) / q_eff_dist if q_eff_dist > 0 else theta_d_dist
+    chosen: end-of-the-pipes
+    because: >
+      Reasons A and C. The sentence speaks of the return temperatures of the pipes of the groups, and Table 254 (p. 975) uses these words for θr,dist,em. As printed nothing would use the result of Eq. 1620, and the heat that those pipes take from the rooms would never reach the ground. Two judges who saw only the pages chose this apart from each other, 93 and 92 % sure.
+    status: Shown from the words and the balance. No official correction known.
+  pipe-with-an-unknown-name:
+    kind: gap
+    question: Which pipe do Uvc,Lmax and Lmax stand for?
+    where: Eq. 1626, p. 985. No table has these names
+    options:
+      half-of-the-shared-pipes:
+        says: The shared pipes back, half of the total length.
+      all-of-them:
+        says: All shared pipes, there and back.
+        sets:
+          UA_retour: 2 * UA_vc_dist
+    chosen: half-of-the-shared-pipes
+    because: >
+      The page says that the method is that of section 8.31.3.3.1, which takes half of the total length for one direction (p. 980). With all of it the pipes would count one and a half times. Two judges who saw only the pages chose this apart from each other, 93 and 95 % sure.
+    status: Follows from pp. 980 and 985.
+  very-little-water-in-the-shared-pipes-back:
+    kind: gap
+    question: Can water in a pipe get warmer than the air around it?
+    where: Eq. 1626, p. 985
+    options:
+      as-printed:
+        says: Yes. With very little water the equation goes past the temperature of the air.
+        effect: as-printed
+      no-further-than-the-air:
+        says: No. It takes that temperature at most, or at least if the air is the colder one.
+        sets:
+          theta_r_aval: (theta_r_dist if q_eff_dist == 0 else (theta_amb_fr if H_eff_dist < UA_retour / 2 else ((H_eff_dist - UA_retour / 2) * theta_r_dist + UA_retour * theta_amb_fr) / (H_eff_dist + UA_retour / 2)))
+    chosen: no-further-than-the-air
+    because: >
+      Reason C, as in very-little-water-in-the-pipes-back of emitter-cooled-by-the-ground. Two judges who saw only the pages chose this apart from each other, 75 and 85 % sure.
+    status: No official answer known.
+  sign-of-the-shared-pipes-back:
+    kind: contradiction
+    question: Do the cold shared pipes back cool what is around them or warm it?
+    where: Eq. 1627, p. 985, against Eq. 1605, p. 981, with Eq. 1632, p. 986
+    options:
+      as-printed:
+        says: They warm it. The number is positive.
+        effect: as-printed
+      they-cool:
+        says: They cool it, like the pipes to the groups. The number is negative.
+        sets:
+          phi_pertes_r_dist: H_eff_dist * (theta_r_dist - theta_r_aval)
+    chosen: they-cool
+    because: >
+      Reasons A and C, as in sign-of-the-pipes-back of emitter-cooled-by-the-ground, so follow both together. Two judges who saw only the pages chose this apart from each other, 94 and 93 % sure.
+    status: Shown from the balance. No official correction known.
+  more-heat-than-the-exchanger-can-pass:
+    kind: gap
+    question: How much heat goes into the ground if the rooms give off more than the exchanger can pass?
+    where: Eq. 1634, p. 987, with Eqs. 1640 and 1641
+    options:
+      all-of-it:
+        says: All of it. The water is warmer in the next hour (Eq. 1600, p. 980).
+      what-it-can-pass:
+        says: What the exchanger can pass.
+        sets:
+          Q_transmis: "min(Q_geo_eff, max(0 * Q_geo_eff, H_eff_dist * (theta_r_aval - theta_d_aval_pc) * one_hour)) if Is_Echangeur_Intermediaire == 'yes' else Q_geo_eff"
+    chosen: all-of-it
+    because: >
+      Page 986 says that the heat for the ground is that of the network, and p. 980 has a correction for the next hour. The rooms have been cooled already. With the second option a part of their heat would vanish. In sheet 8.30 another cooler takes the rest (Eq. 1590, p. 970), and here there is none. Two judges who saw only the pages chose this apart from each other, 83 and 82 % sure.
+    status: Settled by p. 986.
+  heat-into-the-ground-without-an-exchanger:
+    kind: contradiction
+    question: Does the source hear of the heat from the rooms if there is no exchanger?
+    where: Eq. 1634, p. 987, against the last sentence of p. 985, p. 977 and Table 254, p. 974
+    options:
+      as-printed:
+        says: Yes. The equation stands before the two cases are separated.
+        effect: as-printed
+      not-passed-on:
+        says: No. The heat is calculated and not used.
+        sets:
+          phi_rejet: "Q_transmis / one_hour if Is_Echangeur_Intermediaire == 'yes' else 0 * Q_transmis / one_hour"
+    chosen: not-passed-on
+    because: >
+      Reason A. Page 985 says that without an exchanger this heat is calculated and will not be used. Table 254 lists the heat for the source only with an exchanger, and p. 977 describes the preparation of the next hour only for that case. Two judges who saw only the pages chose this apart from each other, 84 and 77 % sure.
+      Against it, the heat does go into the ground in nature, so probes stay cooler in this calculation than they would be. For ground water the amount has no effect (Eq. 1425, p. 923). Use Q_geo_eff to see how much heat it is.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Eq. 1634 (p. 987) sets the heat for the source equal to that of the network, before the page separates the two cases.'
+  sign-in-the-exchanger:
+    kind: error
+    question: Does the exchanger cool the water of the building or warm it?
+    where: Eq. 1639, p. 987, against Eq. 1580, p. 969
+    options:
+      as-printed:
+        says: It warms it. The water leaves warmer than it came.
+        effect: as-printed
+      it-cools:
+        says: It cools it.
+        sets:
+          theta_d_aval_pc: >
+            theta_d_aval if Is_Echangeur_Intermediaire == 'no' else
+            (theta_r_aval - epsilon_geo * (q_min / q_eff_dist) * (theta_r_aval - theta_r_amont) if q_eff_dist > 0 else theta_d_geo_nom)
+    chosen: it-cools
+    because: >
+      Reasons A and C. The same equation in sheet 8.30 has the other sign. As printed, water of 22 °C would meet ground of 14 °C and leave at 27 °C, and the power of Eq. 1640 would be negative, which the page rules out. Two judges who saw only the pages chose this apart from each other, both 99 % sure.
+    status: Shown from the balance and Eq. 1580. No official correction known.
+  hour-without-flow:
+    kind: gap
+    question: Which water can the exchanger make if none flows?
+    where: Eqs. 1635 to 1639, p. 987, which divide by the flow, and Eq. 1600, p. 980
+    options:
+      no-drift:
+        says: Water at its set value, so that the next hour begins without a correction.
+      as-cold-as-the-ground:
+        says: Water as cold as the ground, where the equations go when the flow goes to 0.
+        sets:
+          theta_d_aval_pc: >
+            theta_d_aval if Is_Echangeur_Intermediaire == 'no' else
+            (theta_r_aval - epsilon_geo * (q_min / q_eff_dist) * (theta_r_aval - theta_r_amont) if q_eff_dist > 0 else theta_r_amont)
+      last-value:
+        says: The water of the last hour with a flow. This is not calculated here.
+        effect: not-calculated
+    chosen: no-drift
+    because: >
+      Reason B. Page 980 keeps the temperature of the hour before only if the exchanger could not do enough in that hour. Without flow nothing was asked. The two options differ only in the hour after one in which the ground was warmer than the set value. Keeping the last value from hour to hour could block the installation, because water that is too warm draws no flow. Two judges who saw only the pages chose this apart from each other, 77 and 75 % sure.
+    status: No official answer known.
+
+domain:
+  - { require: UA_geo_nom >= 0, because: 'it is a size (Table 254, p. 973)' }
+  - { require: q_nom_geo > 0, because: the water of the ground always flows through the exchanger }
+  - { require: UA_vc_dist >= 0, because: it is a length times a heat loss }
+  - { require: q_nom_dist > 0, because: water has to flow through the pipes }
+  - { require: count(em) >= 1, because: an installation without emitters cools nothing }
+  - { require: q_eff_em >= 0, per: em, because: it is a flow }
+  - { require: q_eff_dist <= q_nom_dist * 1.000000001, because: 'no emitter takes more than its nominal flow (Eq. 1617). The margin is for rounding' }
+  - { require: W_aux_vent_em >= 0, per: em, because: a fan does not produce electricity }
+
+properties:
+  - name: the water leaves behind the heat that the groups and the shared pipes put into it
+    zero: Q_geo_eff / one_hour - sum_over(em, q_eff_em * (theta_r_dist_em - theta_d_dist)) * rho_e * c_e / s_per_h + phi_pertes_d_dist + phi_pertes_r_dist
+  - name: with an exchanger all of that heat goes into the source, and without one nothing is passed on
+    true: phi_rejet == (Q_geo_eff / one_hour if Is_Echangeur_Intermediaire == 'yes' else 0 * phi_rejet)
+  - name: the shared pipes back exchange heat with what is around them
+    when: q_eff_dist > 0 and H_eff_dist >= UA_vc_dist / 2
+    zero: phi_pertes_r_dist - UA_vc_dist * ((theta_r_dist + theta_r_aval) / 2 - theta_amb_fr)
+  - name: the water does not get warmer in the shared pipes back than what is around them, nor colder
+    true: (theta_amb_fr - theta_r_dist) * (theta_amb_fr - theta_r_aval) >= -(theta_amb_fr - theta_r_dist) ** 2 / 10 ** 9
+  - name: the groups get the heat of their fans and pipes and 60 % of that of the shared pipes
+    when: q_eff_dist > 0
+    zero: sum_over(em, phi_pertes_vc_em - W_aux_vent_em - (phi_pertes_d_em + phi_pertes_r_em) * one_hour) - (phi_pertes_d_dist + phi_pertes_r_dist) * one_hour * 6 / 10
+  - name: without flow only the fans count
+    per: em
+    when: q_eff_dist == 0
+    true: phi_pertes_vc_em == W_aux_vent_em and phi_rejet == 0 and tau_charge == 0
+  - name: the exchanger makes water between that of the building and that of the ground
+    when: Is_Echangeur_Intermediaire == 'yes' and q_eff_dist > 0
+    true: (theta_d_aval_pc - theta_r_amont) * (theta_r_aval - theta_d_aval_pc) >= -(theta_r_aval - theta_r_amont) ** 2 / 10 ** 9
+  - name: the efficiency of the exchanger fits its size
+    when: Is_Echangeur_Intermediaire == 'yes' and q_eff_dist > 0 and C != 1 and NUT * (1 - C) < 5
+    zero: (epsilon_geo - 1) + (1 - epsilon_geo * C) * exp(-UA_geo_nom * s_per_h / (rho_e * c_e) * (1 / q_min - 1 / max(q_eff_dist, q_nom_geo)))
+  - name: the exchanger passes its power from the water of the building
+    when: P_n_geo > 0
+    zero: P_n_geo - q_eff_dist * rho_e * c_e / s_per_h * (theta_r_aval - theta_d_aval_pc)
+  - name: up to its full power the load follows the heat
+    when: P_n_geo > 0 and phi_rejet >= 0 and phi_rejet <= P_n_geo
+    zero: tau_charge * P_n_geo - phi_rejet
+  - name: beyond it the exchanger is at full load, and its water is warmer than what left
+    when: P_n_geo > 0 and phi_rejet > P_n_geo
+    true: tau_charge == 1 and theta_d_aval_pc > theta_d_aval
+  - name: everything warmer by 3 K gives the same heat
+    shift: { by: '3', of: [theta_d_geo_nom, theta_r_amont, theta_d_aval, theta_d_dist, theta_amb_fr, theta_s_eff, theta_r_dist_em], outputs: [theta_r_aval, theta_d_aval_pc] }
+  - name: twice the building with twice the exchanger gives twice the heat
+    scale: { by: '2', of: [UA_geo_nom, q_nom_geo, UA_vc_dist, q_nom_dist, q_eff_em, phi_pertes_d_em, phi_pertes_r_em, W_aux_vent_em], grows: [q_eff_dist, phi_pertes_d_dist, phi_pertes_r_dist, Q_geo_eff, phi_rejet, P_n_geo, phi_pertes_vc_em] }
+
+accuracy:
+  absolute: '1e-8'
+  relative: 'yes'
+  basis: Rounding only.

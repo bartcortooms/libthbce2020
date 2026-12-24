@@ -59,7 +59,7 @@ inputs:
   phi_l: { unit: W, from: group-gains, run: same, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
   phi_la: { unit: W, from: group-gains, run: same, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
   phi_mq: { unit: W, from: group-gains, run: same, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
-  phi_sys_conv: { unit: W, from: heating-and-cooling-need, serves: { heating-and-cooling-need: real-power }, meaning: 'convective heat from the emitters. Negative when cooling. The other runs say what they take' }
+  phi_sys_conv: { unit: W, from: heating-and-cooling-need, serves: { heating-and-cooling-need: real-power }, meaning: 'convective heat from the emitters. Negative when cooling. If the ground cools the group without a machine, add phi_sys_conv of emitter-cooled-by-the-ground, and its phi_sys_rad to the radiant heat. The other runs say what they take' }
   phi_sys_rad_s: { unit: W, from: group-gains, run: same, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
   phi_sys_rad_mq: { unit: W, from: group-gains, run: same, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
   phi_mq_seq: { unit: W, from: long-heat-storage, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }

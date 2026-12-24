@@ -1,6 +1,6 @@
 id: ground-water-loop
 title: Fresh air warmed or cooled by water from the ground
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ how_to_use: >
   In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. Count the electricity of the pump once: from the second run if any unit is balanced.
   A unit that heats or cools the rooms with its air gets a new flow once that need is known. Then a third run follows with that flow, and its electricity counts for the part of the hour in which the unit heats or cools (pp. 389 and 395). This specification has one such unit, in balanced-ventilation-with-a-heat-pump. Its second calculation takes outdoor air: see the reading fresh-air-from-a-ground-duct there. A balanced unit of a dwelling has no such part.
   W_elec_PH_S goes to the auxiliaries of ventilation (p. 448): Eqs. 570 (p. 386) and 618 (p. 395) add it to the electricity of the fans.
-  Stronger ventilation in summer changes the air flow and the efficiency of the coil that are given here, not the equations. See the reading stronger-ventilation-with-the-pump.
+  Stronger ventilation in summer changes the air flow and the efficiency of the coil that are given here, not the equations. It also runs in every hour outside the heating season in which the pump runs, see the reading stronger-ventilation-with-the-pump. The order is ours: run this component with the flows of the hour before (p. 364), then take the larger flows and fan powers if Q_PH is above 0, and calculate the temperature of the fresh air with them (p. 376).
   Only the temperature of the air changes, never its humidity: the text has no equation for water that condenses in the coil. The efficiency of the coil stays the same at every flow (Eqs. 416 and 490).
 
 indexes:
@@ -129,7 +129,7 @@ readings:
     because: >
       Reason C, conservation of energy. Equation 415 warms the air by εbatt,S × (θeau-out − θext), so the air takes εbatt,S × DCair × (θeau-out − θext). The water cools by εbatt × (θeau-out − θext), and Eq. 741 follows from that. Both amounts are equal only if εbatt is εbatt,S × DCair / DCeau. That is Eq. 739 as long as the water carries more, which is the usual case, and the options are then equal.
       With twice as much air as water, the printed ratio makes the water give a quarter of the heat that the air takes. Page 445 says that these relations are based on the balance of the loop. The limit is needed because the water cannot get warmer than the air that warms it. It acts only when εbatt,S × DCair is more than DCeau.
-      Against it, the print is clear and can be calculated, Table 71 (p. 443) names a ratio of the smallest to the largest flow, and no page prints the limit. The efficiency could also count for the smaller flow, but Eqs. 402 and 407 (pp. 361 and 362) define it by the air. Two judges who saw only the pages chose this apart from each other, 65 and 82 % sure.
+      Against it, the print is clear and can be calculated, Table 71 (p. 443) names a ratio of the smallest to the largest flow, and no page prints the limit. The efficiency could also count for the smaller flow, but Eqs. 402 and 407 (pp. 361 and 362) define it by the air. Three judges who saw only the pages chose this apart from each other, 65, 82 and 75 % sure. The third also saw the option with the smaller flow, which would lower the efficiency for the air more than the balance asks.
     status: Shown from the balance. No official correction known. No effect while the water carries more heat per kelvin than the air.
     doubt:
       level: medium
@@ -232,19 +232,20 @@ readings:
     options:
       by-its-own-rule:
         says: When the rule for stronger ventilation says so. The loop does not start it.
-      whenever-the-pump-runs:
-        says: In every hour outside the heating season in which the pump runs, as p. 440 suggests. Your caller then gives the larger flow.
         effect: elsewhere
         in: caller
-    chosen: by-its-own-rule
+      whenever-the-pump-runs:
+        says: In every hour outside the heating season in which the pump runs, besides the hours of its own rule. Your caller gives the larger flow.
+    chosen: whenever-the-pump-runs
     because: >
-      Page 440 calls the stronger ventilation synchronised with the loop and takes its flows from the sheet for ventilation against heat. That sheet and Eq. 419 decide by the clock and the temperatures, and no equation looks at the pump. The other option also runs in a circle, for which no page gives an order: the flow changes the temperature of the water, and that can stop the pump. Against our choice, the sentence is clear about what is meant. It can triple the air on a hot day.
+      Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The rule that opens the bypass stays as it is (p. 440). The input decides, so no formula changes.
+      Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq. 766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure.
     status: No official answer known. No effect without stronger ventilation.
     doubt:
       level: medium
-      sign: medium-confidence
-      would_choose: whenever-the-pump-runs
-      against: 'Page 440 says that this ventilation works together with the loop, and counts the extra electricity of the fans as a result of this sheet.'
+      sign: outvoted
+      would_choose: by-its-own-rule
+      against: 'Eqs. 419 (p. 365), 775 (p. 468) and 779 (p. 469) apply the larger flow and power only with the mark of Eq. 766, which does not look at the pump.'
   pump-of-a-unit-that-only-blows-air-in:
     kind: gap
     question: Does the electricity of the pump count for a unit that only blows air in?

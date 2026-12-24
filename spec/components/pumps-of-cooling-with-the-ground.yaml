@@ -1,0 +1,123 @@
+id: pumps-of-cooling-with-the-ground
+title: Electricity of the pumps when the ground cools rooms
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.31.3.5.2 and 8.31.3.5.5
+  sheet: 8.31 C_Sys_Rafraichissement par geocooling (en groupe non-climatisé)
+summary: >
+  Cooling with the ground needs no compressor, but pumps must move the water through the building and through the ground. This component gives the electricity of the pump of the building for one hour, adds that of the pumps of the source, and divides the sum over the emitters by the water that each one takes.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each installation, last of all, after return-from-emitters-cooled-by-the-ground and heat-pump-source-pumps.
+  W_aux_dis_em counts as electricity for distribution, for the group of the emitter (pp. 974 and 988). Count it once, and do not count the pumps of the source again for this installation. The local fans are ventilation, and emitter-cooled-by-the-ground gives them.
+  The heat of the pumps does not count for the rooms (p. 986).
+
+indexes:
+  em: { meaning: 'an emitter of the installation with the pipes of its group (Geocooling - Emission, p. 971), in the same order as in permission-to-cool-with-the-ground' }
+
+constants:
+  half: { unit: '1', value: '0.5', eq: '1631', page: 986, meaning: 'the printed 0,5, twice. The name is ours' }
+  exposant: { unit: '1', value: 2/3, eq: '1630, 1631', page: 986, meaning: 'the printed power of 2/3. The name is ours' }
+  one_hour: { unit: h, value: '1', eq: '1629', page: 986, meaning: length of a time step. The equation writes a power where an energy is meant }
+
+inputs:
+  id_circ: { unit: choice, one_of: [none, constant-speed, constant-pressure, reduced-pressure], meaning: 'pump of the shared pipes (Table 254, p. 973): constant speed (1), variable speed that keeps the pressure difference constant (2), variable speed that lowers it (3). The table allows 0 too, which is none in Table 99 (p. 590)' }
+  P_circ_nom: { unit: W, meaning: 'power of the pumps of the shared pipes and of the primary circuit at the nominal flow (Table 254, p. 973). Leave out the pumps that are in W_aux_am' }
+  W_aux_am: { unit: Wh, from: heat-pump-source-pumps.W_aux_am_gnr, collect: { own: generator }, meaning: 'electricity of the pumps of the source in this hour, the part of this installation. Table 254 (p. 972) lists it only for an installation with an exchanger, and p. 977 adds only the pumps of the building without one. Give 0 then' }
+  q_nom_em: { unit: m**3/h, per: em, meaning: 'nominal flow of water through the emitter (Table 254, p. 972)' }
+  q_eff_em: { unit: m**3/h, per: em, from: emitter-cooled-by-the-ground, meaning: flow through the emitter in this hour }
+
+equations:
+  q_nom_dist: { unit: m**3/h, eq: '1604', page: 981, is: 'sum_over(em, q_nom_em)', meaning: nominal flow through the shared pipes }
+  q_eff_dist: { unit: m**3/h, eq: '1624', page: 985, is: 'sum_over(em, q_eff_em)', meaning: flow through them in this hour }
+  R_debit: { unit: '1', basis: 'The ratio in Eqs. 1630 and 1631, p. 986. The name is ours', is: q_eff_dist / q_nom_dist, meaning: flow as a part of the nominal flow }
+  W_circ:
+    unit: Wh
+    eq: '1629, 1630, 1631'
+    page: 986
+    is: >
+      0 * P_circ_nom * one_hour if id_circ == 'none' else (P_circ_nom * one_hour if id_circ == 'constant-speed'
+      else (R_debit ** exposant * P_circ_nom * one_hour if id_circ == 'constant-pressure'
+      else (half * R_debit + half * R_debit ** 2) ** exposant * P_circ_nom * one_hour))
+    meaning: 'electricity of the pump of the building, printed Wcirc,dist. See the reading pump-of-constant-speed-without-flow'
+  W_aux_dis_em:
+    unit: Wh
+    per: em
+    eq: '1644, 1645'
+    page: 988
+    is: (q_eff_em / q_eff_dist if q_eff_dist > 0 else q_nom_em / q_nom_dist) * (W_circ + W_aux_am)
+    meaning: 'electricity of all pumps for this emitter. In an hour without flow the pumps of the source can still run, and the nominal flows divide them'
+
+outputs: [W_circ, W_aux_dis_em]
+
+readings:
+  pump-of-constant-speed-without-flow:
+    kind: contradiction
+    question: Does a pump of constant speed use electricity in an hour in which no water flows?
+    where: Eq. 1629, p. 986, against the first sentence of the section, with Eq. 917, p. 602
+    options:
+      as-printed:
+        says: Yes, in every hour of the year.
+        effect: as-printed
+      it-stops:
+        says: No. It stops with the last emitter.
+        sets:
+          W_circ: >
+            0 * P_circ_nom * one_hour if id_circ == 'none' or q_eff_dist == 0 else (P_circ_nom * one_hour if id_circ == 'constant-speed'
+            else (R_debit ** exposant * P_circ_nom * one_hour if id_circ == 'constant-pressure'
+            else (half * R_debit + half * R_debit ** 2) ** exposant * P_circ_nom * one_hour))
+      while-cooling-is-permitted:
+        says: In every hour in which the ground may cool. This is not calculated here.
+        effect: not-calculated
+    chosen: it-stops
+    because: >
+      Reason A. The section begins by saying that the pump counts as in the cooling networks. There a pump of constant speed runs for the part of the hour in which the network is cold (Eq. 917, p. 602), and that is 0 for a network at rest (p. 601). The step that calculates the pumps takes place only if a room needs cooling (p. 977). As printed a pump of 100 W would use 876 kWh a year, winter included.
+      Against it, Eq. 1645 divides the electricity of this pump in an hour without flow, and p. 986 speaks of a pipe that lets the water pass by the emitters. Equation 1645 keeps a use for the pumps of the source, which can run without a load (Eq. 1444, p. 926). Two judges who saw only the pages chose this apart from each other, 80 and 78 % sure.
+    status: No official answer known. No effect with variable speed.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Eq. 1645 (p. 988) names Wcirc for an hour in which no water flows, and Eq. 1629 has no condition.'
+
+domain:
+  - { require: P_circ_nom >= 0, because: a pump does not produce electricity }
+  - { require: W_aux_am >= 0, because: a pump does not produce electricity }
+  - { require: count(em) >= 1, because: an installation without emitters cools nothing }
+  - { require: q_nom_em > 0, per: em, because: water has to flow through an emitter }
+  - { require: q_eff_em >= 0 and q_eff_em <= q_nom_em * 1.000000001, per: em, because: 'no emitter takes more than its nominal flow (Eq. 1617). The margin is for rounding' }
+
+properties:
+  - name: the emitters together get all of the electricity
+    zero: sum_over(em, W_aux_dis_em) - W_circ - W_aux_am
+  - name: at the nominal flow every pump uses its power
+    when: id_circ != 'none' and q_eff_dist == q_nom_dist
+    zero: W_circ - P_circ_nom * one_hour
+  - name: at constant pressure the cube of the electricity grows with the square of the flow
+    when: id_circ == 'constant-pressure' and P_circ_nom > 0
+    zero: (W_circ / (P_circ_nom * one_hour)) ** 3 - (q_eff_dist / q_nom_dist) ** 2
+  - name: with a lower pressure it grows with the square of the mean of the flow and its square
+    when: id_circ == 'reduced-pressure' and P_circ_nom > 0
+    zero: 4 * (W_circ / (P_circ_nom * one_hour)) ** 3 - (q_eff_dist / q_nom_dist + (q_eff_dist / q_nom_dist) ** 2) ** 2
+  - name: a pump of constant speed runs at full power or not at all
+    when: id_circ == 'constant-speed'
+    zero: W_circ * (W_circ - P_circ_nom * one_hour)
+  - name: without flow only the pumps of the source count, divided by the nominal flows
+    when: q_eff_dist == 0
+    per: em
+    zero: W_aux_dis_em - W_aux_am * q_nom_em / q_nom_dist
+  - name: an emitter without flow gets nothing while others run
+    when: q_eff_dist > 0 and q_eff_em == 0
+    per: em
+    true: W_aux_dis_em == 0
+  - name: twice the power uses twice the electricity
+    scale: { by: '2', of: [P_circ_nom, W_aux_am], grows: [W_circ, W_aux_dis_em] }
+  - name: the size of the building does not count, only the part of the flow
+    scale: { by: '2', of: [q_nom_em, q_eff_em], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.
