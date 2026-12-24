@@ -328,9 +328,11 @@ properties:
     zero: 'MG_dh_ch - sum_over(day, DH_ch_jour if age < Nb_j_integration_ch else 0)'
   - name: with the occupied hours of the same days
     zero: 'Nb_h_occ_somme_ch - sum_over(day, Nb_h_occ_jour if age < Nb_j_integration_ch else 0)'
-  - name: the warm sum is that of its most recent days
+  - name: the warm sum is that of its most recent days, if yesterday's sum was
+    when: j <= 8 or j > 182 or MG_dh_fr_1 == sum_over(day, DH_fr_jour if age >= 1 and age <= min(jours_max, j - 2) else 0)
     zero: 'MG_dh_fr - sum_over(day, DH_fr_jour if age < Nb_j_integration_fr else 0)'
-  - name: with the occupied hours of those days
+  - name: with the occupied hours of those days, if yesterday's were
+    when: j <= 8 or j > 182 or Nb_h_occ_somme_fr_1 == sum_over(day, Nb_h_occ_jour if age >= 1 and age <= min(jours_max, j - 2) else 0)
     zero: 'Nb_h_occ_somme_fr - sum_over(day, Nb_h_occ_jour if age < Nb_j_integration_fr else 0)'
   - name: the mean heating need times its hours and the floor is the need of its most recent days
     zero: '(MG_bch * Nb_h_total_somme_ch * A_gr - sum_over(day, B_ch_jour if 24 * age < Nb_h_total_somme_ch else 0))'

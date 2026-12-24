@@ -1,6 +1,6 @@
 id: gas-absorption-heat-pump-power-tables
 title: Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -660,11 +660,11 @@ domain:
   - { require: "M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= N_amont[machine]", because: 'it counts columns, and the pivot is always there' }
   - { require: Val_Pabs >= 0 and Val_Paux >= 0, because: 'the machine burns gas and uses electricity, and makes neither' }
   - { require: "Val_Pabs > 0 or Statut_donnees == 'measured'", because: 'the gas at the pivot has no default (p. 830)' }
-  - { require: "(Pabs_1 > 0 and (Paux_1 > 0 or elec_mesuree == 0) and COR_1 != 'none') if saisi_1 == 1 else (Pabs_1 == 0 and Paux_1 == 0 and COR_1 == 'none')", per: row, because: 'measured values fill complete rows and columns in the printed order, and all other cells are empty (pp. 829 and 830)' }
-  - { require: "(Pabs_2 > 0 and (Paux_2 > 0 or elec_mesuree == 0) and COR_2 != 'none') if saisi_2 == 1 else (Pabs_2 == 0 and Paux_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
-  - { require: "(Pabs_3 > 0 and (Paux_3 > 0 or elec_mesuree == 0) and COR_3 != 'none') if saisi_3 == 1 else (Pabs_3 == 0 and Paux_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
-  - { require: "(Pabs_4 > 0 and (Paux_4 > 0 or elec_mesuree == 0) and COR_4 != 'none') if saisi_4 == 1 else (Pabs_4 == 0 and Paux_4 == 0 and COR_4 == 'none')", per: row, because: 'the same for column 4' }
-  - { require: "(Pabs_5 > 0 and (Paux_5 > 0 or elec_mesuree == 0) and COR_5 != 'none') if saisi_5 == 1 else (Pabs_5 == 0 and Paux_5 == 0 and COR_5 == 'none')", per: row, because: 'the same for column 5' }
+  - { require: "(Pabs_1 > 0 and (Paux_1 > 0 or (elec_mesuree == 0 and Paux_1 == 0)) and COR_1 != 'none') if saisi_1 == 1 else (Pabs_1 == 0 and Paux_1 == 0 and COR_1 == 'none')", per: row, because: 'measured values fill complete rows and columns in the printed order, and all other cells are empty (pp. 829 and 830)' }
+  - { require: "(Pabs_2 > 0 and (Paux_2 > 0 or (elec_mesuree == 0 and Paux_2 == 0)) and COR_2 != 'none') if saisi_2 == 1 else (Pabs_2 == 0 and Paux_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
+  - { require: "(Pabs_3 > 0 and (Paux_3 > 0 or (elec_mesuree == 0 and Paux_3 == 0)) and COR_3 != 'none') if saisi_3 == 1 else (Pabs_3 == 0 and Paux_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
+  - { require: "(Pabs_4 > 0 and (Paux_4 > 0 or (elec_mesuree == 0 and Paux_4 == 0)) and COR_4 != 'none') if saisi_4 == 1 else (Pabs_4 == 0 and Paux_4 == 0 and COR_4 == 'none')", per: row, because: 'the same for column 4' }
+  - { require: "(Pabs_5 > 0 and (Paux_5 > 0 or (elec_mesuree == 0 and Paux_5 == 0)) and COR_5 != 'none') if saisi_5 == 1 else (Pabs_5 == 0 and Paux_5 == 0 and COR_5 == 'none')", per: row, because: 'the same for column 5' }
 
 properties:
   - name: entered gas is used as it is

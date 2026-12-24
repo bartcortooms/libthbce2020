@@ -1,6 +1,6 @@
 {
  "component": "balanced-ventilation-with-a-heat-pump",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -23435,7 +23435,89 @@
    "expect": "refused"
   },
   {
-   "id": "random-45",
+   "id": "refused-supply-air-at-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "Idfonction": "heating",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_ext": 3,
+    "b_et": 0.9,
+    "q_rep_modeCH_dep": 180,
+    "q_sou_modeCH_dep": 175,
+    "q_rep_modeFR_dep": 0,
+    "q_sou_modeFR_dep": 0,
+    "Pvent_rep_modeCH": 38,
+    "Pvent_sou_modeCH": 44,
+    "Pvent_rep_modeFR": 0,
+    "Pvent_sou_modeFR": 0,
+    "epsilon_modeCH_saisi": 0,
+    "epsilon_modeFR_saisi": 0,
+    "statut_echangeur_CH": "certified",
+    "statut_echangeur_FR": "certified",
+    "delta_bypass": 0,
+    "theta_souf2": 3.9,
+    "T_air_extrait": 18.6,
+    "q_m_air_extrait": 0.045,
+    "W_vent": 40,
+    "Q_req_tot_ar_ch_1": 1000,
+    "Q_fou_ch_1": 1000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "rho_air_souffle_recalcule_1": 1.27,
+    "Q_sys_ch": [
+     900
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_mean": [
+     20
+    ],
+    "q_dep_rep": [
+     -120
+    ],
+    "q_dep_sou": [
+     118
+    ],
+    "q_fuites_rep": [
+     -14
+    ],
+    "q_fuites_sou": [
+     12
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "A_cond_souffle": [
+     6
+    ],
+    "Ratfuitevc_rep": [
+     0.25
+    ],
+    "Ratfuitevc_souffle": [
+     0.4
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "R_sou": [
+     1.2
+    ],
+    "T_air_souffle": [
+     -273
+    ],
+    "q_m_spec_souffle": [
+     0.041
+    ],
+    "W_aux_v_gr": [
+     40
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -23613,7 +23695,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -23791,7 +23873,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -23969,7 +24051,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -24147,7 +24229,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -24325,7 +24407,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -24503,7 +24585,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -24717,7 +24799,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -24895,7 +24977,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -25073,7 +25155,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -25251,7 +25333,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -25429,7 +25511,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -25607,7 +25689,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -25857,7 +25939,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -26071,7 +26153,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -26321,7 +26403,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -26499,7 +26581,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -26713,7 +26795,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -26927,7 +27009,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -27105,7 +27187,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -27319,7 +27401,7 @@
    }
   },
   {
-   "id": "random-65",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -27497,7 +27579,7 @@
    }
   },
   {
-   "id": "random-66",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -27675,7 +27757,7 @@
    }
   },
   {
-   "id": "random-67",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -27889,7 +27971,7 @@
    }
   },
   {
-   "id": "random-68",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -28103,7 +28185,7 @@
    }
   },
   {
-   "id": "random-69",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -28281,7 +28363,7 @@
    }
   },
   {
-   "id": "random-70",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -28459,7 +28541,7 @@
    }
   },
   {
-   "id": "random-71",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -28673,7 +28755,7 @@
    }
   },
   {
-   "id": "random-72",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -28851,7 +28933,7 @@
    }
   },
   {
-   "id": "random-73",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -29101,7 +29183,7 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -29279,7 +29361,7 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -29457,7 +29539,7 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -29635,7 +29717,7 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -29885,7 +29967,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -30063,7 +30145,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -30241,7 +30323,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -30491,7 +30573,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -30669,7 +30751,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -30847,7 +30929,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -31061,7 +31143,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -31239,7 +31321,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -31417,7 +31499,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",
@@ -31631,7 +31713,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -31845,7 +31927,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -32059,7 +32141,7 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating-and-cooling",
@@ -32309,7 +32391,7 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "Idfonction": "heating",

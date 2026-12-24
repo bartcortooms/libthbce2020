@@ -1,6 +1,6 @@
 id: natural-draught-in-a-duct
 title: Air that rises through a ventilation duct without a fan
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -764,6 +764,7 @@ domain:
   - { require: A_cond >= 0 and K_res >= 0, because: 'Table 65 (p. 413) has the lower bound 0' }
   - { require: Q_v1 > 0 or type_bouche == 'fixed', because: 'Eqs. 680 and 681 divide by the first flow with its leaks, and a vent passes some air' }
   - { require: Q_v2 >= 0 and Q_v3 >= 0 and Q_v4 >= 0 and Q_v5 >= 0 and Q_v6 >= 0 or type_bouche == 'fixed', because: 'Table 65 (p. 413) has the lower bound 0' }
+  - { require: dP_1 >= 0 and dP_2 >= 0 and dP_3 >= 0 and dP_4 >= 0 and dP_5 >= 0 and dP_6 >= 0, because: 'the leaks are calculated at each of them, for a fixed vent too' }
   - { require: 0 < dP_1 and dP_1 < dP_2 and dP_2 < dP_3 and dP_3 < dP_4 and dP_4 < dP_5 and dP_5 < dP_6 or type_bouche == 'fixed', because: 'the measurements go from 0 to dPmax (Table 66, p. 418)' }
   - { require: q_total_1 < q_total_2 and q_total_2 < q_total_3 and q_total_3 < q_total_4 and q_total_4 < q_total_5 and q_total_5 < q_total_6 or type_bouche == 'fixed', because: 'Eq. 682 divides by the differences. The flow of the vent alone may fall a little between two measurements, but less than the leaks grow' }
   - { require: xi_extr >= 0, because: 'Table 65 (p. 414) has the lower bound 0' }

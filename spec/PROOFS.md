@@ -7,10 +7,10 @@ This is about commit 06d04f9 (1c148e3 in main), all 346 components, 24 December 
 ## In short
 
 - 28845 questions: 27957 proved, 84 findings, 44 counterexamples, 760 not proved. 241 of the 346 components have no open question.
-- **Two faults of ours**, one in chosen formulas and one in an option that is not chosen. No result of a building changes with the first proposal, except that a refusal goes away.
+- **Two faults of ours**, one in chosen formulas and one in an option that is not chosen. No result changes with the first correction, except that a refusal goes away.
 - **No new gap or contradiction in the printed text.** The printed cases that no input reaches were all in our readings already.
-- **Six inputs that `domain` allows and that cannot exist.**
-- The proposals were tried in a copy: the counterexamples are gone.
+- **Six inputs that `domain` allowed and that cannot exist.**
+- **All of them are corrected since.** The text below says how. Still open are the options that give no result.
 
 | Question | Proved | Finding | Counterexample | Not proved |
 | --- | ---: | ---: | ---: | ---: |
@@ -35,13 +35,13 @@ Not proved: Z3 did not decide: 366, time of the component was over: 251, the exa
 
 Unit of type 4, no need for heat or cold, and the air at its nominal temperature brings exactly as much as in the first calculation. Then `P_sys_max` is 0 and `tau` = 0 / 0 (Eqs. 587 and 593, pp. 390 and 391). The option `whole-hour` of the reading `air-that-does-not-help` is meant for this and tests with `<` and `>`, so it leaves out the equal case.
 
-**Proposal:** `<=` and `>=` in `depasse` of that option. With a need, both sides equal gives `tau` = 1 either way. Tried: `tau` is then proved for all options.
+**Corrected in 0.1.1:** `<=` and `>=` in `depasse` of that option. With a need, both sides equal gives `tau` = 1 either way. `tau` is now proved for all options.
 
 ### 2. source-electricity-by-use: electricity disappears with an option that is not chosen
 
 `hot-water-in-an-hour-with-cooling: by-time` gives cooling the part `1 - Rat_ecs` and hot water the part `Rat_ecs`. But all three options of the later reading `hours-in-which-it-counts` set `part_aux_ecs` again, with 0 in an hour with cooling. So the part of hot water is lost and the parts add up to less than 1. In 104 of 379 random inputs the parts differ from those of the chosen option, for instance 0.27 instead of 1 in all.
 
-**Proposal:** a quantity of its own, `part_ecs_froid`: `0 * Rat_ecs`, and `Rat_ecs` with `by-time`. The four formulas of `part_aux_ecs` use it in place of 0 for an hour with cooling. Tried: in random inputs with `by-time` the parts add up to 1 again. The chosen option gives the same as before.
+**Corrected in 0.1.7:** a quantity of its own, `part_ecs_froid`: `0 * Rat_ecs`, and `Rat_ecs` with `by-time`. The four formulas of `part_aux_ecs` use it in place of 0 for an hour with cooling. In random inputs with `by-time` the parts add up to 1 again, and a test case keeps it so. The chosen option gives the same as before.
 
 ## (b) Gaps and contradictions in the printed text
 
@@ -54,16 +54,16 @@ None that is new. The tool found these again by itself, and each has its reading
 | solar-air-flow-search | 1777 | 100 m³/h below 6.8 K, for a fan that only runs above 15 K |
 | refrigeration-tank-draw | 1847 | the volume when the top is exactly as warm as the water that returns (`top-as-warm-as-the-water-that-returns`) |
 
-## (c) Inputs that `domain` allows and that cannot exist
+## (c) Inputs that `domain` allowed and that cannot exist
 
-| Component | What is allowed | Proposal |
+| Component | What was allowed | Corrected with |
 | --- | --- | --- |
 | zone-air-balance | Fans blow in more than they draw out, and the zone has no leak and no inlet through which it can leave. Or the other way round. No inside pressure exists. The reading `zone-without-leaks` refuses such a zone, but `P_low` or `P_high` divides by 0 before that | A condition: the zone leaks, or an inlet lets the difference out or in. It refuses nothing that was calculated before. **This one can occur in a project**, so a clear sentence is worth more than a division by zero |
 | gas-absorption-heat-pump-power-tables | A negative `Paux_1` to `Paux_5` if the electricity was not measured: `Paux_i > 0 or elec_mesuree == 0` lets it pass | `Paux_i > 0 or (elec_mesuree == 0 and Paux_i == 0)`, as the meaning of the input says. The counterexample is gone. The property itself is not decided in the time |
 | natural-draught-in-a-duct | A negative `dP_1` for a fixed vent, which does not use it. The leaks at `dP_1` are calculated all the same: a root of a negative number | `dP_1 >= 0` to `dP_6 >= 0`, for every vent |
 | balanced-ventilation-with-a-heat-pump | `T_air_souffle` below absolute zero | `T_air_souffle > -T_0` |
-| season-running-sums | Sums of yesterday (`MG_dh_fr_1`, `Nb_h_occ_somme_fr_1`) that contradict the days in the list. Two properties then fail | Say in the two properties that yesterday's sum is that of its days. A condition would need a margin for rounding |
-| tank-draw-through-an-exchanger-with-a-separate-backup | `theta_entree_ech` higher than Eq. 1892 gives. The property "a larger demand never means less water or less for the heater" then fails | Give that property the `when` of its neighbour, "if theta_entree_ech is that of Eq. 1892". Then it is proved for all options |
+| season-running-sums | Sums of yesterday (`MG_dh_fr_1`, `Nb_h_occ_somme_fr_1`) that contradict the days in the list. Two properties then fail | The two properties now say: if yesterday's sum is that of its days. They are proved for the chosen options. A condition would need a margin for rounding. The input stays allowed |
+| tank-draw-through-an-exchanger-with-a-separate-backup | `theta_entree_ech` higher than Eq. 1892 gives. The property "a larger demand never means less water or less for the heater" then fails | The property has the `when` of its neighbour now, "if theta_entree_ech is that of Eq. 1892", and is proved for all options. The input stays allowed |
 
 ## Counterexamples without a fault
 
