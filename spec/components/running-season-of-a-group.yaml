@@ -28,7 +28,7 @@ inputs:
   id_desservi_ch: { unit: '1', per: gen, meaning: '1 if the generation heats this group, otherwise 0. The same as in season-of-a-generation' }
   id_desservi_fr: { unit: '1', per: gen, meaning: the same for cooling }
   id_raccord_reseau: { unit: '1', per: gen, from: default-heating-of-a-home, meaning: '1 if its networks are always connected, 0 if each can be shut off at the generation (Table 90, p. 552, and p. 551). It comes from the project. See the readings one-type-per-generation and equipment-without-pipes. The link holds for a home delivered without heating' }
-  Aut_ch: { unit: '1', per: gen, from: season-of-a-generation, meaning: '1 if the generation may heat today (Eq. 839), otherwise 0' }
+  Aut_ch: { unit: '1', per: gen, from: season-of-a-generation, meaning: '1 if the generation may heat today (Eq. 839), otherwise 0. One for each place of id_desservi_ch, in its order. A generation for hot water only may be left out of all these lists, because it has 0 there' }
   Aut_fr: { unit: '1', per: gen, from: season-of-a-generation, meaning: the same for cooling }
   i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0. The same as in season-of-the-day. In Th-B 1 for every group: see its reading cooling-in-bbio, which rests on Annexe II, §5.2.1, and not on this sheet' }
   Aut_ch_pro: { unit: '1', from: season-of-the-day, step: run, initial: { is: 1, because: p. 85 }, meaning: '1 if the group is in its own heating season, otherwise 0. The same decision as in season-of-a-generation' }

@@ -91,6 +91,11 @@ readings:
       Against the choice, p. 1147 says that heaters with water always warm the tank through an exchanger, while p. 1155 and Table 281 (p. 1088) name pipes too. Also, p. 671 exempts the heaters of tanks from another rule, that all heaters of a generation work at one temperature, and p. 1800 takes the lowest zone for a CO2 heat pump, whose table of performance is made for that.
       It matters for a heat pump. A tank at 30 °C at the bottom that is filled with water at 50 °C has it work at 40 °C and not at 30 °C, and it then needs about a fifth more electricity.
     status: No official answer known. It depends on how-warm-is-the-water-sent-in of tank-warmed-through-pipes.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: bottom-of-the-tank
+      against: 'Page 1161 takes the temperature of the zone of the heater and adds only the correction for an exchanger. Page 671 exempts the heaters of tanks from its rule of one temperature.'
   rise-through-the-exchanger:
     kind: gap
     question: How much warmer than the tank is the fluid of the heater?

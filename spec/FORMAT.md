@@ -161,7 +161,7 @@ Some buildings also have every value and hours of results: [`year/buildings/`](y
 | --- | --- |
 | `home`, `rooms` | The known home whose rooms, emitters, pipes, ventilation and taps this building has. `rooms` names the things here that stand for them, with their values and with the entries of `given.json` for that home. For every other thing nothing of the home counts, not its equipment, `not_there` or `given.json`. A result of the rooms stands at the thing whose `runs` name the component, otherwise at the last of `rooms` |
 | `runs`, `things` | Components and things beside those of `buildings/NAME.yaml`. A table of a machine is a thing of its own for each use, because a machine has several |
-| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @ that the building does not list itself, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
+| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @ and without `for`, except what the building lists itself, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
 | `given` | Rules that come before the links, as in `given.json`. See below |
 | `data` | Values with their `source`: a page, or `invented`. The address `at` is a thing, or thing/run. The names in `rooms` stand for each other in an address. One number for an input with `per` holds for every element, as in the house files. A value here comes before every value of the home, for the rooms too An emitter that is a thing of its own has rows of its own. In a list with one value for each emitter these stand in the order of the things |
 | `house`, `timetables` | Files with the building itself, in the form of [`house.json`](year/house.json) and [`scenarios.json`](year/scenarios.json), in place of these two. Nothing of the known home counts then, except the order of its steps, the entries of `given.json` that name its year, and the weather. For the summer comfort that is the weather with the hot spell of [`house-dh.json`](year/house-dh.json). A table of the timetables with `rooms` has one timetable for each kind of room, in the order of `Rat_loc` |
@@ -170,14 +170,14 @@ Some buildings also have every value and hours of results: [`year/buildings/`](y
 | `in` | In a row of `given` or `data`: the calculations for which it holds. Without it, all |
 | `instead` | In `order`: calculations that take the place of a step of the home, there where it stands. With an address, `step@group`, it holds for that group only. An empty list takes the step away |
 | `without` | Beside `order`: calculations of `buildings/NAME.yaml` that this one does not make, such as a year without cooling. No link sees them, so an input with several sources takes the next one |
-| `hours`, `checks` | Which three hours the results show, and what is counted over the year, with the rules of [`checks.json`](year/checks.json) |
+| `hours`, `checks` | Which hours the results show, and what is counted over the year, with the rules of [`checks.json`](year/checks.json) |
 
-In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values. `own([…])` is the number of this group in a list with one for each group. `ahead('zone-schedules.…')` has the 8760 values of a timetable, known before the first hour, and `total(…)` and `highest(…)` are the sum and the largest of a list. `of('Th-D', '…')` is a result at the end of the year of a calculation that ran before.
+In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. With the name of an emitter, `[component@emitter.name]`, it is the number of that emitter. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values. `own([…])` is the number of this group in a list with one for each group. `ahead('zone-schedules.…')` has the 8760 values of a timetable, known before the first hour, and `total(…)` and `highest(…)` are the sum and the largest of a list. `of('Th-D', '…')` is a result at the end of the year of a calculation that ran before.
 
 | Key in `given` | Meaning |
 | --- | --- |
 | `is` | The value |
-| `first_pass` | The value for the first of two calculations of a step in one hour. In the second one the links count. The second result is the one that others take |
+| `first_pass` | The value for the first of two calculations of a step in one hour. In the second one the links count: if two hold, the one that stands first in `from`. The second result is the one that others take |
 | `all_0`, `if` | This calculation is left out in an hour in which `if` is true, and all its results are 0 |
 | `for`, `takes` | For every link of this calculation the source is the thing or run named here, whatever the words of `only_with` say |
 
@@ -213,6 +213,24 @@ In the results `start` has every input that comes from an earlier hour, `standin
 | Wood in the boiler, and gas in the list `energie` of cep-of-a-building | Cep the same, Cep,nr 65.7 instead of 14.7 |
 
 The same tests follow the heat through every tank, in each hour of the results: each run starts from what the run before it left, and what comes in less the losses is what the tank holds more. In this order hot water comes first, then the coil for the rooms, the sun and the boiler.
+
+**What changes the results of the home with split units without a warning.** Its Cep is 74.00 and its DH 485.4. In every case the heat that is asked and given still agrees.
+
+| Mistake | Effect |
+| --- | --- |
+| Each calculation of the tank starts from the end of the hour before | Cep −10.7. The balance of the tank shows it |
+| `id_type` of temperature-of-a-generation is `water` for a generation that warms air | Cep −6.4 |
+| `Val_theta_aval` of heat-pump-at-full-load in ascending order, not in that of the rows of the table: for heating | Cep −5.7 |
+| The same for hot water | Cep +4.4 |
+| `Rat_t_ch` of the radiator in the bathroom is 0.6, as in the hall, although it is alone there | Cep −2.1 |
+| No lowest temperature for the air that leaves the water heater | Cep −1.5 |
+| `batterie` of cooling-coils-of-the-emitters is `none` or `modulated`, so the units dry nothing | Cep −0.9 |
+| The type of emitter of the outdoor unit is that of fan coils | Cep −0.2 |
+| heat-pump-extract-air-limit runs only once in the hour | Cep +0.2 |
+| The exchanger does not know that its source is limited | Cep −0.03 |
+| The losses of the tank also given as `phi_dec_vc_sto`, so that they warm the rooms twice | DH +9.4, Cep −0.8 |
+
+So compare the temperatures and the COP of some hours too, not only the heat.
 
 ```sh
 python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # its hours. Without --hours also the year, in two minutes or more

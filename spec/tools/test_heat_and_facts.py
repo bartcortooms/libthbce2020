@@ -31,9 +31,11 @@ def disagreements(data):
     for (thing, key), values in known.items():
         if key not in OTHER_MEANING:
             # the two components of a boiler have kW, all others W
-            same = [v * 1000 if key in ('P_ngen', 'P_int') and c in ('boiler-performance', 'combustion-boiler') else v for c, v in values.items()]
-            if any(v != same[0] for v in same):
-                yield f'{thing}: {key} is {values}'
+            same = {c: v * 1000 if key in ('P_ngen', 'P_int') and c in ('boiler-performance', 'combustion-boiler') else v for c, v in values.items()}
+            # a machine or an emitter has other facts for heating than for cooling
+            for service in ([c for c in same if 'cooling' in c], [c for c in same if 'cooling' not in c]):
+                if any(same[c] != same[service[0]] for c in service):
+                    yield f'{thing}: {key} is { {c: values[c] for c in service} }'
 
     def get(component, key):
         return next((values[component] for (_, name), values in known.items() if name == key and component in values), None)
