@@ -23,10 +23,10 @@ how_to_use: >
   Several questions are the same as for heating, and have the same answer here. More reasons are in generation-control and temperature-of-a-generation.
   Eq. 984 (p. 665) also compares the highest temperature of each machine with these temperatures. For cooling the lowest one would matter, as the 2012 text prints (Eq. 1036, p. 643). It is not checked here: the sheet of the machine stops it at its limits of use (Eq. 1297, p. 815).
   An input that has no effect must still be within the limits of the domain.
-  Left out: networks of air handling units, so do not use this for a generation that also serves one: its demand would be too low. Also left out are water loops (Eqs. 986 and 987, p. 665), the shares of the groups in the demand (demand-of-a-group-on-the-generators), in the heat losses of the generation (Eqs. 988 and 989, p. 666), and the warnings for coolers that are too weak (pp. 688 and 689), which are in warnings-for-weak-coolers. Machines that take turns are in heater-that-takes-turns.
+  Left out: water loops (Eqs. 986 and 987, p. 665), the shares of the groups in the demand (demand-of-a-group-on-the-generators), in the heat losses of the generation (Eqs. 988 and 989, p. 666), and the warnings for coolers that are too weak (pp. 688 and 689), which are in warnings-for-weak-coolers. Machines that take turns are in heater-that-takes-turns.
 
 indexes:
-  dp: { meaning: 'one network between the groups and this generation that cools, printed dp. A house without such pipes has one too, with a length of 0. Networks of air handling units are left out. See the reading one-shared-network-or-several' }
+  dp: { meaning: 'one network between the groups and this generation that cools, printed dp. A house without such pipes has one too, with a length of 0. Each network that supplies an air handling unit with cold is one more, see pipes-to-an-air-handling-unit. See the reading one-shared-network-or-several' }
   gnr: 'machines of this generation that cool, also those that were not switched on. Equal machines count as one'
 
 constants:
@@ -37,13 +37,13 @@ inputs:
   id_gestion_fr: { unit: choice, one_of: [constant, as-the-networks], meaning: 'whether the coolers keep a constant temperature (1) or follow the networks (2) (Table 110, p. 658). No effect with air' }
   theta_wm_fr: { unit: degC, meaning: 'constant temperature of the coolers, the average of departure and return (Table 110, p. 658, and p. 671). It counts only with constant, and only with water. Otherwise pass any value from 0 to 100 °C' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of the generation. Only an option that is not chosen uses it, see demand-outside-the-season' }
-  i_relance: { unit: '1', per: dp, from: cooling-pipes-between-groups, meaning: '1 if a restart after an absence is running in a group that the network supplies (Eq. 888, p. 593)' }
-  Q_sys_fr: { unit: Wh, per: dp, from: [losses-of-the-shared-cooling-pipes, cooling-pipes-between-groups], take: one, meaning: 'cold that the network asks for in this hour, with the losses of the pipes, zero or negative (Eqs. 919 and 936, pp. 607 and 609)' }
-  A_dess_fr: { unit: m**2, per: dp, from: cooling-pipes-between-groups, meaning: 'floor area that the network serves (Eq. 890, p. 593)' }
-  theta_min_fr: { unit: degC, per: dp, from: cooling-pipes-between-groups, meaning: 'lowest temperature of the network under design conditions (Eq. 910, p. 600). In the chosen option of that component it is the average of departure and return, not the value as printed. Sheet 8.17 prints it θmax_fr. See the reading name-of-the-design-temperature. No effect with air' }
-  delta_fonct: { unit: '1', per: dp, from: cooling-pipes-between-groups, meaning: '1 if water flows in the network in this hour, otherwise 0. No effect with air' }
-  theta_moy: { unit: degC, per: dp, from: cooling-pipes-between-groups, meaning: 'average water temperature of the network in this hour (Eq. 929, p. 609). 26 °C if no water flows. No effect with air' }
-  theta_i_aval_eq: { unit: degC, per: dp, from: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, cooling-pipes-between-groups], take: one, meaning: 'air temperature that coolers on this network see (Eq. 898, p. 595). No effect with water' }
+  i_relance: { unit: '1', per: dp, from: [cooling-pipes-between-groups, pipes-to-an-air-handling-unit], take: one, meaning: '1 if a restart after an absence is running in a group that the network supplies (Eq. 888, p. 593)' }
+  Q_sys_fr: { unit: Wh, per: dp, from: [losses-of-the-shared-cooling-pipes, cooling-pipes-between-groups, losses-of-the-pipes-to-an-air-handling-unit], take: one, meaning: 'cold that the network asks for in this hour, with the losses of the pipes, zero or negative (Eqs. 919 and 936, pp. 607 and 609)' }
+  A_dess_fr: { unit: m**2, per: dp, from: [cooling-pipes-between-groups, pipes-to-an-air-handling-unit], take: one, meaning: 'floor area that the network serves (Eq. 890, p. 593)' }
+  theta_min_fr: { unit: degC, per: dp, from: [cooling-pipes-between-groups, pipes-to-an-air-handling-unit], take: one, meaning: 'lowest temperature of the network under design conditions (Eq. 910, p. 600). In the chosen option of that component it is the average of departure and return, not the value as printed. Sheet 8.17 prints it θmax_fr. See the reading name-of-the-design-temperature. No effect with air' }
+  delta_fonct: { unit: '1', per: dp, from: [cooling-pipes-between-groups, temperatures-of-the-cooling-pipes], take: one, only_with: { temperatures-of-the-cooling-pipes: air-unit-pipes-that-cool }, meaning: '1 if water flows in the network in this hour, otherwise 0. No effect with air' }
+  theta_moy: { unit: degC, per: dp, from: [cooling-pipes-between-groups, losses-of-the-pipes-to-an-air-handling-unit], take: one, meaning: 'average water temperature of the network in this hour (Eq. 929, p. 609). 26 °C if no water flows. No effect with air' }
+  theta_i_aval_eq: { unit: degC, per: dp, from: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, cooling-pipes-between-groups, pipes-to-an-air-handling-unit], take: one, meaning: 'air temperature that coolers on this network see (Eq. 898, p. 595). No effect with water' }
 
 state:
   Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: Q_req_tot_ar_fr of the hour before, initial: { is: 0, because: See the reading first-hour } }

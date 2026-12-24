@@ -333,9 +333,10 @@ def joins(component):
             faults.append(f'{label}: collect holds {", ".join(COLLECT)}')
         elif path.exists():
             there = Component.beside(path.stem).scope.per.get(output)
-            if there and there != item.get('per') and there not in collect.values():
+            named = {word: index if isinstance(index, list) else [index] for word, index in collect.items()}
+            if there and there != item.get('per') and not any(there in indexes for indexes in named.values()):
                 missing.append(f'{label}: {source} gives {output} per {there}: no collect')
-            wrong = [index for word, index in collect.items() if word != 'sum' and index != there]
+            wrong = [index for word, indexes in named.items() for index in indexes if word != 'sum' and index != there]
             if collect.get('sum') == 'run' and isinstance(item['from'], str) and not Component.beside(path.stem).data.get('runs'):
                 faults.append(f'{label}: {source} has no runs to add up')
             if wrong and isinstance(item['from'], str):

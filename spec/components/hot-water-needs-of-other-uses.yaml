@@ -74,7 +74,7 @@ readings:
           a: "a_16_workbook if Usage_number == '16' else T277_a[Usage_number]"
     chosen: as-in-the-workbook
     because: >
-      Page 1055 says that this amount is fixed in the conventional scenarios, and p. 1409 names the workbook as those scenarios. For all 25 other uses the workbook and the table have the same number. A restaurant with the same meals on seven days needs 5.3 litres, and six sevenths of that is 4.5. 19.5 is the number of use 13, a restaurant that is open 18 hours a day, so it looks like a slip of copying.
+      Page 1055 says that this amount is fixed in the conventional scenarios, and p. 1409 names the workbook as those scenarios. For all 25 other uses the workbook and the table have the same number. A restaurant with the same meals on seven days needs 5.3 litres, and six sevenths of that is 4.5. The table of 2012 has exactly this ratio: 306 L per meal for six days and 357 L for seven (p. 945). 19.5 is the number of use 13, a restaurant that is open 18 hours a day, so it looks like a slip of copying.
       Against it, the method itself prints 19.5 twice.
     status: No official answer known.
     doubt:
@@ -94,7 +94,7 @@ readings:
         effect: not-calculated
     chosen: floor-area
     because: Table 277 names the m² as the unit for every one of these uses. The summary on pp. 24 to 26 has litres per m² above its column, and the workbook has the m² as its unit too, although a note beside the number for airport terminals says per occupant. Against it, p. 19 says that these needs depend on a number of items, and names the bedrooms of a hotel as an example. Its sentence on needs per unit of area stands in the part on homes. No table gives an amount per bedroom.
-    in_2012: The table of scenarios counts litres per bedroom for hotels, so the sentence on p. 19 looks like a remnant.
+    in_2012: The table of scenarios counts litres per bedroom for the night part of hotels, so the sentence on p. 19 looks like a remnant.
     status: The table settles it.
   entered-or-calculated:
     kind: wording
@@ -110,6 +110,26 @@ readings:
     chosen: entered
     because: Page 1055 says so, and Table 276 lists the number beside the share of the area as something of its own. Against it, its unit is the m² of useful area, and Eq. 1682 gives that same area. So an entry that differs is a mistake of the user. Page 1045 asks for an error message if the areas served do not add up to that of the group. The domain checks that for the shares, and not for the units entered.
     status: The text settles it. Both are the same if the entry is right.
+  group-without-taps:
+    kind: gap
+    question: Does a group without any tap have this need, in a building that has hot water elsewhere?
+    where: 'p. 1045, with p. 1046 and Eq. 1682, p. 1055, and sheet 9.24, p. 1294'
+    options:
+      need-stands:
+        says: Yes. Give the group an emitter without losses of its own, supplied by the hot water of the building. For the taps that it does not have, take economical mixer taps, as p. 1294 does in a building without hot water. That is our inference too.
+      no-need:
+        says: No. Do not run this component for it.
+        effect: elsewhere
+        in: caller
+      assumed-heaters:
+        says: Yes, and it is supplied by the water heaters of sheet 9.24.
+        effect: elsewhere
+        in: caller
+    chosen: need-stands
+    because: >
+      Page 1045 asks for an error message if the areas served in a group do not add up to that of the group, and p. 1046 says that the need does not depend on the number of taps. Table 277 gives it by use and floor area. Sheet 9.24 is only for buildings that do not produce hot water, and only for some uses.
+      Against it, the need is calculated for an emitter (p. 1049), and this group has none. That the hot water of the building supplies it is our inference.
+    status: No official answer known. A program should tell the user.
   weekly-total-of-the-key:
     kind: contradiction
     question: Must the hourly shares of a week be scaled so that they add up to 1?
@@ -118,7 +138,7 @@ readings:
       as-given:
         says: Use the values of the workbook as they are.
       scaled:
-        says: Divide each value by the total of its week before passing it on.
+        says: Divide each hourly share of the workbook by the total of the ordinary week, before zone-schedules multiplies it by the factor of the week. Do not divide ah itself, because that takes the factor out again.
         effect: elsewhere
         in: caller
     chosen: as-given

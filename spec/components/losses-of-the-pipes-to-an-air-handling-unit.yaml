@@ -1,0 +1,145 @@
+id: losses-of-the-pipes-to-an-air-handling-unit
+title: Heat or cold lost by the pipes to an air handling unit, and electricity of their pump
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.12, with 8.8.3
+  sheet: 8.12 C-Dist-Distributions intergroupes des CTA, which refers to 8.8 C_Dist_Réseau de distribution du groupe en chaud et en froid
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Pipes bring warm or cold water to the coils of an air handling unit. They lose heat, or warm up, inside and outside the heated volume, and a pump keeps the water moving.
+  This component gives both for one hour, and what the pipes ask of the boiler, the heat pump or the cooler. For a coil without pipes nothing is lost, and the demand passes unchanged.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each network of an air handling unit, after pipes-to-an-air-handling-unit and, with water, after temperatures-of-the-heating-pipes or temperatures-of-the-cooling-pipes for the same network.
+  Sheet 8.12 prints no equation. It refers to those of the pipes in a group, sheet 8.8 (p. 622), and says that the air around the pipes has a conventional temperature. The equations below are those of 8.8 with that temperature.
+  The heat for the rooms goes to recovered-losses with Rat_surf of pipes-to-an-air-handling-unit, and W_aux_dCTA to energy-use-of-a-zone-or-building. For the generation the network is one more shared network.
+  The questions about supply and return, several spaces outside, the time step in the losses and the heat of a pump that stands outside are the same as for the pipes of a group: see the readings of losses-of-the-heating-pipes and losses-of-the-cooling-pipes.
+
+indexes:
+  group: { meaning: a group of rooms into which the unit blows air }
+
+constants:
+  P_circ_vc: { unit: '1', value: '0.5', table: '105', page: 620, meaning: 'part of the electricity of the pump that warms the rooms. See the reading share-of-the-pump' }
+  theta_fictif: { unit: degC, value: '0', eq: '853', page: 574, meaning: 'temperature written for a network without pipes. Nothing may use it. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  id_type: { unit: choice, one_of: [none, water], meaning: 'none (0) for a coil without pipes, water (1) for one with pipes (Table 105, p. 620), as in pipes-to-an-air-handling-unit' }
+  id_fonction_ch: { unit: '1', from: pipes-to-an-air-handling-unit, meaning: '1 if the network heats, 0 if it cools' }
+  Q_sys_ch_CTA: { unit: Wh, from: pipes-to-an-air-handling-unit.Q_sys_ch, meaning: heat that the coils ask for in this hour }
+  Q_sys_fr_CTA: { unit: Wh, from: pipes-to-an-air-handling-unit.Q_sys_fr, meaning: 'cold that the coil asks for, zero or negative' }
+  Rat_surf: { unit: '1', per: group, from: pipes-to-an-air-handling-unit, meaning: 'share of the group in the highest flows (Eq. 944, p. 616)' }
+  theta_room: { unit: degC, from: pipes-to-an-air-handling-unit, meaning: 'conventional temperature around the pipes inside the heated volume, 20 °C if the network heats and 26 °C if it cools (Table 105, p. 620)' }
+  theta_dep: { unit: degC, from: [temperatures-of-the-heating-pipes, temperatures-of-the-cooling-pipes], take: one, meaning: 'temperature of the water that leaves for the coils. No effect with none' }
+  theta_ret: { unit: degC, from: [temperatures-of-the-heating-pipes, temperatures-of-the-cooling-pipes], take: one, meaning: 'temperature of the water that comes back. No effect with none' }
+  Mod_pertes: { unit: '1', from: [temperatures-of-the-heating-pipes, temperatures-of-the-cooling-pipes], take: one, meaning: 'part of the hour in which the pipes lose heat or cold. No effect with none' }
+  Mod_circ: { unit: '1', from: [temperatures-of-the-heating-pipes, temperatures-of-the-cooling-pipes], take: one, meaning: 'part of its power that the pump uses on average in this hour. No effect with none' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, or 1 outdoors. Without such pipes it has no effect' }
+  L_vc: { unit: m, from: pipes-inside-or-outside, run: { pipes-inside-or-outside: { shared-heating: air-unit-pipes-that-heat, shared-cooling: air-unit-pipes-that-cool } }, meaning: 'length of the pipes inside the heated volume, supply and return together. They count as pipes that several groups share (p. 610)' }
+  L_hvc: { unit: m, from: pipes-inside-or-outside, run: { pipes-inside-or-outside: { shared-heating: air-unit-pipes-that-heat, shared-cooling: air-unit-pipes-that-cool } }, meaning: the same outside the heated volume }
+  U_moyen_vc: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume, printed Umoyen_vc_ch or Umoyen_vc_fr' }
+  U_moyen_hvc: { unit: W/(m*K), meaning: 'the same outside the heated volume' }
+  P_aux: { unit: W, meaning: 'electric power of the pump of these pipes, printed Paux_ch or Paux_fr' }
+
+equations:
+  Mod_p: { unit: '1', basis: '§8.8.3.1, p. 585: without pipes there are no losses', is: "Mod_pertes if id_type == 'water' else 0", meaning: 'Mod_pertes, or 0 without pipes. The name is ours' }
+  theta_moy: { unit: degC, eq: '853, 874, 881', page: '574, 586, 587', is: "(theta_ret + theta_dep) / 2 if id_type == 'water' else theta_fictif", meaning: 'average temperature of the water' }
+  dtheta_vc: { unit: K, eq: '875, 882', page: '586, 587', is: 'max(0, theta_moy - theta_room) if id_fonction_ch == 1 else min(0, theta_moy - theta_room)', meaning: 'by how much the water is warmer than the air around the pipes inside, or colder if the network cools. The name is ours' }
+  phi_pertes_vc: { unit: Wh, eq: '875, 882', page: '586, 587', is: Mod_p * U_moyen_vc * L_vc * dtheta_vc * one_hour, meaning: 'heat lost inside the heated volume, printed Φpertes_vc. Negative if the network cools' }
+  theta_hvc: { unit: degC, eq: '876, 883', page: '586, 587', is: b_therm * theta_ext + (1 - b_therm) * theta_room, meaning: 'temperature around the pipes outside the heated volume. See the reading temperature-behind-the-space-outside' }
+  dtheta_hvc: { unit: K, eq: '877, 884', page: '586, 587', is: 'max(0, theta_moy - theta_hvc) if id_fonction_ch == 1 else min(0, theta_moy - theta_hvc)', meaning: 'the same difference outside. The name is ours' }
+  phi_pertes_hvc: { unit: Wh, eq: '877, 884', page: '586, 587', is: Mod_p * U_moyen_hvc * L_hvc * dtheta_hvc * one_hour, meaning: 'heat lost outside the heated volume, printed Φpertes_hvc. Negative if the network cools' }
+  W_aux: { unit: Wh, eq: '878, 885', page: '586, 587', is: "Mod_circ * P_aux * one_hour if id_type == 'water' else 0", meaning: electricity of the pump }
+  W_aux_dCTA: { unit: Wh, per: group, basis: 'Eq. 2505 (p. 1390) takes a value for each group. No equation gives it. See the reading pump-of-each-group', is: W_aux * Rat_surf, meaning: the part of it that counts for the group }
+  phi_aux_vc: { unit: Wh, eq: '879, 886', page: '586, 587', is: P_circ_vc * W_aux, meaning: 'heat of the pump that warms the rooms, printed Φaux_vc' }
+  Q_sys_ch: { unit: Wh, eq: '872, 880', page: '585, 586', is: Q_sys_ch_CTA + (phi_pertes_vc + phi_pertes_hvc if id_fonction_ch == 1 else 0), meaning: 'heat that the network asks of the generation' }
+  Q_sys_fr: { unit: Wh, eq: '872, 887', page: '585, 587', is: Q_sys_fr_CTA + (0 if id_fonction_ch == 1 else phi_pertes_vc + phi_pertes_hvc), meaning: 'cold that it asks of the generation, zero or negative' }
+  Q_sys: { unit: Wh, basis: 'Ours. One of the two is 0', is: Q_sys_ch + Q_sys_fr, meaning: 'heat, or cold as a negative number, that it asks of the generation' }
+
+outputs: [theta_moy, phi_pertes_vc, phi_pertes_hvc, W_aux, W_aux_dCTA, phi_aux_vc, Q_sys_ch, Q_sys_fr, Q_sys]
+
+readings:
+  share-of-the-pump:
+    kind: contradiction
+    question: Does half of the electricity of the pump warm the rooms, or none, as for the other shared pipes?
+    where: 'Table 105, p. 620, and Eq. 879, p. 586, against p. 608'
+    options:
+      half:
+        says: Half, as for the pipes of a group.
+      none:
+        says: None, as for the other pipes that several groups share.
+        sets:
+          phi_aux_vc: 0 * W_aux
+    chosen: half
+    because: Table 105 gives 0.5 as the conventional value for these very pipes, though with the unit W, and the page refers to the sheet of the pipes in a group, where it is half too. Against it, the words on other shared pipes set it to 0, for heating, cooling and hot water (pp. 608, 609 and 1081).
+    in_2012: The same value in the table (p. 601).
+    status: No official answer known.
+  temperature-behind-the-space-outside:
+    kind: gap
+    question: Which temperature of the rooms counts for the space through which the pipes outside the heated volume run?
+    where: 'Eqs. 876 and 883, pp. 586 and 587, with the note on p. 622'
+    options:
+      conventional:
+        says: 20 °C if the network heats and 26 °C if it cools, as for the pipes inside.
+      real:
+        says: The temperature of the rooms in this hour.
+        effect: not-calculated
+    chosen: conventional
+    because: >
+      For the other shared pipes the page prints the conventional temperature in this place too (Eqs. 924 and 932, pp. 608 and 609), and the note says that these pipes are treated like them. Against it, the note speaks only of the losses into the heated volume, and with several groups the page does not say which rooms count.
+    in_2012: The same note (p. 603).
+    status: No official answer known. No effect outdoors.
+  pump-of-each-group:
+    kind: gap
+    question: Which part of the electricity of the pump counts for each group?
+    where: 'Eq. 2505, p. 1390, with Eqs. 944 to 948, p. 616, and Eq. 1750, p. 1081'
+    options:
+      by-the-highest-flow:
+        says: Its share in the highest flows, as for the losses.
+      by-the-demand:
+        says: Its share in the demand of this hour. Multiply W_aux by Rat_bes_ch or Rat_bes_fr of pipes-to-an-air-handling-unit.
+        effect: elsewhere
+        in: caller
+    chosen: by-the-highest-flow
+    because: >
+      The only equation that divides the pump of shared pipes between groups takes the fixed share in the area, in every hour (Eq. 1750, for hot water), although those pipes have a share in the demand too (Eq. 1739, p. 1079). Eq. 944 gives the fixed share here, for the losses of these same pipes.
+      Against it, p. 616 calls the other ratios shares of the consumption, though only of the heat and the cold. The electricity of the fans of this same unit is divided by the flows of the hour (Eqs. 570 and 618, pp. 386 and 395). For the shared pipes of radiators we follow the demand, see losses-of-the-shared-heating-pipes.
+    status: No official answer known. The sum over the groups is the same.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-the-demand
+      against: 'The electricity of the fans of the same unit is divided by the flows of the hour (Eqs. 570 and 618, pp. 386 and 395), and p. 616 gives each group its share of the consumption in this hour.'
+
+domain:
+  - { require: id_fonction_ch == 0 or id_fonction_ch == 1, because: a network heats or cools }
+  - { require: Q_sys_ch_CTA >= 0 and Q_sys_fr_CTA <= 0, because: 'a need for heat is not negative, and one for cold not positive' }
+  - { require: Q_sys_fr_CTA == 0 if id_fonction_ch == 1 else Q_sys_ch_CTA == 0, because: a network that heats gives no cold and the other way round }
+  - { require: Mod_pertes >= 0 and Mod_pertes <= 1 and Mod_circ >= 0, because: they are parts of an hour and of a power }
+  - { require: L_vc >= 0 and L_hvc >= 0 and U_moyen_vc >= 0 and U_moyen_hvc >= 0 and P_aux >= 0, because: 'lengths, heat losses per metre and powers are not negative' }
+  - { require: Rat_surf >= 0 and Rat_surf <= 1, per: group, because: it is a share }
+
+properties:
+  - name: losses never make the demand smaller
+    true: Q_sys_ch >= Q_sys_ch_CTA and Q_sys_fr <= Q_sys_fr_CTA
+  - name: what is asked is what the coils need and the pipes lose
+    zero: Q_sys_ch + Q_sys_fr - Q_sys_ch_CTA - Q_sys_fr_CTA - phi_pertes_vc - phi_pertes_hvc
+  - name: the size of the demand is that of its heat or of its cold
+    true: abs(Q_sys) == max(Q_sys_ch, -Q_sys_fr)
+  - name: the groups share the whole pump
+    zero: sum_over(group, W_aux_dCTA) - W_aux * sum_over(group, Rat_surf)
+  - name: a coil without pipes loses nothing
+    when: "id_type == 'none'"
+    true: phi_pertes_vc == 0 and phi_pertes_hvc == 0 and W_aux == 0 and phi_aux_vc == 0
+  - name: twice the pipes, the pump and the demand give twice all energies
+    scale: { by: '2', of: [L_vc, L_hvc, P_aux, Q_sys_ch_CTA, Q_sys_fr_CTA], grows: [phi_pertes_vc, phi_pertes_hvc, W_aux, W_aux_dCTA, phi_aux_vc, Q_sys_ch, Q_sys_fr, Q_sys] }
+
+accuracy:
+  absolute: '1e-6'
+  basis: Rounding of sums and products.

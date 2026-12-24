@@ -46,6 +46,7 @@ things:
     runs: { joule-generator: [hot-water] }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'the heat pump of the ventilation unit warms the air itself, as the emitter of the rooms, so no generation supplies coils in it' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }

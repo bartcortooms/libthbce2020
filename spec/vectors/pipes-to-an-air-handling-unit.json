@@ -1,0 +1,7637 @@
+{
+ "component": "pipes-to-an-air-handling-unit",
+ "version": "0.1.0",
+ "absolute": 1e-06,
+ "cases": [
+  {
+   "id": "demand-double-flux-all-heat",
+   "origin": "independent-reading",
+   "why": "Double flux, one heating network with the three functions: all three are added.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 2400,
+    "Q_antigel": 350,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -1800,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 3360,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "demand-double-flux-part",
+   "origin": "independent-reading",
+   "why": "The network does not carry the frost protection: that heat is left out (another network has it).",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 2400,
+    "Q_antigel": 350,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -1800,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 3010,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "demand-constant-humidification-only",
+   "origin": "independent-reading",
+   "why": "Constant flow (type 2), network for the humidifier alone: heating function 1 through MAX in (937).",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 2400,
+    "Q_antigel": 350,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -1800,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 610,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "demand-constant-precooling",
+   "origin": "independent-reading",
+   "why": "Constant flow (type 2), cooling network: the demand is negative and heat is ignored.",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 2400,
+    "Q_antigel": 350,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -1800,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -1800
+   }
+  },
+  {
+   "id": "demand-variable-temperature-humidifier-ignored",
+   "origin": "independent-reading",
+   "why": "(940) has no humidification term: with id_chaudHR = 1 the humidifier adds nothing for types 3 and 4. If added as in (939) Q_sys_ch would be 4035.",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 275,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 3150,
+    "Q_prefroid": 0,
+    "Q_froid_rec": -4200,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 3425,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "demand-variable-temperature-only-humidifier-flag",
+   "origin": "independent-reading",
+   "why": "Limit of the previous one: only id_chaudHR = 1 on type 3. The function is heating, the demand is zero in every hour.",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 275,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 3150,
+    "Q_prefroid": 0,
+    "Q_froid_rec": -4200,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "demand-variable-flow-cooling",
+   "origin": "independent-reading",
+   "why": "Variable flow (type 4), cooling: Q_froid_rec, already negative and including the latent part.",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 275,
+    "Q_chaudHR": 610,
+    "Q_chaud_rec": 3150,
+    "Q_prefroid": 0,
+    "Q_froid_rec": -4200,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -4200
+   }
+  },
+  {
+   "id": "demand-variable-flow-nobody-asks",
+   "origin": "independent-reading",
+   "why": "Type 4, no group asks and no energy carried over: no active calculation, so Q_chaud_rec = 0 (not the last value). The frost protection of the neutral hour remains.",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 275,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 275,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "demand-night-ventilation",
+   "origin": "independent-reading",
+   "why": "Mechanical night ventilation (778): all four uses are zero, the network has no demand.",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0
+   }
+  },
+  {
+   "id": "functions-both",
+   "origin": "independent-reading",
+   "why": "Heat and cold on one network: no row in Table 104 and no equation among (945)-(948). Reading: not allowed, describe two networks (also when imaginary).",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "functions-none",
+   "origin": "independent-reading",
+   "why": "No function at all: no row in Table 104. Reading: not allowed.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "restart-one-of-three",
+   "origin": "independent-reading",
+   "why": "One group of three in restart is enough, whatever its size or flow.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100,
+     100,
+     100
+    ],
+    "q_spec_souffle": [
+     100,
+     100,
+     100
+    ],
+    "A_gr": [
+     100,
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "i_relance": 1
+   }
+  },
+  {
+   "id": "restart-none",
+   "origin": "independent-reading",
+   "why": "No group in restart.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100,
+     100
+    ],
+    "q_spec_souffle": [
+     100,
+     100
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "i_relance": 0
+   }
+  },
+  {
+   "id": "shares-double-flux",
+   "origin": "independent-reading",
+   "why": "Double flux: q_souffle_max, several mouths in a group. A_dess is as printed the mean of the areas weighted by the flows (150), not their sum (400).",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     200,
+     200,
+     400
+    ],
+    "q_spec_souffle": [
+     100,
+     100,
+     100
+    ],
+    "A_gr": [
+     90,
+     110,
+     200
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Rat_dess": [
+     0.25,
+     0.25,
+     0.5
+    ],
+    "Rat_surf": [
+     0.25,
+     0.25,
+     0.5
+    ],
+    "A_dess_ch": 150,
+    "A_dess_fr": 0
+   }
+  },
+  {
+   "id": "shares-variable-flow",
+   "origin": "independent-reading",
+   "why": "Types 2, 3 and 4: q_souffle_CH_max. Cooling network: A_dess_ch = 0.",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     1200,
+     600
+    ],
+    "q_spec_souffle": [
+     100,
+     100
+    ],
+    "A_gr": [
+     250,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "Rat_dess": [
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "Rat_surf": [
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 193.33333333333334
+   }
+  },
+  {
+   "id": "shares-equal-groups",
+   "origin": "independent-reading",
+   "why": "Two equal groups of 100 m2: A_dess = 100, not 200. A sum of the areas would double it.",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     500,
+     500
+    ],
+    "q_spec_souffle": [
+     100,
+     100
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Rat_dess": [
+     0.5,
+     0.5
+    ],
+    "Rat_surf": [
+     0.5,
+     0.5
+    ],
+    "A_dess_ch": 100,
+    "A_dess_fr": 0
+   }
+  },
+  {
+   "id": "shares-one-group",
+   "origin": "independent-reading",
+   "why": "Limit: one group. Share 1 and its own area.",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     750
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     134
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "A_dess_ch": 134,
+    "A_dess_fr": 0
+   }
+  },
+  {
+   "id": "shares-group-with-extraction-only",
+   "origin": "independent-reading",
+   "why": "A group that only has extract mouths blows nothing: share 0 and its area does not count.",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     500,
+     0
+    ],
+    "q_spec_souffle": [
+     100,
+     100
+    ],
+    "A_gr": [
+     120,
+     60
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "Rat_dess": [
+     1,
+     0
+    ],
+    "Rat_surf": [
+     1,
+     0
+    ],
+    "A_dess_ch": 120,
+    "A_dess_fr": 0
+   }
+  },
+  {
+   "id": "hourly-heating",
+   "origin": "independent-reading",
+   "why": "Demand: shares of the flows of the hour, not of the design flows.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 1500,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     250.0,
+     750.0
+    ],
+    "q_spec_souffle": [
+     200,
+     300
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Rat_bes_ch": [
+     0.4,
+     0.6
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hourly-heating-zero",
+   "origin": "independent-reading",
+   "why": "Limit: demand exactly 0, the fixed shares.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     250.0,
+     750.0
+    ],
+    "q_spec_souffle": [
+     200,
+     300
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Rat_bes_ch": [
+     0.25,
+     0.75
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hourly-cooling",
+   "origin": "independent-reading",
+   "why": "Cooling demand is negative.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -820.5,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     250.0,
+     750.0
+    ],
+    "q_spec_souffle": [
+     210,
+     150
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.5833333333333334,
+     0.4166666666666667
+    ]
+   }
+  },
+  {
+   "id": "hourly-cooling-zero",
+   "origin": "independent-reading",
+   "why": "Limit: cooling demand exactly 0.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     250.0,
+     750.0
+    ],
+    "q_spec_souffle": [
+     210,
+     150
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.25,
+     0.75
+    ]
+   }
+  },
+  {
+   "id": "hourly-variable-flow-active",
+   "origin": "independent-reading",
+   "why": "Type 4 in an active hour. Reading: q_spec_souffle is the flow of active mode (400 and 400), because Q_chaud_rec is worked out with it. With the neutral flows 100 and 200 of the same hour the shares would be 1/3 and 2/3.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 900,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     250.0,
+     750.0
+    ],
+    "q_spec_souffle": [
+     400,
+     400
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Rat_bes_ch": [
+     0.5,
+     0.5
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hourly-demand-without-flow",
+   "origin": "independent-reading",
+   "why": "Demand but no flow at the mouths (all air lost in the ducts): (946) is 0/0. Reading: the fixed shares.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 40,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     250.0,
+     750.0
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Rat_bes_ch": [
+     0.25,
+     0.75
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "air-temperature-preheating",
+   "origin": "independent-reading",
+   "why": "Preheating: air after the mixing box, before the fan.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14.2,
+    "theta_AN": [
+     -3.5
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "theta_i_aval_eq": 14.2
+   }
+  },
+  {
+   "id": "air-temperature-preheating-and-frost",
+   "origin": "independent-reading",
+   "why": "Both functions: the mixing box wins, although the frost coil sees outdoor air (-3.5).",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14.2,
+    "theta_AN": [
+     -3.5
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "theta_i_aval_eq": 14.2
+   }
+  },
+  {
+   "id": "air-temperature-precooling",
+   "origin": "independent-reading",
+   "why": "Precooling: the same temperature.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 27.4,
+    "theta_AN": [
+     31
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "theta_i_aval_eq": 27.4
+   }
+  },
+  {
+   "id": "air-temperature-humidifier",
+   "origin": "independent-reading",
+   "why": "Humidifier alone: also the mixing box.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 12.6,
+    "theta_AN": [
+     2
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "theta_i_aval_eq": 12.6
+   }
+  },
+  {
+   "id": "air-temperature-frost-only",
+   "origin": "independent-reading",
+   "why": "Frost protection alone: the coldest fresh air of the connected systems.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 11.9,
+    "theta_AN": [
+     -6.5,
+     1.2
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "theta_i_aval_eq": -6.5
+   }
+  },
+  {
+   "id": "extreme-imaginary-heating",
+   "origin": "independent-reading",
+   "why": "Imaginary network: 0 and 100, neutral values; the design temperatures are not used.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 55,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 12
+   },
+   "expect": {
+    "theta_max_ch": 0,
+    "theta_min_fr": 100
+   }
+  },
+  {
+   "id": "extreme-imaginary-cooling",
+   "origin": "independent-reading",
+   "why": "Imaginary cooling network: the same two values.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "theta_max_ch": 0,
+    "theta_min_fr": 100
+   }
+  },
+  {
+   "id": "extreme-heating-return",
+   "origin": "independent-reading",
+   "why": "Constant return: 40 + 12, not the design departure of 55.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 55,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 12
+   },
+   "expect": {
+    "theta_max_ch": 52,
+    "theta_min_fr": 100
+   }
+  },
+  {
+   "id": "extreme-heating-outdoor",
+   "origin": "independent-reading",
+   "why": "Outdoor modulation falls in \"Sinon\": the design departure.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 55,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 12
+   },
+   "expect": {
+    "theta_max_ch": 55,
+    "theta_min_fr": 100
+   }
+  },
+  {
+   "id": "extreme-cooling-return",
+   "origin": "independent-reading",
+   "why": "Constant return in cooling. Reading: Dtheta_em_dim_fr is negative, 12 - 5 = 7. With +5 the minimum would be 17, above the return.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 6,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "theta_max_ch": 0,
+    "theta_min_fr": 7
+   }
+  },
+  {
+   "id": "extreme-cooling-departure",
+   "origin": "independent-reading",
+   "why": "Constant departure in cooling.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 6,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "theta_max_ch": 0,
+    "theta_min_fr": 6
+   }
+  },
+  {
+   "id": "hour-heating-variable-flow",
+   "origin": "independent-reading",
+   "why": "Variable flow above the residual flow, constant departure, pump at constant pressure difference. Losses to 20, not to the temperature of a group; out of the volume to 0.7*4 + 0.3*20.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-residual-flow",
+   "origin": "independent-reading",
+   "why": "Small demand: the residual flow holds and the temperature drop shrinks. Pump with falling pressure.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 300,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 300,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-above-nominal",
+   "origin": "independent-reading",
+   "why": "Required flow above the nominal flow: nothing caps it, so Mod_circ and the pump go above their nominal value.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 8000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 8500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-intermittent",
+   "origin": "independent-reading",
+   "why": "Constant flow, intermittent, constant return: losses and pump run part of the hour.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-intermittent-overload",
+   "origin": "independent-reading",
+   "why": "Intermittent with more demand than the network can carry: Mod_pertes stops at 1, the drop stays the design one.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 8000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 8500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-continuous",
+   "origin": "independent-reading",
+   "why": "Constant flow, continuous: the drop follows the demand; no pump (id_circ = 0).",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-slope",
+   "origin": "independent-reading",
+   "why": "Outdoor modulation between base and limit: the straight line wins from room + drop. With 14 in the place of theta_vc as \"the room\": theta_dep 35.0, theta_moy 30.0, output 3625.88.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-room-wins",
+   "origin": "independent-reading",
+   "why": "Same slope, 13 degrees outside: 20 + 10 wins from the line. With 14 in the place of theta_vc as \"the room\": theta_dep 24.0, theta_moy 19.0, output 3509.36.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-at-limit",
+   "origin": "independent-reading",
+   "why": "Limit: outside exactly at theta_ext_lim_ch, first branch, room + drop against the minimum of 20. With 14 in the place of theta_vc as \"the room\": theta_dep 24.0, theta_moy 19.0, output 3506.0.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-at-base",
+   "origin": "independent-reading",
+   "why": "Limit: outside exactly at the base temperature: the design departure, without the comparison with room + drop.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 28,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-stopped",
+   "origin": "independent-reading",
+   "why": "Zero demand: no flow, no losses, no pump. Departure, return and mean take the conventional 20. With 17.5 in the place of theta_vc as \"the room\": theta_dep 17.5, theta_moy 17.5, output 0.0.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-imaginary",
+   "origin": "independent-reading",
+   "why": "Imaginary network with demand: everything 0, also delta_fonct and the temperatures; the demand passes unchanged.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-heating-variable-flow-unit",
+   "origin": "independent-reading",
+   "why": "Type 4: Q_chaud_rec and frost protection in the same chain.",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 260,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 4100,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 4360,
+    "Q_sys_fr": 0,
+    "theta_room": 20
+   }
+  },
+  {
+   "id": "hour-cooling-variable-flow",
+   "origin": "independent-reading",
+   "why": "Cooling, variable flow: demand and design drop are both negative, so the flow is positive (with +5: required flow -0.4997, so the residual 0.1 holds, drop -24.99, return 31.99). Losses are negative and add to the demand. Room 26.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2900,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2900,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "hour-cooling-residual-flow",
+   "origin": "independent-reading",
+   "why": "Cooling at the residual flow, constant return: departure = 12 + (negative drop).",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -300,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -300,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "hour-cooling-intermittent",
+   "origin": "independent-reading",
+   "why": "Cooling, constant flow, intermittent, constant return.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2900,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2900,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "hour-cooling-continuous",
+   "origin": "independent-reading",
+   "why": "Cooling, constant flow, continuous.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2900,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2900,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "hour-cooling-cool-outside",
+   "origin": "independent-reading",
+   "why": "Cooling with 5 degrees outside: the part outside the volume is warmer than its surroundings, MIN gives no gain.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2900,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2900,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "hour-cooling-stopped",
+   "origin": "independent-reading",
+   "why": "Cooling without demand: 26 everywhere (not 20), no losses. With 23.5 in the place of theta_vc as \"the room\": theta_dep 23.5, theta_moy 23.5, output 0.0.",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "hour-cooling-imaginary",
+   "origin": "independent-reading",
+   "why": "Imaginary cooling network (direct expansion).",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": -3700,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3700,
+    "theta_room": 26
+   }
+  },
+  {
+   "id": "constant-unit-takes-the-first-heat",
+   "origin": "evaluator",
+   "why": "Eq. 939 holds for a unit of type 2, by hand",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 100,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 900,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 15,
+    "theta_AN": [
+     10
+    ],
+    "q_souffle_max": [
+     100
+    ],
+    "q_spec_souffle": [
+     100
+    ],
+    "A_gr": [
+     100
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 50,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "Q_sys_ch": 100
+   }
+  },
+  {
+   "id": "one-network-for-all-heat",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 4200,
+    "Q_sys_gr": [
+     2400,
+     1800
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "constant-unit-with-everything",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 4200,
+    "Q_sys_gr": [
+     2400,
+     1800
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "only-the-coil-against-frost",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 500,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 500,
+    "Q_sys_gr": [
+     285.7142857142857,
+     214.28571428571428
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": -3,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "only-moistening",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 700,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 700,
+    "Q_sys_gr": [
+     400,
+     300
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "only-warming-the-supply-air",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 3000,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 3000,
+    "Q_sys_gr": [
+     1714.2857142857142,
+     1285.7142857142858
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "variable-temperature",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 8000,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 8500,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 8500,
+    "Q_sys_gr": [
+     4857.142857142857,
+     3642.8571428571427
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 8000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "variable-flow-that-cools",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2500,
+    "Q_froid_rec": -9000,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -9000,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 170,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Q_sys": -9000,
+    "Q_sys_gr": [
+     -5142.857142857143,
+     -3857.1428571428573
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 29,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -9000,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "variable-unit-with-moistening-alone",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0,
+     0
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.75,
+     0.25
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "cooling",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2500,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2500,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 170,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Q_sys": -2500,
+    "Q_sys_gr": [
+     -1428.5714285714287,
+     -1071.4285714285713
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 29,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": -2500,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "refused-cooling-that-follows-the-weather",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2500,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "cooling-with-a-constant-return",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2500,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2500,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 170,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Q_sys": -2500,
+    "Q_sys_gr": [
+     -1428.5714285714287,
+     -1071.4285714285713
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 8,
+    "theta_i_aval_eq": 29,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": -2500,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 8
+   }
+  },
+  {
+   "id": "heating-with-a-constant-return",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 4200,
+    "Q_sys_gr": [
+     2400,
+     1800
+    ],
+    "theta_max_ch": 55,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 55
+   }
+  },
+  {
+   "id": "departure-that-follows-the-weather",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 4200,
+    "Q_sys_gr": [
+     2400,
+     1800
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "electric-coil",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 3000,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 3000,
+    "Q_sys_gr": [
+     1714.2857142857142,
+     1285.7142857142858
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "coil-that-cools-the-air-directly",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2500,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2500,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 170,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "Q_sys": -2500,
+    "Q_sys_gr": [
+     -1428.5714285714287,
+     -1071.4285714285713
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 29,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": -2500,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.5714285714285714,
+     0.42857142857142855
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "no-demand",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0,
+     0
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.75,
+     0.25
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "no-demand-for-cold",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 170,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.75,
+     0.25
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0,
+     0
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 29,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 700,
+    "Rat_q": [
+     0.75,
+     0.25
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "no-air-and-no-demand",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0,
+     0
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 0,
+    "Rat_q": [
+     0.75,
+     0.25
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "one-group",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900
+    ],
+    "q_spec_souffle": [
+     400
+    ],
+    "A_gr": [
+     200
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 200,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 4200,
+    "Q_sys_gr": [
+     4200
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 900,
+    "A_dess": 200,
+    "q_spec_tot": 400,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "demand-without-air-in-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.75,
+     0.25
+    ],
+    "A_dess_ch": 170,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_ch": [
+     0.75,
+     0.25
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 4200,
+    "Q_sys_gr": [
+     3150,
+     1050
+    ],
+    "theta_max_ch": 60,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 14,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3000,
+    "Q_air_fr": 0,
+    "q_max_tot": 1200,
+    "A_dess": 170,
+    "q_spec_tot": 0,
+    "Rat_q": [
+     0.75,
+     0.25
+    ],
+    "theta_dep_extreme": 60
+   }
+  },
+  {
+   "id": "refused-both-functions",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-function",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -2500,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-highest-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     0,
+     0
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": -1,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 14,
+    "theta_AN": [
+     -3,
+     2
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 60,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 15
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-cold",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     1
+    ],
+    "Q_prechaud": 3000,
+    "Q_antigel": 500,
+    "Q_chaudHR": 700,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 1,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 29,
+    "theta_AN": [
+     32
+    ],
+    "q_souffle_max": [
+     900,
+     300
+    ],
+    "q_spec_souffle": [
+     400,
+     300
+    ],
+    "A_gr": [
+     200,
+     80
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 13,
+    "dtheta_em_dim": -5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     1
+    ],
+    "Q_prechaud": 3077,
+    "Q_antigel": 171,
+    "Q_chaudHR": 3145,
+    "Q_chaud_rec": 14466,
+    "Q_prefroid": -5395,
+    "Q_froid_rec": -1523,
+    "theta_souf_mel": 22.9,
+    "theta_AN": [
+     9.7,
+     19.5
+    ],
+    "q_souffle_max": [
+     2726,
+     2570
+    ],
+    "q_spec_souffle": [
+     1635.6,
+     771
+    ],
+    "A_gr": [
+     581,
+     928
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -1523,
+    "Rat_dess": [
+     0.5147280966767371,
+     0.48527190332326287
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 749.3893504531723,
+    "Rat_surf": [
+     0.5147280966767371,
+     0.48527190332326287
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.6796310147095488,
+     0.32036898529045127
+    ],
+    "Q_sys": -1523,
+    "Q_sys_gr": [
+     -1035.0780354026426,
+     -487.92196459735726
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 22.9,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 14466,
+    "Q_air_fr": -1523,
+    "q_max_tot": 5296,
+    "A_dess": 749.3893504531723,
+    "q_spec_tot": 2406.6,
+    "Rat_q": [
+     0.6796310147095488,
+     0.32036898529045127
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0,
+     1
+    ],
+    "Q_prechaud": 3552,
+    "Q_antigel": 2987,
+    "Q_chaudHR": 348,
+    "Q_chaud_rec": 4905,
+    "Q_prefroid": -6556,
+    "Q_froid_rec": -10657,
+    "theta_souf_mel": 10.9,
+    "theta_AN": [
+     -7.9,
+     -0.8
+    ],
+    "q_souffle_max": [
+     504,
+     1408,
+     1044
+    ],
+    "q_spec_souffle": [
+     151.2,
+     1408,
+     626.4
+    ],
+    "A_gr": [
+     754,
+     325,
+     780
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -10657,
+    "Rat_dess": [
+     0.17050067658998647,
+     0.476319350473613,
+     0.3531799729364005
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 558.8416779431665,
+    "Rat_surf": [
+     0.17050067658998647,
+     0.476319350473613,
+     0.3531799729364005
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.0691800878477306,
+     0.6442166910688141,
+     0.2866032210834553
+    ],
+    "Q_sys": -10657,
+    "Q_sys_gr": [
+     -737.252196193265,
+     -6865.417276720352,
+     -3054.3305270863834
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 10.9,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 4905,
+    "Q_air_fr": -10657,
+    "q_max_tot": 2956,
+    "A_dess": 558.8416779431665,
+    "q_spec_tot": 2185.6,
+    "Rat_q": [
+     0.0691800878477306,
+     0.6442166910688141,
+     0.2866032210834553
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     0,
+     0
+    ],
+    "Q_prechaud": 2044,
+    "Q_antigel": 705,
+    "Q_chaudHR": 1009,
+    "Q_chaud_rec": 12613,
+    "Q_prefroid": -1169,
+    "Q_froid_rec": -17982,
+    "theta_souf_mel": 23,
+    "theta_AN": [
+     23.6
+    ],
+    "q_souffle_max": [
+     1665,
+     2892,
+     149
+    ],
+    "q_spec_souffle": [
+     1665,
+     1735.2,
+     89.4
+    ],
+    "A_gr": [
+     130,
+     306,
+     1195
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -17982,
+    "Rat_dess": [
+     0.3538036549086273,
+     0.6145346366340841,
+     0.031661708457288565
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 271.8778155546111,
+    "Rat_surf": [
+     0.3538036549086273,
+     0.6145346366340841,
+     0.031661708457288565
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.47713204951856947,
+     0.4972489683631362,
+     0.02561898211829436
+    ],
+    "Q_sys": -17982,
+    "Q_sys_gr": [
+     -8579.788514442916,
+     -8941.530949105914,
+     -460.6805364511692
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 23,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 12613,
+    "Q_air_fr": -17982,
+    "q_max_tot": 4706,
+    "A_dess": 271.8778155546111,
+    "q_spec_tot": 3489.6,
+    "Rat_q": [
+     0.47713204951856947,
+     0.4972489683631362,
+     0.02561898211829436
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0,
+     1
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 2641,
+    "Q_chaudHR": 69,
+    "Q_chaud_rec": 14062,
+    "Q_prefroid": -1717,
+    "Q_froid_rec": -1110,
+    "theta_souf_mel": 11.8,
+    "theta_AN": [
+     18.8
+    ],
+    "q_souffle_max": [
+     2294,
+     577,
+     2716
+    ],
+    "q_spec_souffle": [
+     688.2,
+     577,
+     1629.6
+    ],
+    "A_gr": [
+     1152,
+     1287,
+     368
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 78,
+    "theta_ret_dim": 39,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 16703,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.4105960264900662,
+     0.10327546089135493,
+     0.48612851261857887
+    ],
+    "A_dess_ch": 784.8174333273671,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.4105960264900662,
+     0.10327546089135493,
+     0.48612851261857887
+    ],
+    "Rat_bes_ch": [
+     0.2377366312007738,
+     0.19932292386347933,
+     0.5629404449357469
+    ],
+    "Rat_bes_fr": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys": 16703,
+    "Q_sys_gr": [
+     3970.9149509465246,
+     3329.2907972916955,
+     9402.79425176178
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 11.8,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 14062,
+    "Q_air_fr": -1110,
+    "q_max_tot": 5587,
+    "A_dess": 784.8174333273671,
+    "q_spec_tot": 2894.8,
+    "Rat_q": [
+     0.2377366312007738,
+     0.19932292386347933,
+     0.5629404449357469
+    ],
+    "theta_dep_extreme": 78
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 1482,
+    "Q_antigel": 2136,
+    "Q_chaudHR": 3587,
+    "Q_chaud_rec": 2464,
+    "Q_prefroid": -2243,
+    "Q_froid_rec": -11459,
+    "theta_souf_mel": 11.5,
+    "theta_AN": [
+     22
+    ],
+    "q_souffle_max": [
+     384,
+     1500
+    ],
+    "q_spec_souffle": [
+     384,
+     1500
+    ],
+    "A_gr": [
+     331,
+     23
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 52,
+    "theta_ret_dim": 50,
+    "dtheta_em_dim": 5
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 3587,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.20382165605095542,
+     0.7961783439490446
+    ],
+    "A_dess_ch": 85.77707006369427,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.20382165605095542,
+     0.7961783439490446
+    ],
+    "Rat_bes_ch": [
+     0.20382165605095542,
+     0.7961783439490446
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 3587,
+    "Q_sys_gr": [
+     731.108280254777,
+     2855.891719745223
+    ],
+    "theta_max_ch": 52,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 11.5,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 1482,
+    "Q_air_fr": -2243,
+    "q_max_tot": 1884,
+    "A_dess": 85.77707006369427,
+    "q_spec_tot": 1884,
+    "Rat_q": [
+     0.20382165605095542,
+     0.7961783439490446
+    ],
+    "theta_dep_extreme": 52
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 1638,
+    "Q_antigel": 989,
+    "Q_chaudHR": 1767,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -781,
+    "Q_froid_rec": -8422,
+    "theta_souf_mel": 17.1,
+    "theta_AN": [
+     -4
+    ],
+    "q_souffle_max": [
+     2743,
+     2138
+    ],
+    "q_spec_souffle": [
+     822.9,
+     641.4
+    ],
+    "A_gr": [
+     228,
+     193
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 55,
+    "theta_ret_dim": 55,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 989,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.5619750051219012,
+     0.43802499487809876
+    ],
+    "A_dess_ch": 212.66912517926653,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.5619750051219012,
+     0.43802499487809876
+    ],
+    "Rat_bes_ch": [
+     0.5619750051219012,
+     0.43802499487809876
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 989,
+    "Q_sys_gr": [
+     555.7932800655603,
+     433.20671993443966
+    ],
+    "theta_max_ch": 65,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 17.1,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -8422,
+    "q_max_tot": 4881,
+    "A_dess": 212.66912517926653,
+    "q_spec_tot": 1464.3,
+    "Rat_q": [
+     0.5619750051219012,
+     0.43802499487809876
+    ],
+    "theta_dep_extreme": 65
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 4217,
+    "Q_antigel": 2545,
+    "Q_chaudHR": 2600,
+    "Q_chaud_rec": 17203,
+    "Q_prefroid": -5819,
+    "Q_froid_rec": -1534,
+    "theta_souf_mel": 5.5,
+    "theta_AN": [
+     0.1
+    ],
+    "q_souffle_max": [
+     221
+    ],
+    "q_spec_souffle": [
+     221
+    ],
+    "A_gr": [
+     488
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -5819,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 488,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     0
+    ],
+    "Rat_bes_fr": [
+     1
+    ],
+    "Q_sys": -5819,
+    "Q_sys_gr": [
+     -5819
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 5.5,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 4217,
+    "Q_air_fr": -5819,
+    "q_max_tot": 221,
+    "A_dess": 488,
+    "q_spec_tot": 221,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 251,
+    "Q_chaud_rec": 11941,
+    "Q_prefroid": -4165,
+    "Q_froid_rec": -5787,
+    "theta_souf_mel": 24.9,
+    "theta_AN": [
+     26.4
+    ],
+    "q_souffle_max": [
+     122,
+     432
+    ],
+    "q_spec_souffle": [
+     36.6,
+     432
+    ],
+    "A_gr": [
+     986,
+     104
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 46,
+    "theta_ret_dim": 55,
+    "dtheta_em_dim": 5
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 251,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.22021660649819494,
+     0.779783393501805
+    ],
+    "A_dess_ch": 298.23104693140795,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.22021660649819494,
+     0.779783393501805
+    ],
+    "Rat_bes_ch": [
+     0.07810499359795134,
+     0.9218950064020487
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 251,
+    "Q_sys_gr": [
+     19.604353393085788,
+     231.39564660691423
+    ],
+    "theta_max_ch": 46,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 24.9,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -4165,
+    "q_max_tot": 554,
+    "A_dess": 298.23104693140795,
+    "q_spec_tot": 468.6,
+    "Rat_q": [
+     0.07810499359795134,
+     0.9218950064020487
+    ],
+    "theta_dep_extreme": 46
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1
+    ],
+    "Q_prechaud": 5320,
+    "Q_antigel": 1467,
+    "Q_chaudHR": 2898,
+    "Q_chaud_rec": 5769,
+    "Q_prefroid": -3088,
+    "Q_froid_rec": -1481,
+    "theta_souf_mel": 17.2,
+    "theta_AN": [
+     -6.8
+    ],
+    "q_souffle_max": [
+     1567
+    ],
+    "q_spec_souffle": [
+     940.2
+    ],
+    "A_gr": [
+     1371
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3088,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 1371,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     0
+    ],
+    "Rat_bes_fr": [
+     1
+    ],
+    "Q_sys": -3088,
+    "Q_sys_gr": [
+     -3088
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 17.2,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 5320,
+    "Q_air_fr": -3088,
+    "q_max_tot": 1567,
+    "A_dess": 1371,
+    "q_spec_tot": 940.2,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1,
+     1,
+     0
+    ],
+    "Q_prechaud": 1820,
+    "Q_antigel": 796,
+    "Q_chaudHR": 1647,
+    "Q_chaud_rec": 6984,
+    "Q_prefroid": -7195,
+    "Q_froid_rec": -12475,
+    "theta_souf_mel": 15.9,
+    "theta_AN": [
+     1
+    ],
+    "q_souffle_max": [
+     1331,
+     2322,
+     632
+    ],
+    "q_spec_souffle": [
+     1331,
+     2322,
+     189.6
+    ],
+    "A_gr": [
+     1416,
+     957,
+     882
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 42,
+    "theta_ret_dim": 33,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 796,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.3106184364060677,
+     0.5418903150525087,
+     0.14749124854142356
+    ],
+    "A_dess_ch": 1088.5120186697784,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.3106184364060677,
+     0.5418903150525087,
+     0.14749124854142356
+    ],
+    "Rat_bes_ch": [
+     0.346380055170978,
+     0.6042783531983553,
+     0.04934159163066674
+    ],
+    "Rat_bes_fr": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys": 796,
+    "Q_sys_gr": [
+     275.7185239160985,
+     481.00556914589083,
+     39.27590693801072
+    ],
+    "theta_max_ch": 43,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 15.9,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 6984,
+    "Q_air_fr": -12475,
+    "q_max_tot": 4285,
+    "A_dess": 1088.5120186697784,
+    "q_spec_tot": 3842.6,
+    "Rat_q": [
+     0.346380055170978,
+     0.6042783531983553,
+     0.04934159163066674
+    ],
+    "theta_dep_extreme": 43
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 22,
+    "theta_AN": [
+     25.6
+    ],
+    "q_souffle_max": [
+     816,
+     1733,
+     2431
+    ],
+    "q_spec_souffle": [
+     816,
+     1733,
+     729.3
+    ],
+    "A_gr": [
+     1480,
+     1009,
+     564
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.163855421686747,
+     0.34799196787148595,
+     0.48815261044176705
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 868.9479919678715,
+    "Rat_surf": [
+     0.163855421686747,
+     0.34799196787148595,
+     0.48815261044176705
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.163855421686747,
+     0.34799196787148595,
+     0.48815261044176705
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0,
+     0,
+     0
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 22,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 4980,
+    "A_dess": 868.9479919678715,
+    "q_spec_tot": 3278.3,
+    "Rat_q": [
+     0.163855421686747,
+     0.34799196787148595,
+     0.48815261044176705
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0,
+     0
+    ],
+    "Q_prechaud": 5023,
+    "Q_antigel": 2885,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 17645,
+    "Q_prefroid": -7138,
+    "Q_froid_rec": -8360,
+    "theta_souf_mel": 15.4,
+    "theta_AN": [
+     26.5
+    ],
+    "q_souffle_max": [
+     1266,
+     1206,
+     2881
+    ],
+    "q_spec_souffle": [
+     1266,
+     723.6,
+     1728.6
+    ],
+    "A_gr": [
+     1104,
+     1324,
+     566
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -7138,
+    "Rat_dess": [
+     0.23650289557257612,
+     0.22529422753596115,
+     0.5382028768914627
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 864.0115822903045,
+    "Rat_surf": [
+     0.23650289557257612,
+     0.22529422753596115,
+     0.5382028768914627
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.3404873325802808,
+     0.19461029530417945,
+     0.46490237211553975
+    ],
+    "Q_sys": -7138,
+    "Q_sys_gr": [
+     -2430.398579958044,
+     -1389.1282878812328,
+     -3318.473132160723
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 15.4,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 5023,
+    "Q_air_fr": -7138,
+    "q_max_tot": 5353,
+    "A_dess": 864.0115822903045,
+    "q_spec_tot": 3718.2,
+    "Rat_q": [
+     0.3404873325802808,
+     0.19461029530417945,
+     0.46490237211553975
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 13.4,
+    "theta_AN": [
+     26.8,
+     33.4
+    ],
+    "q_souffle_max": [
+     1525
+    ],
+    "q_spec_souffle": [
+     1525
+    ],
+    "A_gr": [
+     1015
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 1015,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     0
+    ],
+    "Rat_bes_fr": [
+     1
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 13.4,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 1525,
+    "A_dess": 1015,
+    "q_spec_tot": 1525,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 6760,
+    "Q_antigel": 1819,
+    "Q_chaudHR": 1379,
+    "Q_chaud_rec": 1636,
+    "Q_prefroid": -6175,
+    "Q_froid_rec": -4582,
+    "theta_souf_mel": 28.9,
+    "theta_AN": [
+     -4.1
+    ],
+    "q_souffle_max": [
+     308
+    ],
+    "q_spec_souffle": [
+     308
+    ],
+    "A_gr": [
+     545
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 74,
+    "theta_ret_dim": 35,
+    "dtheta_em_dim": 5
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 3455,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 545,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 3455,
+    "Q_sys_gr": [
+     3455
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 28.9,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 1636,
+    "Q_air_fr": -4582,
+    "q_max_tot": 308,
+    "A_dess": 545,
+    "q_spec_tot": 308,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 74
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 2316,
+    "Q_chaudHR": 2199,
+    "Q_chaud_rec": 9208,
+    "Q_prefroid": -25,
+    "Q_froid_rec": -18556,
+    "theta_souf_mel": 17.2,
+    "theta_AN": [
+     17.1
+    ],
+    "q_souffle_max": [
+     194,
+     1636,
+     2199
+    ],
+    "q_spec_souffle": [
+     116.4,
+     490.8,
+     2199
+    ],
+    "A_gr": [
+     1263,
+     718,
+     1260
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -18556,
+    "Rat_dess": [
+     0.04815090593199305,
+     0.4060560933234053,
+     0.5457930007446017
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 1040.0620501365104,
+    "Rat_surf": [
+     0.04815090593199305,
+     0.4060560933234053,
+     0.5457930007446017
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.041479580927945264,
+     0.17489843917040837,
+     0.7836219799016464
+    ],
+    "Q_sys": -18556,
+    "Q_sys_gr": [
+     -769.6951036989523,
+     -3245.415437246098,
+     -14540.88945905495
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 17.2,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 9208,
+    "Q_air_fr": -18556,
+    "q_max_tot": 4029,
+    "A_dess": 1040.0620501365104,
+    "q_spec_tot": 2806.2,
+    "Rat_q": [
+     0.041479580927945264,
+     0.17489843917040837,
+     0.7836219799016464
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1,
+     0
+    ],
+    "Q_prechaud": 3220,
+    "Q_antigel": 2063,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 10436,
+    "Q_prefroid": -5440,
+    "Q_froid_rec": -1364,
+    "theta_souf_mel": 26.4,
+    "theta_AN": [
+     1.9
+    ],
+    "q_souffle_max": [
+     564,
+     481
+    ],
+    "q_spec_souffle": [
+     338.4,
+     144.3
+    ],
+    "A_gr": [
+     1075,
+     345
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 41,
+    "theta_ret_dim": 30,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 3220,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.539712918660287,
+     0.4602870813397129
+    ],
+    "A_dess_ch": 738.9904306220096,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.539712918660287,
+     0.4602870813397129
+    ],
+    "Rat_bes_ch": [
+     0.7010565568676196,
+     0.29894344313238036
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 3220,
+    "Q_sys_gr": [
+     2257.402113113735,
+     962.5978868862647
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 26.4,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 3220,
+    "Q_air_fr": -5440,
+    "q_max_tot": 1045,
+    "A_dess": 738.9904306220096,
+    "q_spec_tot": 482.7,
+    "Rat_q": [
+     0.7010565568676196,
+     0.29894344313238036
+    ],
+    "theta_dep_extreme": 41
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "none",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 20.8,
+    "theta_AN": [
+     26.8
+    ],
+    "q_souffle_max": [
+     192
+    ],
+    "q_spec_souffle": [
+     192
+    ],
+    "A_gr": [
+     212
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 37,
+    "theta_ret_dim": 40,
+    "dtheta_em_dim": 5
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 212,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 20.8,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 192,
+    "A_dess": 212,
+    "q_spec_tot": 192,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 37
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 2770,
+    "Q_antigel": 2878,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 15349,
+    "Q_prefroid": -2573,
+    "Q_froid_rec": -13253,
+    "theta_souf_mel": 24.5,
+    "theta_AN": [
+     4.2
+    ],
+    "q_souffle_max": [
+     763
+    ],
+    "q_spec_souffle": [
+     763
+    ],
+    "A_gr": [
+     497
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -13253,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 497,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     0
+    ],
+    "Rat_bes_fr": [
+     1
+    ],
+    "Q_sys": -13253,
+    "Q_sys_gr": [
+     -13253
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 24.5,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 15349,
+    "Q_air_fr": -13253,
+    "q_max_tot": 763,
+    "A_dess": 497,
+    "q_spec_tot": 763,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0,
+     0
+    ],
+    "Q_prechaud": 1378,
+    "Q_antigel": 2194,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 7270,
+    "Q_prefroid": -1908,
+    "Q_froid_rec": -12615,
+    "theta_souf_mel": 25.8,
+    "theta_AN": [
+     -4.7,
+     6.2
+    ],
+    "q_souffle_max": [
+     683,
+     685,
+     586
+    ],
+    "q_spec_souffle": [
+     204.9,
+     205.5,
+     586
+    ],
+    "A_gr": [
+     1443,
+     1071,
+     742
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 40,
+    "theta_ret_dim": 38,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 2194,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.34953940634595704,
+     0.35056294779938585,
+     0.2998976458546571
+    ],
+    "A_dess_ch": 1102.3623336745138,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.34953940634595704,
+     0.35056294779938585,
+     0.2998976458546571
+    ],
+    "Rat_bes_ch": [
+     0.20564030509835407,
+     0.20624247290244882,
+     0.5881172219991971
+    ],
+    "Rat_bes_fr": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys": 2194,
+    "Q_sys_gr": [
+     451.1748293857888,
+     452.4959855479727,
+     1290.3291850662386
+    ],
+    "theta_max_ch": 40,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 25.8,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 7270,
+    "Q_air_fr": -12615,
+    "q_max_tot": 1954,
+    "A_dess": 1102.3623336745138,
+    "q_spec_tot": 996.4,
+    "Rat_q": [
+     0.20564030509835407,
+     0.20624247290244882,
+     0.5881172219991971
+    ],
+    "theta_dep_extreme": 40
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     0,
+     1
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 1786,
+    "Q_chaudHR": 1341,
+    "Q_chaud_rec": 11959,
+    "Q_prefroid": -44,
+    "Q_froid_rec": -9779,
+    "theta_souf_mel": 13.2,
+    "theta_AN": [
+     -9.7,
+     -9.1
+    ],
+    "q_souffle_max": [
+     388,
+     2165,
+     923
+    ],
+    "q_spec_souffle": [
+     232.8,
+     1299,
+     276.9
+    ],
+    "A_gr": [
+     1267,
+     966,
+     1260
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -9779,
+    "Rat_dess": [
+     0.11162255466052934,
+     0.6228423475258918,
+     0.2655350978135788
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 1077.6657077100115,
+    "Rat_surf": [
+     0.11162255466052934,
+     0.6228423475258918,
+     0.2655350978135788
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.12871122905954552,
+     0.718195388953392,
+     0.15309338198706254
+    ],
+    "Q_sys": -9779,
+    "Q_sys_gr": [
+     -1258.6671089732956,
+     -7023.2327085752195,
+     -1497.1001824514844
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 13.2,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 11959,
+    "Q_air_fr": -9779,
+    "q_max_tot": 3476,
+    "A_dess": 1077.6657077100115,
+    "q_spec_tot": 1808.7,
+    "Rat_q": [
+     0.12871122905954552,
+     0.718195388953392,
+     0.15309338198706254
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 3183,
+    "Q_chaud_rec": 5160,
+    "Q_prefroid": -1776,
+    "Q_froid_rec": -9268,
+    "theta_souf_mel": 28.8,
+    "theta_AN": [
+     2.7
+    ],
+    "q_souffle_max": [
+     0,
+     2457
+    ],
+    "q_spec_souffle": [
+     0,
+     737.1
+    ],
+    "A_gr": [
+     1286,
+     452
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -1776,
+    "Rat_dess": [
+     0,
+     1
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 452,
+    "Rat_surf": [
+     0,
+     1
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0,
+     1
+    ],
+    "Q_sys": -1776,
+    "Q_sys_gr": [
+     0,
+     -1776
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 28.8,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -1776,
+    "q_max_tot": 2457,
+    "A_dess": 452,
+    "q_spec_tot": 737.1,
+    "Rat_q": [
+     0,
+     1
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": 0,
+    "Q_froid_rec": 0,
+    "theta_souf_mel": 20.8,
+    "theta_AN": [
+     26.8,
+     -9.8
+    ],
+    "q_souffle_max": [
+     2747,
+     666,
+     283
+    ],
+    "q_spec_souffle": [
+     1648.2,
+     666,
+     283
+    ],
+    "A_gr": [
+     258,
+     754,
+     744
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 58,
+    "theta_ret_dim": 44,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.7432359307359307,
+     0.18019480519480519,
+     0.07656926406926406
+    ],
+    "A_dess_ch": 384.5892857142857,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.7432359307359307,
+     0.18019480519480519,
+     0.07656926406926406
+    ],
+    "Rat_bes_ch": [
+     0.7432359307359307,
+     0.18019480519480519,
+     0.07656926406926406
+    ],
+    "Rat_bes_fr": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0,
+     0,
+     0
+    ],
+    "theta_max_ch": 54,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 20.8,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": 0,
+    "q_max_tot": 3696,
+    "A_dess": 384.5892857142857,
+    "q_spec_tot": 2597.2,
+    "Rat_q": [
+     0.7432359307359307,
+     0.18019480519480519,
+     0.07656926406926406
+    ],
+    "theta_dep_extreme": 54
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1
+    ],
+    "Q_prechaud": 5356,
+    "Q_antigel": 2829,
+    "Q_chaudHR": 1096,
+    "Q_chaud_rec": 17275,
+    "Q_prefroid": -6772,
+    "Q_froid_rec": -13475,
+    "theta_souf_mel": 11.1,
+    "theta_AN": [
+     0.3,
+     -4.2
+    ],
+    "q_souffle_max": [
+     2485
+    ],
+    "q_spec_souffle": [
+     1491
+    ],
+    "A_gr": [
+     455
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 53,
+    "theta_ret_dim": 30,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 2829,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 455,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 2829,
+    "Q_sys_gr": [
+     2829
+    ],
+    "theta_max_ch": 53,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": -4.2,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 5356,
+    "Q_air_fr": -6772,
+    "q_max_tot": 2485,
+    "A_dess": 455,
+    "q_spec_tot": 1491,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 53
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 8169,
+    "Q_antigel": 1696,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -520,
+    "Q_froid_rec": -12369,
+    "theta_souf_mel": 25.5,
+    "theta_AN": [
+     8.7
+    ],
+    "q_souffle_max": [
+     221,
+     507
+    ],
+    "q_spec_souffle": [
+     221,
+     304.2
+    ],
+    "A_gr": [
+     934,
+     556
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -520,
+    "Rat_dess": [
+     0.30357142857142855,
+     0.6964285714285714
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 670.75,
+    "Rat_surf": [
+     0.30357142857142855,
+     0.6964285714285714
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.4207920792079208,
+     0.5792079207920792
+    ],
+    "Q_sys": -520,
+    "Q_sys_gr": [
+     -218.8118811881188,
+     -301.18811881188117
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 25.5,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 8169,
+    "Q_air_fr": -520,
+    "q_max_tot": 728,
+    "A_dess": 670.75,
+    "q_spec_tot": 525.2,
+    "Rat_q": [
+     0.4207920792079208,
+     0.5792079207920792
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1,
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 1767,
+    "Q_chaudHR": 2912,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -3578,
+    "Q_froid_rec": -16281,
+    "theta_souf_mel": 11,
+    "theta_AN": [
+     4.2
+    ],
+    "q_souffle_max": [
+     2629,
+     572,
+     167
+    ],
+    "q_spec_souffle": [
+     0,
+     0,
+     0
+    ],
+    "A_gr": [
+     751,
+     730,
+     315
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 55,
+    "theta_ret_dim": 57,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 1767,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.7805819477434679,
+     0.16983372921615203,
+     0.049584323040380046
+    ],
+    "A_dess_ch": 725.8147268408551,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.7805819477434679,
+     0.16983372921615203,
+     0.049584323040380046
+    ],
+    "Rat_bes_ch": [
+     0.7805819477434679,
+     0.16983372921615203,
+     0.049584323040380046
+    ],
+    "Rat_bes_fr": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys": 1767,
+    "Q_sys_gr": [
+     1379.288301662708,
+     300.09619952494063,
+     87.61549881235155
+    ],
+    "theta_max_ch": 55,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 11,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -3578,
+    "q_max_tot": 3368,
+    "A_dess": 725.8147268408551,
+    "q_spec_tot": 0,
+    "Rat_q": [
+     0.7805819477434679,
+     0.16983372921615203,
+     0.049584323040380046
+    ],
+    "theta_dep_extreme": 55
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     0
+    ],
+    "Q_prechaud": 8585,
+    "Q_antigel": 0,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -6825,
+    "Q_froid_rec": -11964,
+    "theta_souf_mel": 12.6,
+    "theta_AN": [
+     30.4
+    ],
+    "q_souffle_max": [
+     1512,
+     500
+    ],
+    "q_spec_souffle": [
+     453.6,
+     500
+    ],
+    "A_gr": [
+     175,
+     691
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -11964,
+    "Rat_dess": [
+     0.7514910536779325,
+     0.2485089463220676
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 303.2306163021869,
+    "Rat_surf": [
+     0.7514910536779325,
+     0.2485089463220676
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.47567114093959734,
+     0.5243288590604027
+    ],
+    "Q_sys": -11964,
+    "Q_sys_gr": [
+     -5690.9295302013425,
+     -6273.0704697986575
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 12.6,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -11964,
+    "q_max_tot": 2012,
+    "A_dess": 303.2306163021869,
+    "q_spec_tot": 953.6,
+    "Rat_q": [
+     0.47567114093959734,
+     0.5243288590604027
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0
+    ],
+    "Q_prechaud": 1794,
+    "Q_antigel": 1164,
+    "Q_chaudHR": 2463,
+    "Q_chaud_rec": 14767,
+    "Q_prefroid": -5119,
+    "Q_froid_rec": -3836,
+    "theta_souf_mel": 28.1,
+    "theta_AN": [
+     2
+    ],
+    "q_souffle_max": [
+     1944
+    ],
+    "q_spec_souffle": [
+     1944
+    ],
+    "A_gr": [
+     448
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 56,
+    "theta_ret_dim": 55,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 4257,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 448,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 4257,
+    "Q_sys_gr": [
+     4257
+    ],
+    "theta_max_ch": 56,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 28.1,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 1794,
+    "Q_air_fr": -5119,
+    "q_max_tot": 1944,
+    "A_dess": 448,
+    "q_spec_tot": 1944,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 56
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 5323,
+    "Q_antigel": 0,
+    "Q_chaudHR": 1321,
+    "Q_chaud_rec": 4762,
+    "Q_prefroid": -8090,
+    "Q_froid_rec": -5446,
+    "theta_souf_mel": 7.9,
+    "theta_AN": [
+     12.5
+    ],
+    "q_souffle_max": [
+     2358,
+     2600
+    ],
+    "q_spec_souffle": [
+     2358,
+     780
+    ],
+    "A_gr": [
+     488,
+     478
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 62,
+    "theta_ret_dim": 51,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 0,
+    "Q_sys_ch": 1321,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.4755949979830577,
+     0.5244050020169423
+    ],
+    "A_dess_ch": 482.7559499798306,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.4755949979830577,
+     0.5244050020169423
+    ],
+    "Rat_bes_ch": [
+     0.751434034416826,
+     0.248565965583174
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 1321,
+    "Q_sys_gr": [
+     992.6443594646272,
+     328.35564053537286
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 7.9,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 5323,
+    "Q_air_fr": -8090,
+    "q_max_tot": 4958,
+    "A_dess": 482.7559499798306,
+    "q_spec_tot": 3138,
+    "Rat_q": [
+     0.751434034416826,
+     0.248565965583174
+    ],
+    "theta_dep_extreme": 71
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-flow",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0,
+     0
+    ],
+    "Q_prechaud": 8818,
+    "Q_antigel": 2897,
+    "Q_chaudHR": 2859,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -1714,
+    "Q_froid_rec": -14658,
+    "theta_souf_mel": 27.4,
+    "theta_AN": [
+     0
+    ],
+    "q_souffle_max": [
+     2713,
+     1981,
+     972
+    ],
+    "q_spec_souffle": [
+     2713,
+     1188.6,
+     972
+    ],
+    "A_gr": [
+     885,
+     700,
+     264
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -14658,
+    "Rat_dess": [
+     0.4788210377691493,
+     0.34962936816096013,
+     0.17154959406989057
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 713.7862689728204,
+    "Rat_surf": [
+     0.4788210377691493,
+     0.34962936816096013,
+     0.17154959406989057
+    ],
+    "Rat_bes_ch": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.5566726854891662,
+     0.24388542350623768,
+     0.1994418910045962
+    ],
+    "Q_sys": -14658,
+    "Q_sys_gr": [
+     -8159.708223900197,
+     -3574.872537754432,
+     -2923.419238345371
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 27.4,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -14658,
+    "q_max_tot": 5666,
+    "A_dess": 713.7862689728204,
+    "q_spec_tot": 4873.6,
+    "Rat_q": [
+     0.5566726854891662,
+     0.24388542350623768,
+     0.1994418910045962
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1
+    ],
+    "Q_prechaud": 8049,
+    "Q_antigel": 134,
+    "Q_chaudHR": 2268,
+    "Q_chaud_rec": 18269,
+    "Q_prefroid": -5766,
+    "Q_froid_rec": -694,
+    "theta_souf_mel": 15.1,
+    "theta_AN": [
+     23.2
+    ],
+    "q_souffle_max": [
+     1246
+    ],
+    "q_spec_souffle": [
+     1246
+    ],
+    "A_gr": [
+     409
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 72,
+    "theta_ret_dim": 41,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 409,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 0,
+    "Q_sys_gr": [
+     0
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 15.1,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 18269,
+    "Q_air_fr": -694,
+    "q_max_tot": 1246,
+    "A_dess": 409,
+    "q_spec_tot": 1246,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 72
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "0",
+    "id_chaudHR": "1",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1,
+     1
+    ],
+    "Q_prechaud": 4511,
+    "Q_antigel": 387,
+    "Q_chaudHR": 1378,
+    "Q_chaud_rec": 5907,
+    "Q_prefroid": -881,
+    "Q_froid_rec": -11911,
+    "theta_souf_mel": 8.5,
+    "theta_AN": [
+     -6.5
+    ],
+    "q_souffle_max": [
+     2213,
+     2794
+    ],
+    "q_spec_souffle": [
+     663.9,
+     838.2
+    ],
+    "A_gr": [
+     1447,
+     1045
+    ],
+    "id_gest": "constant-departure",
+    "theta_dep_dim": 40,
+    "theta_ret_dim": 39,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 5889,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.4419812262832035,
+     0.5580187737167965
+    ],
+    "A_dess_ch": 1222.6764529658478,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.4419812262832035,
+     0.5580187737167965
+    ],
+    "Rat_bes_ch": [
+     0.4419812262832035,
+     0.5580187737167965
+    ],
+    "Rat_bes_fr": [
+     0,
+     0
+    ],
+    "Q_sys": 5889,
+    "Q_sys_gr": [
+     2602.8274415817855,
+     3286.1725584182145
+    ],
+    "theta_max_ch": 40,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 8.5,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 4511,
+    "Q_air_fr": -881,
+    "q_max_tot": 5007,
+    "A_dess": 1222.6764529658478,
+    "q_spec_tot": 1502.1,
+    "Rat_q": [
+     0.4419812262832035,
+     0.5580187737167965
+    ],
+    "theta_dep_extreme": 40
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     1
+    ],
+    "Q_prechaud": 1057,
+    "Q_antigel": 1898,
+    "Q_chaudHR": 2976,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -6931,
+    "Q_froid_rec": -14702,
+    "theta_souf_mel": 24.5,
+    "theta_AN": [
+     19.1
+    ],
+    "q_souffle_max": [
+     130
+    ],
+    "q_spec_souffle": [
+     39
+    ],
+    "A_gr": [
+     148
+    ],
+    "id_gest": "outdoor-temperature",
+    "theta_dep_dim": 36,
+    "theta_ret_dim": 48,
+    "dtheta_em_dim": 10
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 1898,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     1
+    ],
+    "A_dess_ch": 148,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     1
+    ],
+    "Rat_bes_ch": [
+     1
+    ],
+    "Rat_bes_fr": [
+     0
+    ],
+    "Q_sys": 1898,
+    "Q_sys_gr": [
+     1898
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 19.1,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 1057,
+    "Q_air_fr": -6931,
+    "q_max_tot": 130,
+    "A_dess": 148,
+    "q_spec_tot": 39,
+    "Rat_q": [
+     1
+    ],
+    "theta_dep_extreme": 36
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "variable-temperature",
+    "id_type": "none",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     0,
+     0
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 523,
+    "Q_chaudHR": 0,
+    "Q_chaud_rec": 0,
+    "Q_prefroid": -1527,
+    "Q_froid_rec": -15165,
+    "theta_souf_mel": 23.8,
+    "theta_AN": [
+     24.5
+    ],
+    "q_souffle_max": [
+     292,
+     996
+    ],
+    "q_spec_souffle": [
+     175.2,
+     996
+    ],
+    "A_gr": [
+     1148,
+     963
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -15165,
+    "Rat_dess": [
+     0.2267080745341615,
+     0.7732919254658385
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 1004.9409937888199,
+    "Rat_surf": [
+     0.2267080745341615,
+     0.7732919254658385
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.14959016393442623,
+     0.8504098360655737
+    ],
+    "Q_sys": -15165,
+    "Q_sys_gr": [
+     -2268.534836065574,
+     -12896.465163934427
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 23.8,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -15165,
+    "q_max_tot": 1288,
+    "A_dess": 1004.9409937888199,
+    "q_spec_tot": 1171.2,
+    "Rat_q": [
+     0.14959016393442623,
+     0.8504098360655737
+    ],
+    "theta_dep_extreme": 7
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "balanced",
+    "id_type": "water",
+    "id_prechaud": "1",
+    "id_antigel": "1",
+    "id_chaudHR": "0",
+    "id_prefroid": "0",
+    "i_relance_gr": [
+     0,
+     0,
+     1
+    ],
+    "Q_prechaud": 0,
+    "Q_antigel": 1551,
+    "Q_chaudHR": 1880,
+    "Q_chaud_rec": 10611,
+    "Q_prefroid": -8094,
+    "Q_froid_rec": -13034,
+    "theta_souf_mel": 25.6,
+    "theta_AN": [
+     28,
+     -7.3
+    ],
+    "q_souffle_max": [
+     2702,
+     2414,
+     2820
+    ],
+    "q_spec_souffle": [
+     810.6,
+     1448.4,
+     2820
+    ],
+    "A_gr": [
+     749,
+     547,
+     1151
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 79,
+    "theta_ret_dim": 51,
+    "dtheta_em_dim": 20
+   },
+   "expect": {
+    "id_fonction_ch": 1,
+    "id_fonction_fr": 0,
+    "i_relance": 1,
+    "Q_sys_ch": 1551,
+    "Q_sys_fr": 0,
+    "Rat_dess": [
+     0.3404737903225806,
+     0.3041834677419355,
+     0.3553427419354839
+    ],
+    "A_dess_ch": 830.4027217741935,
+    "A_dess_fr": 0,
+    "Rat_surf": [
+     0.3404737903225806,
+     0.3041834677419355,
+     0.3553427419354839
+    ],
+    "Rat_bes_ch": [
+     0.15959834613112817,
+     0.28517424689899584,
+     0.5552274069698759
+    ],
+    "Rat_bes_fr": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys": 1551,
+    "Q_sys_gr": [
+     247.5370348493798,
+     442.3052569403426,
+     861.1577082102776
+    ],
+    "theta_max_ch": 71,
+    "theta_min_fr": 100,
+    "theta_i_aval_eq": 25.6,
+    "theta_room": 20
+   },
+   "intermediate": {
+    "Q_air_ch": 0,
+    "Q_air_fr": -8094,
+    "q_max_tot": 7936,
+    "A_dess": 830.4027217741935,
+    "q_spec_tot": 5079,
+    "Rat_q": [
+     0.15959834613112817,
+     0.28517424689899584,
+     0.5552274069698759
+    ],
+    "theta_dep_extreme": 71
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_ventilation": "constant",
+    "id_type": "water",
+    "id_prechaud": "0",
+    "id_antigel": "0",
+    "id_chaudHR": "0",
+    "id_prefroid": "1",
+    "i_relance_gr": [
+     1,
+     1
+    ],
+    "Q_prechaud": 7453,
+    "Q_antigel": 2147,
+    "Q_chaudHR": 2058,
+    "Q_chaud_rec": 444,
+    "Q_prefroid": -5387,
+    "Q_froid_rec": -8138,
+    "theta_souf_mel": 25.5,
+    "theta_AN": [
+     18.3
+    ],
+    "q_souffle_max": [
+     2698,
+     95
+    ],
+    "q_spec_souffle": [
+     1618.8,
+     95
+    ],
+    "A_gr": [
+     642,
+     472
+    ],
+    "id_gest": "constant-return",
+    "theta_dep_dim": 7,
+    "theta_ret_dim": 12,
+    "dtheta_em_dim": -5
+   },
+   "expect": {
+    "id_fonction_ch": 0,
+    "id_fonction_fr": 1,
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -5387,
+    "Rat_dess": [
+     0.9659863945578231,
+     0.034013605442176874
+    ],
+    "A_dess_ch": 0,
+    "A_dess_fr": 636.2176870748299,
+    "Rat_surf": [
+     0.9659863945578231,
+     0.034013605442176874
+    ],
+    "Rat_bes_ch": [
+     0,
+     0
+    ],
+    "Rat_bes_fr": [
+     0.9445676274944568,
+     0.05543237250554324
+    ],
+    "Q_sys": -5387,
+    "Q_sys_gr": [
+     -5088.385809312638,
+     -298.61419068736143
+    ],
+    "theta_max_ch": 0,
+    "theta_min_fr": 7,
+    "theta_i_aval_eq": 25.5,
+    "theta_room": 26
+   },
+   "intermediate": {
+    "Q_air_ch": 7453,
+    "Q_air_fr": -5387,
+    "q_max_tot": 2793,
+    "A_dess": 636.2176870748299,
+    "q_spec_tot": 1713.8,
+    "Rat_q": [
+     0.9445676274944568,
+     0.05543237250554324
+    ],
+    "theta_dep_extreme": 7
+   }
+  }
+ ]
+}

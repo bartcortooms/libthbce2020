@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 237 |
-| Contradictions | Two places in the text disagree | 826 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1146 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 508 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 238 |
+| Contradictions | Two places in the text disagree | 830 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1152 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 511 |
 
 ## Errors
 
@@ -987,6 +987,17 @@ Status: No official answer known.
 In 2012: Page 627 prints the same 4.
 
 Status: The text itself settles it.
+
+### Is the area that a unit serves the sum of its groups, or their average?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `area-of-several-groups` · Eq. 943, p. 616, against its words and Table 103, p. 613
+
+- `as-printed` **(chosen)**: The average of the groups, weighted by their flows. Two groups of 100 m² with the same flow count as 100 m².
+- `sum`: The sum of the areas of the groups.
+
+In 2012: The same equation (Eq. 1000, p. 597).
+
+Status: No official answer known. No effect with one group.
 
 ### In which unit is Pcond_dispo, and how is it compared with a heat in Wh?
 
@@ -5521,7 +5532,7 @@ Status: No official answer known.
 - `floor-area` **(chosen)**: Per square metre of useful floor area.
 - `equipment`: By the number of pieces of equipment, such as the bedrooms of a hotel. No amount per bedroom is printed.
 
-In 2012: The table of scenarios counts litres per bedroom for hotels, so the sentence on p. 19 looks like a remnant.
+In 2012: The table of scenarios counts litres per bedroom for the night part of hotels, so the sentence on p. 19 looks like a remnant.
 
 Status: The table settles it.
 
@@ -5530,7 +5541,7 @@ Status: The table settles it.
 [Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `weekly-total-of-the-key` · Eq. 46, p. 62, and §9.6.3.4, p. 1057, against the workbook of 29 April 2026, one sheet per use
 
 - `as-given` **(chosen)**: Use the values of the workbook as they are.
-- `scaled`: Divide each value by the total of its week before passing it on.
+- `scaled`: Divide each hourly share of the workbook by the total of the ordinary week, before zone-schedules multiplies it by the factor of the week. Do not divide ah itself, because that takes the factor out again.
 
 Status: No official answer known. The difference is at most 0.3 %.
 
@@ -5635,6 +5646,17 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does half of the electricity of the pump warm the rooms, or none, as for the other shared pipes?
+
+[Heat or cold lost by the pipes to an air handling unit, and electricity of their pump](components/losses-of-the-pipes-to-an-air-handling-unit.yaml), `share-of-the-pump` · Table 105, p. 620, and Eq. 879, p. 586, against p. 608
+
+- `half` **(chosen)**: Half, as for the pipes of a group.
+- `none`: None, as for the other pipes that several groups share.
+
+In 2012: The same value in the table (p. 601).
+
+Status: No official answer known.
+
 ### Is a pipe in the insulation outside the heated volume if it lies nearer to the rooms, as the caption of the last drawing says?
 
 [Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `caption-of-the-last-drawing` · Figure 101, n°4, p. 624, against its caption, the rule on p. 623 and Figure 99, n°5
@@ -5643,6 +5665,40 @@ Status: No official answer known.
 - `as-the-caption`: Yes. With a, the thickness on the side of the rooms, smaller than b, the pipe is outside.
 
 Status: No official correction known. The rule in words and two drawings agree.
+
+### A variable unit calculates its hour a second time if the rooms need heat or cold. Does the heat against frost come from the first or from the second calculation?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `frost-heat-of-which-run` · Eq. 940, p. 615, and Table 103, p. 611, against pp. 358 and 389, and Eq. 598, p. 393
+
+- `second` **(chosen)**: From the second if there was one, otherwise from the first. Pass that value.
+- `first`: Always from the first. Pass that value.
+- `weighted`: Both, the second for the part of the hour in which a unit with variable flow runs for the rooms (τCH/FR), and the first for the rest. Pass that sum.
+
+In 2012: One equation for all units (Eq. 997, p. 596), with no mark of a second calculation.
+
+Status: No official answer known. No effect on balanced and constant units.
+
+### Which highest flow counts for a unit with constant flow and temperature?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `flow-of-a-constant-unit` · The heading above Eq. 942, p. 615, against Table 103, p. 611
+
+- `while-it-heats-or-cools` **(chosen)**: The one of Eq. 942, as for the variable units.
+- `highest-specific-flow`: The one of Eq. 941, as for balanced ventilation.
+
+In 2012: The headings follow the table, CTA DAC for the first equation and CTA DAV for the second (Eqs. 998 and 999, p. 596).
+
+Status: No official answer known. No effect with one group.
+
+### Is the extreme temperature of the network that of the departure, or the average of departure and return?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `departure-or-average` · Eqs. 953 and 956, p. 618, against Eqs. 900 and 910, pp. 597 and 600
+
+- `departure` **(chosen)**: That of the departure.
+- `average`: The average, half the difference away from it, as for the other shared networks.
+
+In 2012: The same equations (Eqs. 1010 and 1013, p. 599). There the other shared networks had the departure too (Eq. 962, p. 580).
+
+Status: No official answer known.
 
 ### Does the standby electricity count as heat given to the rooms, also if nobody asks for heat?
 
@@ -14804,6 +14860,16 @@ Status: No official answer known.
 
 Status: The text itself settles it.
 
+### Does a group without any tap have this need, in a building that has hot water elsewhere?
+
+[Hot water that an office, hotel, school or shop needs in one hour](components/hot-water-needs-of-other-uses.yaml), `group-without-taps` · p. 1045, with p. 1046 and Eq. 1682, p. 1055, and sheet 9.24, p. 1294
+
+- `need-stands` **(chosen)**: Yes. Give the group an emitter without losses of its own, supplied by the hot water of the building. For the taps that it does not have, take economical mixer taps, as p. 1294 does in a building without hot water. That is our inference too.
+- `no-need`: No. Do not run this component for it.
+- `assumed-heaters`: Yes, and it is supplied by the water heaters of sheet 9.24.
+
+Status: No official answer known. A program should tell the user.
+
 ### Does a second tested cell keep its value, or is the whole table calculated from the pivot?
 
 [Where a hybrid heat pump leaves the hot water to its boiler](components/hot-water-table-of-a-hybrid-heat-pump.yaml), `entered-cells-beside-the-pivot` · Aims 1 and 2 and the last kind of test, p. 1432, with step 2, p. 1433
@@ -15028,6 +15094,26 @@ Status: No official answer known. Two judges who read only the pages chose the s
 
 Status: No official answer known.
 
+### Which temperature of the rooms counts for the space through which the pipes outside the heated volume run?
+
+[Heat or cold lost by the pipes to an air handling unit, and electricity of their pump](components/losses-of-the-pipes-to-an-air-handling-unit.yaml), `temperature-behind-the-space-outside` · Eqs. 876 and 883, pp. 586 and 587, with the note on p. 622
+
+- `conventional` **(chosen)**: 20 °C if the network heats and 26 °C if it cools, as for the pipes inside.
+- `real`: The temperature of the rooms in this hour.
+
+In 2012: The same note (p. 603).
+
+Status: No official answer known. No effect outdoors.
+
+### Which part of the electricity of the pump counts for each group?
+
+[Heat or cold lost by the pipes to an air handling unit, and electricity of their pump](components/losses-of-the-pipes-to-an-air-handling-unit.yaml), `pump-of-each-group` · Eq. 2505, p. 1390, with Eqs. 944 to 948, p. 616, and Eq. 1750, p. 1081
+
+- `by-the-highest-flow` **(chosen)**: Its share in the highest flows, as for the losses.
+- `by-the-demand`: Its share in the demand of this hour. Multiply W_aux by Rat_bes_ch or Rat_bes_fr of pipes-to-an-air-handling-unit.
+
+Status: No official answer known. The sum over the groups is the same.
+
 ### Is a pipe on the warm side of the insulation always inside, also if other layers resist more than the insulation?
 
 [Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `position-beside-the-insulation` · The two sentences on p. 623 about pipes in walls, with Figure 98, p. 623, and Figure 100, n°1, p. 624
@@ -15083,6 +15169,39 @@ Status: No official answer known.
 - `between-the-two`: In between, by the part of the resistance on each side. For the open air, b_therm would be R_1 / R_paroi.
 
 Status: No official answer known. It changes no result here.
+
+### What are the shares if the coils ask for heat but no air reaches a group?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `demand-without-air-in-the-rooms` · Eqs. 946 and 948, p. 616
+
+- `highest-flows` **(chosen)**: Those in the highest flows, as in an hour without demand.
+- `refuse`: Such an hour is refused.
+
+In 2012: The same equations (p. 597).
+
+Status: No official answer known.
+
+### The sheets on temperatures and losses to which the page refers need the temperature of the room. Which one is it for a unit with several groups?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `temperature-of-the-room` · pp. 617 and 618 with Eqs. 860 and 861, pp. 576 and 577, and the note on p. 622
+
+- `conventional` **(chosen)**: 20 °C for a network that heats and 26 °C for one that cools.
+- `air-at-the-coils`: The temperature of the air that the coils warm or cool, theta_i_aval_eq.
+
+In 2012: The sheets refer to each other in the same way (pp. 598 and 599).
+
+Status: No official answer known. It changes the losses of the pipes in every hour with flow, and the temperature of the water in hours without flow or with a departure that follows the weather.
+
+### What holds for pipes that carry warm water in winter and cold water in summer?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `network-that-heats-and-cools` · Eq. 937, p. 615, with Table 104, p. 617
+
+- `two-networks` **(chosen)**: Describe them twice, once for heating and once for cooling.
+- `one-network`: One network with both functions.
+
+In 2012: The same table (p. 598).
+
+Status: The text settles it.
 
 ### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
 
@@ -24423,6 +24542,39 @@ Status: The text settles it.
 - `by-the-resistances`: The rule with the resistances. The pipe is then inside if the outer wall resists more than its insulation, such as thick aerated concrete. Enter wall.
 
 Status: No official answer known. Uncertain.
+
+### Does a variable unit ask for heat to moisten the air?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `moistening-in-a-variable-unit` · Eq. 940, p. 615, with p. 380
+
+- `no` **(chosen)**: No. Eq. 940 has no term for it.
+- `yes`: Yes, as in the other units.
+
+In 2012: One equation for all units (Eq. 997, p. 596).
+
+Status: The text settles it.
+
+### What is Qreq in the condition for the shares?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `demand-before-the-losses` · Eqs. 946 and 948 with the sentence above them, p. 616
+
+- `of-the-coils` **(chosen)**: The demand of the coils, Q_sys_ch and Q_sys_fr of this sheet.
+- `with-the-losses`: The demand with the losses of the pipes.
+
+In 2012: The same (p. 597).
+
+Status: The text settles it.
+
+### Which air does a machine without pipes warm or cool, the air before or behind the supply fan?
+
+[What the pipes to an air handling unit ask for, and which group counts for how much](components/pipes-to-an-air-handling-unit.yaml), `air-before-the-fan` · Eq. 951, p. 617, with Eq. 519, p. 380
+
+- `before` **(chosen)**: The air behind the mixing box, before the fan. For the coil against frost alone it is the fresh air (Eq. 952), in both options.
+- `behind`: The air behind the fan, which is a little warmer.
+
+In 2012: The same convention (p. 598).
+
+Status: The text settles it.
 
 ### Is a radiator on standby only without a demand, or also with a demand up to its standby power?
 

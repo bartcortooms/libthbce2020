@@ -69,6 +69,7 @@ things:
     runs: { joule-generator: [hot-water] }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are electric radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }

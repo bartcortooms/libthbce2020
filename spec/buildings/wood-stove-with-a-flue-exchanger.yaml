@@ -51,15 +51,15 @@ things:
     runs: { joule-generator: [heating] }
   stove-network:
     is: 'the fictitious network of the stove'
-    part_of: stove-generation
+    part_of: [stove-generation, group]
     runs: { pipes-between-groups: all }
   exchanger-network:
     is: 'the fictitious network of the exchanger'
-    part_of: exchanger-generation
+    part_of: [exchanger-generation, group]
     runs: { pipes-between-groups: all }
   electric-network:
     is: 'the fictitious network of the electric heaters'
-    part_of: electric-generation
+    part_of: [electric-generation, group]
     runs: { pipes-between-groups: all }
   stove-in-the-day-rooms:
     is: 'the stove as the emitter of the day rooms, where it stands'
@@ -117,6 +117,7 @@ things:
     words: [emitter-in-the-remaining-rooms, rooms-without-air-from-the-flue]
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }

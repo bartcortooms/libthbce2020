@@ -1,7 +1,7 @@
 # What of Annexe III is covered
 
 <!-- summary: written by tools/coverage.py -->
-**2,618 of 3,387 equation numbers are cited (about 77 %). 3 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,640 of 3,387 equation numbers are cited (about 78 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
 <!-- end -->
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026.
@@ -59,12 +59,12 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.3 | Water balance of the air | 543–550 | 9 of 10 | [exchanger-for-cooling-with-the-ground](components/exchanger-for-cooling-with-the-ground.yaml), [water-balance-of-a-group](components/water-balance-of-a-group.yaml), [water-balance-with-drying](components/water-balance-with-drying.yaml) | 1 | – | – | The mean humidity of the hour, which Table 89 names and no equation gives. |
 | 8.4 | Running seasons of the systems | 551–555 | 5 of 5 | [running-season-of-a-group](components/running-season-of-a-group.yaml), [season-of-a-generation](components/season-of-a-generation.yaml), [season-of-a-network](components/season-of-a-network.yaml) | – | – | – | – |
 | 8.5 | Restart after a pause (*relance*) | 556–561 | 5 of 6 | [restart-of-heating](components/restart-of-heating.yaml) | – | 849 | – | Eq. 849, the restart of a central unit that serves several groups. |
-| 8.7 | Control of the pipes of a group | 569–580 | 19 of 22 | [temperatures-of-the-cooling-pipes](components/temperatures-of-the-cooling-pipes.yaml), [temperatures-of-the-heating-pipes](components/temperatures-of-the-heating-pipes.yaml) | 2 | – | 853 | The checks and the zero results that link these pipes to the rest (852, 853). The components say them in words. |
-| 8.8 | Heat losses of the pipes of a group | 581–587 | 14 of 16 | [losses-of-the-cooling-pipes](components/losses-of-the-cooling-pipes.yaml), [losses-of-the-heating-pipes](components/losses-of-the-heating-pipes.yaml) | 1 | – | 872 | The case without a water network (872, 873), where the demand passes unchanged. |
+| 8.7 | Control of the pipes of a group | 569–580 | 20 of 22 | [temperatures-of-the-cooling-pipes](components/temperatures-of-the-cooling-pipes.yaml), [temperatures-of-the-heating-pipes](components/temperatures-of-the-heating-pipes.yaml) | 2 | – | – | The checks and the zero results that link these pipes to the rest (852, 853). The components say them in words. |
+| 8.8 | Heat losses of the pipes of a group | 581–587 | 15 of 16 | [losses-of-the-cooling-pipes](components/losses-of-the-cooling-pipes.yaml), [losses-of-the-heating-pipes](components/losses-of-the-heating-pipes.yaml), [losses-of-the-pipes-to-an-air-handling-unit](components/losses-of-the-pipes-to-an-air-handling-unit.yaml) | 1 | – | – | The case without a water network (872, 873), where the demand passes unchanged. |
 | 8.9 | Control of the pipes between groups | 588–602 | 25 of 31 | [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | 6 | – | – | Coils in the supply air (899), and pipes of air handling units. |
 | 8.10 | Pipes between groups | 603–609 | 18 of 18 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [balanced-ventilation-with-recirculated-air](components/balanced-ventilation-with-recirculated-air.yaml), [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | – | – | – | – |
-| 8.11 | Control of the pipes to air handling units | 610–618 | 0 of 20 | – | – | – | 937–956 | Nothing written yet. |
-| 8.12 | Pipes to air handling units | 619–622 | none | – | – | – | – | Nothing written yet. The sheet has no equations of its own and refers to 8.8. |
+| 8.11 | Control of the pipes to air handling units | 610–618 | 20 of 20 | [pipes-to-an-air-handling-unit](components/pipes-to-an-air-handling-unit.yaml) | – | – | – | All of 937–956 are cited. 946 and 948 are read as the shares of the demand; the frost coil, the humidifier and the averaged area are readings of the component. |
+| 8.12 | Pipes to air handling units | 619–622 | none | [losses-of-the-pipes-to-an-air-handling-unit](components/losses-of-the-pipes-to-an-air-handling-unit.yaml) | – | – | – | The sheet has no equations of its own and refers to 8.8. |
 | 8.13 | Pipes inside or outside the heated volume | 623–625 | none | [pipes-inside-or-outside](components/pipes-inside-or-outside.yaml) | – | – | – | Rules and drawings to classify pipes, without numbered equations. |
 | 8.15 | Heat pumps on a water loop (*boucle d’eau*) | 632–646 | 17 of 21 | [balance-of-a-water-loop](components/balance-of-a-water-loop.yaml), [cooling-tower-on-a-water-loop](components/cooling-tower-on-a-water-loop.yaml), [demand-on-heat-pumps-of-a-water-loop](components/demand-on-heat-pumps-of-a-water-loop.yaml) | 4 | – | – | The other numbers are steps without a result, such as whether the machines heat or cool. Machines that heat and cool at once on a loop, and a heat network as its heater, are left out. |
 | 8.16 | Transfer between rooms by VRF units (*DRV*) and heat pumps that heat and cool | 647–652 | 2 of 2 | [heat-moved-between-rooms](components/heat-moved-between-rooms.yaml) | – | – | – | – |
@@ -166,8 +166,8 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,618 are cited by at least one of the 307 components.
-- Of the others, 491 repeat another equation or need no calculation, 45 are missing, and nobody has sorted 261. A number on two sheets counts twice here.
+- 2,640 are cited by at least one of the 309 components.
+- Of the others, 491 repeat another equation or need no calculation, 45 are missing, and nobody has sorted 239. A number on two sheets counts twice here.
 <!-- end -->
 
 [tools/coverage.py](tools/coverage.py) writes the table and the counts from `eq` in the components that have a row in [STATUS.md](STATUS.md), and from [sheets.yaml](sheets.yaml), which has the numbers at the right margin of the PDF’s text, sheet by sheet.

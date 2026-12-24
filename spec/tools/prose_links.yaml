@@ -11,7 +11,6 @@ goes-to:
   demand-on-shared-solar-tanks > recovered-losses: 'The sentence is about Rat_surf of another component'
   demand-shares-of-a-generation > demand-of-a-group-on-the-generators: 'The sentence compares the two results. That component finds its own from the demand'
   ducts-for-extra-ventilation > extra-ventilation: 'extra-ventilation says in which hours the flow counts. The flow itself goes to the component of the system'
-  energy-of-a-generation-by-group > energy-use-of-a-zone-or-building: 'The links go around it, which is right for one group and for the whole building. For one of several groups the caller puts it in the place of the energy of the generation'
   gas-engine-heat-pump-power-tables > gas-engine-heat-pump-at-full-load: 'The tables are linked. Pabs_p goes to the other component of the sentence'
   grey-water-recovery > hot-water-needs: 'It takes the place of a result of that component. The link is at the pipes that follow'
   ground-duct > balanced-ventilation-of-a-dwelling: 'It replaces theta_ext in two equations only, and that input serves others too. So a link would change more than the page does'
@@ -22,6 +21,8 @@ goes-to:
   heat-pump-in-an-hour > heat-pump-source-pumps: 'By way of source-electricity-by-use, which is linked'
   heat-pump-water-heater-data > heat-pump-performance-table: 'The sentence says what to enter in heat-pump-part-load-data, which is linked'
   legal-time > monthly-needs-of-a-group: 'IMOIS chooses the hours of the month. It is no input there'
+  losses-of-the-pipes-to-an-air-handling-unit > pipes-to-an-air-handling-unit: 'The sentence says with which share of that component another one multiplies'
+  losses-of-the-pipes-to-an-air-handling-unit > recovered-losses: 'The heat for the rooms and the share are linked. W_aux_dCTA goes to the other component of the sentence'
   losses-of-the-shared-cooling-pipes > cooling-pipes-between-groups: 'It takes the place of a result of that component. The links are at the takers'
   losses-of-the-shared-heating-pipes > pipes-between-groups: 'It takes the place of a result of that component. The links are at the takers'
   monthly-needs-of-a-group > bbio-of-a-group: 'The three needs are linked. SREF_gr goes to the other component of the sentence'
@@ -174,6 +175,8 @@ untaken:
       losses-of-the-cooling-pipes: [theta_moy, phi_pertes_hvc_ds]
       losses-of-the-heating-pipes: [theta_moy, phi_pertes_hvc_ds]
       losses-of-the-shared-cooling-pipes: [Mod_pertes, Mod_circ, phi_pertes_hvc_dp, W_aux]
+      losses-of-the-pipes-to-an-air-handling-unit: [phi_pertes_hvc, W_aux]
+      pipes-to-an-air-handling-unit: [id_fonction_fr, Rat_dess]
       losses-of-the-shared-heating-pipes: [Mod_pertes, Mod_circ, phi_pertes_hvc_dp, W_aux]
       low-pressure-extract-fan: [T_extr1]
       natural-and-hybrid-ventilation: [assistance, q_v_spec_rep, q_v_spec_souf]
@@ -330,7 +333,6 @@ untaken:
     results:
       compact-unit-in-an-hour: [phi_rejet]
       element-beside-a-backup-heat-pump: [Q_cef_3_50]
-      energy-of-a-generation-by-group: [Q_cef_gen_gr]
       extract-fan: [Cvent]
       gas-radiator: [Q_rest]
       heat-from-cold-rooms: [Q_rest, Q_cef_ecs]

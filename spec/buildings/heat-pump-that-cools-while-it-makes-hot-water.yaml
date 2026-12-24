@@ -36,6 +36,7 @@ things:
     runs: { heat-pump-air-source: all, heat-pump-at-full-load: [cooling], heat-pump-in-an-hour: [cooling], demand-on-a-machine-that-cools: all, source-electricity-by-use: all, heat-pump-air-source-fans: all, demand-shares-of-a-generation: [cooling], cold-from-making-hot-water-data: all, cold-from-making-hot-water: all }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }

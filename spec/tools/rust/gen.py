@@ -498,7 +498,8 @@ class Gen:
                 # one word for all sources, or one for each: that whose index is what the source is given for
                 collect = item.get('collect') or {'': ''}
                 how, what = ('sum', collect['sum']) if 'sum' in collect else next(iter(collect.items()))
-                own = {} if len(collect) == 1 else {l: [w for w, index in collect.items() if index == self.per_of(l)] for l in links}
+                what = ' '.join(what) if isinstance(what, list) else what
+                own = {} if len(collect) == 1 else {l: [w for w, index in collect.items() if self.per_of(l) in (index if isinstance(index, list) else [index])] for l in links}
                 if any(w not in ([how], ['each'], []) for w in own.values()):
                     raise Untranslatable(f'{n}: collect joins its sources in ways that cannot stand together')
                 apart = [l.split('.')[0] for l, w in own.items() if w == ['each']]

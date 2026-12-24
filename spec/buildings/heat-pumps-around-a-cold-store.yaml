@@ -29,6 +29,7 @@ things:
     runs: { cold-store-demand-on-the-co2-heat-pump: [hot-water, heating], heat-pump-performance-table: all, heat-pump-part-load-data: [hot-water], heat-pump-air-source: all, heat-pump-at-full-load: [hot-water, heating], cold-store-co2-heat-pump: all }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }

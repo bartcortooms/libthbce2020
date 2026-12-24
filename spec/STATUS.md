@@ -125,7 +125,9 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 1 of 29, without effect | Python, agrees | Has none |
 | [loop-heater-with-computers](components/loop-heater-with-computers.yaml) | 3152–3157 | One reader, 29 cases | Yes, then corrected | 0 | Python, agrees except on a refusal added later | Has none |
 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml) | 2892, 2894–2897 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [losses-of-the-pipes-to-an-air-handling-unit](components/losses-of-the-pipes-to-an-air-handling-unit.yaml) | 853, 872, 874–887; repeats 1996 | One reader, 20 cases | Yes, then corrected | 4 of 361, limits | Python, agrees | Has none |
 | [pipes-inside-or-outside](components/pipes-inside-or-outside.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [pipes-to-an-air-handling-unit](components/pipes-to-an-air-handling-unit.yaml) | 937–956 | One reader, 55 cases | Yes, then corrected | 2 of 604, limits | Python, agrees except for one refusal added later | Has none |
 | [radiator-with-computers](components/radiator-with-computers.yaml) | 3134–3146 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [refrigeration-heat](components/refrigeration-heat.yaml) | None with a number | One reader, 145 cases | Yes, then corrected | 1 of 238 | Python, agrees | Has none |
 | [refrigeration-tank-draw](components/refrigeration-tank-draw.yaml) | None with a number | One reader, 128 cases | Yes, then corrected | 0 | Python, agrees | Has none |

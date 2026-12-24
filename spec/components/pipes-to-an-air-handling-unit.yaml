@@ -1,0 +1,299 @@
+id: pipes-to-an-air-handling-unit
+title: What the pipes to an air handling unit ask for, and which group counts for how much
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.11
+  sheet: 8.11 C-Dist-Gestion/régulation des réseaux de distribution des CTA
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit blows fresh air into one or more groups of rooms. Coils in it can warm the air, keep frost out of the heat exchanger, warm it for moistening, or cool it. These coils get their heat or cold from a boiler, a heat pump or a cooler, through pipes of their own or directly.
+  This component adds up what the coils on one network ask for in one hour. It also says how much of it counts for each group, and how warm the air is that the coils warm or cool.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each network of an air handling unit, after the components of the unit. A network either heats or cools. A unit has at most one network for each of the four services, and one network can have several of them (p. 615).
+  With id_type water, run temperatures-of-the-heating-pipes or temperatures-of-the-cooling-pipes next, with Q_sys_ch or Q_sys_fr as the demand of its one emitter and theta_room as the temperature of the room: sheet 8.11 refers to the sheet of those two for the flow and the temperatures (p. 617). With id_type none there are no pipes: an electric coil, or a heat pump that warms the air directly. Do not run them then.
+  In both cases run losses-of-the-pipes-to-an-air-handling-unit after that. It gives what the network asks of the generation, with its losses.
+  These networks are apart from all others (p. 568). For the generation each is one more shared network beside those of the emitters (p. 656).
+  The season of the network is that of the unit: see season-of-a-network.
+
+indexes:
+  group: { meaning: a group of rooms into which the unit blows air }
+  system: { meaning: 'a ventilation system on this unit, printed s, with its own fresh air. Mostly there is one' }
+
+constants:
+  theta_no_ch: { unit: degC, value: '0', eq: '949, 955', page: '617, 618', meaning: 'written as the highest temperature of a network that does not heat with water. It says nothing. The name is ours' }
+  theta_no_fr: { unit: degC, value: '100', eq: '950, 954', page: '617, 618', meaning: 'written as the lowest temperature of a network that does not cool with water. It says nothing. The name is ours' }
+  theta_vc_ch: { unit: degC, value: '20', table: '105', page: 620, meaning: conventional temperature around the pipes of a network that heats }
+  theta_vc_fr: { unit: degC, value: '26', table: '105', page: 620, meaning: the same for a network that cools }
+
+inputs:
+  type_ventilation: { unit: choice, one_of: [balanced, constant, variable-temperature, variable-flow], meaning: 'kind of unit, printed Type_ventilation_mecaniq: balanced ventilation (1), constant flow and temperature (2, CTA DAC), constant flow whose temperature follows the need of the rooms (3, DAC-TV), or a flow that follows it (4, DAV)' }
+  id_type: { unit: choice, one_of: [none, water], meaning: 'none (0) if the coil gives its heat or cold to the air directly, water (1) if pipes with water supply it (Table 103, p. 612). The words are ours' }
+  id_prechaud: { unit: choice, one_of: ['0', '1'], meaning: '1 if the network supplies the coil that warms the supply air' }
+  id_antigel: { unit: choice, one_of: ['0', '1'], meaning: '1 if it supplies the coil that keeps frost out of the heat exchanger' }
+  id_chaudHR: { unit: choice, one_of: ['0', '1'], meaning: '1 if it supplies the heat for moistening the air in winter' }
+  id_prefroid: { unit: choice, one_of: ['0', '1'], meaning: '1 if it supplies the coil that cools the supply air' }
+  i_relance_gr: { unit: '1', per: group, from: restart-of-heating.i_relance, meaning: '1 if a restart of heating or cooling is running in the group (Eq. 848, p. 561)' }
+  Q_prechaud: { unit: Wh, meaning: 'heat for the supply air (Eq. 523, p. 381), from the coils of the unit. It counts only for balanced and constant' }
+  Q_antigel: { unit: Wh, meaning: 'heat against frost (Eq. 508, p. 379), Q_ag of exchanger-of-an-air-unit, printed Qchaud,ag in Table 103. See the reading frost-heat-of-which-run' }
+  Q_chaudHR: { unit: Wh, meaning: 'heat for moistening the air (Eq. 529, p. 381), printed QHR there. It counts only for balanced and constant. See the reading moistening-in-a-variable-unit' }
+  Q_chaud_rec: { unit: Wh, meaning: 'heat that the unit gives to the air to heat the rooms (Eq. 599, p. 393), printed Qchaud(rec). It counts only for variable-temperature and variable-flow. 0 in an hour in which the rooms need no heat from it' }
+  Q_prefroid: { unit: Wh, meaning: 'cold for the supply air, zero or negative (Eq. 545, p. 383). It counts only for balanced and constant' }
+  Q_froid_rec: { unit: Wh, meaning: 'cold that the unit gives to the air to cool the rooms, with the drying, zero or negative (Eq. 611, p. 394), printed Qfroid(rec). It counts only for variable-temperature and variable-flow. 0 in an hour in which the rooms need no cold from it' }
+  theta_souf_mel: { unit: degC, meaning: 'temperature of the supply air behind the mixing box (Eqs. 515 and 517, p. 380), from supply-fan-of-an-air-unit. In a variable unit it is that of the second calculation of the hour, if there was one (p. 389)' }
+  theta_AN: { unit: degC, per: system, from: [ground-duct.theta_an, ground-water-loop.theta_an, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: flow-of-this-hour, ground-water-loop: flow-of-this-hour }, collect: { own: unit }, meaning: 'temperature of the fresh air as the system gets it, printed θAN. Without a ground duct or a ground water loop it is the outdoor air. In a variable unit it is that of the second calculation of the hour, if there was one (p. 389)' }
+  q_souffle_max: { unit: m**3/h, per: group, meaning: 'highest flow blown into the group by all systems on this unit. It does not change during the year. balanced: the highest specific flow, qsoufflé,max (Table 103, p. 611). Otherwise the flow while the unit heats or cools, qsoufflé,CH,max (Eq. 942). See the reading flow-of-a-constant-unit' }
+  q_spec_souffle: { unit: m**3/h, per: group, meaning: 'volume blown into the group in this hour by all systems on this unit, printed qspec_souffle (Table 103, p. 611). In a variable unit it is the flow of the second calculation of the hour, if there was one (p. 387)' }
+  A_gr: { unit: m**2, per: group, meaning: useful floor area of the group }
+  id_gest: { unit: choice, one_of: [constant-departure, constant-return, outdoor-temperature], meaning: 'what the control of the pipes keeps to (Table 103, p. 612), as in the components of the temperatures. outdoor-temperature is for heating only (p. 610) and refused for cooling. Otherwise no effect with none' }
+  theta_dep_dim: { unit: degC, meaning: 'design departure temperature. No effect with constant-return or none' }
+  theta_ret_dim: { unit: degC, meaning: 'design return temperature. It counts only with constant-return' }
+  dtheta_em_dim: { unit: K, meaning: 'design difference, departure less return. Positive for heating and negative for cooling, as in temperatures-of-the-cooling-pipes. As we read the page it counts only with constant-return, see the reading departure-or-average' }
+
+equations:
+  id_fonction_ch: { unit: '1', eq: '937', page: 615, is: "1 if id_prechaud == '1' or id_antigel == '1' or id_chaudHR == '1' else 0", meaning: 1 if the network heats }
+  id_fonction_fr: { unit: '1', eq: '937', page: 615, is: "1 if id_prefroid == '1' else 0", meaning: 1 if it cools }
+  i_relance: { unit: '1', eq: '938', page: 615, is: 'max_over(group, i_relance_gr)', meaning: 1 if a restart is running in at least one of the groups }
+  Q_air_ch: { unit: Wh, basis: 'The first term of Eqs. 939 and 940, p. 615', is: "Q_prechaud if type_ventilation == 'balanced' or type_ventilation == 'constant' else Q_chaud_rec", meaning: 'heat for the supply air in this kind of unit. The name is ours' }
+  Q_air_fr: { unit: Wh, basis: 'As Q_air_ch, for cold', is: "Q_prefroid if type_ventilation == 'balanced' or type_ventilation == 'constant' else Q_froid_rec", meaning: 'cold for the supply air. The name is ours' }
+  Q_sys_ch:
+    unit: Wh
+    eq: 939 and 940
+    page: 615
+    is: >
+      (Q_air_ch if id_prechaud == '1' else 0) + (Q_antigel if id_antigel == '1' else 0)
+      + (Q_chaudHR if id_chaudHR == '1' and (type_ventilation == 'balanced' or type_ventilation == 'constant') else 0)
+    meaning: 'heat that the coils ask of the network, before its losses. See the reading demand-before-the-losses'
+  Q_sys_fr: { unit: Wh, eq: 939 and 940, page: 615, is: "Q_air_fr if id_prefroid == '1' else 0", meaning: 'cold that the coil asks of it, zero or negative' }
+  q_max_tot: { unit: m**3/h, basis: 'The lower part of Eqs. 941 and 942, pp. 615 and 616', is: 'sum_over(group, q_souffle_max)', meaning: 'highest flows of all groups. The name is ours' }
+  Rat_dess: { unit: '1', per: group, eq: 941 and 942, page: '615, 616', is: q_souffle_max / q_max_tot, meaning: 'share of the group in the highest flows' }
+  A_dess: { unit: m**2, eq: '943', page: 616, is: 'sum_over(group, Rat_dess * A_gr)', meaning: 'average floor area of the groups, weighted by their highest flows. The page calls it the area that the network serves. See the reading area-of-several-groups' }
+  A_dess_ch: { unit: m**2, eq: '943', page: 616, is: id_fonction_ch * A_dess, meaning: 'the same if it heats, otherwise 0' }
+  A_dess_fr: { unit: m**2, eq: '943', page: 616, is: id_fonction_fr * A_dess, meaning: 'the same if it cools, otherwise 0' }
+  Rat_surf: { unit: '1', per: group, eq: '944', page: 616, is: Rat_dess, meaning: 'share of the group in the losses of the pipes' }
+  q_spec_tot: { unit: m**3/h, basis: 'The lower part of Eqs. 946 and 948, p. 616', is: 'sum_over(group, q_spec_souffle)', meaning: 'flow of this hour into all groups. The name is ours' }
+  Rat_q: { unit: '1', per: group, basis: 'The fraction in Eqs. 946 and 948, p. 616', is: 'q_spec_souffle / q_spec_tot if q_spec_tot > 0 and (Q_sys_ch > 0 or Q_sys_fr < 0) else Rat_dess', meaning: 'share of the group in the flow of this hour or, if the coils ask for nothing, in the highest flows. The name is ours. See the reading demand-without-air-in-the-rooms' }
+  Rat_bes_ch: { unit: '1', per: group, eq: 945 to 947, page: 616, is: id_fonction_ch * Rat_q, meaning: 'share of the group in the heat of this network, 0 if it cools' }
+  Rat_bes_fr: { unit: '1', per: group, eq: 945 to 948, page: 616, is: id_fonction_fr * Rat_q, meaning: 'share of the group in its cold, 0 if it heats' }
+  Q_sys: { unit: Wh, basis: 'Ours. One of the two is 0', is: Q_sys_ch + Q_sys_fr, meaning: 'heat, or cold as a negative number, that the coils ask of the network' }
+  Q_sys_gr: { unit: Wh, per: group, basis: 'Ours. The page gives the share only', is: (Rat_bes_ch + Rat_bes_fr) * Q_sys, meaning: the part of it that counts for the group }
+  theta_dep_extreme: { unit: degC, basis: 'The two cases of Eqs. 953 and 956, p. 618', is: "theta_ret_dim + dtheta_em_dim if id_gest == 'constant-return' else theta_dep_dim", meaning: 'departure temperature under design conditions. The name is ours' }
+  theta_max_ch: { unit: degC, eq: '949, 953, 955', page: '617, 618', is: "theta_dep_extreme if id_type == 'water' and id_fonction_ch == 1 else theta_no_ch", meaning: 'highest temperature of the network. 0 °C says that there is none. See the reading departure-or-average' }
+  theta_min_fr: { unit: degC, eq: '950, 954, 956', page: '617, 618', is: "theta_dep_extreme if id_type == 'water' and id_fonction_fr == 1 else theta_no_fr", meaning: 'lowest temperature of the network. 100 °C says that there is none' }
+  theta_i_aval_eq:
+    unit: degC
+    eq: 951 and 952
+    page: 617
+    is: "theta_souf_mel if id_prechaud == '1' or id_prefroid == '1' or id_chaudHR == '1' else min_over(system, theta_AN)"
+    meaning: 'temperature of the air that a machine on this network warms or cools, printed θi,aval,eq. See the reading air-before-the-fan. The page has it only for none. With water we calculate it too, and nothing uses it'
+  theta_room: { unit: degC, basis: 'Table 105, p. 620, and the note on p. 622', is: theta_vc_ch if id_fonction_ch == 1 else theta_vc_fr, meaning: 'temperature that takes the place of the room in the sheets to which the page refers. The name is ours. See the reading temperature-of-the-room' }
+
+outputs: [id_fonction_ch, id_fonction_fr, i_relance, Q_sys_ch, Q_sys_fr, Rat_dess, A_dess_ch, A_dess_fr, Rat_surf, Rat_bes_ch, Rat_bes_fr, Q_sys, Q_sys_gr, theta_max_ch, theta_min_fr, theta_i_aval_eq, theta_room]
+
+readings:
+  frost-heat-of-which-run:
+    kind: contradiction
+    question: A variable unit calculates its hour a second time if the rooms need heat or cold. Does the heat against frost come from the first or from the second calculation?
+    where: 'Eq. 940, p. 615, and Table 103, p. 611, against pp. 358 and 389, and Eq. 598, p. 393'
+    options:
+      second:
+        says: From the second if there was one, otherwise from the first. Pass that value.
+      first:
+        says: Always from the first. Pass that value.
+        effect: elsewhere
+        in: caller
+      weighted:
+        says: Both, the second for the part of the hour in which a unit with variable flow runs for the rooms (τCH/FR), and the first for the rest. Pass that sum.
+        effect: elsewhere
+        in: caller
+    chosen: second
+    because: >
+      Page 389 calculates the protection against frost again for such an hour, with the new flows, and p. 358 calls the second phase the one that describes how the unit really runs. Figure 72 there lists the electricity for this heat among its results. So the value of the hour is the new one.
+      For a unit with constant flow this is also what the air receives. A unit with variable flow runs for the rooms in a part of the hour only, and Eq. 598 counts the heat for the rooms for that part. There the weighted sum fits the balance better, and the page prints such sums for the fans (Eq. 614, p. 395). It prints none for the heat against frost, so we do not add one.
+      Against both, Eq. 940 marks the heat and the cold with (rec), and not the heat against frost. Table 103 too has one heat against frost and two of the others.
+    in_2012: One equation for all units (Eq. 997, p. 596), with no mark of a second calculation.
+    status: No official answer known. No effect on balanced and constant units.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: weighted
+      against: 'A unit with variable flow runs for the rooms in a part of the hour only. The sheet adds up both parts for the fans (Eq. 614, p. 395), and only such a sum gives exactly the heat that the air receives.'
+  moistening-in-a-variable-unit:
+    kind: wording
+    question: Does a variable unit ask for heat to moisten the air?
+    where: 'Eq. 940, p. 615, with p. 380'
+    options:
+      'no':
+        says: No. Eq. 940 has no term for it.
+      'yes':
+        says: Yes, as in the other units.
+        sets:
+          Q_sys_ch: "(Q_air_ch if id_prechaud == '1' else 0) + (Q_antigel if id_antigel == '1' else 0) + (Q_chaudHR if id_chaudHR == '1' else 0)"
+    chosen: 'no'
+    because: Page 380 says that the coil for warming the supply air and the moistening in winter are calculated only for balanced and constant units. So there is no such heat in a variable one.
+    in_2012: One equation for all units (Eq. 997, p. 596).
+    status: The text settles it.
+  demand-before-the-losses:
+    kind: wording
+    question: What is Qreq in the condition for the shares?
+    where: 'Eqs. 946 and 948 with the sentence above them, p. 616'
+    options:
+      of-the-coils:
+        says: The demand of the coils, Q_sys_ch and Q_sys_fr of this sheet.
+      with-the-losses:
+        says: The demand with the losses of the pipes.
+        effect: none
+        because: Pipes lose only while water flows, and it flows only if the coils ask for something.
+    chosen: of-the-coils
+    because: The symbol is in no table of the sheet. The sentence speaks of the need for heat or cold, and the losses are calculated later, in sheet 8.12.
+    in_2012: The same (p. 597).
+    status: The text settles it.
+  demand-without-air-in-the-rooms:
+    kind: gap
+    question: What are the shares if the coils ask for heat but no air reaches a group?
+    where: 'Eqs. 946 and 948, p. 616'
+    options:
+      highest-flows:
+        says: Those in the highest flows, as in an hour without demand.
+      refuse:
+        says: Such an hour is refused.
+        effect: not-calculated
+    chosen: highest-flows
+    because: The equations would divide 0 by 0. The page has no other ratio, and takes this one when there is nothing to divide. The case needs a unit that loses all its air through leaks of its ducts.
+    in_2012: The same equations (p. 597).
+    status: No official answer known.
+  flow-of-a-constant-unit:
+    kind: contradiction
+    question: Which highest flow counts for a unit with constant flow and temperature?
+    where: 'The heading above Eq. 942, p. 615, against Table 103, p. 611'
+    options:
+      while-it-heats-or-cools:
+        says: The one of Eq. 942, as for the variable units.
+      highest-specific-flow:
+        says: The one of Eq. 941, as for balanced ventilation.
+        effect: elsewhere
+        in: caller
+    chosen: while-it-heats-or-cools
+    because: >
+      The heading names CTA DAC together with the variable units, and leaves only balanced ventilation to Eq. 941. For air handling units p. 333 defines only the flows in the two modes. Against it, Table 103 describes the flow of Eq. 941 as that of a system DAC, and the other as that of a system DAV.
+    in_2012: The headings follow the table, CTA DAC for the first equation and CTA DAV for the second (Eqs. 998 and 999, p. 596).
+    status: No official answer known. No effect with one group.
+  area-of-several-groups:
+    kind: error
+    question: Is the area that a unit serves the sum of its groups, or their average?
+    where: 'Eq. 943, p. 616, against its words and Table 103, p. 613'
+    options:
+      as-printed:
+        says: The average of the groups, weighted by their flows. Two groups of 100 m² with the same flow count as 100 m².
+      sum:
+        says: The sum of the areas of the groups.
+        sets:
+          A_dess: sum_over(group, A_gr)
+    chosen: as-printed
+    because: >
+      The equation is clear and can be calculated. The page also speaks of equivalent areas. The area is used only to divide losses, and in an hour without demand also energy (Eqs. 990 to 997 and 1492), between networks and groups, and such a division keeps the total. Against it, the page calls it the total area served, and for the other networks the areas of the groups are added up (Eq. 890, p. 593). A unit for several groups then counts for less beside another network of the same generation.
+    in_2012: The same equation (Eq. 1000, p. 597).
+    status: No official answer known. No effect with one group.
+  departure-or-average:
+    kind: contradiction
+    question: Is the extreme temperature of the network that of the departure, or the average of departure and return?
+    where: 'Eqs. 953 and 956, p. 618, against Eqs. 900 and 910, pp. 597 and 600'
+    options:
+      departure:
+        says: That of the departure.
+      average:
+        says: The average, half the difference away from it, as for the other shared networks.
+        sets:
+          theta_dep_extreme: "theta_ret_dim + dtheta_em_dim / 2 if id_gest == 'constant-return' else theta_dep_dim - dtheta_em_dim / 2"
+    chosen: departure
+    because: >
+      The equation and the words above it agree. Against it, the generation compares this value with those of the other networks, which are averages by Eq. 900 (for cooling see the reading sign-in-the-lowest-temperature of cooling-pipes-between-groups), and with its own temperature, which is an average too (p. 671).
+    in_2012: The same equations (Eqs. 1010 and 1013, p. 599). There the other shared networks had the departure too (Eq. 962, p. 580).
+    status: No official answer known.
+  air-before-the-fan:
+    kind: wording
+    question: Which air does a machine without pipes warm or cool, the air before or behind the supply fan?
+    where: 'Eq. 951, p. 617, with Eq. 519, p. 380'
+    options:
+      before:
+        says: The air behind the mixing box, before the fan. For the coil against frost alone it is the fresh air (Eq. 952), in both options.
+      behind:
+        says: The air behind the fan, which is a little warmer.
+        effect: elsewhere
+        in: caller
+    chosen: before
+    because: Eq. 951 and the sentence above it name that temperature, and call it a convention. Against it, p. 380 puts the fan between the mixing box and the coil, and p. 672 speaks of the temperatures at the coils.
+    in_2012: The same convention (p. 598).
+    status: The text settles it.
+  temperature-of-the-room:
+    kind: gap
+    question: The sheets on temperatures and losses to which the page refers need the temperature of the room. Which one is it for a unit with several groups?
+    where: 'pp. 617 and 618 with Eqs. 860 and 861, pp. 576 and 577, and the note on p. 622'
+    options:
+      conventional:
+        says: 20 °C for a network that heats and 26 °C for one that cools.
+      air-at-the-coils:
+        says: The temperature of the air that the coils warm or cool, theta_i_aval_eq.
+        sets:
+          theta_room: theta_i_aval_eq
+    chosen: conventional
+    because: >
+      The note on p. 622 gives these two temperatures for the losses, because the pipes can serve several groups, and says that it is the same for the other shared networks. Those have the same 20 °C for their losses (p. 592). Table 103 lists no temperature of a room. Against it, the note speaks of the losses only.
+    in_2012: The sheets refer to each other in the same way (pp. 598 and 599).
+    status: No official answer known. It changes the losses of the pipes in every hour with flow, and the temperature of the water in hours without flow or with a departure that follows the weather.
+  network-that-heats-and-cools:
+    kind: gap
+    question: What holds for pipes that carry warm water in winter and cold water in summer?
+    where: 'Eq. 937, p. 615, with Table 104, p. 617'
+    options:
+      two-networks:
+        says: Describe them twice, once for heating and once for cooling.
+      one-network:
+        says: One network with both functions.
+        effect: not-calculated
+    chosen: two-networks
+    because: Table 104 has a procedure for a network that heats and one for a network that cools, and none for both. Eqs. 945 to 948 also know only these two. For the pipes of a group p. 569 says that they are described twice.
+    in_2012: The same table (p. 598).
+    status: The text settles it.
+
+domain:
+  - { require: id_fonction_ch + id_fonction_fr == 1, because: 'a network heats or cools. See the reading network-that-heats-and-cools' }
+  - { require: Q_prechaud >= 0 and Q_antigel >= 0 and Q_chaudHR >= 0 and Q_chaud_rec >= 0, because: a need for heat is not negative }
+  - { require: Q_prefroid <= 0 and Q_froid_rec <= 0, because: 'a need for cold is not positive (Eq. 948 asks for a value below 0)' }
+  - { require: q_souffle_max >= 0 and q_spec_souffle >= 0 and A_gr >= 0, per: group, because: flows into the group and areas are not negative }
+  - { require: id_gest != 'outdoor-temperature' or id_fonction_ch == 1, because: 'only heating can follow the weather (p. 610). For a cooling network with none, pass another word' }
+  - { require: 'sum_over(group, q_souffle_max) > 0', because: 'Eqs. 941 and 942 divide by it, and a unit that never blows air needs no pipes' }
+
+properties:
+  - name: the groups share everything
+    zero: sum_over(group, Rat_surf) - 1
+  - name: the shares in the demand add up to 1
+    zero: sum_over(group, Rat_bes_ch + Rat_bes_fr) - 1
+  - name: the groups together ask what the network asks
+    zero: sum_over(group, Q_sys_gr) - Q_sys
+  - name: the size of the demand is that of its heat or of its cold
+    true: abs(Q_sys) == max(Q_sys_ch, -Q_sys_fr)
+  - name: a network that heats gives no cold
+    when: id_fonction_ch == 1
+    true: Q_sys_fr == 0 and A_dess_fr == 0 and theta_min_fr == theta_no_fr
+  - name: a network that cools gives no heat
+    when: id_fonction_fr == 1
+    true: Q_sys_ch == 0 and A_dess_ch == 0 and theta_max_ch == theta_no_ch
+  - name: cold is negative
+    when: id_fonction_fr == 1
+    true: Q_sys <= 0
+  - name: the area served is that of a group or lies between those of the groups
+    true: A_dess <= max_over(group, A_gr) * (1 + 1e-9) and A_dess >= min_over(group, A_gr) * (1 - 1e-9)
+  - name: twice the demand is twice the result
+    scale: { by: '2', of: [Q_prechaud, Q_antigel, Q_chaudHR, Q_chaud_rec, Q_prefroid, Q_froid_rec], grows: [Q_sys_ch, Q_sys_fr, Q_sys, Q_sys_gr] }
+  - name: twice all flows change no share
+    scale: { by: '2', of: [q_souffle_max, q_spec_souffle] }
+
+accuracy:
+  absolute: '1e-6'
+  basis: Rounding of sums and quotients.

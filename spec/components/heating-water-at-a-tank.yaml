@@ -23,9 +23,9 @@ indexes:
   dp: { meaning: 'one network between the groups and the tank that heats, printed dp. A house without such pipes has one too, with a length of 0' }
 
 inputs:
-  q_eff: { unit: m**3/h, per: dp, from: pipes-between-groups, meaning: 'flow of the network in this hour. 0 while it stands still' }
-  theta_dep: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'temperature at which the water must leave for this network. No effect without flow' }
-  theta_ret: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'temperature of the water that comes back from it. No effect without flow' }
+  q_eff: { unit: m**3/h, per: dp, from: [pipes-between-groups, temperatures-of-the-heating-pipes], take: one, only_with: { temperatures-of-the-heating-pipes: air-unit-pipes-that-heat }, meaning: 'flow of the network in this hour. 0 while it stands still' }
+  theta_dep: { unit: degC, per: dp, from: [pipes-between-groups, temperatures-of-the-heating-pipes], take: one, only_with: { temperatures-of-the-heating-pipes: air-unit-pipes-that-heat }, meaning: 'temperature at which the water must leave for this network. No effect without flow' }
+  theta_ret: { unit: degC, per: dp, from: [pipes-between-groups, temperatures-of-the-heating-pipes], take: one, only_with: { temperatures-of-the-heating-pipes: air-unit-pipes-that-heat }, meaning: 'temperature of the water that comes back from it. No effect without flow' }
 
 state:
   qv_aval_1: { unit: m**3/h, from: heating-water-at-a-tank.qv_aval, meaning: qv_aval of the hour before, initial: { is: 0, because: 'The text gives none. Nothing was asked before the calculation starts, so it has no effect. The same holds for the two temperatures' } }

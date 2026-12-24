@@ -14,7 +14,7 @@ things:
     runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all, artificial-lighting: all, extract-fan: all }
   network:
     is: 'the shared pipes with a heat module in each flat'
-    part_of: building
+    part_of: group
     with: [generation]
     words: []
     runs: { hot-water-substation-of-a-dwelling: all, heating-through-heat-modules: all, heat-modules-for-heating-and-hot-water: all, pipes-to-the-hot-water-substations: all, demand-of-the-heat-modules-by-service: all }
@@ -30,6 +30,7 @@ things:
     runs: { boiler-performance: all, combustion-boiler: all }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }

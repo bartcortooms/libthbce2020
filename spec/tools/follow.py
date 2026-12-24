@@ -144,8 +144,14 @@ class Building:
             return bool(set(self.tanks_of(thing)) & set(self.tanks_of(other)))
         if word in BELONGS:         # candidates() asks it of the calculation itself, and not of a heater in it
             return True
-        networks = listed(self.things[other].get('with')) if other in self.emitters else []
-        return not networks or thing in networks or not any(thing in listed(self.things[e].get('with')) for e in self.emitters)
+        if other not in self.emitters or not listed(self.things[other].get('with')):
+            return True
+        return self.on(other, thing)
+
+    def on(self, emitter, network):
+        """Whether an emitter gives its heat through this network, or through one that these shared pipes feed."""
+        own = listed(self.things[emitter].get('with'))
+        return network in own or any(network in listed(self.things[n].get('with')) or n in listed(self.things[network].get('with')) for n in own)
 
     def belongs(self, word, thing, other):
         """Whether a result of `other` belongs to `thing`: it is the thing itself, a part of it, or named beside it. What stands beside something larger does not count."""
@@ -163,6 +169,11 @@ class Building:
         if (how or item.get('take') == 'all') and not {thing, *self.above(thing)} & {t for t, _ in self.places.get(source, [])}:
             return list(self.things)
         return self.near(thing)
+
+    def joined(self, one, other):
+        """Whether two things stand for the same element of a list: the same thing, one a part of the other, or an emitter and its network."""
+        network = any(e in self.emitters and n in listed(self.things[e].get('with')) for e, n in ((one, other), (other, one)))
+        return one == other or network or one in self.above(other) or other in self.above(one)
 
     def above(self, thing):
         """The things that this one is part of, and those that they are part of. The nearest first."""
@@ -275,15 +286,14 @@ class Building:
         if item.get('take') == 'all':
             # a tank gives 0 for a service that it does not have, which changes no sum
             return [a for _, a, _, has in found if has or not item.get('per')]
-        heaters = any(set(SERVICES.values()) & set(listed(self.things[t].get('words'))) for _, _, t, _ in found)
-        if item.get('per') and not heaters or not found:
-            return [a for p, a, _, _ in found if p == found[0][0] or item.get('take') != 'one']
         if item.get('per') or set(item.get('collect') or {}) - {'own'}:
-            # each element takes the first link that gives something for it, or for what it is part of. A heater without the service is no element
-            chosen = []
-            for element in dict.fromkeys(t for _, _, t, has in found if has):
-                mine = [(p, a) for p, a, t, _ in found if t in (element, *self.above(element))]
-                chosen += [a for p, a in mine if p == min(mine)[0]]
+            # Of each element the first link that holds counts. Results of one link are elements side by side. A later link adds an element only for a thing that
+            # is not the same element as one that already has its result, such as a heater in its tank or the rooms on their network: part_of says it. A heater without the service is none
+            chosen, served = [], []
+            for position in sorted({p for p, *_ in found}):
+                more = [(a, t) for p, a, t, has in found if p == position and has and not any(self.joined(t, other) for other in served)]
+                chosen += [a for a, _ in more]
+                served += [t for _, t in more]
             return list(dict.fromkeys(chosen))
         first = [(a, t) for p, a, t, _ in found if p == found[0][0] or item.get('take') != 'one']
         for near in (thing, *self.above(thing)):

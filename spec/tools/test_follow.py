@@ -276,10 +276,51 @@ class Buildings(unittest.TestCase):
     def test_only_two_files_are_no_whole_building(self):
         self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
 
+    def test_a_wrong_order_of_the_sources_is_caught(self):
+        """The shared pipes with their losses come before those without, and any pipes before the rooms."""
+        papers = {b.name: b for b in buildings()}
+        for name, thing in (('offices-with-an-air-handling-unit', 'boiler-room'), ('wood-stove-beside-electric-radiators', 'stove-generation'), ('wood-stove-with-a-flue-exchanger', 'exchanger-generation')):
+            item = follow.component_of('generation-control').data['inputs']['Q_sys']
+            with self.subTest(name), patch.dict(item, {'from': item['from'][::-1]}):
+                self.assertTrue(any(fault.startswith(f'generation-control@{thing}/heating.Q_sys: wrong source') for fault in papers[name].compare()[0]))
+
     def test_no_energy_comes_from_nowhere(self):
         for building in buildings():
             with self.subTest(building.name):
                 self.assertEqual(building.energy_from_nowhere(), [])
+
+
+LISTS = """
+title: Rooms on a network of their own, and a second network of another kind
+things:
+  plant: { words: [], runs: { sums: all } }
+  rooms: { part_of: plant, words: [], runs: { rooms: all } }
+  first: { part_of: [plant, rooms], words: [], runs: { long: all, short: all } }
+  second: { part_of: plant, words: [], runs: { air: all } }
+"""
+KINDS = {
+    'sums': "{ inputs: { Q: { unit: Wh, per: dp, from: [long.Q, short.Q, rooms.Q, air.Q], take: one, meaning: x } }, outputs: [], equations: {} }",
+    **{name: '{ outputs: [Q], equations: { Q: { unit: Wh } } }' for name in ('rooms', 'long', 'short', 'air')},
+}
+MADE_LISTS = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in KINDS.items()}
+
+
+@patch('follow.component_of', MADE_LISTS.get)
+class Lists(unittest.TestCase):
+    """With `per` and `take: one` each element takes the first source that holds for it."""
+
+    def takes(self, text=LISTS):
+        return next(found for label, _, found in Building('lists', yaml.load(text, Loader=yaml.BaseLoader)).links() if label == 'sums@plant.Q')
+
+    def test_two_networks_of_different_kinds_take_different_sources(self):
+        self.assertEqual(self.takes(), ['long@first.Q', 'air@second.Q'])
+
+    def test_the_order_decides_for_each_element_and_not_for_the_list(self):
+        with patch.dict(MADE_LISTS['sums'].data['inputs']['Q'], {'from': ['air.Q', 'short.Q', 'long.Q', 'rooms.Q']}):
+            self.assertEqual(self.takes(), ['air@second.Q', 'short@first.Q'])
+
+    def test_rooms_that_no_network_belongs_to_are_an_element_of_their_own(self):
+        self.assertEqual(self.takes(LISTS.replace('[plant, rooms]', 'plant')), ['long@first.Q', 'rooms@rooms.Q', 'air@second.Q'])
 
 
 if __name__ == '__main__':
