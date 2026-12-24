@@ -612,7 +612,7 @@ class Component:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
         if run == 'same' and not set(runs) & set(self.data.get('runs') or {}):
             return f'{self.id}: {name}: {other.id} has no run with the name of one here'
-        if run and not runs and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
+        if run and not runs and run not in ('heating', 'cooling', 'hot-water') and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
             return f'{self.id}: {name} names a run, and {other.id} has only one'
         return None
 

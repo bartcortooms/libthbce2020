@@ -128,8 +128,6 @@
   {"component": "generation-totals", "input": "phi_vc", "runs": ["flats", "dh-flats"], "value": [0, 0]},
   {"component": "generation-totals", "input": "phi_vc_sto", "runs": ["flats", "dh-flats"], "rule": "phi_vc_sto of tank-totals"},
   {"component": "heat-pump-air-source-fans", "input": "phi_rejet_gnr_previous", "runs": ["flats", "dh-flats"], "rule": "phi_rejet of the hour before: of the first heat pump for hot water and for heating together, then of the second"},
-  {"component": "heat-pump-hot-water-before-heating", "use": "hot-water", "input": "W_aux_0", "runs": ["flats", "dh-flats"], "rule": "W_aux_0 of heat-pump-part-load-data, run heating: it is the same machine"},
-  {"component": "heat-pump-hot-water-before-heating", "use": "hot-water", "input": "i_ecs_seule", "runs": ["flats", "dh-flats"], "rule": "1 if Aut_ch of season-of-a-generation is 0, otherwise 0"},
   {"component": "imaginary-hall", "input": "q_m_hall", "runs": ["flats", "dh-flats"], "rule": "q_m_hall of zone-air-balance, only of the groups that give air to the hall"},
   {"component": "imaginary-hall", "input": "theta_i", "runs": ["flats", "dh-flats"], "rule": "theta_i_end of group-heat-balance, run real-power, of the same groups, in this hour"},
   {"component": "source-electricity-by-use", "use": "second", "input": "R_fonctecs", "runs": ["flats", "dh-flats"], "value": 0},

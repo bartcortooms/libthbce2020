@@ -16,6 +16,8 @@ COMPONENTS = {
           Q_req_ecs: { unit: Wh, from: [asks.Q_req, thermostat.Q_req], take: one, run: { asks: hot-water }, only_with: { asks.Q_req: [makes-hot-water, heater-without-a-tank], thermostat.Q_req: main-heater }, meaning: heat asked }
         outputs: [Q_gas, Q_rest]
         equations: { Q_gas: { unit: Wh }, Q_rest: { unit: Wh } }''',
+    'data': '{ outputs: [W], equations: { W: { unit: W } } }',
+    'rests': '{ inputs: { W: { unit: W, from: data, run: heating, meaning: x } }, outputs: [], equations: {} }',
     'thermostat': '{ outputs: [Q_req], equations: { Q_req: { unit: Wh } } }',
     'tank-totals': '''
         inputs: { Q_cons: { unit: Wh, from: boiler.Q_gas, only_with: main-heater, meaning: x } }
@@ -37,6 +39,7 @@ title: A tank with its boiler, and a boiler that makes hot water at once
 things:
   building: {{ words: [], runs: {{ total: all }} }}
   asking: {{ part_of: building, words: [], runs: {{ asks: all }} }}
+  machine: {{ part_of: building, words: [], runs: {{ data: [heating, cooling], rests: [hot-water] }} }}
   tank: {{ part_of: asking, words: [makes-hot-water], runs: {{ tank-totals: all, thermostat: all }} }}
   first: {{ part_of: tank, {WORDS}, runs: {{ boiler: all }} }}
   direct: {{ part_of: asking, after: first, words: [makes-hot-water, heater-before-this-one], words_for: {{ hot-water: [heater-without-a-tank] }}, runs: {{ boiler: all, second: all }} }}
@@ -54,6 +57,9 @@ class Paper(unittest.TestCase):
     def test_the_words_of_this_heater_choose_the_source(self):
         self.assertEqual(self.takes('boiler@direct.Q_req_ecs'), ['asks@asking/hot-water.Q_req'])
         self.assertEqual(self.takes('boiler@first.Q_req_ecs'), ['thermostat@tank.Q_req'])
+
+    def test_a_link_can_name_the_calculation_for_another_service(self):
+        self.assertEqual(self.takes('rests@machine/hot-water.W'), ['data@machine/heating.W'])
 
     def test_a_tank_asks_its_heater_whether_it_is_the_main_one(self):
         self.assertEqual(self.takes('tank-totals@tank.Q_cons'), ['boiler@first.Q_gas'])

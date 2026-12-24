@@ -155,6 +155,8 @@ impl World {
         let (usage, own) = tag.split_once('/').unwrap_or((tag, tag));
         let tags = |usage: &str, tag: &str| if run == "same" { if runs.contains(&own) { vec![join(usage, own), own.into()] } else { vec![] } }
             else if runs.contains(&run) { vec![join(usage, run), run.into()] }
+            // without runs of its own a source can have a calculation for each service
+            else if runs.is_empty() && ["heating", "cooling", "hot-water"].contains(&run) { vec![join(usage, run), run.into(), tag.into(), usage.into(), String::new()] }
             else { vec![tag.into(), usage.into(), String::new()] };
         // what this is part of, and for a link between a tank and its loop the loop too
         let whole = self.whole(usage).or_else(|| if words.contains(&LOOP) { self.loop_of(usage) } else { None });

@@ -91,7 +91,6 @@ expected:
   - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@group.id_encl, page: '656, 670' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670' }
   - { input: heat-pump-hot-water-before-heating@pump/hot-water.en_service, from: tank-thermostat@tank.en_service, page: '667, 1109', because: 'the heater of a tank is driven by the storage' }
-  - { input: heat-pump-hot-water-before-heating@pump/hot-water.i_ecs_seule, from: nothing, page: '675, 678, 819', because: 'No result gives it for a machine that warms a tank. Enter 1 while Aut_ch of the season of the generation is 0, and 0 otherwise. The run of the cascade for heating always gives 0' }
   - { input: heat-pump-in-an-hour@pump/heating.en_service, from: demand-on-one-of-several-heaters@pump/heating.appel, page: '679, 681' }
   - { input: heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: demand-on-one-of-several-heaters@pump/heating.R_pui_dispo, page: '677, 749' }
   - { input: demand-on-one-of-several-heaters@pump/heating.R_fonctecs, from: heat-pump-hot-water-before-heating@pump/hot-water.tau_charge, page: '673, 817, 818', because: 'at full load for hot water, so the load is the part of the hour' }

@@ -216,7 +216,8 @@ class Building:
                 if not component_of(source).data.get('runs'):
                     # once in all, or once for each service: then that of this service, if the names say which
                     service = self.service(thing, component.id, run, output, name)
-                    meant = [(r, []) for r in ([service] if service in runs else runs)]
+                    named = [(r, more) for r, more in wanted if r in runs]
+                    meant = named or [(r, []) for r in ([service] if service in runs else runs)]
                 else:
                     meant = [(r, []) for r in runs] if (item.get('collect') or {}).get('sum') == 'run' else [(r, more) for r, more in wanted if r in runs]
                 for theirs, more in meant:

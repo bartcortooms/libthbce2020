@@ -604,6 +604,7 @@ class Links(unittest.TestCase):
         self.assertIn('cold, warm', self.fault({'from': 'toy'}, toy_text=runs))
         self.assertIn('cold, warm', self.fault({'from': 'toy', 'run': 'hot'}, toy_text=runs))
         self.assertIn('only one', self.fault({'from': 'toy', 'run': 'warm'}))
+        self.assertIsNone(self.fault({'from': 'toy', 'run': 'heating'}))
         self.assertIsNone(self.fault({'from': 'toy', 'collect': {'sum': 'run'}}, toy_text=runs))
         self.assertIn('adds them all up', self.fault({'from': 'toy', 'run': 'warm', 'collect': {'sum': 'run'}}, toy_text=runs))
 

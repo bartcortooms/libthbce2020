@@ -624,9 +624,7 @@ fn shared(w: &mut World, groups: &[&'static str]) -> Go<()> {
     w.run("heat-pump-at-full-load", HOT, vec![("theta_aval", From(&["tank-temperature-at-the-exchanger.theta_b_moy_ech"]))])?;
     w.run("exchanger-of-a-tank-heater", "hot-water/base", vec![])?;
     w.run("heat-pump-at-full-load", HOT, vec![("theta_aval", From(&["exchanger-of-a-tank-heater.theta_aval"]))])?;
-    let alone = 1.0 - w.get("season-of-a-generation.Aut_ch");
-    let rest = w.get("heat-pump-part-load-data@heating.W_aux_0");
-    w.run("heat-pump-hot-water-before-heating", HOT, vec![("i_ecs_seule", N(alone)), ("W_aux_0", N(rest))])?;
+    w.run("heat-pump-hot-water-before-heating", HOT, vec![])?;
     last_zones(w)?;
     w.run("tank-totals", HOT, vec![])?;
     tidy(w, "tank-totals@hot-water.Q_fou_ECS");

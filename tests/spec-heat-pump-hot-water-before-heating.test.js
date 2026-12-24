@@ -12,6 +12,8 @@ const HEATING_POWER = 10000
 
 /** A hot water table with the same value in every cell: the full-load values are then those of the case. No heating is asked for. */
 function hourOf (g) {
+  // The library is told whether hot water is the only service in season. The specification finds it from the seasons.
+  const onlyHotWater = g.Aut_ch === 0 && (g.services === 'heating-and-hot-water' || g.Aut_fr === 0)
   const filled = value => ECS_WATER_C.map(() => ECS_AIR_C.map(() => value))
   const names = { generatorId: 'pump', generationId: 'generation', groupId: 'group' }
   const machine = prepareSharedAirWaterHeatPump({
@@ -42,9 +44,9 @@ function hourOf (g) {
     ...names,
     endHour: 1,
     outdoorAirC: g.theta_amont,
-    ecsOnly: g.i_ecs_seule === 1,
+    ecsOnly: onlyHotWater,
     ecs: { ...names, service: 'ECS', storageAssemblyId: 'tank', requestedEnergyIncludingCarry: g.Q_req, downstreamWaterC: g.theta_aval, authorized: g.en_service === 1 },
-    heating: { ...names, service: 'HEATING', requestedEnergyIncludingCarry: 0, operatingWaterC: 35, authorized: g.i_ecs_seule === 0 }
+    heating: { ...names, service: 'HEATING', requestedEnergyIncludingCarry: 0, operatingWaterC: 35, authorized: !onlyHotWater }
   })
 }
 
@@ -66,7 +68,7 @@ describe('hot water of a heat pump that also heats', () => {
     near(hour.ecs.consumedEnergy, wanted.Q_cons, 'Q_cons')
     near(hour.ecs.remainingEnergy, wanted.Q_rest, 'Q_rest')
     near(hour.ecs.loadingRatio, wanted.tau_charge, 'tau_charge')
-    near(hour.ecs.sourceExchangeEnergy, wanted.phi_rejet, 'phi_rejet')
+    if ('phi_rejet' in wanted) near(hour.ecs.sourceExchangeEnergy, wanted.phi_rejet, 'phi_rejet')
     if ('eta_eff' in wanted) near(hour.ecs.effectiveCop ?? 0, wanted.eta_eff, 'eta_eff')
     // The library gives the power at rest once for both services, so also if only the heating is in service.
     if (given.en_service === 1) near(hour.commonIdleAuxiliaryEnergy, wanted.W_aux_pro, 'W_aux_pro')

@@ -22,7 +22,7 @@ things:
     part_of: tank
     words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
     words_for: { heating: [heater-without-a-tank, in-a-cascade] }
-    runs: { heat-pump-in-an-hour: [heating, hot-water], heat-pump-at-full-load: [heating, hot-water], yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating] }
+    runs: { heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating], heat-pump-at-full-load: [heating, hot-water], yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating] }
   boiler:
     is: "a gas boiler: second of the cascade for the rooms, backup inside the tank"
     part_of: tank
@@ -53,7 +53,7 @@ expected:
   - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '708, 820' }
   - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: [combustion-boiler@boiler.Q_cef_1_engen], page: 708 }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_1, from: nothing, page: 1160, because: 'the draws take no heat in; the heat pump works in the run base and the run heating is that of the backup' }
-  - { input: tank-zones@tank/base.Q_inj_1, from: heat-pump-in-an-hour@pump/hot-water.Q_fou, page: '1151, 1160' }
+  - { input: tank-zones@tank/base.Q_inj_1, from: heat-pump-hot-water-before-heating@pump/hot-water.Q_fou, page: '1151, 1160' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|base.Q_inj_ap, from: nothing, page: 1161, because: 'the backup works after the base' }
   - { input: tank-zones@tank/heating.Q_inj_ap, from: combustion-boiler@boiler.Q_fou_ecs, page: '1151, 1161' }
   - { input: tank-totals@tank.Q_req_CH, from: nothing, page: 1160, because: 'the tank serves hot water only' }
@@ -61,21 +61,20 @@ expected:
   - { input: tank-totals@tank.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: 1159 }
   - { input: tank-totals-with-a-backup@tank.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: 1159 }
   - { input: tank-totals@tank.phi_vc_base, from: nothing, page: 752, because: '0: the sheet of the heat pump gives no loss into the heated volume' }
-  - { input: tank-totals@tank.Q_cons, from: heat-pump-in-an-hour@pump/hot-water.Q_cons, page: '820, 1163' }
+  - { input: tank-totals@tank.Q_cons, from: heat-pump-hot-water-before-heating@pump/hot-water.Q_cons, page: '820, 1163' }
   - { input: tank-totals-with-a-backup@tank.Q_cons_ap, from: combustion-boiler@boiler.Q_cef_3_engen, page: '708, 1163', because: 'only the part for hot water; Q_cons covers both services' }
   - { input: tank-totals-with-a-backup@tank.W_aux_pro_ap, from: combustion-boiler@boiler.Q_cef_3_50, page: '708, 1163', because: 'only the part for hot water' }
   - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-backup@tank.theta_c_ap, page: 1162, because: 'with a backup inside it is the setpoint of the backup' }
   - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: demand-on-one-of-several-heaters@pump/heating.Q_req, page: 680 }
-  - { input: heat-pump-in-an-hour@pump/hot-water.Q_req, from: exchanger-of-a-tank-heater@pump/base.Q_req, page: 1149 }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.Q_req, from: exchanger-of-a-tank-heater@pump/base.Q_req, page: 1149 }
   - { input: heat-pump-in-an-hour@pump/heating.en_service, from: demand-on-one-of-several-heaters@pump/heating.appel, page: 680 }
-  - { input: heat-pump-in-an-hour@pump/hot-water.en_service, from: tank-thermostat@tank.en_service, page: 1109, because: 'the thermostat of the tank drives it, not the season' }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.en_service, from: tank-thermostat@tank.en_service, page: 1109, because: 'the thermostat of the tank drives it, not the season' }
   - { input: heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: demand-on-one-of-several-heaters@pump/heating.R_pui_dispo, page: '813, 818' }
-  - { input: heat-pump-in-an-hour@pump/hot-water.R_puis_dispo, from: nothing, page: '678, 811', because: '1: hot water comes first' }
   - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: 680 }
-  - { input: heat-pump-in-an-hour@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '1149, 1150' }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '1149, 1150' }
   - { input: yearly-efficiency-of-a-heater@pump.Q_fou_ch, from: [heat-pump-in-an-hour@pump/heating.Q_fou], page: 956 }
   - { input: yearly-efficiency-of-a-heater@pump.Q_fou_fr, from: nothing, page: 956, because: 'nothing cools' }
-  - { input: yearly-efficiency-of-a-heater@pump.Q_fou_ecs, from: [heat-pump-in-an-hour@pump/hot-water.Q_fou], page: 956 }
+  - { input: yearly-efficiency-of-a-heater@pump.Q_fou_ecs, from: [heat-pump-hot-water-before-heating@pump/hot-water.Q_fou], page: 956 }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: 956 }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: 956, because: 'nothing cools' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: 956 }
@@ -88,7 +87,7 @@ expected:
   - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: 813 }
   - { input: demand-on-one-of-several-heaters@pump/heating.Q_rest_prec, from: nothing, page: 678, because: 'without effect: the first of the cascade takes the whole demand' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.Q_rest_prec, from: heat-pump-in-an-hour@pump/heating.Q_rest, page: '679, 681' }
-  - { input: demand-on-one-of-several-heaters@pump/heating.R_fonctecs, from: heat-pump-in-an-hour@pump/hot-water.tau_charge, page: 818, because: 'for hot water the load is the part of the hour at full power' }
+  - { input: demand-on-one-of-several-heaters@pump/heating.R_fonctecs, from: heat-pump-hot-water-before-heating@pump/hot-water.tau_charge, page: 818, because: 'for hot water the load is the part of the hour at full power' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: combustion-boiler@boiler.R_fonctecs, page: 704 }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: tank-thermostat-of-a-backup@tank.Q_req_sto_ap, page: 1149, because: 'the exchanger passes the demand of the thermostat on unchanged (p. 1149)' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: demand-on-one-of-several-heaters@boiler/heating.Q_req, page: 681 }
@@ -111,7 +110,7 @@ expected:
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
-  - { input: tank-totals@tank.W_aux_pro, from: heat-pump-in-an-hour@pump/hot-water.W_aux_pro, page: '1163, 820', because: 'Eq. 1960 adds Waux_pro of the main heater to the electricity, so this is the value it names (Eq. 1337). Its Qcons already contains Waux0 (Eq. 1303, 1327), so read literally the auxiliaries of an electric heat pump count twice' }
+  - { input: tank-totals@tank.W_aux_pro, from: heat-pump-hot-water-before-heating@pump/hot-water.W_aux_pro, page: '1163, 820', because: 'Eq. 1960 adds Waux_pro of the main heater to the electricity, so this is the value it names (Eq. 1337). Its Qcons already contains Waux0 (Eq. 1303, 1327), so read literally the auxiliaries of an electric heat pump count twice' }
   - { input: tank-totals-with-a-backup@tank.phi_vc_ap, from: combustion-boiler@boiler.phi_vc, page: '1151, 1163, 708', because: 'the losses of the backup are those of its generator sheet; that sheet gives one value for both services' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1093, 1159', because: 'mean by flow of cold water and return of the loop, Eq. 1951' }
   - { input: tank-zones@tank/base|heating.theta_entrant, from: without-effect, page: '1093, 1097', because: 'no water is drawn in these steps; Eq. 1786 does not use the entering temperature' }

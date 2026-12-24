@@ -9,7 +9,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [FORMAT.md](FORMAT.md#doubt) has the rule for the levels.
 
-Of 2,505 readings 525 have a doubt: 141 high and 384 medium. Readings that rest on the same question count as one here, which leaves 474.
+Of 2,508 readings 526 have a doubt: 141 high and 385 medium. Readings that rest on the same question count as one here, which leaves 475.
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Of 2,505 readings 525 have a doubt: 141 high and 384 medium. Readings that rest 
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 193 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 22 |
 | medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 113 |
-| medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 3 |
+| medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 4 |
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size.
 
@@ -812,6 +812,7 @@ It can be larger in another building.
 | Is it the mean of all hours of January and February, or the mean of the two monthly means?<br>[winter-and-occupation-means.mean-over-two-months](components/winter-and-occupation-means.yaml) = `two-monthly-means` | The mean of all their hours. January then counts for a little more, because it is longer. | Equation 2404 (p. 1362) prints the months 1 and 2 below its mean, as if the mean were taken over two monthly values. | medium, `inferred-both-ways` | Not measured: our houses do not have this. |
 | Is the efficiency lowered if it is declared by the maker and not certified?<br>[wood-stove.proof-of-the-value](components/wood-stove.yaml) = `lowered` | No. The value is taken as it was measured, whatever its proof. | The ministry says in FAQ RE2020 046 that values without a certificate are lowered. For gas stoves, pp. 719 and 720 lower them by 10 % or more. | medium, `inferred-both-ways` | Not calculated: the difference lies elsewhere (what the project or the program gives). |
 | What if the correction for cool water brings an efficiency above 100 % of the higher heating value?<br>[combustion-boiler.efficiency-above-100](components/combustion-boiler.yaml) = `refused` | The corrected efficiency is at most 100 %, for the losses and for the power. | The method of 2012 (Eq. 1115, p. 682) refuses a boiler that would exceed 100 % at its lowest temperature. In force, p. 700 tests the entered values only, and no limit is printed after the correction for cool water. | medium, `other-document` | Not calculated: this option has no formula. Its effect is unknown, not zero. |
+| Does a machine that also cools count as one that only makes hot water in its cooling season?<br>[heat-pump-hot-water-before-heating.season-for-hot-water-only](components/heat-pump-hot-water-before-heating.yaml) = `not-the-heating-season` | No. It counts so only when it is neither the heating nor the cooling season. In the cooling season its power at rest comes with the cooling. | Page 675 works out the indicator for every heater and gives 1 when Autch is 0, whatever the cooling does. | medium, `other-document` | Not measured: our houses do not have this. |
 | With which temperature do the pipes from the collectors to the heat pump lose heat?<br>[loop-of-unglazed-collectors.second-half-of-the-pipes](components/loop-of-unglazed-collectors.yaml) = `leaving-the-collectors` | With the one at which the liquid left the heat pump, as printed. Both pipes then lose the same. | The order of 28 August 2017, which describes the same loop for the method of 2012, takes the temperature at the exit of the collectors (p. 29). | medium, `other-document` | Not measured: our houses do not have this. |
 | What are the limits of the temperature of the source if the maker gives none?<br>[solar-heat-pump-in-an-hour.limits-of-the-source](components/solar-heat-pump-in-an-hour.yaml) = `as-in-2017` | The user must enter them, as p. 751 asks for the lowest one of other heat pumps. | The order of 28 August 2017 on the same machines gives the two limits as conventional values. | medium, `other-document` | Not calculated: the difference lies elsewhere (what the project or the program gives). |
 

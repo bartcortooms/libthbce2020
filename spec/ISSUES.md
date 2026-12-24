@@ -7,8 +7,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 225 |
-| Contradictions | Two places in the text disagree | 779 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1040 |
+| Contradictions | Two places in the text disagree | 781 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1041 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 461 |
 
 ## Errors
@@ -6453,6 +6453,15 @@ In 2012: It is a property of the machine that can be fitted to tests, with 0.5 a
 
 Status: No official answer known.
 
+### Where does the electricity of the fans in the indoor units count, for a machine that gives heat or cold to the air of the rooms?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `fans-of-the-indoor-units` · Pabs, p. 758, and the units of sheet 16.3, p. 1429, with pp. 908, 912 and 913, against pp. 507 and 524
+
+- `in-the-machine` **(chosen)**: In the power that the machine absorbs, with all its indoor units. Enter Pabs with them, and no local fans for the emitters. A unit that blows through ducts has only the part for its exchangers in Pabs. Enter the part for the ducts as local fans.
+- `in-the-emitters`: As local fans of the emitters, in fans-of-the-emitters. Enter Pabs without them.
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, 80 and 88 % sure.
+
 ### Is the pivot of a water heater on ambient air at 15 or at 20 °C?
 
 [Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-of-ambient-air` · The sentence below Figure 128 against the figure, Table 183 and the pivot (5,3), p. 786
@@ -6563,6 +6572,15 @@ Status: The equation settles it. No official answer known.
 - `added`: It holds the whole hour, and Eq. 1960 adds it to the electricity of a tank heater.
 
 Status: No official answer known. No effect as long as W_aux_pro is not added.
+
+### Does a machine that also cools count as one that only makes hot water in its cooling season?
+
+[Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `season-for-hot-water-only` · The lines on iecs,seule, pp. 675, 678 and 685, against the words on machines for three services, p. 819
+
+- `neither-season` **(chosen)**: No. It counts so only when it is neither the heating nor the cooling season. In the cooling season its power at rest comes with the cooling.
+- `not-the-heating-season`: Yes, whenever it is not the heating season. Hot water then has the power at rest of the rest of the hour in summer.
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, 72 and 62 % sure.
 
 ### With which temperatures are the limits compared, those of the words or those of the equation?
 
@@ -15798,6 +15816,15 @@ Status: No official answer known.
 In 2012: Page 794 has the same words for the power, in W.
 
 Status: No official answer known.
+
+### How is a machine of sheet 16.3 entered that was bought without cooling?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `three-services-without-cooling` · « en option », p. 1429, with Tables 148 and 149, pp. 760 and 761
+
+- `double-service` **(chosen)**: As a machine for heating and hot water, number 5 of Table 148. Its tables are the same, heating-air and dhw-outdoor, and it has none for cooling.
+- `triple-service`: As one for three services all the same. Enter a table for cooling, and the group as cooled if its emitters can cool.
+
+Status: No official answer known. Two judges who saw only the pages chose this apart from each other, 80 and 63 % sure.
 
 ### Which power is compared with 100 kW?
 

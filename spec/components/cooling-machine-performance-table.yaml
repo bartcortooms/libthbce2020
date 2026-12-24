@@ -1,6 +1,6 @@
 id: cooling-machine-performance-table
 title: Performance of an electric cooling machine at full load, for all pairs of temperatures
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -17,6 +17,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per machine, before the first hour of the year, for machines that give their heat to the outdoor air and cool water (floors, ceilings, fan coils) or the air of the rooms. A reversible machine has another pair of tables for heating: heat-pump-performance-table.
+  A machine that cools the air of the rooms also dries it. Its emitters then go through cooling-coils-of-the-emitters, with a coil at 9 °C (Eq. 817, p. 527), and cooling-need-with-drying before the cold reaches the machine. Pabs holds the fans of indoor units without ducts: see the reading fans-of-the-indoor-units of heat-pump-performance-table.
   Machines that cool fresh air with the stale air, or that give their heat to water, are in cooling-machine-on-water-table (pp. 798 to 808).
   A list holds one value for each row of the printed table, in any order. Columns 1 to 5 are 5, 15, 25, 35 and 45 °C outside (table T_amont).
   heat-pump-at-full-load then finds the values of each hour, with the EER in place of the COP, N_amont = 5 and 0 for column 6. Pabs_pivot goes to heat-pump-part-load-data. For the power at rest of a machine that also heats, that component takes the pivot of the table for heating instead (p. 808). The names of the inputs are those of heat-pump-performance-table. The sheet adds _fr to them.

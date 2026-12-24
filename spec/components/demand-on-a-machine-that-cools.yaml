@@ -1,6 +1,6 @@
 id: demand-on-a-machine-that-cools
 title: What one machine is asked to cool in one hour, and whether it still may heat
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -99,9 +99,9 @@ readings:
         in: caller
     chosen: as-heating-and-cooling
     because: >
-      Table 110 has no number for three services, and sheet 8.23 has such machines (p. 813). Page 819 counts the power at rest for one service only: hot water outside the heating season, heating in the heating season, and cooling in the cooling season. As another machine it would use that power twice on days when heating and cooling are both in season. The input decides, so no formula changes.
-      In summer the page names two services for it, hot water and cooling, and the calls on pp. 675 and 676 make both. This component calls the machine for cooling then. So that the power counts once, the caller enters 0 for i_ecs_seule of heat-pump-hot-water-before-heating in the cooling season, as p. 819 writes for cooling.
-      Against it, the condition names the number 5 alone.
+      Table 110 has no number for three services, and sheet 8.23 has such machines (p. 813). Its own list has one, 6, « Chauffage, refroidissement et ECS » (p. 753), which the condition on pp. 676 and 679 does not name. Page 819 counts the power at rest for one service only: hot water outside the heating season, heating in the heating season, and cooling in the cooling season. As another machine it would use that power twice on days when heating and cooling are both in season. The input decides, so no formula changes.
+      In summer the page names two services for it, hot water and cooling, and the calls on pp. 675 and 676 make both. This component calls the machine for cooling then. So that the power counts once, heat-pump-hot-water-before-heating counts none beside its hot water in the cooling season, as p. 819 writes for cooling.
+      Against it, the condition names the number 5 alone. With 6 as printed the machine is called for cooling in every hour of the cooling season, also on days when the heating is in season too.
     in_2012: The same numbers (p. 635) and the same condition (p. 654).
     status: No official answer known.
   reversible-machine-at-rest:
