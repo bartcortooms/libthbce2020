@@ -74,7 +74,7 @@ describe('outdoor-air/water space heating before backup', () => {
     for (const period of [...monthly, annual]) {
       const hours = rows.slice(period.startHour - 1, period.endHour)
       expect(sum(hours, 'suppliedWh') + period.heatingBackup.supplied).toBeCloseTo(period.services.heating.suppliedEnergy, 6)
-      expect(sum(hours, 'consumedWh') + period.heatingBackup.accounting.consumed).toBeCloseTo(period.electricity.consumed.heating, 6)
+      expect(sum(hours, 'consumedWh') + period.heatingBackup.consumed).toBeCloseTo(period.electricity.consumed.heating, 6)
     }
     const other = rows.find(row => row !== running).airWater
     running.airWater.limits.minimumOutdoorAirC = -20
