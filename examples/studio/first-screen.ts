@@ -26,9 +26,12 @@ export function fitFirstScreen(root: HTMLElement) {
   if (phone() || !strip) return false
   root.style.minHeight = ''
   const over = () => strip.getBoundingClientRect().bottom + scrollY - innerHeight
-  const study = root.querySelector('.studyLead')
+  const study = root.querySelector('.studyLead'),
+    // In a small column the names under the bar can take a second row with a change on trial: its room is kept, so that
+    // the change moves nothing.
+    spare = root.clientWidth < 700 ? 24 : 0
   for (const name of study ? [...words, ...last] : words) {
-    if (over() <= 0) break
+    if (over() <= -spare) break
     const node = root.querySelector<HTMLElement>(name)
     if (!node) continue
     const place = document.createComment('')

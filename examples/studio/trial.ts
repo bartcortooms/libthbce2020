@@ -2,7 +2,7 @@
 // whether to keep it. It stands with the settings and not over the picture, which stays where it is.
 import { el, h } from './dom.ts'
 import { L, n, rich } from './i18n.ts'
-import { fromHere, giveBack, go, keepTrial, stale, state } from './store.ts'
+import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
 import { causeOf } from './causes.ts'
 import { fall } from './fall.ts'
 import { available, digits, figuresOf, names, tightest } from './figures.ts'
@@ -154,7 +154,7 @@ const replies = (look: Child) =>
         onclick: () => {
           // While the house is being described a value is an answer, not a change to measure.
           if (state.describing) fromHere()
-          else keepTrial()
+          else keep()
           // The list comes back in the order of the new house.
           go({ panel: '' })
         }

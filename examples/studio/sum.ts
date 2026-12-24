@@ -1,5 +1,5 @@
 // Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
-import { h } from './dom.ts'
+import { el, h } from './dom.ts'
 import { L, monthNames, n, rich } from './i18n.ts'
 import { go, state } from './store.ts'
 import { bbioAccount, cepAccount } from './accounts.ts'
@@ -132,7 +132,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
     top = Math.max(...known.map(([x]) => x), value, was ?? 0, 1) * (small ? 1.3 : 1.16),
     at = (x: number) => (100 * x) / top + '%'
   const fits = ([size, , name, calc]: SumPart) =>
-    size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
+    size / top > (name.length + calc.length + 2) * (small ? 0.0205 : el('stage').clientWidth < 760 ? 0.0095 : 0.0062)
   // The picture can show a season or a month. The figure is always that of the year, and its bar says so.
   const whole = state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
   // The total stands clear of a mark just beside the end of the bar.

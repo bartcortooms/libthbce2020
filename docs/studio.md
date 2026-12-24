@@ -18,7 +18,7 @@ Each figure is a calculation of its own, so the wait shows in the tabs: a thin l
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. The whole year lies in the page, right under its picture. Closer than that it holds to the foot of the screen. The buttons under it lay other hourly series over the same year. |
 | Beside the picture | One companion at a time, for the same house and the same moment. **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with the answer to the change you are trying. See [below](#change-the-house). **Le calcul · Calculation** holds the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). The ✕ gives the whole width to the picture, and the two buttons then stand beside the headline. On a phone both open from the foot of the screen, as a sheet. |
 
-On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. The picture keeps its height.
+On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720 and at 1024 × 768. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. The picture keeps its height.
 
 **The way back.** The Back button of the browser goes through the steps you took: the figure, the house, the companion, the description of your house. The time and a choice in the list are not steps. The address names the step, such as `#/exemple/dh/calcul`. `?fermes` in the address opens the page without a companion, to compare the two arrivals.
 
@@ -90,7 +90,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 ### Describe your own house
 
-**Votre maison : La décrire · Your house: Describe it**, above the list, opens **Décrire ma maison · Describe my house**. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** opens it again. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
+**Votre maison : La décrire · Your house: Describe it**, above the list and above the accounts, or under **Votre maison · Your house** in the bar of a phone, opens **Décrire ma maison · Describe my house**. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** opens it again. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
 - **Three questions come first**: department, outside dimensions, storeys. Three folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; area, rooms and altitude. Insulation and equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
@@ -208,7 +208,7 @@ Another description, study, declaration or file takes the place of your house. A
 
 The record of one hour is saved where it is read, in the calculation of that hour.
 
-**After a reload** both houses are found again, with those that were replaced. The browser keeps them for this tab only, until it is closed. Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. A tab that was open on an earlier version of the page, with a longer list of houses, keeps the one on screen and offers the others in the same way.
+**After a reload** both houses are found again, with those that were replaced. A change on trial is still on trial. The browser keeps them for this tab only, until it is closed. Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. A tab that was open on an earlier version of the page, with a longer list of houses, keeps the one on screen and offers the others in the same way.
 
 When the browser refuses to keep anything, or has no room left, a note says that a reload would lose the house and leads to the file. It stays until the house is in a file or the note is closed, and the browser asks before the page is left. When only the replaced houses do not fit, the note says that.
 

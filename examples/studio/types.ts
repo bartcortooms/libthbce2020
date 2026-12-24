@@ -246,7 +246,7 @@ export interface Range {
 /** The part of the year in the picture: a name, a month from 0, or days chosen freely. */
 export type Period = 'year' | 'winter' | 'summer' | number | Range
 export type Sheet =
-  '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'house'
+  '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'house' | 'own'
 export interface View {
   fig: Figure
   near: Near
@@ -271,6 +271,8 @@ export interface Kept {
   files: WeatherFiles
   run: Run | undefined
   before: Run | undefined
+  /** What it is compared with, while the year of that one is not calculated: after a reload. */
+  from?: Base | undefined
 }
 /**
  * An RSEE study as it was opened. `text` is the file: it stays in memory and is not found again after a reload.

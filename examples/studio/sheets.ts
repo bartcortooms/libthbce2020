@@ -5,6 +5,7 @@ import { state, go } from './store.ts'
 import { stationOf, figuresOf } from './weather.ts'
 import { climateNames } from './climates.ts'
 import { define, termKeys } from './glossary.ts'
+import { entrySheet } from './houses.ts'
 import { openSheet, whichSheet } from './open.ts'
 import { saveSheet } from './save.ts'
 import { jsonSheet, pasteSheet } from './declaration.ts'
@@ -156,6 +157,7 @@ function origin(): Opened {
 const sheets: Partial<Record<Sheet, [title: () => string, build: () => Opened]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
+  own: [() => L('Votre maison', 'Your house'), entrySheet],
   open: [() => L('Ouvrir votre maison', 'Open your house'), openSheet],
   which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), whichSheet],
   paste: [() => L('Coller une déclaration', 'Paste a declaration'), pasteSheet],

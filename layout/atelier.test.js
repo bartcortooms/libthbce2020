@@ -850,6 +850,8 @@ describe('The visitor’s own house', () => {
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(tried)
+    // The change is still on trial, with its choices open.
+    await page.locator('.back').click()
     await page.locator('[data-key="own"]').click()
     expect(await page.locator('#own-place').inputValue()).toBe('67')
     expect(errors).toEqual([])
@@ -907,11 +909,59 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(answered)
-    expect(await page.locator('#verdict .changes li').count()).toBe(2)
+    // It is still on trial: kept, it joins the change before it.
+    await page.locator('[data-key="keep"]').click()
+    await calculated(page)
+    await expect.poll(() => page.locator('#verdict .changes li').count()).toBe(2)
     expect(errors).toEqual([])
     await close()
   })
 
+  it('brings a change on trial back as a question, with what was kept before it', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const changes = page.locator('#verdict .changes li'),
+      again = async () => {
+        await page.waitForTimeout(600)
+        await page.reload()
+        await page.locator('.trial.done').waitFor({ timeout: 60000 })
+        await calculated(page)
+      }
+    // On the example as it came: a cancel leaves nothing.
+    const first = await value(page)
+    await choose(page, 'wall', 0)
+    const tried = await value(page)
+    await again()
+    expect(await value(page)).toBe(tried)
+    await page.locator('[data-key="giveback"]').click()
+    await calculated(page)
+    expect(await value(page)).toBe(first)
+    expect(await changes.count()).toBe(0)
+    // After a change that was kept: a cancel leaves that one, and a keep leaves both.
+    await page.getByRole('radio').first().click()
+    await calculated(page)
+    await page.locator('[data-key="keep"]').click()
+    await choose(page, 'roof', 0)
+    const both = await value(page)
+    for (const [key, left, figure] of [
+      ['giveback', 1, tried],
+      ['keep', 2, both]
+    ]) {
+      await again()
+      expect(await value(page)).toBe(both)
+      // One change is on trial, measured from the house it was tried on.
+      expect(await changes.count()).toBe(1)
+      await page.locator(`[data-key="${key}"]`).click()
+      await calculated(page)
+      expect(await value(page), key).toBe(figure)
+      await expect.poll(() => page.locator('#verdict .changes li').count(), key).toBe(left)
+      if (key === 'giveback') {
+        await page.getByRole('radio').first().click()
+        await calculated(page)
+      }
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
   it('finds the houses again in this tab, and only there', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
@@ -1260,24 +1310,71 @@ describe('The words of the pictures', () => {
     })
 })
 
+describe('The house of the visitor', () => {
+  it('has its entry in the bar of a phone, in 44 px', { timeout: 60000 }, async () => {
+    for (const language of ['fr', 'en']) {
+      const { page, errors, close } = await visit(widths[0], language),
+        entry = page.locator('#foot [data-key="own-entry"]')
+      expect((await entry.boundingBox()).height).toBeGreaterThanOrEqual(44)
+      await entry.click()
+      expect(await page.locator('#sheet [data-key="own-file"]').isVisible()).toBe(true)
+      await page.locator('#sheet [data-key="entry"]').click()
+      await page.locator('#own-width').waitFor()
+      // From here on the page names the house itself.
+      expect(await entry.count()).toBe(0)
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
+  it('has its entry beside the accounts as well', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await beside(page, 'calc')
+    expect(await page.locator('#aside [data-key="entry"]').isVisible()).toBe(true)
+    expect(await page.locator('#aside [data-key="own-file"]').isVisible()).toBe(true)
+    await close()
+  })
+})
+it('shows the keyboard on the house as a thin line around its picture', { timeout: 60000 }, async () => {
+  const { page, close } = await visit(widths[2])
+  await page.locator('#image .house3d').first().focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  const seen = await page.evaluate(() => {
+    const house = document.activeElement
+    return [
+      house.matches('.house3d'),
+      getComputedStyle(house).outlineStyle,
+      getComputedStyle(house.closest('.flow')).outline
+    ]
+  })
+  expect(seen).toEqual([true, 'none', expect.stringMatching(/^2px solid/)])
+  await close()
+})
 describe('The first screen of a laptop', () => {
-  /** The height of a picture at 1280 × 720, 1280 × 800 and 1440 × 900: it leads, and gives nothing up for the rest. */
-  const least = { bbio: [285, 314, 321], dh: [310, 310, 321], cep: [326, 326, 326] }
+  /** The height of a picture at each of these sizes: it leads, and gives nothing up for the rest. */
+  const least = { bbio: [285, 314, 321, 285], dh: [310, 310, 321, 310], cep: [326, 326, 326, 326] }
   const sizes = [
     [1280, 720],
     [1280, 800],
-    [1440, 900]
+    [1440, 900],
+    [1024, 768]
   ]
   for (const [i, size] of sizes.entries())
     for (const language of ['fr', 'en'])
       it(`${size.join(' × ')}, ${language}: holds the picture and the whole year`, { timeout: 90000 }, async () => {
         const { page, errors, close } = await visit(size, language)
+        const places = {}
         const holds = async (figure, where) => {
           await page.locator('#tab-' + figure).click()
           await page.evaluate(() => scrollTo(0, 0))
-          const { foot, tall, end, top } = await page.evaluate(() => {
+          const { foot, tall, end, top, at, cut } = await page.evaluate(() => {
             const strip = document.querySelector('.strip').getBoundingClientRect()
             return {
+              at: document.querySelector('#image .frame').getBoundingClientRect().top,
+              // A name is whole or it is not there.
+              cut: [...document.querySelectorAll('.peaks .chip, .place > span')]
+                .filter(node => node.scrollWidth > node.clientWidth + 1)
+                .map(node => node.textContent),
               foot: strip.bottom,
               top: strip.top,
               end: document.querySelector('#image > :last-child').getBoundingClientRect().bottom,
@@ -1286,6 +1383,9 @@ describe('The first screen of a laptop', () => {
           })
           expect(foot, where + figure).toBeLessThanOrEqual(size[1])
           expect(end, where + figure + ': under the year').toBeLessThanOrEqual(top)
+          expect(cut, where + figure).toEqual([])
+          if (!where.startsWith('a study'))
+            expect(at, where + figure + ': moved').toBeCloseTo((places[figure] ??= at), 0)
           expect(Math.round(tall), where + figure + ': the picture').toBeGreaterThanOrEqual(least[figure][i])
         }
         for (const figure of ['bbio', 'dh', 'cep']) await holds(figure, 'on opening, ')
@@ -2045,11 +2145,11 @@ describe('A phone gives its height to the picture', () => {
               return document.activeElement === button
             }).length
         )
-    expect(await reached()).toBe(2)
+    expect(await reached()).toBe(3)
     await openSettings(page)
     expect(await reached()).toBe(0)
     await page.locator('#aside .close').click()
-    expect(await reached()).toBe(2)
+    expect(await reached()).toBe(3)
     await close()
   })
   it('and every button of the settings as well', { timeout: 60000 }, async () => {

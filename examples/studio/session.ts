@@ -1,11 +1,12 @@
 // What a reload finds again: the open houses of this tab, kept by the browser until the tab closes. Weather files and
 // the original XML of a study are never written. When the storage is full or refused the page works without it, and
 // says what a reload would lose.
+import { changesBetween } from './changes.ts'
 import { state, draw, holdsWork, onTwoPlaces, openHouses, reopen } from './store.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
-import type { House, OpenedStudy, Origin } from './types.ts'
+import type { House, OpenedStudy, Origin, Setting, Trial } from './types.ts'
 import type { Study } from './studies.ts'
 
 const key = 'atelier.session',
@@ -20,6 +21,8 @@ interface Written {
   study?: Omit<OpenedStudy, 'text' | 'json'>
   start?: string | undefined
   mark?: string | undefined
+  /** The change on trial, with the house it is tried on: it comes back as a question, not as a change that was kept. */
+  trial?: { setting: Setting; on: Study } | undefined
 }
 interface Session {
   format: typeof format
@@ -44,23 +47,49 @@ function write({
   start: first,
   saved: mark
 }: House): Written {
-  const start = trial?.origin.before ?? before ?? from,
+  const start = trial?.origin.before ?? trial?.origin.from ?? before ?? from,
     { fig, near, hour, period } = state
-  const saved = snapshot(false, {
-    inputs,
-    before: start && ({ inputs: start.inputs } as House['before']),
-    fig,
-    near,
-    hour,
-    period
-  })
-  if (!study) return { id, origin, name, content, saved, start: first, mark }
+  const written = (house: Pick<House, 'inputs'>, reference?: Pick<House, 'inputs'>) =>
+    snapshot(false, {
+      inputs: house.inputs,
+      before: reference && ({ inputs: reference.inputs } as House['before']),
+      fig,
+      near,
+      hour,
+      period
+    })
+  const saved = written({ inputs }, start),
+    tried = trial && { setting: trial.setting, on: written({ inputs: trial.from }) }
+  if (!study) return { id, origin, name, content, saved, start: first, mark, trial: tried }
   const { buildings, position, settings, last, example } = study
   // The declaration is written once: the content is made from it again.
-  return { id, origin, name, saved, start: first, mark, study: { buildings, position, settings, last, example } }
+  return {
+    id,
+    origin,
+    name,
+    saved,
+    start: first,
+    mark,
+    trial: tried,
+    study: { buildings, position, settings, last, example }
+  }
 }
-function read({ id, origin, name, content = '', saved, study, start, mark }: Written): House {
-  const { current, reference } = readStudy(saved, false),
+/** A trial as it is found again: the years of its houses are to be calculated. */
+function readTrial({ setting, on }: NonNullable<Written['trial']>, { current, reference }: Study): Trial {
+  const from = readStudy(on, false).current,
+    earlier = reference && changesBetween(reference, from).length ? { inputs: reference, files: {} } : undefined
+  return {
+    setting,
+    stage: 'run',
+    from,
+    to: current,
+    origin: { inputs: from, files: {}, run: undefined, before: undefined, from: earlier }
+  }
+}
+function read({ id, origin, name, content = '', saved, study, start, mark, trial: tried }: Written): House {
+  const now = readStudy(saved, false),
+    { current, reference } = now,
+    trial = tried && readTrial(tried, now),
     opened = study && { ...study, text: undefined, json: jsonOf(study.last.declaration) }
   return {
     id,
@@ -72,7 +101,8 @@ function read({ id, origin, name, content = '', saved, study, start, mark }: Wri
     files: {},
     start,
     saved: mark,
-    from: reference ? { inputs: reference, files: {} } : undefined
+    trial,
+    from: trial ? { inputs: trial.from, files: {} } : reference ? { inputs: reference, files: {} } : undefined
   }
 }
 
@@ -85,7 +115,11 @@ function keep(): typeof state.unkept {
       sessionStorage.removeItem(key)
       return ''
     }
-    const session: Session = { format, link: location.hash, house: state.house, houses: houses.map(write) },
+    // A trial whose year is not there yet leaves no trace, here as in `openHouses`.
+    const { trial } = state,
+      asked = trial?.stage === 'done' ? trial : undefined,
+      written = houses.map(house => write(house.id === state.house ? { ...house, trial: asked } : house)),
+      session: Session = { format, link: location.hash, house: state.house, houses: written },
       replaced = state.told?.what === 'replaced' ? state.told.houses.map(write) : []
     try {
       sessionStorage.setItem(key, JSON.stringify({ ...session, replaced }))

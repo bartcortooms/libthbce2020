@@ -76,9 +76,9 @@ export function renderStage() {
   forgetWords()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
-  root.dataset.narrow = isNarrow() as unknown as string
   root.dataset.near = String(state.near)
   document.body.dataset.near = String(state.near)
+  root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)
   if (state.describing) {
     leave()
