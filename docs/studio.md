@@ -4,6 +4,8 @@ Run `npm run studio` and open the first address it prints, or open `dist/studio.
 
 The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. Its purpose is educational: one house, three figures, and pictures that show where each figure comes from. The house you first see is a typical new house in Tours: an air-to-water heat pump with a certified rating, humidity-controlled ventilation, roller shutters and median insulation. It respects its ceilings with little margin.
 
+[Why the Atelier is the way it is](studio-principles.md) gives the reasons behind this page. What follows describes what it does.
+
 ## How the page is organised
 
 One large picture leads, with its time under it and one companion beside it: the settings of the house, or the calculation. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
