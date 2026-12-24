@@ -139,7 +139,7 @@ readings:
     chosen: goes-on
     because: >
       Eq. 1942 adds up what the passes leave to the heater, and Eq. 1943 keeps a rest for the next pass. Neither would be needed if the first lukewarm pass were the last. The pages on the coil have no line like Eq. 1920. Against it, Table 286 (p. 1126) names the signal that ends a draw without saying for which of the two arrangements.
-    status: The text supports it. No official answer known.
+    status: The text supports it. No official answer known. Two judges, who saw only the official documents, chose the same with 88 and 90 % confidence.
   balance-of-a-pass:
     kind: gap
     question: If a zone cannot give its whole share, is that heat asked again in the next pass, or is it for the heater?

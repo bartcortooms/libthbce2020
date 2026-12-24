@@ -8,17 +8,17 @@ makes-hot-water: This heater, machine, tank or generation makes hot water.
 rooms-only: This tank serves the heating and nothing else.
 hot-water-only: This tank makes hot water and serves nothing else.
 
-main-heater: The heater is the only or the main one of its tank, not a backup.
+main-heater: 'The heater is the only or the main one of its tank, not a backup. Where a tank takes something from its heater, it is asked of that heater.'
 run-of-the-main-heater: 'This is the run in which the main heater works and the tank loses its heat: base of a tank with a backup heater inside, heating of any other tank. For the second of two tanks in a row it is heating, because the backup is its only heater.'
 backup-in-the-tank: 'A backup heater inside the tank warms its upper part. The main heater or the sun is another one.'
 four-equal-zones: 'The four zones of the tank are equally large. So it is without a backup heater inside, and with one that warms half of the tank (f_aux = 0.5, p. 1091).'
-heater-without-a-tank: 'The heater gives its heat for this service at once and not to a tank. Ask it for heating and for hot water apart: a boiler can warm a tank for one of them and serve the other directly (pp. 667 and 1156). The word is then true of its results for the other one only.'
+heater-without-a-tank: 'The heater gives its heat for this service at once and not to a tank. Ask it for heating and for hot water apart: a boiler can warm a tank for one of them and serve the other directly (pp. 667 and 1156). The word is then true of its results for the other one only, and of the generation for that service. For cooling it is always true.'
 heat-pump-without-limits: 'The heater is a heat pump, and no lack of extracted air limits its power.'
-burns-wood: The boiler burns wood.
 
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
 not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
+in-a-cascade: The generation has several heaters for this service, and they are a cascade.
 one-network: The group has one network of pipes on this shared network.
 emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
 one-group: The generation or ventilation unit serves one group.

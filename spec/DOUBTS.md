@@ -9,7 +9,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [FORMAT.md](FORMAT.md#doubt) has the rule for the levels.
 
-Of 1,903 readings 406 have a doubt: 90 high and 316 medium. Readings that rest on the same question count as one here, which leaves 360.
+Of 1,904 readings 406 have a doubt: 90 high and 316 medium. Readings that rest on the same question count as one here, which leaves 360.
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |

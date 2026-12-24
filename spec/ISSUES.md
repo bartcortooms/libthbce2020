@@ -7,7 +7,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 166 |
-| Contradictions | Two places in the text disagree | 591 |
+| Contradictions | Two places in the text disagree | 592 |
 | Gaps | The text does not say what to do, or leaves something undefined | 778 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 368 |
 
@@ -7066,6 +7066,15 @@ Status: No official answer known.
 - `as-printed`: Use the number as it is. The result is the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a loss in W and its heat in Wh have the same number.
 
 Status: Units. It changes no result with a time step of one hour.
+
+### At which temperature does the backup keep a tank of heating water that only makes hot water for several homes?
+
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `backup-in-heating-water` · Table 288 and the sentence above it, p. 1133, against Eq. 1948, p. 1156
+
+- `by-the-table` **(chosen)**: At 60 °C, like the main heater. That is theta_cons of coil-for-hot-water or exchanger-for-hot-water. The message about a cool tank (Eq. 1959, p. 1162) compares with it too.
+- `always-55`: At 55 °C, and only the main heater at 60 °C. Take theta_c_ap of setpoint-of-a-backup here and in tank-totals.
+
+Status: No official answer known. Two judges, who saw only the official documents, chose the same with 75 to 86 % confidence. No effect for one home or below 500 L, where both say 55 °C.
 
 ### Does the backup have to make up for the losses of the hour, which the tank has already lost?
 
@@ -14517,7 +14526,7 @@ Status: The text supports it. No official answer known.
 - `goes-on` **(chosen)**: No. The next pass treats the heat that no pass has treated yet, and each pass leaves its part to the heater.
 - `stops`: Yes, as for an exchanger beside the tank. Leave out the later passes. The heater gives Q_reste of that pass.
 
-Status: The text supports it. No official answer known.
+Status: The text supports it. No official answer known. Two judges, who saw only the official documents, chose the same with 88 and 90 % confidence.
 
 ### If a zone cannot give its whole share, is that heat asked again in the next pass, or is it for the heater?
 

@@ -16,7 +16,7 @@ summary: >
 how_often: { is: once, because: 'Ours. Nothing in it changes during the year' }
 how_to_use: >
   Run it once for each tank with a backup heater inside, and once for two tanks in a row of which the second has the backup (Type_prod_stockage 1 and 2, p. 1155). Run setpoint-of-a-tank first: it checks the setpoint of the main heater against the same networks.
-  theta_c_ap goes to tank-thermostat-of-a-backup. It also goes to tank-totals, in the place of theta_c_base: the message about a tank that stays too cool looks at the setpoint of the last heater, the backup (p. 1162).
+  theta_c_ap goes to tank-thermostat-of-a-backup. A tank of heating water that only makes hot water takes theta_cons of coil-for-hot-water or exchanger-for-hot-water there instead, see the reading backup-in-heating-water of that component. It also goes to tank-totals, in the place of theta_c_base: the message about a tank that stays too cool looks at the setpoint of the last heater, the backup (p. 1162).
   With two tanks, theta_c_base is the setpoint of the first and theta_c_ap that of the second (p. 1156). A refusal here means that the description of the house must change. That includes pipes for hot water above 55 °C with a tank for hot water only: its setpoint is fixed, and may not be below them (p. 1156). The page contradicts itself there, see setpoint-that-is-too-low in setpoint-of-a-tank.
   A setpoint above the highest temperature that the tank allows is not refused. tank-zones cuts the water off there, so the backup never reaches its aim and is asked for heat in every hour.
   A backup that is set exactly to the highest departure temperature is allowed, but water of that temperature is not drawn (Eqs. 1794 and 1797, see how_to_use of setpoint-of-a-tank).
