@@ -68,6 +68,9 @@ function inCard(massing: Massing, options: Standing) {
   Object.assign(node.dataset, {
     windows: String(new Set(pieces.flatMap(({ id }) => (id?.startsWith('window') ? id : []))).size),
     assumed: String(ids(true)),
+    known: String(
+      new Set(pieces.flatMap(({ id, guess }) => (id && /^(wall|window):/.test(id) && !guess ? id : []))).size
+    ),
     ...(massing.garage ? { garage: '' } : {})
   })
   tidy()

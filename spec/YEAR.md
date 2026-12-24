@@ -94,7 +94,7 @@ The first day of nine to nine starts at 9 h on day 1. At that moment no day has 
 
 ## Once a month and once a year
 
-`IMOIS` of legal-time says in which month an hour counts. It is the calendar month in UTC, not the month `m` of the timetables. monthly-needs-of-a-group takes `Q_sys_ch` and `Q_sys_fr`, the needs *after* the season, and `C_ECL_GR`. Then bbio-of-a-group and bbio-of-a-zone-or-building.
+`IMOIS` of legal-time says in which month an hour counts. It is the calendar month in UTC, not the month `m` of the timetables. monthly-needs-of-a-group takes `Q_sys_ch` and `Q_sys_fr`, the needs *after* the season, and `C_ECL_GR`. It runs after the last hour of the month is calculated in full, so that this hour counts too. Run it earlier and twelve hours a year are lost without a warning: a second program did, and with our timetables nothing shows it, because heating is off in those hours. Then bbio-of-a-group and bbio-of-a-zone-or-building.
 
 The last 25 hours of the year have no week in the timetables. They take week 1 of January. That is ours: reading `last-day-of-the-year` of zone-schedules.
 
@@ -392,6 +392,8 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 | Energies of the year and Cep | 1e-5 kWh/m² |
 | DH | 1e-5 °C·h |
 | Changes of season, first hour with a window open, hours above the limit, adaptive period | Equal |
+
+Two right programs can differ by some tenths of a kelvin for a few weeks in late spring. A window that is partly open reacts to the temperature that it causes, so rounding grows there and fades again. In one comparison it went from 1e-11 to 0.3 K and back, with no effect on the Cep. That is why hours are compared from a given state.
 
 [How the years were checked](YEAR-CHECKS.md#energy-use-and-summer-comfort) says how far to trust them, and what some other choices would change.
 

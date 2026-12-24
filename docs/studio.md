@@ -4,6 +4,8 @@ Run `npm run studio` and open the first address it prints, or open `dist/studio.
 
 The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. Its purpose is educational: one house, three figures, and pictures that show where each figure comes from. The house you first see is a typical new house in Tours: an air-to-water heat pump with a certified rating, humidity-controlled ventilation, roller shutters and median insulation. It respects its ceilings with little margin.
 
+[Why the Atelier is the way it is](studio-principles.md) gives the reasons behind this page. What follows describes what it does.
+
 ## How the page is organised
 
 On a computer the page has two parts. A column on the left holds the house: what it achieves, its three figures, and under them its settings or the calculation. The rest of the screen is one large picture, with the year under it. The figure on screen has the colour of the picture that it opens. On a phone the picture comes first, and the settings and the calculation open from the foot of the screen.
@@ -47,7 +49,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 ## The pictures
 
-**A scale model under the sun.** The house is drawn as an architect would build it for a study of sunlight: a model of white card on a grey table, with thin ink lines. It is built from the same dimensions as the calculation, so its walls and windows have the areas that are counted, and [a test](../tests/atelier-model.test.js) compares them. Its colour in the heat balance is what each square metre loses. The rest stays white.
+**A scale model under the sun.** The house is drawn as an architect would build it for a study of sunlight: a model of white card on a grey table, with thin ink lines. It is built from the same dimensions as the calculation, so its walls, its roof and the windows in both have the areas that are counted, and [a test](../tests/atelier-model.test.js) compares them. Its colour in the heat balance is what each square metre loses. The rest stays white.
 
 The shadows are true. The light comes from where the sun stands over this place, by the [function](../examples/weather/sun.ts) that also gives the open weather years their sun. In the year of Bbio the winter model has the light of 21 December and the summer model that of 21 June, one hour of the afternoon each, and the picture says so. With shutters and a roof edge the same window is in full sun in one and in shade in the other.
 
@@ -111,7 +113,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 - **The plan can be drawn.** See [below](#draw-the-plan).
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years. The hours of the hot water tank count in the same way ([below](#the-hot-water-of-a-described-house)).
 - **Automatic shutters give a range, never one figure.** They close by a light and a temperature that somebody sets, the method has no usual value for them, and a visitor rarely knows them. The house is calculated at both ends of what products offer: 10 000 lux and 24 °C, or 80 000 lux and 26 °C. The tabs, the list of choices and the answer to a trial give the lowest and the highest. The headline says so when the setting decides whether a ceiling is exceeded. The pictures and the accounts can only show one year: they show shutters that close often, and say it.
-- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 30 % too low to 18 % too high, the DH from 17 % too low to 120 % too high, and the Cep,nr from 19 % too low to 58 % too high. All of them meet their Bbio ceiling, and the page put 3 to 6 of them above it. The page reads these figures from `compared` in `own.ts`.
+- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 31 % too low to 17 % too high, the DH from 10 % too low to 120 % too high, and the Cep,nr from 19 % too low to 58 % too high. All of them meet their Bbio ceiling, and the page put 3 to 6 of them above it. The page reads these figures from `compared` in `own.ts`.
 - **The headline concludes by the same numbers.** The study of the house could be anywhere in that gap. A ceiling is passed or met only when every calculated year of the house, and every study in reach of those years, is on the same side of it. Otherwise the headline says **trop proche du plafond pour conclure · too close to the ceiling to conclude**, or **trop de valeurs supposées pour conclure · too many assumed values to conclude** while the open settings alone put the house on both sides. The tabs say the same of each figure. Cep is taken to be as far as Cep,nr, which is the one that was compared.
 - **An answer is not a trial.** It changes the house and the one it is compared with. While the house is described, a setting that is kept is an answer too. Beside the pictures it is tried as in any house.
 
@@ -120,10 +122,10 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Department | The 96 of mainland France | Its zone, with the weather and the site of that zone's station |
 | Altitude | Up to 400 m, 400 to 800 m, above 800 m | The three classes of the method |
 | Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm, areas and junctions from [`measureShape`](any-shape.md) |
-| Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m, no roof windows |
+| Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m. Roof windows are placed on the plan |
 | Roof | Flat, or pitched over an unheated attic | |
 | Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |
-| Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
+| Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing, only its edges do. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
 | Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
 | When the tank heats | At any time, at night from 0 to 5 h, in the afternoon from 11 to 17 h | The three programmes of the method (Annexe III, Eqs. 1810 to 1812). Not asked for the heat pump water heater, nor for an electric tank above 100 m²: a few hours a day may leave them cold, and the calculation then stops ([below](#the-hot-water-of-a-described-house)) |
@@ -133,6 +135,19 @@ A study or a declaration of your own has at most its climate to set, and the pag
 #### The windows of a described house
 
 A catalogue gives Sw and TLw of a window by itself. The example houses declare theirs as installed, so they need no correction. The form takes catalogue values, and [`own-glass.ts`](../examples/studio/own-glass.ts) reduces them for each size and orientation of window, as Annexe IV asks: Formulas 173 to 176 with Tables 28 to 30 and 39 for the sun, Formulas 210, 211 and 216 with Tables 43 to 45 and 52 for the light. The glazing is assumed 0.20 m behind the face of the wall. In winter a window of 1.3 × 1.2 m keeps 75 % of its Sw to the south and 65 % to the north, one of 3.2 × 2.1 m keeps 89 % and 81 %. Beside an inside corner the library puts the reveal in the hourly shade ([AMB-095](choices-envelope.md)). One limit: every size has the Sw and TLw of one catalogue window, because no source gives the share of the frame by size.
+
+**Roof windows** are placed on the plan only. They take the values of one ordinary product, by the Th-Bat rules, from the [Document Technique d'Application 6/13-2118](https://cdn.chausson.fr/catalog-document/7e17994d-1d33-46c3-9304-eaec51322f20/dta-ggu-6-13-2118.pdf) of the VELUX GGU (Tables 5 to 8, glazing 76, standard installation, for 1.14 × 1.40 m).
+
+| | Bare | With a roller shutter |
+| --- | --- | --- |
+| Uw upright and laid flat, W/(m²·K) | 1.3 and 1.8 | 1.1 and 1.4 |
+| Sw1 and Sw2 in winter | 0.14 and 0.07 | 0.01 and 0.01 |
+| Sw1 and Sw2 in summer | 0.14 and 0.08 | 0.01 and 0.03 |
+| TLw | 0.43 | 0 |
+
+The document is older than the product sold today. The [price list of July 2026](https://contenthub.velux.com/api/public/content/5fad4-b4b99-45468_downloadOriginal) gives this glazing Uw from 1.1 to 1.3 and Sw from 0.20 to 0.23, so the values still hold. The first size, 0.78 × 0.98 m, comes from its list. The values stay the same when the glazing of the other windows is changed.
+
+The roof takes nothing from the sun of such a window, and its thickness takes light ([AMB-097](choices-envelope.md)). Three things are **assumptions of the form**: a roof as thick as the walls, 0.35 m; an opening of 40 % of the window, which Table 44 of Annexe III gives for one that tilts by 15°, because it has no pivoting window; and no thermal bridge around it, because no published value was found.
 
 #### The junctions of a described house
 
@@ -148,6 +163,10 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 | Inside corner | 0.16 | By the insulation of the wall: 0.14 to 0.18 | Th-U 5/5, p. 70 |
 | Window sill | 0.04 | 6 cm of insulation behind it; 2 to 10 cm give 0.13 to 0 | Th-U 5/5, p. 78 |
 | Lintel and jambs | 0 | Window in line with the insulation | Th-U 5/5, p. 79 |
+| Shared wall and front | 0.195 | Half of 0.39, masonry of 20 cm on masonry: 0.36 to 0.41 | Th-U 5/5, p. 72 |
+| Shared wall and light ceiling under an attic | 0.11 | Half of 0.215, between a wall that stops under the ceiling (0.05) and one that rises into the attic (0.38) | Th-U 5/5, p. 67 |
+| Shared wall and slope, or flat roof | 0.025 and 0.01 | Half of 0.05 and 0.02, the wall stops under it | Th-U 5/5, pp. 67 and 66 |
+| Shared wall and ground slab | 0.16 | That of an outdoor wall, **no source used** for this place | |
 | Ridge | 0.05 | **Our own teaching value**, no source found | |
 | Edge of a flat roof | 0.18 | **Our own teaching value**, that of the example house | |
 | Drawn house: wall and lower roof | 0.04 and 0.07, or 0.18 | As for the main roof, by the eaves and the ends of the lower slopes, or a flat roof | As above |
@@ -157,6 +176,8 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 The lengths of eaves and gables come from the floor under each roof as it is drawn: an upper floor of its own shape has its own gables.
 
 **How they were chosen.** The details come from the [solution for single houses](https://www.ecologie.gouv.fr/sites/default/files/documents/dgaln_solution_technique_maison_individuelle-2.pdf) that the ministry approved in 2008 (pp. 6 and 7), without those it gives no points. Where the form does not know a dimension, the value is the middle of the published range. A legal limit is never taken as a usual value, nor are the defaults of Annexe IV §5.3, which the text calls unfavourable. No study of a real house was used to choose.
+
+**A wall shared with a joined house** is taken as one wall of masonry, 20 cm thick, and each house counts half of its junctions, as Annexe IV §5.3 divides them (ψ1 = ψ2 = 0.5 ψ). The ministry's [examples of acoustic solutions](https://www.ecologie.gouv.fr/sites/default/files/documents/dgaln_exemples_de_solutions_acoustiques_janvier_2014.pdf) of 2014 show a single wall in solutions 12, 13 and 15 for terraced houses, and two leaves with 3 cm of soft material between them in solution 14. We found no source that says which is more common, and Th-U gives no coefficient for two leaves. For the slab on the ground it has no cross wall. Only the default of Annexe IV §5.3 exists there (0.24, so 0.12 for each house), and defaults are not used here. The floor between the levels loses nothing along the shared wall.
 
 **What the sources are worth.** Th-U 5/5 is an older edition of the rules (*Règles Th-U, fascicule 5/5, Ponts thermiques*, 2001, for the regulation of 2000), read in an [unofficial copy](http://goldfinger.007.free.fr/RT2000/Th-U/Regles%20TH-U%205_5.pdf). Its values are defaults too, but one for each detail and thickness. The [Avis Technique](https://www.rector.fr/wp-inside/uploads/2022/12/atec-rupteurs-thermomax-thermosten-3-1-16-8868_v3.pdf) covers the products of one maker. The ministry's list says which details are accepted and not how common they are. A floor between levels without thermal breaks (0.72 to 0.78, Th-U 5/5, p. 47) would exceed the 0.6 that [article 22](https://aida.ineris.fr/reglementation/arrete-040821-relatif-exigences-performance-energetique-environnementale) allows on average.
 
@@ -210,6 +231,7 @@ The page says that the result is an estimate and not certified, and that an olde
 | Lower roof | Beside a smaller upper floor. Its ceiling area comes from the two outlines. Assumed: sloped where the main roof is and the windows above it leave room, else flat; no steeper than the main roof; insulated like it. The area of its slopes and the part of the upper walls that it hides follow from that |
 | Garage | One, unheated, outside against a wall of the ground floor. Its place and size start as a guess of 6.00 × 3.50 m. Assumed: walls of 2.50 m, not insulated, and a sloped roof beside a house of one storey with a sloped roof, else a flat one. A door between house and garage counts as wall |
 | Windows and sliding doors | Where they stand, with their width, height and sill. The two kinds are the casements and the sliding windows of the form. Each is shaded by the wall like those of the form, for its own size and orientation |
+| Roof windows | In the two slopes over heated rooms, above a wall that is no gable. Their height runs along the slope. A new one is grey until it is changed or confirmed: its size and place are assumed |
 | Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
 | Until one opening is changed | The openings are assumed again for each new outline |
 
@@ -217,7 +239,7 @@ What the plan does not tell is asked in one place, in grey until it is answered:
 
 A drawn house is an estimate like one that the questions describe: the headline and the tabs conclude by the same margins, which were measured on houses described by the short questions. The plan says more, but how much closer that comes is not measured. While a year is calculated the plan stays as it is. After half a second the old figures go pale, with **Calcul en cours… · Calculating…** in the place of what was said of their ceiling.
 
-Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Roof windows are not offered. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
+Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Also refused is a roof window in a flat roof, over an unheated attic or in a lower roof. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 
 ### Try a change
 

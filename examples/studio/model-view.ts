@@ -4,6 +4,7 @@
 //
 // One drawing context serves every model of the page: each view is copied to a canvas of its own.
 import {
+  type BufferAttribute,
   BufferGeometry,
   Color,
   DirectionalLight,
@@ -247,7 +248,6 @@ function build(model: Model, rotation: number) {
     parts.push({ piece, mesh })
     if (piece.falls) {
       // Its own line has to fall with it.
-      mesh.userData.top = piece.falls.from
       mesh.add(linesOf(loop(piece.points), inked('ink', 0.55)))
     } else if (!piece.plain)
       (piece.guess ? pale : ink).push(...loop(piece.points), ...(piece.holes ?? []).flatMap(loop))
@@ -396,12 +396,23 @@ export function modelView(massing: Massing) {
   function setShutters(share: number) {
     for (const { piece, mesh } of made.parts) {
       if (!piece.falls) continue
-      const tall = piece.falls.from - piece.falls.to,
-        part = Math.max(shut, share)
-      // The slats hang from the lintel.
-      mesh.scale.z = part
-      mesh.position.z = piece.falls.from * (1 - part)
-      mesh.visible = tall > 0
+      const { from, to, aside = [0, 0] } = piece.falls,
+        up = 1 - Math.max(shut, share)
+      mesh.visible = from > to
+      if (mesh.userData.up === up) continue
+      mesh.userData.up = up
+      // The slats hang from the lintel, in the plane of their window.
+      for (const { geometry } of [mesh, ...(mesh.children as LineSegments[])]) {
+        const spots = geometry.getAttribute('position') as BufferAttribute,
+          open = (geometry.userData.open ??= spots.array.slice()) as Float32Array
+        for (let i = 0; i < spots.count; i++) {
+          const [x, y, z] = open.subarray(3 * i, 3 * i + 3),
+            rises = (from - z) * up
+          spots.setXYZ(i, x - aside[0] * rises, y - aside[1] * rises, z + rises)
+        }
+        spots.needsUpdate = true
+        geometry.computeBoundingSphere()
+      }
     }
   }
   function strokeParts(on: (id: string) => boolean) {

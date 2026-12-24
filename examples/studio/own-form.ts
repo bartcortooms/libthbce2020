@@ -428,7 +428,7 @@ function sideQuestions(described: Described) {
         `A neighbouring house counts as ${heights.house} m high, trees as ${heights.trees} m, bare in winter.`
       ),
       answers.storeys === 'slopes'
-        ? L(' Les fenêtres de toit ne sont pas comptées.', ' Roof windows are not counted.')
+        ? L(' Les fenêtres de toit se placent sur le plan.', ' Roof windows are placed on the plan.')
         : ''
     )
   ]

@@ -179,7 +179,28 @@ describe('an upper floor smaller than the ground floor', () => {
     const { partyWallsM2, grossWallsM2, bridgesM } = measureShape(shape)
     expect(partyWallsM2).toBeCloseTo(8 * 2.5, 9)
     expect(grossWallsM2).toBeCloseTo((28 + 28) * 2.5, 9)
+    // The wall of the upper floor above it looks outdoors, so the floor between the levels keeps its edge there.
     expect(bridgesM).toEqual(measureShape(end()).bridgesM)
+  })
+
+  it('leaves out the floor between the levels only where a neighbour stands against both of them', () => {
+    const beside = (...ids) => {
+      const shape = end()
+      for (const side of [...shape.sides, ...shape.levels[1].sides]) if (ids.includes(side.id)) side.beyond = 'HEATED_NEIGHBOUR'
+      for (const level of shape.levels) level.openings = level.openings.filter(({ sideId }) => !ids.includes(sideId))
+      return measureShape(shape)
+    }
+    // Along the north, 6 of the 20 m. The rest of the ground floor there, 3.65 m, ends under the lower roof.
+    const north = beside('lower-north', 'upper-north')
+    close(north.bridgesM, { intermediateFloor: 14, wallRoof: 28, wallFloor: 36, outsideCorners: 20 })
+    close(north.partyBridgesM, { wallFloor: 10, wallRoof: 6, corners: 4 * 2.5, lowerWallRoof: 3.65 })
+    // Above the neighbour of the lower part, the upper floor stands back: its foot and the edge of the lower roof are outdoors.
+    const east = beside('lower-east')
+    close(east.bridgesM, { intermediateFloor: 20 })
+    close(east.partyBridgesM, { wallFloor: 8, wallRoof: 0, corners: 2 * 2.5, lowerWallRoof: 8 })
+    expect(east.step.roofStepM).toBeCloseTo(8, 9)
+    // A neighbour against the upper floor alone leaves the wall below outdoors.
+    close(beside('upper-north').bridgesM, { intermediateFloor: 20 })
   })
 
   it.each([

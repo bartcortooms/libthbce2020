@@ -146,6 +146,9 @@ calculations:      # in this order: the Cep needs the DH
         - recovered-losses@meeting-rooms
       end: [summer-degree-hours@east, summer-degree-hours@west, summer-degree-hours@meeting-rooms]
     given:
+      # the generations have no say in the summer comfort: p. 554 applies its rule to the energy use only
+      - { input: [running-season-of-a-group@east.Aut_ch, running-season-of-a-group@west.Aut_ch, running-season-of-a-group@meeting-rooms.Aut_ch], not_from: season-of-a-generation.Aut_ch, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
+      - { input: [running-season-of-a-group@east.Aut_fr, running-season-of-a-group@west.Aut_fr, running-season-of-a-group@meeting-rooms.Aut_fr], not_from: season-of-a-generation.Aut_fr, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
       - { input: generation-control@boiler-room/heating.Aut_ch, is: 'max([running-season-of-a-group@east.Aut_ch_eff], [running-season-of-a-group@west.Aut_ch_eff], [running-season-of-a-group@meeting-rooms.Aut_ch_eff])' }      # it heats as soon as one group has its season (p. 554)
       - { input: air-around-the-generation@boiler-room.Aut_ch, is: 'max([running-season-of-a-group@east.Aut_ch_eff], [running-season-of-a-group@west.Aut_ch_eff], [running-season-of-a-group@meeting-rooms.Aut_ch_eff])' }
       - { input: combustion-boiler@boiler.Aut_ch, is: 'max([running-season-of-a-group@east.Aut_ch_eff], [running-season-of-a-group@west.Aut_ch_eff], [running-season-of-a-group@meeting-rooms.Aut_ch_eff])' }

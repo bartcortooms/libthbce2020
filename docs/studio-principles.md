@@ -1,0 +1,49 @@
+# Why the Atelier is the way it is
+
+These are the reasons behind the [Atelier](studio.md), for whoever changes it next. It names no screens or controls: those may change, and [studio.md](studio.md) describes them. [PERSONAS.md](../usability/PERSONAS.md) says who the page is for. When a design breaks one of these principles, either the design is wrong or the principle is. Say which in the pull request.
+
+## It exists to make someone understand
+
+1. **Judge a design by what a person can explain afterwards**, not by what the page can do. The page is no tool for making studies, no report and no comparison sheet. Where one of those would be served at the cost of understanding, understanding wins.
+2. **The pictures are the explanation.** They lead, on arrival and after every change. Text and controls serve them. A figure without its picture is a verdict nobody can check.
+3. **Cause and effect are seen together.** People learn by changing one thing and watching what follows. What was changed, what moved and by how much belong in one view, and the state before stays visible enough to compare.
+4. **One house at a time, for now.** The visitor looks at the example or at their own house. This is no lasting choice. Showing several houses needs a good use case first: who compares what, and what they understand from it that changing one house does not show.
+
+## It never claims more than it knows
+
+5. **What we do not know, we do not draw or say as if we did.** Someone who knows their house and sees it drawn wrong stops believing the rest. What is assumed looks assumed until the visitor confirms it.
+6. **An estimate is not a verdict.** The page concludes only when its known error could not turn the conclusion around. "Too close to say" is a good answer.
+7. **How far off we can be is part of the result.** It is measured against real studies and said where the figure is read, also when it is unflattering.
+8. **Refuse with a reason.** A house the calculation does not cover gets a plain sentence, not a figure that looks like the others.
+
+## Its assumptions can be defended
+
+9. **Assume what is usual, from a published source.** A regulation's fallback values are often unfavourable on purpose, for someone who proves nothing. They do not describe a usual house. A value of our own is named as ours.
+10. **Do not pick a value because it makes our results look better.** We compare the page with real studies. It is tempting to try values until the two agree, but then the agreement proves nothing, and the page may be wrong for the next house. So pick the value with the best source, and only then look at what it does to the comparison. Keep it when the match gets worse. If the result makes you find a real mistake, correct it, and write down that you had already seen the result.
+11. **Ask when the answer matters and the visitor can know it.** Otherwise assume, and say so. When an open question moves the result a lot, show a range and not one figure.
+
+## It respects the reader's attention
+
+12. **In layers.** First the picture and a plain sentence, then the reasoning, then formulas and hourly values. Nothing is removed to make it simple: it moves one step away.
+13. **Say it once, briefly, where it is needed.** A long explanation usually means that the thing itself is unclear. Improve the thing.
+14. **Keep things still.** One quantity keeps its colour, its scale and its place, so that a difference on the screen is a difference in the house. When a scale has to change, the page says so.
+15. **Keep choices in sight** when seeing them tells the visitor what there is to discover. A tidier screen is not worth a hidden possibility.
+16. **Do not overload.** Everything on the screen asks for attention. Show what helps someone understand at that moment, and leave out what explains nothing, decoration included. This is about how much there is to take in, and prescribes no style.
+
+## Tried and dropped
+
+Do not bring these back without a new reason.
+
+| Idea | Why it went |
+| --- | --- |
+| The page as a document to read, or as a sheet of variants | The pictures were much harder to find |
+| Several houses open at once | It was not clear what they were for. Welcome again with a good use case (principle 4) |
+| The house unfolded to show every wall at once | More confusing than the house itself, also for simulated visitors |
+| Guessing a figure before seeing it | The owner saw no need for it |
+| An illustrated animation while calculating | It did not suit the page. The wait is shown where the figures appear |
+| The other graphs of the year in one closed list | The row of buttons came back, with all of them in sight |
+| The regulation's fallback values for a described house | They made a usual house look worse than it is |
+
+## When they pull in different directions
+
+What is true comes before what is clear, and what is clear before what is complete or convenient. A picture that is easy to understand and wrong is the worst outcome: it teaches something false.

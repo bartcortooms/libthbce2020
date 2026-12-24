@@ -5,6 +5,7 @@ import { Buffer } from 'node:buffer'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
+import { compared } from '../examples/studio/own.ts'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
@@ -917,9 +918,10 @@ describe('The visitor’s own house', () => {
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
-    expect(await page.locator('.honest').innerText()).toMatch(
-      /Près d’un plafond.*30\s% trop bas.*le DH de 17\s% trop bas/
-    )
+    const honest = (await page.locator('.honest').innerText()).replaceAll('\u00a0', ' ')
+    expect(honest).toContain('Près d’un plafond')
+    expect(honest).toContain(`${-compared.bbio.low} % trop bas`)
+    expect(honest).toContain(`le DH de ${-compared.dh.low} % trop bas`)
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()
@@ -1233,6 +1235,70 @@ describe('The plan of the visitor’s house', () => {
         await close()
       }
     )
+  for (const [size, language] of [
+    [widths[2], 'fr'],
+    [widths[2], 'en'],
+    [widths.find(([width]) => isPhone(width)), 'fr'],
+    [widths.find(([width]) => isPhone(width)), 'en']
+  ])
+    it(`${size[0]} px, ${language}: takes a window in the roof, or says why not`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`),
+        front = async () => {
+          await part('wall-m0').focus()
+          await page.keyboard.press('Enter')
+        }
+      await drawIt(page, size)
+      // Nothing is said yet: what is assumed is grey on the plan and in the small house alike, before any change.
+      const sure = () =>
+        page.evaluate(() => {
+          const { windows, known } = document.querySelector('.planEditor .house3d').dataset
+          return [
+            ...['.planSheet .planOpening', '.planSheet .planWall'].map(kind => [
+              document.querySelectorAll(kind).length > 0,
+              document.querySelectorAll(kind + ':not(.guess)').length
+            ]),
+            [Number(windows) > 0, Number(known)]
+          ]
+        })
+      const grey = Array(3).fill([true, 0])
+      expect(await sure()).toEqual(grey)
+      await part('upstairs').click()
+      await part('upper-two').click()
+      await calculated(page)
+      expect(await sure()).toEqual(grey)
+      const attic = await value(page)
+      await front()
+      await part('add-roof').click()
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/chauffés|not heated/)
+      expect(await value(page)).toBe(attic)
+      await part('close').click()
+      await part('upper-gone').click()
+      await part('upstairs').click()
+      await part('upper-slopes').click()
+      await calculated(page)
+      const bare = await value(page)
+      await front()
+      await part('add-roof').click()
+      await calculated(page)
+      expect(await value(page)).not.toBe(bare)
+      expect(await page.locator('.planOpening.guess[data-key="plan-opening-s2"]').count()).toBe(1)
+      expect(Number(await page.locator('.planEditor .house3d').getAttribute('data-assumed'))).toBeGreaterThan(0)
+      await sound(page, 'the roof window')
+      const sill = page.locator('#plan-s-s2')
+      await sill.fill('0,5')
+      await sill.press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/pente commence|slope begins/)
+      await sill.fill('1,6')
+      await sill.press('Enter')
+      expect(await page.locator('.planOpening.guess[data-key="plan-opening-s2"]').count()).toBe(0)
+      await part('done').click()
+      await calculated(page)
+      expect(await page.locator('.own .plan .skylight').count()).toBe(1)
+      await sound(page, 'the questions')
+      expect(errors).toEqual([])
+      await close()
+    })
   it(
     'stays clear while the figures are made again, and these go pale after half a second',
     { timeout: 90000 },

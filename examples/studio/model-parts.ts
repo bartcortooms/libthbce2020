@@ -16,7 +16,7 @@ import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import type { Corner, Plane } from './house-scene.ts'
-import type { Bay, Massing, Point } from './model.ts'
+import type { Bay, Massing, Point, Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
 
 export type Vec = [x: number, y: number, z: number]
@@ -34,8 +34,8 @@ export interface Piece {
   holes?: Vec[][]
   /** Nobody said this of the house: it is drawn in grey. */
   guess?: boolean
-  /** The shutter of a window: its foot comes down as it closes. */
-  falls?: { from: number; to: number }
+  /** The shutter of a window: its foot comes down as it closes, and goes `aside` by so much for each metre on a slope. */
+  falls?: { from: number; to: number; aside?: Point }
   /** Without a line around it: it goes on in the piece beside it. */
   plain?: boolean
 }
@@ -106,12 +106,12 @@ class Bench {
     )
   }
   /** A roof plane with its thickness, laid on `corners`. */
-  plane(id: string | undefined, stuff: Stuff, corners: readonly Corner[], more: Partial<Piece> = {}) {
+  plane(id: string | undefined, stuff: Stuff, corners: readonly Corner[], more: Partial<Piece> = {}, holes?: Vec[][]) {
     const under = corners.map(([p, z]) => at(p, z)),
       over = corners.map(([p, z]) => at(p, z + SLAB)),
       middle = over.reduce<Vec>((acc, p) => [acc[0] + p[0], acc[1] + p[1], acc[2] + p[2]], [0, 0, 0]),
       centre: Vec = [middle[0] / over.length, middle[1] / over.length, middle[2] / over.length]
-    this.add(id, stuff, over, up, more)
+    this.add(id, stuff, over, up, { ...more, ...(holes?.length ? { holes } : {}) })
     this.add(id, 'trim', under, down, more)
     over.forEach((a, i) => {
       const j = (i + 1) % over.length,
@@ -215,18 +215,83 @@ function putRoof(bench: Bench, massing: Massing, base: number) {
       [put(u1 + VERGE, middle), base + ridge],
       [put(u0 - VERGE, middle), base + ridge]
     ]
-    bench.plane('roof:' + i, 'face', corners, more)
-    tiles(bench, 'roof:' + i, corners)
+    // The slope over the wall that its windows are measured from.
+    const own = (massing.skylights ?? []).filter(({ edge }) => {
+        const over = w[edge] + w[(edge + 1) % w.length]
+        return over < 2 * middle === (i === 0)
+      }),
+      holes = own.map(item => putSkylight(bench, massing, item, base, (ridge - height) / ((w1 - w0) / 2)))
+    bench.plane('roof:' + i, 'face', corners, more, holes)
+    tiles(bench, 'roof:' + i, corners, holes, across ? 0 : 1)
   }
 }
-/** Rows of tiles, along the eaves. */
-function tiles(bench: Bench, id: string, [a, b, c, d]: Corner[]) {
+/** A window in the plane of the roof, that climbs `rise` for each metre in plan. Gives its opening in the tiles. */
+function putSkylight(bench: Bench, massing: Massing, item: Skylight, base: number, rise: number) {
+  const { index, edge, start, width, from, to } = item,
+    { footprint, height, guess, shutters } = massing,
+    [a, b] = [footprint[edge], footprint[(edge + 1) % footprint.length]],
+    length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    out = normal(a, b, polygonArea(footprint) >= 0 ? 1 : -1),
+    id = 'window:' + index,
+    more = guess?.windows?.has(index) ? { guess: true } : {},
+    /** Metres along the wall below, from it into the house, and under the tiles. */
+    spot = (u: number, v: number, deep = 0): Vec => {
+      const [x, y] = lerp(a, b, u / length)
+      return [x - out[0] * v, y - out[1] * v, base + height + v * rise + SLAB - deep]
+    },
+    box = (u0: number, u1: number, v0: number, v1: number, deep = 0) => [
+      spot(u0, v0, deep),
+      spot(u1, v0, deep),
+      spot(u1, v1, deep),
+      spot(u0, v1, deep)
+    ],
+    [left, right] = [start, start + width],
+    hole = box(left, right, from, to),
+    pane = box(left, right, from, to, 0.1),
+    middle = spot(start + width / 2, (from + to) / 2),
+    bar = 0.06,
+    // The same width of frame along the slope, seen in plan.
+    flat = bar / Math.hypot(1, rise)
+  hole.forEach((p, i) => {
+    const j = (i + 1) % 4,
+      q = hole[j],
+      side: Vec = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]
+    bench.add(id, 'reveal', [p, q, pane[j], pane[i]], minus(middle, side), more)
+  })
+  bench.add(id, 'glass', pane, up, { ...more, plain: true })
+  for (const [u0, u1, v0, v1] of [
+    [left, right, from, from + flat],
+    [left, right, to - flat, to],
+    [left, left + bar, from + flat, to - flat],
+    [right - bar, right, from + flat, to - flat]
+  ])
+    bench.add(id, 'frame', box(u0, u1, v0, v1, 0.07), up, { ...more, plain: true })
+  if (shutters) {
+    const front = box(left, right, from, to, 0.03)
+    bench.add(id, 'shutter', front, up, {
+      ...more,
+      falls: { from: front[2][2], to: front[0][2], aside: [out[0] / rise, out[1] / rise] }
+    })
+  }
+  return hole
+}
+/** Rows of tiles, along the eaves and up to the windows between them. */
+function tiles(bench: Bench, id: string, [a, b, c, d]: Corner[], holes: Vec[][] = [], axis = 0) {
   const run = Math.hypot(d[0][0] - a[0][0], d[0][1] - a[0][1]),
     rows = Math.floor(run / 0.42)
   for (let i = 1; i <= rows; i++) {
     const t = (i * 0.42) / run,
       row = ([p, z]: Corner, [q, top]: Corner): Vec => at(lerp(p, q, t), z + (top - z) * t + SLAB + 0.004)
-    bench.courses.push({ id, points: [row(a, d), row(b, c)] })
+    const [p, q] = [row(a, d), row(b, c)],
+      // Where this row meets a window, as shares of its length.
+      cuts = holes
+        .filter(hole => hole[0][2] < p[2] && p[2] < hole[2][2])
+        .map(hole => hole.map(point => (point[axis] - p[axis]) / (q[axis] - p[axis])))
+        .map(shares => [Math.min(...shares), Math.max(...shares)])
+        .toSorted((one, other) => one[0] - other[0]),
+      ends = [0, ...cuts.flat(), 1],
+      on = (share: number): Vec => [p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share, p[2]]
+    for (let k = 0; k < ends.length; k += 2) bench.courses.push({ id, points: [on(ends[k]), on(ends[k + 1])] })
   }
 }
 function putWings(bench: Bench, planes: Plane[], footprint: Point[], base: number, more: Partial<Piece>) {

@@ -102,6 +102,10 @@ data:
     source: "no pipes for heating"
     values: { phi_pertes_vc_ds: [], phi_aux_vc_ds: [] }
   - at: group
+    component: recovered-losses
+    source: "the tank stands beside its own generation, and generation-totals has its losses and those of its heaters already (p. 1338 is about tanks in the homes)"
+    values: { phi_dec_vc_sto: [], phi_dec_vc_gnr: [] }
+  - at: group
     component: hot-water-pipes-between-groups
     source: "a single home has no shared pipes (Table 280, p. 1075). The rest then has no effect"
     values: { Type_reseau: none, b_therm: 1, U_prim_e: 0, L_vc_prim_bcl_e: 0, L_hvc_prim_bcl_e: 0, L_vc_prim_trac_e: 0, L_hvc_prim_trac_e: 0, Is_rechauf_bcl_e: 0, Type_gest_circ_e: 0, P_circ_e: 0, depart_ballon: 0 }

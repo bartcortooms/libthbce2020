@@ -1,6 +1,7 @@
 // The scale model of the Atelier: what is drawn has the sizes that the calculation counts, and the light that falls on
 // it comes from where the sun stands.
 import { describe, expect, it } from 'vitest'
+import { exampleHouse } from '../dist/index.js'
 import { defaults, declare, massing } from '../examples/studio/model.ts'
 import { areaOf, facing, modelOf } from '../examples/studio/model-parts.ts'
 import { pathOf, solstice, sunAt } from '../examples/studio/daylight.ts'
@@ -59,6 +60,65 @@ describe('the scale model', () => {
     const count = shutters => model('house', { shutters }).pieces.filter(({ stuff }) => stuff === 'shutter').length
     expect(count(true)).toBe(4)
     expect(count(false)).toBe(0)
+  })
+})
+
+describe('a window in the roof', () => {
+  // 8.7 × 6.7 m outside with walls of 0.35 m, and slopes of 45° that begin at the outer face of the walls.
+  const upright = (id, sideId, start) => ({ id, sideId, typeId: 'clear', startM: start, sillM: 0.5, widthM: 1.6, heightM: 1.25 }),
+    lying = (id, sideId, startM) => ({ id, sideId, typeId: 'roof', startM, upM: 1, widthM: 0.8, heightM: 1.2 }),
+    shape = {
+      outline: [[0, 0], [8.7, 0], [8.7, 6.7], [0, 6.7]].map(([xM, yM]) => ({ xM, yM })),
+      rotationClockwiseDegrees: 0, wallThicknessM: 0.35, intermediateFloorM: 0.3, source: 'test',
+      sides: ['south', 'east', 'north', 'west'].map(id => ({ id, beyond: 'OUTSIDE' })),
+      levels: [
+        { heightM: 2.5, habitableM2: 45, mainRooms: 2, openings: [upright('a', 'south', 2)] },
+        { heightM: 1, habitableM2: 30, mainRooms: 2, openings: [] }
+      ],
+      roof: { kind: 'HEATED_GABLE', pitchDegrees: 45, ridgeAlong: 'x', windows: [lying('r1', 'north', 2), lying('r2', 'south', 4), lying('r3', 'south', 6)] }
+    },
+    house = massing({ ...exampleHouse('air-water'), geometry: undefined, shape }),
+    { pieces, courses } = modelOf({ ...house, shutters: true, guess: { windows: new Set([2]) } }),
+    of = (id, stuff) => pieces.filter(piece => piece.id === id && piece.stuff === stuff),
+    range = (points, axis) => [Math.min, Math.max].map(end => end(...points.map(point => point[axis])))
+  it('has its own size, and leaves that much less roof', () => {
+    expect(areas(pieces, 'glass')).toEqual(near({ 'window:0': 2, 'window:1': 0.96, 'window:2': 0.96, 'window:3': 0.96 }))
+    // Both slopes are alike: the south one has one window more.
+    const { 'roof:0': south, 'roof:1': north } = areas(pieces, 'face')
+    expect(north - south).toBeCloseTo(0.96, 9)
+  })
+  it('lies in the slope over its wall, at its place', () => {
+    const [glass] = of('window:1', 'glass'),
+      flat = Math.SQRT1_2
+    expect(facing(glass.points)).toEqual([expect.closeTo(0, 9), expect.closeTo(flat, 9), expect.closeTo(flat, 9)])
+    // The north wall runs from east to west: 2 m along it is 6.7 m from the west.
+    expect(range(glass.points, 0)).toEqual([expect.closeTo(5.9, 9), expect.closeTo(6.7, 9)])
+    // 1 m up the slope from the inner face of the wall, then 1.2 m more.
+    expect(range(glass.points, 1)).toEqual([expect.closeTo(6.35 - 2.2 * flat, 9), expect.closeTo(6.35 - flat, 9)])
+    // At 45° it rises as much as it goes in, just under the tiles around it.
+    const [low, high] = range(glass.points, 2),
+      [roof] = of('roof:1', 'face'),
+      [edge] = range(roof.holes[0], 2)
+    expect(high - low).toBeCloseTo(1.2 * flat, 9)
+    expect(edge - low).toBeCloseTo(0.1, 9)
+  })
+  it('has a shutter that comes down along the slope, and no tiles across it', () => {
+    const [shutter] = of('window:1', 'shutter'),
+      [top, foot] = [shutter.points.find(p => p[2] === shutter.falls.from), shutter.points.find(p => p[2] === shutter.falls.to)]
+    // From the top to the foot, `aside` leads out by as much as a slope of 45° falls.
+    expect(foot[1] - top[1]).toBeCloseTo(shutter.falls.aside[1] * (top[2] - foot[2]), 9)
+    const hole = of('roof:1', 'face')[0].holes[0],
+      [[x0, x1], [z0, z1]] = [range(hole, 0), range(hole, 2)],
+      beside = courses.filter(({ id, points: [p] }) => id === 'roof:1' && p[2] > z0 && p[2] < z1)
+    expect(beside.length).toBeGreaterThan(2)
+    for (const { points } of beside) {
+      const [a, b] = range(points, 0)
+      expect(b <= x0 + 1e-9 || a >= x1 - 1e-9).toBe(true)
+    }
+  })
+  it('is grey as long as nobody said that it is there', () => {
+    expect(of('window:2', 'glass')[0].guess).toBe(true)
+    expect(of('window:1', 'glass')[0].guess).toBeUndefined()
   })
 })
 

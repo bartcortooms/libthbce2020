@@ -18,12 +18,19 @@ import {
   wallM
 } from './plan-house.ts'
 import { coveredBy, garageFacts, garageTrouble } from './plan-garage.ts'
-import { trouble } from './plan-openings.ts'
+import { inRoof, trouble } from './plan-openings.ts'
 import { planText, readPlan } from './plan-text.ts'
 import { lowerFacts, upperTrouble } from './plan-upper.ts'
-import { kindName, wallName } from './plan-words.ts'
+import { kindName, spotName } from './plan-words.ts'
 import { L } from './i18n.ts'
-import type { HouseShape, ShapeOpening, ShapePoint, ShapeSide, ShapeSurfaces } from '../../dist/index.js'
+import type {
+  HouseShape,
+  ShapeOpening,
+  ShapePoint,
+  ShapeRoofWindow,
+  ShapeSide,
+  ShapeSurfaces
+} from '../../dist/index.js'
 import type { Floor, Level, Opening, Plan as DrawnPlan } from './plan-house.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
@@ -215,8 +222,8 @@ const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, le
  */
 export const compared = {
   buildings: 34,
-  bbio: { low: -30, high: 18 },
-  dh: { low: -17, high: 120 },
+  bbio: { low: -31, high: 17 },
+  dh: { low: -10, high: 120 },
   cepNr: { low: -19, high: 58 },
   /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
   aboveBbio: [3, 6]
@@ -446,7 +453,10 @@ function checkPlan(plan: DrawnPlan, answers: Answers) {
   refuse(garageTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
   for (const { floor, opening } of standing(plan, answers)) {
     const why = trouble(floor, opening, roomFor(answers))
-    if (why) refuse(`${kindName(opening.kind)}, ${wallName(floor, indexOf(floor, opening.wall)).toLowerCase()}. ${why}`)
+    if (why)
+      refuse(
+        `${kindName(opening.kind)}, ${spotName(floor, indexOf(floor, opening.wall), opening.kind).toLowerCase()}. ${why}`
+      )
   }
 }
 const asWindow = (floor: Floor, up: boolean, { id, wall, kind, at, w, h, sill }: Opening): ShapeOpening => {
@@ -461,10 +471,28 @@ const asWindow = (floor: Floor, up: boolean, { id, wall, kind, at, w, h, sill }:
     heightM: h
   }
 }
+/** A window in a slope of the roof, along the slope from the inside of the wall below it. */
+const asRoofWindow = (floor: Floor, opening: Opening, answers: Answers): ShapeRoofWindow => {
+  const { id, wall, at, w, h } = opening,
+    angle = (answers.pitch * Math.PI) / 180
+  return {
+    ...{
+      id: 'roof-' + id,
+      sideId: idOf(floor, indexOf(floor, wall), false),
+      typeId: 'roof',
+      startM: at,
+      widthM: w,
+      heightM: h
+    },
+    upM: Math.max(0, (inRoof(opening, roomFor(answers)).from - wallM) / Math.cos(angle))
+  }
+}
 interface Settled {
   answers: Answers
   /** The windows of each storey, and the part of them that the visitor did not place on a plan. */
   openings: ShapeOpening[][]
+  /** The windows in the slopes over heated rooms, in the order of the plan. */
+  roofWindows: ShapeRoofWindow[]
   plan: DrawnPlan | undefined
   /** The roof beside a smaller upper floor. */
   lower: LowerFacts | undefined
@@ -507,7 +535,7 @@ function settled(own: Own): Settled {
   levelsOf(answers).forEach((level, i) => {
     if (plan?.placed.includes(level))
       openings[i] = kept
-        .filter(({ opening }) => opening.level === level && opening.kind !== 'door')
+        .filter(({ opening }) => opening.level === level && opening.kind !== 'door' && opening.kind !== 'roof')
         .map(({ floor, opening }) => asWindow(floor, floor === upper, opening))
   })
   if (plan?.placed.length)
@@ -520,6 +548,9 @@ function settled(own: Own): Settled {
       )
   return {
     ...{ answers, openings, plan },
+    roofWindows: kept
+      .filter(({ opening }) => opening.kind === 'roof')
+      .map(({ floor, opening }) => asRoofWindow(floor, opening, answers)),
     lower: upper && lowerOf(answers, plan!, upper, openings[1]),
     doorM2: doors.length
       ? total(doors.map(({ opening: { w, h, assumed } }) => (assumed ? typicalDoor.areaM2 : w * h)))
@@ -661,14 +692,25 @@ const besidesOf = (answers: Answers, { sides }: Storey): ShapeSide[] =>
       }
     }
   })
+const roofOf = ({ storeys, roof, pitch, width, depth }: Answers, windows: ShapeRoofWindow[]): HouseShape['roof'] =>
+  storeys === 'slopes'
+    ? {
+        ...{ kind: 'HEATED_GABLE', pitchDegrees: pitch, ridgeAlong: width >= depth ? 'x' : 'y' },
+        ...(windows.length ? { windows } : {})
+      }
+    : roof === 'attic'
+      ? { kind: 'UNHEATED_ATTIC', pitchDegrees: pitch }
+      : { kind: 'FLAT' }
+/** The windows in the slopes of a described house. */
+export const inSlopesOf = ({ roof }: HouseShape) => (roof.kind === 'HEATED_GABLE' ? (roof.windows ?? []) : [])
 /** The described house as a shape of the library. */
 export function shapeOf(
   answers: Answers,
   openings = windowsOf(answers),
-  { plan, lower }: Partial<Pick<Settled, 'plan' | 'lower'>> = {}
+  { plan, lower, roofWindows = [] }: Partial<Pick<Settled, 'plan' | 'lower' | 'roofWindows'>> = {}
 ): HouseShape {
   const [ground, upper] = storeysOf(answers, plan),
-    { storeys, ceiling, area, rooms, pitch } = answers,
+    { storeys, ceiling, area, rooms } = answers,
     floors = floorsOf(answers, upperOf(answers, plan)),
     byFloor = roomsBy(rooms, floors.length),
     garage = plan?.garage && garageOf(answers, plan)
@@ -686,12 +728,7 @@ export function shapeOf(
     sides: besidesOf(answers, ground),
     levels: levels as HouseShape['levels'],
     ...(levels.length > 1 ? { intermediateFloorM: floorM } : {}),
-    roof:
-      storeys === 'slopes'
-        ? { kind: 'HEATED_GABLE', pitchDegrees: pitch, ridgeAlong: answers.width >= answers.depth ? 'x' : 'y' }
-        : answers.roof === 'attic'
-          ? { kind: 'UNHEATED_ATTIC', pitchDegrees: pitch }
-          : { kind: 'FLAT' },
+    roof: roofOf(answers, roofWindows),
     ...(upper && lower
       ? {
           lowerRoof:
@@ -724,7 +761,7 @@ export const garageOf = ({ storeys, roof, pitch }: Answers, plan: DrawnPlan) =>
   garageFacts(plan, { roof: storeys === 'one' && roof === 'attic' ? 'sloped' : 'flat', pitch })
 
 // ---- What the rest of the page asks
-export interface Described extends Omit<Settled, 'openings'> {
+export interface Described extends Omit<Settled, 'openings' | 'roofWindows'> {
   own: Own
   shape: HouseShape
   surfaces: ShapeSurfaces
@@ -732,8 +769,8 @@ export interface Described extends Omit<Settled, 'openings'> {
   floors: number[]
 }
 export function describe(own: Own): Described {
-  const { openings, ...rest } = settled(own),
-    shape = shapeOf(rest.answers, openings, rest)
+  const { openings, roofWindows, ...rest } = settled(own),
+    shape = shapeOf(rest.answers, openings, { ...rest, roofWindows })
   return { own, ...rest, shape, surfaces: measureShape(shape), floors: shape.levels.map(level => level.habitableM2) }
 }
 const recent = new Map<string, Described>()

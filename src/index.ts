@@ -15,7 +15,7 @@ export { exampleHouse, exampleShell, exampleSystems, type ExampleSystem } from '
 export { climateZoneFor, departmentClimateZones, siteOf, type Declaration, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 export { exampleDrawing, dimensionPlan, inspectDrawing, type Drawing, type DrawingInspection, type DrawingSurfaces, type PlanDimensions } from './drawing.js'
 export { compileShape, declareShape, isShaped, measureShape, type HouseShape, type ShapeGarage, type ShapedHouse, type ShapeEnvelope, type ShapeJunction, type ShapeLevel, type ShapeLowerRoof,
-  type ShapeObstacle, type ShapeOpening, type ShapePoint, type ShapeRoof, type ShapeSide, type ShapeSurfaces, type ShapeWindowType } from './any-shape.js'
+  type ShapeObstacle, type ShapeOpening, type ShapePoint, type ShapeRoof, type ShapeRoofWindow, type ShapeSide, type ShapeSurfaces, type ShapeWindowType } from './any-shape.js'
 export type { ComfortHypothesis, ComfortProfile, DhCalculationBasis } from './method/simulation/dh-comparison.js'
 export { compile, withComfortProfile, tryCompile, isShell, compileDeclaration, compileBioclimatic, compileShell, declaration, bioclimaticDeclaration, HouseInputError, type InputIssue, type DesignInput, type Study, type Compilation, type Admission } from './study.js'
 export { indicators, type Indicator, type Report, type Measure, type EnergyTotals, type EnergyDetail } from './report.js'

@@ -103,6 +103,18 @@ export function planOf(described: Described) {
   storey(shape.outline, shape.sides, [...ground.openings, ...(top?.outline ? [] : (top?.openings ?? []))], 'walls')
   // A smaller upper floor lies over the ground floor.
   if (top?.outline) storey(top.outline, top.sides!, top.openings, 'walls.above', shape.outline.length)
+  describedMassing(described).skylights?.forEach(({ index, edge, start, width: wide, from, to }) => {
+    const [a, b] = [shape.outline[edge], shape.outline[(edge + 1) % shape.outline.length]],
+      length = Math.hypot(b.xM - a.xM, b.yM - a.yM),
+      [tx, ty] = [(b.xM - a.xM) / length, (b.yM - a.yM) / length],
+      at = (u: number, v: number) => [a.xM + tx * u - ty * v, a.yM + ty * u + tx * v]
+    polygon(guess?.windows!.has(index) ? 'skylight.guess' : 'skylight', [
+      at(start, from),
+      at(start + wide, from),
+      at(start + wide, to),
+      at(start, to)
+    ])
+  })
   // The openings of both floors lie over every wall, and the known ones on top.
   parts.push(...assumed, ...given)
   const text = (at: number, down: number, words: string, anchor = 'middle', kind = '') =>

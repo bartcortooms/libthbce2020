@@ -48,7 +48,7 @@ things:
   outdoor-unit:
     is: 'the outdoor unit with its indoor units, one reversible heat pump from outdoor air to the air of the rooms'
     part_of: air-generation
-    words: [heats-rooms, cools-rooms, heats-or-cools, main-heater, heater-without-a-tank, not-in-a-cascade]
+    words: [heats-rooms, cools-rooms, heats-or-cools, main-heater, heater-without-a-tank, not-in-a-cascade, not-for-a-water-loop]
     runs: { heat-pump-performance-table: [heating], cooling-machine-performance-table: all, heat-pump-part-load-data: [heating, cooling], heat-pump-air-source: all, demand-on-a-machine-that-cools: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], source-electricity-by-use: all, heat-pump-air-source-fans: all }
   radiator-generation:
     is: 'the generation that is the electric radiators'
