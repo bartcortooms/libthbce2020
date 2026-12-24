@@ -18,6 +18,7 @@ how_to_use: >
   Run it only for an electric machine from extract air to fresh air, for heating or cooling, or from extract air to hot water, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
   Order within the hour: heat-pump-air-source; full load, which gives Pabs_pc and the product Pabs_pc × COP_pc; this component; then the smaller of that product and Pfou_source_amont_maxi (Eqs. 1291 and 1292, p. 813).
   heat-pump-at-full-load gives Pfou_pc_brut and Pabs_pc. heat-pump-in-an-hour takes Pfou_source_amont_maxi and does the comparison.
+  If the machine warms a tank through an exchanger, run it twice, each time after heat-pump-at-full-load: the first result, at the temperature of the tank, goes to exchanger-of-a-tank-heater, with limited there, and the second to heat-pump-in-an-hour.
   Equation 1291 prints Pprev in place of Pfou, a slip: Eq. 1292 and the sentence below them have Pfou.
   Equation 1291 lowers the heat of the machine and not its electricity, while Eq. 1455 assumes that both fall together. This changes the electricity in every hour in which the air is the limit. See the reading electricity-when-the-air-is-the-limit of heat-pump-in-an-hour.
 
@@ -26,7 +27,7 @@ constants:
 
 inputs:
   service: { unit: choice, one_of: [heating, hot-water, cooling], meaning: 'what the machine does in this run. Printed Idfougen: 1, 3 or 2 (Table 243, p. 916). See the reading machine-for-several-services' }
-  q_m_air_extrait: { unit: kg/s, from: [balanced-ventilation-with-recirculated-air.q_m_air_extrait_recalcule, balanced-ventilation-with-a-heat-pump.q_m_air_extrait_recalcule, extract-fan, balanced-ventilation-of-a-dwelling], take: one, meaning: 'mass flow of the stale air, as a positive number. For a system that also blows air in it is q_m_air_extrait of balanced-ventilation-of-a-dwelling, and for one with a heat pump q_m_air_extrait_recalcule of balanced-ventilation-with-a-heat-pump, or of balanced-ventilation-with-recirculated-air for a unit that recirculates air. Without any flow the temperature of the air has no value (Eq. 652, p. 408), but the limit is 0 with any number. See the reading air-for-several-uses' }
+  q_m_air_extrait: { unit: kg/s, from: [balanced-ventilation-with-recirculated-air.q_m_air_extrait_recalcule, balanced-ventilation-with-a-heat-pump.q_m_air_extrait_recalcule, extract-fan, balanced-ventilation-of-a-dwelling, flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, run: { flows-of-a-balanced-ventilation-unit: neutral, fresh-air-of-an-air-handling-unit: neutral }, meaning: 'mass flow of the stale air, as a positive number. For a system that also blows air in it is q_m_air_extrait of balanced-ventilation-of-a-dwelling, of flows-of-a-balanced-ventilation-unit or of fresh-air-of-an-air-handling-unit, and for one with a heat pump q_m_air_extrait_recalcule of balanced-ventilation-with-a-heat-pump, or of balanced-ventilation-with-recirculated-air for a unit that recirculates air. Without any flow the temperature of the air has no value (Eq. 652, p. 408), but the limit is 0 with any number. See the reading air-for-several-uses' }
   R_dim: { unit: '1', meaning: 'number of equal machines that share the air (Table 243, p. 916)' }
   theta_amont: { unit: degC, from: heat-pump-air-source, meaning: temperature of the air before the machine }
   T_air_lim: { unit: degC, meaning: 'lowest temperature to which the machine may cool the air when it heats, or highest temperature to which it may warm the air when it cools (Table 243, p. 916). See the readings machine-without-a-limit and one-limit-for-two-services' }
@@ -123,8 +124,11 @@ readings:
         in: caller
     chosen: whole-hour
     because: >
-      Equation 1455 turns heat from the air into heat for the house by the factor COP / (COP − 1), which belongs to two powers at the same moment. Equation 1293 reduces the heat and not the electricity. The factor then grows, and becomes negative once the time left is below 1 / COP. Page 813 says too that the limit
-      depends on COPpc. Against it, Eq. 1293 gives the reduced value the same name. The text does not say how Eqs. 1291 and 1293 go together. If the second simply replaces the first, the air does not limit the heating at all. See the reading air-limit-in-the-time-left of heat-pump-in-an-hour. The input decides, so no formula changes.
+      Equation 1455 turns heat from the air into heat for the house by the factor COP / (COP − 1), which belongs to two powers at the same moment. Equation
+      1293 reduces the heat and not the electricity. The factor then grows, and becomes negative once the time left is below 1 / COP. Page 813 says too that
+      the limit depends on COPpc. Against it, Eq. 1293 gives the reduced value the same name. The text does not say how Eqs. 1291 and 1293 go together. If
+      the second simply replaces the first, the air does not limit the heating at all. See the reading air-limit-in-the-time-left of heat-pump-in-an-hour.
+      The input decides, so no formula changes. Page 813 calls the limit the greatest power for the COP at full load.
     status: No official answer known. No effect on a machine with one service.
   air-for-several-uses:
     kind: gap
@@ -157,7 +161,7 @@ readings:
     in_2012: Page 868 has no default either.
     status: No official answer known for other products.
   one-limit-for-two-services:
-    kind: gap
+    kind: wording
     question: Does a machine that both heats and cools have one limit for the temperature of the air, or two?
     where: T_air_lim in Table 243, p. 916, with p. 1708
     options:
@@ -171,9 +175,9 @@ readings:
     because: >
       The table gives the one symbol two meanings, a minimum and a maximum, and no single number does for both. Page 1708 describes two sources for a ventilation unit that heats and cools, each with its own limit. It says so for that product only. The input decides, so no formula changes.
     in_2012: Page 868 has the same two meanings.
-    status: No official answer known for other products.
+    status: 'Table 243 settles it: it gives a highest temperature for cooling and a lowest for heating.'
   machine-for-several-services:
-    kind: gap
+    kind: wording
     question: Does the limit hold for a machine that makes hot water and also heats or cools?
     where: The conditions on Idfougen, p. 929, and Table 243, p. 916, against p. 753
     options:
@@ -186,7 +190,7 @@ readings:
     chosen: each-service
     because: >
       Page 753 numbers these machines 4 to 6, which p. 929 does not mention. But p. 813 gives the limit for every generator on extract air, by the kind of machine and with one line for each service, and has no condition on that number. The air is no warmer for a machine with two services.
-    status: No official answer known.
+    status: 'Page 813 settles it: the limit holds for every generator on extract air, with a line for each service.'
   standby-power:
     kind: contradiction
     question: Does the electricity in Eq. 1455 include the standby power of the machine?

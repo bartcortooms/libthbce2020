@@ -43,6 +43,7 @@ state:
     from: [heat-pump-in-an-hour.phi_rejet, heat-moved-between-rooms.phi_rejet_ecart, gas-absorption-heat-pump-in-an-hour.phi_rejet, gas-engine-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
+    only_with: machine-on-this-source
     meaning: >
       heat that this generator gave to the air of the space in the previous hour. A water heater takes heat, so the number is negative. It is positive while the generator
       cools rooms. See the readings sign-of-the-heat and which-heat-counts. Eq. 1338 (p. 821) gives it in Wh for the hour, the same number
@@ -70,7 +71,7 @@ outputs: [b_therm, b_solaire, b_ecl, theta_et, b_therm_b, b_solaire_b, b_ecl_b]
 
 readings:
   sign-of-the-heat:
-    kind: gap
+    kind: wording
     question: Is the heat that a water heater takes from the space a negative or a positive number?
     where: Eqs. 109 and 110, p. 124, and Table 19, p. 119
     options:
@@ -88,9 +89,9 @@ readings:
     in_2012: >
       Eq. 149, p. 137, has the same minus sign. It uses Due, the conductance from the space to outdoors, where 2020 has a term with b_et_ns
       and H_et_th_int_eq. The two are equal if b_et_ns is Due divided by the sum of Due and H_et_th_int_eq.
-    status: No official answer known. Page 820 settles the sign of the generator.
+    status: 'Page 820 settles it: heat exchanged with the source is negative for heating and hot water.'
   which-heat-counts:
-    kind: gap
+    kind: wording
     question: Does only the heat for hot water count, or all heat that the generator exchanges with the space?
     where: Eq. 109, p. 124, and Table 19, p. 119, with Eq. 1338, p. 821
     options:
@@ -108,7 +109,7 @@ readings:
     because: >
       Eq. 109 adds φrejet of each generator, and Eq. 1338 gives that name to the sum over heating, hot water and cooling. Page 124 and Table 19 name only generators that make hot
       water. Against it, p. 919 lets any generator take its air from an unheated space, and its heat is then missing here. The options change what the caller gives and no formula.
-    status: No official answer known.
+    status: 'Pages 748 and 760 settle it: a machine on the air of an unheated space makes hot water only, so the options do not differ.'
   division-by-zero:
     kind: gap
     question: What happens with a water heater when Eq. 110 divides by zero, because it is exactly as warm outdoors as indoors or because b_et_ns is 0?

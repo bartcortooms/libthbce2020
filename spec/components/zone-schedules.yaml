@@ -1,6 +1,6 @@
 id: zone-schedules
 title: What a zone does in one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,7 @@ how_to_use: >
   per use. legal-time gives the place in its tables: the month m, the week s of the month, the weekday jsem and the hour h_jour, in legal time. Each input
   named p_a_ is the value of week s of month m, and each input named p_s_ is that of hour h_jour of weekday jsem. The last 25 hours of the year have no month or week in legal-time: see the reading last-day-of-the-year.
   Pass i_occ_zone to occupants-and-internal-gains, shutter-closing, shutter-automation, window-opening and summer-degree-hours.
-  Pass I_ecl to artificial-lighting. The setpoint of summer-comfort-limit is not theta_iifr but theta_iifr_plus, an input
+  Pass I_ecl to artificial-lighting, or in a building that is no home to artificial-lighting-of-other-uses. The setpoint of summer-comfort-limit is not theta_iifr but theta_iifr_plus, an input
   here. The occupancy for shutters, which also has a value −1, needs the whole day and is in occupancy-for-shutters.
 
 tables:
@@ -40,7 +40,7 @@ tables:
     values: { '1': '0', '2': '0', '3': '0', '4': '1', '5': '1', '6': '0', '7': '1', '8': '0', '9': '0', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0', '15': '0', '16': '0', '17': '0', '18': '0', '19': '0', '20': '0', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '1', '27': '1', '28': '0' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 4 to 7 teaching and libraries, 8 to 11 hotels and so on. A zone has one use. The numbers differ from those of 2012' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 4 to 7 teaching and libraries, 8 to 11 hotels and so on. A zone has one use. The numbers differ from those of 2012' }
   p_a_occ: { unit: '1', meaning: '1 in a week in which the zone is used, 0 in holidays' }
   p_s_occ: { unit: '1', meaning: '1 in an hour of the week in which people are there, otherwise 0' }
   p_a_mob: { unit: '1', meaning: factor of the week for the use of lifts and shared rooms }
@@ -82,6 +82,37 @@ equations:
 outputs: [i_hebergement, i_enseignement, theta_iich, theta_iifr, Uk, I_vent, ah, i_vac, i_ecs, i_occ_zone, I_ecl, p_ch, p_fr, p_ch_s, p_fr_s]
 
 readings:
+  summary-or-workbook:
+    kind: contradiction
+    question: Which timetables hold where the summary on pp. 24 to 26 and the workbook differ?
+    where: 'Pages 24 to 26 against the workbook of 29 April 2026, to which pp. 27 and 1409 refer'
+    options:
+      workbook:
+        says: Those of the workbook.
+      summary:
+        says: Those of the summary. It has no hourly values for people, gains and hot water, so take these from the workbook all the same.
+        effect: elsewhere
+        in: caller
+    chosen: workbook
+    because: >
+      Page 27 says that part 15 describes the scenarios in detail, and p. 1409 gives the workbook there as the approved scenarios. Page 23 calls pp. 24 to 26 a summary (« synthèse »). Against it, they are printed in the Annexe itself.
+      All setpoints and, for all 28 uses, the shares of the rooms and the nominal numbers of people and gains are the same, apart from rounding. These differ:
+      For flats (2) the summary prints Monday, Tuesday, Thursday and Friday only. The workbook has the Wednesdays, the weekends and the empty week in December of houses.
+      In uses 12 to 17, 22 and 27 the heating and cooling start before the people come, mostly by an hour, at the same time as the light. They also stop before the people go, except in 13 and 22, which end at midnight. The summary has one column for people, heating and cooling, with the hours of the people.
+      In primary schools (4) the heating stops at 16 h on Fridays, and not at 17 h.
+      In schools (4 and 5) heating and cooling are reduced in the third week of December, while light, ventilation, gains and hot water run on. In secondary schools (5) the zone also counts as occupied then.
+      In hotel bedrooms (8 and 9) the gains that the summary gives for empty hours are those of the night, from 23 to 6 h, and there are none from 9 to 18 h. In the bedrooms of uses 19 and 20, which are never empty, they are also those of the night. In the circulation of airports (22) nobody is there in any week, and the summary has 0.08 people per m².
+      In hotels at night (8 and 9) the light is on from 6 to 9 h and from 18 to 23 h, and not whenever somebody is there.
+      In shops (17) light and ventilation run at half from 6 to 7 h. In changing rooms (18) the ventilation runs an hour longer.
+      Uses 18, 25 and 28 are empty in the first week of January too, and not only in one week of December.
+      In schools (4 and 5) « occupé à 50 % » in July and August means half of the people, their gains and the hot water. Heating, light and ventilation run in full.
+      For the hot water of use 16 see the reading restaurant-open-six-days of hot-water-needs-of-other-uses.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: summary
+      against: 'Pages 24 to 26 print other hours in the Annexe itself.'
   indicators-or-shares:
     kind: contradiction
     question: Are the factors for lifts, ventilation and lighting 0 or 1, or can they lie between?
@@ -99,7 +130,7 @@ readings:
     because: >
       The workbook has fractions for lifts in most uses, for ventilation in shops, for lighting in shops and the night part of hospitals, and for both in one week of the two industrial uses. Page 502 calls the
       same mobility an indicator too, but Eq. 2306 (p. 1308) divides it by its yearly total, which spreads the energy over the hours and needs shares to do it well.
-      Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means.
+      Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means: for the light see the reading hour-with-light-in-part of artificial-lighting-of-other-uses.
     in_2012: 'Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.'
     status: The official workbook settles that there are fractions, not what they do in the other sheets.
     doubt:

@@ -188,7 +188,7 @@ readings:
     in_2012: Eq. 1678 (p. 1092) is the same. The figure on p. 1093 shows the heat of one tank too.
     status: The equation and the balance of heat settle it.
   losses-of-an-empty-tank:
-    kind: gap
+    kind: wording
     question: What if the loop loses more heat than the central tank holds?
     where: Eq. 2080, p. 1208, against Eq. 2076, p. 1205
     options:
@@ -202,9 +202,9 @@ readings:
     because: >
       Eq. 2080 takes the losses without a limit, while Eq. 2076 stops at 0. A loop that runs outside in winter can indeed cool the water below the temperature of the mains. Against it, the text never says that the tank may be colder than the water that fills it.
     in_2012: The same equations (Eqs. 1674 and 1678, pp. 1090 and 1092).
-    status: No official answer known.
+    status: 'Eq. 2080 settles it as printed: it has no limit, and Eq. 2076 has one.'
   mixing-after-step-10:
-    kind: gap
+    kind: contradiction
     question: Do the zones of the central tank mix after its heat is taken from zone 4, before the sun warms it?
     where: Step 10, pp. 1207 and 1208, against step 12, p. 1208
     options:
@@ -215,9 +215,11 @@ readings:
         effect: not-calculated
     chosen: mixed-in-both-steps
     because: >
-      The sheet of the tank mixes the zones whenever one is warmer than the zone above it (Eq. 1778, pp. 1094–1095). Against it, step 12 has a sentence on stratification and step 10 has none. All the heat leaves one zone, so without mixing zone 4 could fall far below 0 °C. The runs of tank-zones decide, so no formula changes here.
+      The sheet of the tank mixes the zones whenever one is warmer than the zone above it (Eq. 1778, pp. 1094–1095). Against it, step 12 has a sentence on
+      stratification and step 10 has none. All the heat leaves one zone, so without mixing zone 4 could fall far below 0 °C. The runs of tank-zones decide,
+      so no formula changes here. Page 1097 lets its equations be used « plusieurs fois au cours d’un pas de temps ».
     in_2012: The same steps (p. 1092).
-    status: No official answer known.
+    status: 'The sheet on tanks mixes the zones whenever one is warmer than the one above, and step 10 does not mention it. No official answer known.'
   heat-that-a-cool-loop-takes-in:
     kind: wording
     question: Does the central tank get the heat that a loop colder than its surroundings takes in?
@@ -235,7 +237,7 @@ readings:
     in_2012: The same equation (Eq. 1678, p. 1092).
     status: The equation settles it.
   share-that-a-set-does-not-need:
-    kind: gap
+    kind: wording
     question: If one set of tanks takes less than its share, do the others get the rest?
     where: Eqs. 2077, p. 1205, and 2078, p. 1206
     options:
@@ -247,7 +249,7 @@ readings:
     chosen: stays-in-the-central-tank
     because: Each set has its own minimum in Eq. 2078, and Eq. 2080 takes from the central tank only what the sets really take. The text does not discuss the case.
     in_2012: The same equations (Eqs. 1675, 1676 and 1678, pp. 1090 to 1092).
-    status: No official answer known.
+    status: 'Eqs. 2078 and 2080 settle it together.'
   which-volume:
     kind: wording
     question: By which volume is the heat divided among the sets?
@@ -305,7 +307,7 @@ readings:
       would_choose: lowest-zone
       against: 'The words of step 11 on page 1208 say that the solar loop sees the temperature of the lowest zone of the central tank.'
   control-of-the-loop:
-    kind: gap
+    kind: wording
     question: Does the pump of the solar loop follow the sunlight here too, as with a tank in each flat and no central one?
     where: Type_regul_BS in Table 292, p. 1165, and p. 1169, with Eq. 1981, p. 1179
     options:
@@ -319,7 +321,7 @@ readings:
     because: >
       Table 292 lists it as an input and gives no usual value. Only sheet 9.16 fixes it (Eq. 1981), and sheet 9.17 prints other fixed values (Eqs. 2063 to 2067) but not this one. Page 1169 gives the reason: with tanks spread over the flats the difference in temperature cannot be measured. With one central tank, the only one that the loop warms, we see no such obstacle.
       Against it, that page gives this as an example only. The input of solar-loop decides, so no formula changes.
-    status: The text supports it. No official answer known.
+    status: 'Table 292 settles it: the control is an input of the product, and only sheet 9.16 fixes it.'
 
 domain:
   - { require: V_1_centr > 0 and V_2_centr > 0 and V_3_centr > 0 and V_4_centr > 0, because: a zone holds water }

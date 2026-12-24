@@ -14,6 +14,7 @@ how_to_use: >
   Run it once per use and per hour, after gas-engine-heat-pump-at-full-load. gas-engine-heat-pump-part-load-data gives its fixed data once a year.
   Q_cons is gas on the lower heating value, as for boilers. This sheet does not name the heating value, so enter a GUE of the same kind. For a machine that heats and cools see the reading rest-of-a-reversible-machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50 or Q_cef_2_50, which is W_aux_pro again: count it once. It contains the fans of the indoor units and the pump for hot water.
   phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest.
+  A machine that warms the air of the rooms brings the refrigerant to them itself (p. 890), so its networks are without water: id_type air, no pipes and no pump. If its indoor units heat and cool independently, heat-moved-between-rooms follows after both runs. See the reading rooms-that-heat-and-cool-at-once.
   Q_ecs is there for the hot-water tank in the next hour (p. 911). See the reading who-takes-the-heat.
 
 constants:
@@ -257,7 +258,7 @@ readings:
     because: The sheet has no input for a limit and no line for it. Page 908 takes from sheet 8.23 only the way to find a value between two temperatures.
     status: No official answer known.
   rest-of-a-reversible-machine:
-    kind: gap
+    kind: wording
     question: In which run does a machine that heats and cools use its power at rest, on days when both are in season?
     where: Eq. 1388, p. 910, with pp. 676 to 680 and 819
     options:
@@ -270,7 +271,31 @@ readings:
     chosen: heating-unless-it-cools
     because: >
       Pages 676 and 677 call a machine that heats and cools for cooling without a demand only outside the heating season, and not for heating in an hour in which it cools. Page 819 says in words that the power at rest of an electric machine counts once. The same choice as in heat-pump-in-an-hour. demand-on-a-machine-that-cools gives the call for cooling.
+    status: 'Pages 676 to 680 settle it.'
+  rooms-that-heat-and-cool-at-once:
+    kind: gap
+    question: Does the heat of the cooled rooms serve the others if a machine with a gas engine and refrigerant pipes heats some rooms and cools others in one hour?
+    where: Pages 890 and 891, with sheet 8.16, pp. 647 to 652, and Table 111, p. 666
+    options:
+      as-other-systems-with-refrigerant:
+        says: Yes, by heat-moved-between-rooms. Both runs are calculated in full. For each, give it Q_cons + W_aux_pro as Q_cons, and W_aux_pro. There Q_cef_1_50 − W_aux_pro_chaud is then the gas for heating, Q_cef_2_50 − W_aux_pro_froid that for cooling, and the two W_aux_pro are the electricity. Q_ecs is that of the run that counts.
+      heating-and-cooling-apart:
+        says: No. In an hour in which it cools, the machine gives no heat.
+        effect: elsewhere
+        in: caller
+    chosen: as-other-systems-with-refrigerant
+    because: >
+      Page 647 speaks of all systems with a variable flow of refrigerant (DRV) and names no kind of energy, and p. 890 describes this machine with the same words. Pages 668 and 677 send every such system to that sheet. Table 111 has one type for them, 509.
+      The formula there leaves the auxiliaries out and takes 60 % of what is consumed (Eq. 978, p. 650), which here is the gas.
+      Against it, sheet 8.25 never names sheet 8.16 or type 509: its list has the number 800, which is not in Table 111, with 503 as the usual value (p. 891), the type of an electric heat pump. The 60 % was probably meant for an electric compressor.
+      Two judges who saw only the pages chose this apart from each other, 68 and 72 % sure.
+      It holds only for indoor units that heat and cool independently. A machine for air and water is an ordinary one that heats or cools.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: heating-and-cooling-apart
+      against: 'Sheet 8.25 gives its machine another number (p. 891), and sheet 8.17 chooses the sheet on moved heat by the number 508 or 509 (p. 677).'
   five-degrees-below-the-limit:
     kind: wording
     question: Up to which temperature does the engine give heat for hot water?
@@ -285,7 +310,7 @@ readings:
     because: The first line of the equation says so. The sentence says that nothing is possible beyond 75 °C, which is true of both.
     status: The text itself settles it. No official answer known.
   who-takes-the-heat:
-    kind: gap
+    kind: wording
     question: What happens to the heat for hot water after this sheet?
     where: Eq. 1401 and the words below it, p. 911
     options:
@@ -298,9 +323,9 @@ readings:
     because: >
       The page says that the heat can warm the tank in the next hour, because the calculation does not know it earlier. We searched the sheets on tanks and on the control of the generation (pp. 653 to 690 and 912 to 1060) and found no input for such heat, nor a line on what is not used. Page 911 names no zone and no temperature of the tank either.
       As long as nothing takes the heat, the option for hot water has one effect only: its pump costs electricity. Tell the user.
-    status: No official answer known.
+    status: 'Page 911 settles it. How much the tank takes is not said.'
   electricity-out-of-season:
-    kind: gap
+    kind: wording
     question: Does a machine that is not called in this hour use its electricity at rest?
     where: Eqs. 1388 and 1397, pp. 910 and 911, with pp. 676 and 677
     options:
@@ -311,8 +336,11 @@ readings:
         sets:
           W_aux_pro: (Paux_LR * one_hour + W_pompe_ecs) * R_dim
     chosen: nothing
-    because: Pages 676 and 677 switch the generators off outside the season and do not call their sheet, so then no result exists. Page 819 says it in words for an electric machine. The same choice as in heat-pump-in-an-hour.
-    status: No official answer known.
+    because: >
+      Pages 676 and 677 switch the generators off outside the season and do not call their sheet, so then no result exists. Page 819 says it in words for an
+      electric machine. The same choice as in heat-pump-in-an-hour. Page 668 sets all hourly results of a machine to 0 at the start of the hour, and only a
+      call raises them.
+    status: 'Pages 668, 676 and 677 settle it.'
   electricity-in-the-table:
     kind: gap
     question: Does the electricity of the machine stand in the table of consumptions?
@@ -388,7 +416,7 @@ readings:
     chosen: one-each-with-this-run
     because: >
       Equation 1397 multiplies the pump by the number of machines, and puts it in one number with the rest of the electricity. If one pump serves them all, enter its power divided by the number of machines. The sheet has no use for hot water (p. 890), so this electricity stands under heating or cooling.
-    status: The equation settles the number. No official answer known.
+    status: 'No official answer known on the use. The number of pumps follows from Eq. 1397.'
   power-in-between:
     kind: contradiction
     question: Is the electric power proportional to the load?

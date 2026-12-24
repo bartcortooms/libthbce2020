@@ -13,6 +13,36 @@ class TestOrder(unittest.TestCase):
     def setUp(self):
         self.order = Order()
 
+    def test_a_word_that_is_missing_in_a_house_is_seen(self):
+        for file, word, name in (('house-dh.json', 'emitters-without-pipes', 'demand-of-a-group-on-the-generators.Q_sys_gr'), ('house.json', 'systems-of-this-group', 'zone-air-balance.q_m_spec_repris')):
+            def read(one, real=order.read):
+                data = real(one)
+                if one == file:
+                    data['arrangements']['house'].remove(word)
+                return data
+            with self.subTest(word), patch('order.read', read), patch('values.read', read):
+                faults = values.without_value(Order())
+                self.assertTrue(any(fault.startswith(name) and 'a word of only_with is not true' in fault for fault in faults), faults)
+
+    def test_a_component_without_runs_has_the_service_of_its_id_fonction(self):
+        name = 'demand-of-a-group-on-the-generators'
+        for year, tag, source in (('element', '', 'pipes-between-groups'), ('flats', 'g1', 'losses-of-the-shared-heating-pipes'), ('dh', '', 'heating-and-cooling-need')):
+            with self.subTest(year):
+                sources = Sources(self.order, year)
+                self.assertEqual(sources.use(name, tag), 'heating')
+                self.assertEqual([link[0] for link in sources.means(name, tag, 'Q_sys_dp', order.component(name)['inputs']['Q_sys_dp'])], [source])
+        # two services in one list: neither holds for every element, and given.json brings the values
+        self.assertIsNone(Sources(self.order, 'cooled').use(name, ''))
+        with patch.object(values.Files, 'find', lambda *_: ('', ['heating', 'cooling'])):
+            self.assertIsNone(Sources(self.order, 'element').use(name, ''))
+
+    def test_an_input_that_serves_leaves_without_a_source_is_seen(self):
+        """As it was on 24 December 2026: the demand for heat of twelve years had no source, and nothing said so."""
+        with patch.object(Sources, 'use', lambda *_: None):
+            faults = values.without_value(self.order)
+        for key in ('Q_sys_gr', 'Q_sys_ds_req', 'Q_sys_dp'):
+            self.assertTrue(any(fault.startswith(f'demand-of-a-group-on-the-generators.{key}: ') and '`serves` keeps it for another run' in fault for fault in faults), faults)
+
     def test_the_order_and_the_files_fit(self):
         self.assertEqual(order.check(self.order), [])
         self.assertEqual(order.with_year_py(self.order, 10), [])
@@ -31,6 +61,20 @@ class TestOrder(unittest.TestCase):
     def test_a_step_that_is_missing_is_noticed(self):
         for step in ('zone-air-balance', 'tank-totals', 'running-season-of-a-group'):
             self.assertTrue(self.faults_without(step), step)
+
+    def test_an_element_that_only_a_later_source_has_is_noticed(self):
+        """In the house with a stove: the pipes of the stove from one source, those of the radiators from another."""
+        self.assertEqual(order.passed_over(self.order), [])
+        means = Sources.means
+
+        def two_kinds(sources, name, tag, key, item, every=False):
+            if (sources.year, name, key) != ('stove', 'demand-of-a-group-on-the-generators', 'Q_sys_dp'):
+                return means(sources, name, tag, key, item, every)
+            return [('losses-of-the-shared-heating-pipes', 'Q_sys_ch', ['stove']), ('pipes-between-groups', 'Q_sys_ch', ['radiators'])][:2 if every else 1]
+        with patch.object(Sources, 'means', two_kinds):
+            faults = order.passed_over(self.order)
+        self.assertEqual(len(faults), 1)
+        self.assertIn('leaves out pipes-between-groups.Q_sys_ch for radiators', faults[0])
 
     def test_an_hour_in_the_wrong_order_is_noticed(self):
         steps = self.order.of_hour('element', 2)

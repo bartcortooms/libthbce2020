@@ -1,6 +1,6 @@
 id: refrigeration-tank-zones
 title: Temperatures in a tank warmed by refrigeration after each step of the hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -25,8 +25,8 @@ constants:
 
 inputs:
   V_z: { unit: L, from: refrigeration-tank-losses, meaning: volume of each zone }
-  V_p: { unit: L, from: refrigeration-tank-draw, run: same, serves: { refrigeration-tank-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'water that this draw takes from the top and brings back into the bottom. 0 in the other runs' }
-  theta_entrant: { unit: degC, from: refrigeration-tank-draw, run: same, serves: { refrigeration-tank-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'temperature of the water that comes back. No effect in the other runs, for example 15' }
+  V_p: { unit: L, from: refrigeration-tank-draw, run: same, serves: { refrigeration-tank-draw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'water that this draw takes from the top and brings back into the bottom. 0 in the other runs' }
+  theta_entrant: { unit: degC, from: refrigeration-tank-draw, run: same, serves: { refrigeration-tank-draw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that comes back. No effect in the other runs, for example 15' }
   Q_fou_sto_recup: { unit: Wh, from: refrigeration-heat, run: same, serves: { refrigeration-heat: [hot-water, heating] }, meaning: 'heat from the refrigeration, which goes into zone 1. 0 in the runs other than hot-water and heating' }
   Q_sto_fou_ch: { unit: Wh, from: refrigeration-tank-heat-for-the-rooms, serves: { refrigeration-tank-heat-for-the-rooms: rooms }, meaning: 'heat that the rooms take, from zone 4. 0 in the runs other than rooms' }
   phi_pertes_1: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'heat that zone 1 loses in this hour. 0 in all runs but hot-water, so also in those for the rooms (p. 1853)' }
@@ -38,8 +38,7 @@ runs:
   draw-1: { page: 1847, meaning: 'the first draw for the hot water tank, step E1. The names of the runs are ours' }
   draw-2: { page: 1847, meaning: the second }
   draw-3: { page: 1847, meaning: the third }
-  draw-4: { page: 1847, meaning: the fourth }
-  draw-5: { page: 1847, meaning: the fifth and last }
+  draw-4: { page: 1847, meaning: the fourth and last }
   hot-water: { page: 1849, meaning: 'step E5: the heat from the refrigeration and the losses of the hour' }
   rooms: { page: 1852, meaning: 'step C1: what the rooms take from zone 4' }
   heating: { page: 1853, meaning: 'step C4: more heat from the refrigeration, after the rooms. Its results are those at the end of the hour, also in an hour without heating' }

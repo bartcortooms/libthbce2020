@@ -66,7 +66,7 @@ readings:
       result would be per m² twice, and a building twice as large with the same energy per m² would have half the impact. The area cancels: multiply the energy per m² by the factors, and divide by no area.
     status: Shown from the units. No official answer known.
   lump-sum-for-cooling:
-    kind: gap
+    kind: wording
     question: Does the lump sum for cooling of an uncooled building give off greenhouse gas?
     where: Eqs. 72 and 74, page numbered 71, and Annexe III, p. 1385
     options:
@@ -83,7 +83,7 @@ readings:
       that the lump sum is left out.
       The guide of the ministries names the indicator for greenhouse gas too: « Ajout d’un forfait de froid aux calculs des indicateurs
       Cep/Cep,nr/Icénergie » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, Illustration 18).
-    status: Follows from p. 1385 of Annexe III. The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says the same.
+    status: 'Eqs. 72 and 74 with p. 1385 settle it together.'
   plug-loads:
     kind: wording
     question: Does the energy of plug loads count?
@@ -102,7 +102,7 @@ readings:
       (Eq. 2477, p. 1377), so they must be left out here.
     status: Settled by section 1.1.
   year-of-the-yearly-result:
-    kind: gap
+    kind: wording
     question: Which year does the yearly dynamic result stand for?
     where: Eq. 75, page numbered 72
     options:
@@ -116,7 +116,7 @@ readings:
     because: >
       The right side has the weight of year a and no sum over a, and the text does not say what a is. As it stands the equation has a value for each year. The words around it speak of one indicator, found from the result for the whole period, which would suit a mean.
       The indicator of the regulation is Eq. 74, so it does not depend on this.
-    status: No official answer known.
+    status: 'Eq. 75 settles it as printed: it has the weight of year a and no sum.'
   export-of-energy:
     kind: contradiction
     question: Does energy that the building exports change this result?

@@ -4,7 +4,7 @@ about: 'One house of one group, larger than the stove can serve. A pellet stove 
 things:
   building:
     is: 'the house as a whole, with the weather and the calendar'
-    words: [one-group, not-in-the-homes, emitters-without-pipes, whole-year]
+    words: [one-group, not-in-the-homes, emitters-without-pipes, whole-year, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, wood-by-heater-and-fuel: all, energy-by-use-and-kind: [used], electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the rooms'
@@ -17,7 +17,7 @@ things:
     part_of: building
     with: [group]
     words: [supply-air-through-a-flue-exchanger]
-    runs: { balanced-ventilation-of-a-dwelling: all }
+    runs: { balanced-ventilation-of-a-dwelling: all, balanced-ventilation-flows: [extract, supply] }
   stove-generation:
     is: 'the generation that is the stove'
     part_of: building
@@ -51,15 +51,15 @@ things:
     runs: { joule-generator: [heating] }
   stove-network:
     is: 'the fictitious network of the stove'
-    part_of: stove-generation
+    part_of: [stove-generation, group]
     runs: { pipes-between-groups: all }
   exchanger-network:
     is: 'the fictitious network of the exchanger'
-    part_of: exchanger-generation
+    part_of: [exchanger-generation, group]
     runs: { pipes-between-groups: all }
   electric-network:
     is: 'the fictitious network of the electric heaters'
-    part_of: electric-generation
+    part_of: [electric-generation, group]
     runs: { pipes-between-groups: all }
   stove-in-the-day-rooms:
     is: 'the stove as the emitter of the day rooms, where it stands'
@@ -117,17 +117,18 @@ things:
     words: [emitter-in-the-remaining-rooms, rooms-without-air-from-the-flue]
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610, 1418', because: 'The ventilation unit has no coil of its own. The heater in its supply duct counts as an emitter of the rooms (p. 1418), on the network of the electric heaters, so there are no pipes to an air handling unit' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }
-  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: '585', because: 'no water carries the heat to the rooms, so Eq. 873 gives pipes without losses or electricity' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: 585, because: 'No water carries heat or cold to the rooms. Eq. 873 gives such a fictitious network no losses and no electricity, for heating and for cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine, so there is no such network and no pump for it. The sheet is only for groups without cooling' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
-  - { components: [electricity-of-a-generation-by-group], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+  - { components: [electricity-of-a-generation-by-group], page: 1392, because: 'Eq. 2520 adds up the electricity of cogeneration only, and none of the machines described here is a cogeneration unit' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
   - { components: [fans-of-the-emitters], page: '524', because: 'a stove and electric heaters, and warm air that the fan of the ventilation moves. No fan coils' }
 
 left_out:
@@ -135,6 +136,8 @@ left_out:
   - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, loop-heater-with-computers, pipes-to-the-hot-water-substations], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
 
 expected:
+  - { input: balanced-ventilation-flows@ventilation/supply.Ratfuitevc_projet, from: flue-heat-exchanger-of-a-stove@group.Ratfuitevc_sou, page: '1418, 1419', because: 'the exchanger stands in the supply network of the unit. Nothing is known of the ducts, so none count as inside the heated volume' }
+  - { input: balanced-ventilation-flows@ventilation/supply.A_cond_projet, from: flue-heat-exchanger-of-a-stove@group.A_cond_sou, page: '339, 340', because: 'the ordinary default area of a house, which has to be given together with the share' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@stove-generation.Q_cef_gen_1_50, generation-totals@exchanger-generation.Q_cef_gen_1_50, generation-totals@electric-generation.Q_cef_gen_1_50, wood-stove@stove.Q_cef_1_40, wood-stove@exchanger.Q_cef_1_40], zero: [generation-totals@stove-generation.Q_cef_gen_2_50, generation-totals@stove-generation.Q_cef_gen_3_50, generation-totals@exchanger-generation.Q_cef_gen_2_50, generation-totals@exchanger-generation.Q_cef_gen_3_50, generation-totals@electric-generation.Q_cef_gen_2_50, generation-totals@electric-generation.Q_cef_gen_3_50], page: "688, 747, 1389", because: 'electricity for heating of all three generations, and the wood of the stove and of the exchanger, which is a type 403 generator (p. 1420). The electric heaters use no fuel. The cells for cooling and hot water are 0 in this house' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], page: "1390, 1391, 1392, 1394", because: 'one value for each use (Eq. 2535). The sums W_elec_hors_mobilier and W_elec_tous_usages would count them twice. Cooling, hot water, pumps and lifts are 0 here' }
   - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'there is one building, so no other building shares panels on the plot (Eq. 2525)' }
@@ -216,7 +219,7 @@ expected:
   - { input: equivalent-emitter-of-a-group@warm-air-in-the-night-rooms.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_Ech_B, page: '1422, 1426' }
   - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_air, page: '1422, 1426' }
   - { input: equivalent-emitter-of-a-group@warm-air-out-of-reach.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_Ech_C, page: '1422, 1426' }
-  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_B_air, page: '1422, 1425, 1426' }
+  - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_B_air, page: '1422, 1425, 1426', because: 'The heater in the duct warms only the night rooms that get air from it, the same as the exchanger. The tables print the whole of part B: see the reading rooms-without-warm-air of flue-heat-exchanger-of-a-stove' }
   - { input: equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_autre_B_air, page: '1425, 1426' }
   - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_air, page: '1422, 1426' }
   - { input: equivalent-emitter-of-a-group@duct-heater-out-of-reach.Rat_t_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_t_autre_C_air, page: '1426' }
@@ -250,8 +253,8 @@ expected:
   - { input: pipes-between-groups@electric-network.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@duct-heater-in-the-night-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@duct-heater-out-of-reach.Rat_eff_ch, equivalent-emitter-of-a-group@radiator-in-the-bathroom.Rat_eff_ch, equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_eff_ch, equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_eff_ch], page: '520, 593' }
   - { input: generation-control@electric-generation/heating.Q_sys, from: pipes-between-groups@electric-network.Q_sys_ch, page: '574, 588, 607, 668', because: 'the only network of this generation, and it loses nothing' }
   - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_B_reste, page: '533, 1422', because: 'the area of the exchanger has only the rooms that get its air (Eq. 2568)' }
-  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_autre_B, page: 533, because: 'shared with the stove as in a house without an exchanger' }
-  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_reste, page: '1422, 1423' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-near-office.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_autre_B, page: '533, 1425', because: 'The office gets no air from the exchanger. By our reading rooms-without-warm-air (rooms-that-get-it) of flue-heat-exchanger-of-a-stove its heating is shared as in a house without an exchanger, 0.5 for the stove and 0.5 for the radiator' }
+  - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_s_ch, from: flue-heat-exchanger-of-a-stove@group.Rat_s_C_reste, page: '1424, 1426', because: 'The radiator heats only the room of zone C that gets no warm air. The tables print the whole of zone C: see the reading rooms-without-warm-air of flue-heat-exchanger-of-a-stove' }
   - { input: equivalent-emitter-of-a-group@radiator-in-the-far-office.Rat_t_ch, from: nothing, page: '532, 1424', because: '1, for it is alone in its rooms' }
   - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }
   - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.appliance, from: nothing, page: 1420, because: 'the exchanger gives the data of its own emitter only' }

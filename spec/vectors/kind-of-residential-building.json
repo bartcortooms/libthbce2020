@@ -1,0 +1,1578 @@
+{
+ "component": "kind-of-residential-building",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-row-01-1",
+   "why": "two stacked",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-02-1",
+   "why": "two side by side, common hall",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-03-1",
+   "why": "twin houses",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-04-1",
+   "why": "row of N=5",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 5,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-05-1",
+   "why": "row of N=4 separated by garages",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-06-1",
+   "why": "four around a cross, three walls over 15",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-07-1",
+   "why": "three in a row, one stacked",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-row-08-1",
+   "why": "8 dwellings, four stacks of two, open gallery",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 8,
+    "N_superposes": 8,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-row-09-1",
+   "why": "stack of three",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 3,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-row-10-1",
+   "why": "stack of three and one beside",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 3,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-row-11-1",
+   "why": "two stacks of two in a row of four",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 6,
+    "N_superposes": 4,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-p64-left-1",
+   "why": "drawing p. 64 left",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 5,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-ring-with-two-neighbouring-walls-1",
+   "why": "three and one",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-stacks-split-by-a-joint-1",
+   "why": "row 11 cut between the stacks: collective becomes attached houses",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-two-stacked-common-hall-1",
+   "why": "both ways individual",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 2,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-three-attached-common-hall-1",
+   "why": "P5",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-three-attached-common-hall--p5b-1",
+   "why": "P5",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "readings": {
+    "three-homes-with-one-door": "attached-houses"
+   }
+  },
+  {
+   "id": "reader-three-attached-hall-for-two-1",
+   "why": "(**): the door must serve all",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   }
+  },
+  {
+   "id": "reader-three-with-two-stacked-common-hall-1",
+   "why": "P5 with a stack of two",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-three-with-two-stacked-common-hall--p5b-1",
+   "why": "P5 with a stack of two",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "readings": {
+    "three-homes-with-one-door": "attached-houses"
+   }
+  },
+  {
+   "id": "reader-two-blocks-walls-of-16-1",
+   "why": "P8: 48 m2 in all",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 6,
+    "N_superposes": 6,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-row-12-housing",
+   "why": "case 12, p. 68, first answer",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 90,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   }
+  },
+  {
+   "id": "reader-row-12-use-of-the-building",
+   "why": "case 12, p. 68, second answer, within the limits of FAQ RE2020 031",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 90,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "5"
+   }
+  },
+  {
+   "id": "reader-staff-flat-over-a-tenth",
+   "why": "90 m² is not below 10 % of 800 m², so only use 2 is allowed, FAQ RE2020 031",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 90,
+    "SREF_autre": 800,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-staff-flat-over-150",
+   "why": "160 m² is not below 150 m², so only use 2 is allowed, FAQ RE2020 031",
+   "origin": "independent-reading",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 160,
+    "SREF_autre": 5000,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "one-house",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-homes-on-each-other",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-homes-with-a-hall",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-homes-on-each-other-with-a-hall",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 2,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "twin-houses",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "row-of-five",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 5,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "four-homes-of-which-two-on-each-other",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-stacks-of-two",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 4,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "stack-of-three",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 3,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "three-in-a-row-with-a-hall-for-all",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "three-in-a-row-with-a-hall-for-two",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "three-with-two-on-each-other-and-a-hall",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "staff-flat-as-housing",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 90,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "staff-flat-with-the-use-of-the-school",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 90,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "5"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "large-staff-flat-as-housing",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 150,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "staff-flat-just-below-150",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 149.9,
+    "SREF_autre": 1500,
+    "Usage_autre": "24"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "24"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-staff-flat-of-150-with-another-use",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 150,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-staff-flat-of-a-tenth",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 90,
+    "SREF_autre": 900,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-staff-flat-without-area",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 900,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-staff-flat-in-nothing",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 90,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-two-staff-flats",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 90,
+    "SREF_autre": 2000,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-home",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 0,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-home",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1.5,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-home-on-nothing",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 1,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-on-each-other-than-there-are",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 3,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-number",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": -2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-part-of-a-home-on-another",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 2.5,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "5"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "8"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 12,
+    "N_superposes": 12,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "22"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "17"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 58.4,
+    "SREF_autre": 3410.7,
+    "Usage_autre": "26"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 87.5,
+    "SREF_autre": 2388.4,
+    "Usage_autre": "7"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "7"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 12,
+    "N_superposes": 10,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "17"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 5,
+    "N_superposes": 5,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "8"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 95.9,
+    "SREF_autre": 1696.5,
+    "Usage_autre": "17"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "17"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "15"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 45.6,
+    "SREF_autre": 3102.9,
+    "Usage_autre": "23"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "12"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 12,
+    "N_superposes": 12,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "4"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 88.9,
+    "SREF_autre": 2562.4,
+    "Usage_autre": "10"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 84.4,
+    "SREF_autre": 4368.8,
+    "Usage_autre": "12"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "12"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "28"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 2,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "16"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 4,
+    "N_superposes": 4,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "11"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 12,
+    "N_superposes": 0,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "15"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 2,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "14"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 5,
+    "N_superposes": 5,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "26"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 27.6,
+    "SREF_autre": 448.6,
+    "Usage_autre": "26"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "26"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 12,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "22"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "17"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "16"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 169,
+    "SREF_autre": 899.1,
+    "Usage_autre": "19"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "21"
+   },
+   "expect": {
+    "genre": "house",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 3,
+    "N_superposes": 2,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "11"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 142,
+    "SREF_autre": 1673,
+    "Usage_autre": "15"
+   },
+   "expect": {
+    "genre": "other-use",
+    "Usage_number": "15"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "some-homes",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "19"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 6,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "26"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 103.9,
+    "SREF_autre": 3861.2,
+    "Usage_autre": "7"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 1,
+    "N_superposes": 0,
+    "porte_commune": "all-homes",
+    "logement_de_fonction": "yes",
+    "usage_choisi": "collective-housing",
+    "SREF_log": 98,
+    "SREF_autre": 2498.3,
+    "Usage_autre": "14"
+   },
+   "expect": {
+    "genre": "collective-housing",
+    "Usage_number": "2"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "N_log": 2,
+    "N_superposes": 0,
+    "porte_commune": "none",
+    "logement_de_fonction": "no",
+    "usage_choisi": "use-of-the-building",
+    "SREF_log": 0,
+    "SREF_autre": 0,
+    "Usage_autre": "19"
+   },
+   "expect": {
+    "genre": "attached-houses",
+    "Usage_number": "1"
+   },
+   "intermediate": {}
+  }
+ ]
+}

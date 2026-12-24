@@ -1,0 +1,382 @@
+// The sheet of the plan editor: walls as thick as they are, windows as gaps in them, a grid of metres and the north.
+import { s } from './dom.ts'
+import { L, n } from './i18n.ts'
+import {
+  along,
+  areaOf,
+  boxOf,
+  closing,
+  ends,
+  indexOf,
+  innerOf,
+  inside,
+  known,
+  lengthOf,
+  metres,
+  outward,
+  trace,
+  wallM
+} from './plan-house.ts'
+import { cornersOf } from './plan-garage.ts'
+import { gable } from './plan-openings.ts'
+import { kindName, wallName } from './plan-words.ts'
+import { desk, levelNow, seen } from './plan-state.ts'
+import type { Floor, Opening, Plan, XY } from './plan-house.ts'
+
+/** Room around the house for its lengths, in pixels. */
+const margin = 46
+interface Frame {
+  W: number
+  H: number
+  k: number
+  x: (value: number) => number
+  y: (value: number) => number
+}
+export let frame: Frame = { W: 1, H: 1, k: 1, x: value => value, y: value => value }
+export const spotOf = ([x, y]: XY): XY => [frame.x(x), frame.y(y)]
+const line = (points: XY[]) => 'M' + points.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L')
+const area = (points: readonly XY[]) => line(points.map(spotOf)) + 'Z'
+/** Where the north stands on the sheet. */
+export const dial = () => ({ x: frame.W - 26, y: 30 })
+
+/** The metres on screen. While something is pulled the scale stays. */
+export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
+  const { plan } = seen(),
+    points = walking
+      ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])]
+      : // Both floors have one scale, so the house keeps its place from one to the other.
+        [...plan.pts, ...(cornersOf(plan) ?? [])],
+    { x0, x1, y0, y1 } = boxOf(points),
+    // A walk that begins has a sheet of ten metres before it.
+    wide = Math.max(x1 - x0, walking ? 10 : 4),
+    high = Math.max(y1 - y0, walking ? 8 : 4),
+    k = Math.min((W - 2 * margin) / wide, (H - 2 * margin) / high, 60)
+  frame = { W, H, k, x: value => W / 2 + (value - (x0 + x1) / 2) * k, y: value => H / 2 - (value - (y0 + y1) / 2) * k }
+}
+
+// ---- Words
+export const facing = (front: number) =>
+  [
+    L('au sud', 'south'),
+    L('au sud-ouest', 'south-west'),
+    L('à l’ouest', 'west'),
+    L('au nord-ouest', 'north-west'),
+    L('au nord', 'north'),
+    L('au nord-est', 'north-east'),
+    L('à l’est', 'east'),
+    L('au sud-est', 'south-east')
+  ][Math.round(front / 45) % 8]
+/** Where a wall looks, clockwise from the south. */
+export function bearingOf(plan: Floor, i: number, front: number) {
+  const [x, y] = outward(plan, i)
+  return ((((Math.atan2(-x, -y) * 180) / Math.PI + front) % 360) + 360) % 360
+}
+
+// ---- What is drawn
+/** A line for each metre, so that a drawing has a size before it has a figure. */
+function grid() {
+  const { W, H, k, x, y } = frame,
+    lines: string[] = []
+  for (let i = Math.ceil(-x(0) / k); x(i) < W; i++) lines.push(`M${x(i).toFixed(1)} 0V${H}`)
+  for (let i = Math.floor(y(0) / k); y(i) < H; i--) lines.push(`M0 ${y(i).toFixed(1)}H${W}`)
+  return s('path.planGrid', { d: lines.join('') })
+}
+/** What makes a part of the plan answer to the pointer and to the keyboard. */
+const handle = (grab: string, id: string | number, on: boolean, label: string) => ({
+  'data-grab': grab,
+  'data-id': id,
+  'data-key': 'plan-' + grab + '-' + id,
+  tabindex: 0,
+  role: 'button',
+  'aria-pressed': String(on),
+  'aria-label': label
+})
+/** A point beside a wall: metres along it, and into the house. */
+export function beside(plan: Floor, i: number) {
+  const [a] = ends(plan, i),
+    t = along(plan, i),
+    o = outward(plan, i)
+  return (u: number, v: number): XY => spotOf([a[0] + t[0] * u - o[0] * v, a[1] + t[1] * u - o[1] * v])
+}
+function openingShape(plan: Floor, opening: Opening) {
+  const { id, wall, at, w, h, kind, assumed } = opening,
+    i = indexOf(plan, wall),
+    spot = beside(plan, i),
+    end = at + w,
+    path = (from: number, to: number, v: number) => line([spot(from, v), spot(to, v)]),
+    box = (u0: number, u1: number, v0: number, v1: number) =>
+      line([spot(u0, v0), spot(u1, v0), spot(u1, v1), spot(u0, v1)]) + 'Z',
+    on = desk.chosen?.kind === 'opening' && desk.chosen.id === id,
+    radius = w * frame.k,
+    pane = {
+      // The leaf stands open into the house.
+      door: () =>
+        line([spot(at, wallM), spot(at, wallM + w)]) + `A${radius} ${radius} 0 0 1 ${spot(end, wallM).join(' ')}`,
+      bay: () => path(at, at + w * 0.54, 0.13) + path(at + w * 0.46, end, 0.22),
+      window: () => path(at, end, wallM / 2)
+    }[kind]()
+  return s(
+    'g.planOpening',
+    {
+      class: [kind === 'door' ? 'door' : '', assumed ? 'guess' : '', on ? 'on' : ''].join(' '),
+      ...handle(
+        'opening',
+        id,
+        on,
+        `${kindName(kind)}${assumed ? L(', supposée', ', assumed') : ''}, ${metres(w)} × ${metres(h)} m, ${wallName(plan, i).toLowerCase()}. ` +
+          L('Flèches pour la déplacer.', 'Arrows move it.')
+      )
+    },
+    s('path.gap', { d: box(at, end, -0.02, wallM + 0.02) }),
+    s('path.jamb', { d: line([spot(at, 0), spot(at, wallM)]) + line([spot(end, 0), spot(end, wallM)]) }),
+    s('path.pane', { d: pane }),
+    s('path.hit', { d: box(at, end, -0.1, 0.45) })
+  )
+}
+/** How far inside the wall the place of a chosen opening is written. */
+export const placeDepth = (plan: Floor, { wall }: Opening) => {
+  const doors = openingsHere(plan).filter(item => item.kind === 'door' && item.wall === wall)
+  // Clear of the doors that stand open on this wall.
+  return wallM + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + 15 / frame.k
+}
+/** The place of a chosen opening on its wall: what is left on each side of it. */
+function placeLines(plan: Floor, opening: Opening) {
+  const i = indexOf(plan, opening.wall),
+    spot = beside(plan, i),
+    depth = placeDepth(plan, opening),
+    marks = [0, opening.at, opening.at + opening.w, lengthOf(plan, i)],
+    tick = 4 / frame.k,
+    upright = Boolean(along(plan, i)[1])
+  return s(
+    'g.planPlace',
+    s('path', {
+      d:
+        line([spot(0, depth), spot(marks[3], depth)]) +
+        marks.map(u => line([spot(u, depth - tick), spot(u, depth + tick)])).join('')
+    }),
+    [0, 1, 2].map(k => {
+      const size = marks[k + 1] - marks[k],
+        [x, y] = spot((marks[k] + marks[k + 1]) / 2, depth + 10 / frame.k)
+      if (size * frame.k < 28) return null
+      return s(
+        'text',
+        { x, y: y + 4, 'text-anchor': 'middle', ...(upright ? { transform: `rotate(-90 ${x} ${y})` } : {}) },
+        metres(size)
+      )
+    })
+  )
+}
+function wallShapes(plan: Floor) {
+  const within = innerOf(plan),
+    sure = known(plan),
+    count = plan.pts.length,
+    nodes: SVGElement[] = [s('path.planInside', { d: area(within) })]
+  plan.pts.forEach((p, i) => {
+    const j = (i + 1) % count,
+      { id, joined } = plan.walls[i],
+      on = desk.chosen?.kind === 'wall' && desk.chosen.id === id,
+      out = outward(plan, i),
+      far = ([x, y]: XY): XY => [x + out[0] * 0.9, y + out[1] * 0.9]
+    if (joined) nodes.push(s('path.planJoined', { d: area([p, plan.pts[j], far(plan.pts[j]), far(p)]) }))
+    nodes.push(
+      s(
+        'g.planWall',
+        {
+          class: (sure[i] ? '' : 'guess ') + (on ? 'on' : ''),
+          ...handle(
+            'wall',
+            id,
+            on,
+            `${wallName(plan, i)}, ${metres(lengthOf(plan, i))} m${sure[i] ? '' : L(', longueur supposée', ', assumed length')}. ` +
+              L('Flèches pour le déplacer.', 'Arrows move it.')
+          ),
+          style: { cursor: out[0] ? 'ew-resize' : 'ns-resize' }
+        },
+        s('path.band', { d: area([p, plan.pts[j], within[j], within[i]]) }),
+        s('path.hit', { d: line([p, plan.pts[j]].map(spotOf)) })
+      )
+    )
+  })
+  nodes.push(s('path.planEdge', { d: area(plan.pts) + area(within), class: sure.every(Boolean) ? '' : 'guess' }))
+  return nodes
+}
+const cornerShapes = (plan: Floor) =>
+  plan.pts.map((point, i) => {
+    const [x, y] = spotOf(point),
+      on = desk.chosen?.kind === 'corner' && desk.chosen.at === i
+    return s(
+      'g.planCorner',
+      {
+        class: on ? 'on' : '',
+        ...handle(
+          'corner',
+          i,
+          on,
+          L('Coin ', 'Corner ') + (i + 1) + (inside(plan, i) ? L(', rentrant', ', inside') : '')
+        )
+      },
+      s('circle.hit', { cx: x, cy: y, r: 14 }),
+      s('rect.dot', { x: x - 4, y: y - 4, width: 8, height: 8 })
+    )
+  })
+/** The middle of the widest place in the house, for its area, in metres. */
+export function heart(plan: Floor): XY {
+  const { x0, x1, y0, y1 } = boxOf(plan.pts),
+    walls = plan.pts.map((_, i) => boxOf(ends(plan, i))),
+    // Of places as wide, the one nearest the middle.
+    worth = (x: number, y: number) => {
+      const crossed = walls.filter(wall => wall.x0 === wall.x1 && wall.x0 > x && y > wall.y0 && y < wall.y1).length,
+        room = Math.min(
+          ...walls.map(wall =>
+            Math.max(Math.max(wall.x0 - x, x - wall.x1, 0) / 3, Math.max(wall.y0 - y, y - wall.y1, 0) / 1.5)
+          )
+        )
+      return crossed % 2 ? Math.min(room, 1.4) - Math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2) / 1000 : -Infinity
+    },
+    spots = Array.from({ length: 23 * 23 }, (_, k): XY => [
+      x0 + ((x1 - x0) * ((k % 23) + 1)) / 24,
+      y0 + ((y1 - y0) * (Math.floor(k / 23) + 1)) / 24
+    ])
+  return spots.reduce((best, spot) => (worth(...spot) > worth(...best) ? spot : best))
+}
+function areaWords(plan: Floor) {
+  const [x, y] = spotOf(heart(plan))
+  return s(
+    'g.planArea',
+    s('text', { x, y, 'text-anchor': 'middle' }, n(areaOf(innerOf(plan)), 0) + ' m²'),
+    s('text.small', { x, y: y + 15, 'text-anchor': 'middle' }, L('entre les murs', 'between the walls'))
+  )
+}
+/** The other floor, and the garage: what this one stands on or under. */
+function outlines(plan: Plan, floor: Floor) {
+  const below = floor !== plan,
+    garage = cornersOf(plan)
+  return [
+    below ? s('path.planOther', { d: area(plan.pts) }) : null,
+    garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null
+  ]
+}
+function garageShape(plan: Plan) {
+  const { garage } = plan,
+    corners = cornersOf(plan)
+  if (!garage || !corners || desk.upstairs) return null
+  const { x0, x1, y0, y1 } = boxOf(corners.map(spotOf)),
+    [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2],
+    size = `${metres(garage.w)} × ${metres(garage.d)}`,
+    on = desk.chosen?.kind === 'garage'
+  return s(
+    'g.planGarage',
+    {
+      class: (garage.assumed ? 'guess ' : '') + (on ? 'on' : ''),
+      ...handle(
+        'garage',
+        'garage',
+        on,
+        L('Garage', 'Garage') +
+          (garage.assumed ? L(', supposé', ', assumed') : '') +
+          `, ${size} m. ` +
+          L('Flèches pour le déplacer.', 'Arrows move it.')
+      )
+    },
+    s('path.body', { d: area(corners) }),
+    s('text', { x, y: y - 2, 'text-anchor': 'middle' }, L('garage', 'garage')),
+    s('text.small', { x, y: y + 14, 'text-anchor': 'middle' }, size)
+  )
+}
+function walkShape() {
+  const { legs } = desk.walk!,
+    points = trace(legs).map(spotOf),
+    rest = closing(legs) ?? [],
+    back = rest.length
+      ? trace([...legs, ...rest])
+          .map(spotOf)
+          .slice(legs.length)
+      : [],
+    [here] = points.slice(-1),
+    text = (a: XY, b: XY, length: number, kind = '') => {
+      const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      return s(
+        'text',
+        {
+          ...{ class: kind, x, y: y - 9, 'text-anchor': 'middle' },
+          ...(Math.abs(a[0] - b[0]) < 0.01 ? { transform: `rotate(-90 ${x} ${y})` } : {})
+        },
+        metres(length)
+      )
+    }
+  return [
+    s('path.planWalk', { d: line(points) }),
+    back.length ? s('path.planBack', { d: line(back) }) : null,
+    legs.map(({ length }, i) => text(points[i], points[i + 1], length)),
+    rest.map(({ length }, i) => text(back[i], back[i + 1], length, 'guess')),
+    s('circle.planFrom', { cx: points[0][0], cy: points[0][1], r: 4 }),
+    s('circle.planHere', { cx: here[0], cy: here[1], r: 6 })
+  ]
+}
+function northDial() {
+  const { own, answers } = seen().described,
+    { front } = answers,
+    given = own.front !== undefined,
+    { x, y } = dial()
+  return s(
+    'g.planNorth',
+    {
+      ...handle('north', 'north', false, L('Le nord', 'North')),
+      class: (desk.chosen?.kind === 'north' ? 'on ' : '') + (given ? '' : 'guess'),
+      transform: `translate(${x} ${y})`,
+      role: 'slider',
+      'aria-pressed': undefined,
+      'aria-valuemin': 0,
+      'aria-valuemax': 355,
+      'aria-valuenow': front,
+      'aria-valuetext': L(
+        `Le devant regarde ${facing(front)}, ${front}°${given ? '' : ', supposé'}`,
+        `The front faces ${facing(front)}, ${front}°${given ? '' : ', assumed'}`
+      )
+    },
+    s('circle.hit', { r: 24 }),
+    s('circle.dial', { r: 17 }),
+    s(
+      'g',
+      { transform: `rotate(${-front})` },
+      s('path', { d: 'M0 -14L4.5 6L0 2.5L-4.5 6Z' }),
+      s('text', { y: -17, 'text-anchor': 'middle', transform: `rotate(${front} 0 -21)` }, 'N')
+    )
+  )
+}
+/** The openings of the level on screen. Those on a wall of a joined house wait until it is gone. */
+export const openingsHere = (plan: Floor) =>
+  plan.openings.filter(({ level, wall }) => level === levelNow() && !plan.walls[indexOf(plan, wall)].joined)
+/** Under the slopes only the two gables take a window. */
+export const takesOpenings = (plan: Floor, i: number) =>
+  !plan.walls[i].joined && (levelNow() !== 'slopes' || gable(plan, i))
+
+export function drawSheet(svg: SVGElement) {
+  const { W, H } = frame,
+    nodes: (SVGElement | null | readonly (SVGElement | null | SVGElement[])[])[] = [grid()]
+  if (desk.walk) nodes.push(walkShape())
+  else {
+    const { plan, floor } = seen(),
+      here = openingsHere(floor),
+      { chosen, guide } = desk,
+      held = chosen?.kind === 'opening' ? here.find(({ id }) => id === chosen.id) : undefined
+    nodes.push(
+      outlines(plan, floor),
+      garageShape(plan),
+      wallShapes(floor),
+      areaWords(floor),
+      cornerShapes(floor),
+      here.map(opening => openingShape(floor, opening)),
+      held ? placeLines(floor, held) : null,
+      guide
+        ? s('path.planGuide', { d: guide.axis ? `M0 ${frame.y(guide.at)}H${W}` : `M${frame.x(guide.at)} 0V${H}` })
+        : null,
+      northDial()
+    )
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  const active = document.activeElement as unknown as SVGElement | null,
+    focus = active && svg.contains(active) ? active.dataset.key : undefined
+  svg.replaceChildren(...(nodes.flat(3).filter(Boolean) as SVGElement[]))
+  if (focus) svg.querySelector<SVGElement>(`[data-key="${focus}"]`)?.focus({ preventScroll: true })
+}

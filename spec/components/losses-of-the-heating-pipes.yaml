@@ -40,7 +40,7 @@ inputs:
   L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: heating-of-the-group, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_ch: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume. It has no default' }
   U_moyen_hvc_ch: { unit: W/(m*K), meaning: 'the same outside the heated volume. It has no default' }
-  P_aux_ch: { unit: W, meaning: 'electric power of the pump of these pipes. A pump that belongs to the heat source or to shared pipes is counted there. No effect if Mod_circ is 0' }
+  P_aux_ch: { unit: W, meaning: 'electric power of the pump of these pipes. With a heat pump or an electric cooler: if its test counts the part for its own exchanger, enter only the part for the pipes, otherwise the whole (p. 913). A pump that belongs to the heat source or to shared pipes is counted there. No effect if Mod_circ is 0' }
 
 equations:
   theta_moy: { unit: degC, eq: '874', page: 586, is: (theta_ret + theta_dep) / 2, meaning: 'average temperature of the water. The text takes supply and return pipes as equally long' }
@@ -192,7 +192,7 @@ readings:
     in_2012: The same words (pp. 553 and 566).
     status: No official answer known.
   rest-of-the-pump:
-    kind: gap
+    kind: wording
     question: What happens to the other half of the pump's electricity?
     where: Eqs. 879 and 880, p. 586
     options:
@@ -203,9 +203,11 @@ readings:
         sets:
           Q_sys_ch_ds: 'sum_over(emitter, Q_sys_ch_em) + phi_pertes_vc_ds + phi_pertes_hvc_ds - (W_aux_ds - phi_aux_vc_ds)'
     chosen: lost
-    because: The page does not say where it goes. Eq. 880 adds up the demand and the losses, and takes nothing off for the pump.
+    because: >
+      The page does not say where it goes. Eq. 880 adds up the demand and the losses, and takes nothing off for the pump. For the pipes of hot water p. 1081
+      says in words that the pumps give no heat to the water.
     in_2012: The same equations (Eqs. 942 and 943, p. 570).
-    status: No official answer known.
+    status: 'Eq. 880 settles it: it gives the whole demand and has no term for the pump.'
   several-spaces-outside:
     kind: gap
     question: What is b_therm if the pipes outside the heated volume run through several spaces, for example a cellar and the open air?
@@ -223,7 +225,7 @@ readings:
     in_2012: The same single values (p. 566) and equations (Eqs. 939 and 940, p. 570).
     status: No official answer known.
   pump-outside:
-    kind: gap
+    kind: wording
     question: Does the pump also warm the rooms if it stands outside the heated volume?
     where: Eq. 879 and the sentence above it, p. 586, with Table 97, p. 583
     options:
@@ -236,7 +238,7 @@ readings:
     chosen: always-half
     because: The page fixes the half by convention and names no condition. There is no input for the place of the pump. The pump of shared pipes gives 0 by convention, also without a condition (p. 608).
     in_2012: The same sentence (p. 570) and the same table (p. 567).
-    status: No official answer known.
+    status: 'Page 586 settles it by convention.'
 
 domain:
   - { require: Q_sys_ch_em >= 0, per: emitter, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }

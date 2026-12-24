@@ -1,0 +1,210 @@
+id: active-flows-of-an-air-handling-unit
+title: Flows and fans of an air handling unit while it heats or cools
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.5, 6.3.3.5.2.1 to 6.3.3.5.2.4 and 6.3.3.5.3, Eqs. 572 to 581
+  sheet: 6.3 C_VEN_CTA et Double_flux
+summary: >
+  An air handling unit of type 3 or 4 warms or cools the rooms with the air that it blows in. The method first calculates each hour as if it only brought fresh air. If the rooms then turn out to need heat or cold, it calculates the unit a second time. This component says whether it does, and gives the air flows and the power of the fans in that second calculation.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a unit of type 3 or 4, after the needs of all its groups are known. chauffe and refroidit say what comes next.
+  If either is 1, first run water-balance-of-a-group for each group, for the humidity of the rooms. Then run the unit again with these flows, each time as the run active: fresh-air-of-an-air-handling-unit, stale-air-of-an-air-unit, evaporative-cooler-of-an-air-unit if water cools the stale air, ground-duct or ground-water-loop, exchanger-of-an-air-unit and supply-fan-of-an-air-unit. Then follow active-supply-air-of-an-air-handling-unit and active-coils-of-an-air-handling-unit: as heating if chauffe is 1, and as cooling if refroidit is 1. Both can be 1 in one hour.
+  If both are 0, leave all these out. In both cases results-of-an-air-handling-unit comes last.
+  The flows are given in every hour. They have no effect while both are 0.
+  The sum of the air at the extract fan (Eq. 579, p. 388) is in fresh-air-of-an-air-handling-unit, as that of the first calculation (Eq. 452). That of the air drawn out of the rooms (Eq. 580) is left out, because nothing uses it.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }
+
+constants:
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '61', page: 352, meaning: density of air at the reference temperature }
+  theta_ref: { unit: degC, value: '20', table: '61', page: 352, meaning: reference temperature }
+  T_0: { unit: K, value: '273', eq: '572', page: 387, meaning: 'the printed 273 that turns °C into kelvins' }
+  s_per_h: { unit: s/h, value: '3600', eq: '573', page: 387, meaning: seconds in an hour }
+  part_nulle: { unit: '1', value: '1e-9', basis: Ours, meaning: 'part of the demand that counts as nothing left over, for rounding. The name is ours' }
+
+inputs:
+  type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete: none (0), direct (1) or indirect (2)' }
+  Is_chaud: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a coil that heats by the need of the rooms (Table 61, p. 346)' }
+  Is_froid: { unit: choice, one_of: ['0', '1'], meaning: '1 if it has a coil that cools by their need (Table 61, p. 346)' }
+  Aut_ch: { unit: '1', from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Printed Autch,eff(j)' }
+  Aut_fr: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in the cooling season of the unit (Eqs. 410 and 411, p. 363), otherwise 0' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop, also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+  Q_sys_ch: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_ch_em, collect: { own: emitter }, meaning: 'heat that the emitter on this unit needs in the group in this hour, zero or positive (Table 61, p. 344)' }
+  Q_sys_fr: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_fr_em, collect: { own: emitter }, meaning: 'cold that it needs, zero or negative, without any cold for drying. See the reading drying-of-the-group' }
+  theta_i_moy: { unit: degC, per: group, from: group-heat-balance.theta_i_mean, run: real-power, meaning: 'mean temperature of the air of the group in this hour, with the heating or cooling that the group needs (p. 387)' }
+  rho_air_souffle: { unit: kg/m**3, per: group, from: supply-ducts-of-an-air-unit, run: neutral, meaning: 'density of the air blown into the group in the first calculation of this hour (Eq. 564, p. 385). See the reading density-of-the-warm-air' }
+  q_souCH_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_CH, run: supply, meaning: 'air blown into the group at the active flow, with all leaks, as it passes the fan (Table 61, p. 344)' }
+  q_spec_souCH: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_CH, run: supply, meaning: 'the same with the leaks of the ducts in the heated volume only (sheet 6.2, p. 341)' }
+  q_souZN_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_ZN, run: supply, meaning: 'the neutral flow of this hour with all leaks. It only says whether the active flow is the same' }
+  q_repCH_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_CH, run: extract, meaning: 'air drawn out of the group at the active flow, negative, with all leaks' }
+  q_spec_repCH: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_CH, run: extract, meaning: 'the same with the leaks of the ducts in the heated volume only' }
+  Pvent_rep_CH: { unit: W, meaning: 'electric power of the extract fan at the active flow (Table 61, p. 345)' }
+  Pvent_sou_CH: { unit: W, meaning: the same for the supply fan }
+
+state:
+  Q_req_tot_ar_ch_1: { unit: Wh, from: generation-control.Q_req_tot_ar, run: heating, meaning: 'heat asked of the generation in the hour before, with what was left over then. 0 without heating', initial: { is: '0', because: Before the first hour nothing was asked } }
+  Q_fou_ch_1: { unit: Wh, from: [heat-of-several-heaters.Q_fou_tot, heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou], take: one, serves: {}, run: heating, meaning: heat that the generation gave in the hour before, initial: { is: '0', because: Before the first hour nothing was given } }
+  Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: 'the same as the first for cold, a positive number. 0 without cooling', initial: { is: '0', because: Before the first hour nothing was asked } }
+  Q_fou_fr_1: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, serves: {}, run: { heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, gas-engine-heat-pump-in-an-hour: cooling }, meaning: 'cold that the machine gave in the hour before, a positive number', initial: { is: '0', because: Before the first hour nothing was given } }
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: supply-ducts-of-an-air-unit.rho_air_souffle, run: neutral, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle(h−1)', initial: { is: rho_air_souffle_first, because: Not stated on the pages read. See first-hour of flows-of-a-balanced-ventilation-unit } }
+
+runs:
+  active: { page: '358, 387', meaning: 'the second calculation of the hour, « mode actif », once the needs of the rooms are known. The name is ours' }
+
+functions:
+  rho_dry:
+    of: { theta: degC }
+    unit: kg/m**3
+    eq: '412 and 572'
+    page: '364, 387'
+    is: rho_ref * (T_0 + theta_ref) / (T_0 + theta)
+    meaning: 'density of air as sheet 6.3 has it, without regard to its humidity'
+
+equations:
+  isreport_ch: { unit: '1', basis: 'Table 61, p. 343, describes it without a formula. The remainder is that of Eq. 1028, p. 677', is: 1 if Q_req_tot_ar_ch_1 - Q_fou_ch_1 > part_nulle * Q_req_tot_ar_ch_1 else 0, meaning: '1 if heat of the hour before is still missing in the generation that feeds the unit, printed isreport_ch(h−1). The table speaks of a generation linked to the group, so it is the same for all groups' }
+  isreport_fr: { unit: '1', basis: The same for cold, is: 1 if Q_req_tot_ar_fr_1 - Q_fou_fr_1 > part_nulle * Q_req_tot_ar_fr_1 else 0, meaning: '1 if cold of the hour before is still missing' }
+  permis: { unit: '1', section: 6.3.3.5, page: 387, basis: The first and the third paragraph, is: "0 if i_rafnoc_active == 1 or (type_ete == 'direct' and Aut_fr == 1) else 1", meaning: '1 if a second calculation is allowed in this hour: not during stronger ventilation, and not in the cooling season of a unit with water in the supply air. Then it does not heat either. The name is ours' }
+  refroidit: { unit: '1', section: 6.3.3.5.8.1, page: '358, 390, 391', basis: 'Figure 72 and the conditions above Eqs. 584 and 589', is: "1 if permis == 1 and Is_froid == '1' and Aut_fr == 1 and (sum_over(group, Q_sys_fr) < 0 or isreport_fr == 1) else 0", meaning: '1 if the unit cools in this hour. The name is ours. See the reading heat-and-cold-in-one-hour' }
+  chauffe: { unit: '1', section: 6.3.3.5.8.1, page: '358, 390', basis: 'Figure 72 and the conditions above Eqs. 583 and 585', is: "1 if permis == 1 and Is_chaud == '1' and Aut_ch == 1 and (sum_over(group, Q_sys_ch) > 0 or isreport_ch == 1) else 0", meaning: '1 if it heats. The name is ours' }
+  rho_i_moy: { unit: kg/m**3, per: group, eq: '572', page: 387, is: rho_dry(theta_i_moy), meaning: density of the air of the group }
+  q_m_sou_cond_g: { unit: kg/s, per: group, eq: '573', page: 387, is: 1 / s_per_h * rho_air_souffle * q_souCH_cond, meaning: 'mass that passes the supply fan for this group' }
+  q_m_sou_spec_g: { unit: kg/s, per: group, eq: '574', page: 387, is: 'max(0, q_m_sou_cond_g - 1 / s_per_h * rho_air_souffle_1 * (q_souCH_cond - q_spec_souCH))', meaning: 'mass that reaches the group' }
+  q_m_sou_cond: { unit: kg/s, eq: '575', page: 387, is: 'sum_over(group, q_m_sou_cond_g)', meaning: mass that passes the supply fan }
+  q_m_sou_spec: { unit: kg/s, eq: '576', page: 387, is: 'sum_over(group, q_m_sou_spec_g)', meaning: mass that reaches the groups }
+  q_m_sou_plein_g: { unit: kg/s, per: group, eq: '573', page: 387, is: q_m_sou_cond_g, meaning: 'the active flow, under the name that fresh-air-of-an-air-handling-unit uses' }
+  neutre_g: { unit: '1', per: group, eq: '433', page: 368, is: 1 if q_souCH_cond == q_souZN_cond else 0, meaning: '1 if the active flow is the neutral one, so that all air is fresh. The name is ours' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, eq: '577', page: 388, is: 1 / s_per_h * rho_i_moy * q_repCH_cond, meaning: 'mass that passes the extract fan for this group, negative' }
+  q_m_rep_spec_g: { unit: kg/s, per: group, eq: '578', page: 388, is: 'min(0, q_m_rep_cond_g - 1 / s_per_h * rho_dry(theta_i_fin) * (q_repCH_cond - q_spec_repCH))', meaning: 'mass drawn out of the group, negative' }
+  Pvent_rep: { unit: W, eq: '581', page: 388, is: Pvent_rep_CH, meaning: power of the extract fan }
+  Pvent_sou: { unit: W, eq: '581', page: 388, is: Pvent_sou_CH, meaning: power of the supply fan }
+
+outputs: [chauffe, refroidit, isreport_ch, isreport_fr, q_m_sou_cond_g, q_m_sou_spec_g, q_m_sou_cond, q_m_sou_spec, q_m_sou_plein_g, neutre_g, q_m_rep_cond_g, q_m_rep_spec_g, Pvent_rep, Pvent_sou]
+
+readings:
+  heat-and-cold-in-one-hour:
+    kind: gap
+    question: What does the unit do if one group needs heat and another cold in the same hour?
+    where: The two conditions on pp. 390 and 391, and Figure 72, p. 358
+    options:
+      each-by-itself:
+        says: Both. It calculates each as if the other were not there, and asks for the heat and for the cold.
+      cooling-first:
+        says: It cools. The heat that the other group needs is not delivered by this unit. Page 1722 lets that need count on for the generation, which this option leaves out.
+        sets:
+          chauffe: "1 if permis == 1 and refroidit == 0 and Is_chaud == '1' and Aut_ch == 1 and (sum_over(group, Q_sys_ch) > 0 or isreport_ch == 1) else 0"
+      heating-first:
+        says: It heats.
+        sets:
+          refroidit: "1 if permis == 1 and Is_froid == '1' and Aut_fr == 1 and (sum_over(group, Q_sys_fr) < 0 or isreport_fr == 1) and not (Is_chaud == '1' and Aut_ch == 1 and (sum_over(group, Q_sys_ch) > 0 or isreport_ch == 1)) else 0"
+    chosen: each-by-itself
+    because: >
+      The pages have two conditions and two sets of equations, each with its own sum over the groups, and nothing that puts one before the other. So no need is lost. One air stream cannot be warm and cold at once, and the pages do not say how it shares the hour. For another system, a unit with a heat pump, p. 1722 lets cooling go first.
+      Two judges who saw only the pages chose this apart from each other, 65 and 57 % sure.
+    in_2012: One unit has groups that heat, groups that cool and groups in neither state in the same hour, each with its own flow (8.3.3.5.2, p. 393).
+    status: Read in the conditions. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: cooling-first
+      against: 'Page 1722 says for a unit with a heat pump that heating and cooling cannot both be given in one hour, and that cooling goes first.'
+  density-of-the-warm-air:
+    kind: wording
+    question: With which density does the active flow become a mass?
+    where: ρair_souffle(h) in Eq. 573, p. 387
+    options:
+      first-calculation:
+        says: That of the air blown in by the first calculation of this hour.
+      hour-before:
+        says: That of the hour before, as in Eq. 574 and in the first calculation (Eqs. 423 to 425, pp. 365 and 366).
+        sets:
+          q_m_sou_cond_g: 1 / s_per_h * rho_air_souffle_1 * q_souCH_cond
+      warm-air:
+        says: That of the air blown in by the second calculation. The flow then follows from its own result.
+        effect: not-calculated
+    chosen: first-calculation
+    because: >
+      The symbol has the hour h and no mark of a value that is calculated again, as Eq. 571 on the same page has for the first calculation. The temperature of the second one follows only from this flow (Eqs. 583 to 595). Two judges who saw only the pages chose this apart from each other, 88 and 86 % sure.
+    status: Read in the symbols.
+  same-flow:
+    kind: contradiction
+    question: When does the unit work at its neutral flow in the second calculation, so that all air is fresh?
+    where: Eq. 433, p. 368, with the flows of p. 387
+    options:
+      by-the-volumes:
+        says: If the volume of the active flow is that of the neutral one.
+      by-the-masses:
+        says: If both masses are the same, as Eq. 433 has it. The new flow has the density of this hour and the neutral one that of the hour before.
+        sets:
+          neutre_g: 1 if q_m_sou_cond_g == 1 / s_per_h * rho_air_souffle_1 * q_souZN_cond else 0
+    chosen: by-the-volumes
+    because: >
+      Reason A. Equation 433 says « pas de recyclage » for the neutral flow, and p. 333 makes the smallest share of fresh air the neutral volume over the active one (Eqs. 393 and 397), so 1 if both are the same. In the first calculation both ways are the same, because one density is used. Against it, Eq. 433 prints the neutral flow as a mass with the density of the hour before. Two judges who saw only the pages chose this apart from each other, 93 and 88 % sure.
+    status: Follows from the meaning of the equation. No official correction known.
+  small-remainder:
+    kind: gap
+    question: When is energy of the hour before still missing?
+    where: isreport(h−1), Table 61, p. 343
+    options:
+      above-rounding:
+        says: If more than a billionth of the demand was not given.
+      any:
+        says: If any difference is left, also one that comes from rounding.
+        sets:
+          isreport_ch: 1 if Q_req_tot_ar_ch_1 - Q_fou_ch_1 > 0 else 0
+          isreport_fr: 1 if Q_req_tot_ar_fr_1 - Q_fou_fr_1 > 0 else 0
+    chosen: above-rounding
+    because: The table describes it without a formula. In exact numbers both are the same.
+    status: No official answer needed.
+  drying-of-the-group:
+    kind: wording
+    question: Does the need for cold on these pages hold the cold that dries the air?
+    where: Qsys_fr in Eqs. 584 and 593, pp. 390 and 391
+    options:
+      without:
+        says: No. The unit adds what its own coil takes to dry the air (Eq. 610, p. 394).
+      with:
+        says: Yes, and the drying at the coil comes on top.
+        effect: not-calculated
+    chosen: without
+    because: >
+      Page 393 calls the result « le besoin sensible (sans déshumidification) » and adds the drying once. With the drying in the need already it would count twice.
+    status: Read in the text of p. 393.
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it says yes or no }
+  - { require: Aut_fr == 0 or Aut_fr == 1, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: Q_sys_ch >= 0 and Q_sys_fr <= 0, per: group, because: 'a need for heat is not negative and one for cold not positive (p. 358)' }
+  - { require: Q_req_tot_ar_ch_1 >= 0 and Q_fou_ch_1 >= 0 and Q_req_tot_ar_fr_1 >= 0 and Q_fou_fr_1 >= 0, because: 'the generation counts heat and cold as positive numbers' }
+  - { require: q_souCH_cond >= q_spec_souCH and q_spec_souCH >= 0 and q_souZN_cond >= 0, per: group, because: 'supply is positive, and leaks outside the heated volume come on top (sheet 6.2, p. 341)' }
+  - { require: q_repCH_cond <= q_spec_repCH and q_spec_repCH <= 0, per: group, because: 'extraction is negative, and leaks come on top' }
+  - { require: Pvent_rep_CH >= 0 and Pvent_sou_CH >= 0, because: 'Table 61 (p. 345) has the lower bound 0' }
+  - { require: rho_air_souffle > 0 and rho_air_souffle_1 > 0, per: group, because: they are densities of air }
+  - { require: theta_i_moy > -T_0 and theta_i_fin > -T_0, per: group, because: temperatures are above absolute zero }
+
+properties:
+  - name: a unit without a coil for it neither heats nor cools
+    true: "(chauffe == 0 or Is_chaud == '1') and (refroidit == 0 or Is_froid == '1')"
+  - name: without a need and with nothing left over there is no second calculation
+    when: sum_over(group, Q_sys_ch) == 0 and sum_over(group, Q_sys_fr) == 0 and Q_req_tot_ar_ch_1 == Q_fou_ch_1 and Q_req_tot_ar_fr_1 == Q_fou_fr_1
+    true: chauffe == 0 and refroidit == 0
+  - name: nor is there one during stronger ventilation
+    when: i_rafnoc_active == 1
+    true: chauffe == 0 and refroidit == 0
+  - name: the leaks outside make the difference between the two masses that are drawn out
+    per: group
+    when: q_repCH_cond == q_spec_repCH
+    true: q_m_rep_spec_g == q_m_rep_cond_g
+  - name: twice the flows give twice the masses
+    scale: { by: '2', of: [q_souCH_cond, q_spec_souCH, q_souZN_cond, q_repCH_cond, q_spec_repCH], grows: [q_m_sou_cond_g, q_m_sou_spec_g, q_m_sou_cond, q_m_sou_spec, q_m_sou_plein_g, q_m_rep_cond_g, q_m_rep_spec_g] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and exponentials. Nothing is rounded.

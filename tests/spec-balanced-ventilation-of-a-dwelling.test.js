@@ -83,7 +83,15 @@ describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
   let compared = 0
   let frost = 0
   let limited = 0
+  let beyond = 0
   for (const { id, given, readings, expect: wanted } of done.filter(({ given: g }) => described(g))) {
+    if (given.b_et < 0 || given.b_et > 1) {
+      beyond += 1
+      it(`${id}: the library refuses ducts that are colder than outdoors or warmer than the group`, () => {
+        expect(() => hour(given)).toThrow(/duct ambient reduction factor/)
+      })
+      continue
+    }
     const own = hour(given)
     if (beyondTheStaleAir(own, readings)) {
       limited += 1
@@ -129,5 +137,6 @@ describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
     expect(compared).toBeGreaterThan(25)
     expect(frost).toBeGreaterThan(3)
     expect(limited).toBeGreaterThan(1)
+    expect(beyond).toBeGreaterThan(1)
   })
 })

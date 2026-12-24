@@ -439,7 +439,7 @@ readings:
       would_choose: own-law
       against: 'The sheet has a law for the flow through the leaks at a given pressure (Eq. 678). It could be used for them here too, with the rest of the air going through the vents.'
   density-at-the-vent:
-    kind: gap
+    kind: wording
     question: Which density is ρref in the law of the vent?
     where: Eqs. 676, 701 and 704, pp. 418 and 424. Table 65 does not list it
     options:
@@ -453,7 +453,7 @@ readings:
     because: >
       Table 21 (p. 141) has a ρref of 1.2 kg/m³. The other option would change the flow of the vent at a given pressure by about 1 % for 6 K.
     in_2012: Eqs. 790 and 815, pp. 446 and 452, are the same.
-    status: No official answer known.
+    status: 'Table 21 (p. 141) settles it, and p. 352 has the same constant.'
   hour-of-the-indoor-density:
     kind: contradiction
     question: Is the indoor density that at the end of this hour or of the previous one?
@@ -515,7 +515,9 @@ readings:
         in: caller
     chosen: default-values
     because: >
-      Sheet 6.6 replaces sheet 6.2 (p. 417) and gives no default, so this is our extension. For collective housing it needs a high flow, which p. 332 calls "sans objet" with purely natural ventilation. Then only an own value is possible.
+      Sheet 6.6 replaces sheet 6.2 (p. 417) and gives no default, so this is our extension. For collective housing it needs a high flow, which p. 332 calls
+      "sans objet" with purely natural ventilation. Then only an own value is possible. For the option chosen: p. 340 counts natural ventilation through
+      ducts among the low pressure systems of sheet 6.2, in the section with these defaults.
     status: No official answer known.
     doubt:
       level: medium
@@ -595,7 +597,7 @@ readings:
     in_2012: Page 451 has the same words.
     status: Read in the sheet.
   density-of-air-that-comes-down:
-    kind: gap
+    kind: wording
     question: Which density has the air in the duct when it comes down from outdoors?
     where: Eqs. 686 and 687, p. 420, with p. 419 and Eq. 713, p. 428
     options:
@@ -609,7 +611,7 @@ readings:
     because: >
       The equations have ρint without a condition, and p. 419 gives the air in the duct the temperature of the group. Against it, Eq. 713 gives air that comes down the temperature outdoors. The loss in the duct changes by about 1 % for 3 K.
     in_2012: Eqs. 800 and 801, p. 448, are the same.
-    status: No official answer known.
+    status: 'Page 419 settles it: the temperature in the ducts is « toujours » that of the group, for the losses of pressure.'
   sign-of-the-coefficient:
     kind: wording
     question: Is the coefficient of the cowl negative when the wind draws air out?
@@ -661,7 +663,7 @@ readings:
     in_2012: Eq. 808, p. 450, names a "tableau 2".
     status: Settled by the equation.
   weak-loss-in-the-cowl:
-    kind: gap
+    kind: wording
     question: What if a cowl takes so little pressure without wind that 20 steps do not reach the end of the test?
     where: The loop of Eq. 692, p. 421, which stops at n = 20
     options:
@@ -677,7 +679,7 @@ readings:
       Where the pressure of the cowl falls faster than that of the duct rises, one push can have several flows. We found three, about 280, 540 and 2030 m³/h, with C_extr_8 = 200, no loss without wind, a wind of 4 m/s, a duct with a perimeter of 0.5 m and next to no height, a vent of 2000 cm² and a push of 1870 Pa.
       The page has no rule to choose, so solvable refuses q_v_cond where that can happen. C_extr_8 must then be above 43, where the test of a cowl gives a few units, so it stops no real house.
     in_2012: Eq. 806, p. 449, stops at 20 too.
-    status: No official answer known.
+    status: 'Eq. 692 settles it as printed.'
   which-wind:
     kind: contradiction
     question: Is the wind at the cowl that of the weather file, or that corrected for the surroundings?

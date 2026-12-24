@@ -33,8 +33,8 @@ constants:
 inputs:
   air: { unit: choice, one_of: [extract, mixed], meaning: 'whether the machine can add outdoor air to the extracted air. Printed idamont-air-type: 3 is extracted air alone and 4 the mixture (pp. 1457 and 1476). See the reading outdoor-air-alone' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air in this hour }
-  T_air_extrait: { unit: degC, from: [extract-fan, balanced-ventilation-of-a-dwelling], take: one, meaning: 'temperature of the stale air behind the fan (Eq. 2608, p. 1478). Page 1448 links the machine to a system with extraction only. Page 1478 also names systems that blow air in' }
-  q_m_air_extrait: { unit: kg/s, from: [extract-fan, balanced-ventilation-of-a-dwelling], take: one, meaning: 'mass flow of that air, as a positive number, printed Qmair_extrait' }
+  T_air_extrait: { unit: degC, from: [extract-fan, balanced-ventilation-of-a-dwelling, results-of-an-air-handling-unit, exchanger-of-an-air-unit], take: one, run: { exchanger-of-an-air-unit: neutral }, meaning: 'temperature of the stale air behind the fan (Eq. 2608, p. 1478). Page 1448 links the machine to a system with extraction only. Page 1478 also names systems that blow air in' }
+  q_m_air_extrait: { unit: kg/s, from: [extract-fan, balanced-ventilation-of-a-dwelling, results-of-an-air-handling-unit, flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, run: { flows-of-a-balanced-ventilation-unit: neutral, fresh-air-of-an-air-handling-unit: neutral }, meaning: 'mass flow of that air, as a positive number, printed Qmair_extrait' }
 
 state:
   theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour. It gives the density of the air', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
@@ -117,8 +117,10 @@ readings:
         effect: as-printed
     chosen: extracted-air-alone
     because: >
-      The page has no condition. A flow of outdoor air below 0 is impossible, and so is a mixture outside the range of its two parts: with 500 m³/h at 20 °C and 0 °C outside the print gives 28.6 °C. The table for the mixture stays in use, because the text ties it to the outdoor temperature only.
-      The case is rare. The machine is made for homes of 200 m² at most, or larger ones with a backup (p. 1448).
+      The page has no condition. A flow of outdoor air below 0 is impossible, and so is a mixture outside the range of its two parts: with 500 m³/h at 20 °C
+      and 0 °C outside the print gives 28.6 °C. The table for the mixture stays in use, because the text ties it to the outdoor temperature only. The case
+      is rare. The machine is made for homes of 200 m² at most, or larger ones with a backup (p. 1448). Page 1449 also lets the share of extracted air in
+      the mixture go no higher than 100 %.
     status: No official answer known.
   density-of-several-groups:
     kind: gap

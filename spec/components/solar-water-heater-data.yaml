@@ -103,7 +103,7 @@ readings:
       Collectors cannot turn more sunlight into heat than they receive, and Table 292 stops at 1. The page has no rule for bringing such a value back to 1. The likely causes are a mistake in the entry or another definition of the area, and a cut would hide both.
     status: No official answer known.
   loss-for-each-square-metre:
-    kind: gap
+    kind: contradiction
     question: Should the loss for each m² of collector add up to the loss that the test found?
     where: Eq. 2267 with Eq. 2266, p. 1293, against UC* on p. 1292
     options:
@@ -117,7 +117,7 @@ readings:
     because: >
       The equation is clear and can be calculated, and a larger loss is possible, so it is followed. With a factor of 1 for the angle of the sunlight, Eq. 2266 raises the heat from the sun by the same 1.25, and collectors without a load get as warm as in the test.
       Against it, p. 1292 calls UC* the loss for each m² of the equivalent area. Its product with that area is then the loss of the kit, and the page does not explain why the method should count a quarter more. With as-in-the-test a_1 is a fifth lower.
-    status: No official answer known. The equation is clear.
+    status: 'Eq. 2267 is clear, and the description of UC* on p. 1292 speaks against it. No official answer known.'
   kit-without-a-heater-inside:
     kind: gap
     question: May a kit without a backup heater in its tank be entered this way?

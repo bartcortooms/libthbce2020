@@ -1,0 +1,10052 @@
+{
+ "component": "fresh-air-of-an-air-handling-unit",
+ "version": "0.2.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, theta_an <= T_ENC (435)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.877026031662883,
+    "Taux_AN": 0.440810587983513,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 0.799559017647996
+   }
+  },
+  {
+   "id": "reader-02",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, fresh air ramp (436), ground duct so theta_an is not theta_ext",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 15.3,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.48892834613924,
+    "Taux_AN": 0.748364764592581,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 1.41146133212435
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "type 3, occupied, theta_an > T_ENF, standard control (437)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 19.4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.877026031662883,
+    "Taux_AN": 0.440810587983513,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 0.799559017647996
+   }
+  },
+  {
+   "id": "reader-04",
+   "origin": "independent-reading",
+   "why": "type 3, occupied, optimised control, theta_an < mean (438)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 18.9,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.98957569434717,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 1.91210868033228
+   }
+  },
+  {
+   "id": "reader-05",
+   "origin": "independent-reading",
+   "why": "type 3, occupied, optimised control, theta_an > mean (439)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 24.2,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.877026031662883,
+    "Taux_AN": 0.440810587983513,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 0.799559017647996
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, little stale air: Eq. 454 changes the flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.382810724835265,
+     -0.231672879249972,
+     -0.103616244581337
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.877026031662883,
+    "Taux_AN": 0.440810587983513,
+    "q_m_rep_cond": -1.11254966268429,
+    "q_m_air_extrait": 0
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "type 3, occupied, little stale air in the fresh air ramp: Eq. 454 changes the flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.26630311292888,
+     -0.139003727549983
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 14.2,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.08453641599364,
+    "Taux_AN": 0.648342754442415,
+    "q_m_rep_cond": -0.588246087647292,
+    "q_m_air_extrait": 0
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "type 2, empty, restart of one of three groups, fresh air ramp",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 14.5,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "readings": {
+    "free-cooling-while-nobody-is-there": "in-every-hour"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.894354106723917,
+    "Taux_AN": 0.449520020406852,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 0.816887092709031
+   }
+  },
+  {
+   "id": "reader-08-f1",
+   "origin": "independent-reading",
+   "why": "type 2, empty, restart of one of three groups, fresh air ramp",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 14.5,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.112052972707307,
+    "Taux_AN": 0.056320034983175,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 0.0345859586924205
+   }
+  },
+  {
+   "id": "reader-09",
+   "origin": "independent-reading",
+   "why": "type 2, empty, need of heat of one group in the hour before, which was empty",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.112052972707307,
+    "Taux_AN": 0.056320034983175,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 0.0345859586924205
+   }
+  },
+  {
+   "id": "reader-10",
+   "origin": "independent-reading",
+   "why": "type 3, empty, need of cold in the hour before, which was occupied: p. 355 against the printed condition",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282,
+     0.0252760524499655
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235,
+     -0.0267396760209902
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 16.5,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.137790561033751,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.128028033438912,
+    "q_m_air_extrait": 0.128028033438912
+   }
+  },
+  {
+   "id": "reader-11",
+   "origin": "independent-reading",
+   "why": "type 3, empty, carried need (isreport) of the hour before only: p. 355 against the printed condition",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282,
+     0.0252760524499655
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235,
+     -0.0267396760209902
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.137790561033751,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.128028033438912,
+    "q_m_air_extrait": 0.128028033438912
+   }
+  },
+  {
+   "id": "reader-12",
+   "origin": "independent-reading",
+   "why": "type 3, empty, need of cold in the empty hour before, optimised control: full fresh air in an empty hour",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 19,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "readings": {
+    "free-cooling-while-nobody-is-there": "in-every-hour"
+   },
+   "expect": {
+    "q_m_air_neuf": 1.67278250364094,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.58120518957253,
+    "q_m_air_extrait": 1.58120518957253
+   }
+  },
+  {
+   "id": "reader-12-f1",
+   "origin": "independent-reading",
+   "why": "type 3, empty, need of cold in the empty hour before, optimised control: full fresh air in an empty hour",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 19,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.089877449357871,
+    "Taux_AN": 0.0537293097950546,
+    "q_m_rep_cond": -1.58290505428307,
+    "q_m_air_extrait": 0
+   }
+  },
+  {
+   "id": "reader-14",
+   "origin": "independent-reading",
+   "why": "type 2, stronger ventilation in an empty hour",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.31118760757315,
+     0.788175366300366,
+     0.397676558546124
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.26493978641218,
+     -0.731424375917768,
+     -0.414464978325348
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 17,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 1,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.49703953241964,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -2.41082914065529,
+    "q_m_air_extrait": 2.41082914065529
+   }
+  },
+  {
+   "id": "reader-15",
+   "origin": "independent-reading",
+   "why": "type 4 with direct humidifier, stronger ventilation (so Aut_adiab = 0)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.31118760757315,
+     0.788175366300366
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.26493978641218,
+     -0.731424375917768
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 17,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 1,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.09936297387352,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.99636416232995,
+    "q_m_air_extrait": 1.99636416232995
+   }
+  },
+  {
+   "id": "reader-16",
+   "origin": "independent-reading",
+   "why": "type 4, no adiabatic cooling, occupied, in the ramp of the outdoor temperature: neutral flow, all fresh",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.433700516351119,
+     0.328685897435897,
+     0.138175753393145
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.409441036128153,
+     -0.297865130464249,
+     -0.15041067761807
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 15.5,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.900562167180161,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.857716844210472,
+    "q_m_air_extrait": 0.857716844210472
+   }
+  },
+  {
+   "id": "reader-18",
+   "origin": "independent-reading",
+   "why": "type 4, direct humidifier, Aut_adiab = 0, empty",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.112514508583786,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.101288357417921,
+    "q_m_air_extrait": 0.101288357417921
+   }
+  },
+  {
+   "id": "reader-19",
+   "origin": "independent-reading",
+   "why": "type 4, indirect humidifier, Aut_adiab = 0, occupied",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.433700516351119,
+     0.328685897435897,
+     0.138175753393145
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.409441036128153,
+     -0.297865130464249,
+     -0.15041067761807
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 21,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.900562167180161,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.857716844210472,
+    "q_m_air_extrait": 0.857716844210472
+   }
+  },
+  {
+   "id": "reader-20",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3504508965228,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 1.27705161955425
+   }
+  },
+  {
+   "id": "reader-20-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.595512117055327,
+     0.563062878009814,
+     0.149310752565129
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.560557789693178,
+     -0.50791889483066,
+     -0.159228446829923
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.30788574763027,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.22770513135376,
+    "q_m_air_extrait": 1.22770513135376
+   }
+  },
+  {
+   "id": "reader-20-t2",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.663615302545344,
+     0.438829421684608,
+     0.204594474323276
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.626381690000993,
+     -0.394902951079422,
+     -0.214270379067427
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.30703919855323,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.23555502014784,
+    "q_m_air_extrait": 1.23555502014784
+   }
+  },
+  {
+   "id": "reader-20-m1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.402,
+     -0.294,
+     -0.147
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3504508965228,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.843,
+    "q_m_air_extrait": 0.843
+   }
+  },
+  {
+   "id": "reader-21",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, rising ramp with recycling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.598486889748129,
+    "Taux_AN": 0.443175602525898,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 0.52508761277958
+   }
+  },
+  {
+   "id": "reader-21-t1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, rising ramp with recycling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.595512117055327,
+     0.563062878009814,
+     0.149310752565129
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.560557789693178,
+     -0.50791889483066,
+     -0.159228446829923
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.593708059464588,
+    "Taux_AN": 0.453944895829253,
+    "q_m_rep_cond": -1.22770513135376,
+    "q_m_air_extrait": 0.513527443188079
+   }
+  },
+  {
+   "id": "reader-21-t2",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, rising ramp with recycling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.663615302545344,
+     0.438829421684608,
+     0.204594474323276
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.626381690000993,
+     -0.394902951079422,
+     -0.214270379067427
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.57956709950991,
+    "Taux_AN": 0.443419830217362,
+    "q_m_rep_cond": -1.23555502014784,
+    "q_m_air_extrait": 0.508082921104523
+   }
+  },
+  {
+   "id": "reader-21-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, rising ramp with recycling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.402,
+     -0.294,
+     -0.147
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.598486889748129,
+    "Taux_AN": 0.443175602525898,
+    "q_m_rep_cond": -0.843,
+    "q_m_air_extrait": 0.0910359932253317
+   }
+  },
+  {
+   "id": "reader-22",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising at or below hum_1: flow held from an hour at exactly the neutral flow, other density: Eq. 433 no longer sees the neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.433104159504985,
+     0.328460306566003,
+     0.137747964682949
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.404341972399865,
+     -0.295362903225806,
+     -0.148129423660263
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     24.4,
+     24.9,
+     24
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.4,
+     24.9,
+     24
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.401895168383154,
+    "Taux_AN": 0.446891597001752,
+    "q_m_rep_cond": -0.847834299285935,
+    "q_m_air_extrait": 0.350417036915152
+   }
+  },
+  {
+   "id": "reader-22-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising at or below hum_1: flow held from an hour at exactly the neutral flow, other density: Eq. 433 no longer sees the neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.327673171288372,
+     0.137464240759812
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.403934095494284,
+     -0.295065458207452,
+     -0.147979797979798
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     24.4,
+     24.9,
+     24
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.4,
+     24.9,
+     24
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.897201883927471,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.846979351681534,
+    "q_m_air_extrait": 0.846979351681534
+   }
+  },
+  {
+   "id": "reader-23",
+   "origin": "independent-reading",
+   "why": "type 4, direct, at or above hum_2: active flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175,
+     0.31516191783957
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.988371060807812,
+     -0.560142269645437,
+     -0.3223
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     27.4,
+     26.9,
+     27
+    ],
+    "theta_an": 18,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     27.4,
+     26.9,
+     27
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.70498867797621,
+    "Taux_AN": 0.860208098632487,
+    "q_m_rep_cond": -1.87081333045325,
+    "q_m_air_extrait": 1.59373664461027
+   }
+  },
+  {
+   "id": "reader-24",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling at or above hum_3: flow held near the active flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621,
+     0.314
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9,
+     24.8
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9,
+     24.8
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.872,
+    "Taux_AN": 0.440849342770475,
+    "q_m_rep_cond": -1.8705,
+    "q_m_air_extrait": 0.7645
+   }
+  },
+  {
+   "id": "reader-24-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling at or above hum_3: flow held near the active flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04049622770919,
+     0.619511811023622,
+     0.31335324407827
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.993640080428954,
+     -0.561746236199398,
+     -0.323513767629281
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9,
+     24.8
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9,
+     24.8
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.869952995328833,
+    "Taux_AN": 0.440848314450343,
+    "q_m_rep_cond": -1.87890008425763,
+    "q_m_air_extrait": 0.775491796775384
+   }
+  },
+  {
+   "id": "reader-25",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.770330318140767,
+     0.490058091262005,
+     0.23553283848739
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.73370511066803,
+     -0.444327587690444,
+     -0.246479047690165
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     23.7,
+     24.3,
+     23.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.7,
+     24.3,
+     23.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.49592124789016,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.42451174604864,
+    "q_m_air_extrait": 1.42451174604864
+   }
+  },
+  {
+   "id": "reader-25-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.718097850937357,
+     0.582678686903268,
+     0.184850287981081
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.682931505823316,
+     -0.529123593825915,
+     -0.195728744939271
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     23.7,
+     24.3,
+     23.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.7,
+     24.3,
+     23.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.48562682582171,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.4077838445885,
+    "q_m_air_extrait": 1.4077838445885
+   }
+  },
+  {
+   "id": "reader-25-t2",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.758959762231367,
+     0.484599642436,
+     0.23223633520235
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.722652136464068,
+     -0.439330268714729,
+     -0.243178137651822
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     23.7,
+     24.3,
+     23.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.7,
+     24.3,
+     23.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.47579573986972,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.40516054283062,
+    "q_m_air_extrait": 1.40516054283062
+   }
+  },
+  {
+   "id": "reader-25-d1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621,
+     0.314
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     23.7,
+     24.3,
+     23.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.7,
+     24.3,
+     23.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.978,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.8705,
+    "q_m_air_extrait": 1.8705
+   }
+  },
+  {
+   "id": "reader-25-m1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.770330318140767,
+     0.490058091262005,
+     0.23553283848739
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     23.7,
+     24.3,
+     23.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.7,
+     24.3,
+     23.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.49592124789016,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.8705,
+    "q_m_air_extrait": 1.8705
+   }
+  },
+  {
+   "id": "reader-26",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling ramp, flow of the hour before already lower than the ramp (MIN keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.43,
+     0.33
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.402,
+     -0.294
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.1,
+     24.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.1,
+     24.4
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.3436,
+    "Taux_AN": 0.452105263157895,
+    "q_m_rep_cond": -0.696,
+    "q_m_air_extrait": 0.2796
+   }
+  },
+  {
+   "id": "reader-26-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling ramp, flow of the hour before already lower than the ramp (MIN keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.43,
+     0.33
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.890948511215053,
+     -0.515790735544579
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.1,
+     24.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.1,
+     24.4
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.3436,
+    "Taux_AN": 0.452105263157895,
+    "q_m_rep_cond": -1.40673924675963,
+    "q_m_air_extrait": 0.990339246759633
+   }
+  },
+  {
+   "id": "reader-26-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling ramp, flow of the hour before already lower than the ramp (MIN keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.428967764060357,
+     0.329209174940089
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.402270615954224,
+     -0.294296570275723
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.1,
+     24.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.1,
+     24.4
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.342775876592989,
+    "Taux_AN": 0.45210538458858,
+    "q_m_rep_cond": -0.696567186229947,
+    "q_m_air_extrait": 0.28116612382249
+   }
+  },
+  {
+   "id": "reader-27",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     25.3,
+     25.6
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.3,
+     25.6
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.74012,
+    "Taux_AN": 0.444783653846154,
+    "q_m_rep_cond": -1.5485,
+    "q_m_air_extrait": 0.62462
+   }
+  },
+  {
+   "id": "reader-27-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.564062455879121,
+     -0.367396767017293
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     25.3,
+     25.6
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.3,
+     25.6
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.74012,
+    "Taux_AN": 0.444783653846154,
+    "q_m_rep_cond": -0.931459222896414,
+    "q_m_air_extrait": 0.00757922289641398
+   }
+  },
+  {
+   "id": "reader-27-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04049622770919,
+     0.619511811023622
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.987673818303721,
+     -0.558750502344273
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     25.3,
+     25.6
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.3,
+     25.6
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.73834463281596,
+    "Taux_AN": 0.444783769468721,
+    "q_m_rep_cond": -1.54642432064799,
+    "q_m_air_extrait": 0.624760914731141
+   }
+  },
+  {
+   "id": "reader-28",
+   "origin": "independent-reading",
+   "why": "type 4, direct, mean exactly hum_4 with Aut_adiab set to 1 (p. 363 would give 0: this branch cannot occur with one and the same temperature)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.327673171288372
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.406531302876481,
+     -0.2964586846543
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     22.5,
+     23.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     22.5,
+     23.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.759737643167658,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.702989987530781,
+    "q_m_air_extrait": 0.702989987530781
+   }
+  },
+  {
+   "id": "reader-28-t1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, mean exactly hum_4 with Aut_adiab set to 1 (p. 363 would give 0: this branch cannot occur with one and the same temperature)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.406531302876481,
+     -0.386494285178939
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     22.5,
+     23.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     22.5,
+     23.5
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.640064471879287,
+    "Taux_AN": 0.769248650208136,
+    "q_m_rep_cond": -0.79302558805542,
+    "q_m_air_extrait": 0.60102558805542
+   }
+  },
+  {
+   "id": "reader-29",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_1, unchanged since the hour before",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.5,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.5,
+     25.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.5,
+     25.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.9,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.9,
+    "q_m_air_extrait": 0.9
+   }
+  },
+  {
+   "id": "reader-29-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_1, unchanged since the hour before",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.5,
+     0.425752215755639
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.5,
+     25.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.5,
+     25.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.925752215755639,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.9,
+    "q_m_air_extrait": 0.9
+   }
+  },
+  {
+   "id": "reader-29-c1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_1, unchanged since the hour before",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.498799725651578,
+     0.399041424169805
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.5,
+     25.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.5,
+     25.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.897841149821382,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.9,
+    "q_m_air_extrait": 0.9
+   }
+  },
+  {
+   "id": "reader-30",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_3, falling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.5,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24,
+     25
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24,
+     25
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.9,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.9,
+    "q_m_air_extrait": 0.9
+   }
+  },
+  {
+   "id": "reader-30-c1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_3, falling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.498799725651578,
+     0.399041424169805
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.451515151515152,
+     -0.451510067114094
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24,
+     25
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24,
+     25
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.897841149821382,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.903025218629245,
+    "q_m_air_extrait": 0.903025218629245
+   }
+  },
+  {
+   "id": "reader-31",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_2, falling",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.992998885172798,
+     -0.559955555555556
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     26,
+     27
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     26,
+     27
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.66690344597961,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.55295444072835,
+    "q_m_air_extrait": 1.55295444072835
+   }
+  },
+  {
+   "id": "reader-31-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_2, falling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.5,
+     0.621910304690175
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.559955555555556
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     26,
+     27
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     26,
+     27
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.12191030469017,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.00995555555556,
+    "q_m_air_extrait": 1.00995555555556
+   }
+  },
+  {
+   "id": "reader-32",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.454694444172057,
+     0.275388662544888,
+     0.140415172106525
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.430967500484448,
+     -0.247739722305992,
+     -0.144710171746096
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.0490871040087529,
+    "Taux_AN": 0.0563896623381002,
+    "q_m_rep_cond": -0.823417394536536,
+    "q_m_air_extrait": 0.00200621972181843
+   }
+  },
+  {
+   "id": "reader-32-t1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.326560356652949,
+     0.506890334360379,
+     0.0444802990426059
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.308535895144474,
+     -0.457322860962567,
+     -0.0460866972306087
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.0498550588272526,
+    "Taux_AN": 0.0567869905401976,
+    "q_m_rep_cond": -0.828075931228681,
+    "q_m_air_extrait": 0
+   }
+  },
+  {
+   "id": "reader-32-t2",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.435413808870599,
+     0.264070396997477,
+     0.134707505308261
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.412544930989971,
+     -0.237493067934244,
+     -0.138842546001218
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.0470444396349568,
+    "Taux_AN": 0.0563952374552092,
+    "q_m_rep_cond": -0.788880544925433,
+    "q_m_air_extrait": 0.00173327338405369
+   }
+  },
+  {
+   "id": "reader-32-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.454694444172057,
+     0.275388662544888,
+     0.140415172106525
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.059,
+     -0.0407,
+     -0.0262
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.0490871040087529,
+    "Taux_AN": 0.0563896623381002,
+    "q_m_rep_cond": -0.821411174814718,
+    "q_m_air_extrait": 0
+   }
+  },
+  {
+   "id": "reader-33",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, empty, nothing, Aut_adiab = 1 (428, 450, 468, 440)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.0653120713305898,
+     0.0468104530411959
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.0589142091152815,
+     -0.0408032531194296
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.112122524371786,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.0997174622347111,
+    "q_m_air_extrait": 0.0997174622347111
+   }
+  },
+  {
+   "id": "reader-34",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, empty, need of cold in the empty hour before, falling hold",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.664,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.5485,
+    "q_m_air_extrait": 1.5485
+   }
+  },
+  {
+   "id": "reader-34-c1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, empty, need of cold in the empty hour before, falling hold",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04049622770919,
+     0.619511811023622
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.993640080428954,
+     -0.561746236199398
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.66000803873281,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.55538631662835,
+    "q_m_air_extrait": 1.55538631662835
+   }
+  },
+  {
+   "id": "reader-35",
+   "origin": "independent-reading",
+   "why": "type 3, indirect, Aut_adiab = 1, occupied: active flow, all fresh (440)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175,
+     0.31516191783957
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.561452762923351,
+     -0.324354243542435
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.98206536381918,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.88080253819054,
+    "q_m_air_extrait": 1.88080253819054
+   }
+  },
+  {
+   "id": "reader-36",
+   "origin": "independent-reading",
+   "why": "type 2, direct, Aut_adiab = 1, occupied: as without humidifier (437)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.561452762923351
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.741390614954666,
+    "Taux_AN": 0.444771181403949,
+    "q_m_rep_cond": -1.55644829464811,
+    "q_m_air_extrait": 0.630935463623159
+   }
+  },
+  {
+   "id": "reader-37",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, one group with neutral = active flow: that group all fresh, the others at their minimum share",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     0,
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "Taux_AN_min": [
+     0.4,
+     1,
+     0.42
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.17646559210244,
+    "Taux_AN": 0.591314819257717,
+    "q_m_rep_cond": -1.91210868033228,
+    "q_m_air_extrait": 1.09899857808756
+   }
+  },
+  {
+   "id": "reader-38",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, neutral = active flow in all groups: Eq. 467 is 0/0",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.561452762923351
+    ],
+    "Taux_AN_min": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.66690344597961,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.55644829464811,
+    "q_m_air_extrait": 1.55644829464811
+   }
+  },
+  {
+   "id": "reader-38-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, neutral = active flow in all groups: Eq. 467 is 0/0",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.402,
+     -0.294
+    ],
+    "Taux_AN_min": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.66690344597961,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.696,
+    "q_m_air_extrait": 0.696
+   }
+  },
+  {
+   "id": "reader-40",
+   "origin": "independent-reading",
+   "why": "type 2, T_ENC = T_ENF = theta_an: Eq. 435, the ramp is empty and never divides by zero",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 16,
+    "T_ENC": 16,
+    "T_ENF": 16,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.743972891566265,
+    "Taux_AN": 0.444751717540656,
+    "q_m_rep_cond": -1.58120518957253,
+    "q_m_air_extrait": 0.652395577497859
+   }
+  },
+  {
+   "id": "reader-41",
+   "origin": "independent-reading",
+   "why": "type 2, theta_an exactly T_ENF, standard control: 437, drop from all fresh to the minimum",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 18,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.743972891566265,
+    "Taux_AN": 0.444751717540656,
+    "q_m_rep_cond": -1.58120518957253,
+    "q_m_air_extrait": 0.652395577497859
+   }
+  },
+  {
+   "id": "reader-42",
+   "origin": "independent-reading",
+   "why": "type 3, optimised control, theta_an between the means of readings H0 and H2",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.01680365296804,
+     -0.559955555555556
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     19,
+     27
+    ],
+    "theta_an": 21.7,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     19,
+     27
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.67278250364094,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.57675920852359,
+    "q_m_air_extrait": 1.57675920852359
+   }
+  },
+  {
+   "id": "reader-43",
+   "origin": "independent-reading",
+   "why": "type 2, empty, leaks larger than the flow of one group: 429 and 451 cut at zero",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.00402472527472527,
+     0.0252760524499655
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163,
+     0.3167931907062332
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.00330961256071388,
+     -0.0267396760209902
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1,
+     19.2
+    ],
+    "theta_an": 4,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1,
+     19.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.0948601581033483,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.089967488990702,
+    "q_m_air_extrait": 0.089967488990702
+   }
+  },
+  {
+   "id": "reader-21-e3",
+   "origin": "independent-reading",
+   "why": "type 4, direct, Aut_adiab = 1, rising ramp with recycling",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.873758620447285,
+    "Taux_AN": 0.647012507227829,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 0.800359343478736
+   }
+  },
+  {
+   "id": "reader-22-e3",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising at or below hum_1: flow held from an hour at exactly the neutral flow, other density: Eq. 433 no longer sees the neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.433104159504985,
+     0.328460306566003,
+     0.137747964682949
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.404341972399865,
+     -0.295362903225806,
+     -0.148129423660263
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     24.4,
+     24.9,
+     24
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.4,
+     24.9,
+     24
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.873758620447285,
+    "Taux_AN": 0.971585169477499,
+    "q_m_rep_cond": -0.847834299285935,
+    "q_m_air_extrait": 0.822280488979283
+   }
+  },
+  {
+   "id": "reader-24-e3",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling at or above hum_3: flow held near the active flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621,
+     0.314
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9,
+     24.8
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9,
+     24.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.873758620447285,
+    "Taux_AN": 0.441738432986494,
+    "q_m_rep_cond": -1.8705,
+    "q_m_air_extrait": 0.766258620447285
+   }
+  },
+  {
+   "id": "reader-26-e3",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling ramp, flow of the hour before already lower than the ramp (MIN keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.43,
+     0.33
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.402,
+     -0.294
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24.1,
+     24.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24.1,
+     24.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.741390614954666,
+    "Taux_AN": 0.975513967045613,
+    "q_m_rep_cond": -0.696,
+    "q_m_air_extrait": 0.677390614954666
+   }
+  },
+  {
+   "id": "reader-27-e3",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     25.3,
+     25.6
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.3,
+     25.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.741390614954666,
+    "Taux_AN": 0.445547244564102,
+    "q_m_rep_cond": -1.5485,
+    "q_m_air_extrait": 0.625890614954666
+   }
+  },
+  {
+   "id": "reader-32-e3",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.454694444172057,
+     0.275388662544888,
+     0.140415172106525
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.430967500484448,
+     -0.247739722305992,
+     -0.144710171746096
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.111625609594652,
+    "Taux_AN": 0.128231855605184,
+    "q_m_rep_cond": -0.823417394536536,
+    "q_m_air_extrait": 0.0645447253077178
+   }
+  },
+  {
+   "id": "reader-44",
+   "origin": "independent-reading",
+   "why": "as 21, theta_an between T_ENC and T_ENF: the ramp starts from the minimum of Eq. 433",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 15.8,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.955669792966097,
+    "Taux_AN": 0.707667191326096,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 0.882270515997547
+   }
+  },
+  {
+   "id": "reader-44-e3",
+   "origin": "independent-reading",
+   "why": "as 21, theta_an between T_ENC and T_ENF: the ramp starts from the minimum of Eq. 433",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 15.8,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.10018745158315,
+    "Taux_AN": 0.81468156629461,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 1.0267881746146
+   }
+  },
+  {
+   "id": "reader-45",
+   "origin": "independent-reading",
+   "why": "as 21, third group without supply outlets, only stale air (its taux_AN_min, 0/0 on p. 333, is set to 0 and not used: 0 = 0 in Eq. 433)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0
+    ],
+    "neutre_g": [
+     0,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.509570709122073,
+    "Taux_AN": 0.447484198696282,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 0.647876624120324
+   }
+  },
+  {
+   "id": "reader-45-e3",
+   "origin": "independent-reading",
+   "why": "as 21, third group without supply outlets, only stale air (its taux_AN_min, 0/0 on p. 333, is set to 0 and not used: 0 = 0 in Eq. 433)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0
+    ],
+    "neutre_g": [
+     0,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0
+    ],
+    "theta_i_fin": [
+     25.4,
+     26.2,
+     25.1
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     26.2,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.741390614954666,
+    "Taux_AN": 0.651058978302568,
+    "q_m_rep_cond": -1.27705161955425,
+    "q_m_air_extrait": 0.879696529952916
+   }
+  },
+  {
+   "id": "reader-47-t2-c2",
+   "origin": "independent-reading",
+   "why": "flow of the hour before 0 after an empty night, falling ramp (T2, as 46)",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.327673171288372
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.404478114478114,
+     -0.2955615332885
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     24,
+     24.4
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     24,
+     24.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.759737643167658,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.700039647766615,
+    "q_m_air_extrait": 0.700039647766615
+   }
+  },
+  {
+   "id": "reader-48",
+   "origin": "independent-reading",
+   "why": "flow of the hour before above the active flow (stronger ventilation), falling at or above hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.309,
+     0.7899,
+     0.3956
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.2436,
+     -0.7221,
+     -0.406
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9,
+     24.8
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9,
+     24.8
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 1.1005,
+    "Taux_AN": 0.441170575265584,
+    "q_m_rep_cond": -2.3717,
+    "q_m_air_extrait": 0.9777
+   }
+  },
+  {
+   "id": "reader-48-c2",
+   "origin": "independent-reading",
+   "why": "flow of the hour before above the active flow (stronger ventilation), falling at or above hum_3",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175,
+     0.31516191783957
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762,
+     0.31516191783956915
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.562016281922605,
+     -0.324680993955675
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52,
+     0.42
+    ],
+    "theta_i_fin": [
+     25.4,
+     25.9,
+     24.8
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     25.4,
+     25.9,
+     24.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.873758620447285,
+    "Taux_AN": 0.440832394529949,
+    "q_m_rep_cond": -1.88169280760303,
+    "q_m_air_extrait": 0.773386064231137
+   }
+  },
+  {
+   "id": "reader-49",
+   "origin": "independent-reading",
+   "why": "flow of the hour before above the active flow (stronger ventilation), falling ramp",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.889885425304605,
+     0.547450661998313
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.849348491670889,
+     -0.496537601718207
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     23.9,
+     24.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.9,
+     24.5
+    ]
+   },
+   "readings": {
+    "fresh-air-between-the-two-flows": "as-printed"
+   },
+   "expect": {
+    "q_m_air_neuf": 0.640628514360965,
+    "Taux_AN": 0.445705440794344,
+    "q_m_rep_cond": -1.3458860933891,
+    "q_m_air_extrait": 0.549178520447143
+   }
+  },
+  {
+   "id": "reader-49-c2-e3",
+   "origin": "independent-reading",
+   "why": "flow of the hour before above the active flow (stronger ventilation), falling ramp",
+   "given": {
+    "q_m_sou_cond_g": [
+     0.889885425304605,
+     0.547450661998313
+    ],
+    "q_m_sou_plein_g": [
+     1.0449931412894393,
+     0.6219103046901762
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.849348491670889,
+     -0.496537601718207
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.52
+    ],
+    "theta_i_fin": [
+     23.9,
+     24.5
+    ],
+    "theta_an": 23.5,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     23.9,
+     24.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.741390614954666,
+    "Taux_AN": 0.515808808742738,
+    "q_m_rep_cond": -1.3458860933891,
+    "q_m_air_extrait": 0.649940621040844
+   }
+  },
+  {
+   "id": "reader-50",
+   "origin": "independent-reading",
+   "why": "type 2, empty, restart of the first of two groups, T_ENC < theta_an < T_ENF, stale air less than the recycled flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.865485117018859,
+     -0.496441884107082
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 16.2,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "readings": {
+    "free-cooling-while-nobody-is-there": "in-every-hour"
+   },
+   "expect": {
+    "q_m_air_neuf": 1.19791098735602,
+    "Taux_AN": 0.716118792938516,
+    "q_m_rep_cond": -1.36192700112594,
+    "q_m_air_extrait": 0.887055484841022
+   }
+  },
+  {
+   "id": "reader-50-f1",
+   "origin": "independent-reading",
+   "why": "type 2, empty, restart of the first of two groups, T_ENC < theta_an < T_ENF, stale air less than the recycled flow",
+   "given": {
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "q_m_sou_plein_g": [
+     1.0489500860585241,
+     0.6238324175824163
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.865485117018859,
+     -0.496441884107082
+    ],
+    "Taux_AN_min": [
+     0.05,
+     0.06
+    ],
+    "theta_i_fin": [
+     20.4,
+     22.1
+    ],
+    "theta_an": 16.2,
+    "T_ENC": 12,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "calcul": "first",
+    "theta_i_moy_g": [
+     20.4,
+     22.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.089877449357871,
+    "Taux_AN": 0.0537293097950546,
+    "q_m_rep_cond": -1.58290505428307,
+    "q_m_air_extrait": 0
+   }
+  },
+  {
+   "id": "cold-day",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.63,
+    "Taux_AN": 0.37058823529411766,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 0.68
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.63,
+    "q_m_air_neuf_regle": 0.63
+   }
+  },
+  {
+   "id": "second-calculation-with-optimised-control",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 20.2,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     19
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.63,
+    "Taux_AN": 0.37058823529411766,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 0.68
+   },
+   "intermediate": {
+    "theta_i_air": [
+     20.6,
+     19
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 20.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.63,
+    "q_m_air_neuf_regle": 0.63
+   }
+  },
+  {
+   "id": "second-calculation-without-outlets",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 20.8,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -0.91,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     20.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 20.6,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "refused-mean-at-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     -273
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "mild-day",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 15,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.29875,
+    "Taux_AN": 0.7639705882352941,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 1.34875
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.29875,
+    "q_m_air_neuf_regle": 1.29875
+   }
+  },
+  {
+   "id": "warm-day",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 20,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.63,
+    "Taux_AN": 0.37058823529411766,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 0.68
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.63,
+    "q_m_air_neuf_regle": 0.63
+   }
+  },
+  {
+   "id": "warm-day-with-optimised-control",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 20,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.7,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 1.75
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.7,
+    "q_m_air_neuf_regle": 1.7
+   }
+  },
+  {
+   "id": "hot-day-with-optimised-control",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 28,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.63,
+    "Taux_AN": 0.37058823529411766,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 0.68
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.63,
+    "q_m_air_neuf_regle": 0.63
+   }
+  },
+  {
+   "id": "as-warm-as-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 21,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "exactly-at-the-lower-limit",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 10,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "exactly-at-the-upper-limit",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 18,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "exactly-at-the-upper-limit-with-optimised-control",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 18,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.3,
+    "q_m_air_neuf_regle": 1.3
+   }
+  },
+  {
+   "id": "the-two-limits-are-one",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 10,
+    "T_ENC": 10,
+    "T_ENF": 10,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "above-the-one-limit",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 10.5,
+    "T_ENC": 10,
+    "T_ENF": 10,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.3,
+    "q_m_air_neuf_regle": 1.3
+   }
+  },
+  {
+   "id": "neutral-flow",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.45,
+     0.45
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.44,
+     -0.44
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.9,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.88,
+    "q_m_air_extrait": 0.88
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.45,
+     0.45
+    ],
+    "q_m_air_neuf_min": 0.9,
+    "q_m_sou_cond": 0.9,
+    "q_m_rep_groupes": -0.88,
+    "theta_i_moy": 23,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.9,
+    "q_m_air_neuf_regle": 0.9
+   }
+  },
+  {
+   "id": "one-group-at-the-neutral-flow",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.45,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.44,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.69,
+    "Taux_AN": 0.8117647058823529,
+    "q_m_rep_cond": -0.94,
+    "q_m_air_extrait": 0.78
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.45,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.69,
+    "q_m_sou_cond": 0.85,
+    "q_m_rep_groupes": -0.94,
+    "theta_i_moy": 23.127659574468087,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.69,
+    "q_m_air_neuf_regle": 0.69
+   }
+  },
+  {
+   "id": "flow-between-the-two",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 28,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.8
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.8
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.4875,
+    "q_m_rep_cond": -0.8,
+    "q_m_air_extrait": 0.39
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 0.8,
+    "q_m_rep_groupes": -0.8,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "empty-hour-on-a-mild-day",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 15,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.63,
+    "Taux_AN": 0.37058823529411766,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 0.68
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.29875,
+    "q_m_air_neuf_regle": 0.63
+   }
+  },
+  {
+   "id": "empty-hour-on-a-warm-day",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 19,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.3,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "empty-hour-without-fresh-air",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0,
+    "Taux_AN": 0,
+    "q_m_rep_cond": -1.3,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "stronger-ventilation",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 1,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "stronger-ventilation-below-the-fresh-air-of-hygiene",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 1,
+    "q_m_sou_cond_g": [
+     0.1
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.1,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.1
+    ],
+    "q_m_air_neuf_min": 0.1,
+    "q_m_sou_cond": 0.1,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.1,
+    "q_m_air_neuf_regle": 0.1
+   }
+  },
+  {
+   "id": "water-in-the-stale-air",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3,
+     0.4
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     0.4
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25,
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.6
+    ],
+    "theta_i_fin": [
+     21,
+     25
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.7,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.75,
+    "q_m_air_extrait": 1.75
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39,
+     0.24
+    ],
+    "q_m_air_neuf_min": 0.63,
+    "q_m_sou_cond": 1.7,
+    "q_m_rep_groupes": -1.75,
+    "theta_i_moy": 22.142857142857142,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.63,
+    "q_m_air_neuf_regle": 0.63
+   }
+  },
+  {
+   "id": "water-in-the-stale-air-that-rests",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "water-in-the-supply-air",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 30,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 0.34
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "draws-out-less-than-it-recirculates",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.5
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -0.91,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -0.5,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "draws-out-exactly-what-it-recirculates",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.91
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.39,
+    "Taux_AN": 0.3,
+    "q_m_rep_cond": -0.91,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -0.91,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.39,
+    "q_m_air_neuf_regle": 0.39
+   }
+  },
+  {
+   "id": "no-outlets",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 20,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": 0,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.39
+    ],
+    "q_m_air_neuf_min": 0.39,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.3,
+    "q_m_air_neuf_regle": 1.3
+   }
+  },
+  {
+   "id": "no-recirculation-possible",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     1
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     1.3
+    ],
+    "q_m_air_neuf_min": 1.3,
+    "q_m_sou_cond": 1.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.3,
+    "q_m_air_neuf_regle": 1.3
+   }
+  },
+  {
+   "id": "stands-still",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 20,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_plein_g": [
+     1.3,
+     1.3
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "Taux_AN_min": [
+     0.3,
+     0.3
+    ],
+    "theta_i_fin": [
+     21,
+     17
+    ],
+    "theta_i_moy_g": [
+     20.6,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond": 0,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     17
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 0,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 19,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [],
+    "q_m_sou_plein_g": [],
+    "neutre_g": [],
+    "q_m_rep_cond_g": [],
+    "Taux_AN_min": [],
+    "theta_i_fin": [],
+    "theta_i_moy_g": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-supply",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     -0.1
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-active-flow",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     -0.1
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-extraction-with-the-wrong-sign",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0.1
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-neutral-by-half",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0.5
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     -0.1
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-1",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     1.1
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "less-air-than-hygiene-asks",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.3
+    ],
+    "q_m_air_neuf_min": 0.3,
+    "q_m_sou_cond": 0.3,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.3,
+    "q_m_air_neuf_regle": 0.3
+   }
+  },
+  {
+   "id": "exactly-the-air-that-hygiene-asks",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.5
+    ],
+    "q_m_sou_plein_g": [
+     1
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.5
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.5,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.25,
+    "q_m_air_extrait": 1.25
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21
+    ],
+    "q_m_air_neuf_min_g": [
+     0.5
+    ],
+    "q_m_air_neuf_min": 0.5,
+    "q_m_sou_cond": 0.5,
+    "q_m_rep_groupes": -1.25,
+    "theta_i_moy": 21,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.5,
+    "q_m_air_neuf_regle": 0.5
+   }
+  },
+  {
+   "id": "refused-limits-the-wrong-way-round",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 19,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-by-half",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 0.5,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-people-by-half",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0.5,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-stronger-ventilation-by-half",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0.5,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-at-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -273,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     21
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-rooms-at-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.3
+    ],
+    "q_m_sou_plein_g": [
+     1.3
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.25
+    ],
+    "Taux_AN_min": [
+     0.3
+    ],
+    "theta_i_fin": [
+     -273
+    ],
+    "theta_i_moy_g": [
+     20.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 32.4,
+    "T_ENC": 13,
+    "T_ENF": 21,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 1,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_plein_g": [
+     0.199,
+     0.891
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "Taux_AN_min": [
+     0.74,
+     0.19
+    ],
+    "theta_i_fin": [
+     23.2,
+     16.9
+    ],
+    "theta_i_moy_g": [
+     25.4,
+     17.3
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond": 0,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     25.4,
+     17.3
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 0,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 21.35,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 15.1,
+    "T_ENC": 6,
+    "T_ENF": 14,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.125
+    ],
+    "q_m_sou_plein_g": [
+     0.132
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.268
+    ],
+    "Taux_AN_min": [
+     0.49
+    ],
+    "theta_i_fin": [
+     20.3
+    ],
+    "theta_i_moy_g": [
+     26.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.125,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.268,
+    "q_m_air_extrait": 0.268
+   },
+   "intermediate": {
+    "theta_i_air": [
+     26.7
+    ],
+    "q_m_air_neuf_min_g": [
+     0.125
+    ],
+    "q_m_air_neuf_min": 0.125,
+    "q_m_sou_cond": 0.125,
+    "q_m_rep_groupes": -0.268,
+    "theta_i_moy": 26.7,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.125,
+    "q_m_air_neuf_regle": 0.125
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 27,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.131,
+     1.15
+    ],
+    "q_m_sou_plein_g": [
+     2.943,
+     2.853
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.029,
+     -0.859
+    ],
+    "Taux_AN_min": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     27.6,
+     25.5
+    ],
+    "theta_i_moy_g": [
+     20.5,
+     21.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 3.281,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.888,
+    "q_m_air_extrait": 0.888
+   },
+   "intermediate": {
+    "theta_i_air": [
+     20.5,
+     21.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 3.281,
+    "q_m_rep_groupes": -0.888,
+    "theta_i_moy": 21.564076576576575,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 24.8,
+    "T_ENC": 4,
+    "T_ENF": 4,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.815,
+     0.586
+    ],
+    "q_m_sou_plein_g": [
+     1.593,
+     1.136
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.83,
+     -1.447
+    ],
+    "Taux_AN_min": [
+     0,
+     0.38
+    ],
+    "theta_i_fin": [
+     17.5,
+     28.8
+    ],
+    "theta_i_moy_g": [
+     29.6,
+     18.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.401,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -3.277,
+    "q_m_air_extrait": 3.277
+   },
+   "intermediate": {
+    "theta_i_air": [
+     17.5,
+     28.8
+    ],
+    "q_m_air_neuf_min_g": [
+     0.815,
+     0.586
+    ],
+    "q_m_air_neuf_min": 1.401,
+    "q_m_sou_cond": 1.401,
+    "q_m_rep_groupes": -3.277,
+    "theta_i_moy": 22.489655172413794,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 1.401,
+    "q_m_air_neuf_regle": 1.401
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 12.9,
+    "T_ENC": 2,
+    "T_ENF": 10,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.182,
+     2.406
+    ],
+    "q_m_sou_plein_g": [
+     1.25,
+     2.406
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.689,
+     -1.146
+    ],
+    "Taux_AN_min": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     16.1,
+     17.5
+    ],
+    "theta_i_moy_g": [
+     21,
+     18
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0,
+    "Taux_AN": 0,
+    "q_m_rep_cond": -3.588,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21,
+     18
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 3.588,
+    "q_m_rep_groupes": -2.835,
+    "theta_i_moy": 19.787301587301588,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 3.588,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 3.8,
+    "T_ENC": 6,
+    "T_ENF": 14,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.318,
+     0.25
+    ],
+    "q_m_sou_plein_g": [
+     1.703,
+     0.291
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.15,
+     -1.781
+    ],
+    "Taux_AN_min": [
+     0,
+     0.67
+    ],
+    "theta_i_fin": [
+     18.8,
+     29.3
+    ],
+    "theta_i_moy_g": [
+     20.5,
+     23.9
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.51297,
+    "Taux_AN": 0.9031161971830985,
+    "q_m_rep_cond": -3.931,
+    "q_m_air_extrait": 3.87597
+   },
+   "intermediate": {
+    "theta_i_air": [
+     18.8,
+     29.3
+    ],
+    "q_m_air_neuf_min_g": [
+     0.318,
+     0.19497
+    ],
+    "q_m_air_neuf_min": 0.51297,
+    "q_m_sou_cond": 0.568,
+    "q_m_rep_groupes": -3.931,
+    "theta_i_moy": 23.557186466547954,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.51297,
+    "q_m_air_neuf_regle": 0.51297
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 18.9,
+    "T_ENC": 13,
+    "T_ENF": 13,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.146
+    ],
+    "q_m_sou_plein_g": [
+     2.146
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.853
+    ],
+    "Taux_AN_min": [
+     1
+    ],
+    "theta_i_fin": [
+     19.6
+    ],
+    "theta_i_moy_g": [
+     28.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.146,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.853,
+    "q_m_air_extrait": 1.853
+   },
+   "intermediate": {
+    "theta_i_air": [
+     28.6
+    ],
+    "q_m_air_neuf_min_g": [
+     2.146
+    ],
+    "q_m_air_neuf_min": 2.146,
+    "q_m_sou_cond": 2.146,
+    "q_m_rep_groupes": -1.853,
+    "theta_i_moy": 28.6,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 2.146,
+    "q_m_air_neuf_regle": 2.146
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -3.9,
+    "T_ENC": 6,
+    "T_ENF": 6,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.084
+    ],
+    "q_m_sou_plein_g": [
+     2.243
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.418
+    ],
+    "Taux_AN_min": [
+     0.16
+    ],
+    "theta_i_fin": [
+     23.2
+    ],
+    "theta_i_moy_g": [
+     15.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.35888,
+    "Taux_AN": 0.17220729366602688,
+    "q_m_rep_cond": -2.418,
+    "q_m_air_extrait": 0.69288
+   },
+   "intermediate": {
+    "theta_i_air": [
+     23.2
+    ],
+    "q_m_air_neuf_min_g": [
+     0.35888
+    ],
+    "q_m_air_neuf_min": 0.35888,
+    "q_m_sou_cond": 2.084,
+    "q_m_rep_groupes": -2.418,
+    "theta_i_moy": 23.2,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.35888,
+    "q_m_air_neuf_regle": 0.35888
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -5.3,
+    "T_ENC": 12,
+    "T_ENF": 24,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.573,
+     1.327,
+     0.965
+    ],
+    "q_m_sou_plein_g": [
+     1.573,
+     1.327,
+     0.965
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.156,
+     -0.624,
+     -0.973
+    ],
+    "Taux_AN_min": [
+     0.19,
+     0.03,
+     1
+    ],
+    "theta_i_fin": [
+     25.5,
+     27.3,
+     19.2
+    ],
+    "theta_i_moy_g": [
+     18.4,
+     19.2,
+     28.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.30368,
+    "Taux_AN": 0.3373040103492885,
+    "q_m_rep_cond": -2.56132,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     25.5,
+     27.3,
+     19.2
+    ],
+    "q_m_air_neuf_min_g": [
+     0.29887,
+     0.03981,
+     0.965
+    ],
+    "q_m_air_neuf_min": 1.30368,
+    "q_m_sou_cond": 3.865,
+    "q_m_rep_groupes": -1.753,
+    "theta_i_moy": 22.643924700513406,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.30368,
+    "q_m_air_neuf_regle": 1.30368
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 11.4,
+    "T_ENC": 13,
+    "T_ENF": 25,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.987,
+     1.313
+    ],
+    "q_m_sou_plein_g": [
+     1.377,
+     1.504
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.412,
+     -2.466
+    ],
+    "Taux_AN_min": [
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     26.3,
+     21.9
+    ],
+    "theta_i_moy_g": [
+     26,
+     16.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.3,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -4.878,
+    "q_m_air_extrait": 4.878
+   },
+   "intermediate": {
+    "theta_i_air": [
+     26.3,
+     21.9
+    ],
+    "q_m_air_neuf_min_g": [
+     0.987,
+     1.313
+    ],
+    "q_m_air_neuf_min": 2.3,
+    "q_m_sou_cond": 2.3,
+    "q_m_rep_groupes": -4.878,
+    "theta_i_moy": 24.075645756457565,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.3,
+    "q_m_air_neuf_regle": 2.3
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 8,
+    "T_ENC": 2,
+    "T_ENF": 14,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.149,
+     2.919
+    ],
+    "q_m_sou_plein_g": [
+     2.798,
+     2.919
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.202
+    ],
+    "Taux_AN_min": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     25.4,
+     15.1
+    ],
+    "theta_i_moy_g": [
+     27.9,
+     18.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.034,
+    "Taux_AN": 0.5,
+    "q_m_rep_cond": -2.034,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     27.9,
+     18.5
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 4.068,
+    "q_m_rep_groupes": -0.202,
+    "theta_i_moy": 18.5,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.034,
+    "q_m_air_neuf_regle": 2.034
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 4.4,
+    "T_ENC": 10,
+    "T_ENF": 22,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.781,
+     0.766,
+     1.371
+    ],
+    "q_m_sou_plein_g": [
+     1.781,
+     2.763,
+     1.371
+    ],
+    "neutre_g": [
+     0,
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.302,
+     -1.643,
+     -2.864
+    ],
+    "Taux_AN_min": [
+     0,
+     0.92,
+     0
+    ],
+    "theta_i_fin": [
+     18.8,
+     26.1,
+     20.9
+    ],
+    "theta_i_moy_g": [
+     21,
+     28.4,
+     28.3
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.766,
+    "Taux_AN": 0.19550791220010208,
+    "q_m_rep_cond": -6.809,
+    "q_m_air_extrait": 3.657
+   },
+   "intermediate": {
+    "theta_i_air": [
+     18.8,
+     26.1,
+     20.9
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0.766,
+     0
+    ],
+    "q_m_air_neuf_min": 0.766,
+    "q_m_sou_cond": 3.918,
+    "q_m_rep_groupes": -6.809,
+    "theta_i_moy": 21.4447789690116,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.766,
+    "q_m_air_neuf_regle": 0.766
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 26.2,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.438,
+     0.259
+    ],
+    "q_m_sou_plein_g": [
+     2.464,
+     0.259
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "Taux_AN_min": [
+     0.33,
+     0.32
+    ],
+    "theta_i_fin": [
+     27.7,
+     15.2
+    ],
+    "theta_i_moy_g": [
+     17.9,
+     27.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.896,
+    "Taux_AN": 0.332220986281053,
+    "q_m_rep_cond": -1.801,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     17.9,
+     27.7
+    ],
+    "q_m_air_neuf_min_g": [
+     0.81312,
+     0.08288
+    ],
+    "q_m_air_neuf_min": 0.896,
+    "q_m_sou_cond": 2.697,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 22.8,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.896,
+    "q_m_air_neuf_regle": 0.896
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 16.8,
+    "T_ENC": 5,
+    "T_ENF": 5,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.818,
+     1.736,
+     0.097
+    ],
+    "q_m_sou_plein_g": [
+     1.213,
+     1.736,
+     1.678
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.576,
+     0,
+     -2.231
+    ],
+    "Taux_AN_min": [
+     0.5,
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     16,
+     18,
+     16.6
+    ],
+    "theta_i_moy_g": [
+     29.5,
+     15.8,
+     23
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.3425,
+    "Taux_AN": 0.8836288193134666,
+    "q_m_rep_cond": -4.807,
+    "q_m_air_extrait": 4.4985
+   },
+   "intermediate": {
+    "theta_i_air": [
+     16,
+     18,
+     16.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0.6065,
+     1.736,
+     0
+    ],
+    "q_m_air_neuf_min": 2.3425,
+    "q_m_sou_cond": 2.651,
+    "q_m_rep_groupes": -4.807,
+    "theta_i_moy": 16.27846889952153,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.3425,
+    "q_m_air_neuf_regle": 2.3425
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 14.4,
+    "T_ENC": 3,
+    "T_ENF": 15,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.858
+    ],
+    "q_m_sou_plein_g": [
+     2.858
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "Taux_AN_min": [
+     0.18
+    ],
+    "theta_i_fin": [
+     16.4
+    ],
+    "theta_i_moy_g": [
+     18.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.51444,
+    "Taux_AN": 0.18,
+    "q_m_rep_cond": -2.34356,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     16.4
+    ],
+    "q_m_air_neuf_min_g": [
+     0.51444
+    ],
+    "q_m_air_neuf_min": 0.51444,
+    "q_m_sou_cond": 2.858,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 16.4,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.740822,
+    "q_m_air_neuf_regle": 0.51444
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 9.2,
+    "T_ENC": 2,
+    "T_ENF": 5,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.043,
+     1.158
+    ],
+    "q_m_sou_plein_g": [
+     1.1,
+     1.158
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.233,
+     -2.047
+    ],
+    "Taux_AN_min": [
+     0.29,
+     0.87
+    ],
+    "theta_i_fin": [
+     19.2,
+     26.2
+    ],
+    "theta_i_moy_g": [
+     15.1,
+     16.3
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.201,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -3.28,
+    "q_m_air_extrait": 3.28
+   },
+   "intermediate": {
+    "theta_i_air": [
+     15.1,
+     16.3
+    ],
+    "q_m_air_neuf_min_g": [
+     0.319,
+     1.00746
+    ],
+    "q_m_air_neuf_min": 1.32646,
+    "q_m_sou_cond": 2.201,
+    "q_m_rep_groupes": -3.28,
+    "theta_i_moy": 15.84890243902439,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 2.201,
+    "q_m_air_neuf_regle": 1.32646
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -3.1,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.905,
+     0.079
+    ],
+    "q_m_sou_plein_g": [
+     2.905,
+     0.08
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.382,
+     0
+    ],
+    "Taux_AN_min": [
+     1,
+     0.92
+    ],
+    "theta_i_fin": [
+     21.7,
+     29.5
+    ],
+    "theta_i_moy_g": [
+     27.2,
+     21.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.9786,
+    "Taux_AN": 0.9981903485254692,
+    "q_m_rep_cond": -1.382,
+    "q_m_air_extrait": 1.3766
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21.7,
+     29.5
+    ],
+    "q_m_air_neuf_min_g": [
+     2.905,
+     0.0736
+    ],
+    "q_m_air_neuf_min": 2.9786,
+    "q_m_sou_cond": 2.984,
+    "q_m_rep_groupes": -1.382,
+    "theta_i_moy": 21.7,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.9786,
+    "q_m_air_neuf_regle": 2.9786
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 6.1,
+    "T_ENC": 2,
+    "T_ENF": 10,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.005,
+     2.278,
+     1.878
+    ],
+    "q_m_sou_plein_g": [
+     2.005,
+     2.335,
+     1.969
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.519,
+     -1.611
+    ],
+    "Taux_AN_min": [
+     1,
+     0.74,
+     0.94
+    ],
+    "theta_i_fin": [
+     22.5,
+     21.2,
+     28.1
+    ],
+    "theta_i_moy_g": [
+     16.6,
+     15.7,
+     16.3
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 6.161,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -2.13,
+    "q_m_air_extrait": 2.13
+   },
+   "intermediate": {
+    "theta_i_air": [
+     22.5,
+     21.2,
+     28.1
+    ],
+    "q_m_air_neuf_min_g": [
+     2.005,
+     1.7279,
+     1.85086
+    ],
+    "q_m_air_neuf_min": 5.58376,
+    "q_m_sou_cond": 6.161,
+    "q_m_rep_groupes": -2.13,
+    "theta_i_moy": 26.4187323943662,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 5.8795955,
+    "q_m_air_neuf_regle": 5.8795955
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 4.4,
+    "T_ENC": 11,
+    "T_ENF": 19,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.021,
+     0.583,
+     2.187
+    ],
+    "q_m_sou_plein_g": [
+     0.75,
+     0.607,
+     2.187
+    ],
+    "neutre_g": [
+     1,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.341,
+     -0.386,
+     -1.698
+    ],
+    "Taux_AN_min": [
+     0.53,
+     0.96,
+     1
+    ],
+    "theta_i_fin": [
+     27.2,
+     27,
+     27.9
+    ],
+    "theta_i_moy_g": [
+     16.2,
+     25.6,
+     25.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.79072,
+    "Taux_AN": 0.9998996775349337,
+    "q_m_rep_cond": -2.425,
+    "q_m_air_extrait": 2.42472
+   },
+   "intermediate": {
+    "theta_i_air": [
+     16.2,
+     25.6,
+     25.1
+    ],
+    "q_m_air_neuf_min_g": [
+     0.021,
+     0.58272,
+     2.187
+    ],
+    "q_m_air_neuf_min": 2.79072,
+    "q_m_sou_cond": 2.791,
+    "q_m_rep_groupes": -2.425,
+    "theta_i_moy": 23.928082474226805,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.79072,
+    "q_m_air_neuf_regle": 2.79072
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -6.3,
+    "T_ENC": 11,
+    "T_ENF": 19,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.683,
+     1.005
+    ],
+    "q_m_sou_plein_g": [
+     0.683,
+     1.728
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.101,
+     -2.805
+    ],
+    "Taux_AN_min": [
+     0,
+     0.63
+    ],
+    "theta_i_fin": [
+     21.2,
+     21.9
+    ],
+    "theta_i_moy_g": [
+     21.5,
+     25.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.005,
+    "Taux_AN": 0.5953791469194313,
+    "q_m_rep_cond": -3.906,
+    "q_m_air_extrait": 3.223
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21.2,
+     21.9
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     1.005
+    ],
+    "q_m_air_neuf_min": 1.005,
+    "q_m_sou_cond": 1.688,
+    "q_m_rep_groupes": -3.906,
+    "theta_i_moy": 21.70268817204301,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.005,
+    "q_m_air_neuf_regle": 1.005
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 6.2,
+    "T_ENC": 15,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.733,
+     2.58
+    ],
+    "q_m_sou_plein_g": [
+     1.784,
+     2.58
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.997,
+     -2.615
+    ],
+    "Taux_AN_min": [
+     0,
+     0.81
+    ],
+    "theta_i_fin": [
+     18.4,
+     18.6
+    ],
+    "theta_i_moy_g": [
+     25.4,
+     29.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.0898,
+    "Taux_AN": 0.6307878056142469,
+    "q_m_rep_cond": -4.612,
+    "q_m_air_extrait": 3.3888
+   },
+   "intermediate": {
+    "theta_i_air": [
+     25.4,
+     29.7
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     2.0898
+    ],
+    "q_m_air_neuf_min": 2.0898,
+    "q_m_sou_cond": 3.313,
+    "q_m_rep_groupes": -4.612,
+    "theta_i_moy": 27.838096270598438,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.0898,
+    "q_m_air_neuf_regle": 2.0898
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": -0.9,
+    "T_ENC": 2,
+    "T_ENF": 10,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.166,
+     1.273,
+     2.619
+    ],
+    "q_m_sou_plein_g": [
+     0.183,
+     1.367,
+     2.619
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.605,
+     -0.914,
+     -1.722
+    ],
+    "Taux_AN_min": [
+     0.84,
+     0.28,
+     0
+    ],
+    "theta_i_fin": [
+     25.8,
+     19.6,
+     20.7
+    ],
+    "theta_i_moy_g": [
+     21.7,
+     25.3,
+     25.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 4.058,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -4.241,
+    "q_m_air_extrait": 4.241
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21.7,
+     25.3,
+     25.7
+    ],
+    "q_m_air_neuf_min_g": [
+     0.15372,
+     0.38276,
+     0
+    ],
+    "q_m_air_neuf_min": 0.53648,
+    "q_m_sou_cond": 4.058,
+    "q_m_rep_groupes": -4.241,
+    "theta_i_moy": 24.1,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.53648,
+    "q_m_air_neuf_regle": 0.53648
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": -5.3,
+    "T_ENC": 14,
+    "T_ENF": 17,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.54,
+     0.521
+    ],
+    "q_m_sou_plein_g": [
+     1.54,
+     0.521
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.718,
+     -1.779
+    ],
+    "Taux_AN_min": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     24.6,
+     28.2
+    ],
+    "theta_i_moy_g": [
+     28.6,
+     18.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.061,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -3.497,
+    "q_m_air_extrait": 3.497
+   },
+   "intermediate": {
+    "theta_i_air": [
+     28.6,
+     18.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0.521
+    ],
+    "q_m_air_neuf_min": 0.521,
+    "q_m_sou_cond": 2.061,
+    "q_m_rep_groupes": -3.497,
+    "theta_i_moy": 23.512782384901342,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.521,
+    "q_m_air_neuf_regle": 0.521
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 7.2,
+    "T_ENC": 11,
+    "T_ENF": 19,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.627
+    ],
+    "q_m_sou_plein_g": [
+     1.627
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.504
+    ],
+    "Taux_AN_min": [
+     1
+    ],
+    "theta_i_fin": [
+     15.4
+    ],
+    "theta_i_moy_g": [
+     17.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.627,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.504,
+    "q_m_air_extrait": 1.504
+   },
+   "intermediate": {
+    "theta_i_air": [
+     15.4
+    ],
+    "q_m_air_neuf_min_g": [
+     1.627
+    ],
+    "q_m_air_neuf_min": 1.627,
+    "q_m_sou_cond": 1.627,
+    "q_m_rep_groupes": -1.504,
+    "theta_i_moy": 15.4,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.627,
+    "q_m_air_neuf_regle": 1.627
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 0.6,
+    "T_ENC": 13,
+    "T_ENF": 16,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_plein_g": [
+     2.54
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "Taux_AN_min": [
+     0.85
+    ],
+    "theta_i_fin": [
+     17.3
+    ],
+    "theta_i_moy_g": [
+     27.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond": 0,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     17.3
+    ],
+    "q_m_air_neuf_min_g": [
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 0,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 17.3,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 7.9,
+    "T_ENC": 7,
+    "T_ENF": 19,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.279,
+     0.325
+    ],
+    "q_m_sou_plein_g": [
+     1.661,
+     0.671
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.575
+    ],
+    "Taux_AN_min": [
+     0.15,
+     0
+    ],
+    "theta_i_fin": [
+     28,
+     27.2
+    ],
+    "theta_i_moy_g": [
+     25.5,
+     18.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.303375,
+    "Taux_AN": 0.5022764900662252,
+    "q_m_rep_cond": -0.575,
+    "q_m_air_extrait": 0.274375
+   },
+   "intermediate": {
+    "theta_i_air": [
+     25.5,
+     18.7
+    ],
+    "q_m_air_neuf_min_g": [
+     0.279,
+     0
+    ],
+    "q_m_air_neuf_min": 0.279,
+    "q_m_sou_cond": 0.604,
+    "q_m_rep_groupes": -0.575,
+    "theta_i_moy": 18.7,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.303375,
+    "q_m_air_neuf_regle": 0.303375
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 4.2,
+    "T_ENC": 11,
+    "T_ENF": 23,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.703,
+     1.461,
+     2.937
+    ],
+    "q_m_sou_plein_g": [
+     1.703,
+     1.808,
+     2.937
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -2.83,
+     -0.073
+    ],
+    "Taux_AN_min": [
+     1,
+     0.74,
+     0
+    ],
+    "theta_i_fin": [
+     24.4,
+     25.8,
+     26.7
+    ],
+    "theta_i_moy_g": [
+     24.1,
+     19.7,
+     25
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 3.04092,
+    "Taux_AN": 0.4984297656121947,
+    "q_m_rep_cond": -3.06008,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     24.1,
+     19.7,
+     25
+    ],
+    "q_m_air_neuf_min_g": [
+     1.703,
+     1.33792,
+     0
+    ],
+    "q_m_air_neuf_min": 3.04092,
+    "q_m_sou_cond": 6.101,
+    "q_m_rep_groupes": -2.903,
+    "theta_i_moy": 19.833275921460558,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 3.04092,
+    "q_m_air_neuf_regle": 3.04092
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 17.9,
+    "T_ENC": 12,
+    "T_ENF": 24,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.512,
+     2.261
+    ],
+    "q_m_sou_plein_g": [
+     1.875,
+     2.261
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.951,
+     -2.541
+    ],
+    "Taux_AN_min": [
+     0,
+     0.69
+    ],
+    "theta_i_fin": [
+     25.3,
+     30
+    ],
+    "theta_i_moy_g": [
+     16.8,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 3.4167040833333333,
+    "Taux_AN": 0.9055669449598021,
+    "q_m_rep_cond": -5.492,
+    "q_m_air_extrait": 5.135704083333334
+   },
+   "intermediate": {
+    "theta_i_air": [
+     16.8,
+     20.6
+    ],
+    "q_m_air_neuf_min_g": [
+     1.512,
+     1.56009
+    ],
+    "q_m_air_neuf_min": 3.07209,
+    "q_m_sou_cond": 3.773,
+    "q_m_rep_groupes": -5.492,
+    "theta_i_moy": 18.558157319737802,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 3.4167040833333333,
+    "q_m_air_neuf_regle": 3.4167040833333333
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 5.1,
+    "T_ENC": 3,
+    "T_ENF": 15,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.409,
+     0.419,
+     2.201
+    ],
+    "q_m_sou_plein_g": [
+     0.552,
+     0.42,
+     2.201
+    ],
+    "neutre_g": [
+     1,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0,
+     0
+    ],
+    "Taux_AN_min": [
+     0.78,
+     0.26,
+     0
+    ],
+    "theta_i_fin": [
+     22.5,
+     28.1,
+     16.6
+    ],
+    "theta_i_moy_g": [
+     19.2,
+     26.3,
+     23.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.95759,
+    "Taux_AN": 0.3161406404754044,
+    "q_m_rep_cond": -2.07141,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     22.5,
+     28.1,
+     16.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0.409,
+     0.1092,
+     0
+    ],
+    "q_m_air_neuf_min": 0.5182,
+    "q_m_sou_cond": 3.029,
+    "q_m_rep_groupes": 0,
+    "theta_i_moy": 22.4,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.95759,
+    "q_m_air_neuf_regle": 0.95759
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 17.2,
+    "T_ENC": 15,
+    "T_ENF": 27,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.194
+    ],
+    "q_m_sou_plein_g": [
+     0.194
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.923
+    ],
+    "Taux_AN_min": [
+     0.19
+    ],
+    "theta_i_fin": [
+     24.4
+    ],
+    "theta_i_moy_g": [
+     15.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.194,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.923,
+    "q_m_air_extrait": 0.923
+   },
+   "intermediate": {
+    "theta_i_air": [
+     24.4
+    ],
+    "q_m_air_neuf_min_g": [
+     0.03686
+    ],
+    "q_m_air_neuf_min": 0.03686,
+    "q_m_sou_cond": 0.194,
+    "q_m_rep_groupes": -0.923,
+    "theta_i_moy": 24.4,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.065669,
+    "q_m_air_neuf_regle": 0.03686
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 0.5,
+    "T_ENC": 6,
+    "T_ENF": 18,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 1,
+    "q_m_sou_cond_g": [
+     0.051,
+     0.764
+    ],
+    "q_m_sou_plein_g": [
+     0.261,
+     0.771
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.856,
+     -0.205
+    ],
+    "Taux_AN_min": [
+     0.01,
+     0.99
+    ],
+    "theta_i_fin": [
+     18.1,
+     16.8
+    ],
+    "theta_i_moy_g": [
+     28.4,
+     23.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.815,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.061,
+    "q_m_air_extrait": 1.061
+   },
+   "intermediate": {
+    "theta_i_air": [
+     28.4,
+     23.8
+    ],
+    "q_m_air_neuf_min_g": [
+     0.00261,
+     0.76329
+    ],
+    "q_m_air_neuf_min": 0.7659,
+    "q_m_sou_cond": 0.815,
+    "q_m_rep_groupes": -1.061,
+    "theta_i_moy": 27.511215834118754,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.7659,
+    "q_m_air_neuf_regle": 0.7659
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -2.4,
+    "T_ENC": 7,
+    "T_ENF": 10,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.584,
+     1.082
+    ],
+    "q_m_sou_plein_g": [
+     0.584,
+     2.956
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.076,
+     -1.003
+    ],
+    "Taux_AN_min": [
+     0.39,
+     0.31
+    ],
+    "theta_i_fin": [
+     21.4,
+     15.5
+    ],
+    "theta_i_moy_g": [
+     23.1,
+     16.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.14412,
+    "Taux_AN": 0.6867466986794718,
+    "q_m_rep_cond": -3.079,
+    "q_m_air_extrait": 2.55712
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21.4,
+     15.5
+    ],
+    "q_m_air_neuf_min_g": [
+     0.22776,
+     0.91636
+    ],
+    "q_m_air_neuf_min": 1.14412,
+    "q_m_sou_cond": 1.666,
+    "q_m_rep_groupes": -3.079,
+    "theta_i_moy": 19.47804481974667,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.14412,
+    "q_m_air_neuf_regle": 1.14412
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 26.1,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.317,
+     2.303
+    ],
+    "q_m_sou_plein_g": [
+     1.586,
+     2.396
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.523,
+     0
+    ],
+    "Taux_AN_min": [
+     0,
+     0.94
+    ],
+    "theta_i_fin": [
+     27.7,
+     15.2
+    ],
+    "theta_i_moy_g": [
+     25.2,
+     29.1
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.25224,
+    "Taux_AN": 0.8596335877862595,
+    "q_m_rep_cond": -0.523,
+    "q_m_air_extrait": 0.15524
+   },
+   "intermediate": {
+    "theta_i_air": [
+     25.2,
+     29.1
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     2.25224
+    ],
+    "q_m_air_neuf_min": 2.25224,
+    "q_m_sou_cond": 2.62,
+    "q_m_rep_groupes": -0.523,
+    "theta_i_moy": 25.2,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.25224,
+    "q_m_air_neuf_regle": 2.25224
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 8.4,
+    "T_ENC": 6,
+    "T_ENF": 6,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.231
+    ],
+    "q_m_sou_plein_g": [
+     2.231
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.724
+    ],
+    "Taux_AN_min": [
+     1
+    ],
+    "theta_i_fin": [
+     28.7
+    ],
+    "theta_i_moy_g": [
+     29.7
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.231,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -2.724,
+    "q_m_air_extrait": 2.724
+   },
+   "intermediate": {
+    "theta_i_air": [
+     28.7
+    ],
+    "q_m_air_neuf_min_g": [
+     2.231
+    ],
+    "q_m_air_neuf_min": 2.231,
+    "q_m_sou_cond": 2.231,
+    "q_m_rep_groupes": -2.724,
+    "theta_i_moy": 28.7,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.231,
+    "q_m_air_neuf_regle": 2.231
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 10.3,
+    "T_ENC": 12,
+    "T_ENF": 20,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.522,
+     0.063
+    ],
+    "q_m_sou_plein_g": [
+     0.752,
+     0.063
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.074,
+     -1.155
+    ],
+    "Taux_AN_min": [
+     0.23,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.3,
+     22.8
+    ],
+    "theta_i_moy_g": [
+     15.2,
+     21.4
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.58185,
+    "Taux_AN": 0.9946153846153846,
+    "q_m_rep_cond": -3.229,
+    "q_m_air_extrait": 3.22585
+   },
+   "intermediate": {
+    "theta_i_air": [
+     24.3,
+     22.8
+    ],
+    "q_m_air_neuf_min_g": [
+     0.522,
+     0.05985
+    ],
+    "q_m_air_neuf_min": 0.58185,
+    "q_m_sou_cond": 0.585,
+    "q_m_rep_groupes": -3.229,
+    "theta_i_moy": 23.7634561783834,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.58185,
+    "q_m_air_neuf_regle": 0.58185
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -5.4,
+    "T_ENC": 9,
+    "T_ENF": 9,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     2.053,
+     0.572,
+     1.313
+    ],
+    "q_m_sou_plein_g": [
+     2.053,
+     0.651,
+     1.332
+    ],
+    "neutre_g": [
+     0,
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.679,
+     0,
+     0
+    ],
+    "Taux_AN_min": [
+     0.38,
+     0.15,
+     0.98
+    ],
+    "theta_i_fin": [
+     21.2,
+     28.6,
+     26.6
+    ],
+    "theta_i_moy_g": [
+     21.1,
+     19.2,
+     16.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 2.6575,
+    "Taux_AN": 0.6748349415947181,
+    "q_m_rep_cond": -1.679,
+    "q_m_air_extrait": 0.3985
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21.2,
+     28.6,
+     26.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0.78014,
+     0.572,
+     1.30536
+    ],
+    "q_m_air_neuf_min": 2.6575,
+    "q_m_sou_cond": 3.938,
+    "q_m_rep_groupes": -1.679,
+    "theta_i_moy": 21.2,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 2.6575,
+    "q_m_air_neuf_regle": 2.6575
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 14.8,
+    "T_ENC": 9,
+    "T_ENF": 17,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.193,
+     0.084,
+     0.976
+    ],
+    "q_m_sou_plein_g": [
+     0.193,
+     0.084,
+     0.976
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.712,
+     -0.539,
+     -1.889
+    ],
+    "Taux_AN_min": [
+     0.52,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     26.5,
+     26.8,
+     25.6
+    ],
+    "theta_i_moy_g": [
+     17.6,
+     16.6,
+     21.8
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.227524,
+    "Taux_AN": 0.9796679968076616,
+    "q_m_rep_cond": -4.14,
+    "q_m_air_extrait": 4.114524
+   },
+   "intermediate": {
+    "theta_i_air": [
+     26.5,
+     26.8,
+     25.6
+    ],
+    "q_m_air_neuf_min_g": [
+     0.10036,
+     0.084,
+     0.976
+    ],
+    "q_m_air_neuf_min": 1.16036,
+    "q_m_sou_cond": 1.253,
+    "q_m_rep_groupes": -4.14,
+    "theta_i_moy": 26.12840579710145,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.227524,
+    "q_m_air_neuf_regle": 1.227524
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -1.7,
+    "T_ENC": 10,
+    "T_ENF": 18,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.704
+    ],
+    "q_m_sou_plein_g": [
+     0.704
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.279
+    ],
+    "Taux_AN_min": [
+     0
+    ],
+    "theta_i_fin": [
+     20.4
+    ],
+    "theta_i_moy_g": [
+     23
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.704,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -0.279,
+    "q_m_air_extrait": 0.279
+   },
+   "intermediate": {
+    "theta_i_air": [
+     20.4
+    ],
+    "q_m_air_neuf_min_g": [
+     0
+    ],
+    "q_m_air_neuf_min": 0,
+    "q_m_sou_cond": 0.704,
+    "q_m_rep_groupes": -0.279,
+    "theta_i_moy": 20.4,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0,
+    "q_m_air_neuf_regle": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 34.4,
+    "T_ENC": 4,
+    "T_ENF": 4,
+    "Type_regul_AN": "optimised",
+    "type_ete": "indirect",
+    "Aut_adiab": 0,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.52,
+     1.903
+    ],
+    "q_m_sou_plein_g": [
+     1.711,
+     2.492
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.153,
+     -1.276
+    ],
+    "Taux_AN_min": [
+     0,
+     0.65
+    ],
+    "theta_i_fin": [
+     21.8,
+     28.9
+    ],
+    "theta_i_moy_g": [
+     20.2,
+     23
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 3.1398,
+    "Taux_AN": 0.9172655565293603,
+    "q_m_rep_cond": -1.429,
+    "q_m_air_extrait": 1.1458
+   },
+   "intermediate": {
+    "theta_i_air": [
+     21.8,
+     28.9
+    ],
+    "q_m_air_neuf_min_g": [
+     1.52,
+     1.6198
+    ],
+    "q_m_air_neuf_min": 3.1398,
+    "q_m_sou_cond": 3.423,
+    "q_m_rep_groupes": -1.429,
+    "theta_i_moy": 28.139818054583625,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 3.1398,
+    "q_m_air_neuf_regle": 3.1398
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 19.6,
+    "T_ENC": 5,
+    "T_ENF": 8,
+    "Type_regul_AN": "standard",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.425,
+     0.823
+    ],
+    "q_m_sou_plein_g": [
+     1.209,
+     0.823
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.317
+    ],
+    "Taux_AN_min": [
+     0.78,
+     0.99
+    ],
+    "theta_i_fin": [
+     28.5,
+     28.5
+    ],
+    "theta_i_moy_g": [
+     30,
+     23.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.23977,
+    "Taux_AN": 0.9934054487179487,
+    "q_m_rep_cond": -0.317,
+    "q_m_air_extrait": 0.30877
+   },
+   "intermediate": {
+    "theta_i_air": [
+     30,
+     23.5
+    ],
+    "q_m_air_neuf_min_g": [
+     0.425,
+     0.81477
+    ],
+    "q_m_air_neuf_min": 1.23977,
+    "q_m_sou_cond": 1.248,
+    "q_m_rep_groupes": -0.317,
+    "theta_i_moy": 23.5,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.23977,
+    "q_m_air_neuf_regle": 1.23977
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -5.8,
+    "T_ENC": 14,
+    "T_ENF": 14,
+    "Type_regul_AN": "optimised",
+    "type_ete": "none",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.168,
+     1.547,
+     2.788
+    ],
+    "q_m_sou_plein_g": [
+     0.168,
+     2.025,
+     2.788
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.464,
+     -0.327,
+     -0.023
+    ],
+    "Taux_AN_min": [
+     0,
+     0,
+     0.48
+    ],
+    "theta_i_fin": [
+     22.1,
+     26.1,
+     28.1
+    ],
+    "theta_i_moy_g": [
+     21.5,
+     28.5,
+     27.9
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.33824,
+    "Taux_AN": 0.2971885409726849,
+    "q_m_rep_cond": -3.16476,
+    "q_m_air_extrait": 0
+   },
+   "intermediate": {
+    "theta_i_air": [
+     22.1,
+     26.1,
+     28.1
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0,
+     1.33824
+    ],
+    "q_m_air_neuf_min": 1.33824,
+    "q_m_sou_cond": 4.503,
+    "q_m_rep_groupes": -1.814,
+    "theta_i_moy": 22.89713340683572,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 1.33824,
+    "q_m_air_neuf_regle": 1.33824
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "second",
+    "theta_an": 16.9,
+    "T_ENC": 13,
+    "T_ENF": 21,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 0,
+    "occupied": 1,
+    "i_rafnoc_active": 1,
+    "q_m_sou_cond_g": [
+     0.272,
+     0.443,
+     0.333
+    ],
+    "q_m_sou_plein_g": [
+     0.513,
+     0.443,
+     1.132
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.66,
+     -0.806
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.34,
+     0
+    ],
+    "theta_i_fin": [
+     29.7,
+     17.1,
+     22.4
+    ],
+    "theta_i_moy_g": [
+     29.9,
+     26.9,
+     20.3
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 1.048,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.466,
+    "q_m_air_extrait": 1.466
+   },
+   "intermediate": {
+    "theta_i_air": [
+     29.9,
+     26.9,
+     20.3
+    ],
+    "q_m_air_neuf_min_g": [
+     0.2052,
+     0.15062,
+     0
+    ],
+    "q_m_air_neuf_min": 0.35582,
+    "q_m_sou_cond": 1.048,
+    "q_m_rep_groupes": -1.466,
+    "theta_i_moy": 23.271350613915416,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 0.69325775,
+    "q_m_air_neuf_regle": 0.69325775
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 19.7,
+    "T_ENC": 4,
+    "T_ENF": 16,
+    "Type_regul_AN": "optimised",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.219
+    ],
+    "q_m_sou_plein_g": [
+     0.219
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.802
+    ],
+    "Taux_AN_min": [
+     0.62
+    ],
+    "theta_i_fin": [
+     16.3
+    ],
+    "theta_i_moy_g": [
+     20.5
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.13578,
+    "Taux_AN": 0.62,
+    "q_m_rep_cond": -0.802,
+    "q_m_air_extrait": 0.71878
+   },
+   "intermediate": {
+    "theta_i_air": [
+     16.3
+    ],
+    "q_m_air_neuf_min_g": [
+     0.13578
+    ],
+    "q_m_air_neuf_min": 0.13578,
+    "q_m_sou_cond": 0.219,
+    "q_m_rep_groupes": -0.802,
+    "theta_i_moy": 16.3,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.13578,
+    "q_m_air_neuf_regle": 0.13578
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": 33.8,
+    "T_ENC": 11,
+    "T_ENF": 23,
+    "Type_regul_AN": "standard",
+    "type_ete": "direct",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     0.191,
+     0.623,
+     0.336
+    ],
+    "q_m_sou_plein_g": [
+     2.461,
+     1.315,
+     0.336
+    ],
+    "neutre_g": [
+     0,
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -1.893,
+     -1.764
+    ],
+    "Taux_AN_min": [
+     0,
+     0.92,
+     0
+    ],
+    "theta_i_fin": [
+     19.5,
+     16,
+     15
+    ],
+    "theta_i_moy_g": [
+     23.7,
+     16,
+     18.2
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 0.623,
+    "Taux_AN": 0.5417391304347826,
+    "q_m_rep_cond": -3.657,
+    "q_m_air_extrait": 3.13
+   },
+   "intermediate": {
+    "theta_i_air": [
+     19.5,
+     16,
+     15
+    ],
+    "q_m_air_neuf_min_g": [
+     0,
+     0.623,
+     0
+    ],
+    "q_m_air_neuf_min": 0.623,
+    "q_m_sou_cond": 1.15,
+    "q_m_rep_groupes": -3.657,
+    "theta_i_moy": 15.51763740771124,
+    "tout_neuf": 0,
+    "q_m_air_neuf_libre": 0.623,
+    "q_m_air_neuf_regle": 0.623
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "calcul": "first",
+    "theta_an": -3.7,
+    "T_ENC": 6,
+    "T_ENF": 9,
+    "Type_regul_AN": "standard",
+    "type_ete": "indirect",
+    "Aut_adiab": 1,
+    "occupied": 0,
+    "i_rafnoc_active": 0,
+    "q_m_sou_cond_g": [
+     1.523,
+     0.443,
+     1.915
+    ],
+    "q_m_sou_plein_g": [
+     1.523,
+     2.213,
+     2.002
+    ],
+    "neutre_g": [
+     0,
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.066,
+     -0.343,
+     0
+    ],
+    "Taux_AN_min": [
+     0.4,
+     0.21,
+     0.71
+    ],
+    "theta_i_fin": [
+     15.9,
+     18,
+     27
+    ],
+    "theta_i_moy_g": [
+     20.2,
+     20,
+     29.3
+    ]
+   },
+   "expect": {
+    "q_m_air_neuf": 3.881,
+    "Taux_AN": 1,
+    "q_m_rep_cond": -1.409,
+    "q_m_air_extrait": 1.409
+   },
+   "intermediate": {
+    "theta_i_air": [
+     15.9,
+     18,
+     27
+    ],
+    "q_m_air_neuf_min_g": [
+     0.6092,
+     0.443,
+     1.42142
+    ],
+    "q_m_air_neuf_min": 2.47362,
+    "q_m_sou_cond": 3.881,
+    "q_m_rep_groupes": -1.409,
+    "theta_i_moy": 16.411213626685594,
+    "tout_neuf": 1,
+    "q_m_air_neuf_libre": 2.47362,
+    "q_m_air_neuf_regle": 2.47362
+   }
+  }
+ ]
+}

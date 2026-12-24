@@ -286,13 +286,12 @@ readings:
           h_text: h - first_hour
     chosen: from-1
     because: >
-      No page settles it for these sheets, and the evidence is divided. For 1: both ends, 2161 and 6553, are a whole number
-      of days plus one hour. Counted from 1 they are the first hours of 1 April and 1 October, and the season ends exactly
-      with 30 September. Counted from 0 they are second hours, and the season runs into 1 October. Page 1325 also speaks
-      of the time step h, as p. 291 does. For 0: p. 56 describes the calendar of the simulation itself, not one
-      sheet, and speaks of the hour of the simulation, as Table 48 does. The strict condition of p. 291 also weakens the
-      argument from the dates: even counted from 1, the season starts at the second hour of 1 April. Only the words of
-      Table 48 make it start at the first. Page 28 gives each step a start from 0 to 8759 and an end from 1 to 8760.
+      No page settles it for these sheets, and the evidence is divided. For 1: both ends, 2161 and 6553, are a whole number of days plus one hour. Counted
+      from 1 they are the first hours of 1 April and 1 October, and the season ends exactly with 30 September. Counted from 0 they are second hours, and the
+      season runs into 1 October. Page 1325 also speaks of the time step h, as p. 291 does. For 0: p. 56 describes the calendar of the simulation itself,
+      not one sheet, and speaks of the hour of the simulation, as Table 48 does. The strict condition of p. 291 also weakens the argument from the dates:
+      even counted from 1, the season starts at the second hour of 1 April. Only the words of Table 48 make it start at the first. Page 28 gives each step a
+      start from 0 to 8759 and an end from 1 to 8760. More sheets count this way: Eq. 95 (p. 96) and Eq. 1525 (p. 959) sum the year from h = 1 to 8760.
     in_2012: Page 62 prints the same table of iterations from 0, and Table 50, p. 334, the same hours 2161 and 6553.
     status: No official answer known. The choice moves both ends of the growing season by one hour. The formulas stay the same.
   planted-walls-or-roofs:
@@ -316,7 +315,7 @@ readings:
       would_choose: roofs-only
       against: 'Table 48 (p. 289) describes both plant factors, and both ends of the growing season, for planted roofs. The text on p. 291 speaks of any planted wall.'
   sky-without-a-buffer:
-    kind: gap
+    kind: wording
     question: What is b_voute for a wall that leads outdoors?
     where: §5.17.3.2, p. 291
     options:
@@ -329,12 +328,13 @@ readings:
           b_voute_k: 0 if other_side == 'buffer' else 1
     chosen: one-without-a-buffer
     because: >
-      The sentence above the value gives the buffer space as its reason. With 0 everywhere, Eq. 297 would serve no purpose.
-      A reduction coefficient of 1 reduces nothing. The sheet on windows writes both cases: Eq. 222, p. 240, has the exchange
-      with the sky without a buffer space, and 0 with one. The text does not state b_therm and b_solaire without a buffer
-      space either. Eqs. 295 and 296 imply b_therm = 1 there, and b_solaire = 1 follows by analogy: see the domain.
+      The sentence above the value gives the buffer space as its reason. With 0 everywhere, Eq. 297 would serve no purpose. A reduction coefficient of 1
+      reduces nothing. The sheet on windows writes both cases: Eq. 222, p. 240, has the exchange with the sky without a buffer space, and 0 with one. The
+      text does not state b_therm and b_solaire without a buffer space either. Eqs. 295 and 296 imply b_therm = 1 there, and b_solaire = 1 follows by
+      analogy: see the domain. Page 118 applies the reduction coefficients of a buffer space to the walls, windows and bridges « situés à l’interface »
+      between it and the heated volume, and to no others.
     in_2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
-    status: No official answer known.
+    status: 'Page 118 settles it: the reduction is for walls beside a buffer space only.'
   sign-of-the-sky-exchange:
     kind: contradiction
     question: Is Q_er positive when the wall loses heat to the sky?
@@ -400,7 +400,7 @@ readings:
       Ue already counts the ground and the space below, not only the wall (pp. 243 and 253), so a b below 1 would count them twice. Page 20 sets b to 1 for these walls, in the mean loss of the envelope. The reading crawl-space-or-basement of
       unheated-space-factor chooses the same. That no sun and no sky reach such a wall is ours: no page read here says it. Against the choice, p. 291 does not say which spaces are buffer spaces. No formula changes.
       For a floor, Incl_k is downward and beta_k 180, which leaves Ue as it is.
-    status: The Th-Bat rules for the loss. No official answer known for sun and sky.
+    status: 'Settled in part by the Th-Bat rules: U and b. No official answer known for sun and sky.'
 
 domain:
   - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }

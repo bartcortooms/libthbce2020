@@ -131,7 +131,7 @@ readings:
     because: 'The equation has no limit. The cold that is missing is made in a later hour, and the demand of that hour does not contain it here: see the reading cold-left-over. So over the year the cold is counted once. With the limit its electricity would be lost.'
     status: The page itself settles it. No official answer known.
   time-for-hot-water:
-    kind: gap
+    kind: contradiction
     question: Has the cooler the whole hour, although the same machine also makes hot water?
     where: 'Pp. 1582 and 1583, with p. 679'
     options:
@@ -143,7 +143,7 @@ readings:
         in: caller
     chosen: whole-hour
     because: 'The sheet enters two separate machines, and p. 679 takes off only the time in which the same machine makes hot water. While the real machine makes hot water it can cool as well, which is the point of the sheet. Against it, Table 384 (p. 1578) lists the part of the hour that is available among the inputs of this machine. The general sheet has that input for every machine, and no equation of this sheet uses it.'
-    status: No official answer known.
+    status: 'Page 1583 enters two machines, and Table 384 speaks against it. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -221,7 +221,7 @@ readings:
     because: 'The symbol is that of the gross need for hot water of a group (Eq. 1694, p. 1057), and the sentence says hourly needs for hot water. Table 384 (p. 1577) also lists Qreq,ecs, the demand at the generation, and the equation does not use it. The heat pump warms the tank in other hours than those in which water is drawn, so the machine itself would follow the last option. The page sets the hourly need as the limit. Against it, p. 1057 says that this need only serves as an indicator to show.'
     status: The page itself settles it. No official answer known.
   cold-power-of-the-machine:
-    kind: gap
+    kind: wording
     question: Is the cold that comes with the hot water also limited by the cold power of the machine?
     where: 'The sentence before Eq. 2926, p. 1584, with Eq. 2927, p. 1585'
     options:

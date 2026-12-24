@@ -9,11 +9,9 @@
 //!   order                                   the sequence of the calculations before the year (hour 0) and in each hour, those with the same sequence together. And what takes an earlier result or a value of the data
 //!   refusals                                in how many hours these options are refused, each hour taken beside the year with the chosen readings
 #![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, unused, clippy::all)]
-mod links;
-mod support;
-mod year;
-#[path = "parts/all.rs"]
 mod all;
+mod links;
+mod year;
 use links::{forever, Val, World};
 use year::{Files, Run, Year};
 

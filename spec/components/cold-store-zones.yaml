@@ -1,6 +1,6 @@
 id: cold-store-zones
 title: Temperatures in a tank with a cold reserve after each step of the hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -30,13 +30,13 @@ inputs:
   phi_pertes_2: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 2 }
   phi_pertes_3: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 3 }
   phi_pertes_4: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 4 }
-  Q_fou_ball_CO2: { unit: Wh, from: cold-store-co2-heat-pump.Q_fou_ball, run: hot-water, serves: { cold-store-co2-heat-pump.Q_fou_ball: co2-hot-water }, meaning: 'heat that the CO2 heat pump gives to the tank. The link is that of co2-hot-water. In co2-rooms it is the run heating. 0 in the other runs' }
+  Q_fou_ball_CO2: { unit: Wh, from: cold-store-co2-heat-pump.Q_fou_ball, run: same, names: { co2-hot-water: hot-water, co2-rooms: heating }, serves: { cold-store-co2-heat-pump.Q_fou_ball: [co2-hot-water, co2-rooms] }, meaning: 'heat that the CO2 heat pump gives to the tank: that of its run hot-water in co2-hot-water (step E8, p. 1808), and that of its run heating in co2-rooms (step C7, p. 1815). 0 in the other runs' }
 
 runs:
   draw-1: { page: 1805, meaning: 'the first draw for hot water, step E1. The names of the runs are ours' }
   draw-2: { page: 1805, meaning: the second }
   draw-3: { page: 1805, meaning: the third }
-  draw-4: { page: 1805, meaning: the fourth and last }
+  draw-4: { page: 1805, meaning: 'the fourth and last. See the reading number-of-passes of cold-store-draw' }
   hot-water: { page: 1807, meaning: 'step E5: the losses of the hour, with the heat that the water heat pump moves during hot water. In an hour for hot water only that machine is off and only the losses count (p. 1804)' }
   co2-hot-water: { page: 1808, meaning: 'step E8: the heat of the CO2 heat pump' }
   rooms: { page: 1812, meaning: 'step C1: what the heating takes from zone 3' }
@@ -125,7 +125,7 @@ readings:
       Steps E6 and C5 ask for the heat that warms one zone from the temperature of zone 1 to 65 °C. With the volume of the reading water-through-the-co2-heat-pump that is one zone, or less if the machine cannot give it all. So one pass is always enough, and the loop has no work.
     status: Shown from the steps themselves. No official answer known.
   mixing-of-the-zones:
-    kind: gap
+    kind: wording
     question: How do the zones mix?
     where: '“Calcul_melange_zones”, called on pp. 1805, 1807, 1808, 1812, 1813 and 1815'
     options:
@@ -141,9 +141,9 @@ readings:
     chosen: as-in-other-tanks
     because: >
       The sheet calls the procedure and never describes it. Table 417 (p. 1787) still has the number a of the zone that is compared with all zones above it. Sheet 9.9 has the same number and describes the procedure with it (Eq. 1778, pp. 1094 and 1095).
-    status: No official answer known.
+    status: 'Page 1094 and the number a on p. 1787 settle it together.'
   highest-temperature-of-the-tank:
-    kind: gap
+    kind: contradiction
     question: Does the highest temperature that the tank allows limit the zones?
     where: 'θmax, p. 1785, which no step uses'
     options:
@@ -155,7 +155,7 @@ readings:
     chosen: no-limit
     because: >
       Every step prints its formulas, and none has the limit. Eq. 1779 belongs to the same passage on mixing that we take for the reading mixing-of-the-zones, which speaks for it. It would never count in a tank that allows the 65 °C of the CO2 heat pump, as long as the water heat pump stops at or below that temperature too (θmax_av, p. 1792).
-    status: No official answer known.
+    status: 'No step of the sheet has the limit, and Eq. 1779 has it for ordinary tanks. No official answer known.'
   values-of-the-setpoints:
     kind: error
     question: How warm must the bottom and the top of the tank be?

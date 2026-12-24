@@ -1,0 +1,8903 @@
+{
+ "component": "flows-of-a-balanced-ventilation-unit",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-1-01",
+   "why": "other building, occupied, two groups",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     240,
+     0,
+     95,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -130,
+     0,
+     -215
+    ],
+    "q_spec_souffle": [
+     228,
+     0,
+     91,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -123,
+     0,
+     -204
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21576763485477,
+     1.21199586349535,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.0810511756569848,
+     0,
+     0.0319832241755716,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.043259511641113,
+     0,
+     -0.0709403153153153
+    ],
+    "q_m_sou_spec_g": [
+     0.0769986168741355,
+     0,
+     0.0306365621050213,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0409301533219762,
+     0,
+     -0.0673108108108108
+    ],
+    "q_m_sou_cond": 0.113034399832556,
+    "q_m_rep_cond": -0.114199826956428,
+    "q_m_sou_spec": 0.107635178979157,
+    "q_m_rep_spec": -0.108240964132787,
+    "q_m_air_neuf": 0.113034399832556,
+    "Taux_AN": 1,
+    "Pvent_rep": 78,
+    "Pvent_sou": 85
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-02",
+   "why": "same, not occupied (volume flows are inputs that already follow the occupation)",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     48,
+     0,
+     19,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -26,
+     0,
+     -43
+    ],
+    "q_spec_souffle": [
+     36,
+     0,
+     15,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -19,
+     0,
+     -32
+    ],
+    "Dugd": [],
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21576763485477,
+     1.21199586349535,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.016210235131397,
+     0,
+     0.00639664483511433,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.0086519023282226,
+     0,
+     -0.0141880630630631
+    ],
+    "q_m_sou_spec_g": [
+     0.0121576763485477,
+     0,
+     0.00504998276456394,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.00632254400908575,
+     0,
+     -0.0105585585585586
+    ],
+    "q_m_sou_cond": 0.0226068799665113,
+    "q_m_rep_cond": -0.0228399653912857,
+    "q_m_sou_spec": 0.0172076591131117,
+    "q_m_rep_spec": -0.0168811025676443,
+    "q_m_air_neuf": 0.0226068799665113,
+    "Taux_AN": 1,
+    "Pvent_rep": 19,
+    "Pvent_sou": 21
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-03a",
+   "why": "stronger ventilation on, other building",
+   "origin": "independent-reading",
+   "readings": {
+    "power-of-the-supply-fan": "as-printed"
+   },
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     700,
+     0,
+     260,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -410,
+     0,
+     -520
+    ],
+    "q_spec_souffle": [
+     688,
+     0,
+     256,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -403,
+     0,
+     -509
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21576763485477,
+     1.21199586349535,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.236399262332872,
+     0,
+     0.087533034585775,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.136433844406587,
+     0,
+     -0.171576576576577
+    ],
+    "q_m_sou_spec_g": [
+     0.232346703550023,
+     0,
+     0.0861863725152246,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.13410448608745,
+     0,
+     -0.167947072072072
+    ],
+    "q_m_sou_cond": 0.323932296918647,
+    "q_m_rep_cond": -0.308010420983164,
+    "q_m_sou_spec": 0.318533076065248,
+    "q_m_rep_spec": -0.302051558159522,
+    "q_m_air_neuf": 0.323932296918647,
+    "Taux_AN": 1,
+    "Pvent_rep": 240,
+    "Pvent_sou": 240
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-03b",
+   "why": "stronger ventilation on, other building",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     700,
+     0,
+     260,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -410,
+     0,
+     -520
+    ],
+    "q_spec_souffle": [
+     688,
+     0,
+     256,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -403,
+     0,
+     -509
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21576763485477,
+     1.21199586349535,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.236399262332872,
+     0,
+     0.087533034585775,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.136433844406587,
+     0,
+     -0.171576576576577
+    ],
+    "q_m_sou_spec_g": [
+     0.232346703550023,
+     0,
+     0.0861863725152246,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.13410448608745,
+     0,
+     -0.167947072072072
+    ],
+    "q_m_sou_cond": 0.323932296918647,
+    "q_m_rep_cond": -0.308010420983164,
+    "q_m_sou_spec": 0.318533076065248,
+    "q_m_rep_spec": -0.302051558159522,
+    "q_m_air_neuf": 0.323932296918647,
+    "Taux_AN": 1,
+    "Pvent_rep": 240,
+    "Pvent_sou": 265
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-04",
+   "why": "home: maximum of the peak hours over all components (28 h, in D)",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "home",
+    "q_souffle_cond": [
+     105,
+     0,
+     88,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -112,
+     0,
+     -80
+    ],
+    "q_spec_souffle": [
+     99,
+     0,
+     83,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -107,
+     0,
+     -76
+    ],
+    "Dugd": [
+     7,
+     14,
+     0,
+     28
+    ],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     19.4,
+     19.4,
+     21.1,
+     21.1
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.22083333333333,
+     1.22083333333333,
+     1.21745152354571,
+     1.21745152354571
+    ],
+    "Pvent_base_rep": 17,
+    "Pvent_pointe_rep": 47,
+    "Pvent_base_sou": 18,
+    "Pvent_pointe_sou": 52,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 61,
+    "P_vent_rafnoc_souf": 66
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.0356076388888889,
+     0,
+     0.0297599261311173,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.0374099407204742,
+     0,
+     -0.0265669273489743
+    ],
+    "q_m_sou_spec_g": [
+     0.0335729166666667,
+     0,
+     0.0280690212373038,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0357398540811674,
+     0,
+     -0.0252385809815256
+    ],
+    "q_m_sou_cond": 0.0653675650200062,
+    "q_m_rep_cond": -0.0639768680694485,
+    "q_m_sou_spec": 0.0616419379039705,
+    "q_m_rep_spec": -0.0609784350626929,
+    "q_m_air_neuf": 0.0653675650200062,
+    "Taux_AN": 1,
+    "Pvent_rep": 22,
+    "Pvent_sou": 23.6666666666667
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.20246238030096,
+     1.20246238030096,
+     1.19551173070384,
+     1.19551173070384
+    ]
+   }
+  },
+  {
+   "id": "reader-1-05",
+   "why": "home, not occupied: same powers (392, 394)",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "home",
+    "q_souffle_cond": [
+     105,
+     0,
+     88,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -112,
+     0,
+     -80
+    ],
+    "q_spec_souffle": [
+     99,
+     0,
+     83,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -107,
+     0,
+     -76
+    ],
+    "Dugd": [
+     7,
+     14,
+     0,
+     28
+    ],
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     19.4,
+     19.4,
+     21.1,
+     21.1
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.22083333333333,
+     1.22083333333333,
+     1.21745152354571,
+     1.21745152354571
+    ],
+    "Pvent_base_rep": 17,
+    "Pvent_pointe_rep": 47,
+    "Pvent_base_sou": 18,
+    "Pvent_pointe_sou": 52,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 61,
+    "P_vent_rafnoc_souf": 66
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.0356076388888889,
+     0,
+     0.0297599261311173,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.0374099407204742,
+     0,
+     -0.0265669273489743
+    ],
+    "q_m_sou_spec_g": [
+     0.0335729166666667,
+     0,
+     0.0280690212373038,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0357398540811674,
+     0,
+     -0.0252385809815256
+    ],
+    "q_m_sou_cond": 0.0653675650200062,
+    "q_m_rep_cond": -0.0639768680694485,
+    "q_m_sou_spec": 0.0616419379039705,
+    "q_m_rep_spec": -0.0609784350626929,
+    "q_m_air_neuf": 0.0653675650200062,
+    "Taux_AN": 1,
+    "Pvent_rep": 22,
+    "Pvent_sou": 23.6666666666667
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.20246238030096,
+     1.20246238030096,
+     1.19551173070384,
+     1.19551173070384
+    ]
+   }
+  },
+  {
+   "id": "reader-1-06",
+   "why": "home at the limit Dugd = 168 h: only the peak power",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "home",
+    "q_souffle_cond": [
+     105,
+     0,
+     88,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -112,
+     0,
+     -80
+    ],
+    "q_spec_souffle": [
+     99,
+     0,
+     83,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -107,
+     0,
+     -76
+    ],
+    "Dugd": [
+     7,
+     14,
+     0,
+     168
+    ],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     19.4,
+     19.4,
+     21.1,
+     21.1
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.22083333333333,
+     1.22083333333333,
+     1.21745152354571,
+     1.21745152354571
+    ],
+    "Pvent_base_rep": 17,
+    "Pvent_pointe_rep": 47,
+    "Pvent_base_sou": 18,
+    "Pvent_pointe_sou": 52,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 61,
+    "P_vent_rafnoc_souf": 66
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.0356076388888889,
+     0,
+     0.0297599261311173,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.0374099407204742,
+     0,
+     -0.0265669273489743
+    ],
+    "q_m_sou_spec_g": [
+     0.0335729166666667,
+     0,
+     0.0280690212373038,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0357398540811674,
+     0,
+     -0.0252385809815256
+    ],
+    "q_m_sou_cond": 0.0653675650200062,
+    "q_m_rep_cond": -0.0639768680694485,
+    "q_m_sou_spec": 0.0616419379039705,
+    "q_m_rep_spec": -0.0609784350626929,
+    "q_m_air_neuf": 0.0653675650200062,
+    "Taux_AN": 1,
+    "Pvent_rep": 47,
+    "Pvent_sou": 52
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.20246238030096,
+     1.20246238030096,
+     1.19551173070384,
+     1.19551173070384
+    ]
+   }
+  },
+  {
+   "id": "reader-1-07",
+   "why": "home, no peak hours at all: only the base power",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "home",
+    "q_souffle_cond": [
+     105,
+     0,
+     88,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -112,
+     0,
+     -80
+    ],
+    "q_spec_souffle": [
+     99,
+     0,
+     83,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -107,
+     0,
+     -76
+    ],
+    "Dugd": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     19.4,
+     19.4,
+     21.1,
+     21.1
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.22083333333333,
+     1.22083333333333,
+     1.21745152354571,
+     1.21745152354571
+    ],
+    "Pvent_base_rep": 17,
+    "Pvent_pointe_rep": 47,
+    "Pvent_base_sou": 18,
+    "Pvent_pointe_sou": 52,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 61,
+    "P_vent_rafnoc_souf": 66
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.0356076388888889,
+     0,
+     0.0297599261311173,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.0374099407204742,
+     0,
+     -0.0265669273489743
+    ],
+    "q_m_sou_spec_g": [
+     0.0335729166666667,
+     0,
+     0.0280690212373038,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0357398540811674,
+     0,
+     -0.0252385809815256
+    ],
+    "q_m_sou_cond": 0.0653675650200062,
+    "q_m_rep_cond": -0.0639768680694485,
+    "q_m_sou_spec": 0.0616419379039705,
+    "q_m_rep_spec": -0.0609784350626929,
+    "q_m_air_neuf": 0.0653675650200062,
+    "Taux_AN": 1,
+    "Pvent_rep": 17,
+    "Pvent_sou": 18
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.20246238030096,
+     1.20246238030096,
+     1.19551173070384,
+     1.19551173070384
+    ]
+   }
+  },
+  {
+   "id": "reader-1-08a",
+   "why": "home with stronger ventilation: 457 takes precedence over the averaged powers",
+   "origin": "independent-reading",
+   "readings": {
+    "power-of-the-supply-fan": "as-printed"
+   },
+   "given": {
+    "usage": "home",
+    "q_souffle_cond": [
+     300,
+     0,
+     250,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -310,
+     0,
+     -240
+    ],
+    "q_spec_souffle": [
+     294,
+     0,
+     245,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -305,
+     0,
+     -236
+    ],
+    "Dugd": [
+     7,
+     14,
+     0,
+     28
+    ],
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "theta_i_fin": [
+     19.4,
+     19.4,
+     21.1,
+     21.1
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.22083333333333,
+     1.22083333333333,
+     1.21745152354571,
+     1.21745152354571
+    ],
+    "Pvent_base_rep": 17,
+    "Pvent_pointe_rep": 47,
+    "Pvent_base_sou": 18,
+    "Pvent_pointe_sou": 52,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 61,
+    "P_vent_rafnoc_souf": 66
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.101736111111111,
+     0,
+     0.0845452446906741,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.103545371637027,
+     0,
+     -0.0797007820469228
+    ],
+    "q_m_sou_spec_g": [
+     0.0997013888888889,
+     0,
+     0.0828543397968606,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.10187528499772,
+     0,
+     -0.0783724356794741
+    ],
+    "q_m_sou_cond": 0.186281355801785,
+    "q_m_rep_cond": -0.18324615368395,
+    "q_m_sou_spec": 0.182555728685749,
+    "q_m_rep_spec": -0.180247720677194,
+    "q_m_air_neuf": 0.186281355801785,
+    "Taux_AN": 1,
+    "Pvent_rep": 61,
+    "Pvent_sou": 61
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.20246238030096,
+     1.20246238030096,
+     1.19551173070384,
+     1.19551173070384
+    ]
+   }
+  },
+  {
+   "id": "reader-1-08b",
+   "why": "home with stronger ventilation: 457 takes precedence over the averaged powers",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "home",
+    "q_souffle_cond": [
+     300,
+     0,
+     250,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -310,
+     0,
+     -240
+    ],
+    "q_spec_souffle": [
+     294,
+     0,
+     245,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -305,
+     0,
+     -236
+    ],
+    "Dugd": [
+     7,
+     14,
+     0,
+     28
+    ],
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "theta_i_fin": [
+     19.4,
+     19.4,
+     21.1,
+     21.1
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.22083333333333,
+     1.22083333333333,
+     1.21745152354571,
+     1.21745152354571
+    ],
+    "Pvent_base_rep": 17,
+    "Pvent_pointe_rep": 47,
+    "Pvent_base_sou": 18,
+    "Pvent_pointe_sou": 52,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 61,
+    "P_vent_rafnoc_souf": 66
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.101736111111111,
+     0,
+     0.0845452446906741,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.103545371637027,
+     0,
+     -0.0797007820469228
+    ],
+    "q_m_sou_spec_g": [
+     0.0997013888888889,
+     0,
+     0.0828543397968606,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.10187528499772,
+     0,
+     -0.0783724356794741
+    ],
+    "q_m_sou_cond": 0.186281355801785,
+    "q_m_rep_cond": -0.18324615368395,
+    "q_m_sou_spec": 0.182555728685749,
+    "q_m_rep_spec": -0.180247720677194,
+    "q_m_air_neuf": 0.186281355801785,
+    "Taux_AN": 1,
+    "Pvent_rep": 61,
+    "Pvent_sou": 66
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.20246238030096,
+     1.20246238030096,
+     1.19551173070384,
+     1.19551173070384
+    ]
+   }
+  },
+  {
+   "id": "reader-1-09",
+   "why": "first hour of the year: density of the supplied air not stated; reference density",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     240,
+     0,
+     95,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -130,
+     0,
+     -215
+    ],
+    "q_spec_souffle": [
+     228,
+     0,
+     91,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -123,
+     0,
+     -204
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.2,
+     1.2,
+     1.2
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.08,
+     0,
+     0.0316666666666667,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.043259511641113,
+     0,
+     -0.0709403153153153
+    ],
+    "q_m_sou_spec_g": [
+     0.076,
+     0,
+     0.0303333333333333,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0409301533219762,
+     0,
+     -0.0673108108108108
+    ],
+    "q_m_sou_cond": 0.111666666666667,
+    "q_m_rep_cond": -0.114199826956428,
+    "q_m_sou_spec": 0.106333333333333,
+    "q_m_rep_spec": -0.108240964132787,
+    "q_m_air_neuf": 0.111666666666667,
+    "Taux_AN": 1,
+    "Pvent_rep": 78,
+    "Pvent_sou": 85
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-10",
+   "why": "duct flow exactly equal to the leak (A), smaller than the leak (B): limits of 429 and 451",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     12,
+     0,
+     3,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -7,
+     0,
+     -10
+    ],
+    "q_spec_souffle": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21576763485477,
+     1.21199586349535,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.00405255878284924,
+     0,
+     0.00100999655291279,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.00232935831913685,
+     0,
+     -0.00329954954954955
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0.00506255533576203,
+    "q_m_rep_cond": -0.0056289078686864,
+    "q_m_sou_spec": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_neuf": 0.00506255533576203,
+    "Taux_AN": 1,
+    "Pvent_rep": 78,
+    "Pvent_sou": 85
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-11",
+   "why": "group A with only supply, group B with only extraction",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     240,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     -215
+    ],
+    "q_spec_souffle": [
+     228,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     -204
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     20.5,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0.0810511756569848,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.0709403153153153
+    ],
+    "q_m_sou_spec_g": [
+     0.0769986168741355,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.0673108108108108
+    ],
+    "q_m_sou_cond": 0.0810511756569848,
+    "q_m_rep_cond": -0.0709403153153153,
+    "q_m_sou_spec": 0.0769986168741355,
+    "q_m_rep_spec": -0.0673108108108108,
+    "q_m_air_neuf": 0.0810511756569848,
+    "Taux_AN": 1,
+    "Pvent_rep": 78,
+    "Pvent_sou": 85
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-1-12b",
+   "why": "no air at all: 441 is 0/0; the fans keep their power",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "q_souffle_cond": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_spec_souffle": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_spec_repris": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "theta_i_fin": [
+     20.5,
+     20.5,
+     23,
+     23
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21576763485477,
+     1.21576763485477,
+     1.21199586349535,
+     1.21199586349535
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 78,
+    "Pvent_inocc_rep": 19,
+    "Pvent_occ_sou": 85,
+    "Pvent_inocc_sou": 21,
+    "P_vent_rafnoc_rep": 240,
+    "P_vent_rafnoc_souf": 265
+   },
+   "expect": {
+    "q_m_sou_cond_g": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_rep_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "Pvent_rep": 78,
+    "Pvent_sou": 85
+   },
+   "intermediate": {
+    "rho_i_fin": [
+     1.19795570698467,
+     1.19795570698467,
+     1.18783783783784,
+     1.18783783783784
+    ]
+   }
+  },
+  {
+   "id": "reader-6-01",
+   "why": "winter, ordinary humidity",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -131.7,
+     -214.3
+    ],
+    "q_repris_cond": [
+     -131.7,
+     -214.3
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "q_souffle_cond": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     20.5,
+     23
+    ],
+    "omega_i_fin": [
+     0.0072,
+     0.0085
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.2
+    ]
+   },
+   "expect": {
+    "q_m_spec_repris": [
+     -0.043486082352330126,
+     -0.07010770465858282
+    ]
+   },
+   "intermediate": {
+    "rho_int": [
+     1.188685622387156,
+     1.1777309228693333
+    ]
+   }
+  },
+  {
+   "id": "reader-6-02",
+   "why": "dry air in A (omega = 0), ordinary in B; A exactly at 19 degC, so its density is rho_ref",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -90,
+     -47.5
+    ],
+    "q_repris_cond": [
+     -90,
+     -47.5
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "q_souffle_cond": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     19,
+     16.2
+    ],
+    "omega_i_fin": [
+     0,
+     0.0051
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.2
+    ]
+   },
+   "expect": {
+    "q_m_spec_repris": [
+     -0.03,
+     -0.01593731833663715
+    ]
+   },
+   "intermediate": {
+    "rho_int": [
+     1.2,
+     1.2078809686714471
+    ]
+   }
+  },
+  {
+   "id": "reader-6-03",
+   "why": "very humid and hot in A, B ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -310,
+     -75.25
+    ],
+    "q_repris_cond": [
+     -310,
+     -75.25
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "q_souffle_cond": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     32.5,
+     26.4
+    ],
+    "omega_i_fin": [
+     0.03,
+     0.0123
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.2
+    ]
+   },
+   "expect": {
+    "q_m_spec_repris": [
+     -0.09704350564496363,
+     -0.02428345183058324
+    ]
+   },
+   "intermediate": {
+    "rho_int": [
+     1.1269568397479648,
+     1.1617332437222547
+    ]
+   }
+  },
+  {
+   "id": "home",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 19.416666666666668,
+    "Pvent_sou": 22.75,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "home-in-an-empty-hour",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 19.416666666666668,
+    "Pvent_sou": 22.75,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "home-with-two-groups",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125,
+     0
+    ],
+    "q_repris_cond": [
+     -140,
+     0
+    ],
+    "q_spec_souffle": [
+     0,
+     120
+    ],
+    "q_souffle_cond": [
+     0,
+     136
+    ],
+    "theta_i_fin": [
+     22,
+     18
+    ],
+    "omega_i_fin": [
+     0.011,
+     0.008
+    ],
+    "rho_air_souffle_1": [
+     1.21,
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 19.416666666666668,
+    "Pvent_sou": 22.75,
+    "q_m_sou_cond_g": [
+     0,
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.04635028248587571,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.04138418079096045,
+     0
+    ],
+    "q_m_rep_cond": -0.04635028248587571,
+    "q_m_rep_spec": -0.04138418079096045,
+    "q_m_air_extrait": 0.04635028248587571,
+    "q_m_spec_repris": [
+     -0.040971111928838726,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.191864406779661,
+     1.2082474226804123
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15,
+     0
+    ],
+    "rho_int": [
+     1.1799680235505554,
+     1.1983244129466863
+    ]
+   }
+  },
+  {
+   "id": "outlets-with-different-hours",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     7,
+     28,
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 20.833333333333332,
+    "Pvent_sou": 24.5,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 28,
+    "Pvent_occ_home_sou": 24.5,
+    "Pvent_occ_home_rep": 20.833333333333332,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "fans-at-the-high-flow-all-week",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     168
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 35,
+    "Pvent_sou": 42,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 42,
+    "Pvent_occ_home_rep": 35,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "constant-flow",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 18,
+    "Pvent_sou": 21,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 21,
+    "Pvent_occ_home_rep": 18,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "home-with-stronger-ventilation",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 95,
+    "P_vent_rafnoc_souf": 110,
+    "q_spec_repris": [
+     -300
+    ],
+    "q_repris_cond": [
+     -315
+    ],
+    "q_spec_souffle": [
+     280
+    ],
+    "q_souffle_cond": [
+     296
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 110,
+    "q_m_sou_cond_g": [
+     0.09948888888888889
+    ],
+    "q_m_sou_spec_g": [
+     0.09411111111111112
+    ],
+    "q_m_sou_cond": 0.09948888888888889,
+    "q_m_sou_spec": 0.09411111111111112,
+    "q_m_air_neuf": 0.09948888888888889,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.10482112436115844
+    ],
+    "q_m_rep_spec_g": [
+     -0.09982964224872232
+    ],
+    "q_m_rep_cond": -0.10482112436115844,
+    "q_m_rep_spec": -0.09982964224872232,
+    "q_m_air_extrait": 0.10482112436115844,
+    "q_m_spec_repris": [
+     -0.09906899575851835
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "office-with-people",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 110,
+    "Pvent_sou": 130,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "office-without-people",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -20
+    ],
+    "q_repris_cond": [
+     -24
+    ],
+    "q_spec_souffle": [
+     18
+    ],
+    "q_souffle_cond": [
+     23
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 12,
+    "Pvent_sou": 15,
+    "q_m_sou_cond_g": [
+     0.007730555555555556
+    ],
+    "q_m_sou_spec_g": [
+     0.00605
+    ],
+    "q_m_sou_cond": 0.007730555555555556,
+    "q_m_sou_spec": 0.00605,
+    "q_m_air_neuf": 0.007730555555555556,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.007986371379897786
+    ],
+    "q_m_rep_spec_g": [
+     -0.006655309483248154
+    ],
+    "q_m_rep_cond": -0.007986371379897786,
+    "q_m_rep_spec": -0.006655309483248154,
+    "q_m_air_extrait": 0.007986371379897786,
+    "q_m_spec_repris": [
+     -0.0066045997172345565
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     5
+    ],
+    "q_rep_fuites_hvc": [
+     -4
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "office-that-stands-still",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     0
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "q_souffle_cond": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     18,
+     18
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ],
+    "rho_air_souffle_1": [
+     1.21,
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2082474226804123,
+     1.2082474226804123
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0
+    ],
+    "rho_int": [
+     1.1983244129466863,
+     1.1983244129466863
+    ]
+   }
+  },
+  {
+   "id": "office-that-stands-still-and-uses-power",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     18
+    ],
+    "omega_i_fin": [
+     0.008
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 12,
+    "Pvent_sou": 15,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2082474226804123
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1983244129466863
+    ]
+   }
+  },
+  {
+   "id": "shop-with-a-share-of-people",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 0.5,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 110,
+    "Pvent_sou": 130,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "shop-with-few-people",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 0.1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 110,
+    "Pvent_sou": 130,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "office-with-stronger-ventilation-at-night",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 95,
+    "P_vent_rafnoc_souf": 110,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 110,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.046587166382737084
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.046587166382737084,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.046587166382737084,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "extraction-only",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     22
+    ],
+    "omega_i_fin": [
+     0.011
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 110,
+    "Pvent_sou": 130,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.04635028248587571
+    ],
+    "q_m_rep_spec_g": [
+     -0.04138418079096045
+    ],
+    "q_m_rep_cond": -0.04635028248587571,
+    "q_m_rep_spec": -0.04138418079096045,
+    "q_m_air_extrait": 0.04635028248587571,
+    "q_m_spec_repris": [
+     -0.040971111928838726
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.191864406779661
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1799680235505554
+    ]
+   }
+  },
+  {
+   "id": "supply-only",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     18
+    ],
+    "omega_i_fin": [
+     0.008
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 110,
+    "Pvent_sou": 130,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2082474226804123
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1983244129466863
+    ]
+   }
+  },
+  {
+   "id": "no-leaks",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -125
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     120
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 19.416666666666668,
+    "Pvent_sou": 22.75,
+    "q_m_sou_cond_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04033333333333333,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04033333333333333,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_spec_g": [
+     -0.04159568427030096
+    ],
+    "q_m_rep_cond": -0.04159568427030096,
+    "q_m_rep_spec": -0.04159568427030096,
+    "q_m_air_extrait": 0.04159568427030096,
+    "q_m_spec_repris": [
+     -0.04127874823271598
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.1979557069846678
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1888279491022202
+    ]
+   }
+  },
+  {
+   "id": "dry-rooms-at-20-degrees",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 19.416666666666668,
+    "Pvent_sou": 22.75,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.04666666666666667
+    ],
+    "q_m_rep_spec_g": [
+     -0.041666666666666664
+    ],
+    "q_m_rep_cond": -0.04666666666666667,
+    "q_m_rep_spec": -0.041666666666666664,
+    "q_m_air_extrait": 0.04666666666666667,
+    "q_m_spec_repris": [
+     -0.04152445961319681
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.2
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1959044368600682
+    ]
+   }
+  },
+  {
+   "id": "very-humid-rooms",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     29
+    ],
+    "omega_i_fin": [
+     0.02
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 19.416666666666668,
+    "Pvent_sou": 22.75,
+    "q_m_sou_cond_g": [
+     0.04571111111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.04033333333333333
+    ],
+    "q_m_sou_cond": 0.04571111111111111,
+    "q_m_sou_spec": 0.04033333333333333,
+    "q_m_air_neuf": 0.04571111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.045275938189845474
+    ],
+    "q_m_rep_spec_g": [
+     -0.04042494481236203
+    ],
+    "q_m_rep_cond": -0.045275938189845474,
+    "q_m_rep_spec": -0.04042494481236203,
+    "q_m_air_extrait": 0.045275938189845474,
+    "q_m_spec_repris": [
+     -0.03981097865672447
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 22.75,
+    "Pvent_occ_home_rep": 19.416666666666668,
+    "rho_i_fin": [
+     1.1642384105960264
+    ],
+    "q_sou_fuites_hvc": [
+     16
+    ],
+    "q_rep_fuites_hvc": [
+     -15
+    ],
+    "rho_int": [
+     1.1465561853136648
+    ]
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [],
+    "q_repris_cond": [],
+    "q_spec_souffle": [],
+    "q_souffle_cond": [],
+    "theta_i_fin": [],
+    "omega_i_fin": [],
+    "rho_air_souffle_1": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-home-without-terminals",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hours",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     -1
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-a-week",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     169
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-extraction-with-the-wrong-sign",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     5
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-fan-draws-less-than-the-rooms-give",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -100
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-supply-with-the-wrong-sign",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     -5
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-fan-blows-less-than-the-rooms-get",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     100
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_base_rep",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": -1,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_pointe_rep",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": -1,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_base_sou",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": -1,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_pointe_sou",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": -1,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_occ_rep",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": -1,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_inocc_rep",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": -1,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_occ_sou",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": -1,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_inocc_sou",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": -1,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-P_vent_rafnoc_rep",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": -1,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-P_vent_rafnoc_souf",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": -1,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share-of-people",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": -0.1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-of-people-above-1",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 110,
+    "Pvent_inocc_rep": 12,
+    "Pvent_occ_sou": 130,
+    "Pvent_inocc_sou": 15,
+    "I_vent": 1.1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-status",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0.5,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-rooms-below-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     -274
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-impossible-humidity",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     -0.7
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-without-density",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 18,
+    "Pvent_pointe_rep": 35,
+    "Pvent_base_sou": 21,
+    "Pvent_pointe_sou": 42,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -125
+    ],
+    "q_repris_cond": [
+     -140
+    ],
+    "q_spec_souffle": [
+     120
+    ],
+    "q_souffle_cond": [
+     136
+    ],
+    "theta_i_fin": [
+     20.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ],
+    "rho_air_souffle_1": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     7,
+     0,
+     14
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 66.6,
+    "Pvent_base_sou": 295.5,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 123,
+    "Pvent_inocc_rep": 71,
+    "Pvent_occ_sou": 190.7,
+    "Pvent_inocc_sou": 89.8,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 205.2,
+    "P_vent_rafnoc_souf": 236.5,
+    "q_spec_repris": [
+     -542,
+     -544,
+     -147
+    ],
+    "q_repris_cond": [
+     -542,
+     -610,
+     -188
+    ],
+    "q_spec_souffle": [
+     445,
+     328,
+     419
+    ],
+    "q_souffle_cond": [
+     469,
+     329,
+     481
+    ],
+    "theta_i_fin": [
+     19.6,
+     26,
+     19.9
+    ],
+    "omega_i_fin": [
+     0.0014,
+     0,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.21,
+     1.25,
+     1.23
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 205.2,
+    "Pvent_sou": 236.5,
+    "q_m_sou_cond_g": [
+     0.15763611111111112,
+     0.11423611111111111,
+     0.16434166666666666
+    ],
+    "q_m_sou_spec_g": [
+     0.14956944444444445,
+     0.11388888888888889,
+     0.14315833333333333
+    ],
+    "q_m_sou_cond": 0.4362138888888889,
+    "q_m_sou_spec": 0.4066166666666667,
+    "q_m_air_neuf": 0.4362138888888889,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.18091364775575303,
+     -0.1992530657748049,
+     -0.06268806190963924
+    ],
+    "q_m_rep_spec_g": [
+     -0.18091364775575303,
+     -0.17769453734671126,
+     -0.04901672925913281
+    ],
+    "q_m_rep_cond": -0.4428547754401972,
+    "q_m_rep_spec": -0.4076249143615971,
+    "q_m_air_extrait": 0.4428547754401972,
+    "q_m_spec_repris": [
+     -0.18014262427533878,
+     -0.17708807134894092,
+     -0.04884943666780471
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 270.875,
+    "Pvent_occ_home_rep": 5.55,
+    "rho_i_fin": [
+     1.2016404647983596,
+     1.1759197324414716,
+     1.200409696142028
+    ],
+    "q_sou_fuites_hvc": [
+     24,
+     1,
+     62
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     -66,
+     -41
+    ],
+    "rho_int": [
+     1.1965192756295564,
+     1.17190635451505,
+     1.196312734721748
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168,
+     168,
+     14
+    ],
+    "Pvent_base_rep": 20.9,
+    "Pvent_pointe_rep": 172.1,
+    "Pvent_base_sou": 164.2,
+    "Pvent_pointe_sou": 82.8,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 105.8,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0,
+     -67
+    ],
+    "q_repris_cond": [
+     0,
+     -108
+    ],
+    "q_spec_souffle": [
+     0,
+     470
+    ],
+    "q_souffle_cond": [
+     0,
+     496
+    ],
+    "theta_i_fin": [
+     17.5,
+     31.8
+    ],
+    "omega_i_fin": [
+     0.0078,
+     0.0038
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.16
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0.15982222222222223
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0.15144444444444444
+    ],
+    "q_m_sou_cond": 0.15982222222222223,
+    "q_m_sou_spec": 0.15144444444444444,
+    "q_m_air_neuf": 0.15982222222222223,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0,
+     -0.034606299212598425
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.021468722659667542
+    ],
+    "q_m_rep_cond": -0.034606299212598425,
+    "q_m_rep_spec": -0.021468722659667542,
+    "q_m_air_extrait": 0.034606299212598425,
+    "q_m_spec_repris": [
+     0,
+     -0.021346175405369077
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 164.2,
+    "Pvent_occ_home_rep": 20.9,
+    "rho_i_fin": [
+     1.2103270223752152,
+     1.1535433070866141
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     26
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     -41
+    ],
+    "rho_int": [
+     1.2005303644918548,
+     1.146958678497443
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     99.5,
+     14
+    ],
+    "Pvent_base_rep": 79.3,
+    "Pvent_pointe_rep": 225.8,
+    "Pvent_base_sou": 16.3,
+    "Pvent_pointe_sou": 207,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 124.9,
+    "Pvent_occ_sou": 136.7,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0.2,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 16.4,
+    "P_vent_rafnoc_souf": 261.2,
+    "q_spec_repris": [
+     -869
+    ],
+    "q_repris_cond": [
+     -927
+    ],
+    "q_spec_souffle": [
+     666
+    ],
+    "q_souffle_cond": [
+     735
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "omega_i_fin": [
+     0.0169
+    ],
+    "rho_air_souffle_1": [
+     1.29
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 166.06636904761905,
+    "Pvent_sou": 129.24434523809524,
+    "q_m_sou_cond_g": [
+     0.263375
+    ],
+    "q_m_sou_spec_g": [
+     0.23865
+    ],
+    "q_m_sou_cond": 0.263375,
+    "q_m_sou_spec": 0.23865,
+    "q_m_air_neuf": 0.263375,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.30836852861035424
+    ],
+    "q_m_rep_spec_g": [
+     -0.28907470481380565
+    ],
+    "q_m_rep_cond": -0.30836852861035424,
+    "q_m_rep_spec": -0.28907470481380565,
+    "q_m_air_extrait": 0.30836852861035424,
+    "q_m_spec_repris": [
+     -0.2851979117409117
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 99.5,
+    "Pvent_occ_home_sou": 129.24434523809524,
+    "Pvent_occ_home_rep": 166.06636904761905,
+    "rho_i_fin": [
+     1.1975476839237058
+    ],
+    "q_sou_fuites_hvc": [
+     69
+    ],
+    "q_rep_fuites_hvc": [
+     -58
+    ],
+    "rho_int": [
+     1.1814873213662624
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 212,
+    "Pvent_base_sou": 211.3,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 264.3,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 61.2,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 94.1,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "omega_i_fin": [
+     0.0156
+    ],
+    "rho_air_souffle_1": [
+     1.29
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 17.666666666666668,
+    "Pvent_sou": 193.69166666666666,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 193.69166666666666,
+    "Pvent_occ_home_rep": 17.666666666666668,
+    "rho_i_fin": [
+     1.1975476839237058
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1823857720021778
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 234.7,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 237,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 146.4,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 298.2,
+    "q_spec_repris": [
+     -707,
+     -653
+    ],
+    "q_repris_cond": [
+     -724,
+     -675
+    ],
+    "q_spec_souffle": [
+     0,
+     207
+    ],
+    "q_souffle_cond": [
+     0,
+     209
+    ],
+    "theta_i_fin": [
+     31.2,
+     22.3
+    ],
+    "omega_i_fin": [
+     0.0168,
+     0.0175
+    ],
+    "rho_air_souffle_1": [
+     1.3,
+     1.11
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0.06444166666666666
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0.063825
+    ],
+    "q_m_sou_cond": 0.06444166666666666,
+    "q_m_sou_spec": 0.063825,
+    "q_m_air_neuf": 0.06444166666666666,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.23244795090948936,
+     -0.22324754486962411
+    ],
+    "q_m_rep_spec_g": [
+     -0.22698991891299583,
+     -0.21597132859239193
+    ],
+    "q_m_rep_cond": -0.4556954957791135,
+    "q_m_rep_spec": -0.44296124750538773,
+    "q_m_air_extrait": 0.4556954957791135,
+    "q_m_spec_repris": [
+     -0.2239588226851892,
+     -0.21300036701488603
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 237,
+    "Pvent_occ_home_rep": 234.7,
+    "rho_i_fin": [
+     1.155818540433925,
+     1.1906535726379952
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     2
+    ],
+    "q_rep_fuites_hvc": [
+     -17,
+     -22
+    ],
+    "rho_int": [
+     1.1403843870815857,
+     1.1742746114143794
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 190.4,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 207.6,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 53.2,
+    "Pvent_inocc_sou": 65.7,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 17.8,
+    "q_spec_repris": [
+     -895
+    ],
+    "q_repris_cond": [
+     -962
+    ],
+    "q_spec_souffle": [
+     603
+    ],
+    "q_souffle_cond": [
+     634
+    ],
+    "theta_i_fin": [
+     13.5
+    ],
+    "omega_i_fin": [
+     0.0072
+    ],
+    "rho_air_souffle_1": [
+     1.16
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 207.6,
+    "Pvent_sou": 53.2,
+    "q_m_sou_cond_g": [
+     0.20428888888888888
+    ],
+    "q_m_sou_spec_g": [
+     0.1943
+    ],
+    "q_m_sou_cond": 0.20428888888888888,
+    "q_m_sou_spec": 0.1943,
+    "q_m_air_neuf": 0.20428888888888888,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.3279418266433973
+    ],
+    "q_m_rep_spec_g": [
+     -0.3051018033740547
+    ],
+    "q_m_rep_cond": -0.3279418266433973,
+    "q_m_rep_spec": -0.3051018033740547,
+    "q_m_air_extrait": 0.3279418266433973,
+    "q_m_spec_repris": [
+     -0.302740848364082
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 190.4,
+    "rho_i_fin": [
+     1.2272251308900524
+    ],
+    "q_sou_fuites_hvc": [
+     31
+    ],
+    "q_rep_fuites_hvc": [
+     -67
+    ],
+    "rho_int": [
+     1.217728552078989
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     168,
+     165.3
+    ],
+    "Pvent_base_rep": 160.9,
+    "Pvent_pointe_rep": 109.4,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 191.8,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 86.9,
+    "Pvent_occ_sou": 11.8,
+    "Pvent_inocc_sou": 296.2,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 85,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -600,
+     0
+    ],
+    "q_repris_cond": [
+     -600,
+     0
+    ],
+    "q_spec_souffle": [
+     154,
+     167
+    ],
+    "q_souffle_cond": [
+     218,
+     181
+    ],
+    "theta_i_fin": [
+     27,
+     23.7
+    ],
+    "omega_i_fin": [
+     0,
+     0.0045
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 109.4,
+    "Pvent_sou": 191.8,
+    "q_m_sou_cond_g": [
+     0.07387777777777778,
+     0.060333333333333336
+    ],
+    "q_m_sou_spec_g": [
+     0.05218888888888889,
+     0.05566666666666667
+    ],
+    "q_m_sou_cond": 0.13421111111111111,
+    "q_m_sou_spec": 0.10785555555555555,
+    "q_m_air_neuf": 0.13421111111111111,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.19533333333333333,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.19533333333333333,
+     0
+    ],
+    "q_m_rep_cond": -0.19533333333333333,
+    "q_m_rep_spec": -0.19533333333333333,
+    "q_m_air_extrait": 0.19533333333333333,
+    "q_m_spec_repris": [
+     -0.19466666666666665,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 191.8,
+    "Pvent_occ_home_rep": 109.4,
+    "rho_i_fin": [
+     1.172,
+     1.185035389282103
+    ],
+    "q_sou_fuites_hvc": [
+     64,
+     14
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0
+    ],
+    "rho_int": [
+     1.168,
+     1.1777735672274372
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168,
+     168,
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 150.4,
+    "Pvent_pointe_sou": 147.8,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 279.6,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 265.9,
+    "P_vent_rafnoc_souf": 257.6,
+    "q_spec_repris": [
+     -392
+    ],
+    "q_repris_cond": [
+     -392
+    ],
+    "q_spec_souffle": [
+     828
+    ],
+    "q_souffle_cond": [
+     915
+    ],
+    "theta_i_fin": [
+     25.3
+    ],
+    "omega_i_fin": [
+     0.0129
+    ],
+    "rho_air_souffle_1": [
+     1.23
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 279.6,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.312625
+    ],
+    "q_m_sou_spec_g": [
+     0.2829
+    ],
+    "q_m_sou_cond": 0.312625,
+    "q_m_sou_spec": 0.2829,
+    "q_m_air_neuf": 0.312625,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.12834506648787575
+    ],
+    "q_m_rep_spec_g": [
+     -0.12834506648787575
+    ],
+    "q_m_rep_cond": -0.12834506648787575,
+    "q_m_rep_spec": -0.12834506648787575,
+    "q_m_air_extrait": 0.12834506648787575,
+    "q_m_spec_repris": [
+     -0.12692136343286323
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 150.4,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.178679182031512
+    ],
+    "q_sou_fuites_hvc": [
+     87
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.165604358056907
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 183.1,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 291.1,
+    "Pvent_inocc_sou": 142.5,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 22,
+    "P_vent_rafnoc_souf": 14.1,
+    "q_spec_repris": [
+     -786,
+     -858
+    ],
+    "q_repris_cond": [
+     -858,
+     -878
+    ],
+    "q_spec_souffle": [
+     510,
+     524
+    ],
+    "q_souffle_cond": [
+     592,
+     555
+    ],
+    "theta_i_fin": [
+     21.6,
+     28.1
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.23,
+     1.19
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 291.1,
+    "q_m_sou_cond_g": [
+     0.20226666666666668,
+     0.18345833333333333
+    ],
+    "q_m_sou_spec_g": [
+     0.17425,
+     0.17321111111111112
+    ],
+    "q_m_sou_cond": 0.385725,
+    "q_m_sou_spec": 0.3474611111111111,
+    "q_m_air_neuf": 0.385725,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2844467073998642,
+     -0.28479353481678293
+    ],
+    "q_m_rep_spec_g": [
+     -0.2605770536320435,
+     -0.2783062105612753
+    ],
+    "q_m_rep_cond": -0.5692402422166472,
+    "q_m_rep_spec": -0.5388832641933188,
+    "q_m_air_extrait": 0.5692402422166472,
+    "q_m_spec_repris": [
+     -0.2596877121520706,
+     -0.2773563600132846
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 183.1,
+    "rho_i_fin": [
+     1.1934826883910388,
+     1.167718365991365
+    ],
+    "q_sou_fuites_hvc": [
+     82,
+     31
+    ],
+    "q_rep_fuites_hvc": [
+     -72,
+     -20
+    ],
+    "rho_int": [
+     1.189409368635438,
+     1.1637329790767188
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168
+    ],
+    "Pvent_base_rep": 14.2,
+    "Pvent_pointe_rep": 51.7,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 169.6,
+    "Pvent_occ_sou": 241.9,
+    "Pvent_inocc_sou": 121.3,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 141,
+    "P_vent_rafnoc_souf": 144.4,
+    "q_spec_repris": [
+     -510,
+     -86
+    ],
+    "q_repris_cond": [
+     -568,
+     -106
+    ],
+    "q_spec_souffle": [
+     417,
+     0
+    ],
+    "q_souffle_cond": [
+     426,
+     0
+    ],
+    "theta_i_fin": [
+     16.4,
+     26.8
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.12,
+     1.19
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 241.9,
+    "q_m_sou_cond_g": [
+     0.13253333333333334,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.12973333333333334,
+     0
+    ],
+    "q_m_sou_cond": 0.13253333333333334,
+    "q_m_sou_spec": 0.12973333333333334,
+    "q_m_air_neuf": 0.13253333333333334,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.19168855102510943,
+     -0.03453191016233044
+    ],
+    "q_m_rep_spec_g": [
+     -0.1721147201105736,
+     -0.028016455414720923
+    ],
+    "q_m_rep_cond": -0.22622046118743985,
+    "q_m_rep_spec": -0.20013117552529452,
+    "q_m_air_extrait": 0.22622046118743985,
+    "q_m_spec_repris": [
+     -0.17152729785763648,
+     -0.027920836112964198
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 14.2,
+    "rho_i_fin": [
+     1.2149274360746372,
+     1.172781854569713
+    ],
+    "q_sou_fuites_hvc": [
+     9,
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     -58,
+     -20
+    ],
+    "rho_int": [
+     1.2107809260539046,
+     1.1687791861240828
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     99.8,
+     168
+    ],
+    "Pvent_base_rep": 96.8,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 257.9,
+    "Pvent_occ_rep": 4.3,
+    "Pvent_inocc_rep": 267.4,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 16.1,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 56.3,
+    "q_spec_repris": [
+     -45,
+     -424
+    ],
+    "q_repris_cond": [
+     -127,
+     -510
+    ],
+    "q_spec_souffle": [
+     577,
+     633
+    ],
+    "q_souffle_cond": [
+     658,
+     680
+    ],
+    "theta_i_fin": [
+     24.9,
+     23.3
+    ],
+    "omega_i_fin": [
+     0,
+     0.0153
+    ],
+    "rho_air_souffle_1": [
+     1.23,
+     1.27
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 56.3,
+    "q_m_sou_cond_g": [
+     0.22481666666666666,
+     0.2398888888888889
+    ],
+    "q_m_sou_spec_g": [
+     0.19714166666666666,
+     0.22330833333333333
+    ],
+    "q_m_sou_cond": 0.46470555555555554,
+    "q_m_sou_spec": 0.42045,
+    "q_m_air_neuf": 0.46470555555555554,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.04163701465816269,
+     -0.16810664866689165
+    ],
+    "q_m_rep_spec_g": [
+     -0.014753272910372608,
+     -0.1397592530093374
+    ],
+    "q_m_rep_cond": -0.20974366332505437,
+    "q_m_rep_spec": -0.15451252591971,
+    "q_m_air_extrait": 0.20974366332505437,
+    "q_m_spec_repris": [
+     -0.014702920443101713,
+     -0.1380140467677596
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 96.8,
+    "rho_i_fin": [
+     1.1802618328298087,
+     1.1866351670604118
+    ],
+    "q_sou_fuites_hvc": [
+     81,
+     47
+    ],
+    "q_rep_fuites_hvc": [
+     -82,
+     -86
+    ],
+    "rho_int": [
+     1.1762336354481369,
+     1.1718173782168269
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     168,
+     0,
+     7
+    ],
+    "Pvent_base_rep": 35.3,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 232.2,
+    "Pvent_pointe_sou": 36,
+    "Pvent_occ_rep": 266.4,
+    "Pvent_inocc_rep": 126,
+    "Pvent_occ_sou": 237.5,
+    "Pvent_inocc_sou": 80.8,
+    "I_vent": 0.5,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 78.1,
+    "P_vent_rafnoc_souf": 24.5,
+    "q_spec_repris": [
+     -216,
+     -40
+    ],
+    "q_repris_cond": [
+     -256,
+     -50
+    ],
+    "q_spec_souffle": [
+     540,
+     185
+    ],
+    "q_souffle_cond": [
+     563,
+     190
+    ],
+    "theta_i_fin": [
+     18.5,
+     21.9
+    ],
+    "omega_i_fin": [
+     0,
+     0.0134
+    ],
+    "rho_air_souffle_1": [
+     1.21,
+     1.15
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 36,
+    "q_m_sou_cond_g": [
+     0.18923055555555557,
+     0.06069444444444445
+    ],
+    "q_m_sou_spec_g": [
+     0.1815,
+     0.059097222222222225
+    ],
+    "q_m_sou_cond": 0.249925,
+    "q_m_sou_spec": 0.2405972222222222,
+    "q_m_air_neuf": 0.249925,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.0857724413950829,
+     -0.016559285633548096
+    ],
+    "q_m_rep_spec_g": [
+     -0.07237049742710121,
+     -0.013247428506838476
+    ],
+    "q_m_rep_cond": -0.102331727028631,
+    "q_m_rep_spec": -0.08561792593393967,
+    "q_m_air_extrait": 0.102331727028631,
+    "q_m_spec_repris": [
+     -0.07212349914236707,
+     -0.013096617695809495
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 36,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2061749571183533,
+     1.1922685656154628
+    ],
+    "q_sou_fuites_hvc": [
+     23,
+     5
+    ],
+    "q_rep_fuites_hvc": [
+     -40,
+     -10
+    ],
+    "rho_int": [
+     1.2020583190394512,
+     1.1786955926228544
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 270,
+    "Pvent_base_sou": 103.9,
+    "Pvent_pointe_sou": 137.3,
+    "Pvent_occ_rep": 72.8,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 23.9,
+    "I_vent": 0.4,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 5,
+    "P_vent_rafnoc_souf": 87.2,
+    "q_spec_repris": [
+     -239
+    ],
+    "q_repris_cond": [
+     -239
+    ],
+    "q_spec_souffle": [
+     186
+    ],
+    "q_souffle_cond": [
+     269
+    ],
+    "theta_i_fin": [
+     24.5
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.25
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 22.5,
+    "Pvent_sou": 106.68333333333334,
+    "q_m_sou_cond_g": [
+     0.09340277777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.06458333333333334
+    ],
+    "q_m_sou_cond": 0.09340277777777778,
+    "q_m_sou_spec": 0.06458333333333334,
+    "q_m_air_neuf": 0.09340277777777778,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.07846162464985994
+    ],
+    "q_m_rep_spec_g": [
+     -0.07846162464985994
+    ],
+    "q_m_rep_cond": -0.07846162464985994,
+    "q_m_rep_spec": -0.07846162464985994,
+    "q_m_air_extrait": 0.07846162464985994,
+    "q_m_spec_repris": [
+     -0.07819383753501401
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 106.68333333333334,
+    "Pvent_occ_home_rep": 22.5,
+    "rho_i_fin": [
+     1.1818487394957984
+    ],
+    "q_sou_fuites_hvc": [
+     83
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1778151260504202
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 56.4,
+    "Pvent_base_sou": 106.7,
+    "Pvent_pointe_sou": 0.2,
+    "Pvent_occ_rep": 137.2,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 233,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 50.7,
+    "P_vent_rafnoc_souf": 61.3,
+    "q_spec_repris": [
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     0
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "q_souffle_cond": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     14.5,
+     20.2
+    ],
+    "omega_i_fin": [
+     0.0016,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.28,
+     1.12
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2.35,
+    "Pvent_sou": 102.2625,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 7,
+    "Pvent_occ_home_sou": 102.2625,
+    "Pvent_occ_home_rep": 2.35,
+    "rho_i_fin": [
+     1.2229565217391305,
+     1.199181446111869
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0
+    ],
+    "rho_int": [
+     1.2175965650412421,
+     1.195088676671214
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0,
+     7,
+     0
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 288,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 114.2,
+    "Pvent_occ_sou": 188.3,
+    "Pvent_inocc_sou": 85.1,
+    "I_vent": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 282.1,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -155
+    ],
+    "q_repris_cond": [
+     -166
+    ],
+    "q_spec_souffle": [
+     429
+    ],
+    "q_souffle_cond": [
+     480
+    ],
+    "theta_i_fin": [
+     29.5
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.27
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 282.1,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.16933333333333334
+    ],
+    "q_m_sou_spec_g": [
+     0.15134166666666668
+    ],
+    "q_m_sou_cond": 0.16933333333333334,
+    "q_m_sou_spec": 0.15134166666666668,
+    "q_m_air_neuf": 0.16933333333333334,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.053595592286501376
+    ],
+    "q_m_rep_spec_g": [
+     -0.05004407713498622
+    ],
+    "q_m_rep_cond": -0.053595592286501376,
+    "q_m_rep_spec": -0.05004407713498622,
+    "q_m_air_extrait": 0.053595592286501376,
+    "q_m_spec_repris": [
+     -0.0498732782369146
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 7,
+    "Pvent_occ_home_sou": 276,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1623140495867768
+    ],
+    "q_sou_fuites_hvc": [
+     51
+    ],
+    "q_rep_fuites_hvc": [
+     -11
+    ],
+    "rho_int": [
+     1.1583471074380165
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     0,
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 116.7,
+    "Pvent_base_sou": 243.6,
+    "Pvent_pointe_sou": 234.7,
+    "Pvent_occ_rep": 199.7,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 245.2,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 18.5,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -172
+    ],
+    "q_repris_cond": [
+     -246
+    ],
+    "q_spec_souffle": [
+     237
+    ],
+    "q_souffle_cond": [
+     304
+    ],
+    "theta_i_fin": [
+     25.2
+    ],
+    "omega_i_fin": [
+     0.0134
+    ],
+    "rho_air_souffle_1": [
+     1.23
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 18.5,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.10386666666666666
+    ],
+    "q_m_sou_spec_g": [
+     0.080975
+    ],
+    "q_m_sou_cond": 0.10386666666666666,
+    "q_m_sou_spec": 0.080975,
+    "q_m_air_neuf": 0.10386666666666666,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.0805700871898055
+    ],
+    "q_m_rep_spec_g": [
+     -0.05633355689693718
+    ],
+    "q_m_rep_cond": -0.0805700871898055,
+    "q_m_rep_spec": -0.05633355689693718,
+    "q_m_air_extrait": 0.0805700871898055,
+    "q_m_spec_repris": [
+     -0.05569224681933315
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 234.7,
+    "Pvent_occ_home_rep": 116.7,
+    "rho_i_fin": [
+     1.1790744466800804
+    ],
+    "q_sou_fuites_hvc": [
+     67
+    ],
+    "q_rep_fuites_hvc": [
+     -74
+    ],
+    "rho_int": [
+     1.1656516776139496
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0,
+     168,
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 161.9,
+    "Pvent_base_sou": 214.5,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 185.2,
+    "Pvent_inocc_rep": 53.4,
+    "Pvent_occ_sou": 154.1,
+    "Pvent_inocc_sou": 59.2,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 89.6,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -563,
+     0
+    ],
+    "q_repris_cond": [
+     -563,
+     0
+    ],
+    "q_spec_souffle": [
+     747,
+     215
+    ],
+    "q_souffle_cond": [
+     758,
+     241
+    ],
+    "theta_i_fin": [
+     13.7,
+     29.6
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.27,
+     1.23
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 161.9,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.26740555555555556,
+     0.08234166666666666
+    ],
+    "q_m_sou_spec_g": [
+     0.263525,
+     0.07345833333333333
+    ],
+    "q_m_sou_cond": 0.3497472222222222,
+    "q_m_sou_spec": 0.33698333333333336,
+    "q_m_air_neuf": 0.3497472222222222,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.19179048947796767,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.19179048947796767,
+     0
+    ],
+    "q_m_rep_cond": -0.19179048947796767,
+    "q_m_rep_spec": -0.19179048947796767,
+    "q_m_air_extrait": 0.19179048947796767,
+    "q_m_spec_repris": [
+     -0.19113591442855482,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 161.9,
+    "rho_i_fin": [
+     1.2263690268573422,
+     1.1619299405155321
+    ],
+    "q_sou_fuites_hvc": [
+     11,
+     26
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0
+    ],
+    "rho_int": [
+     1.2221834670387164,
+     1.1579643093192333
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     59.7,
+     7
+    ],
+    "Pvent_base_rep": 60.7,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 81.9,
+    "Pvent_pointe_sou": 205.9,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 155.7,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -772,
+     0
+    ],
+    "q_repris_cond": [
+     -772,
+     0
+    ],
+    "q_spec_souffle": [
+     754,
+     786
+    ],
+    "q_souffle_cond": [
+     754,
+     873
+    ],
+    "theta_i_fin": [
+     18.6,
+     13.5
+    ],
+    "omega_i_fin": [
+     0,
+     0.0058
+    ],
+    "rho_air_souffle_1": [
+     1.27,
+     1.29
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.2659944444444444,
+     0.312825
+    ],
+    "q_m_sou_spec_g": [
+     0.2659944444444444,
+     0.28165
+    ],
+    "q_m_sou_cond": 0.5788194444444444,
+    "q_m_sou_spec": 0.5476444444444445,
+    "q_m_air_neuf": 0.5788194444444444,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.25856881572930956,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.25856881572930956,
+     0
+    ],
+    "q_m_rep_cond": -0.25856881572930956,
+    "q_m_rep_spec": -0.25856881572930956,
+    "q_m_air_extrait": 0.25856881572930956,
+    "q_m_spec_repris": [
+     -0.25768632830361227,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 81.9,
+    "Pvent_occ_home_rep": 60.7,
+    "rho_i_fin": [
+     1.205761316872428,
+     1.2272251308900524
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     87
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0
+    ],
+    "rho_int": [
+     1.2016460905349795,
+     1.2187511345207456
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     0,
+     168,
+     0
+    ],
+    "Pvent_base_rep": 267.6,
+    "Pvent_pointe_rep": 205.5,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 258.3,
+    "Pvent_occ_rep": 2.2,
+    "Pvent_inocc_rep": 118.5,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 65.2,
+    "P_vent_rafnoc_souf": 72.4,
+    "q_spec_repris": [
+     -759
+    ],
+    "q_repris_cond": [
+     -759
+    ],
+    "q_spec_souffle": [
+     714
+    ],
+    "q_souffle_cond": [
+     737
+    ],
+    "theta_i_fin": [
+     16.9
+    ],
+    "omega_i_fin": [
+     0.0113
+    ],
+    "rho_air_souffle_1": [
+     1.25
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2.2,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.25590277777777776
+    ],
+    "q_m_sou_spec_g": [
+     0.24791666666666667
+    ],
+    "q_m_sou_cond": 0.25590277777777776,
+    "q_m_sou_spec": 0.24791666666666667,
+    "q_m_air_neuf": 0.25590277777777776,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2557054156605726
+    ],
+    "q_m_rep_spec_g": [
+     -0.2557054156605726
+    ],
+    "q_m_rep_cond": -0.2557054156605726,
+    "q_m_rep_spec": -0.2557054156605726,
+    "q_m_air_extrait": 0.2557054156605726,
+    "q_m_spec_repris": [
+     -0.2531081494712362
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 267.6,
+    "rho_i_fin": [
+     1.212832011038289
+    ],
+    "q_sou_fuites_hvc": [
+     23
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.200512961918907
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0
+    ],
+    "Pvent_base_rep": 65.7,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 6.8,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 188.4,
+    "Pvent_inocc_rep": 34.5,
+    "Pvent_occ_sou": 52.2,
+    "Pvent_inocc_sou": 289.8,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 68.9,
+    "P_vent_rafnoc_souf": 67.6,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     292
+    ],
+    "q_souffle_cond": [
+     377
+    ],
+    "theta_i_fin": [
+     30.8
+    ],
+    "omega_i_fin": [
+     0.0015
+    ],
+    "rho_air_souffle_1": [
+     1.23
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 68.9,
+    "Pvent_sou": 67.6,
+    "q_m_sou_cond_g": [
+     0.12880833333333333
+    ],
+    "q_m_sou_spec_g": [
+     0.09976666666666667
+    ],
+    "q_m_sou_cond": 0.12880833333333333,
+    "q_m_sou_spec": 0.09976666666666667,
+    "q_m_air_neuf": 0.12880833333333333,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 6.8,
+    "Pvent_occ_home_rep": 65.7,
+    "rho_i_fin": [
+     1.1573403554970376
+    ],
+    "q_sou_fuites_hvc": [
+     85
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1523379619306415
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     168
+    ],
+    "Pvent_base_rep": 285.8,
+    "Pvent_pointe_rep": 36,
+    "Pvent_base_sou": 9.9,
+    "Pvent_pointe_sou": 185.9,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 36.2,
+    "P_vent_rafnoc_souf": 285.3,
+    "q_spec_repris": [
+     -756
+    ],
+    "q_repris_cond": [
+     -814
+    ],
+    "q_spec_souffle": [
+     504
+    ],
+    "q_souffle_cond": [
+     548
+    ],
+    "theta_i_fin": [
+     30.7
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.1
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 36,
+    "Pvent_sou": 185.9,
+    "q_m_sou_cond_g": [
+     0.16744444444444445
+    ],
+    "q_m_sou_spec_g": [
+     0.154
+    ],
+    "q_m_sou_cond": 0.16744444444444445,
+    "q_m_sou_spec": 0.154,
+    "q_m_air_neuf": 0.16744444444444445,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2617736801668313
+    ],
+    "q_m_rep_spec_g": [
+     -0.2431215014817254
+    ],
+    "q_m_rep_cond": -0.2617736801668313,
+    "q_m_rep_spec": -0.2431215014817254,
+    "q_m_air_extrait": 0.2617736801668313,
+    "q_m_spec_repris": [
+     -0.2422917352650642
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 185.9,
+    "Pvent_occ_home_rep": 36,
+    "rho_i_fin": [
+     1.1577214356272638
+    ],
+    "q_sou_fuites_hvc": [
+     44
+    ],
+    "q_rep_fuites_hvc": [
+     -58
+    ],
+    "rho_int": [
+     1.1537701679288772
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     7,
+     168,
+     168
+    ],
+    "Pvent_base_rep": 43.1,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 240.7,
+    "Pvent_occ_rep": 244.2,
+    "Pvent_inocc_rep": 221.3,
+    "Pvent_occ_sou": 163.5,
+    "Pvent_inocc_sou": 199.2,
+    "I_vent": 0.6,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -712
+    ],
+    "q_repris_cond": [
+     -712
+    ],
+    "q_spec_souffle": [
+     816
+    ],
+    "q_souffle_cond": [
+     892
+    ],
+    "theta_i_fin": [
+     20
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.14
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.28246666666666664
+    ],
+    "q_m_sou_spec_g": [
+     0.2584
+    ],
+    "q_m_sou_cond": 0.28246666666666664,
+    "q_m_sou_spec": 0.2584,
+    "q_m_air_neuf": 0.28246666666666664,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.23733333333333334
+    ],
+    "q_m_rep_spec_g": [
+     -0.23733333333333334
+    ],
+    "q_m_rep_cond": -0.23733333333333334,
+    "q_m_rep_spec": -0.23733333333333334,
+    "q_m_air_extrait": 0.23733333333333334,
+    "q_m_spec_repris": [
+     -0.23652332195676906
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 43.1,
+    "rho_i_fin": [
+     1.2
+    ],
+    "q_sou_fuites_hvc": [
+     76
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1959044368600682
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 131,
+    "Pvent_pointe_sou": 45.9,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 101.5,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0.4,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 159.6,
+    "q_spec_repris": [
+     -688
+    ],
+    "q_repris_cond": [
+     -767
+    ],
+    "q_spec_souffle": [
+     440
+    ],
+    "q_souffle_cond": [
+     483
+    ],
+    "theta_i_fin": [
+     31.5
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.27
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 101.5,
+    "q_m_sou_cond_g": [
+     0.17039166666666666
+    ],
+    "q_m_sou_spec_g": [
+     0.15522222222222223
+    ],
+    "q_m_sou_cond": 0.17039166666666666,
+    "q_m_sou_spec": 0.15522222222222223,
+    "q_m_air_neuf": 0.17039166666666666,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.24601094690749864
+    ],
+    "q_m_rep_spec_g": [
+     -0.22067214012041597
+    ],
+    "q_m_rep_cond": -0.24601094690749864,
+    "q_m_rep_spec": -0.22067214012041597,
+    "q_m_air_extrait": 0.24601094690749864,
+    "q_m_spec_repris": [
+     -0.21991899288451014
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 131,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.154679802955665
+    ],
+    "q_sou_fuites_hvc": [
+     43
+    ],
+    "q_rep_fuites_hvc": [
+     -79
+    ],
+    "rho_int": [
+     1.1507389162561577
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     14,
+     7,
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 172.6,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 103.3,
+    "Pvent_inocc_rep": 200.8,
+    "Pvent_occ_sou": 202.9,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0.7,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 224.9,
+    "q_spec_repris": [
+     -162
+    ],
+    "q_repris_cond": [
+     -190
+    ],
+    "q_spec_souffle": [
+     700
+    ],
+    "q_souffle_cond": [
+     760
+    ],
+    "theta_i_fin": [
+     14
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.11
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 103.3,
+    "Pvent_sou": 202.9,
+    "q_m_sou_cond_g": [
+     0.23433333333333334
+    ],
+    "q_m_sou_spec_g": [
+     0.21583333333333332
+    ],
+    "q_m_sou_cond": 0.23433333333333334,
+    "q_m_sou_spec": 0.21583333333333332,
+    "q_m_air_neuf": 0.23433333333333334,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.06465737514518002
+    ],
+    "q_m_rep_spec_g": [
+     -0.05512891986062718
+    ],
+    "q_m_rep_cond": -0.06465737514518002,
+    "q_m_rep_spec": -0.05512891986062718,
+    "q_m_air_extrait": 0.06465737514518002,
+    "q_m_spec_repris": [
+     -0.05494076655052265
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 172.6,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2250871080139374
+    ],
+    "q_sou_fuites_hvc": [
+     60
+    ],
+    "q_rep_fuites_hvc": [
+     -28
+    ],
+    "rho_int": [
+     1.2209059233449477
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 114.6,
+    "Pvent_pointe_sou": 210.7,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 113.9,
+    "Pvent_occ_sou": 189.3,
+    "Pvent_inocc_sou": 31.5,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 28.3,
+    "q_spec_repris": [
+     -792
+    ],
+    "q_repris_cond": [
+     -792
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     13.7
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.14
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 114.6,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2698011859086153
+    ],
+    "q_m_rep_spec_g": [
+     -0.2698011859086153
+    ],
+    "q_m_rep_cond": -0.2698011859086153,
+    "q_m_rep_spec": -0.2698011859086153,
+    "q_m_air_extrait": 0.2698011859086153,
+    "q_m_spec_repris": [
+     -0.2688803627485176
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 114.6,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2263690268573422
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.2221834670387164
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168,
+     107.2
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 282,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 204.2,
+    "Pvent_inocc_rep": 94.9,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     718
+    ],
+    "q_souffle_cond": [
+     741
+    ],
+    "theta_i_fin": [
+     30.8
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.26
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 204.2,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.25935
+    ],
+    "q_m_sou_spec_g": [
+     0.2513
+    ],
+    "q_m_sou_cond": 0.25935,
+    "q_m_sou_spec": 0.2513,
+    "q_m_air_neuf": 0.25935,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1573403554970376
+    ],
+    "q_sou_fuites_hvc": [
+     23
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1533903884134298
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     131.7,
+     102.4
+    ],
+    "Pvent_base_rep": 289.7,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 188.6,
+    "Pvent_pointe_sou": 220.3,
+    "Pvent_occ_rep": 179.5,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 73.5,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 267.9,
+    "P_vent_rafnoc_souf": 239.3,
+    "q_spec_repris": [
+     -448
+    ],
+    "q_repris_cond": [
+     -481
+    ],
+    "q_spec_souffle": [
+     825
+    ],
+    "q_souffle_cond": [
+     872
+    ],
+    "theta_i_fin": [
+     12.9
+    ],
+    "omega_i_fin": [
+     0.0041
+    ],
+    "rho_air_souffle_1": [
+     1.23
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 62.59589285714286,
+    "Pvent_sou": 213.4505357142857,
+    "q_m_sou_cond_g": [
+     0.29793333333333333
+    ],
+    "q_m_sou_spec_g": [
+     0.281875
+    ],
+    "q_m_sou_cond": 0.29793333333333333,
+    "q_m_sou_spec": 0.281875,
+    "q_m_air_neuf": 0.29793333333333333,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.16431502856476624
+    ],
+    "q_m_rep_spec_g": [
+     -0.15304185612685087
+    ],
+    "q_m_rep_cond": -0.16431502856476624,
+    "q_m_rep_spec": -0.15304185612685087,
+    "q_m_air_extrait": 0.16431502856476624,
+    "q_m_spec_repris": [
+     -0.1521407167872081
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 131.7,
+    "Pvent_occ_home_sou": 213.4505357142857,
+    "Pvent_occ_home_rep": 62.59589285714286,
+    "rho_i_fin": [
+     1.229800629590766
+    ],
+    "q_sou_fuites_hvc": [
+     47
+    ],
+    "q_rep_fuites_hvc": [
+     -33
+    ],
+    "rho_int": [
+     1.2225593313257794
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 291.7,
+    "Pvent_base_sou": 240.4,
+    "Pvent_pointe_sou": 127.2,
+    "Pvent_occ_rep": 249.8,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 10.3,
+    "P_vent_rafnoc_souf": 46.3,
+    "q_spec_repris": [
+     -576,
+     0,
+     -727
+    ],
+    "q_repris_cond": [
+     -576,
+     0,
+     -782
+    ],
+    "q_spec_souffle": [
+     414,
+     192,
+     874
+    ],
+    "q_souffle_cond": [
+     432,
+     217,
+     951
+    ],
+    "theta_i_fin": [
+     13.2,
+     28.8,
+     26.6
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0.0013
+    ],
+    "rho_air_souffle_1": [
+     1.18,
+     1.22,
+     1.28
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 291.7,
+    "Pvent_sou": 127.2,
+    "q_m_sou_cond_g": [
+     0.1416,
+     0.07353888888888889,
+     0.33813333333333334
+    ],
+    "q_m_sou_spec_g": [
+     0.1357,
+     0.06506666666666666,
+     0.31075555555555556
+    ],
+    "q_m_sou_cond": 0.5532722222222223,
+    "q_m_sou_spec": 0.5115222222222222,
+    "q_m_air_neuf": 0.5532722222222223,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.19656184486373166,
+     0,
+     -0.2549243435692034
+    ],
+    "q_m_rep_spec_g": [
+     -0.19656184486373166,
+     0,
+     -0.23699488206497552
+    ],
+    "q_m_rep_cond": -0.45148618843293503,
+    "q_m_rep_spec": -0.43355672692870717,
+    "q_m_air_extrait": 0.45148618843293503,
+    "q_m_spec_repris": [
+     -0.1958909853249476,
+     0,
+     -0.23599918951962895
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 127.2,
+    "Pvent_occ_home_rep": 291.7,
+    "rho_i_fin": [
+     1.228511530398323,
+     1.1650099403578529,
+     1.1735647530040054
+    ],
+    "q_sou_fuites_hvc": [
+     18,
+     25,
+     77
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0,
+     -55
+    ],
+    "rho_int": [
+     1.2243186582809225,
+     1.1610337972166997,
+     1.1686342259568971
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     14,
+     73.6,
+     168
+    ],
+    "Pvent_base_rep": 286.3,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 186.1,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 142.1,
+    "P_vent_rafnoc_souf": 78.4,
+    "q_spec_repris": [
+     -503
+    ],
+    "q_repris_cond": [
+     -586
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     19.6
+    ],
+    "omega_i_fin": [
+     0.0175
+    ],
+    "rho_air_souffle_1": [
+     1.25
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 142.1,
+    "Pvent_sou": 78.4,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.19560036454773297
+    ],
+    "q_m_rep_spec_g": [
+     -0.1678958760537708
+    ],
+    "q_m_rep_cond": -0.19560036454773297,
+    "q_m_rep_spec": -0.1678958760537708,
+    "q_m_air_extrait": 0.19560036454773297,
+    "q_m_spec_repris": [
+     -0.16558625375330857
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 186.1,
+    "Pvent_occ_home_rep": 286.3,
+    "rho_i_fin": [
+     1.2016404647983596
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     -83
+    ],
+    "rho_int": [
+     1.185110364834813
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     7,
+     14
+    ],
+    "Pvent_base_rep": 1.4,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 260.3,
+    "Pvent_occ_rep": 112.7,
+    "Pvent_inocc_rep": 95.2,
+    "Pvent_occ_sou": 45.5,
+    "Pvent_inocc_sou": 245.4,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 171.9,
+    "P_vent_rafnoc_souf": 141,
+    "q_spec_repris": [
+     -268,
+     -746
+    ],
+    "q_repris_cond": [
+     -272,
+     -823
+    ],
+    "q_spec_souffle": [
+     226,
+     415
+    ],
+    "q_souffle_cond": [
+     234,
+     484
+    ],
+    "theta_i_fin": [
+     23.3,
+     12.4
+    ],
+    "omega_i_fin": [
+     0.011,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.25,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1.2833333333333334,
+    "Pvent_sou": 21.691666666666666,
+    "q_m_sou_cond_g": [
+     0.08125,
+     0.16133333333333333
+    ],
+    "q_m_sou_spec_g": [
+     0.07847222222222222,
+     0.13833333333333334
+    ],
+    "q_m_sou_cond": 0.24258333333333335,
+    "q_m_sou_spec": 0.21680555555555556,
+    "q_m_air_neuf": 0.24258333333333335,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.08965687928900888,
+     -0.28163863583274934
+    ],
+    "q_m_rep_spec_g": [
+     -0.08833839577005287,
+     -0.2552884839990656
+    ],
+    "q_m_rep_cond": -0.37129551512175824,
+    "q_m_rep_spec": -0.3436268797691185,
+    "q_m_air_extrait": 0.37129551512175824,
+    "q_m_spec_repris": [
+     -0.08745666173726602,
+     -0.25441719224480264
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 21.691666666666666,
+    "Pvent_occ_home_rep": 1.2833333333333334,
+    "rho_i_fin": [
+     1.1866351670604118,
+     1.2319551506657322
+    ],
+    "q_sou_fuites_hvc": [
+     8,
+     69
+    ],
+    "q_rep_fuites_hvc": [
+     -4,
+     -77
+    ],
+    "rho_int": [
+     1.1747909785602897,
+     1.227750525578136
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     168,
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 185.1,
+    "Pvent_base_sou": 67.3,
+    "Pvent_pointe_sou": 252.7,
+    "Pvent_occ_rep": 56.1,
+    "Pvent_inocc_rep": 122.2,
+    "Pvent_occ_sou": 94.7,
+    "Pvent_inocc_sou": 23.6,
+    "I_vent": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 292.6,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -678,
+     -208,
+     -818
+    ],
+    "q_repris_cond": [
+     -751,
+     -208,
+     -836
+    ],
+    "q_spec_souffle": [
+     517,
+     160,
+     884
+    ],
+    "q_souffle_cond": [
+     564,
+     240,
+     905
+    ],
+    "theta_i_fin": [
+     18.4,
+     20.7,
+     21.2
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0.0081
+    ],
+    "rho_air_souffle_1": [
+     1.25,
+     1.28,
+     1.28
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 292.6,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.19583333333333333,
+     0.08533333333333333,
+     0.3217777777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.1795138888888889,
+     0.05688888888888889,
+     0.3143111111111111
+    ],
+    "q_m_sou_cond": 0.6029444444444444,
+    "q_m_sou_spec": 0.5507138888888888,
+    "q_m_air_neuf": 0.6029444444444444,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2517078471745596,
+     -0.06916808534786063,
+     -0.277530024926354
+    ],
+    "q_m_rep_spec_g": [
+     -0.22724090597117363,
+     -0.06916808534786063,
+     -0.27155449807387266
+    ],
+    "q_m_rep_cond": -0.5984059574487742,
+    "q_m_rep_spec": -0.567963489392907,
+    "q_m_air_extrait": 0.5984059574487742,
+    "q_m_spec_repris": [
+     -0.2264653397391901,
+     -0.06893201679718533,
+     -0.2693082115772104
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 252.7,
+    "Pvent_occ_home_rep": 185.1,
+    "rho_i_fin": [
+     1.206588881262869,
+     1.1971399387129724,
+     1.195105370496261
+    ],
+    "q_sou_fuites_hvc": [
+     47,
+     80,
+     21
+    ],
+    "q_rep_fuites_hvc": [
+     -73,
+     0,
+     -18
+    ],
+    "rho_int": [
+     1.2024708304735758,
+     1.1930541368743617,
+     1.1852195130537377
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     49,
+     149.3
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 290,
+    "Pvent_base_sou": 152.3,
+    "Pvent_pointe_sou": 180.9,
+    "Pvent_occ_rep": 157.6,
+    "Pvent_inocc_rep": 206,
+    "Pvent_occ_sou": 234.3,
+    "Pvent_inocc_sou": 170.8,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 37.1,
+    "P_vent_rafnoc_souf": 57,
+    "q_spec_repris": [
+     -475
+    ],
+    "q_repris_cond": [
+     -499
+    ],
+    "q_spec_souffle": [
+     641
+    ],
+    "q_souffle_cond": [
+     643
+    ],
+    "theta_i_fin": [
+     18.7
+    ],
+    "omega_i_fin": [
+     0.0064
+    ],
+    "rho_air_souffle_1": [
+     1.1
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 257.7202380952381,
+    "Pvent_sou": 177.71654761904762,
+    "q_m_sou_cond_g": [
+     0.19647222222222221
+    ],
+    "q_m_sou_spec_g": [
+     0.19586111111111112
+    ],
+    "q_m_sou_cond": 0.19647222222222221,
+    "q_m_sou_spec": 0.19586111111111112,
+    "q_m_air_neuf": 0.19647222222222221,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.1670746200434236
+    ],
+    "q_m_rep_spec_g": [
+     -0.15903896697520284
+    ],
+    "q_m_rep_cond": -0.1670746200434236,
+    "q_m_rep_spec": -0.15903896697520284,
+    "q_m_air_extrait": 0.1670746200434236,
+    "q_m_spec_repris": [
+     -0.157883935837191
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 149.3,
+    "Pvent_occ_home_sou": 177.71654761904762,
+    "Pvent_occ_home_rep": 257.7202380952381,
+    "rho_i_fin": [
+     1.2053479602331163
+    ],
+    "q_sou_fuites_hvc": [
+     2
+    ],
+    "q_rep_fuites_hvc": [
+     -24
+    ],
+    "rho_int": [
+     1.196594040029237
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168,
+     14,
+     14
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 204.9,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 51.9,
+    "Pvent_inocc_rep": 25.8,
+    "Pvent_occ_sou": 221.5,
+    "Pvent_inocc_sou": 17.3,
+    "I_vent": 0.4,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 33,
+    "P_vent_rafnoc_souf": 79.2,
+    "q_spec_repris": [
+     -881,
+     0
+    ],
+    "q_repris_cond": [
+     -932,
+     0
+    ],
+    "q_spec_souffle": [
+     370,
+     283
+    ],
+    "q_souffle_cond": [
+     418,
+     283
+    ],
+    "theta_i_fin": [
+     17.4,
+     28.5
+    ],
+    "omega_i_fin": [
+     0,
+     0.0086
+    ],
+    "rho_air_souffle_1": [
+     1.15,
+     1.14
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 51.9,
+    "Pvent_sou": 221.5,
+    "q_m_sou_cond_g": [
+     0.13352777777777777,
+     0.08961666666666666
+    ],
+    "q_m_sou_spec_g": [
+     0.11819444444444445,
+     0.08961666666666666
+    ],
+    "q_m_sou_cond": 0.22314444444444445,
+    "q_m_sou_spec": 0.2078111111111111,
+    "q_m_air_neuf": 0.22314444444444445,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.3134481175390266,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.2962959136822773,
+     0
+    ],
+    "q_m_rep_cond": -0.3134481175390266,
+    "q_m_rep_spec": -0.2962959136822773,
+    "q_m_air_extrait": 0.3134481175390266,
+    "q_m_spec_repris": [
+     -0.2952846648301194,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2107438016528926,
+     1.1661691542288557
+    ],
+    "q_sou_fuites_hvc": [
+     48,
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     -51,
+     0
+    ],
+    "rho_int": [
+     1.2066115702479339,
+     1.1561776543784525
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 100.5,
+    "Pvent_base_sou": 260.6,
+    "Pvent_pointe_sou": 109.9,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 297.7,
+    "Pvent_occ_sou": 183.5,
+    "Pvent_inocc_sou": 90.5,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 92.7,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     739
+    ],
+    "q_souffle_cond": [
+     742
+    ],
+    "theta_i_fin": [
+     15.3
+    ],
+    "omega_i_fin": [
+     0.005
+    ],
+    "rho_air_souffle_1": [
+     1.3
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 92.7,
+    "q_m_sou_cond_g": [
+     0.26794444444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.2668611111111111
+    ],
+    "q_m_sou_cond": 0.26794444444444443,
+    "q_m_sou_spec": 0.2668611111111111,
+    "q_m_air_neuf": 0.26794444444444443,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 260.6,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2195629552549427
+    ],
+    "q_sou_fuites_hvc": [
+     3
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.2117245908754928
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     78.8,
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 288,
+    "Pvent_base_sou": 138.2,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 178.4,
+    "Pvent_occ_sou": 56.7,
+    "Pvent_inocc_sou": 191.5,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 92.1,
+    "q_spec_repris": [
+     -549
+    ],
+    "q_repris_cond": [
+     -621
+    ],
+    "q_spec_souffle": [
+     445
+    ],
+    "q_souffle_cond": [
+     468
+    ],
+    "theta_i_fin": [
+     27.6
+    ],
+    "omega_i_fin": [
+     0.0108
+    ],
+    "rho_air_souffle_1": [
+     1.18
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 288,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.1534
+    ],
+    "q_m_sou_spec_g": [
+     0.1458611111111111
+    ],
+    "q_m_sou_cond": 0.1534,
+    "q_m_sou_spec": 0.1458611111111111,
+    "q_m_air_neuf": 0.1534,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.20176646706586826
+    ],
+    "q_m_rep_spec_g": [
+     -0.17837325349301397
+    ],
+    "q_m_rep_cond": -0.20176646706586826,
+    "q_m_rep_spec": -0.17837325349301397,
+    "q_m_air_extrait": 0.20176646706586826,
+    "q_m_spec_repris": [
+     -0.17661379062698487
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 288,
+    "rho_i_fin": [
+     1.1696606786427146
+    ],
+    "q_sou_fuites_hvc": [
+     23
+    ],
+    "q_rep_fuites_hvc": [
+     -72
+    ],
+    "rho_int": [
+     1.1581232172261302
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     0,
+     14,
+     41.3
+    ],
+    "Pvent_base_rep": 173.4,
+    "Pvent_pointe_rep": 277.1,
+    "Pvent_base_sou": 148.1,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 46,
+    "Pvent_inocc_rep": 113.5,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 203.2,
+    "I_vent": 0.3,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 213,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     20.7
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.21
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 46,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 148.1,
+    "Pvent_occ_home_rep": 173.4,
+    "rho_i_fin": [
+     1.1971399387129724
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.1930541368743617
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0,
+     0
+    ],
+    "Pvent_base_rep": 288.5,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 253.2,
+    "Pvent_pointe_sou": 0,
+    "Pvent_occ_rep": 135.2,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 92.2,
+    "Pvent_inocc_sou": 152.6,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 250.2,
+    "P_vent_rafnoc_souf": 226.5,
+    "q_spec_repris": [
+     -654,
+     -439
+    ],
+    "q_repris_cond": [
+     -663,
+     -458
+    ],
+    "q_spec_souffle": [
+     659,
+     242
+    ],
+    "q_souffle_cond": [
+     724,
+     277
+    ],
+    "theta_i_fin": [
+     30.5,
+     18.1
+    ],
+    "omega_i_fin": [
+     0.0019,
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.25,
+     1.19
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 288.5,
+    "Pvent_sou": 253.2,
+    "q_m_sou_cond_g": [
+     0.2513888888888889,
+     0.09156388888888889
+    ],
+    "q_m_sou_spec_g": [
+     0.22881944444444444,
+     0.07999444444444445
+    ],
+    "q_m_sou_cond": 0.3429527777777778,
+    "q_m_sou_spec": 0.3088138888888889,
+    "q_m_air_neuf": 0.3429527777777778,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.21335420098846788,
+     -0.15366311691285928
+    ],
+    "q_m_rep_spec_g": [
+     -0.21045799011532126,
+     -0.14728844612389785
+    ],
+    "q_m_rep_cond": -0.36701731790132713,
+    "q_m_rep_spec": -0.3577464362392191,
+    "q_m_air_extrait": 0.36701731790132713,
+    "q_m_spec_repris": [
+     -0.2094974446674498,
+     -0.14678575518149548
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 253.2,
+    "Pvent_occ_home_rep": 288.5,
+    "rho_i_fin": [
+     1.1584843492586492,
+     1.207832360013741
+    ],
+    "q_sou_fuites_hvc": [
+     65,
+     35
+    ],
+    "q_rep_fuites_hvc": [
+     -9,
+     -19
+    ],
+    "rho_int": [
+     1.1531969431235767,
+     1.2037100652696668
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168,
+     31,
+     0
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 20.3,
+    "Pvent_pointe_sou": 190.1,
+    "Pvent_occ_rep": 26.9,
+    "Pvent_inocc_rep": 32.3,
+    "Pvent_occ_sou": 100,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 51.5,
+    "P_vent_rafnoc_souf": 69.4,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     427
+    ],
+    "q_souffle_cond": [
+     477
+    ],
+    "theta_i_fin": [
+     30.3
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.1
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 26.9,
+    "Pvent_sou": 100,
+    "q_m_sou_cond_g": [
+     0.14575
+    ],
+    "q_m_sou_spec_g": [
+     0.1304722222222222
+    ],
+    "q_m_sou_cond": 0.14575,
+    "q_m_sou_spec": 0.1304722222222222,
+    "q_m_air_neuf": 0.14575,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 20.3,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.159248269040554
+    ],
+    "q_sou_fuites_hvc": [
+     50
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.155291790306627
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0,
+     168,
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 184.9,
+    "Pvent_occ_rep": 121.5,
+    "Pvent_inocc_rep": 79.6,
+    "Pvent_occ_sou": 145.5,
+    "Pvent_inocc_sou": 242.4,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 120.7,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -131,
+     -891,
+     0
+    ],
+    "q_repris_cond": [
+     -131,
+     -959,
+     0
+    ],
+    "q_spec_souffle": [
+     867,
+     537,
+     744
+    ],
+    "q_souffle_cond": [
+     898,
+     554,
+     759
+    ],
+    "theta_i_fin": [
+     14.4,
+     17.9,
+     31.4
+    ],
+    "omega_i_fin": [
+     0.0063,
+     0.0139,
+     0.002
+    ],
+    "rho_air_souffle_1": [
+     1.29,
+     1.14,
+     1.15
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 184.9,
+    "q_m_sou_cond_g": [
+     0.3217833333333333,
+     0.17543333333333333,
+     0.24245833333333333
+    ],
+    "q_m_sou_spec_g": [
+     0.310675,
+     0.17005,
+     0.23766666666666666
+    ],
+    "q_m_sou_cond": 0.739675,
+    "q_m_sou_spec": 0.7183916666666667,
+    "q_m_air_neuf": 0.739675,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.04451751333797263,
+     -0.3219743325312249,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.04451751333797263,
+     -0.2991440357511172,
+     0
+    ],
+    "q_m_rep_cond": -0.3664918458691976,
+    "q_m_rep_spec": -0.34366154908908986,
+    "q_m_air_extrait": 0.3664918458691976,
+    "q_m_spec_repris": [
+     -0.044196852761935836,
+     -0.2956515051685134,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 184.9,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2233820459290188,
+     1.2086627707115847,
+     1.1550591327201052
+    ],
+    "q_sou_fuites_hvc": [
+     31,
+     17,
+     15
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     -68,
+     0
+    ],
+    "rho_int": [
+     1.214569999564649,
+     1.1945515360343975,
+     1.1497176055781637
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     14,
+     0
+    ],
+    "Pvent_base_rep": 10,
+    "Pvent_pointe_rep": 164.2,
+    "Pvent_base_sou": 280.8,
+    "Pvent_pointe_sou": 132.5,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 94.5,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 267.1,
+    "I_vent": 0.6,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 128.2,
+    "q_spec_repris": [
+     -272
+    ],
+    "q_repris_cond": [
+     -272
+    ],
+    "q_spec_souffle": [
+     433
+    ],
+    "q_souffle_cond": [
+     511
+    ],
+    "theta_i_fin": [
+     16.5
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 128.2,
+    "q_m_sou_cond_g": [
+     0.17317222222222223
+    ],
+    "q_m_sou_spec_g": [
+     0.1467388888888889
+    ],
+    "q_m_sou_cond": 0.17317222222222223,
+    "q_m_sou_spec": 0.1467388888888889,
+    "q_m_air_neuf": 0.17317222222222223,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.09176280944156592
+    ],
+    "q_m_rep_spec_g": [
+     -0.09176280944156592
+    ],
+    "q_m_rep_cond": -0.09176280944156592,
+    "q_m_rep_spec": -0.09176280944156592,
+    "q_m_air_extrait": 0.09176280944156592,
+    "q_m_spec_repris": [
+     -0.0914496257915947
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 280.8,
+    "Pvent_occ_home_rep": 10,
+    "rho_i_fin": [
+     1.2145077720207254
+    ],
+    "q_sou_fuites_hvc": [
+     78
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.2103626943005181
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     0,
+     7
+    ],
+    "Pvent_base_rep": 35.1,
+    "Pvent_pointe_rep": 147.5,
+    "Pvent_base_sou": 229.9,
+    "Pvent_pointe_sou": 180.4,
+    "Pvent_occ_rep": 6,
+    "Pvent_inocc_rep": 294.6,
+    "Pvent_occ_sou": 146.6,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 283,
+    "P_vent_rafnoc_souf": 104.3,
+    "q_spec_repris": [
+     -687
+    ],
+    "q_repris_cond": [
+     -725
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     23.2
+    ],
+    "omega_i_fin": [
+     0.0072
+    ],
+    "rho_air_souffle_1": [
+     1.17
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 39.78333333333333,
+    "Pvent_sou": 227.8375,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2390558181408958
+    ],
+    "q_m_rep_spec_g": [
+     -0.22652599594868333
+    ],
+    "q_m_rep_cond": -0.2390558181408958,
+    "q_m_rep_spec": -0.22652599594868333,
+    "q_m_air_extrait": 0.2390558181408958,
+    "q_m_spec_repris": [
+     -0.2247730804329123
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 7,
+    "Pvent_occ_home_sou": 227.8375,
+    "Pvent_occ_home_rep": 39.78333333333333,
+    "rho_i_fin": [
+     1.187035786630655
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     -38
+    ],
+    "rho_int": [
+     1.1778502031418985
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     7
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 244.4,
+    "Pvent_occ_rep": 291.9,
+    "Pvent_inocc_rep": 52.9,
+    "Pvent_occ_sou": 219.1,
+    "Pvent_inocc_sou": 239.3,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -408
+    ],
+    "q_repris_cond": [
+     -438
+    ],
+    "q_spec_souffle": [
+     597
+    ],
+    "q_souffle_cond": [
+     673
+    ],
+    "theta_i_fin": [
+     17.3
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.17
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 52.9,
+    "Pvent_sou": 239.3,
+    "q_m_sou_cond_g": [
+     0.218725
+    ],
+    "q_m_sou_spec_g": [
+     0.194025
+    ],
+    "q_m_sou_cond": 0.218725,
+    "q_m_sou_spec": 0.194025,
+    "q_m_air_neuf": 0.218725,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.14735790561488116
+    ],
+    "q_m_rep_spec_g": [
+     -0.13726489838098518
+    ],
+    "q_m_rep_cond": -0.14735790561488116,
+    "q_m_rep_spec": -0.13726489838098518,
+    "q_m_air_extrait": 0.14735790561488116,
+    "q_m_spec_repris": [
+     -0.13679641749913882
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.2111608680675163
+    ],
+    "q_sou_fuites_hvc": [
+     76
+    ],
+    "q_rep_fuites_hvc": [
+     -30
+    ],
+    "rho_int": [
+     1.2070272132276956
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168
+    ],
+    "Pvent_base_rep": 52,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 230,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 71.9,
+    "Pvent_inocc_sou": 3.9,
+    "I_vent": 0.8,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 117.2,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     -670,
+     0,
+     -488
+    ],
+    "q_repris_cond": [
+     -718,
+     0,
+     -543
+    ],
+    "q_spec_souffle": [
+     589,
+     98,
+     93
+    ],
+    "q_souffle_cond": [
+     627,
+     98,
+     98
+    ],
+    "theta_i_fin": [
+     18.1,
+     17.3,
+     30.4
+    ],
+    "omega_i_fin": [
+     0,
+     0.0018,
+     0.0115
+    ],
+    "rho_air_souffle_1": [
+     1.19,
+     1.11,
+     1.24
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 117.2,
+    "Pvent_sou": 0,
+    "q_m_sou_cond_g": [
+     0.20725833333333332,
+     0.030216666666666666,
+     0.03375555555555555
+    ],
+    "q_m_sou_spec_g": [
+     0.19469722222222222,
+     0.030216666666666666,
+     0.03203333333333333
+    ],
+    "q_m_sou_cond": 0.27123055555555553,
+    "q_m_sou_spec": 0.2569472222222222,
+    "q_m_air_neuf": 0.27123055555555553,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.2408954540249628,
+     0,
+     -0.17479564930784444
+    ],
+    "q_m_rep_spec_g": [
+     -0.2247910225581129,
+     0,
+     -0.15709074928587125
+    ],
+    "q_m_rep_cond": -0.41569110333280723,
+    "q_m_rep_spec": -0.38188177184398414,
+    "q_m_air_extrait": 0.41569110333280723,
+    "q_m_spec_repris": [
+     -0.22402381770296576,
+     0,
+     -0.15547672705085322
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 0,
+    "Pvent_occ_home_rep": 52,
+    "rho_i_fin": [
+     1.207832360013741,
+     1.2111608680675163,
+     1.158866183256427
+    ],
+    "q_sou_fuites_hvc": [
+     38,
+     0,
+     5
+    ],
+    "q_rep_fuites_hvc": [
+     -48,
+     0,
+     -55
+    ],
+    "rho_int": [
+     1.2037100652696668,
+     1.2057062079034842,
+     1.1469594618505565
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     7,
+     35.8
+    ],
+    "Pvent_base_rep": 91.2,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 240.6,
+    "Pvent_pointe_sou": 288.2,
+    "Pvent_occ_rep": 298.7,
+    "Pvent_inocc_rep": 79.5,
+    "Pvent_occ_sou": 291.8,
+    "Pvent_inocc_sou": 85.6,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 84,
+    "P_vent_rafnoc_souf": 0,
+    "q_spec_repris": [
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     0,
+     0
+    ],
+    "q_spec_souffle": [
+     0,
+     0
+    ],
+    "q_souffle_cond": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     20.6,
+     15.2
+    ],
+    "omega_i_fin": [
+     0.0118,
+     0.0004
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.11
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 79.5,
+    "Pvent_sou": 85.6,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 240.6,
+    "Pvent_occ_home_rep": 91.2,
+    "rho_i_fin": [
+     1.1975476839237058,
+     1.2199861207494795
+    ],
+    "q_sou_fuites_hvc": [
+     0,
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0,
+     0
+    ],
+    "rho_int": [
+     1.185033171479235,
+     1.2155259838447334
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "usage": "other",
+    "Dugd": [
+     168,
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 8.7,
+    "Pvent_base_sou": 228.2,
+    "Pvent_pointe_sou": 134.6,
+    "Pvent_occ_rep": 167.1,
+    "Pvent_inocc_rep": 0,
+    "Pvent_occ_sou": 0,
+    "Pvent_inocc_sou": 258.2,
+    "I_vent": 1,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 8.3,
+    "P_vent_rafnoc_souf": 175.9,
+    "q_spec_repris": [
+     -446
+    ],
+    "q_repris_cond": [
+     -502
+    ],
+    "q_spec_souffle": [
+     384
+    ],
+    "q_souffle_cond": [
+     432
+    ],
+    "theta_i_fin": [
+     20.9
+    ],
+    "omega_i_fin": [
+     0.012
+    ],
+    "rho_air_souffle_1": [
+     1.1
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 8.3,
+    "Pvent_sou": 175.9,
+    "q_m_sou_cond_g": [
+     0.132
+    ],
+    "q_m_sou_spec_g": [
+     0.11733333333333333
+    ],
+    "q_m_sou_cond": 0.132,
+    "q_m_sou_spec": 0.11733333333333333,
+    "q_m_air_neuf": 0.132,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     -0.16682091414313258
+    ],
+    "q_m_rep_spec_g": [
+     -0.148211409776568
+    ],
+    "q_m_rep_cond": -0.16682091414313258,
+    "q_m_rep_spec": -0.148211409776568,
+    "q_m_air_extrait": 0.16682091414313258,
+    "q_m_spec_repris": [
+     -0.14664524061825068
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 0,
+    "Pvent_occ_home_sou": 228.2,
+    "Pvent_occ_home_rep": 0,
+    "rho_i_fin": [
+     1.1963252807077238
+    ],
+    "q_sou_fuites_hvc": [
+     48
+    ],
+    "q_rep_fuites_hvc": [
+     -56
+    ],
+    "rho_int": [
+     1.183683556559871
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     14,
+     7
+    ],
+    "Pvent_base_rep": 252.9,
+    "Pvent_pointe_rep": 0,
+    "Pvent_base_sou": 236.4,
+    "Pvent_pointe_sou": 134.8,
+    "Pvent_occ_rep": 262.8,
+    "Pvent_inocc_rep": 231.1,
+    "Pvent_occ_sou": 175.3,
+    "Pvent_inocc_sou": 172.9,
+    "I_vent": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 140.5,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     660
+    ],
+    "q_souffle_cond": [
+     660
+    ],
+    "theta_i_fin": [
+     15.6
+    ],
+    "omega_i_fin": [
+     0.0019
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 231.825,
+    "Pvent_sou": 227.93333333333334,
+    "q_m_sou_cond_g": [
+     0.22366666666666668
+    ],
+    "q_m_sou_spec_g": [
+     0.22366666666666668
+    ],
+    "q_m_sou_cond": 0.22366666666666668,
+    "q_m_sou_spec": 0.22366666666666668,
+    "q_m_air_neuf": 0.22366666666666668,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 1,
+    "Dugd_max": 14,
+    "Pvent_occ_home_sou": 227.93333333333334,
+    "Pvent_occ_home_rep": 231.825,
+    "rho_i_fin": [
+     1.2182952182952183
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.2127348310395203
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "usage": "home",
+    "Dugd": [
+     168,
+     168
+    ],
+    "Pvent_base_rep": 0,
+    "Pvent_pointe_rep": 194.7,
+    "Pvent_base_sou": 0,
+    "Pvent_pointe_sou": 29.8,
+    "Pvent_occ_rep": 0,
+    "Pvent_inocc_rep": 22.1,
+    "Pvent_occ_sou": 196.7,
+    "Pvent_inocc_sou": 0,
+    "I_vent": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0,
+    "P_vent_rafnoc_souf": 39.3,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_souffle": [
+     0
+    ],
+    "q_souffle_cond": [
+     0
+    ],
+    "theta_i_fin": [
+     17.5
+    ],
+    "omega_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.25
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 194.7,
+    "Pvent_sou": 29.8,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_air_neuf": 0,
+    "Taux_AN": 1,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "q_m_rep_cond": 0,
+    "q_m_rep_spec": 0,
+    "q_m_air_extrait": 0,
+    "q_m_spec_repris": [
+     0
+    ]
+   },
+   "intermediate": {
+    "occupied": 0,
+    "Dugd_max": 168,
+    "Pvent_occ_home_sou": 29.8,
+    "Pvent_occ_home_rep": 194.7,
+    "rho_i_fin": [
+     1.2103270223752152
+    ],
+    "q_sou_fuites_hvc": [
+     0
+    ],
+    "q_rep_fuites_hvc": [
+     0
+    ],
+    "rho_int": [
+     1.2061962134251292
+    ]
+   }
+  }
+ ]
+}

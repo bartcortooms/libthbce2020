@@ -14,7 +14,7 @@ how_to_use: >
   Run it once per loop and per hour, with all units that it serves. ground-temperature gives the temperature of the ground: Eqs. 732 to 734 (p. 444) are its Eqs. 719 to 721, and Table 72 is its Table 70. coil-of-a-ground-water-loop gives the two efficiencies of the coil of each unit.
   theta_an is the temperature of the fresh air that enters the unit, in the place of theta_ext, as with ground-duct. A unit has a duct or a loop, never both (Eq. 386, p. 359).
   In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. Count the electricity of the pump once: from the second run if any unit is balanced.
-  A unit that heats or cools the rooms with its air gets a new flow once that need is known. Then a third run follows with that flow, and its electricity counts for the part of the hour in which the unit heats or cools (pp. 389 and 395). This specification has one such unit, in balanced-ventilation-with-a-heat-pump. Its second calculation takes outdoor air: see the reading fresh-air-from-a-ground-duct there. A balanced unit of a dwelling has no such part.
+  A unit that heats or cools the rooms with its air gets a new flow once that need is known. Then a third run follows with that flow, and its electricity counts for the part of the hour in which the unit heats or cools (pp. 389 and 395). For an air handling unit of type 3 or 4 that is the run flow-of-the-second-calculation, and results-of-an-air-handling-unit shares out the electricity. The second calculation of balanced-ventilation-with-a-heat-pump takes outdoor air: see the reading fresh-air-from-a-ground-duct there. A balanced unit of a dwelling has no such part.
   W_elec_PH_S goes to the auxiliaries of ventilation (p. 448): Eqs. 570 (p. 386) and 618 (p. 395) add it to the electricity of the fans.
   Stronger ventilation in summer changes the air flow and the efficiency of the coil that are given here, not the equations. It also runs in every hour outside the heating season in which the pump runs, see the reading stronger-ventilation-with-the-pump. The order is ours: run this component with the flows of the hour before (p. 364), then take the larger flows and fan powers if Q_PH is above 0, and calculate the temperature of the fresh air with them (p. 376).
   Only the temperature of the air changes, never its humidity: the text has no equation for water that condenses in the coil. The efficiency of the coil stays the same at every flow (Eqs. 416 and 490).
@@ -37,7 +37,7 @@ constants:
 inputs:
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   theta_sol: { unit: degC, from: ground-temperature, meaning: 'temperature of the ground around the pipe, for the depth of the pipe (Eq. 734, p. 444). Eqs. 741 and 742 print it θg' }
-  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in, 0 or more, leaks of the supply ducts included. For balanced ventilation of a dwelling it is Eq. 432 (p. 368), which balanced-ventilation-of-a-dwelling calculates as q_m_sou_cond. For a unit that only blows air in it is q_m_air_neuf of supply-fan, of the hour before. Which hour it belongs to depends on the run. The text gives no value for the hour before the first one of the year. Take the flow of the first hour itself then, as for ground-duct' }
+  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in, 0 or more, leaks of the supply ducts included. For balanced ventilation of a dwelling it is Eq. 432 (p. 368), which balanced-ventilation-of-a-dwelling calculates as q_m_sou_cond and flows-of-a-balanced-ventilation-unit as q_m_air_neuf. For a unit that can recirculate air it is q_m_air_neuf of fresh-air-of-an-air-handling-unit, and for the hour before that of results-of-an-air-handling-unit if it is of type 3 or 4. For a unit that only blows air in it is q_m_air_neuf of supply-fan. Which hour it belongs to depends on the run. The text gives no value for the hour before the first one of the year. Take the flow of the first hour itself then, as for ground-duct' }
   Aut_ch: { unit: '1', per: unit, from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0' }
   epsilon_batt_PH_ch: { unit: '1', per: unit, from: coil-of-a-ground-water-loop, meaning: efficiency of the coil of the unit when it warms }
   epsilon_batt_PH_fr: { unit: '1', per: unit, from: coil-of-a-ground-water-loop, meaning: the same when it cools }
@@ -54,6 +54,7 @@ inputs:
 runs:
   flow-of-the-previous-hour: { page: '364, 409', meaning: 'q_m_air_neuf is the fresh air of the hour before, and everything else belongs to this hour. It is the first temperature for a balanced unit (Eq. 415) and the only one for a unit that just blows air in (Eq. 659). For such a unit Eq. 749 then shares the pump by the flow of the hour before, although p. 447 speaks of this hour. With one unit that makes no difference. The names of the runs are ours' }
   flow-of-this-hour: { page: '376, 377', meaning: 'q_m_air_neuf is the fresh air of this hour. A balanced unit takes the temperature again, with Eq. 489, once its flow is known' }
+  flow-of-the-second-calculation: { page: 389, meaning: 'as flow-of-this-hour, but for each unit of type 3 or 4 that heats or cools the rooms in this hour q_m_air_neuf is that of its second calculation. Only these units take the result. The others keep that of flow-of-this-hour, because their rooms are calculated by then. Leave it out if there is none' }
 
 equations:
   q_m_air_tot: { unit: kg/s, eq: '735', page: 445, is: 'sum_over(unit, q_m_air_neuf)', meaning: 'fresh air through all coils, printed qm,air-neuf without S' }
@@ -226,7 +227,7 @@ readings:
       Both equations and the text of pp. 446 and 447 use this hour, and p. 440 says that the control follows the temperatures of the same step. The caption of the figure names yet another temperature, that of the building, which no equation has. The drawing agrees with the equations in all else. Two judges who saw only the pages chose this apart from each other, both 93 % sure.
     status: The equations settle it. No official correction known.
   stronger-ventilation-with-the-pump:
-    kind: gap
+    kind: contradiction
     question: When does a unit with stronger ventilation in summer blow more air because of the loop?
     where: Page 440, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
     options:
@@ -238,16 +239,27 @@ readings:
         says: In every hour outside the heating season in which the pump runs, besides the hours of its own rule. Your caller gives the larger flow.
     chosen: whenever-the-pump-runs
     because: >
-      Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The rule that opens the bypass stays as it is (p. 440). The input decides, so no formula changes.
-      Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq. 766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure.
-    status: No official answer known. No effect without stronger ventilation.
+      Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it
+      beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot
+      day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The input decides, so no formula changes. Only the flows and
+      the fan powers follow the pump, as p. 440 says. In an hour in which the mark of Eq. 766 is 0 the bypass, the coil for cold, the evaporative cooling
+      and the share of fresh air keep their own rules (Eqs. 776 to 778, p. 469, and pp. 363, 368 and 383 look at the mark). So the components of the flows
+      and the fans get 1 as i_rafnoc_active in such an hour: balanced-ventilation-flows, ventilation-flows-outside-homes,
+      flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit, supply-fan and fans-of-an-air-handling-unit. fresh-air-of-an-air-handling-unit, exchanger-of-an-air-unit, cooling-season-of-an-air-unit and
+      precooling-coil-of-an-air-unit get 0. Two judges who saw only the pages chose this apart from each other, 66 and 70 % sure, least for the coil: the
+      words on p. 383 let it rest during any stronger ventilation. Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq.
+      766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure. Page 452 also speaks against it: the bypass
+      acts on the temperatures only, and the ventilation system steers any change of the flows.
+    status: >
+      Pages 347, 402 and 440 say the chosen option, and Eqs. 419, 775 and 779 have no such rule. No official answer known. No effect without stronger
+      ventilation.
     doubt:
       level: medium
       sign: outvoted
       would_choose: by-its-own-rule
       against: 'Eqs. 419 (p. 365), 775 (p. 468) and 779 (p. 469) apply the larger flow and power only with the mark of Eq. 766, which does not look at the pump.'
   pump-of-a-unit-that-only-blows-air-in:
-    kind: gap
+    kind: wording
     question: Does the electricity of the pump count for a unit that only blows air in?
     where: Pages 409 and 448, against Eqs. 645 and 646
     options:

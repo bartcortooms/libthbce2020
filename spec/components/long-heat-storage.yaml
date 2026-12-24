@@ -520,7 +520,7 @@ readings:
       Both notes name the mean itself and give it one value for the whole period. The mean then jumps in hours 25 and 337.
     status: No official answer known.
   start-of-the-14-day-mean:
-    kind: gap
+    kind: wording
     question: Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
     where: Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
     options:
@@ -534,7 +534,7 @@ readings:
     because: >
       The number is explicit. The three other notes make a slip possible, but do not show one. Its effect is to warm the yearly mass by 1 K at the
       start, with heat taken from the group.
-    status: No official answer known.
+    status: 'The note on p. 318 settles it as printed. No official answer known on whether it was meant.'
   which-daily-temperature:
     kind: wording
     question: Do the means contain the temperature at the end of each hour or its average over the hour?
@@ -551,7 +551,7 @@ readings:
       Both equations print theta_mq(t), which Table 52 defines at the end of the step. The average has its own symbol there.
     status: No official answer known.
   which-run-fills-the-means:
-    kind: gap
+    kind: wording
     question: Which run of the hour gives the daily temperature that goes into the means?
     where: Eqs. 353 and 357, pp. 317–318, against §5.21.3.14, p. 319
     options:
@@ -565,7 +565,7 @@ readings:
     because: >
       The means are of the past hours of the simulation (p. 317), and those had their real power. P. 319 lists three runs, without power and with
       two trial powers, and none of them happened. In a group without heating or cooling that hour both options are the same.
-    status: No official answer known.
+    status: 'Page 317 settles it: the means are of the last hours of the simulation, and those had their real power.'
   daily-effects-as-differences:
     kind: contradiction
     question: Does the daily mass follow the whole temperature, or only its difference from the slow one?
@@ -609,7 +609,7 @@ readings:
     in_2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
     status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
   mode-of-this-calculation:
-    kind: gap
+    kind: wording
     question: In which mode does the long storage apply?
     where: Table 52, p. 308, and §5.21.3.2, p. 312
     options:
@@ -619,7 +619,7 @@ readings:
     because: >
       §5.21.3.2 excludes Th-B and Th-C. Table 52 describes the modes 0 (Th-B) and 1 (Th-C), allows values up to 2, and leaves
       2 without a name. Th-D is the calculation that remains.
-    status: No official answer known.
+    status: '§5.21.3.2 settles it: it excludes Th-B and Th-C, and Annexe II knows only Th-D besides (page numbered 9).'
   area-in-Table-54:
     kind: contradiction
     question: Is the capacity of Table 54 per m² or multiplied by m²?

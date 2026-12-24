@@ -4,7 +4,7 @@ about: 'One home of one group, with air inlets in the facades. In the kitchen an
 things:
   building:
     is: 'the home as a whole, with the weather and the calendar. It is one zone'
-    words: [one-group, emitters-without-pipes]
+    words: [one-group, emitters-without-pipes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, zone-wind-leaks: all, zone-air-balance: all, energy-use-of-a-zone-or-building: all, electricity-of-appliances: all }
   group:
     is: 'the rooms, with their windows and the air inlets'
@@ -17,40 +17,45 @@ things:
     part_of: group
     words: []
     runs: { natural-draught-in-a-duct: all, natural-and-hybrid-ventilation: all }
+  rooms-in-a-year:
+    is: 'the same rooms over the whole year: how often they would be too cold or too warm, and how often daylight is enough'
+    part_of: group
+    words: []
+    runs: { comfort-gaps: all, yearly-comfort-gaps: all, daylight-autonomy: all }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are electric radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }
-  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: '585', because: 'no water carries the heat to the rooms, so Eq. 873 gives pipes without losses or electricity' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
-  - { components: [cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
-
+  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: 585, because: 'No water carries heat or cold to the rooms. Eq. 873 gives such a fictitious network no losses and no electricity, for heating and for cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine, so there is no such network and no pump for it. The sheet is only for groups without cooling' }
+  - { components: [cogeneration-unit], page: 1392, because: 'None of the machines described here is a cogeneration unit, so Eq. 2520 adds up nothing. Where a heater is left out of the description, its electricity would be missing here if it were one' }
 left_out:
-  - { components: [tank-totals, tank-totals-with-a-backup, generation-totals], page: '1339, 1391', because: 'the electric radiators and the hot water are not calculated: the file is about the air' }
+  - { components: [tank-totals, tank-totals-with-a-backup, generation-totals], page: '1339, 1389, 1390', because: 'The electric radiators and the hot water are not calculated, because the file is about the air. The energy that they use and the heat that they lose to the rooms are missing' }
   - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
 
 expected:
-  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@building.q_m_neuf_def, zone-air-balance@building.q_m_neuf_EA, window-airflow@group.Qma_j, natural-and-hybrid-ventilation@ducts.q_m_spec_souffle], zero: [zone-air-balance@building.q_m_hall], page: '157, 159, 255, 271, 428', because: 'the air drawn out is no air that enters. The fresh air through the envelope (q_m_neuf) is given in its two parts, leaks and inlets' }
+  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@building.q_m_neuf_def, zone-air-balance@building.q_m_neuf_EA, window-airflow@group.Qma_j, natural-and-hybrid-ventilation@ducts.q_m_spec_souffle], zero: [zone-air-balance@building.q_m_hall], page: '157, 159, 271, 428', because: 'Outdoor air enters through inlets and leaks (Eq. 171), through the windows opened in summer (Eq. 256), and down the duct when the flow turns round, which we count as supplied air (reading air-that-comes-down of natural-and-hybrid-ventilation). With one group no air comes from a hall' }
   - { input: heating-and-cooling-need@group.theta_0_0, from: [group-heat-balance@group/without-power.theta_i_mean, group-heat-balance@group/without-power.theta_s_mean, group-heat-balance@group/without-power.theta_mq_mean, group-heat-balance@group/without-power.theta_rm_mean, group-heat-balance@group/without-power.theta_op_mean, group-heat-balance@group/without-power.theta_i_end, group-heat-balance@group/without-power.theta_s_end, group-heat-balance@group/without-power.theta_mq_end, group-heat-balance@group/without-power.theta_rm_end, group-heat-balance@group/without-power.theta_op_end], page: '311, 319-320, 521-522, 528' }
   - { input: heating-and-cooling-need@group.theta_10_0, from: [group-heat-balance@group/convective-power.theta_i_mean, group-heat-balance@group/convective-power.theta_s_mean, group-heat-balance@group/convective-power.theta_mq_mean, group-heat-balance@group/convective-power.theta_rm_mean, group-heat-balance@group/convective-power.theta_op_mean, group-heat-balance@group/convective-power.theta_i_end, group-heat-balance@group/convective-power.theta_s_end, group-heat-balance@group/convective-power.theta_mq_end, group-heat-balance@group/convective-power.theta_rm_end, group-heat-balance@group/convective-power.theta_op_end], page: '311, 319-320, 521-522, 528' }
   - { input: heating-and-cooling-need@group.theta_0_10, from: [group-heat-balance@group/radiant-power.theta_i_mean, group-heat-balance@group/radiant-power.theta_s_mean, group-heat-balance@group/radiant-power.theta_mq_mean, group-heat-balance@group/radiant-power.theta_rm_mean, group-heat-balance@group/radiant-power.theta_op_mean, group-heat-balance@group/radiant-power.theta_i_end, group-heat-balance@group/radiant-power.theta_s_end, group-heat-balance@group/radiant-power.theta_mq_end, group-heat-balance@group/radiant-power.theta_rm_end, group-heat-balance@group/radiant-power.theta_op_end], page: '311, 319-320, 521-522, 528' }
-  - { input: zone-air-balance@building.q_m_spec_souffle, from: natural-and-hybrid-ventilation@ducts.q_m_spec_souffle, page: '154, 157, 255, 424', because: 'only what comes down the duct. Air through windows that are opened for comfort stays out of the balance of the pressure (p. 255)' }
+  - { input: zone-air-balance@building.q_m_spec_souffle, from: natural-and-hybrid-ventilation@ducts.q_m_spec_souffle, page: '156, 157, 424, 426, 428', because: 'When air comes down the duct, p. 424 calls it blown in. By our reading air-that-comes-down of natural-and-hybrid-ventilation it enters the balance as supplied air. Air through windows opened for comfort stays out of this balance (p. 255)' }
   - { input: zone-air-balance@building.q_m_spec_repris, from: natural-and-hybrid-ventilation@ducts.q_m_spec_repris, page: '136, 154, 156, 157, 426', because: 'the flow that the ducts draw out, negative' }
   - { input: zone-air-balance@building.T_AN, from: outdoor-climate@building.theta_ext, page: '142' }
   - { input: zone-air-balance@building.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '133, 137, 142, 528', because: 'of the hour before, with the power that is given' }
   - { input: zone-air-balance@building.omega_i_fin, from: water-balance-of-a-group@group.omega_i_end, page: '137, 142, 548-549' }
-  - { input: air-entering-a-group@group.theta_o, from: natural-and-hybrid-ventilation@ducts.T_air_souffle, page: '157, 159, 271, 428', because: 'one value for the air that comes down the duct. The other air enters at the outdoor temperature, which the component has already' }
-  - { input: air-entering-a-group@group.omega_o, from: natural-and-hybrid-ventilation@ducts.omega_air_souffle, page: '157, 159, 271, 428', because: 'the same for its humidity' }
+  - { input: air-entering-a-group@group.theta_o, from: [zone-air-balance@building.T_neuf_EA, natural-and-hybrid-ventilation@ducts.T_air_souffle], page: '142, 159, 428', because: 'Air that comes down the duct has T_air_souffle, which is the outdoor temperature (Eq. 713). Air through the inlets has T_AN, which is the outdoor temperature here, because no buffer space stands before them (pp. 142 and 159)' }
+  - { input: air-entering-a-group@group.omega_o, from: natural-and-hybrid-ventilation@ducts.omega_air_souffle, page: '159, 428', because: 'Air that comes down the duct brings the humidity omega_air_souffle, which is that of outdoors (Eq. 714). Air through inlets, leaks and windows has the outdoor humidity, for which this input is not used' }
   - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: natural-and-hybrid-ventilation@ducts.Cvent, page: '1386, 1390, 416, 426-427', because: 'the small fan of the ducts is the only one of the ventilation' }
   - { input: energy-use-of-a-zone-or-building@building.W_vent_loc_tot, from: nothing, page: '524-526, 1386, 1390', because: 'electric radiators have no fans' }
   - { input: natural-draught-in-a-duct@ducts.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '412, 419, 528' }
-  - { input: natural-draught-in-a-duct@ducts.omega_i_fin, from: water-balance-of-a-group@group.omega_i_end, page: '142, 412, 548' }
+  - { input: natural-draught-in-a-duct@ducts.omega_i_fin, from: water-balance-of-a-group@group.omega_i_end, page: '142, 412, 548', because: 'The indoor density of the previous hour follows from the temperature and the humidity at its end (Eq. 132). That humidity counts is our reading humidity-in-the-indoor-density' }
   - { input: natural-draught-in-a-duct@ducts.P_ib, from: zone-air-balance@building.P_ib, page: '412, 417, 423', because: 'of the hour before' }
-  - { input: natural-draught-in-a-duct@ducts.rho_int_prev, from: zone-air-balance@building.rho_int, page: '139, 142, 412, 421-423, 548', because: 'of the hour before. The page can also mean the density of the state at the end of that hour, see the reading hour-of-the-indoor-density' }
+  - { input: natural-draught-in-a-duct@ducts.rho_int_prev, from: zone-air-balance@building.rho_int, page: '139, 142, 412, 423', because: 'The pressure of the previous hour was found with the indoor density that zone-air-balance used in that hour. By our reading origin-of-the-pressure it is brought to the floor with that same density' }
   - { input: natural-and-hybrid-ventilation@ducts.q_v_cond, from: natural-draught-in-a-duct@ducts.q_v_cond, page: '417-418, 424, 428' }
   - { input: natural-and-hybrid-ventilation@ducts.q_rep_dep_nat, from: natural-draught-in-a-duct@ducts.q_rep_dep, page: '424, 426' }
   - { input: natural-and-hybrid-ventilation@ducts.q_souf_dep_nat, from: natural-draught-in-a-duct@ducts.q_souf_dep, page: '424, 426' }
@@ -58,10 +63,16 @@ expected:
   - { input: group-exchanges@group.q_entering, from: air-entering-a-group@group.q_entering, page: '159, 307, 314-315' }
   - { input: group-exchanges@group.omega_a, from: air-entering-a-group@group.omega_a, page: '159, 307, 314-315' }
   - { input: group-exchanges@group.theta_a, from: air-entering-a-group@group.theta_a, page: '159, 307, 314-315' }
-  - { input: group-exchanges@group.theta_e, from: outdoor-climate@building.theta_e, page: '315-316' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: nothing, page: '1390', because: 'the electric radiators and the hot water are not calculated: the file is about the air. Their electricity would come here' }
+  - { input: group-exchanges@group.theta_e, from: outdoor-climate@building.theta_e, page: '315-316', because: 'Eqs. 342 and 344 start from a temperature that they write as θei. By our reading outdoor-temperature-symbol of group-exchanges it is that of the outdoor air' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: nothing, page: 1390, because: 'The electric radiators and the hot water are not calculated, because the file is about the air. The energy that they use would come here' }
   - { input: group-gains@group/without-power|convective-power|radiant-power.phi_sys_rad, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives, and nothing from the emitters' }
   - { input: group-heat-balance@group/without-power|convective-power|radiant-power.phi_sys_conv, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives, and nothing from the emitters' }
   - { input: group-heat-balance@group/without-power|convective-power|radiant-power|real-power.phi_mq_seq, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves both kinds of slow storage out' }
   - { input: group-heat-balance@group/without-power|convective-power|radiant-power|real-power.phi_mq_ann, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves both kinds of slow storage out' }
-  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'only for a central production with tanks or backup heaters in the homes (Eq. 2359). This home has its own machine' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'Eq. 2359 is only for a central production with tanks or backup heaters in the homes. This is a single home without a central production, and its hot water is not described' }
+  - { input: comfort-gaps@rooms-in-a-year.theta_op_moy_0_0, from: group-heat-balance@group/without-power.theta_op_mean, page: '75, 311', because: 'the hour without power from the emitters' }
+  - { input: comfort-gaps@rooms-in-a-year.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: 75 }
+  - { input: yearly-comfort-gaps@rooms-in-a-year.i_inconf_C1_fr, from: comfort-gaps@rooms-in-a-year.i_inconf_C1_fr, page: 78 }
+  - { input: yearly-comfort-gaps@rooms-in-a-year.dtheta_op_inc_cons_fr, from: comfort-gaps@rooms-in-a-year.dtheta_op_inc_cons_fr, page: 79 }
+  - { input: daylight-autonomy@rooms-in-a-year.Einat_2, from: artificial-lighting@group.Einat_2, page: 485 }
+  - { input: daylight-autonomy@rooms-in-a-year.I_ecl, from: zone-schedules@building.I_ecl, page: 485 }

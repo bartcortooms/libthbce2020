@@ -74,7 +74,7 @@ readings:
       Eq. 1892 uses the same effectiveness for each hour, and there the flow of the hot water stands above the line and the smaller flow below. With the print, an exchanger with less flow on the side of the tank would not give its nominal power in its own test. Both are the same if the tank side has at least the flow of the hot water.
     status: Conservation of energy, and the other equation of the sheet. No official answer known.
   when-the-search-stops:
-    kind: gap
+    kind: contradiction
     question: Does the coefficient depend on where the search stops?
     where: Eqs. 1879 to 1882, p. 1134
     options:
@@ -85,10 +85,12 @@ readings:
         effect: not-calculated
     chosen: exact
     because: >
-      The page asks for a difference below 0.01, starting from 50 W/K per kW, but does not give the bounds or the steps of the search, so the value at which it stops is not defined. All of them lie around the exact one. An error of 0.01 in the effectiveness can change the coefficient by about 10 %.
-    status: No official answer known.
+      The page asks for a difference below 0.01, starting from 50 W/K per kW, but does not give the bounds or the steps of the search, so the value at which
+      it stops is not defined. All of them lie around the exact one. An error of 0.01 in the effectiveness can change the coefficient by about 10 %. Page
+      1134 says that the coefficient is « égal au dernier UAech(i) de la résolution ». With another program for the search that is another number.
+    status: 'Page 1134 takes the last value of a search whose steps it does not give. No official answer known.'
   factor-3600:
-    kind: error
+    kind: wording
     question: What does the factor 3600 in the number of transfer units do?
     where: Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
     options:
@@ -104,7 +106,7 @@ readings:
     chosen: left-out
     because: >
       With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only.
-    status: Units. It changes no temperature.
+    status: 'It changes no temperature. Only the size of the coefficient differs.'
   ratio-in-the-search:
     kind: wording
     question: Is the ratio of the flows in the search that of the hour or that of the test?

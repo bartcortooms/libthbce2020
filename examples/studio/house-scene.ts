@@ -7,9 +7,9 @@ import { wingsOf } from './model.ts'
 import type { Massing, Point } from './model.ts'
 
 /** A corner in plan with its height. */
-type Corner = readonly [Point, number]
+export type Corner = readonly [Point, number]
 /** A part of the picture that can be pointed at, with the outlines that make it. */
-type Part = SVGElement & { parts: Point[][] }
+export type Part = SVGElement & { parts: Point[][] }
 /** A vertical face that looks at the viewer: `seg` is its foot in the view, `points` its outline on screen. */
 interface Side {
   a: Point
@@ -21,12 +21,12 @@ interface Side {
   facing: boolean
   points: Point[]
 }
-const elevation = (30 * Math.PI) / 180,
+export const elevation = (30 * Math.PI) / 180,
   sinE = Math.sin(elevation),
   cosE = Math.cos(elevation)
 const PLINTH = 0.4,
   PLINTH_DEPTH = 0.3 // ground slab: margin beyond the walls and visible thickness
-const EAVES = 0.4,
+export const EAVES = 0.4,
   VERGE = 0.3,
   SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
 const REVEAL = 0.2 // window set back from the wall face
@@ -121,7 +121,7 @@ function order(items: Side[]) {
   return result
 }
 
-const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'
+export const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'
 const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
 
 /** One plane of the roof over an L, or a free gable, as corners on the drawing. */
@@ -172,9 +172,11 @@ export function scene(
   azimuth: number,
   uid: string,
   size: [width: number, height: number],
-  dial: [right: number, down: number] = [0, 0]
+  dial: [right: number, down: number] = [0, 0],
+  /** How far the picture has to reach from the middle of this volume, where others stand with it. */
+  least = { radius: 0, top: 0 }
 ) {
-  const { footprint, height, windows, ridge, ridgeAxis } = massing
+  const { footprint, height, windows, ridge, ridgeAxis, first = 0, guess } = massing
   const orient = polygonArea(footprint) >= 0 ? 1 : -1
   const xs = footprint.map(p => p[0]),
     ys = footprint.map(p => p[1])
@@ -265,8 +267,11 @@ export function scene(
 
   // A frame that does not change with the azimuth, so the house turns in place.
   const plinth = offset(footprint, PLINTH, orient)
-  const radius = Math.max(...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy)))
-  const top = ridge === undefined ? roofTop : ridge + SLAB
+  const radius = Math.max(
+    least.radius,
+    ...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy))
+  )
+  const top = Math.max(least.top, ridge === undefined ? roofTop : ridge + SLAB)
   const reach = Math.max(radius, radius + CAST[0] * (top - ground) * 0.75)
   const minX = -reach - 0.3,
     maxX = reach + 0.3
@@ -322,12 +327,13 @@ export function scene(
     gabled && (across ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
   for (const side of order(sides(footprint, 0, height))) {
     const { a, b, i, n } = side
-    if (massing.joined?.includes(i)) {
+    if (massing.joined?.includes(first + i)) {
       // A wall against a heated neighbour loses nothing: it stays neutral and is not selectable.
       const peak: Corner[] = gableEnd(a, b) ? [[lerp(a, b, 0.5), ridge!]] : []
       layers.push(
         s(
           'g.neutral',
+          { 'data-edge': first + i },
           s('path.unheated', {
             d: path(([[a, 0], [b, 0], [b, height], ...peak, [a, height]] as Corner[]).map(([p, z]) => P(p, z)))
           })
@@ -335,7 +341,8 @@ export function scene(
       )
       continue
     }
-    const wall = group('wall:' + i, 'wall')
+    const wall = group('wall:' + (first + i), 'wall' + (guess?.walls?.has(first + i) ? ' guess' : ''))
+    wall.dataset.edge = String(first + i)
     const peak: Corner | undefined = gableEnd(a, b) ? [lerp(a, b, 0.5), ridge!] : undefined
     const outline = [P(a, 0), P(b, 0), P(b, height), ...(peak && !massing.attic ? [P(...peak)] : []), P(a, height)]
     face(wall, outline)
@@ -362,7 +369,7 @@ export function scene(
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     const out = normal(a, b, orient)
     const inset = (p: Point): Point => [p[0] - out[0] * REVEAL, p[1] - out[1] * REVEAL]
-    for (const bay of windows.filter(item => item.edge === i)) {
+    for (const bay of windows.filter(item => item.edge === first + i)) {
       const p0 = lerp(a, b, bay.start / length),
         p1 = lerp(a, b, (bay.start + bay.width) / length)
       const zLow = bay.sill,
@@ -371,7 +378,7 @@ export function scene(
       const g0 = inset(p0),
         g1 = inset(p1)
       const pane = [P(g0, zLow), P(g1, zLow), P(g1, zHigh), P(g0, zHigh)]
-      const node = group('window:' + bay.index, 'window')
+      const node = group('window:' + bay.index, 'window' + (guess?.windows?.has(bay.index) ? ' guess' : ''))
       const clip = `${uid}-bay-${bay.index}`
       node.append(s('clipPath', { id: clip }, s('path', { d: path(opening) })))
       node.append(s('path.reveal', { d: path(opening) }))
@@ -420,6 +427,7 @@ export function scene(
     }
   }
 
+  const roofKind = guess?.roof ? 'roof guess' : 'roof'
   const drawPlanes = (list: Plane[]) => {
     const { corner, ends, widths } = wingsOf(footprint),
       wide = widths[0] >= widths[1] ? 0 : 1,
@@ -447,7 +455,7 @@ export function scene(
         layers.push(node)
         continue
       }
-      const roof = group('roof:' + list.filter(item => item.down).indexOf(plane), 'roof'),
+      const roof = group('roof:' + list.filter(item => item.down).indexOf(plane), roofKind),
         outward = viewNormal(down),
         pitch = Math.atan(massing.pitch!),
         lifted = corners.map(([p, z]) => P(p, z + SLAB)),
@@ -480,7 +488,7 @@ export function scene(
   // Roof slab: edge faces, then the top. Nothing stands above it, so it is always drawn last.
   if (planes) drawPlanes(planes)
   else if (!gabled) {
-    const roof = group('roof', 'roof')
+    const roof = group('roof', roofKind)
     for (const side of order(sides(flatRoof, height, roofTop))) {
       roof.append(s('path.trim', { d: path(side.points) }))
       shade(roof, side.points, shadeOf(side.n) * 0.7)
@@ -525,7 +533,7 @@ export function scene(
       })
       .sort((p, q) => q.depth - p.depth)
     for (const slope of slopes) {
-      const roof = group('roof:' + slope.index, 'roof')
+      const roof = group('roof:' + slope.index, roofKind)
       for (const points of slope.edges) {
         roof.append(s('path.trim', { d: path(points) }))
         roof.parts.push(points)

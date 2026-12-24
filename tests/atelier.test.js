@@ -38,12 +38,14 @@ import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { assumed } from '../examples/studio/own-form.ts'
-import { usualPumps } from '../examples/studio/own-water.ts'
+import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
+import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
 import { testOf } from '../examples/studio/water-test.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
 import {
   compared,
   controlRange,
+  decisions,
   describedBy,
   fits,
   mostGlass,
@@ -2049,7 +2051,8 @@ describe('A described house', () => {
     for (const text of [
       '{"width":3}',
       '{"width":"10"}',
-      '{"front":30}',
+      '{"front":32}',
+      '{"plan":"e1200"}',
       '{"place":"99"}',
       '{"x":1}',
       '[]',
@@ -2167,20 +2170,27 @@ describe('A described house', () => {
       tank = of({ recharge: 'night' }, { heat: 'panels', water: 'tank' }).domesticHotWater,
       { machine } = usualPumps.heating
     expect(pump.hp.ecs.performance).toEqual({
-      kind: 'DECLARED_COP',
-      declaredCopPivot: machine.cop,
+      kind: 'MEASURED_PIVOT',
+      status: 'CERTIFIED',
+      copPivot: machine.cop,
       absorbedPowerPivotW: machine.absorbedW
     })
-    expect(pump.tank).toMatchObject({ standingLossStatus: 'JUSTIFIED', standingLossCoefficient: machine.loss })
+    expect(pump.tank).toMatchObject({ standingLossStatus: 'CERTIFIED', standingLossCoefficient: machine.loss })
     expect(pump.secondary.heatedPipeLength).toEqual({ kind: 'SOURCE_EQ1730' })
     expect(pump.tank.controller.programming).toBe('PERMANENT')
-    expect(heater.generator.performance.declaredCopPivot).toBe(usualPumps.heater.machine.cop)
+    expect(heater.generator.performance).toMatchObject({
+      status: 'CERTIFIED',
+      copPivot: usualPumps.heater.machine.cop
+    })
+    expect(heater.tank.standingLossStatus).toBe('CERTIFIED')
     // 1.73 kWh a day at 45 K.
+    expect(tank.tank).toMatchObject({ lossStatus: 'CERTIFIED' })
     expect(tank.tank.lossCoefficient).toBeCloseTo(1.6019, 4)
     expect(tank.controller.programming).toBe('NIGHT_ONLY')
     // A few hours a day leave this machine cold, and an electric tank in a large house: the calculation would stop.
     const large = { recharge: 'day', storeys: 'two', width: 18, depth: 12, area: 101 },
-      when = ({ domesticHotWater, tank }) => (domesticHotWater ?? { controller: tank.controller }).controller.programming
+      when = ({ domesticHotWater, tank }) =>
+        (domesticHotWater ?? { controller: tank.controller }).controller.programming
     expect(when(of({ recharge: 'day' }, { heat: 'air', water: 'heat-pump' }))).toBe('PERMANENT')
     expect(when(of(large, { heat: 'panels', water: 'tank' }))).toBe('PERMANENT')
     expect(when(of(large, { heat: 'pump', water: 'same' }))).toBe('DAY_ONLY')
@@ -2195,6 +2205,46 @@ describe('A described house', () => {
       assumed({ ...house, heat: 'panels', water: 'tank' }) - assumed({ ...house, heat: 'panels', water: 'gas' })
     ).toBe(1)
     expect(assumed(describedInputs({ recharge: 'any' }))).toBe(assumed(house) - 1)
+  })
+  it('keeps the heating hours of the tank open until they are given, also for a drawn plan', () => {
+    const plan = 'e1343k.n900.w1343.s900',
+      times = own => atAllHours(describedInputs(own)).map(inputs => describedBy(inputs).answers.recharge)
+    for (const own of [{}, { plan }]) {
+      expect(times(own)).toEqual(['any', 'night', 'day'])
+      for (const recharge of ['any', 'night', 'day']) expect(times({ ...own, recharge })).toEqual([recharge])
+    }
+    expect(atAllHours(defaults)).toEqual([defaults])
+    // No tank, or one whose hours cannot be chosen: nothing is open.
+    for (const set of [
+      { heat: 'gas', water: 'gas' },
+      { heat: 'air', water: 'heat-pump' }
+    ])
+      expect(atAllHours({ ...describedInputs({}), ...set })).toHaveLength(1)
+    // A figure of each hour is needed before the range is known. Bbio knows no hot water.
+    const house = { ...describedInputs({}), own: write({ decided: [...decisions] }) },
+      home = { inputs: house, files: {} }
+    expect(rangeProbes(home, 'cep')).toHaveLength(2)
+    expect(rangeProbes(home, 'bbio')).toHaveLength(0)
+    expect(rangeProbes({ ...home, inputs: { ...house, shutters: 'auto' } }, 'dh')).toHaveLength(5)
+    expect(
+      rangeProbes({ ...home, inputs: { ...house, own: write({ ...read(house.own), recharge: 'day' }) } }, 'cep')
+    ).toEqual([])
+    const years = { any: 60, night: 80, day: 50 }
+    for (const inputs of atAllHours(house)) {
+      expect(yearsOfHouse(home, 'cep')).toBeUndefined()
+      const value = years[describedBy(inputs).answers.recharge]
+      remember(
+        inputs,
+        { values: { cep: value, cepNr: value, dh: 1, bbio: 1 }, limits: { cepNr: 75 }, over: { cepNr: value > 75 } },
+        {}
+      )
+    }
+    const found = yearsOfHouse(home, 'cep')
+    expect(found.map(({ values }) => values.cepNr)).toEqual([60, 80, 50])
+    // Under its ceiling at any time and above it at night: that is not decided.
+    expect(standOf('cepNr', found)).toBe('open')
+    expect(howFar(false, true)).toContain('heures de chauffe')
+    expect(howFar()).not.toContain('heures de chauffe')
   })
   /** The described house with the glazing and the junctions of the example, and no door, shutter box or sill in its walls. */
   const withoutProducts = (house, plain) => {

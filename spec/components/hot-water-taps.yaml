@@ -245,7 +245,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: four-kinds
-    because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place.
+    because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place. The table on p. 1043 puts the lowest saving at 0.025, which only the small bath has.
     in_2012: 'The same two tables: Table 204, p. 934, with three codes, and Table 208, p. 940, with four rows.'
     status: No official answer known.
     doubt:
@@ -254,7 +254,7 @@ readings:
       would_choose: three-kinds
       against: 'The table of inputs on p. 1044 allows only three values: showers, a standard bath and a large bath. It has none for a small bath.'
   sinks-and-washbasins:
-    kind: gap
+    kind: wording
     question: Do a sink and a washbasin count when the least favourable appliance is chosen?
     where: The note and the third row of Table 275, with §9.5.3.4.1, p. 1047
     options:
@@ -270,7 +270,7 @@ readings:
       appliances, and does not say which.
       FAQ RE2020 229 of the ministry (last changed on 20 October 2026) says that this correction « se limite uniquement aux baignoires, et aux douches ».
     in_2012: Pages 939 and 940 print the same.
-    status: Answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026).
+    status: 'Page 1047 settles it: only showers and baths are concerned.'
   volume-of-a-bath:
     kind: gap
     question: Which volume of a bath decides, the water it can hold or the water in a normal bath?
@@ -335,7 +335,7 @@ readings:
       would_choose: may-be-entered
       against: 'The figure on p. 1022 shows the factor and its switch among the entered data, p. 1279 uses both, and part 16 prints the case of an entered value (p. 1611).'
   period-of-hot-water:
-    kind: gap
+    kind: wording
     question: What does the indicator of the days with hot water do in this sheet?
     where: Table 271, p. 1043, against Eqs. 1673 to 1679, pp. 1046–1048
     options:
@@ -350,7 +350,7 @@ readings:
     chosen: not-used
     because: Every formula is printed without it, and p. 1047 says that the savings apply alike in all hours. Figure 179 (p. 1022) shows the sheet passing the indicator on to the pipes and the generation. If the need of those days is 0 anyway, all three give the same need.
     in_2012: Table 204, p. 934, lists it too, and Eqs. 1405 to 1411, pp. 937–940, do not use it.
-    status: No official answer known.
+    status: 'Page 1047 settles it: the savings apply « de la même manière à tous les pas de temps ».'
 
 domain:
   - { require: part_melangeur >= 0 and part_mitigeur >= 0 and part_temporisateur >= 0, per: emitter, because: 'a share is not negative (Table 271, pp. 1043–1044)' }

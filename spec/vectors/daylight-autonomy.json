@@ -1,0 +1,7327 @@
+{
+ "component": "daylight-autonomy",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-b1-ge",
+   "why": "normal rooms, eight hours, all four counters, one hour exactly at the threshold; deep and blind rooms",
+   "origin": "independent-reading",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     120.5,
+     300,
+     299.99,
+     845.2,
+     0,
+     500
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "Ratio_ecl_nat": [
+     0.8,
+     0.25,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 0.475,
+    "Taux_fond_local": 0.325,
+    "Taux_pas_eclnat": 0.2,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   }
+  },
+  {
+   "id": "reader-b2-sum",
+   "why": "group with a large room (types 1 and 0) and a normal room (type 2)",
+   "origin": "independent-reading",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     80,
+     100,
+     10,
+     0,
+     40
+    ],
+    "Einat_1": [
+     150,
+     205,
+     20,
+     190,
+     30
+    ],
+    "Einat_2": [
+     90,
+     20,
+     310,
+     110,
+     60
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.6,
+     0.4
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0.55
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 80,
+    "Taux_eclnat": 0.82,
+    "Taux_fond_local": 0.18,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   }
+  },
+  {
+   "id": "reader-b3",
+   "why": "group without access: Einat = 0 (note p. 483), all its day hours are insufficient, rate 0",
+   "origin": "independent-reading",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.7,
+     0.3
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   }
+  },
+  {
+   "id": "reader-b3-zero",
+   "why": "same group, threshold at its minimum 0: 0 >= 0 makes it autonomous",
+   "origin": "independent-reading",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 0,
+    "Ratio_local": [
+     0.7,
+     0.3
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   }
+  },
+  {
+   "id": "reader-b4-zero",
+   "why": "light allowed at night only, so the rate would be 0 divided by 0",
+   "origin": "independent-reading",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     700,
+     0
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   }
+  },
+  {
+   "id": "reader-b5-input",
+   "why": "large rooms with bays of type 0 only: area in A_eclnat0, A_eclnat01 = 0",
+   "origin": "independent-reading",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     299,
+     301,
+     150
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.35,
+     0.45,
+     0.2
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0.9,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 33.3333333333333,
+    "Taux_eclnat": 0.755,
+    "Taux_fond_local": 0.045,
+    "Taux_pas_eclnat": 0.2,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   }
+  },
+  {
+   "id": "home",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "exactly-at-the-threshold",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     300
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     300
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "large-and-ordinary-rooms",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1
+    ],
+    "Einat_0": [
+     100,
+     100
+    ],
+    "Einat_1": [
+     120,
+     0
+    ],
+    "Einat_2": [
+     100,
+     150
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.6,
+     0.4
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 0.8,
+    "Taux_fond_local": 0.2,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     320,
+     250
+    ],
+    "avec": 2,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "never-allowed-by-day",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0
+    ],
+    "Jour_astro": [
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     800
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     800
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "no-room-with-daylight",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     0
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.3,
+     0.7
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "rooms-of-all-kinds",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0.6,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 0.68,
+    "Taux_fond_local": 0.12,
+    "Taux_pas_eclnat": 0.2,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "avec": 2,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "three-thirds-with-daylight",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.3,
+     0.3,
+     0.4
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "avec": 3,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "threshold-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 0,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "room-without-floor",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1,
+     0
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "rooms-a-hair-too-many",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1.000001
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 1.000001,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "refused-rooms-that-are-not-the-group",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     0.5,
+     0.4
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "half-allowed",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0.5,
+     0.5,
+     0.5,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     100,
+     400,
+     0,
+     400
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0.5,
+    "Nbh_occ_Einat_sup": 1.5,
+    "Nbh_occ_Einat_inf": 0.5,
+    "Nbh_ecl_non_aut": 1.5,
+    "Taux_occ_einat_sup": 75,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     100,
+     400,
+     0,
+     400
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "refused-less-than-not-allowed",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     -0.1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     100
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-allowed",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1.1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     100
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-day",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     0.5
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     100
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-light-0",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     -1
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     100
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-light-1",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     -1
+    ],
+    "Einat_2": [
+     100
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-light-2",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     -1
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-threshold",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": -1,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-room",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1.2,
+     -0.2
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-the-whole-room",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-less-than-no-daylight",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     250,
+     900,
+     900,
+     350
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     -0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     352,
+     607,
+     0
+    ],
+    "Einat_1": [
+     144,
+     0,
+     0
+    ],
+    "Einat_2": [
+     594,
+     112,
+     70
+    ],
+    "Seuil_auto_lumi": 159.8,
+    "Ratio_local": [
+     0.16,
+     0.11,
+     0.15,
+     0.58
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0.4,
+     0.4,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 0.264,
+    "Taux_fond_local": 0.156,
+    "Taux_pas_eclnat": 0.58,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1090,
+     719,
+     70
+    ],
+    "avec": 3,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     114,
+     0,
+     0,
+     0,
+     124
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     376,
+     0,
+     0,
+     256,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     31,
+     0,
+     501,
+     0,
+     464,
+     599,
+     0,
+     174,
+     75
+    ],
+    "Seuil_auto_lumi": 142.3,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.75
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 4,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 80,
+    "Taux_eclnat": 0.75,
+    "Taux_fond_local": 0.25,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     31,
+     0,
+     877,
+     0,
+     578,
+     855,
+     0,
+     174,
+     199
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     634,
+     530,
+     214,
+     145
+    ],
+    "Einat_1": [
+     429,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     623,
+     654,
+     512,
+     482
+    ],
+    "Seuil_auto_lumi": 219,
+    "Ratio_local": [
+     0.37,
+     0.33,
+     0.22,
+     0.08
+    ],
+    "Ratio_ecl_nat": [
+     0.5,
+     0.8,
+     0.5,
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0.599,
+    "Taux_fond_local": 0.401,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1686,
+     1184,
+     726,
+     627
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     264,
+     0,
+     699,
+     0,
+     58,
+     0,
+     538,
+     287,
+     693,
+     0
+    ],
+    "Einat_1": [
+     328,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     209,
+     587,
+     71,
+     0,
+     467,
+     0,
+     194,
+     1,
+     300,
+     0
+    ],
+    "Seuil_auto_lumi": 159.3,
+    "Ratio_local": [
+     0.19,
+     0.06,
+     0.75
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 5,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     801,
+     587,
+     770,
+     0,
+     525,
+     0,
+     732,
+     288,
+     993,
+     0
+    ],
+    "avec": 3,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     60,
+     688,
+     0,
+     548,
+     0,
+     234,
+     0,
+     455,
+     111,
+     0,
+     0
+    ],
+    "Einat_1": [
+     61,
+     151,
+     0,
+     0,
+     0,
+     125,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     38,
+     243,
+     0,
+     373,
+     0,
+     165,
+     353,
+     290,
+     354,
+     0,
+     221
+    ],
+    "Seuil_auto_lumi": 356.5,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 80,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     159,
+     1082,
+     0,
+     921,
+     0,
+     524,
+     353,
+     745,
+     465,
+     0,
+     221
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1
+    ],
+    "Einat_0": [
+     297,
+     552
+    ],
+    "Einat_1": [
+     76,
+     0
+    ],
+    "Einat_2": [
+     11,
+     683
+    ],
+    "Seuil_auto_lumi": 113.1,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     384,
+     1235
+    ],
+    "avec": 0,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     437,
+     0,
+     313
+    ],
+    "Einat_2": [
+     674,
+     445,
+     586
+    ],
+    "Seuil_auto_lumi": 477.8,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.75
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 0.75,
+    "Taux_fond_local": 0.25,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1111,
+     445,
+     899
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     268,
+     0,
+     0,
+     0,
+     0,
+     0,
+     89,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     351,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     349,
+     0,
+     0,
+     282,
+     58,
+     0,
+     58,
+     456,
+     263
+    ],
+    "Seuil_auto_lumi": 295,
+    "Ratio_local": [
+     0.14,
+     0.11,
+     0.61,
+     0.14
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 33.333333333333336,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     617,
+     0,
+     0,
+     633,
+     58,
+     0,
+     147,
+     456,
+     263
+    ],
+    "avec": 0,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     582,
+     0,
+     92,
+     0,
+     0,
+     0,
+     627
+    ],
+    "Einat_1": [
+     109,
+     0,
+     0,
+     182,
+     364,
+     0,
+     0,
+     361
+    ],
+    "Einat_2": [
+     75,
+     244,
+     511,
+     51,
+     128,
+     0,
+     0,
+     340
+    ],
+    "Seuil_auto_lumi": 220.5,
+    "Ratio_local": [
+     0.62,
+     0.38
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     184,
+     826,
+     511,
+     325,
+     492,
+     0,
+     0,
+     1328
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     449
+    ],
+    "Seuil_auto_lumi": 251.8,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.75
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.75,
+    "Taux_fond_local": 0.25,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     449
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     581,
+     0,
+     0,
+     0,
+     623
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     604,
+     558,
+     27,
+     241,
+     182
+    ],
+    "Seuil_auto_lumi": 303,
+    "Ratio_local": [
+     0.39,
+     0.04,
+     0.39,
+     0.18
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     1,
+     1,
+     0.4
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 0.502,
+    "Taux_fond_local": 0.108,
+    "Taux_pas_eclnat": 0.39,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1185,
+     558,
+     27,
+     241,
+     805
+    ],
+    "avec": 3,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     458,
+     11,
+     0,
+     495,
+     0,
+     471,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     42,
+     0,
+     11,
+     480
+    ],
+    "Einat_2": [
+     153,
+     0,
+     649,
+     49,
+     0,
+     440,
+     0,
+     199,
+     476
+    ],
+    "Seuil_auto_lumi": 431.5,
+    "Ratio_local": [
+     0.84,
+     0.04,
+     0.12
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 75,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     153,
+     0,
+     1107,
+     60,
+     0,
+     977,
+     0,
+     681,
+     956
+    ],
+    "avec": 0,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     0
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     0
+    ],
+    "Seuil_auto_lumi": 454.7,
+    "Ratio_local": [
+     0.01,
+     0.49,
+     0.39,
+     0.11
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0.99,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0.01,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0
+    ],
+    "avec": 3,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     58,
+     47,
+     0,
+     339,
+     279,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     394,
+     0,
+     0,
+     0,
+     0,
+     0,
+     449,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     137,
+     0,
+     589,
+     272,
+     500,
+     186,
+     295,
+     427,
+     0
+    ],
+    "Seuil_auto_lumi": 303.3,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 4,
+    "Nbh_occ_Einat_sup": 5,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     531,
+     0,
+     647,
+     319,
+     500,
+     525,
+     1023,
+     427,
+     0
+    ],
+    "avec": 0,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     444,
+     321
+    ],
+    "Einat_1": [
+     0,
+     124,
+     0
+    ],
+    "Einat_2": [
+     502,
+     407,
+     604
+    ],
+    "Seuil_auto_lumi": 282.2,
+    "Ratio_local": [
+     0.2,
+     0.47,
+     0.33
+    ],
+    "Ratio_ecl_nat": [
+     0.3,
+     0.8,
+     0.3
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.535,
+    "Taux_fond_local": 0.465,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     502,
+     975,
+     925
+    ],
+    "avec": 3,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0
+    ],
+    "Einat_2": [
+     101,
+     0
+    ],
+    "Seuil_auto_lumi": 379.1,
+    "Ratio_local": [
+     0.8,
+     0.2
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     101,
+     0
+    ],
+    "avec": 2,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     330,
+     0,
+     187,
+     622,
+     0,
+     344,
+     37,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     72,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     464,
+     0,
+     31,
+     30,
+     492,
+     644,
+     471,
+     0
+    ],
+    "Seuil_auto_lumi": 432.9,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 80,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     794,
+     0,
+     218,
+     724,
+     492,
+     988,
+     508,
+     0
+    ],
+    "avec": 0,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     134,
+     446,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     112,
+     266
+    ],
+    "Einat_2": [
+     83,
+     380,
+     179,
+     598,
+     172,
+     28,
+     261
+    ],
+    "Seuil_auto_lumi": 381.5,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 3,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     83,
+     380,
+     313,
+     1044,
+     172,
+     140,
+     527
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     654,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     108,
+     228
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     268,
+     0
+    ],
+    "Einat_2": [
+     0,
+     261,
+     0,
+     0,
+     0,
+     0,
+     0,
+     499,
+     0,
+     607,
+     21
+    ],
+    "Seuil_auto_lumi": 379.8,
+    "Ratio_local": [
+     0.39,
+     0.61
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 5,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 0.39,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0.61,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     915,
+     0,
+     0,
+     0,
+     0,
+     0,
+     499,
+     0,
+     983,
+     249
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     0
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     0
+    ],
+    "Seuil_auto_lumi": 222.5,
+    "Ratio_local": [
+     0.72,
+     0.24,
+     0.04
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0.4,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0.096,
+    "Taux_fond_local": 0.144,
+    "Taux_pas_eclnat": 0.76,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0
+    ],
+    "avec": 1,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     17,
+     420,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     146,
+     0,
+     0,
+     0,
+     0,
+     347,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     565,
+     545,
+     0,
+     586,
+     0,
+     98,
+     107,
+     280,
+     0,
+     318,
+     0
+    ],
+    "Seuil_auto_lumi": 323.5,
+    "Ratio_local": [
+     0.71,
+     0.29
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 6,
+    "Taux_occ_einat_sup": 66.66666666666667,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     711,
+     545,
+     0,
+     586,
+     0,
+     445,
+     124,
+     700,
+     0,
+     318,
+     0
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     164,
+     303,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     23
+    ],
+    "Einat_2": [
+     339,
+     29,
+     199
+    ],
+    "Seuil_auto_lumi": 407.8,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.8
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 33.333333333333336,
+    "Taux_eclnat": 0.8,
+    "Taux_fond_local": 0.2,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     503,
+     332,
+     222
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     612
+    ],
+    "Seuil_auto_lumi": 205.1,
+    "Ratio_local": [
+     0.42,
+     0.57,
+     0.01
+    ],
+    "Ratio_ecl_nat": [
+     0.5,
+     0.3,
+     0.3
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.384,
+    "Taux_fond_local": 0.616,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     612
+    ],
+    "avec": 3,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     337,
+     0,
+     655
+    ],
+    "Einat_1": [
+     0,
+     0,
+     73,
+     0,
+     0
+    ],
+    "Einat_2": [
+     132,
+     78,
+     326,
+     644,
+     573
+    ],
+    "Seuil_auto_lumi": 191.8,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     132,
+     78,
+     736,
+     644,
+     1228
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     620,
+     0,
+     0,
+     0,
+     350,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     621,
+     131,
+     0,
+     20,
+     443,
+     0,
+     337
+    ],
+    "Seuil_auto_lumi": 210.5,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     1241,
+     131,
+     0,
+     20,
+     793,
+     0,
+     337
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     84,
+     187,
+     175,
+     355,
+     0,
+     0,
+     453,
+     0,
+     478,
+     0,
+     679,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     259,
+     0,
+     0,
+     143
+    ],
+    "Einat_2": [
+     62,
+     436,
+     106,
+     498,
+     0,
+     0,
+     599,
+     148,
+     286,
+     124,
+     535,
+     660
+    ],
+    "Seuil_auto_lumi": 442.4,
+    "Ratio_local": [
+     0.33,
+     0.42,
+     0.16,
+     0.09
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 5,
+    "Nbh_occ_Einat_inf": 4,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 55.55555555555556,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     146,
+     623,
+     281,
+     853,
+     0,
+     0,
+     1052,
+     148,
+     1023,
+     124,
+     1214,
+     803
+    ],
+    "avec": 0,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     419,
+     45,
+     534,
+     0,
+     0,
+     49,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     377,
+     369,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     51,
+     262,
+     373,
+     344,
+     557,
+     427,
+     0,
+     0,
+     380
+    ],
+    "Seuil_auto_lumi": 348.4,
+    "Ratio_local": [
+     0.22,
+     0.25,
+     0.53
+    ],
+    "Ratio_ecl_nat": [
+     0.3,
+     0.3,
+     0.3
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 5,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 83.33333333333333,
+    "Taux_eclnat": 0.3,
+    "Taux_fond_local": 0.7,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     470,
+     307,
+     1284,
+     713,
+     557,
+     476,
+     0,
+     0,
+     380
+    ],
+    "avec": 3,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     154,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     308,
+     0
+    ],
+    "Einat_2": [
+     0,
+     494,
+     0,
+     0,
+     0,
+     182,
+     0
+    ],
+    "Seuil_auto_lumi": 469.9,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     648,
+     0,
+     0,
+     0,
+     490,
+     0
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     146,
+     107,
+     0,
+     0,
+     639
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     406,
+     0
+    ],
+    "Einat_2": [
+     0,
+     591,
+     0,
+     636,
+     65,
+     0,
+     672,
+     597
+    ],
+    "Seuil_auto_lumi": 171.6,
+    "Ratio_local": [
+     0.15,
+     0.85
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     591,
+     0,
+     782,
+     172,
+     0,
+     1078,
+     1236
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     315,
+     0,
+     0,
+     0,
+     130
+    ],
+    "Einat_1": [
+     296,
+     417,
+     0,
+     172,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     658,
+     127,
+     142,
+     91,
+     94,
+     636,
+     0,
+     171,
+     36
+    ],
+    "Seuil_auto_lumi": 429.9,
+    "Ratio_local": [
+     0.73,
+     0.16,
+     0.11
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 3,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 25,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     954,
+     544,
+     142,
+     263,
+     409,
+     636,
+     0,
+     171,
+     166
+    ],
+    "avec": 0,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_0": [
+     0,
+     663,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     285,
+     0,
+     0,
+     459,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     471,
+     0,
+     0,
+     36,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 453.9,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 8,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.5,
+    "Taux_fond_local": 0.5,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     1419,
+     0,
+     0,
+     495,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     505,
+     644
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     39,
+     93,
+     0,
+     0,
+     582,
+     233
+    ],
+    "Seuil_auto_lumi": 308.6,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.4
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 0.4,
+    "Taux_fond_local": 0.6,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     39,
+     93,
+     0,
+     0,
+     1087,
+     877
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     615,
+     0,
+     563,
+     0,
+     0,
+     0,
+     196,
+     207
+    ],
+    "Einat_1": [
+     74,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     560,
+     357,
+     361,
+     457,
+     0,
+     0,
+     65,
+     148,
+     191
+    ],
+    "Seuil_auto_lumi": 314,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     634,
+     972,
+     361,
+     1020,
+     0,
+     0,
+     65,
+     344,
+     398
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     491,
+     227,
+     0,
+     0,
+     0,
+     39
+    ],
+    "Einat_2": [
+     564,
+     518,
+     411,
+     17,
+     0,
+     0,
+     679
+    ],
+    "Seuil_auto_lumi": 480.2,
+    "Ratio_local": [
+     0.31,
+     0.69
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     564,
+     1009,
+     638,
+     17,
+     0,
+     0,
+     718
+    ],
+    "avec": 2,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     43,
+     0,
+     0,
+     174
+    ],
+    "Einat_1": [
+     249,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     630,
+     0,
+     0,
+     594,
+     19,
+     47,
+     619
+    ],
+    "Seuil_auto_lumi": 326.6,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 60,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     879,
+     0,
+     0,
+     637,
+     19,
+     47,
+     793
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     80,
+     0,
+     0,
+     385
+    ],
+    "Einat_1": [
+     208,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     497,
+     0,
+     0,
+     397
+    ],
+    "Seuil_auto_lumi": 359.8,
+    "Ratio_local": [
+     0.94,
+     0.06
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     785,
+     0,
+     0,
+     782
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0
+    ],
+    "Jour_astro": [
+     0
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     0
+    ],
+    "Seuil_auto_lumi": 123.3,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0.5,
+    "Taux_fond_local": 0.5,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     326,
+     0,
+     387,
+     578,
+     194,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     411
+    ],
+    "Einat_2": [
+     411,
+     78,
+     90,
+     543,
+     322,
+     198,
+     700
+    ],
+    "Seuil_auto_lumi": 316.8,
+    "Ratio_local": [
+     0.5,
+     0.06,
+     0.28,
+     0.16
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 5,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     737,
+     78,
+     477,
+     1121,
+     516,
+     198,
+     1111
+    ],
+    "avec": 0,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     532,
+     517,
+     0,
+     0,
+     67,
+     0
+    ],
+    "Einat_1": [
+     395,
+     267,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     379,
+     92,
+     398,
+     7,
+     195,
+     0
+    ],
+    "Seuil_auto_lumi": 441.7,
+    "Ratio_local": [
+     0.25,
+     0.37,
+     0.38
+    ],
+    "Ratio_ecl_nat": [
+     0.75,
+     0,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 0.5675,
+    "Taux_fond_local": 0.0625,
+    "Taux_pas_eclnat": 0.37,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1306,
+     876,
+     398,
+     7,
+     262,
+     0
+    ],
+    "avec": 2,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     698,
+     0,
+     510,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     108,
+     0,
+     91,
+     0
+    ],
+    "Einat_2": [
+     663,
+     0,
+     413,
+     0,
+     472,
+     676
+    ],
+    "Seuil_auto_lumi": 378.5,
+    "Ratio_local": [
+     0.02,
+     0.17,
+     0.51,
+     0.3
+    ],
+    "Ratio_ecl_nat": [
+     0.8,
+     0.3,
+     0.8,
+     0.8
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.715,
+    "Taux_fond_local": 0.285,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     663,
+     0,
+     1219,
+     0,
+     1073,
+     676
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     520,
+     625,
+     0,
+     0,
+     534,
+     213,
+     0,
+     0,
+     146,
+     335
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     227,
+     0,
+     0,
+     472
+    ],
+    "Einat_2": [
+     452,
+     471,
+     109,
+     0,
+     109,
+     514,
+     257,
+     0,
+     566,
+     368
+    ],
+    "Seuil_auto_lumi": 397.8,
+    "Ratio_local": [
+     0.45,
+     0.29,
+     0.26
+    ],
+    "Ratio_ecl_nat": [
+     0.4,
+     0.75,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 5,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 83.33333333333333,
+    "Taux_eclnat": 0.6575,
+    "Taux_fond_local": 0.3425,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     972,
+     1096,
+     109,
+     0,
+     643,
+     727,
+     484,
+     0,
+     712,
+     1175
+    ],
+    "avec": 3,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     264,
+     0,
+     181,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     302,
+     0,
+     0
+    ],
+    "Einat_2": [
+     431,
+     580,
+     71,
+     180,
+     189
+    ],
+    "Seuil_auto_lumi": 287.4,
+    "Ratio_local": [
+     0.23,
+     0.77
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     695,
+     580,
+     554,
+     180,
+     189
+    ],
+    "avec": 2,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     451,
+     292,
+     117
+    ],
+    "Einat_1": [
+     0,
+     360,
+     0,
+     0,
+     0,
+     384,
+     0
+    ],
+    "Einat_2": [
+     0,
+     516,
+     171,
+     0,
+     273,
+     265,
+     258
+    ],
+    "Seuil_auto_lumi": 494.9,
+    "Ratio_local": [
+     0.15,
+     0.28,
+     0.41,
+     0.16
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 60,
+    "Taux_eclnat": 0.28,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0.72,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     876,
+     171,
+     0,
+     724,
+     941,
+     375
+    ],
+    "avec": 1,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     484,
+     0,
+     162,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     175
+    ],
+    "Einat_2": [
+     72,
+     487,
+     500,
+     347,
+     168
+    ],
+    "Seuil_auto_lumi": 113.3,
+    "Ratio_local": [
+     0.14,
+     0.13,
+     0.73
+    ],
+    "Ratio_ecl_nat": [
+     0.5,
+     0.3,
+     0.8
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.693,
+    "Taux_fond_local": 0.307,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     556,
+     487,
+     662,
+     347,
+     343
+    ],
+    "avec": 3,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     181,
+     232,
+     696,
+     0,
+     467,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     192,
+     280,
+     609,
+     506,
+     407,
+     420
+    ],
+    "Seuil_auto_lumi": 202.3,
+    "Ratio_local": [
+     0.02,
+     0.08,
+     0.9
+    ],
+    "Ratio_ecl_nat": [
+     0.3,
+     0.3,
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 6,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.48,
+    "Taux_fond_local": 0.52,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     373,
+     512,
+     1305,
+     506,
+     874,
+     420
+    ],
+    "avec": 3,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     548,
+     288,
+     0,
+     247
+    ],
+    "Seuil_auto_lumi": 176.1,
+    "Ratio_local": [
+     0.15,
+     0.17,
+     0.68
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     548,
+     288,
+     0,
+     247
+    ],
+    "avec": 0,
+    "partiel": 3
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     375
+    ],
+    "Einat_2": [
+     400,
+     0,
+     191
+    ],
+    "Seuil_auto_lumi": 320.8,
+    "Ratio_local": [
+     0.19,
+     0.27,
+     0.26,
+     0.28
+    ],
+    "Ratio_ecl_nat": [
+     0.5,
+     0.5,
+     0.5,
+     0.3
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.444,
+    "Taux_fond_local": 0.556,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     400,
+     0,
+     566
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     21,
+     147,
+     0,
+     360,
+     0,
+     0,
+     0,
+     508,
+     276,
+     287,
+     427,
+     111
+    ],
+    "Einat_1": [
+     356,
+     193,
+     0,
+     0,
+     0,
+     138,
+     0,
+     142,
+     0,
+     0,
+     122,
+     0
+    ],
+    "Einat_2": [
+     233,
+     636,
+     0,
+     663,
+     0,
+     373,
+     528,
+     266,
+     126,
+     184,
+     135,
+     247
+    ],
+    "Seuil_auto_lumi": 170.8,
+    "Ratio_local": [
+     0.19,
+     0.66,
+     0.04,
+     0.11
+    ],
+    "Ratio_ecl_nat": [
+     0.3,
+     0.5,
+     0.8,
+     0.8
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 7,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.507,
+    "Taux_fond_local": 0.493,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     610,
+     976,
+     0,
+     1023,
+     0,
+     511,
+     528,
+     916,
+     402,
+     471,
+     684,
+     358
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "Einat_0": [
+     691,
+     0,
+     0,
+     66,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     112,
+     154,
+     203,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     105,
+     446,
+     0,
+     356,
+     118,
+     357,
+     0,
+     613,
+     0
+    ],
+    "Seuil_auto_lumi": 468.3,
+    "Ratio_local": [
+     0.05,
+     0.3,
+     0.64,
+     0.01
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     796,
+     446,
+     0,
+     534,
+     272,
+     560,
+     0,
+     613,
+     0
+    ],
+    "avec": 4,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     275,
+     429,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     507,
+     0,
+     0,
+     326,
+     60,
+     18,
+     0
+    ],
+    "Seuil_auto_lumi": 366.1,
+    "Ratio_local": [
+     0.4,
+     0.25,
+     0.17,
+     0.18
+    ],
+    "Ratio_ecl_nat": [
+     0.5,
+     0.3,
+     0.3,
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 75,
+    "Taux_eclnat": 0.416,
+    "Taux_fond_local": 0.584,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     507,
+     0,
+     0,
+     601,
+     489,
+     18,
+     0
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     373,
+     0,
+     0,
+     191
+    ],
+    "Einat_1": [
+     475,
+     0,
+     0,
+     0,
+     82
+    ],
+    "Einat_2": [
+     169,
+     316,
+     196,
+     0,
+     568
+    ],
+    "Seuil_auto_lumi": 489.3,
+    "Ratio_local": [
+     0.23,
+     0.59,
+     0.05,
+     0.13
+    ],
+    "Ratio_ecl_nat": [
+     0.4,
+     0.75,
+     0,
+     0.75
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.632,
+    "Taux_fond_local": 0.318,
+    "Taux_pas_eclnat": 0.05,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     644,
+     689,
+     196,
+     0,
+     841
+    ],
+    "avec": 3,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     640,
+     192,
+     0,
+     0,
+     411,
+     100,
+     0,
+     436,
+     136,
+     7,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     45,
+     0,
+     0,
+     0,
+     138,
+     0,
+     0,
+     231,
+     161
+    ],
+    "Einat_2": [
+     441,
+     259,
+     492,
+     193,
+     187,
+     353,
+     585,
+     5,
+     71,
+     425,
+     477
+    ],
+    "Seuil_auto_lumi": 467.2,
+    "Ratio_local": [
+     0.31,
+     0.23,
+     0.1,
+     0.36
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 3,
+    "Nbh_ecl_non_aut": 5,
+    "Taux_occ_einat_sup": 50,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1081,
+     451,
+     537,
+     193,
+     598,
+     453,
+     723,
+     441,
+     207,
+     663,
+     638
+    ],
+    "avec": 0,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     408,
+     0,
+     0,
+     556,
+     600,
+     0,
+     0,
+     0,
+     0,
+     472
+    ],
+    "Einat_1": [
+     0,
+     363,
+     0,
+     0,
+     0,
+     0,
+     134,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     429,
+     272,
+     0,
+     92,
+     652,
+     496,
+     0,
+     0,
+     0,
+     0,
+     125
+    ],
+    "Seuil_auto_lumi": 377,
+    "Ratio_local": [
+     0.16,
+     0.31,
+     0.53
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 5,
+    "Taux_occ_einat_sup": 75,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     792,
+     680,
+     0,
+     92,
+     1208,
+     1230,
+     0,
+     0,
+     0,
+     0,
+     597
+    ],
+    "avec": 3,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 396.8,
+    "Ratio_local": [
+     0.03,
+     0.97
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 0,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 0,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     35,
+     454
+    ],
+    "Einat_1": [
+     0,
+     0,
+     393,
+     0
+    ],
+    "Einat_2": [
+     0,
+     0,
+     132,
+     334
+    ],
+    "Seuil_auto_lumi": 444.4,
+    "Ratio_local": [
+     0.87,
+     0.13
+    ],
+    "Ratio_ecl_nat": [
+     0.4,
+     0.75
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.4455,
+    "Taux_fond_local": 0.5545,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     0,
+     560,
+     788
+    ],
+    "avec": 2,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     684
+    ],
+    "Seuil_auto_lumi": 347.5,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.5,
+    "Taux_fond_local": 0.5,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     684
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     428,
+     0,
+     319,
+     0,
+     0,
+     461,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     132,
+     0,
+     0,
+     453,
+     0,
+     0,
+     405
+    ],
+    "Einat_2": [
+     595,
+     289,
+     0,
+     387,
+     0,
+     50,
+     246,
+     0,
+     0,
+     71
+    ],
+    "Seuil_auto_lumi": 137.1,
+    "Ratio_local": [
+     0.97,
+     0.03
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0.75
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 2,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 5,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.9925,
+    "Taux_fond_local": 0.0075,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     595,
+     717,
+     0,
+     838,
+     0,
+     50,
+     1160,
+     0,
+     0,
+     476
+    ],
+    "avec": 2,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     465,
+     595,
+     393,
+     0,
+     0,
+     0,
+     0,
+     298,
+     654,
+     539,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     75,
+     62,
+     447,
+     0,
+     0,
+     169,
+     0,
+     227,
+     537,
+     697,
+     574
+    ],
+    "Seuil_auto_lumi": 457.9,
+    "Ratio_local": [
+     0.03,
+     0.36,
+     0.61
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     1,
+     0.4
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 4,
+    "Taux_occ_einat_sup": 75,
+    "Taux_eclnat": 0.604,
+    "Taux_fond_local": 0.366,
+    "Taux_pas_eclnat": 0.03,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     540,
+     657,
+     840,
+     0,
+     0,
+     169,
+     0,
+     525,
+     1191,
+     1236,
+     574
+    ],
+    "avec": 2,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0,
+     572,
+     0,
+     0,
+     493,
+     0,
+     0,
+     0,
+     83,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     56,
+     0,
+     0
+    ],
+    "Einat_2": [
+     217,
+     0,
+     134,
+     69,
+     15,
+     454,
+     0,
+     160,
+     574,
+     464,
+     476,
+     0
+    ],
+    "Seuil_auto_lumi": 407.7,
+    "Ratio_local": [
+     0.63,
+     0.23,
+     0.03,
+     0.11
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 2,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 5,
+    "Taux_occ_einat_sup": 60,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     217,
+     0,
+     714,
+     69,
+     15,
+     947,
+     0,
+     160,
+     574,
+     603,
+     476,
+     0
+    ],
+    "avec": 0,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "Einat_0": [
+     159,
+     0,
+     28,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     345,
+     0,
+     0
+    ],
+    "Einat_2": [
+     380,
+     0,
+     309,
+     524,
+     647,
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 226.3,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     539,
+     0,
+     337,
+     524,
+     992,
+     0,
+     0
+    ],
+    "avec": 0,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0
+    ],
+    "Einat_1": [
+     181,
+     0
+    ],
+    "Einat_2": [
+     532,
+     0
+    ],
+    "Seuil_auto_lumi": 314.8,
+    "Ratio_local": [
+     0.71,
+     0.29
+    ],
+    "Ratio_ecl_nat": [
+     0.8,
+     0.5
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.713,
+    "Taux_fond_local": 0.287,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     713,
+     0
+    ],
+    "avec": 2,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     647
+    ],
+    "Einat_1": [
+     88
+    ],
+    "Einat_2": [
+     316
+    ],
+    "Seuil_auto_lumi": 272.7,
+    "Ratio_local": [
+     0.91,
+     0.09
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 0,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.91,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0.09,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     1051
+    ],
+    "avec": 1,
+    "partiel": 1
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Einat_0": [
+     63,
+     22,
+     0,
+     0,
+     149,
+     70,
+     0,
+     0,
+     157
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     188,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     203,
+     386,
+     0,
+     405,
+     89,
+     423,
+     0,
+     0,
+     686
+    ],
+    "Seuil_auto_lumi": 131.6,
+    "Ratio_local": [
+     0.19,
+     0.26,
+     0.2,
+     0.35
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 5,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     266,
+     408,
+     0,
+     593,
+     238,
+     493,
+     0,
+     0,
+     843
+    ],
+    "avec": 4,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "Jour_astro": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     288,
+     0,
+     0,
+     34
+    ],
+    "Einat_2": [
+     0,
+     595,
+     650,
+     598,
+     46,
+     246,
+     343,
+     279
+    ],
+    "Seuil_auto_lumi": 331.2,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 3,
+    "Nbh_occ_Einat_inf": 2,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 60,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     0,
+     595,
+     650,
+     598,
+     334,
+     246,
+     343,
+     313
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "Einat_0": [
+     308,
+     0,
+     0,
+     82,
+     29,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     75,
+     0,
+     472,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     587,
+     544,
+     86,
+     626,
+     436,
+     188,
+     438,
+     0
+    ],
+    "Seuil_auto_lumi": 121.4,
+    "Ratio_local": [
+     0.16,
+     0.48,
+     0.21,
+     0.15
+    ],
+    "Ratio_ecl_nat": [
+     0.5,
+     0.8,
+     0.5,
+     0.3
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 3,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0.614,
+    "Taux_fond_local": 0.386,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     970,
+     544,
+     558,
+     708,
+     465,
+     188,
+     438,
+     0
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     565,
+     630,
+     0,
+     0,
+     0
+    ],
+    "Seuil_auto_lumi": 239.5,
+    "Ratio_local": [
+     0.87,
+     0.13
+    ],
+    "Ratio_ecl_nat": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 3,
+    "Nbh_occ_Einat_sup": 1,
+    "Nbh_occ_Einat_inf": 0,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 100,
+    "Taux_eclnat": 0,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 1,
+    "Grp_sans_acces": 1,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     565,
+     630,
+     0,
+     0,
+     0
+    ],
+    "avec": 0,
+    "partiel": 2
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     487,
+     0,
+     243,
+     0,
+     0,
+     466,
+     467,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     94,
+     0,
+     0,
+     0,
+     0,
+     8
+    ],
+    "Einat_2": [
+     33,
+     0,
+     595,
+     0,
+     0,
+     231,
+     90,
+     173
+    ],
+    "Seuil_auto_lumi": 272.8,
+    "Ratio_local": [
+     0.08,
+     0.61,
+     0.17,
+     0.14
+    ],
+    "Ratio_ecl_nat": [
+     0.3,
+     0.5,
+     0.3,
+     0.8
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 1,
+    "Nbh_occ_Einat_sup": 4,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 2,
+    "Taux_occ_einat_sup": 80,
+    "Taux_eclnat": 0.492,
+    "Taux_fond_local": 0.508,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 1,
+    "Grp_acces_total": 0
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     520,
+     0,
+     932,
+     0,
+     0,
+     697,
+     557,
+     181
+    ],
+    "avec": 4,
+    "partiel": 4
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     587,
+     598,
+     673,
+     0,
+     0,
+     655,
+     0
+    ],
+    "Einat_1": [
+     0,
+     326,
+     0,
+     0,
+     0,
+     182,
+     0,
+     0,
+     290
+    ],
+    "Einat_2": [
+     233,
+     509,
+     32,
+     22,
+     519,
+     700,
+     171,
+     196,
+     144
+    ],
+    "Seuil_auto_lumi": 200.4,
+    "Ratio_local": [
+     0.17,
+     0.32,
+     0.33,
+     0.18
+    ],
+    "Ratio_ecl_nat": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0,
+    "Nbh_occ_Einat_sup": 7,
+    "Nbh_occ_Einat_inf": 1,
+    "Nbh_ecl_non_aut": 1,
+    "Taux_occ_einat_sup": 87.5,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     233,
+     835,
+     619,
+     620,
+     1192,
+     882,
+     171,
+     851,
+     434
+    ],
+    "avec": 4,
+    "partiel": 0
+   }
+  }
+ ]
+}

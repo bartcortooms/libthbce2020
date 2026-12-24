@@ -1,6 +1,6 @@
 id: gas-radiator
 title: Gas radiator, gas stove, radiant tube or radiant panel
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,8 +19,8 @@ how_to_use: >
   Q_fou goes back to generation-control as Q_fou_1 in the next hour. phi_vc and Q_cef_1_50 go to generation-totals. Q_cef_1_engen goes to energy-use-of-a-zone-or-building, as gas for heating. It is on the lower heating value (PCI).
   Efficiencies are in percent of the lower heating value here (Table 123, p. 712): 84 and not 0.84.
   P_ngen is the power of one appliance, and R_dim counts them. The default efficiency depends on the power of one, so do not add up their powers, as generation-control says for electric heaters. Q_req and the results in Wh are for all of them.
-  emitter-shares-with-a-stove finds which part of the heating falls to a gas stove.
-  Left out: gas water heaters, which are in gas-water-heater, and warm-air heaters (types 106 and 107).
+  emitter-shares-with-a-stove finds which part of the heating falls to a gas stove. Open fires and decorative appliances are excluded there (p. 535).
+  Left out: gas water heaters, which are in gas-water-heater, and warm-air heaters (types 106 and 107), which are in warm-air-heater.
   Without hot water the whole hour is there for heating, so Rpuis_dispo of Eqs. 1137 and 1156 is 1 (p. 677).
 
 constants:
@@ -50,7 +50,7 @@ inputs:
   Waux_nom_saisi: { unit: W, meaning: 'electric power at nominal power as measured. Table 123 (p. 712) gives it in Wh, for an hour. No effect with the status default' }
   Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest, and content-of-the-power-at-rest of boiler-performance for what it contains' }
   P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
-  Q_req: { unit: Wh, from: generation-control, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eq. 1026, p. 677)' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eqs. 1014 and 1026, pp. 673 and 677), or in a cascade what the heater before could not give' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554)' }
 
 tables:
@@ -121,7 +121,7 @@ outputs: [R_pn, Waux_nom, f_maj, Q_fou, Q_rest, tau_charge, eta_eff, Q_cons, W_a
 
 readings:
   percent-in-the-test:
-    kind: error
+    kind: wording
     question: Is the efficiency divided by 100 before it is compared with 1?
     where: Eq. 1120, p. 716, with Table 123, pp. 712 and 713
     options:
@@ -133,9 +133,12 @@ readings:
         says: No. Every appliance is then refused.
         effect: as-printed
     chosen: percent
-    because: Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 80 the printed quotient is 72, and no appliance would pass.
+    because: >
+      Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). With the number the equation is
+      right as printed. The formulas and the defaults here use percent, so it is divided first. With 80 in place of 0.80 the quotient would be 72, and no
+      appliance would pass.
     in_2012: Eq. 1116, p. 682, prints the same quotient.
-    status: No official answer known.
+    status: 'Table 123 (p. 713) settles it.'
   efficiency-of-exactly-100:
     kind: contradiction
     question: Is an efficiency of exactly 100 % on the higher heating value refused?
@@ -227,7 +230,7 @@ readings:
     in_2012: Table 121, p. 701, is the same.
     status: The text itself settles it.
   default-better-than-declared:
-    kind: gap
+    kind: wording
     question: May the default be used when a declared value, multiplied by 0.8, is worse?
     where: The four ways, pp. 719–720
     options:
@@ -239,7 +242,7 @@ readings:
         in: caller
     chosen: as-the-status-says
     because: Page 716 gives the default to a value that is not known. The page does not say what to do if the information makes the result worse. boiler-performance chooses the same. The input decides, so no formula changes.
-    status: No official answer known.
+    status: 'Page 716 settles it: a default is for an unknown characteristic.'
   missing-default-electricity:
     kind: gap
     question: What is the default electric power of a radiant tube without a fan, or of a radiant panel?
@@ -328,7 +331,7 @@ readings:
     in_2012: Section 10.18.3, pp. 700–702, has no such sentence.
     status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
   outside-the-season:
-    kind: gap
+    kind: wording
     question: What does the appliance use outside the heating season?
     where: Eq. 1156, p. 724, with p. 677
     options:

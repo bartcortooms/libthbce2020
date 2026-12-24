@@ -1,0 +1,5137 @@
+{
+ "component": "cooling-season-of-an-air-unit",
+ "version": "0.2.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-direct-on",
+   "origin": "independent-reading",
+   "why": "on, no limit",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 29,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     24.0
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.0105
+    ]
+   },
+   "expect": {
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-direct-limited",
+   "origin": "independent-reading",
+   "why": "limited by Eqs 551-553",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 29,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     24.0
+    ],
+    "omega_i_fin": [
+     0.012,
+     0.0115
+    ]
+   },
+   "expect": {
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-direct-group-too-humid",
+   "origin": "independent-reading",
+   "why": "one group, above 70 %",
+   "given": {
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_moy": 29,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0
+    ],
+    "omega_i_fin": [
+     0.0145
+    ]
+   },
+   "expect": {
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-direct-two-groups-one-too-humid",
+   "origin": "independent-reading",
+   "why": "two groups, the second above 70 %",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 29,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     24.0
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.0145
+    ]
+   },
+   "expect": {
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-direct-air-above-limit",
+   "origin": "independent-reading",
+   "why": "air already more humid than eta*omega_sat: Eq.554 cannot be reached",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 29,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     24.0
+    ],
+    "omega_i_fin": [
+     0.012,
+     0.0115
+    ]
+   },
+   "expect": {
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-one-in-season-direct",
+   "origin": "independent-reading",
+   "why": "no cooled group; only one group in its own season (411); the means disagree",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 21.75,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0,
+     21.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-uncooled-one-in-season-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "no cooled group; only one group in its own season (411); the means disagree",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 21.75,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0,
+     21.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-one-in-season-direct-one-group",
+   "origin": "independent-reading",
+   "why": "no cooled group; only one group in its own season (411); the means disagree",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 21.75,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0,
+     21.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-one-in-season-indirect",
+   "origin": "independent-reading",
+   "why": "no cooled group; only one group in its own season (411); the means disagree",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 21.75,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0,
+     21.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-uncooled-one-in-season-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "no cooled group; only one group in its own season (411); the means disagree",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 21.75,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0,
+     21.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-one-in-season-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "no cooled group; only one group in its own season (411); the means disagree",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 21.75,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     24.0,
+     21.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-both-direct",
+   "origin": "independent-reading",
+   "why": "no cooled group, clearly warm",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-both-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "no cooled group, clearly warm",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-both-direct-one-group",
+   "origin": "independent-reading",
+   "why": "no cooled group, clearly warm",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-both-indirect",
+   "origin": "independent-reading",
+   "why": "no cooled group, clearly warm",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-both-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "no cooled group, clearly warm",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-uncooled-both-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "no cooled group, clearly warm",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-cooled-not-in-season-direct",
+   "origin": "independent-reading",
+   "why": "one cooled group: Aut_fr,eff=0 although the uncooled group is in its own season (410)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-cooled-not-in-season-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "one cooled group: Aut_fr,eff=0 although the uncooled group is in its own season (410)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-cooled-not-in-season-direct-one-group",
+   "origin": "independent-reading",
+   "why": "one cooled group: Aut_fr,eff=0 although the uncooled group is in its own season (410)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-cooled-not-in-season-indirect",
+   "origin": "independent-reading",
+   "why": "one cooled group: Aut_fr,eff=0 although the uncooled group is in its own season (410)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-cooled-not-in-season-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "one cooled group: Aut_fr,eff=0 although the uncooled group is in its own season (410)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-cooled-not-in-season-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "one cooled group: Aut_fr,eff=0 although the uncooled group is in its own season (410)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-stronger-ventilation-direct",
+   "origin": "independent-reading",
+   "why": "surventilation active",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-stronger-ventilation-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "surventilation active",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-stronger-ventilation-direct-one-group",
+   "origin": "independent-reading",
+   "why": "surventilation active",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-stronger-ventilation-indirect",
+   "origin": "independent-reading",
+   "why": "surventilation active",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-stronger-ventilation-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "surventilation active",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-stronger-ventilation-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "surventilation active",
+   "given": {
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_eff": 0,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 24.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     25.0,
+     23.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-base-below-22-direct",
+   "origin": "independent-reading",
+   "why": "entered base 20, below the conventional minimum",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 20.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     21.5,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-base-below-22-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "entered base 20, below the conventional minimum",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 20.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     21.5,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-base-below-22-direct-one-group",
+   "origin": "independent-reading",
+   "why": "entered base 20, below the conventional minimum",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 20.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     21.5,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-base-below-22-indirect",
+   "origin": "independent-reading",
+   "why": "entered base 20, below the conventional minimum",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 20.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     21.5,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-base-below-22-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "entered base 20, below the conventional minimum",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 20.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     21.5,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-base-below-22-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "entered base 20, below the conventional minimum",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 20.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     21.5,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-exactly-base-direct",
+   "origin": "independent-reading",
+   "why": "mean equal to the base: strict >",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.0,
+     23.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-exactly-base-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "mean equal to the base: strict >",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.0,
+     23.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-exactly-base-direct-one-group",
+   "origin": "independent-reading",
+   "why": "mean equal to the base: strict >",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.0,
+     23.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 0
+   }
+  },
+  {
+   "id": "reader-season-exactly-base-indirect",
+   "origin": "independent-reading",
+   "why": "mean equal to the base: strict >",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.0,
+     23.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-exactly-base-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "mean equal to the base: strict >",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.0,
+     23.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-exactly-base-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "mean equal to the base: strict >",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.0,
+     23.0
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 0
+   }
+  },
+  {
+   "id": "reader-season-mixed-seasons-direct",
+   "origin": "independent-reading",
+   "why": "both seasons on the same day (one group heated, one cooled)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 22.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.5,
+     22.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-mixed-seasons-direct-plain-mean",
+   "origin": "independent-reading",
+   "why": "both seasons on the same day (one group heated, one cooled)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 22.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.5,
+     22.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-mixed-seasons-direct-one-group",
+   "origin": "independent-reading",
+   "why": "both seasons on the same day (one group heated, one cooled)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 22.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.5,
+     22.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_direct": 1
+   }
+  },
+  {
+   "id": "reader-season-mixed-seasons-indirect",
+   "origin": "independent-reading",
+   "why": "both seasons on the same day (one group heated, one cooled)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 22.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.5,
+     22.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-mixed-seasons-indirect-plain-mean",
+   "origin": "independent-reading",
+   "why": "both seasons on the same day (one group heated, one cooled)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 22.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.5,
+     22.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "plain-mean"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "reader-season-mixed-seasons-indirect-one-group",
+   "origin": "independent-reading",
+   "why": "both seasons on the same day (one group heated, one cooled)",
+   "given": {
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_eff": 1,
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_moy": 22.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "theta_i_fin": [
+     23.5,
+     22.5
+    ],
+    "omega_i_fin": [
+     0.008,
+     0.008
+    ]
+   },
+   "readings": {
+    "mean-of-the-groups": "one-group"
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab_indirect": 1
+   }
+  },
+  {
+   "id": "water-in-the-supply-air",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "water-in-the-stale-air",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "no-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "precooling-coil",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "1",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "no-group-is-cooled",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "no-group-is-cooled-nor-in-its-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "one-of-two-groups-is-cooled",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.5,
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "one-of-two-groups-in-its-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     25.5,
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 23,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "stronger-ventilation",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "stronger-ventilation-and-stale-air",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "rooms-too-cool",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 22.9,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "rooms-at-the-base",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 23,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "base-below-22",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 21.5,
+    "theta_i_base": 18,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "one-humid-group",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.5,
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.017
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-humid-group-and-water-in-the-stale-air",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.5,
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.017
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-cool-group",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.5,
+     20
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.007
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [],
+    "Aut_fr_pro": [],
+    "theta_i_fin": [],
+    "omega_i_fin": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coil-and-water",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "1",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coil-without-a-cooled-group",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "1",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0.5,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season-of-a-group",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0.5
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-status",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0.5,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.5
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-far-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 23,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     -236
+    ],
+    "omega_i_fin": [
+     0.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 29.3,
+    "theta_i_base": 19.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     18.8
+    ],
+    "omega_i_fin": [
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 31,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     30
+    ],
+    "omega_i_fin": [
+     0.0183
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 22.8,
+    "theta_i_base": 25.6,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     31.4,
+     27.7,
+     22.8
+    ],
+    "omega_i_fin": [
+     0.0149,
+     0.0174,
+     0.0173
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 25.6,
+    "dry": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 20.8,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     21.2
+    ],
+    "omega_i_fin": [
+     0.0174
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 21,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     18.9
+    ],
+    "omega_i_fin": [
+     0.0123
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 27.3,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 1,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     31.6
+    ],
+    "omega_i_fin": [
+     0.0094
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 23.8,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     24.9,
+     30.5
+    ],
+    "omega_i_fin": [
+     0.02,
+     0.0146
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 30.7,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     22.6
+    ],
+    "omega_i_fin": [
+     0.0108
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 19.1,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     31.3,
+     22.2,
+     19.8
+    ],
+    "omega_i_fin": [
+     0.016,
+     0.0063,
+     0.0164
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 24.7,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 1,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     19.9
+    ],
+    "omega_i_fin": [
+     0.0115
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 21.8,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "0",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     24.3,
+     27.8,
+     27.3
+    ],
+    "omega_i_fin": [
+     0.0043,
+     0.0178,
+     0.0149
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 19.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     23.2,
+     28.3
+    ],
+    "omega_i_fin": [
+     0.0081,
+     0.013
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     26.3
+    ],
+    "omega_i_fin": [
+     0.0043
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     28.7,
+     31.9
+    ],
+    "omega_i_fin": [
+     0.0121,
+     0.0161
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 20,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     20
+    ],
+    "omega_i_fin": [
+     0.0138
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 19.8,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     29.5,
+     19
+    ],
+    "omega_i_fin": [
+     0.0134,
+     0.0093
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 21.5,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     31.6
+    ],
+    "omega_i_fin": [
+     0.0192
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 21.1,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     22.8
+    ],
+    "omega_i_fin": [
+     0.0148
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 23.8,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     27.3,
+     26,
+     18.8
+    ],
+    "omega_i_fin": [
+     0.0109,
+     0.0128,
+     0.0075
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 27.3,
+    "theta_i_base": 24.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     30.8,
+     27.7,
+     19.3
+    ],
+    "omega_i_fin": [
+     0.0082,
+     0.0151,
+     0.0171
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 24.5,
+    "dry": [
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25,
+    "theta_i_base": 18.6,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     19.2,
+     29.5,
+     27.7
+    ],
+    "omega_i_fin": [
+     0.0054,
+     0.0121,
+     0.0062
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 27.7,
+    "theta_i_base": 22.6,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     29.2,
+     31.6
+    ],
+    "omega_i_fin": [
+     0.009,
+     0.0158
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22.6,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 23.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     20.3,
+     25.3
+    ],
+    "omega_i_fin": [
+     0.0145,
+     0.0156
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 19.5,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     23.9
+    ],
+    "omega_i_fin": [
+     0.0083
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 27.7,
+    "theta_i_base": 22.6,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     28.4,
+     27.6
+    ],
+    "omega_i_fin": [
+     0.0186,
+     0.0185
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22.6,
+    "dry": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 22.4,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     30.3
+    ],
+    "omega_i_fin": [
+     0.0167
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 26.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     27.8,
+     25.9
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.008
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 20.4,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     26.3
+    ],
+    "omega_i_fin": [
+     0.0107
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 29.5,
+    "theta_i_base": 25.8,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "1",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     31.4,
+     18.6,
+     27.4
+    ],
+    "omega_i_fin": [
+     0.0154,
+     0.0089,
+     0.016
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 25.8,
+    "dry": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 22.5,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "1",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     23.2,
+     31.6,
+     31.7
+    ],
+    "omega_i_fin": [
+     0.0152,
+     0.0178,
+     0.0078
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     0,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 26,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     25.3
+    ],
+    "omega_i_fin": [
+     0.0093
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 19.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     23.6,
+     20.8,
+     21.7
+    ],
+    "omega_i_fin": [
+     0.0079,
+     0.0117,
+     0.0134
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 28.5,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     31.1,
+     22.7
+    ],
+    "omega_i_fin": [
+     0.018,
+     0.0054
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 26.4,
+    "theta_i_base": 24.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     23.8,
+     31.4
+    ],
+    "omega_i_fin": [
+     0.0197,
+     0.0196
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 24.5,
+    "dry": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 19.4,
+    "theta_i_base": 24.2,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     24.4
+    ],
+    "omega_i_fin": [
+     0.0159
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 24.2,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 23.2,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     25.4
+    ],
+    "omega_i_fin": [
+     0.0122
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 30.4,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     26.9
+    ],
+    "omega_i_fin": [
+     0.0088
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 24.6,
+    "theta_i_base": 23.7,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     31.4
+    ],
+    "omega_i_fin": [
+     0.0133
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 23.7,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 28.4,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     19.3,
+     24.1
+    ],
+    "omega_i_fin": [
+     0.0129,
+     0.0197
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 26.1,
+    "theta_i_base": 19.2,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     23.9
+    ],
+    "omega_i_fin": [
+     0.0097
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.4,
+    "theta_i_base": 24.6,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     24.5
+    ],
+    "omega_i_fin": [
+     0.0065
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 24.6,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 23.7,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     20
+    ],
+    "omega_i_fin": [
+     0.0123
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 22.7,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     24.3,
+     25.8
+    ],
+    "omega_i_fin": [
+     0.0153,
+     0.0078
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 28.5,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     28.6,
+     24.8
+    ],
+    "omega_i_fin": [
+     0.0106,
+     0.0061
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 27.7,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "none",
+    "Is_prefroid": "1",
+    "Is_climatise": [
+     "0",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     26,
+     26.9
+    ],
+    "omega_i_fin": [
+     0.0121,
+     0.0099
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 25.5,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     29.8
+    ],
+    "omega_i_fin": [
+     0.0064
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 27.7,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 1,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     29,
+     31.7
+    ],
+    "omega_i_fin": [
+     0.0091,
+     0.0151
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 26.5,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     18.4
+    ],
+    "omega_i_fin": [
+     0.0156
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 26.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     27.5
+    ],
+    "omega_i_fin": [
+     0.0081
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 24.5,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     29.3,
+     24.6
+    ],
+    "omega_i_fin": [
+     0.012,
+     0.0074
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 26.2,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     20.9
+    ],
+    "omega_i_fin": [
+     0.0047
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 29.9,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     27.1
+    ],
+    "omega_i_fin": [
+     0.0083
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 19.1,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1",
+     "1"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     31.5,
+     19.5
+    ],
+    "omega_i_fin": [
+     0.0109,
+     0.0199
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 23.8,
+    "theta_i_base": 19.6,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     25.9,
+     20.9,
+     18.6
+    ],
+    "omega_i_fin": [
+     0.0134,
+     0.0113,
+     0.0055
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 27.5,
+    "theta_i_base": 26.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     21.5
+    ],
+    "omega_i_fin": [
+     0.0173
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 1,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 26.5,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 21.3,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     27.1,
+     25.4,
+     27.6
+    ],
+    "omega_i_fin": [
+     0.0125,
+     0.0148,
+     0.0068
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 20,
+    "theta_i_base": 20.2,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     28.3,
+     25.9,
+     26.3
+    ],
+    "omega_i_fin": [
+     0.0189,
+     0.0148,
+     0.0049
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 23.9,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     24.4
+    ],
+    "omega_i_fin": [
+     0.0174
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 24.4,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "1",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     28.7,
+     28.5,
+     30.9
+    ],
+    "omega_i_fin": [
+     0.0064,
+     0.0165,
+     0.0066
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 28.2,
+    "theta_i_base": 22,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     19.8,
+     24.5
+    ],
+    "omega_i_fin": [
+     0.0087,
+     0.0059
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 1,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 1
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 26.1,
+    "theta_i_base": 21.9,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     25.9
+    ],
+    "omega_i_fin": [
+     0.0065
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 19.8,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "indirect",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     28.3
+    ],
+    "omega_i_fin": [
+     0.0112
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 20.4,
+    "theta_i_base": 20,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     30
+    ],
+    "omega_i_fin": [
+     0.0109
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 21.4,
+    "theta_i_base": 26.9,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     1,
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     20.4,
+     27.4,
+     29
+    ],
+    "omega_i_fin": [
+     0.0078,
+     0.0066,
+     0.0163
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 26.9,
+    "dry": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 0,
+    "theta_i_moy": 25.1,
+    "theta_i_base": 25.5,
+    "i_rafnoc_active": 0,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0",
+     "0",
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     31.8,
+     28.8,
+     31.5
+    ],
+    "omega_i_fin": [
+     0.0115,
+     0.0085,
+     0.009
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 25.5,
+    "dry": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 27.8,
+    "theta_i_base": 21.8,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "0"
+    ],
+    "Aut_fr_pro": [
+     0
+    ],
+    "theta_i_fin": [
+     24.2
+    ],
+    "omega_i_fin": [
+     0.0073
+    ]
+   },
+   "expect": {
+    "Aut_fr": 0,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 0,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Aut_fr_eff": 1,
+    "theta_i_moy": 28,
+    "theta_i_base": 20.3,
+    "i_rafnoc_active": 1,
+    "type_ete": "direct",
+    "Is_prefroid": "0",
+    "Is_climatise": [
+     "1"
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "theta_i_fin": [
+     28.6
+    ],
+    "omega_i_fin": [
+     0.0064
+    ]
+   },
+   "expect": {
+    "Aut_fr": 1,
+    "Aut_adiab": 0,
+    "Aut_adiab_indirect": 0,
+    "Aut_adiab_direct": 0
+   },
+   "intermediate": {
+    "climatised": 1,
+    "theta_base": 22,
+    "dry": [
+     1
+    ]
+   }
+  }
+ ]
+}

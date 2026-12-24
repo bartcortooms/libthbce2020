@@ -15,6 +15,7 @@ import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
 import { fitFirstScreen, forgetWords } from './first-screen.ts'
 import { ownForm } from './own-form.ts'
+import { drawPlan } from './plan-editor.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, isNarrow, phone } from './screen.ts'
@@ -91,6 +92,13 @@ export function renderStage() {
   document.body.dataset.near = String(state.near)
   root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)
+  document.body.dataset.drawing = String(state.describing && state.drawing)
+  if (state.describing && state.drawing) {
+    leave()
+    root.style.minHeight = ''
+    drawPlan(root)
+    return renderYear()
+  }
   if (state.describing) {
     leave()
     const form = ownForm()
@@ -172,7 +180,9 @@ export function renderStage() {
   if (state.near || !fitFirstScreen(root)) steady(root)
 }
 
-let leaving: ReturnType<typeof setTimeout> | undefined
+let leaving: ReturnType<typeof setTimeout> | undefined, coming: ReturnType<typeof setTimeout> | undefined
+/** A year that is there within this time changes the figures without a flicker. */
+const patience = 500
 /** Each figure is a calculation of its own: the line in its tab fills while it is made. See `.tab::after`. */
 function showWork() {
   const { dataset } = document.body
@@ -180,11 +190,21 @@ function showWork() {
   if (state.busy) {
     clearTimeout(leaving)
     leaving = undefined
-    dataset.work = 'on'
-  } else if (dataset.work === 'on') {
+    if (dataset.work !== 'on') coming ??= setTimeout(renderSlow, patience)
+    return
+  }
+  clearTimeout(coming)
+  coming = undefined
+  if (dataset.work === 'on') {
     dataset.work = 'done'
     leaving = setTimeout(() => delete dataset.work, 600)
   }
+}
+function renderSlow() {
+  coming = undefined
+  if (!state.busy) return
+  document.body.dataset.work = 'on'
+  renderBusy()
 }
 /** The strip over the picture while it does not match the settings beside it. */
 export function renderBusy() {
@@ -194,19 +214,24 @@ export function renderBusy() {
     known = Boolean(ahead())
   document.body.dataset.ahead = String(known)
   document.body.dataset.stale = String(late)
+  document.body.dataset.pale = String(late && (!state.busy || document.body.dataset.work === 'on'))
   root.hidden = !late
   root.classList.toggle('still', !state.busy)
   if (!late) return root.replaceChildren()
   if (state.busy) {
-    const picture = known
-        ? L(
-            'Les chiffres sont ceux de la nouvelle maison, l’image est encore celle d’avant.',
-            'The figures are those of the new house, the picture is still the previous one.'
-          )
-        : L(
-            'L’image et les chiffres sont encore ceux d’avant.',
-            'The picture and figures are still the previous ones.'
-          ),
+    const picture = state.describing
+        ? known
+          ? ''
+          : L('Les chiffres sont encore ceux d’avant.', 'The figures are still the previous ones.')
+        : known
+          ? L(
+              'Les chiffres sont ceux de la nouvelle maison, l’image est encore celle d’avant.',
+              'The figures are those of the new house, the picture is still the previous one.'
+            )
+          : L(
+              'L’image et les chiffres sont encore ceux d’avant.',
+              'The picture and figures are still the previous ones.'
+            ),
       words = L('Calcul de l’année…', 'Calculating the year…')
     // Said once, and again when the figures come before the picture. The page shows it by what is pale.
     if (root.textContent === words + picture) return

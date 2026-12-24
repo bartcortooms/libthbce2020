@@ -68,8 +68,8 @@ inputs:
   own_dtheta_ext_int: { unit: K, meaning: 'own settings: how much cooler than the room it must be outside. May be negative' }
 
 state:
-  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
-  theta_op_2: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_1: { unit: degC, from: [group-heat-balance.theta_op_end, heating-and-cooling-need.theta], take: one, run: { group-heat-balance: real-power }, only_with: { group-heat-balance.theta_op_end: cooled-by-the-ground }, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_2: { unit: degC, from: [group-heat-balance.theta_op_end, heating-and-cooling-need.theta], take: one, run: { group-heat-balance: real-power }, only_with: { group-heat-balance.theta_op_end: cooled-by-the-ground }, collect: { own: temperature }, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_b_1: { unit: '1', from: window-opening.Rouv_b, meaning: 'opening of the window in the previous hour (Table 41, p. 258). Only options of the readings nights-and-absences and which-previous-opening use it', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
@@ -212,10 +212,11 @@ readings:
         effect: not-calculated
     chosen: by-the-direction
     because: >
-      The page prints a figure with arrows and no formula. Table 41 lists the temperature of two hours ago, which a rule by direction
-      needs. Eq. 104 (p. 117) prints this rule for buffer spaces, beside the same figure. This option and between-the-branches agree as long as the opening is updated every hour and the
-      four temperatures stay the same. They differ after a night, an absence or a change of season, when this one can leave the opening off both branches. The last option
-      has support too: Table 41 lists the occupation of the previous hour, and Eq. 104 prints a 0.5 whose condition is missing.
+      The page prints a figure with arrows and no formula. Table 41 lists the temperature of two hours ago, which a rule by direction needs. Eq. 104 (p.
+      117) prints this rule for buffer spaces, beside the same figure. This option and between-the-branches agree as long as the opening is updated every
+      hour and the four temperatures stay the same. They differ after a night, an absence or a change of season, when this one can leave the opening off
+      both branches. The last option has support too: Table 41 lists the occupation of the previous hour, and Eq. 104 prints a 0.5 whose condition is
+      missing. Eq. 427 (p. 367) has the same rule for the setpoint of an air handling unit, without a 0.5.
     in_2012: Eqs. 345 and 346, pp. 244–245, print the rule by direction, for the same figure. Eq. 345 has the half-open window after an absence, Eq. 346 for automatic windows has not.
     status: No official answer known for 2020. The previous official text prints the chosen rule, with the half-open window.
     doubt:
@@ -308,7 +309,8 @@ readings:
           Rouv_op_auto: "Rouv_op_auto_1 if main_seule == 1 else by_direction(theta_op_1, theta_op_2, Rouv_b_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)"
     chosen: by-room-temperature
     because: >
-      Figure 62 has the ratio by room temperature on its axis. Against it, the only previous opening that Table 41 describes is Rouv, although its symbol there bears the mark (h).
+      Figure 62 has the ratio by room temperature on its axis. Against it, the only previous opening that Table 41 describes is Rouv, although its symbol
+      there bears the mark (h). Eq. 104 for buffer spaces (p. 117) starts from its own previous value too, and not from the opening that results in the end.
     in_2012: Eqs. 345 and 346, pp. 244–245, use the previous ratio by room temperature. Eq. 351, p. 247, uses the previous Rouv, for the nights only.
     status: No official answer known for 2020. The previous official text prints the chosen option.
   start-or-end-of-the-hour:
@@ -359,7 +361,7 @@ readings:
       in occupied hours only, so the two differ only if the setpoint is reduced in such an hour.
     status: No official answer known.
   cooled-groups:
-    kind: gap
+    kind: contradiction
     question: Do the windows of a cooled group open during the cooling season?
     where: The hypotheses on p. 255, against Eqs. 240 and 246, pp. 260 and 264
     options:
@@ -377,9 +379,10 @@ readings:
     chosen: shut-in-the-cooling-season
     because: >
       Page 255 says that open windows and cooling do not go together, that a cooled building does not use them in the cooling season, and that Th-B is the
-      exception. The equations leave that out. The page does not name the indicator of the season. We take Aut_fr_pro, which p. 263 uses for the same purpose in Th-B.
+      exception. The equations leave that out. The page does not name the indicator of the season. We take Aut_fr_pro, which p. 263 uses for the same
+      purpose in Th-B. Annexe II goes further: in Th-C no window opens in an air-conditioned building (page numbered 21).
     in_2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
-    status: The sentence on p. 255. No official answer known on the indicator.
+    status: 'Page 255 says the chosen option, the equations have no such condition. No official answer known on the indicator.'
     doubt:
       level: medium
       sign: outvoted
@@ -472,9 +475,10 @@ readings:
           Mod_ext_auto: 'mod_ext_ramp_first(theta_ext, auto_bas, auto_haut, limite_auto)'
     chosen: shut-above-the-limit
     because: >
-      The figure draws the limit to the right of the ramp and does not show this case. The text above it wants the window shut when it is too warm outside compared with the room. It
-      occurs by hand when the room is below 15 °C, with the default control below 20 °C. With the thresholds of the text the window is mostly shut then
-      for another reason, because the room is too cool.
+      The figure draws the limit to the right of the ramp and does not show this case. The text above it wants the window shut when it is too warm outside
+      compared with the room. It occurs by hand when the room is below 15 °C, with the default control below 20 °C. With the thresholds of the text the
+      window is mostly shut then for another reason, because the room is too cool. Page 263 shows for Th-B that the text knows the case. The limits of a
+      buffer space (Eq. 102, p. 114) and of mechanical ventilation (Eq. 773, p. 468) cut off at any outdoor temperature too.
     in_2012: Eqs. 339 and 340, p. 242, test the ramp first.
     status: No official answer known for 2020. The previous official text prints the other option.
     doubt:
@@ -495,7 +499,9 @@ readings:
           Mod_ext_man_fig: 'mod_ext_shut_at_limit(theta_ext, theta_ei_seuil_bas, haut_man, limite_man)'
           Mod_ext_auto: 'mod_ext_shut_at_limit(theta_ext, auto_bas, auto_haut, limite_auto)'
     chosen: open
-    because: Page 263 says for Th-B that windows are not opened when the outdoor temperature exceeds the limit.
+    because: >
+      Page 263 says for Th-B that windows are not opened when the outdoor temperature exceeds the limit. Equality also counts as open for a buffer space
+      (Eq. 102, p. 114) and for mechanical ventilation (Eq. 773, p. 468).
     in_2012: Eqs. 339 and 340, p. 242, have the window open at the limit.
     status: No official answer known for 2020. The previous official text prints the chosen option.
   first-hour:

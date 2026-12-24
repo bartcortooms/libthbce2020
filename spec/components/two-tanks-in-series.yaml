@@ -23,6 +23,7 @@ how_to_use: >
   (5) The second tank: tank-thermostat-of-a-backup with the temperatures after the last draw and the losses of this tank, the backup heater, and tank-zones in the run heating with the losses and with that heat as the one of Q_inj_1 to Q_inj_4 that belongs to zone z_ap. Its Q_inj_ap stays 0: that input is for heat that comes after the losses. See the reading losses-of-the-second-tank.
   Whether the backup works after a main heater that has done enough is a question for tank-thermostat-of-a-backup (sensor-before-or-after-the-base).
   (6) tank-totals, with what tank-draw left over, the first tank as the tank, theta_c_ap as its setpoint and the top of the second tank as theta_b4. Then tank-totals-with-a-backup.
+  With an exchanger for hot water beside the tanks (Figure 195, p. 1140) tank-draw-through-an-exchanger takes the place of tank-draw in step 2. Its water leaves the top of the second tank and comes back in zone 1 of the first. After these passes comes the run loop, with V_p and theta_entrant of tank-that-keeps-a-loop-warm. Leave it out if the loop has a connection of its own: then only the second tank moves.
   Results are for one pair of tanks.
   Left out: a tank with a coil for hot water (it may not have a second tank, p. 1142).
 
@@ -33,9 +34,9 @@ constants:
   z_bottom: { unit: '1', value: '1', section: 9.14.3.2.3, page: '1161, 1162', meaning: 'the lowest zone. Cold water enters the first tank there, and all water enters the second one there' }
 
 inputs:
-  service: { unit: choice, one_of: [hot-water, heating], meaning: 'what this pass draws for, as in tank-draw' }
-  theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, grey-water-recovery, hot-water-pipes-between-groups.theta_entrant_prim_e, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], hot-water-pipes-between-groups.theta_entrant_prim_e: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that enters the two tanks together, printed θentrant(h): the water that comes back from the heating networks, or the cold water, preheated if there is an exchanger for waste water, or its mixture with the water of a loop (Eq. 1951, p. 1159, which holds for every arrangement)' }
-  V_p: { unit: L, from: tank-draw, run: same, meaning: 'water that this pass draws from the second tank' }
+  service: { unit: choice, one_of: [hot-water, heating], meaning: 'what this pass draws for, as in tank-draw. For the run loop it is hot-water here, which gives the zones of p. 1140, while tank-zones has heating in that run' }
+  theta_entrant: { unit: degC, from: [tank-draw-through-an-exchanger.theta_retour_ballon, tank-that-keeps-a-loop-warm.theta_entrant, heating-water-at-a-tank.theta_entrant_ch, grey-water-recovery-of-several-groups, grey-water-recovery, hot-water-pipes-between-groups.theta_entrant_prim_e, outdoor-climate.theta_cw], take: one, run: { tank-draw-through-an-exchanger: same }, serves: { tank-draw-through-an-exchanger.theta_retour_ballon: [draw-1, draw-2, draw-3, draw-4], tank-that-keeps-a-loop-warm.theta_entrant: loop, heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], grey-water-recovery-of-several-groups: [draw-1, draw-2, draw-3, draw-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], hot-water-pipes-between-groups.theta_entrant_prim_e: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, collect: { own: group }, meaning: 'temperature of the water that enters the two tanks together, printed θentrant(h): the water that comes back from the heating networks, or the cold water, preheated if there is an exchanger for waste water, or its mixture with the water of a loop (Eq. 1951, p. 1159, which holds for every arrangement)' }
+  V_p: { unit: L, from: [tank-draw-through-an-exchanger, tank-that-keeps-a-loop-warm, tank-draw], take: one, serves: { tank-draw-through-an-exchanger: [draw-1, draw-2, draw-3, draw-4], tank-that-keeps-a-loop-warm: loop, tank-draw: [draw-1, draw-2, draw-3, draw-4, rooms-1, rooms-2, rooms-3, rooms-4] }, run: { tank-draw-through-an-exchanger: same, tank-draw: same }, meaning: 'water that this pass draws from the second tank' }
   z_p_ch: { unit: '1', meaning: 'zone of the second tank from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch^appoint. Entered. No effect for hot water, for example 4' }
   z_inj_ch: { unit: '1', meaning: 'zone of the first tank in which the water of the heating comes back, printed zinj,ch^principal. Entered. No effect for hot water, for example 1' }
   V_z_min: { unit: L, from: passes-of-a-tank, meaning: 'smallest zone of the two tanks, the most that one pass can draw' }
@@ -45,6 +46,7 @@ runs:
   draw-2: { page: 1162, meaning: the second }
   draw-3: { page: 1162, meaning: the third }
   draw-4: { page: 1162, meaning: 'the fourth. Two tanks have eight passes or more (Eq. 1950, p. 1157): do the next ones like this one' }
+  loop: { page: '1139, 1140', meaning: 'the water that keeps a loop of hot water warm, for tanks of heating water whose loop comes back through the connection of the draws. After the last draw' }
   rooms-1: { page: 1162, meaning: the first pass for the heating }
   rooms-2: { page: 1162, meaning: the second }
   rooms-3: { page: 1162, meaning: the third }

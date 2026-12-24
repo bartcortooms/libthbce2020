@@ -1,0 +1,586 @@
+{
+ "component": "electricity-of-one-machine",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-heats",
+   "origin": "independent-reading",
+   "why": "A machine that heats at half load. The electricity at the source counts under heating",
+   "given": {
+    "Q_cef_ch": 1000,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 20,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 100,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 1100,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 120
+   }
+  },
+  {
+   "id": "reader-heats-and-makes-hot-water",
+   "origin": "independent-reading",
+   "why": "Hot water takes 0.2 of the hour, at a load of 0.5: 0.4 of the electricity at the source",
+   "given": {
+    "Q_cef_ch": 600,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 400,
+    "W_aux_pro_ch": 20,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 20,
+    "W_aux_am_gnr": 100,
+    "part_aux_ch": 0.6,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.4
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 660,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 440,
+    "W_aux": 140
+   }
+  },
+  {
+   "id": "reader-cools",
+   "origin": "independent-reading",
+   "why": "A machine that was asked for cold: cooling takes everything",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 800,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 15,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 80,
+    "part_aux_ch": 0,
+    "part_aux_fr": 1,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 880,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 95
+   }
+  },
+  {
+   "id": "reader-rests",
+   "origin": "independent-reading",
+   "why": "No load in the heating season: the pump at the source counts under heating",
+   "given": {
+    "Q_cef_ch": 20,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 20,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 5,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 25,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 25
+   }
+  },
+  {
+   "id": "heats-and-makes-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 1200,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 800,
+    "W_aux_pro_ch": 10,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 5,
+    "W_aux_am_gnr": 100,
+    "part_aux_ch": 0.6,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.4
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 1260,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 840,
+    "W_aux": 115
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "cools",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 900,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 12,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 80,
+    "part_aux_ch": 0,
+    "part_aux_fr": 1,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 980,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 92
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "at-rest-with-a-pump-that-always-runs",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 50,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 50,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 50
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "electricity-at-the-source-that-no-use-has",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 50,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 50
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "without-a-source",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 700,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 7,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 700,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-energy",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": -1,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": -1,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": -1,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-auxiliaries",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": -1,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-auxiliaries-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": -1,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-auxiliaries-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": -1,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity-at-the-source",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": -1,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 10,
+    "part_aux_ch": -0.1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 10,
+    "part_aux_ch": 1,
+    "part_aux_fr": -0.1,
+    "part_aux_ecs": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-part-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 10,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-all",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 100,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 10,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 1648,
+    "Q_cef_ecs": 2761,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 82.4,
+    "W_aux_pro_ecs": 27.61,
+    "W_aux_am_gnr": 73,
+    "part_aux_ch": 0.25,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.75
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 18.25,
+    "Q_cef_gnr_2_50": 1648,
+    "Q_cef_gnr_3_50": 2815.75,
+    "W_aux": 183.01
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 3664,
+    "Q_cef_fr": 0,
+    "Q_cef_ecs": 2609,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 130.45,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 3664,
+    "Q_cef_gnr_2_50": 0,
+    "Q_cef_gnr_3_50": 2609,
+    "W_aux": 130.45
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 1614,
+    "Q_cef_ecs": 1079,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 1614,
+    "Q_cef_gnr_3_50": 1079,
+    "W_aux": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 1771,
+    "Q_cef_ecs": 1175,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 1,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 1771,
+    "Q_cef_gnr_3_50": 1175,
+    "W_aux": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 357,
+    "Q_cef_fr": 3961,
+    "Q_cef_ecs": 2996,
+    "W_aux_pro_ch": 17.85,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0,
+    "part_aux_fr": 1,
+    "part_aux_ecs": 0
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 357,
+    "Q_cef_gnr_2_50": 3961,
+    "Q_cef_gnr_3_50": 2996,
+    "W_aux": 17.85
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 1024,
+    "Q_cef_ecs": 645,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 0,
+    "W_aux_pro_ecs": 32.25,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0.6,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.4
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 1024,
+    "Q_cef_gnr_3_50": 645,
+    "W_aux": 32.25
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_ch": 0,
+    "Q_cef_fr": 2183,
+    "Q_cef_ecs": 0,
+    "W_aux_pro_ch": 0,
+    "W_aux_pro_fr": 109.15,
+    "W_aux_pro_ecs": 0,
+    "W_aux_am_gnr": 0,
+    "part_aux_ch": 0.25,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 0.75
+   },
+   "expect": {
+    "Q_cef_gnr_1_50": 0,
+    "Q_cef_gnr_2_50": 2183,
+    "Q_cef_gnr_3_50": 0,
+    "W_aux": 109.15
+   },
+   "intermediate": {}
+  }
+ ]
+}

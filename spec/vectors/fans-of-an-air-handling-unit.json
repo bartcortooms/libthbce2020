@@ -1,0 +1,8296 @@
+{
+ "component": "fans-of-an-air-handling-unit",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, theta_an <= T_ENC (435)",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "type 3, occupied, theta_an > T_ENF, standard control (437)",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, little stale air: Eq. 454 changes the flow",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.382810724835265,
+     -0.231672879249972,
+     -0.103616244581337
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -1150,
+     -700,
+     -310
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "type 3, occupied, little stale air in the fresh air ramp: Eq. 454 changes the flow",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.26630311292888,
+     -0.139003727549983
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -800,
+     -420
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "type 2, empty, restart of one of three groups, fresh air ramp",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-10",
+   "origin": "independent-reading",
+   "why": "type 3, empty, need of cold in the hour before, which was occupied: p. 355 against the printed condition",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235,
+     -0.0267396760209902
+    ],
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282,
+     0.0252760524499655
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 130
+   }
+  },
+  {
+   "id": "reader-10-k1",
+   "origin": "independent-reading",
+   "why": "type 3, empty, need of cold in the hour before, which was occupied: p. 355 against the printed condition",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-12",
+   "origin": "independent-reading",
+   "why": "type 3, empty, need of cold in the empty hour before, optimised control: full fresh air in an empty hour",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-13",
+   "origin": "independent-reading",
+   "why": "type 2, empty, nothing: empty neutral flow, all fresh",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235,
+     -0.0267396760209902
+    ],
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282,
+     0.0252760524499655
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 130
+   }
+  },
+  {
+   "id": "reader-14",
+   "origin": "independent-reading",
+   "why": "type 2, stronger ventilation in an empty hour",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.26493978641218,
+     -0.731424375917768,
+     -0.414464978325348
+    ],
+    "q_m_sou_cond_g": [
+     1.31118760757315,
+     0.788175366300366,
+     0.397676558546124
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1210,
+    "Pvent_sou": 1730
+   }
+  },
+  {
+   "id": "reader-14-w1",
+   "origin": "independent-reading",
+   "why": "type 2, stronger ventilation in an empty hour",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.26493978641218,
+     -0.731424375917768,
+     -0.414464978325348
+    ],
+    "q_m_sou_cond_g": [
+     1.31118760757315,
+     0.788175366300366,
+     0.397676558546124
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "readings": {
+    "power-of-the-supply-fan": "as-printed"
+   },
+   "expect": {
+    "Pvent_rep": 1210,
+    "Pvent_sou": 1210
+   }
+  },
+  {
+   "id": "reader-15",
+   "origin": "independent-reading",
+   "why": "type 4 with direct humidifier, stronger ventilation (so Aut_adiab = 0)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.26493978641218,
+     -0.731424375917768
+    ],
+    "q_m_sou_cond_g": [
+     1.31118760757315,
+     0.788175366300366
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1210,
+    "Pvent_sou": 1730
+   }
+  },
+  {
+   "id": "reader-15-w1",
+   "origin": "independent-reading",
+   "why": "type 4 with direct humidifier, stronger ventilation (so Aut_adiab = 0)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.26493978641218,
+     -0.731424375917768
+    ],
+    "q_m_sou_cond_g": [
+     1.31118760757315,
+     0.788175366300366
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "readings": {
+    "power-of-the-supply-fan": "as-printed"
+   },
+   "expect": {
+    "Pvent_rep": 1210,
+    "Pvent_sou": 1210
+   }
+  },
+  {
+   "id": "reader-16",
+   "origin": "independent-reading",
+   "why": "type 4, no adiabatic cooling, occupied, in the ramp of the outdoor temperature: neutral flow, all fresh",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.409441036128153,
+     -0.297865130464249,
+     -0.15041067761807
+    ],
+    "q_m_sou_cond_g": [
+     0.433700516351119,
+     0.328685897435897,
+     0.138175753393145
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 520,
+    "Pvent_sou": 690
+   }
+  },
+  {
+   "id": "reader-17",
+   "origin": "independent-reading",
+   "why": "type 4, no adiabatic cooling, empty, restart: flow of the empty hour but fan power of the occupied neutral flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235,
+     -0.0267396760209902
+    ],
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282,
+     0.0252760524499655
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 520,
+    "Pvent_sou": 690
+   }
+  },
+  {
+   "id": "reader-18",
+   "origin": "independent-reading",
+   "why": "type 4, direct humidifier, Aut_adiab = 0, empty",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.0413701570089235
+    ],
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.0469551282051282
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 130
+   }
+  },
+  {
+   "id": "reader-20",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0.2117051919668
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 661.535418302506,
+    "Pvent_sou": 874.148232415089
+   }
+  },
+  {
+   "id": "reader-20-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.560557789693178,
+     -0.50791889483066,
+     -0.159228446829923
+    ],
+    "q_m_sou_cond_g": [
+     0.595512117055327,
+     0.563062878009814,
+     0.149310752565129
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 634.228748083979,
+    "Pvent_sou": 844.461425927965
+   }
+  },
+  {
+   "id": "reader-20-t2",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, Aut_adiab = 1, rising ramp (hum_1 25, hum_2 26.5), all fresh (440)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.626381690000993,
+     -0.394902951079422,
+     -0.214270379067427
+    ],
+    "q_m_sou_cond_g": [
+     0.663615302545344,
+     0.438829421684608,
+     0.204594474323276
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 638.152098765432,
+    "Pvent_sou": 843.724773662551
+   }
+  },
+  {
+   "id": "reader-22",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising at or below hum_1: flow held from an hour at exactly the neutral flow, other density: Eq. 433 no longer sees the neutral flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.404341972399865,
+     -0.295362903225806,
+     -0.148129423660263
+    ],
+    "q_m_sou_cond_g": [
+     0.433104159504985,
+     0.328460306566003,
+     0.137747964682949
+    ],
+    "rho_i_fin": [
+     1.182246133154,
+     1.18026183282981,
+     1.18383838383838
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 520.131460225595,
+    "Pvent_sou": 690.405640625568
+   }
+  },
+  {
+   "id": "reader-22-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising at or below hum_1: flow held from an hour at exactly the neutral flow, other density: Eq. 433 no longer sees the neutral flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.403934095494284,
+     -0.295065458207452,
+     -0.147979797979798
+    ],
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.327673171288372,
+     0.137464240759812
+    ],
+    "rho_i_fin": [
+     1.182246133154,
+     1.18026183282981,
+     1.18383838383838
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 520,
+    "Pvent_sou": 690
+   }
+  },
+  {
+   "id": "reader-23",
+   "origin": "independent-reading",
+   "why": "type 4, direct, at or above hum_2: active flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.988371060807812,
+     -0.560142269645437,
+     -0.3223
+    ],
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175,
+     0.31516191783957
+    ],
+    "rho_i_fin": [
+     1.17043941411451,
+     1.17239079693231,
+     1.172
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-24",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling at or above hum_3: flow held near the active flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621,
+     0.314
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.1763131482101,
+     1.18065815983882
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1425.55184583722,
+    "Pvent_sou": 1888.88522999379
+   }
+  },
+  {
+   "id": "reader-24-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling at or above hum_3: flow held near the active flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.993640080428954,
+     -0.561746236199398,
+     -0.323513767629281
+    ],
+    "q_m_sou_cond_g": [
+     1.04049622770919,
+     0.619511811023622,
+     0.31335324407827
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.1763131482101,
+     1.18065815983882
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1443.86124448681,
+    "Pvent_sou": 1876.2853857661
+   }
+  },
+  {
+   "id": "reader-25",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.73370511066803,
+     -0.444327587690444,
+     -0.246479047690165
+    ],
+    "q_m_sou_cond_g": [
+     0.770330318140767,
+     0.490058091262005,
+     0.23553283848739
+    ],
+    "rho_i_fin": [
+     1.1850353892821,
+     1.18264379414733,
+     1.18623481781377
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 762.635331544358,
+    "Pvent_sou": 1005.68682921363
+   }
+  },
+  {
+   "id": "reader-25-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.682931505823316,
+     -0.529123593825915,
+     -0.195728744939271
+    ],
+    "q_m_sou_cond_g": [
+     0.718097850937357,
+     0.582678686903268,
+     0.184850287981081
+    ],
+    "rho_i_fin": [
+     1.1850353892821,
+     1.18264379414733,
+     1.18623481781377
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 748.713299473342,
+    "Pvent_sou": 994.955904885021
+   }
+  },
+  {
+   "id": "reader-25-t2",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.722652136464068,
+     -0.439330268714729,
+     -0.243178137651822
+    ],
+    "q_m_sou_cond_g": [
+     0.758959762231367,
+     0.484599642436,
+     0.23223633520235
+    ],
+    "rho_i_fin": [
+     1.1850353892821,
+     1.18264379414733,
+     1.18623481781377
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 746.36448,
+    "Pvent_sou": 984.517226666667
+   }
+  },
+  {
+   "id": "reader-25-d1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621,
+     0.314
+    ],
+    "rho_i_fin": [
+     1.1850353892821,
+     1.18264379414733,
+     1.18623481781377
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1403.77717499057,
+    "Pvent_sou": 1888.88522999379
+   }
+  },
+  {
+   "id": "reader-25-m1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, falling ramp hum_4..hum_3",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595,
+     -0.322
+    ],
+    "q_m_sou_cond_g": [
+     0.770330318140767,
+     0.490058091262005,
+     0.23553283848739
+    ],
+    "rho_i_fin": [
+     1.1850353892821,
+     1.18264379414733,
+     1.18623481781377
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1403.77717499057,
+    "Pvent_sou": 1005.68682921363
+   }
+  },
+  {
+   "id": "reader-26-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, falling ramp, flow of the hour before already lower than the ramp (MIN keeps it)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.890948511215053,
+     -0.515790735544579
+    ],
+    "q_m_sou_cond_g": [
+     0.43,
+     0.33
+    ],
+    "rho_i_fin": [
+     1.18343991921912,
+     1.182246133154
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1094.26339099715,
+    "Pvent_sou": 690.061055686745
+   }
+  },
+  {
+   "id": "reader-27",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595
+    ],
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "rho_i_fin": [
+     1.17867918203151,
+     1.17749497655727
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1425.2263255591,
+    "Pvent_sou": 1890.50080731624
+   }
+  },
+  {
+   "id": "reader-27-m1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.564062455879121,
+     -0.367396767017293
+    ],
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "rho_i_fin": [
+     1.17867918203151,
+     1.17749497655727
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 588.93214818291,
+    "Pvent_sou": 1890.50080731624
+   }
+  },
+  {
+   "id": "reader-27-c1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, rising ramp, flow of the hour before higher than the ramp (MAX keeps it)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.987673818303721,
+     -0.558750502344273
+    ],
+    "q_m_sou_cond_g": [
+     1.04049622770919,
+     0.619511811023622
+    ],
+    "rho_i_fin": [
+     1.17867918203151,
+     1.17749497655727
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1419.8236319278,
+    "Pvent_sou": 1877.52336288385
+   }
+  },
+  {
+   "id": "reader-28",
+   "origin": "independent-reading",
+   "why": "type 4, direct, mean exactly hum_4 with Aut_adiab set to 1 (p. 363 would give 0: this branch cannot occur with one and the same temperature)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.406531302876481,
+     -0.2964586846543
+    ],
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.327673171288372
+    ],
+    "rho_i_fin": [
+     1.18984771573604,
+     1.1858347386172
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 520,
+    "Pvent_sou": 690
+   }
+  },
+  {
+   "id": "reader-28-t1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, mean exactly hum_4 with Aut_adiab set to 1 (p. 363 would give 0: this branch cannot occur with one and the same temperature)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.406531302876481,
+     -0.386494285178939
+    ],
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.4
+    ],
+    "rho_i_fin": [
+     1.18984771573604,
+     1.1858347386172
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 539.248974155785,
+    "Pvent_sou": 708.506871629493
+   }
+  },
+  {
+   "id": "reader-29",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_1, unchanged since the hour before",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "q_m_sou_cond_g": [
+     0.5,
+     0.4
+    ],
+    "rho_i_fin": [
+     1.1818487394958,
+     1.17788944723618
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 575.030510237692,
+    "Pvent_sou": 730.688329660552
+   }
+  },
+  {
+   "id": "reader-29-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_1, unchanged since the hour before",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "q_m_sou_cond_g": [
+     0.5,
+     0.425752215755639
+    ],
+    "rho_i_fin": [
+     1.1818487394958,
+     1.17788944723618
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 575.030510237692,
+    "Pvent_sou": 740.745649594897
+   }
+  },
+  {
+   "id": "reader-29-c1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_1, unchanged since the hour before",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "q_m_sou_cond_g": [
+     0.498799725651578,
+     0.399041424169805
+    ],
+    "rho_i_fin": [
+     1.1818487394958,
+     1.17788944723618
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 575.030510237692,
+    "Pvent_sou": 729.890902963667
+   }
+  },
+  {
+   "id": "reader-30",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_3, falling",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.45
+    ],
+    "q_m_sou_cond_g": [
+     0.5,
+     0.4
+    ],
+    "rho_i_fin": [
+     1.18383838383838,
+     1.17986577181208
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 574.432823570294,
+    "Pvent_sou": 730.688329660552
+   }
+  },
+  {
+   "id": "reader-30-c1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_3, falling",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.451515151515152,
+     -0.451510067114094
+    ],
+    "q_m_sou_cond_g": [
+     0.498799725651578,
+     0.399041424169805
+    ],
+    "rho_i_fin": [
+     1.18383838383838,
+     1.17986577181208
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 575.631852641016,
+    "Pvent_sou": 729.890902963667
+   }
+  },
+  {
+   "id": "reader-31",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_2, falling",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.992998885172798,
+     -0.559955555555556
+    ],
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175
+    ],
+    "rho_i_fin": [
+     1.17591973244147,
+     1.172
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-31-t1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, mean exactly hum_2, falling",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.45,
+     -0.559955555555556
+    ],
+    "q_m_sou_cond_g": [
+     0.5,
+     0.621910304690175
+    ],
+    "rho_i_fin": [
+     1.17591973244147,
+     1.172
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 632.820654892522,
+    "Pvent_sou": 859.835402059887
+   }
+  },
+  {
+   "id": "reader-32",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.430967500484448,
+     -0.247739722305992,
+     -0.144710171746096
+    ],
+    "q_m_sou_cond_g": [
+     0.454694444172057,
+     0.275388662544888,
+     0.140415172106525
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 649.298865825727,
+    "Pvent_sou": 858.227556611968
+   }
+  },
+  {
+   "id": "reader-32-t1",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.308535895144474,
+     -0.457322860962567,
+     -0.0460866972306087
+    ],
+    "q_m_sou_cond_g": [
+     0.326560356652949,
+     0.506890334360379,
+     0.0444802990426059
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 645.739558787543,
+    "Pvent_sou": 861.510529401516
+   }
+  },
+  {
+   "id": "reader-32-t2",
+   "origin": "independent-reading",
+   "why": "type 4, direct, empty, restart, Aut_adiab = 1, rising ramp: which neutral flow",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.412544930989971,
+     -0.237493067934244,
+     -0.138842546001218
+    ],
+    "q_m_sou_cond_g": [
+     0.435413808870599,
+     0.264070396997477,
+     0.134707505308261
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     140,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 638.152098765432,
+    "Pvent_sou": 843.724773662551
+   }
+  },
+  {
+   "id": "reader-33",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, empty, nothing, Aut_adiab = 1 (428, 450, 468, 440)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.0589142091152815,
+     -0.0408032531194296
+    ],
+    "q_m_sou_cond_g": [
+     0.0653120713305898,
+     0.0468104530411959
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 130
+   }
+  },
+  {
+   "id": "reader-34",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, empty, need of cold in the empty hour before, falling hold",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.989,
+     -0.5595
+    ],
+    "q_m_sou_cond_g": [
+     1.043,
+     0.621
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.1763131482101
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1436.70674388515,
+    "Pvent_sou": 1894.45166273088
+   }
+  },
+  {
+   "id": "reader-34-c1",
+   "origin": "independent-reading",
+   "why": "type 4, indirect, empty, need of cold in the empty hour before, falling hold",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.993640080428954,
+     -0.561746236199398
+    ],
+    "q_m_sou_cond_g": [
+     1.04049622770919,
+     0.619511811023622
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.1763131482101
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1447.45171820244,
+    "Pvent_sou": 1886.85120923269
+   }
+  },
+  {
+   "id": "reader-35",
+   "origin": "independent-reading",
+   "why": "type 3, indirect, Aut_adiab = 1, occupied: active flow, all fresh (440)",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.561452762923351,
+     -0.324354243542435
+    ],
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175,
+     0.31516191783957
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-36",
+   "origin": "independent-reading",
+   "why": "type 2, direct, Aut_adiab = 1, occupied: as without humidifier (437)",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.561452762923351
+    ],
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-37",
+   "origin": "independent-reading",
+   "why": "type 2, occupied, one group with neutral = active flow: that group all fresh, the others at their minimum share",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788,
+     -0.330903490759754
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418,
+     0.316793190706234
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -1720,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     1860,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-39",
+   "origin": "independent-reading",
+   "why": "type 3, empty, all flows zero: Eq. 441 is 0/0",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     0,
+     0
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 130
+   }
+  },
+  {
+   "id": "reader-40",
+   "origin": "independent-reading",
+   "why": "type 2, T_ENC = T_ENF = theta_an: Eq. 435, the ramp is empty and never divides by zero",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01195182912974,
+     -0.569253360442788
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-42",
+   "origin": "independent-reading",
+   "why": "type 3, optimised control, theta_an between the means of readings H0 and H2",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -1.01680365296804,
+     -0.559955555555556
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "rho_i_fin": [
+     1.2041095890411,
+     1.172
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-43",
+   "origin": "independent-reading",
+   "why": "type 2, empty, leaks larger than the flow of one group: 429 and 451 cut at zero",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.059918200408998,
+     -0.00330961256071388,
+     -0.0267396760209902
+    ],
+    "q_m_sou_cond_g": [
+     0.0655593803786575,
+     0.00402472527472527,
+     0.0252760524499655
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857,
+     1.20328542094456
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758,
+     1.21325051759834
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -180,
+     -10,
+     -80
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     195,
+     12,
+     75
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 95,
+    "Pvent_sou": 130
+   }
+  },
+  {
+   "id": "reader-45",
+   "origin": "independent-reading",
+   "why": "as 21, third group without supply outlets, only stale air (its taux_AN_min, 0/0 on p. 333, is set to 0 and not used: 0 = 0 in Eq. 433)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.650087664062028,
+     -0.405613958297651,
+     -0.221349997194569
+    ],
+    "q_m_sou_cond_g": [
+     0.688142143725378,
+     0.45060356083062,
+     0
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.17513368983957,
+     1.17946997651795
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     0
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     0
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 661.535418302506,
+    "Pvent_sou": 874.148232415089
+   }
+  },
+  {
+   "id": "reader-47-t2-c2",
+   "origin": "independent-reading",
+   "why": "flow of the hour before 0 after an empty night, falling ramp (T2, as 46)",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.404478114478114,
+     -0.2955615332885
+    ],
+    "q_m_sou_cond_g": [
+     0.432064471879287,
+     0.327673171288372
+    ],
+    "rho_i_fin": [
+     1.18383838383838,
+     1.182246133154
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 520,
+    "Pvent_sou": 690
+   }
+  },
+  {
+   "id": "reader-48-c2",
+   "origin": "independent-reading",
+   "why": "flow of the hour before above the active flow (stronger ventilation), falling at or above hum_3",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.994995531724754,
+     -0.562016281922605,
+     -0.324680993955675
+    ],
+    "q_m_sou_cond_g": [
+     1.04499314128944,
+     0.621910304690175,
+     0.31516191783957
+    ],
+    "rho_i_fin": [
+     1.17828418230563,
+     1.1763131482101,
+     1.18065815983882
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647,
+     1.20700308959835
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720,
+     -990
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900,
+     -450
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860,
+     940
+    ],
+    "q_souZN_cond": [
+     1290,
+     980,
+     410
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "reader-49",
+   "origin": "independent-reading",
+   "why": "flow of the hour before above the active flow (stronger ventilation), falling ramp",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.849348491670889,
+     -0.496537601718207
+    ],
+    "q_m_sou_cond_g": [
+     0.889885425304605,
+     0.547450661998313
+    ],
+    "rho_i_fin": [
+     1.18423711687437,
+     1.1818487394958
+    ],
+    "rho_air_souffle_1": [
+     1.20576131687243,
+     1.20369736391647
+    ],
+    "q_repCH_cond": [
+     -3040,
+     -1720
+    ],
+    "q_repZN_cond": [
+     -1230,
+     -900
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     1290,
+     980
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 986.164737767659,
+    "Pvent_sou": 1296.51541150416
+   }
+  },
+  {
+   "id": "reader-50",
+   "origin": "independent-reading",
+   "why": "type 2, empty, restart of the first of two groups, T_ENC < theta_an < T_ENF, stale air less than the recycled flow",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 1210,
+    "P_vent_rafnoc_souf": 1730,
+    "Pvent_rep_CH": 1450,
+    "Pvent_rep_ZN_occ": 520,
+    "Pvent_rep_ZN_inocc": 95,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 690,
+    "Pvent_sou_ZN_inocc": 130,
+    "q_m_rep_cond_g": [
+     -0.865485117018859,
+     -0.496441884107082
+    ],
+    "q_m_sou_cond_g": [
+     1.04895008605852,
+     0.623832417582418
+    ],
+    "rho_i_fin": [
+     1.19836400817996,
+     1.191460521857
+    ],
+    "rho_air_souffle_1": [
+     1.21032702237522,
+     1.20741758241758
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_repZN_cond": [
+     -180,
+     -125
+    ],
+    "q_souCH_cond": [
+     3120,
+     1860
+    ],
+    "q_souZN_cond": [
+     195,
+     140
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1450,
+    "Pvent_sou": 1900
+   }
+  },
+  {
+   "id": "steered",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.2
+    ],
+    "q_repCH_cond": [
+     -4050,
+     -1000
+    ],
+    "q_repZN_cond": [
+     -1350,
+     -300
+    ],
+    "q_m_sou_cond_g": [
+     0.85,
+     0.3
+    ],
+    "q_souCH_cond": [
+     4000,
+     1100
+    ],
+    "q_souZN_cond": [
+     1300,
+     280
+    ],
+    "rho_i_fin": [
+     1.18,
+     1.16
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 561.7672083222196,
+    "Pvent_sou": 746.1802436836228
+   },
+   "intermediate": {
+    "R_rep": 0.5048389314814178,
+    "R_sou": 0.5193740685543964
+   }
+  },
+  {
+   "id": "steered-at-the-active-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -1.3275
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     1.35555555555555
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1500,
+    "Pvent_sou": 1899.9999999999775
+   },
+   "intermediate": {
+    "R_rep": 1,
+    "R_sou": 0.9999999999999939
+   }
+  },
+  {
+   "id": "steered-at-the-neutral-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.4425
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.413444444444444
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1220
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 300,
+    "Pvent_sou": 399.9999999999999
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": -4.717537445453474e-16
+   }
+  },
+  {
+   "id": "one-group-above-its-active-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.35
+    ],
+    "q_repCH_cond": [
+     -4050,
+     -1000
+    ],
+    "q_repZN_cond": [
+     -1350,
+     -300
+    ],
+    "q_m_sou_cond_g": [
+     0.85,
+     0.4
+    ],
+    "q_souCH_cond": [
+     4000,
+     1100
+    ],
+    "q_souZN_cond": [
+     1300,
+     280
+    ],
+    "rho_i_fin": [
+     1.18,
+     1.16
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 729.8372973020688,
+    "Pvent_sou": 873.0445245803878
+   },
+   "intermediate": {
+    "R_rep": 0.641755767181215,
+    "R_sou": 0.6046013412816692
+   }
+  },
+  {
+   "id": "variable-flow-that-is-not-steered",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.2
+    ],
+    "q_repCH_cond": [
+     -4050,
+     -1000
+    ],
+    "q_repZN_cond": [
+     -1350,
+     -300
+    ],
+    "q_m_sou_cond_g": [
+     0.85,
+     0.3
+    ],
+    "q_souCH_cond": [
+     4000,
+     1100
+    ],
+    "q_souZN_cond": [
+     1300,
+     280
+    ],
+    "rho_i_fin": [
+     1.18,
+     1.16
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 300,
+    "Pvent_sou": 400
+   },
+   "intermediate": {
+    "R_rep": 0.5048389314814178,
+    "R_sou": 0.5193740685543964
+   }
+  },
+  {
+   "id": "variable-flow-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 80,
+    "Pvent_sou": 90
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "constant-flow-in-use",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1500,
+    "Pvent_sou": 1900
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "constant-flow-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 80,
+    "Pvent_sou": 90
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "constant-flow-that-follows-the-need-in-use",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1500,
+    "Pvent_sou": 1900
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "constant-flow-that-follows-the-need-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 80,
+    "Pvent_sou": 90
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "stronger-ventilation",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2200,
+    "Pvent_sou": 2600
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "stronger-ventilation-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2200,
+    "Pvent_sou": 2600
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.4474802671523983
+   }
+  },
+  {
+   "id": "no-outlets",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     0,
+     0
+    ],
+    "q_repZN_cond": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.85,
+     0.3
+    ],
+    "q_souCH_cond": [
+     4000,
+     1100
+    ],
+    "q_souZN_cond": [
+     1300,
+     280
+    ],
+    "rho_i_fin": [
+     1.18,
+     1.16
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 300,
+    "Pvent_sou": 746.1802436836228
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 0.5193740685543964
+   }
+  },
+  {
+   "id": "one-group-without-outlets",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9,
+     0
+    ],
+    "q_repCH_cond": [
+     -4050,
+     0
+    ],
+    "q_repZN_cond": [
+     -1350,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.85,
+     0.3
+    ],
+    "q_souCH_cond": [
+     4000,
+     1100
+    ],
+    "q_souZN_cond": [
+     1300,
+     280
+    ],
+    "rho_i_fin": [
+     1.18,
+     1.16
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.2
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 574.3709735902892,
+    "Pvent_sou": 746.1802436836228
+   },
+   "intermediate": {
+    "R_rep": 0.5169491525423728,
+    "R_sou": 0.5193740685543964
+   }
+  },
+  {
+   "id": "two-equal-flows",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -1.3275
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -4050
+    ],
+    "q_m_sou_cond_g": [
+     1.35555555555555
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     4000
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 300,
+    "Pvent_sou": 400
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 0
+   }
+  },
+  {
+   "id": "refused-more-supply-than-the-active-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     1.36
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-less-supply-than-the-neutral-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.44
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-extraction-than-the-active-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -1.33
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-less-extraction-than-the-neutral-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.44
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "other-flow-that-is-not-steered",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.2
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     2
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 300,
+    "Pvent_sou": 400
+   },
+   "intermediate": {
+    "R_rep": -0.2740112994350282,
+    "R_sou": 1.7043108682452945
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [],
+    "q_repCH_cond": [],
+    "q_repZN_cond": [],
+    "q_m_sou_cond_g": [],
+    "q_souCH_cond": [],
+    "q_souZN_cond": [],
+    "rho_i_fin": [],
+    "rho_air_souffle_1": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-in-use-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0.5,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-stronger-ventilation-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0.5,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-steered-with-a-constant-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-steered-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-steered-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0.5,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_rep_CH",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": -1,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_rep_ZN_occ",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": -1,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_rep_ZN_inocc",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": -1,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-P_vent_rafnoc_rep",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": -1,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_sou_CH",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": -1,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_sou_ZN_occ",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": -1,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_sou_ZN_inocc",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": -1,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-P_vent_rafnoc_souf",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": -1,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-supply-with-the-wrong-sign",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     -0.1
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-extraction-with-the-wrong-sign",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     0.1
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-neutral-supply",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     -10
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-neutral-extraction-with-the-wrong-sign",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     10
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-supply-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     5000
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-extraction-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -5000
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "constant-flow-with-more-air-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -5000
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     5000
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1500,
+    "Pvent_sou": 1900
+   },
+   "intermediate": {
+    "R_rep": 2.3728813559322033,
+    "R_sou": 2.4918032786885247
+   }
+  },
+  {
+   "id": "refused-air-of-the-rooms-without-weight",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     0
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-supplied-air-without-weight",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1500,
+    "Pvent_rep_ZN_occ": 300,
+    "Pvent_rep_ZN_inocc": 80,
+    "P_vent_rafnoc_rep": 2200,
+    "Pvent_sou_CH": 1900,
+    "Pvent_sou_ZN_occ": 400,
+    "Pvent_sou_ZN_inocc": 90,
+    "P_vent_rafnoc_souf": 2600,
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "q_repCH_cond": [
+     -4050
+    ],
+    "q_repZN_cond": [
+     -1350
+    ],
+    "q_m_sou_cond_g": [
+     0.85
+    ],
+    "q_souCH_cond": [
+     4000
+    ],
+    "q_souZN_cond": [
+     1300
+    ],
+    "rho_i_fin": [
+     1.18
+    ],
+    "rho_air_souffle_1": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 570.2,
+    "P_vent_rafnoc_souf": 4915.1,
+    "q_m_rep_cond_g": [
+     0,
+     -1.676639762727
+    ],
+    "q_repCH_cond": [
+     0,
+     -5651
+    ],
+    "q_repZN_cond": [
+     0,
+     -3502
+    ],
+    "q_m_sou_cond_g": [
+     1.521375332809,
+     0
+    ],
+    "q_souCH_cond": [
+     4519,
+     0
+    ],
+    "q_souZN_cond": [
+     4088,
+     0
+    ],
+    "rho_i_fin": [
+     1.136,
+     1.146
+    ],
+    "rho_air_souffle_1": [
+     1.233,
+     1.18
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 4915.1
+   },
+   "intermediate": {
+    "R_rep": 0.821280219549821,
+    "R_sou": 0.8212802195471404
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2311.4,
+    "Pvent_rep_ZN_occ": 2266.9,
+    "Pvent_rep_ZN_inocc": 128.9,
+    "P_vent_rafnoc_rep": 4137.5,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 3634.2,
+    "q_m_rep_cond_g": [
+     -0.793061934756,
+     -1.724446018761,
+     -0.555898375595
+    ],
+    "q_repCH_cond": [
+     -3015,
+     -6653,
+     -3075
+    ],
+    "q_repZN_cond": [
+     -1458,
+     -3236,
+     -197
+    ],
+    "q_m_sou_cond_g": [
+     0,
+     0.768241429553,
+     1.258079379725
+    ],
+    "q_souCH_cond": [
+     0,
+     3865,
+     6207
+    ],
+    "q_souZN_cond": [
+     0,
+     358,
+     820
+    ],
+    "rho_i_fin": [
+     1.233,
+     1.213,
+     1.123
+    ],
+    "rho_air_souffle_1": [
+     1.128,
+     1.208,
+     1.196
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2266.9,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.5507445719705638,
+    "R_sou": 0.5507445719704693
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 4935.3,
+    "P_vent_rafnoc_rep": 710.1,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 847.8,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.640138888889,
+     -1.148933333333
+    ],
+    "q_repCH_cond": [
+     -4900,
+     -3693
+    ],
+    "q_repZN_cond": [
+     -1786,
+     -1182
+    ],
+    "q_m_sou_cond_g": [
+     1.257698333333,
+     1.856248888889
+    ],
+    "q_souCH_cond": [
+     3602,
+     5312
+    ],
+    "q_souZN_cond": [
+     2475,
+     127
+    ],
+    "rho_i_fin": [
+     1.205,
+     1.12
+    ],
+    "rho_air_souffle_1": [
+     1.257,
+     1.258
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.9999999999998685,
+    "R_sou": 0.9999999999998991
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2731.8,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 2715.7,
+    "Pvent_sou_CH": 4762.1,
+    "Pvent_sou_ZN_occ": 329.9,
+    "Pvent_sou_ZN_inocc": 2563,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.409360322756,
+     -0.971508775756,
+     0
+    ],
+    "q_repCH_cond": [
+     -6479,
+     -4567,
+     0
+    ],
+    "q_repZN_cond": [
+     -619,
+     -213,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     2.169069260473,
+     1.602896202072,
+     1.174328954482
+    ],
+    "q_souCH_cond": [
+     7122,
+     6816,
+     4042
+    ],
+    "q_souZN_cond": [
+     6457,
+     1888,
+     2945
+    ],
+    "rho_i_fin": [
+     1.197,
+     1.205,
+     1.159
+    ],
+    "rho_air_souffle_1": [
+     1.137,
+     1.17,
+     1.167
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 901.5562084545543,
+    "Pvent_sou": 1792.626929903713
+   },
+   "intermediate": {
+    "R_rep": 0.6176924338608217,
+    "R_sou": 0.6176924338607265
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 4843.8,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 4965.4,
+    "q_m_rep_cond_g": [
+     -0.047699832032,
+     -1.308184547176
+    ],
+    "q_repCH_cond": [
+     -1040,
+     -6256
+    ],
+    "q_repZN_cond": [
+     -77,
+     -3936
+    ],
+    "q_m_sou_cond_g": [
+     0.427420766699,
+     1.427973520956
+    ],
+    "q_souCH_cond": [
+     2164,
+     5037
+    ],
+    "q_souZN_cond": [
+     1245,
+     4245
+    ],
+    "rho_i_fin": [
+     1.141,
+     1.145
+    ],
+    "rho_air_souffle_1": [
+     1.17,
+     1.194
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.07632298216859117,
+    "R_sou": 0.07632298216814415
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2499.6,
+    "Pvent_rep_ZN_occ": 3692.8,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 3064.9,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.859179975671,
+     -0.216238765126,
+     -0.37096781274
+    ],
+    "q_repCH_cond": [
+     -2746,
+     -1732,
+     -3688
+    ],
+    "q_repZN_cond": [
+     -2699,
+     -166,
+     -21
+    ],
+    "q_m_sou_cond_g": [
+     0.285019846266,
+     0.471754307128,
+     0.50912912406
+    ],
+    "q_souCH_cond": [
+     2412,
+     1503,
+     2011
+    ],
+    "q_souZN_cond": [
+     241,
+     1440,
+     1291
+    ],
+    "rho_i_fin": [
+     1.14,
+     1.218,
+     1.183
+    ],
+    "rho_air_souffle_1": [
+     1.144,
+     1.164,
+     1.215
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2499.6,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.30212602493704216,
+    "R_sou": 0.3021260249371875
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 4926.1,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 2201.8,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 1168.1,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_repCH_cond": [
+     0
+    ],
+    "q_repZN_cond": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.186213042221
+    ],
+    "q_souCH_cond": [
+     931
+    ],
+    "q_souZN_cond": [
+     256
+    ],
+    "rho_i_fin": [
+     1.179
+    ],
+    "rho_air_souffle_1": [
+     1.267
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 4926.1,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 0.4045893793979362
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 3615.4,
+    "Pvent_sou_ZN_occ": 3651.2,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.195457399898,
+     -0.66350674763
+    ],
+    "q_repCH_cond": [
+     -644,
+     -4795
+    ],
+    "q_repZN_cond": [
+     -605,
+     -1976
+    ],
+    "q_m_sou_cond_g": [
+     1.151016741826,
+     1.020277453674
+    ],
+    "q_souCH_cond": [
+     4945,
+     8535
+    ],
+    "q_souZN_cond": [
+     3442,
+     2610
+    ],
+    "rho_i_fin": [
+     1.159,
+     1.122
+    ],
+    "rho_air_souffle_1": [
+     1.176,
+     1.253
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 3650.841901775233
+   },
+   "intermediate": {
+    "R_rep": 0.05423861493318215,
+    "R_sou": 0.05423861493263771
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 107.9,
+    "P_vent_rafnoc_rep": 2231.2,
+    "Pvent_sou_CH": 1760.9,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 2257.9,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.131454444444,
+     -1.6448575
+    ],
+    "q_repCH_cond": [
+     -4291,
+     -7347
+    ],
+    "q_repZN_cond": [
+     -386,
+     -5031
+    ],
+    "q_m_sou_cond_g": [
+     0.306094444444,
+     0.916043333333
+    ],
+    "q_souCH_cond": [
+     7392,
+     8499
+    ],
+    "q_souZN_cond": [
+     926,
+     2838
+    ],
+    "rho_i_fin": [
+     1.226,
+     1.177
+    ],
+    "rho_air_souffle_1": [
+     1.19,
+     1.162
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2231.2,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": -2.097825263218069e-13,
+    "R_sou": -1.9602870063886907e-13
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 3469,
+    "Pvent_rep_ZN_occ": 429.3,
+    "Pvent_rep_ZN_inocc": 4820.2,
+    "P_vent_rafnoc_rep": 2686.6,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 4879.8,
+    "Pvent_sou_ZN_inocc": 3738.3,
+    "P_vent_rafnoc_souf": 987.9,
+    "q_m_rep_cond_g": [
+     -0.6766375,
+     -0.01788
+    ],
+    "q_repCH_cond": [
+     -5315,
+     -1576
+    ],
+    "q_repZN_cond": [
+     -2109,
+     -54
+    ],
+    "q_m_sou_cond_g": [
+     0.704286666667,
+     0.09999
+    ],
+    "q_souCH_cond": [
+     2887,
+     3682
+    ],
+    "q_souZN_cond": [
+     2136,
+     303
+    ],
+    "rho_i_fin": [
+     1.155,
+     1.192
+    ],
+    "rho_air_souffle_1": [
+     1.187,
+     1.188
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 4820.2,
+    "Pvent_sou": 3738.3
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 2.447825616903052e-13
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 4145.6,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 1708.3,
+    "Pvent_sou_ZN_inocc": 3488.6,
+    "P_vent_rafnoc_souf": 1843.2,
+    "q_m_rep_cond_g": [
+     -2.957420422967,
+     -2.472940639591
+    ],
+    "q_repCH_cond": [
+     -8708,
+     -7799
+    ],
+    "q_repZN_cond": [
+     -7988,
+     -7565
+    ],
+    "q_m_sou_cond_g": [
+     2.236665894863,
+     1.248072097337
+    ],
+    "q_souCH_cond": [
+     7543,
+     3904
+    ],
+    "q_souZN_cond": [
+     1173,
+     3695
+    ],
+    "rho_i_fin": [
+     1.236,
+     1.146
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.159
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.8692304057467956,
+    "R_sou": 0.869230405743882
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 651.9,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 1510.9,
+    "P_vent_rafnoc_rep": 3164,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 2356.5,
+    "Pvent_sou_ZN_inocc": 4395,
+    "P_vent_rafnoc_souf": 4356.9,
+    "q_m_rep_cond_g": [
+     -0.496965507445
+    ],
+    "q_repCH_cond": [
+     -4850
+    ],
+    "q_repZN_cond": [
+     -1423
+    ],
+    "q_m_sou_cond_g": [
+     0.292252967289
+    ],
+    "q_souCH_cond": [
+     7724
+    ],
+    "q_souZN_cond": [
+     665
+    ],
+    "rho_i_fin": [
+     1.172
+    ],
+    "rho_air_souffle_1": [
+     1.198
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 651.9,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.030205780735894736,
+    "R_sou": 0.030205780735328584
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 4843,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 1796.2,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 1039.4,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 4699,
+    "P_vent_rafnoc_souf": 1960.9,
+    "q_m_rep_cond_g": [
+     -2.70169800888,
+     -1.057264053633,
+     -0.688081875591
+    ],
+    "q_repCH_cond": [
+     -7990,
+     -7787,
+     -5858
+    ],
+    "q_repZN_cond": [
+     -7964,
+     -2770,
+     -1732
+    ],
+    "q_m_sou_cond_g": [
+     0.102319337272,
+     0,
+     1.923188542982
+    ],
+    "q_souCH_cond": [
+     2831,
+     0,
+     6287
+    ],
+    "q_souZN_cond": [
+     140,
+     0,
+     5421
+    ],
+    "rho_i_fin": [
+     1.221,
+     1.229,
+     1.238
+    ],
+    "rho_air_souffle_1": [
+     1.168,
+     1.276,
+     1.264
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 59.14341010387531,
+    "Pvent_sou": 12.693301767934912
+   },
+   "intermediate": {
+    "R_rep": 0.06516827215106313,
+    "R_sou": 0.06516827215119919
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 4544.4,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 3540.6,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 552,
+    "Pvent_sou_ZN_inocc": 2218.4,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     0,
+     0
+    ],
+    "q_repZN_cond": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.24885,
+     2.174275555556
+    ],
+    "q_souCH_cond": [
+     2008,
+     8773
+    ],
+    "q_souZN_cond": [
+     790,
+     6437
+    ],
+    "rho_i_fin": [
+     1.124,
+     1.215
+    ],
+    "rho_air_souffle_1": [
+     1.134,
+     1.216
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 551.9999999999649
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 3.702277641204869e-13
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 3233.7,
+    "Pvent_rep_ZN_occ": 2874.3,
+    "Pvent_rep_ZN_inocc": 2963,
+    "P_vent_rafnoc_rep": 3348.2,
+    "Pvent_sou_CH": 4297.1,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 1118.9,
+    "q_m_rep_cond_g": [
+     -1.052101666667,
+     -0.247142777778
+    ],
+    "q_repCH_cond": [
+     -3185,
+     -5452
+    ],
+    "q_repZN_cond": [
+     -3138,
+     -721
+    ],
+    "q_m_sou_cond_g": [
+     0,
+     0.251177777778
+    ],
+    "q_souCH_cond": [
+     0,
+     842
+    ],
+    "q_souZN_cond": [
+     0,
+     712
+    ],
+    "rho_i_fin": [
+     1.207,
+     1.234
+    ],
+    "rho_air_souffle_1": [
+     1.275,
+     1.27
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2874.3,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 3.4376281169530164e-13,
+    "R_sou": 4.845548152634767e-12
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 3107,
+    "Pvent_rep_ZN_inocc": 2978.3,
+    "P_vent_rafnoc_rep": 455.5,
+    "Pvent_sou_CH": 3433.1,
+    "Pvent_sou_ZN_occ": 1210.6,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 2049.1,
+    "q_m_rep_cond_g": [
+     -0.155923564413,
+     -0.604479770082
+    ],
+    "q_repCH_cond": [
+     -888,
+     -3219
+    ],
+    "q_repZN_cond": [
+     -206,
+     -822
+    ],
+    "q_m_sou_cond_g": [
+     2.460345277004,
+     1.942750619244
+    ],
+    "q_souCH_cond": [
+     8684,
+     7450
+    ],
+    "q_souZN_cond": [
+     6877,
+     4689
+    ],
+    "rho_i_fin": [
+     1.146,
+     1.196
+    ],
+    "rho_air_souffle_1": [
+     1.161,
+     1.198
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2637.5533229274993,
+    "Pvent_sou": 1546.4047118736632
+   },
+   "intermediate": {
+    "R_rep": 0.4161469856741987,
+    "R_sou": 0.41614698567372715
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 562.2,
+    "Pvent_rep_ZN_occ": 3458.5,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 2334.9,
+    "Pvent_sou_ZN_inocc": 1457.4,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_repCH_cond": [
+     0
+    ],
+    "q_repZN_cond": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.163609651173
+    ],
+    "q_souCH_cond": [
+     3411
+    ],
+    "q_souZN_cond": [
+     300
+    ],
+    "rho_i_fin": [
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.123
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 562.2,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 0.07215792301719719
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 838.3,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 4931.5,
+    "Pvent_sou_ZN_occ": 2939.2,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 1391.2,
+    "q_m_rep_cond_g": [
+     -1.784781140548,
+     -0.961180425298
+    ],
+    "q_repCH_cond": [
+     -7990,
+     -3093
+    ],
+    "q_repZN_cond": [
+     -3861,
+     -2736
+    ],
+    "q_m_sou_cond_g": [
+     1.688503481588,
+     0.796137536116
+    ],
+    "q_souCH_cond": [
+     7036,
+     2986
+    ],
+    "q_souZN_cond": [
+     3375,
+     2084
+    ],
+    "rho_i_fin": [
+     1.137,
+     1.197
+    ],
+    "rho_air_souffle_1": [
+     1.225,
+     1.158
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 136.58076481527888,
+    "Pvent_sou": 3263.7972298000673
+   },
+   "intermediate": {
+    "R_rep": 0.43352435962454916,
+    "R_sou": 0.43352435962447733
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2086.9,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 2619.6,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.673760150721,
+     -2.496685920336
+    ],
+    "q_repCH_cond": [
+     -2209,
+     -8274
+    ],
+    "q_repZN_cond": [
+     -1941,
+     -6847
+    ],
+    "q_m_sou_cond_g": [
+     0.136564541881,
+     2.371868658593
+    ],
+    "q_souCH_cond": [
+     439,
+     7689
+    ],
+    "q_souZN_cond": [
+     396,
+     7088
+    ],
+    "rho_i_fin": [
+     1.197,
+     1.231
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.173
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2086.9,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.31845641029346045,
+    "R_sou": 0.3184564102953607
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2603.8,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 3939.1,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 47.3,
+    "Pvent_sou_ZN_occ": 4848,
+    "Pvent_sou_ZN_inocc": 223.4,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     0,
+     -1.293633333333,
+     -0.0146375
+    ],
+    "q_repCH_cond": [
+     0,
+     -7058,
+     -1373
+    ],
+    "q_repZN_cond": [
+     0,
+     -3940,
+     -45
+    ],
+    "q_m_sou_cond_g": [
+     1.255282777778,
+     0.443848888889,
+     0.222285
+    ],
+    "q_souCH_cond": [
+     5229,
+     1477,
+     3214
+    ],
+    "q_souZN_cond": [
+     3889,
+     1336,
+     657
+    ],
+    "rho_i_fin": [
+     1.169,
+     1.182,
+     1.171
+    ],
+    "rho_air_souffle_1": [
+     1.162,
+     1.196,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 3939.1,
+    "Pvent_sou": 223.4
+   },
+   "intermediate": {
+    "R_rep": -2.2834647467295076e-13,
+    "R_sou": 2.533225158204045e-13
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 3377.5,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 4340.3,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.676453539512
+    ],
+    "q_repCH_cond": [
+     -2227
+    ],
+    "q_repZN_cond": [
+     -527
+    ],
+    "q_m_sou_cond_g": [
+     1.88885352835
+    ],
+    "q_souCH_cond": [
+     6200
+    ],
+    "q_souZN_cond": [
+     921
+    ],
+    "rho_i_fin": [
+     1.155
+    ],
+    "rho_air_souffle_1": [
+     1.166
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 545.7904543358903,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.930250950976929,
+    "R_sou": 0.9302509509766683
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1813.7,
+    "Pvent_rep_ZN_occ": 3247.4,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 3179.5,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.717566666667,
+     0
+    ],
+    "q_repCH_cond": [
+     -6108,
+     0
+    ],
+    "q_repZN_cond": [
+     -2266,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0,
+     0.837584722222
+    ],
+    "q_souCH_cond": [
+     0,
+     3582
+    ],
+    "q_souZN_cond": [
+     0,
+     2395
+    ],
+    "rho_i_fin": [
+     1.14,
+     1.195
+    ],
+    "rho_air_souffle_1": [
+     1.136,
+     1.259
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1813.7,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 2.739801090440834e-13,
+    "R_sou": -5.353200846073393e-13
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 283.3,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 92.1,
+    "Pvent_sou_ZN_occ": 3553.3,
+    "Pvent_sou_ZN_inocc": 1276.6,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -2.605229203209
+    ],
+    "q_repCH_cond": [
+     -8603
+    ],
+    "q_repZN_cond": [
+     -4607
+    ],
+    "q_m_sou_cond_g": [
+     1.295354385588
+    ],
+    "q_souCH_cond": [
+     4971
+    ],
+    "q_souZN_cond": [
+     672
+    ],
+    "rho_i_fin": [
+     1.232
+    ],
+    "rho_air_souffle_1": [
+     1.194
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 92.1
+   },
+   "intermediate": {
+    "R_rep": 0.7521728570194383,
+    "R_sou": 0.7521728570192203
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 400.5,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 4697.6,
+    "Pvent_sou_ZN_occ": 1449.1,
+    "Pvent_sou_ZN_inocc": 551.5,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.076010833333,
+     0,
+     -0.216533333333
+    ],
+    "q_repCH_cond": [
+     -3157,
+     0,
+     -672
+    ],
+    "q_repZN_cond": [
+     -2427,
+     0,
+     -69
+    ],
+    "q_m_sou_cond_g": [
+     2.64523,
+     1.488505,
+     0
+    ],
+    "q_souCH_cond": [
+     7812,
+     4346,
+     0
+    ],
+    "q_souZN_cond": [
+     7226,
+     367,
+     0
+    ],
+    "rho_i_fin": [
+     1.227,
+     1.225,
+     1.16
+    ],
+    "rho_air_souffle_1": [
+     1.219,
+     1.233,
+     1.135
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1.4871951774704796e-09,
+    "Pvent_sou": 4697.6
+   },
+   "intermediate": {
+    "R_rep": 0.9999999999984903,
+    "R_sou": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2402,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 4476.3,
+    "Pvent_sou_CH": 3725.4,
+    "Pvent_sou_ZN_occ": 2511.5,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.106508888889
+    ],
+    "q_repCH_cond": [
+     -5517
+    ],
+    "q_repZN_cond": [
+     -328
+    ],
+    "q_m_sou_cond_g": [
+     0.739556666667
+    ],
+    "q_souCH_cond": [
+     7804
+    ],
+    "q_souZN_cond": [
+     2108
+    ],
+    "rho_i_fin": [
+     1.169
+    ],
+    "rho_air_souffle_1": [
+     1.263
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2.7227683223429383e-11,
+    "Pvent_sou": 2511.500000000035
+   },
+   "intermediate": {
+    "R_rep": 6.594195360620884e-14,
+    "R_sou": 1.668045584349729e-13
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2459.7,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 2618.8,
+    "P_vent_rafnoc_rep": 164.8,
+    "Pvent_sou_CH": 4321.9,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 197.6,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.765805212806,
+     -0.082305025192
+    ],
+    "q_repCH_cond": [
+     -7995,
+     -1175
+    ],
+    "q_repZN_cond": [
+     -4718,
+     -126
+    ],
+    "q_m_sou_cond_g": [
+     0.126699642423,
+     0.530573599384
+    ],
+    "q_souCH_cond": [
+     524,
+     5060
+    ],
+    "q_souZN_cond": [
+     345,
+     1022
+    ],
+    "rho_i_fin": [
+     1.239,
+     1.148
+    ],
+    "rho_air_souffle_1": [
+     1.241,
+     1.248
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 64.01607843451855,
+    "Pvent_sou": 112.48163978732242
+   },
+   "intermediate": {
+    "R_rep": 0.12592886762121602,
+    "R_sou": 0.1259288676207414
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2570.5,
+    "Pvent_rep_ZN_occ": 2437.9,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 3571.1,
+    "Pvent_sou_CH": 2037.1,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.029135598358,
+     -0.72960281138,
+     0
+    ],
+    "q_repCH_cond": [
+     -171,
+     -3021,
+     0
+    ],
+    "q_repZN_cond": [
+     -35,
+     -1778,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.964373630552,
+     1.404446443471,
+     0.64168999931
+    ],
+    "q_souCH_cond": [
+     3567,
+     5578,
+     2181
+    ],
+    "q_souZN_cond": [
+     2229,
+     2883,
+     1722
+    ],
+    "rho_i_fin": [
+     1.136,
+     1.141,
+     1.154
+    ],
+    "rho_air_souffle_1": [
+     1.243,
+     1.258,
+     1.206
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2570.5,
+    "Pvent_sou": 2037.1
+   },
+   "intermediate": {
+    "R_rep": 0.4215523643843741,
+    "R_sou": 0.42155236438444504
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 3920.7,
+    "P_vent_rafnoc_rep": 4832.3,
+    "Pvent_sou_CH": 4224.8,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.797394037396
+    ],
+    "q_repCH_cond": [
+     -3263
+    ],
+    "q_repZN_cond": [
+     -2121
+    ],
+    "q_m_sou_cond_g": [
+     0.776767875451
+    ],
+    "q_souCH_cond": [
+     4081
+    ],
+    "q_souZN_cond": [
+     1362
+    ],
+    "rho_i_fin": [
+     1.157
+    ],
+    "rho_air_souffle_1": [
+     1.26
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.31531327216017024,
+    "R_sou": 0.31531327215993277
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 3513.4,
+    "Pvent_rep_ZN_occ": 4625.6,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 911.4,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 861.7,
+    "P_vent_rafnoc_souf": 4961.3,
+    "q_m_rep_cond_g": [
+     -1.4596875
+    ],
+    "q_repCH_cond": [
+     -6752
+    ],
+    "q_repZN_cond": [
+     -4671
+    ],
+    "q_m_sou_cond_g": [
+     0.105140277778
+    ],
+    "q_souCH_cond": [
+     3658
+    ],
+    "q_souZN_cond": [
+     305
+    ],
+    "rho_i_fin": [
+     1.125
+    ],
+    "rho_air_souffle_1": [
+     1.241
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 911.4,
+    "Pvent_sou": 4961.3
+   },
+   "intermediate": {
+    "R_rep": 0,
+    "R_sou": 1.9225810265765585e-13
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 3813.5,
+    "Pvent_sou_CH": 103.7,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 2265.3,
+    "q_m_rep_cond_g": [
+     -0.322703545,
+     -0.369563489581,
+     -0.093586244982
+    ],
+    "q_repCH_cond": [
+     -4515,
+     -7913,
+     -715
+    ],
+    "q_repZN_cond": [
+     -631,
+     -387,
+     -233
+    ],
+    "q_m_sou_cond_g": [
+     0.360421407083,
+     0,
+     2.433170998003
+    ],
+    "q_souCH_cond": [
+     5337,
+     0,
+     8335
+    ],
+    "q_souZN_cond": [
+     674,
+     0,
+     7114
+    ],
+    "rho_i_fin": [
+     1.15,
+     1.186,
+     1.203
+    ],
+    "rho_air_souffle_1": [
+     1.149,
+     1.228,
+     1.211
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.09763192629713918,
+    "R_sou": 0.09763192629673388
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 1348.8,
+    "Pvent_rep_ZN_inocc": 1369.5,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 853.5,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.800286875156,
+     -1.34826123852
+    ],
+    "q_repCH_cond": [
+     -5440,
+     -5131
+    ],
+    "q_repZN_cond": [
+     -4982,
+     -1742
+    ],
+    "q_m_sou_cond_g": [
+     1.936695232274,
+     1.45727291161
+    ],
+    "q_souCH_cond": [
+     6899,
+     4874
+    ],
+    "q_souZN_cond": [
+     3785,
+     3730
+    ],
+    "rho_i_fin": [
+     1.228,
+     1.235
+    ],
+    "rho_air_souffle_1": [
+     1.203,
+     1.174
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 1369.5,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.6456636817789323,
+    "R_sou": 0.645663681779018
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 123.1,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 4341.6,
+    "Pvent_sou_CH": 4324.7,
+    "Pvent_sou_ZN_occ": 3391.1,
+    "Pvent_sou_ZN_inocc": 2864,
+    "P_vent_rafnoc_souf": 4864.8,
+    "q_m_rep_cond_g": [
+     -0.691035009829,
+     -0.232637981347
+    ],
+    "q_repCH_cond": [
+     -4735,
+     -2379
+    ],
+    "q_repZN_cond": [
+     -1177,
+     -188
+    ],
+    "q_m_sou_cond_g": [
+     0,
+     1.078155668797
+    ],
+    "q_souCH_cond": [
+     0,
+     3738
+    ],
+    "q_souZN_cond": [
+     0,
+     3295
+    ],
+    "rho_i_fin": [
+     1.223,
+     1.17
+    ],
+    "rho_air_souffle_1": [
+     1.221,
+     1.141
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 7.5888598697846446,
+    "Pvent_sou": 3448.6545050732225
+   },
+   "intermediate": {
+    "R_rep": 0.24089875553350817,
+    "R_sou": 0.24089875553542
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 828.5,
+    "Pvent_rep_ZN_occ": 4985.3,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 478.7,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 3702.6,
+    "q_m_rep_cond_g": [
+     -0.558364444444
+    ],
+    "q_repCH_cond": [
+     -2999
+    ],
+    "q_repZN_cond": [
+     -1664
+    ],
+    "q_m_sou_cond_g": [
+     0.101084166667
+    ],
+    "q_souCH_cond": [
+     8163
+    ],
+    "q_souZN_cond": [
+     303
+    ],
+    "rho_i_fin": [
+     1.208
+    ],
+    "rho_air_souffle_1": [
+     1.201
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 4985.300000000709,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": -9.921373118039537e-13,
+    "R_sou": 1.2712052932988413e-13
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.853259454708,
+     -2.024414321442
+    ],
+    "q_repCH_cond": [
+     -2816,
+     -6524
+    ],
+    "q_repZN_cond": [
+     -938,
+     -4808
+    ],
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_souCH_cond": [
+     0,
+     0
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ],
+    "rho_i_fin": [
+     1.16,
+     1.144
+    ],
+    "rho_air_souffle_1": [
+     1.196,
+     1.168
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.9105679358767077,
+    "R_sou": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 4414.1,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 611.4,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     0,
+     -1.206924444444,
+     -2.886592222222
+    ],
+    "q_repCH_cond": [
+     0,
+     -3808,
+     -8762
+    ],
+    "q_repZN_cond": [
+     0,
+     -1283,
+     -3208
+    ],
+    "q_m_sou_cond_g": [
+     1.762486111111,
+     0,
+     0.389052777778
+    ],
+    "q_souCH_cond": [
+     5615,
+     0,
+     1135
+    ],
+    "q_souZN_cond": [
+     927,
+     0,
+     985
+    ],
+    "rho_i_fin": [
+     1.168,
+     1.141,
+     1.186
+    ],
+    "rho_air_souffle_1": [
+     1.13,
+     1.157,
+     1.234
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.999999999999743,
+    "R_sou": 1.0000000000000608
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2018.5,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 1583.5,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 3163.8,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.278222687679,
+     -1.129259253424
+    ],
+    "q_repCH_cond": [
+     -5351,
+     -3598
+    ],
+    "q_repZN_cond": [
+     -2162,
+     -3394
+    ],
+    "q_m_sou_cond_g": [
+     0.842945216179,
+     1.843137643255
+    ],
+    "q_souCH_cond": [
+     2684,
+     7587
+    ],
+    "q_souZN_cond": [
+     2140,
+     1802
+    ],
+    "rho_i_fin": [
+     1.141,
+     1.157
+    ],
+    "rho_air_souffle_1": [
+     1.234,
+     1.277
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.5866901906844897,
+    "R_sou": 0.5866901906839253
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 42.9,
+    "Pvent_rep_ZN_occ": 2682.1,
+    "Pvent_rep_ZN_inocc": 4298.8,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 1237.9,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.747088888889,
+     -1.631079722222
+    ],
+    "q_repCH_cond": [
+     -5422,
+     -5023
+    ],
+    "q_repZN_cond": [
+     -2407,
+     -2303
+    ],
+    "q_m_sou_cond_g": [
+     1.701416666667,
+     0
+    ],
+    "q_souCH_cond": [
+     5100,
+     0
+    ],
+    "q_souZN_cond": [
+     3640,
+     0
+    ],
+    "rho_i_fin": [
+     1.16,
+     1.169
+    ],
+    "rho_air_souffle_1": [
+     1.201,
+     1.172
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.9999999999999408,
+    "R_sou": 1.0000000000006843
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 110,
+    "Pvent_rep_ZN_occ": 930.4,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 1284.6,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.011685833333,
+     -2.233325555556
+    ],
+    "q_repCH_cond": [
+     -8565,
+     -7418
+    ],
+    "q_repZN_cond": [
+     -37,
+     -7153
+    ],
+    "q_m_sou_cond_g": [
+     0.7175525,
+     0.6787
+    ],
+    "q_souCH_cond": [
+     6521,
+     7655
+    ],
+    "q_souZN_cond": [
+     2191,
+     1980
+    ],
+    "rho_i_fin": [
+     1.137,
+     1.124
+    ],
+    "rho_air_souffle_1": [
+     1.179,
+     1.234
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 110,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 4.186040867823638e-14,
+    "R_sou": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 3459.9,
+    "Pvent_rep_ZN_occ": 2414.1,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 4682.5,
+    "Pvent_sou_ZN_inocc": 2982.4,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -1.094789952177,
+     -2.405542535125,
+     -0.347444722262
+    ],
+    "q_repCH_cond": [
+     -3334,
+     -8786,
+     -1406
+    ],
+    "q_repZN_cond": [
+     -3314,
+     -4467,
+     -486
+    ],
+    "q_m_sou_cond_g": [
+     0.342373230294,
+     0.388560927199,
+     1.484833341126
+    ],
+    "q_souCH_cond": [
+     1491,
+     1870,
+     6271
+    ],
+    "q_souZN_cond": [
+     483,
+     163,
+     2374
+    ],
+    "rho_i_fin": [
+     1.185,
+     1.229,
+     1.208
+    ],
+    "rho_air_souffle_1": [
+     1.136,
+     1.183,
+     1.137
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 3459.9,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.5972079255549734,
+    "R_sou": 0.5972079255551037
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 0,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 2353.9,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 2324.3,
+    "Pvent_sou_ZN_inocc": 317.5,
+    "P_vent_rafnoc_souf": 547,
+    "q_m_rep_cond_g": [
+     -1.093990389071,
+     0,
+     -0.170343332986
+    ],
+    "q_repCH_cond": [
+     -4076,
+     0,
+     -767
+    ],
+    "q_repZN_cond": [
+     -3206,
+     0,
+     -499
+    ],
+    "q_m_sou_cond_g": [
+     0.286462764123,
+     0.298910680905,
+     0
+    ],
+    "q_souCH_cond": [
+     1828,
+     2031,
+     0
+    ],
+    "q_souZN_cond": [
+     620,
+     622,
+     0
+    ],
+    "rho_i_fin": [
+     1.172,
+     1.17,
+     1.122
+    ],
+    "rho_air_souffle_1": [
+     1.236,
+     1.234,
+     1.183
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 2353.9,
+    "Pvent_sou": 317.5
+   },
+   "intermediate": {
+    "R_rep": 0.17744831573572964,
+    "R_sou": 0.1774483157344809
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 587.8,
+    "P_vent_rafnoc_rep": 3850.3,
+    "Pvent_sou_CH": 4056.2,
+    "Pvent_sou_ZN_occ": 1004.6,
+    "Pvent_sou_ZN_inocc": 149.4,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.100311111111,
+     -0.062662222222
+    ],
+    "q_repCH_cond": [
+     -296,
+     -184
+    ],
+    "q_repZN_cond": [
+     -8,
+     -3
+    ],
+    "q_m_sou_cond_g": [
+     0.668091111111,
+     0
+    ],
+    "q_souCH_cond": [
+     1991,
+     0
+    ],
+    "q_souZN_cond": [
+     1630,
+     0
+    ],
+    "rho_i_fin": [
+     1.22,
+     1.226
+    ],
+    "rho_air_souffle_1": [
+     1.208,
+     1.208
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 4056.1999999931154
+   },
+   "intermediate": {
+    "R_rep": 0.9999999999979096,
+    "R_sou": 0.9999999999990827
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 4892,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 2545.7,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 4385.3,
+    "q_m_rep_cond_g": [
+     -0.414785833333,
+     -1.272915
+    ],
+    "q_repCH_cond": [
+     -2053,
+     -8819
+    ],
+    "q_repZN_cond": [
+     -1311,
+     -4041
+    ],
+    "q_m_sou_cond_g": [
+     0.954366944444,
+     0.672477777778
+    ],
+    "q_souCH_cond": [
+     6673,
+     5575
+    ],
+    "q_souZN_cond": [
+     2791,
+     2087
+    ],
+    "rho_i_fin": [
+     1.139,
+     1.134
+    ],
+    "rho_air_souffle_1": [
+     1.231,
+     1.16
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": -1.9086154903233194e-13,
+    "R_sou": -8.278169922398429e-14
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 762.5,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 1484.6,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.480400077953,
+     -2.81548984513
+    ],
+    "q_repCH_cond": [
+     -1565,
+     -8417
+    ],
+    "q_repZN_cond": [
+     -840,
+     -6980
+    ],
+    "q_m_sou_cond_g": [
+     1.433334443713,
+     0.313874607961
+    ],
+    "q_souCH_cond": [
+     4552,
+     973
+    ],
+    "q_souZN_cond": [
+     2123,
+     746
+    ],
+    "rho_i_fin": [
+     1.199,
+     1.24
+    ],
+    "rho_air_souffle_1": [
+     1.246,
+     1.209
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 762.5,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.8308996354791733,
+    "R_sou": 0.8308996354795536
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 4148.2,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 612.7,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.012518888889,
+     -0.364777777778
+    ],
+    "q_repCH_cond": [
+     -7077,
+     -7703
+    ],
+    "q_repZN_cond": [
+     -38,
+     -1072
+    ],
+    "q_m_sou_cond_g": [
+     0.084936666667,
+     1.043796111111
+    ],
+    "q_souCH_cond": [
+     353,
+     5729
+    ],
+    "q_souZN_cond": [
+     249,
+     3134
+    ],
+    "rho_i_fin": [
+     1.186,
+     1.225
+    ],
+    "rho_air_souffle_1": [
+     1.228,
+     1.199
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 7.244545374189353e-14,
+    "R_sou": 2.384540030688215e-13
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 2816.9,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 1349.1,
+    "q_m_rep_cond_g": [
+     0,
+     -0.437848064462
+    ],
+    "q_repCH_cond": [
+     0,
+     -2976
+    ],
+    "q_repZN_cond": [
+     0,
+     -1340
+    ],
+    "q_m_sou_cond_g": [
+     0.282376031341,
+     0.095025880368
+    ],
+    "q_souCH_cond": [
+     4226,
+     2048
+    ],
+    "q_souZN_cond": [
+     785,
+     248
+    ],
+    "rho_i_fin": [
+     1.144,
+     1.134
+    ],
+    "rho_air_souffle_1": [
+     1.142,
+     1.129
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.03055859134163853,
+    "R_sou": 0.030558591342108622
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "2",
+    "in_use": 1,
+    "regle": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 0,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 0,
+    "Pvent_sou_CH": 2471.9,
+    "Pvent_sou_ZN_occ": 2618.6,
+    "Pvent_sou_ZN_inocc": 0,
+    "P_vent_rafnoc_souf": 1367.7,
+    "q_m_rep_cond_g": [
+     0,
+     -1.470298905495
+    ],
+    "q_repCH_cond": [
+     0,
+     -6834
+    ],
+    "q_repZN_cond": [
+     0,
+     -3617
+    ],
+    "q_m_sou_cond_g": [
+     0.244604633343,
+     0.642590984601
+    ],
+    "q_souCH_cond": [
+     1950,
+     4308
+    ],
+    "q_souZN_cond": [
+     309,
+     1069
+    ],
+    "rho_i_fin": [
+     1.221,
+     1.206
+    ],
+    "rho_air_souffle_1": [
+     1.253,
+     1.253
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 0,
+    "Pvent_sou": 2471.9
+   },
+   "intermediate": {
+    "R_rep": 0.23996019791777823,
+    "R_sou": 0.23996019791817672
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "in_use": 1,
+    "regle": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1015.7,
+    "Pvent_rep_ZN_occ": 0,
+    "Pvent_rep_ZN_inocc": 0,
+    "P_vent_rafnoc_rep": 391.3,
+    "Pvent_sou_CH": 0,
+    "Pvent_sou_ZN_occ": 0,
+    "Pvent_sou_ZN_inocc": 1943.3,
+    "P_vent_rafnoc_souf": 0,
+    "q_m_rep_cond_g": [
+     -0.467846550897
+    ],
+    "q_repCH_cond": [
+     -2759
+    ],
+    "q_repZN_cond": [
+     -1079
+    ],
+    "q_m_sou_cond_g": [
+     0.860993727187
+    ],
+    "q_souCH_cond": [
+     4119
+    ],
+    "q_souZN_cond": [
+     2189
+    ],
+    "rho_i_fin": [
+     1.197
+    ],
+    "rho_air_souffle_1": [
+     1.208
+    ]
+   },
+   "expect": {
+    "Pvent_rep": 46.484547718295104,
+    "Pvent_sou": 0
+   },
+   "intermediate": {
+    "R_rep": 0.19527219995882564,
+    "R_sou": 0.19527219995933842
+   }
+  }
+ ]
+}

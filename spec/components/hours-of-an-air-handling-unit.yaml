@@ -1,0 +1,156 @@
+id: hours-of-an-air-handling-unit
+title: Whether an air handling unit is in use in this hour, and how warm its rooms were
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.3.2, the conditions before Eqs. 421, 423 and 427, with 8.5, Eq. 849
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit runs while people are in the building. It also runs in an empty hour if the rooms are being brought back to temperature, or if one of them needed heat or cold in the hour before. This component says whether the unit is in use in that sense. It also gives the mean temperature of its rooms at the end of the hour before.
+how_often: { is: hour }
+how_to_use: >
+  It is the first of the components for the units of types 2, 3 and 4 of sheet 6.3 (p. 353), in buildings other than homes. Run it once per unit and per hour, with all groups that the unit serves. A balanced unit without recirculated air, type 1, does not need it.
+  in_use goes to flows-of-an-air-handling-unit and fans-of-an-air-handling-unit, and occupied to fresh-air-of-an-air-handling-unit. theta_s goes to flows-of-an-air-handling-unit, and to cooling-season-of-an-air-unit.
+  A unit of type 3 or 4 calculates an hour a second time if the rooms turn out to need heat or cold: see active-flows-of-an-air-handling-unit.
+  For a unit that serves several zones see unit-for-several-zones of flows-of-a-balanced-ventilation-unit.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }
+
+inputs:
+  I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour when the zone counts as occupied for ventilation, otherwise 0 (Table 61, p. 343, printed isvent). It can lie between. See the reading partly-occupied' }
+  i_relance_gr: { unit: '1', per: group, from: restart-of-heating.i_relance, meaning: '1 if the group is being brought back to its normal temperature (Eq. 848, p. 561), otherwise 0' }
+
+state:
+  I_vent_1: { unit: '1', from: zone-schedules.I_vent, meaning: 'the same as I_vent for the hour before', initial: { is: '0', because: 'Not stated. With no need in the hour before it has no effect' } }
+  Q_sys_ch_1: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_ch, meaning: 'heat that the group needed in the hour before, not negative. See the reading need-of-the-hour-before', initial: { is: '0', because: Not stated. No hour came before } }
+  Q_sys_fr_1: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_fr, meaning: 'cold that the group needed in the hour before, not positive', initial: { is: '0', because: Not stated. No hour came before } }
+  q_m_rep_cond_1: { unit: kg/s, per: group, from: flows-of-an-air-handling-unit.q_m_rep_cond_g, run: neutral, meaning: 'air that the unit drew out of the group in the hour before, with leaks, negative or 0', initial: { is: '0', because: 'Not stated. The mean is then the plain one' } }
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+
+equations:
+  i_relance_CTA: { unit: '1', eq: '849', page: 561, is: 'max_over(group, i_relance_gr)', meaning: 1 if at least one group of the unit is being brought back }
+  occupied: { unit: '1', basis: 'The conditions on pp. 365 to 373 test isvent(h) = 1', is: 1 if I_vent == 1 else 0, meaning: 1 in an hour with people. The name is ours. See the reading partly-occupied }
+  occupied_1: { unit: '1', basis: The same conditions test isvent(h−1) = 0, is: 0 if I_vent_1 == 0 else 1, meaning: '0 if the hour before was empty, 1 if it was occupied for a part of it or all of it. The name is ours' }
+  besoin_1: { unit: '1', basis: 'Is_besoin_ch(h−1) and Is_besoin_fr(h−1), Table 61, p. 343, and « dans au moins un des groupes connectés », p. 365', is: 'max_over(group, 1 if Q_sys_ch_1 > 0 or Q_sys_fr_1 < 0 else 0)', meaning: '1 if at least one group needed heat or cold in the hour before. The name is ours' }
+  in_use: { unit: '1', basis: 'The condition before Eqs. 421, 423, 427, 444, 446, 449, 460, 462, 464 and 466, pp. 365 to 373', is: 1 if occupied == 1 or i_relance_CTA == 1 or (occupied_1 == 0 and besoin_1 == 1) else 0, meaning: '1 if the first of the two cases on those pages holds. The name is ours' }
+  theta_s: { unit: degC, basis: 'Described on p. 369 and in Table 61, p. 348, without a formula. See the reading weights-of-the-mean', is: 'sum_over(group, q_m_rep_cond_1 * theta_i_fin) / sum_over(group, q_m_rep_cond_1)', meaning: 'mean temperature of the groups at the end of the hour before. Printed θi,fin with the mark s of the system in Eq. 427, and θi,moy on pp. 363 and 366' }
+
+outputs: [i_relance_CTA, occupied, in_use, theta_s]
+
+readings:
+  partly-occupied:
+    kind: contradiction
+    question: Is an hour whose indicator lies between 0 and 1 an occupied one?
+    where: The condition isvent(h) = 1, pp. 365 to 373, with the schedules of the uses
+    options:
+      occupied-above-zero:
+        says: Yes.
+        sets:
+          occupied: 1 if I_vent > 0 else 0
+      only-one-is-occupied:
+        says: No, only an hour with the value 1.
+        effect: as-printed
+    chosen: occupied-above-zero
+    because: >
+      Table 61 (p. 343) explains only the value 1. But the schedules have fractions for shops and for the two industrial uses: see indicators-or-shares of zone-schedules. Taken word for word, a shop that is partly in use would have the flow of an empty one.
+      Reason A: page 331 calls the indicator true when the zone is occupied for ventilation, and an hour that is occupied for a part of it is occupied. The flow at the terminals must follow the same answer, and air-handling-unit-flows takes this one. Against it, the condition on these pages is a clear print.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: only-one-is-occupied
+      against: 'Pages 365 to 373 test the indicator with the value 1 and treat every other hour as empty. Judges of the same question in other components chose this option.'
+  need-after-an-occupied-hour:
+    kind: contradiction
+    question: Does a need in the hour before count if people were there in that hour?
+    where: The condition isvent(h−1) = 0, pp. 365 to 373, against p. 355
+    options:
+      only-after-an-empty-hour:
+        says: No. The first empty hour after people leave is one at rest, unless a group is being brought back to its temperature.
+      after-every-hour:
+        says: Yes.
+        sets:
+          in_use: 1 if occupied == 1 or i_relance_CTA == 1 or besoin_1 == 1 else 0
+    chosen: only-after-an-empty-hour
+    because: >
+      The condition stands before the equations for a unit in use on all these pages, and Table 56 (p. 327) also speaks of needs in the hour before « en inoccupation ». Against it, p. 355 gives an empty hour the active flow when needs were found in the hour before, and names no condition on that hour. The sentences on type 2 on pp. 365 and 369 name none either. For a unit of type 2 the answer decides the whole hour, because it has no second calculation (p. 387).
+    status: Read in the equations and in the table.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: after-every-hour
+      against: 'Page 355: « En période de relance ou lorsque les besoins au pas de temps précédent ont été détectés, le débit volumique total est pris égal au débit nominal en mode actif ».'
+  need-of-the-hour-before:
+    kind: wording
+    question: When did a group need heat or cold in the hour before?
+    where: Is_besoin_ch(h−1) and Is_besoin_fr(h−1), Table 61, p. 343, and p. 355
+    options:
+      any-need:
+        says: If the calculation of its needs gave more than nothing, for heat or for cold.
+      also-energy-still-missing:
+        says: Also if the machines could not deliver all the energy of the hour before.
+        effect: not-calculated
+    chosen: any-need
+    because: >
+      Table 61 calls it an indicator of the needs, and p. 365 speaks of a need found in at least one of the groups. Page 355 adds the missing energy for a unit of type 3 (isreport_ch and isreport_fr of the hour before). Page 356 says the same of a unit of type 4. But no condition on pp. 365 to 373 has it. Energy can still be missing after an hour without a need, because it is carried from hour to hour (Eqs. 1014, 1015 and 1028, pp. 673 and 677). So the two differ only if energy was still missing in the hour before: in the first empty hour after an occupied one, and after an empty hour without a need. If the unit heats or cools in that hour, its second calculation takes the full flow anyway (p. 387 and Eq. 573). It has none during stronger ventilation or, with evaporation in the supply air, in the cooling season. Two judges who saw only the pages chose this apart from each other, 84 and 80 % sure.
+    status: Read in the conditions.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: also-energy-still-missing
+      against: 'Page 355 gives a unit of type 3 the active flow also « lorsque la puissance fournie par l’UAT au pas de temps précédent a été insuffisante pour couvrir les besoins en énergie ».'
+  weights-of-the-mean:
+    kind: wording
+    question: How is the mean temperature of the groups formed that steers the flow?
+    where: 'θi,moy(h−1) in the text of p. 366, and θi,fin with the mark s in Eqs. 427 and 449, pp. 366 to 371'
+    options:
+      flows-of-the-hour-before:
+        says: Weighted by the air that was drawn out of each group in the hour before. If none was, the plain mean.
+        sets:
+          theta_s: sum_over(group, q_m_rep_cond_1 * theta_i_fin) / sum_over(group, q_m_rep_cond_1) if sum_over(group, q_m_rep_cond_1) < 0 else sum_over(group, theta_i_fin) / count(group)
+      plain-mean:
+        says: Each group counts once.
+        sets:
+          theta_s: sum_over(group, theta_i_fin) / count(group)
+      each-group:
+        says: No mean. The flow of each group follows its own temperature.
+        effect: not-calculated
+    chosen: flows-of-the-hour-before
+    because: >
+      Page 366 names the mean temperature, and the equations carry the mark s of the system, not that of a group. Page 369 describes the mean as weighted by the extracted flows, Table 61 (p. 348) has a weighted mean of the groups without naming the weights, and p. 363 speaks of the mean temperature of the groups that one unit serves. Against it, the symbol θi,moy has the mark g of a group on pp. 348, 363, 366 and 369. The flows of this hour depend on the mean, so they would run in a circle: those of the hour before are the last that are known. Without any flow the division has no value.
+      Two judges who saw only the pages chose one mean (90 and 92 % sure) with these weights (60 and 70 %).
+    in_2012: Equation 659, p. 413, weights a mean of the groups by the extracted flows for the bypass.
+    status: 'Pages 348 and 369 settle it: a mean weighted by the extracted flows. The hour of those flows is ours.'
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: I_vent >= 0 and I_vent <= 1 and I_vent_1 >= 0 and I_vent_1 <= 1, because: 'zone-schedules gives 0, 1 or a share between' }
+  - { require: i_relance_gr == 0 or i_relance_gr == 1, per: group, because: it says yes or no }
+  - { require: Q_sys_ch_1 >= 0 and Q_sys_fr_1 <= 0, per: group, because: heat is counted positive and cold negative }
+  - { require: q_m_rep_cond_1 <= 0, per: group, because: 'what leaves is negative (p. 136)' }
+
+properties:
+  - name: with people in the building the unit is in use
+    when: I_vent > 0
+    true: in_use == 1
+  - name: an empty hour without restart and without need before it is one at rest
+    when: 'I_vent == 0 and max_over(group, i_relance_gr) == 0 and max_over(group, Q_sys_ch_1) == 0 and min_over(group, Q_sys_fr_1) == 0'
+    true: in_use == 0
+  - name: after an occupied hour its need does not count
+    when: 'I_vent == 0 and I_vent_1 == 1 and max_over(group, i_relance_gr) == 0'
+    true: in_use == 0
+  - name: the mean lies between the coolest and the warmest group
+    true: 'theta_s >= min_over(group, theta_i_fin) - 0.000000001 * max_over(group, abs(theta_i_fin)) and theta_s <= max_over(group, theta_i_fin) + 0.000000001 * max_over(group, abs(theta_i_fin))'
+  - name: only the ratio of the flows counts
+    scale: { by: '2', of: [q_m_rep_cond_1] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and quotients. Nothing is rounded.

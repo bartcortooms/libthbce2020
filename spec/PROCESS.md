@@ -1,5 +1,7 @@
 # How a component is made
 
+**Everyone in these steps is an AI agent:** the author, the readers, the reviewer and the judges. Each starts without the notes of the others. They are language models of one family, so they can share a blind spot, and no step removes that. A review by an engineer would add what this process cannot.
+
 Each step finds errors that the others miss. The [journal](JOURNAL.md) gives the measurements. A component that skipped a step says so in [STATUS.md](STATUS.md).
 
 1. **Draft.** Take one calculation with clear inputs and outputs, usually one sheet of the text. Read its **page images**: extracted text garbles formulas. Store every formula as printed, then name each problem as a reading. An implementation may help to find problems. It is never the source of a formula.
@@ -14,7 +16,17 @@ Each step finds errors that the others miss. The [journal](JOURNAL.md) gives the
 
 Units, ranges and a balance over one component do not show a link to the wrong heater. In the first three buildings on paper 15 of 44 sources were wrong, and no other check had seen it. So describe a building with the new equipment in [`buildings/`](FORMAT.md#buildings-on-paper), with things, runs and words. Give the output of `tools/follow.py BUILDING --questions` to someone who has not seen the links, and let them write the sources from the official pages. Then run `tools/follow.py`. Never copy a source from what the tool prints.
 
-Then run `tools/prose_links.py`. It lists each result that nobody takes, and each sentence that sends a result somewhere without a link. That is heat, air or electricity that a program loses without an error. Add the link, or a line with the reason in `tools/prose_links.yaml`. No line is a reason by itself: first look for the input that should have it.
+Then run `tools/prose_links.py`. It lists each result that nobody takes, and each sentence that sends a result somewhere without a link. That is heat, air or electricity that a program loses without an error. Add the link, or a line with the reason in `tools/prose_links.yaml`. No line is a reason by itself: first look for the input that should have it. `tools/how_many.py` checks that the number of equal machines or tanks (`R_dim`, `Nb_assembl`) comes in once between one machine and the building. `tools/how_many.yaml` names what is for one.
+
+**A reason must hold by itself.** Somebody reads it with only its page and the description of the building. In one reading of all reasons, a third had a weak reason or a wrong page, nearly always by one of these:
+
+- The page has the formula or the sentence, not a page near it, and is of the same case: with or without a cascade, for a zone or a building, for pipes with water or a fictitious network.
+- It names what this building has, and says which case holds. “Each fuel, if there is any” or “no hot water, or it comes from a tank” says neither.
+- It does not lean on another line, as “the same for zone 2” does.
+- Where the page is silent, open or prints something else, it names our reading and the component that has it. An empty `because` is for a page that says it plainly.
+- In `left_out` it says what would come on top. What the building surely lacks goes in `has_none`.
+
+Use a line for a heater, because new kinds of heaters join the links, and a row for a thing that the building lacks altogether. What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
 
 ## When a component departs from the print
 
@@ -28,7 +40,54 @@ Go no further from the print than the reason reaches: where it does not hold, th
 
 ## When a choice could change
 
-Give a reading a `doubt` when evidence for another option is found, and only then. [FORMAT.md](FORMAT.md#doubt) says which level it gets. If the same question decides other readings, add them to [questions.yaml](questions.yaml). To change an answer, change all its members together, or say under `otherwise` why one stays. Then run `tools/doubts.py`. The effects come from `tools/option_effects.py`. Measure again after the version of a component has changed.
+Give a reading a `doubt` when evidence for another option is found, and only then. [Doubt](#doubt) says which level it gets. If the same question decides other readings, add them to [questions.yaml](questions.yaml). To change an answer, change all its members together, or say under `otherwise` why one stays. Then run `tools/doubts.py`. The effects come from `tools/option_effects.py`. Measure again after the version of a component has changed.
+
+## How to write a gap, an error and a doubt
+
+### Gaps
+
+A `gap` says in public that an official text leaves something out. It is one only after a search of the whole document, Annexe II and the Th-Bat rules included, and not of the sheet alone:
+
+1. by the symbol, in every spelling that the text uses, also in the tables of symbols
+2. by the words for the thing and for the case, in French
+3. in the sheets that calculate the same for another machine, and in those that give or take the value.
+
+Name in `because` the passages that bear on the question, with their pages, also those that speak against the choice. If a passage answers the question, the reading is `wording`, and `status` names the passage. If another passage says something else, it is a `contradiction`. A formula that gives an answer without a condition is an answer too. Where the text settles only a part, `status` says what stays open, and does not use the word settled. `check.py` refuses a gap that calls itself settled.
+
+An `error` needs a result that cannot be right when the print is followed. A misprint on which no result depends, or a wrong unit in a table whose formulas are right, is `wording`.
+
+### Doubt
+
+A reading has a `doubt` only if there is evidence for another option. Most have none: that nobody has given an official answer is not a doubt.
+
+```yaml
+doubt:
+  level: high
+  sign: conflict
+  would_choose: cooling-season-only
+  against: 'Pages 989 and 999 let fans run in the cooling season only, without an exception for summer comfort.'
+```
+
+`against` gives the strongest evidence for the option `would_choose`, with its page. `sign` says what kind of evidence it is, and `level` follows from it. First leave out every option that cannot be calculated, breaks the units or the conservation of energy, gives the same results, follows a plain slip of the print (a sum that never empties, a condition that is never true), or is ruled out by an official answer. Then take the first line that fits:
+
+| `sign` | `level` | When |
+| --- | --- | --- |
+| `second-reader` | `high` | A second reader chose the other option, or the reading calls our choice uncertain while a passage points to the other |
+| `probable-misprint` | `high` | We follow the print, and the reading says why something else was probably meant |
+| `conflict` | `high` | A direct passage in force says the other option, and at most one says ours |
+| `judged-again` | `medium` | It was `high` by one of the lines above. A judge who saw only the question, the options in random order and the pages then chose as we do, at least 80 % sure |
+| `outvoted` | `medium` | A direct passage in force says the other option, but two or more separate ones say ours |
+| `medium-confidence` | `medium` | The reading states medium confidence |
+| `inferred-both-ways` | `medium` | No direct passage for either. One in force elsewhere points to the other option |
+| `other-document` | `medium` | Nothing in force points to either. The method of 2012 or the report of the expert group of 2019 points to the other |
+
+*In force* is Annexe III, the other annexes, the Th-Bat rules and the answers and guides of the ministry. *Direct* means about this very quantity in this very case. A direct passage for ours, with only an inference or an older document against it, is no doubt. The size of the effect plays no part in the level. What a program does is never evidence for a doubt.
+
+### Questions that several readings share
+
+[`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
+
+[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together.
 
 ## Rules for the text of a component
 

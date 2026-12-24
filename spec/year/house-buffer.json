@@ -2,7 +2,7 @@
  "about": "The house of house-cep.json, run element, with a buffer tank of 200 L between the heat pump and the radiators. The heat pump is connected to it by pipes at the top and the bottom. Only what differs. The names of the parts are those of that file. Everything is invented.",
  "arrangements": {
   "about": "In place of the list of the same part in house-cep.json.",
-  "heating": ["heats-rooms", "rooms-only", "heating-draws-from-the-tank", "main-heater", "run-of-the-main-heater", "four-equal-zones", "heat-pump-without-limits"]
+  "heating": ["heats-rooms", "rooms-only", "heating-draws-from-the-tank", "main-heater", "run-of-the-main-heater", "four-equal-zones", "in-a-cascade"]
  },
  "house": {
   "cooling-lump-sum": {
@@ -58,6 +58,8 @@
    "R_dim": 1,
    "origine_UA_hx": "unknown",
    "UA_hx_saisi": 0,
+   "source_limitee": "unlimited",
+   "Pfou_source_amont_maxi": 0,
    "V_tot": 200
   },
   "tank-totals": {

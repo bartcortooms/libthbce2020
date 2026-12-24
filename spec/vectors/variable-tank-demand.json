@@ -1,0 +1,1476 @@
+{
+ "component": "variable-tank-demand",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-q01",
+   "why": "partly filled after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 840,
+    "theta_c_base": 55,
+    "theta_cw": 12
+   },
+   "expect": {
+    "Q_req_sto_base": 33005.94,
+    "en_service": 1,
+    "theta_aval": 33.5
+   }
+  },
+  {
+   "id": "reader-q03",
+   "why": "full tank, colder than the set point",
+   "origin": "independent-reading",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 55,
+    "theta_cw": 12
+   },
+   "expect": {
+    "Q_req_sto_base": 0.0,
+    "en_service": 0,
+    "theta_aval": 33.5
+   }
+  },
+  {
+   "id": "reader-q06",
+   "why": "empty tank",
+   "origin": "independent-reading",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 12
+   },
+   "expect": {
+    "Q_req_sto_base": 75013.5,
+    "en_service": 1,
+    "theta_aval": 33.5
+   }
+  },
+  {
+   "id": "partly-filled",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 700,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": {
+    "Q_req_sto_base": 15700.5,
+    "en_service": 1,
+    "theta_aval": 32.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "full",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 1000,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 32.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "empty",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": {
+    "Q_req_sto_base": 52335,
+    "en_service": 1,
+    "theta_aval": 32.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "full-but-for-rounding",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 1000.000001,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 32.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "higher-setpoint",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 700,
+    "theta_c_base": 65,
+    "theta_cw": 10
+   },
+   "expect": {
+    "Q_req_sto_base": 19189.5,
+    "en_service": 1,
+    "theta_aval": 37.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-tank",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 0,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-level",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": -1,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-water-than-fits",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 1001,
+    "theta_c_base": 55,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-setpoint-as-cold-as-the-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 700,
+    "theta_c_base": 10,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 610,
+    "theta_c_base": 57.6,
+    "theta_cw": 5.6
+   },
+   "expect": {
+    "Q_req_sto_base": 23585.64,
+    "en_service": 1,
+    "theta_aval": 31.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 449,
+    "theta_c_base": 58.8,
+    "theta_cw": 9.4
+   },
+   "expect": {
+    "Q_req_sto_base": 2930.0622,
+    "en_service": 1,
+    "theta_aval": 34.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 290,
+    "theta_c_base": 55,
+    "theta_cw": 8.1
+   },
+   "expect": {
+    "Q_req_sto_base": 65999.087,
+    "en_service": 1,
+    "theta_aval": 31.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 446,
+    "theta_c_base": 55,
+    "theta_cw": 16.8
+   },
+   "expect": {
+    "Q_req_sto_base": 2399.0364,
+    "en_service": 1,
+    "theta_aval": 35.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 255,
+    "theta_c_base": 55,
+    "theta_cw": 13.3
+   },
+   "expect": {
+    "Q_req_sto_base": 11881.7895,
+    "en_service": 1,
+    "theta_aval": 34.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 64,
+    "theta_c_base": 55,
+    "theta_cw": 6.5
+   },
+   "expect": {
+    "Q_req_sto_base": 24592.798,
+    "en_service": 1,
+    "theta_aval": 30.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 319,
+    "theta_c_base": 55,
+    "theta_cw": 6
+   },
+   "expect": {
+    "Q_req_sto_base": 10314.647,
+    "en_service": 1,
+    "theta_aval": 30.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 701,
+    "theta_c_base": 66.6,
+    "theta_cw": 16.8
+   },
+   "expect": {
+    "Q_req_sto_base": 46276.0026,
+    "en_service": 1,
+    "theta_aval": 41.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 532,
+    "theta_c_base": 55,
+    "theta_cw": 6
+   },
+   "expect": {
+    "Q_req_sto_base": 26669.916,
+    "en_service": 1,
+    "theta_aval": 30.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 1808,
+    "theta_c_base": 60.5,
+    "theta_cw": 10.9
+   },
+   "expect": {
+    "Q_req_sto_base": 68760.2816,
+    "en_service": 1,
+    "theta_aval": 35.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 2001,
+    "theta_c_base": 55.1,
+    "theta_cw": 8.4
+   },
+   "expect": {
+    "Q_req_sto_base": 54257.7879,
+    "en_service": 1,
+    "theta_aval": 31.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 617,
+    "theta_c_base": 67.1,
+    "theta_cw": 15.9
+   },
+   "expect": {
+    "Q_req_sto_base": 52578.7648,
+    "en_service": 1,
+    "theta_aval": 41.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 3000,
+    "theta_c_base": 55,
+    "theta_cw": 16.5
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 35.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 293,
+    "theta_c_base": 55,
+    "theta_cw": 15.4
+   },
+   "expect": {
+    "Q_req_sto_base": 32560.7436,
+    "en_service": 1,
+    "theta_aval": 35.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 1223,
+    "theta_c_base": 55,
+    "theta_cw": 8.6
+   },
+   "expect": {
+    "Q_req_sto_base": 95892.6064,
+    "en_service": 1,
+    "theta_aval": 31.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 70,
+    "theta_c_base": 55,
+    "theta_cw": 7.9
+   },
+   "expect": {
+    "Q_req_sto_base": 23554.239,
+    "en_service": 1,
+    "theta_aval": 31.45
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 1000,
+    "theta_c_base": 55,
+    "theta_cw": 11.3
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 33.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 17.1
+   },
+   "expect": {
+    "Q_req_sto_base": 132233.1,
+    "en_service": 1,
+    "theta_aval": 36.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 203,
+    "theta_c_base": 63.5,
+    "theta_cw": 14.3
+   },
+   "expect": {
+    "Q_req_sto_base": 74213.8212,
+    "en_service": 1,
+    "theta_aval": 38.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 0,
+    "theta_c_base": 52.2,
+    "theta_cw": 17.6
+   },
+   "expect": {
+    "Q_req_sto_base": 120719.4,
+    "en_service": 1,
+    "theta_aval": 34.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 12.1
+   },
+   "expect": {
+    "Q_req_sto_base": 74839.05,
+    "en_service": 1,
+    "theta_aval": 33.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 1661,
+    "theta_c_base": 55,
+    "theta_cw": 11.7
+   },
+   "expect": {
+    "Q_req_sto_base": 67429.2281,
+    "en_service": 1,
+    "theta_aval": 33.35
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 2934,
+    "theta_c_base": 55,
+    "theta_cw": 7.7
+   },
+   "expect": {
+    "Q_req_sto_base": 3630.6534,
+    "en_service": 1,
+    "theta_aval": 31.35
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 0,
+    "theta_c_base": 66.5,
+    "theta_cw": 15.2
+   },
+   "expect": {
+    "Q_req_sto_base": 59661.9,
+    "en_service": 1,
+    "theta_aval": 40.85
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 11.4
+   },
+   "expect": {
+    "Q_req_sto_base": 152120.4,
+    "en_service": 1,
+    "theta_aval": 33.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 2069,
+    "theta_c_base": 50.2,
+    "theta_cw": 12.1
+   },
+   "expect": {
+    "Q_req_sto_base": 41252.8893,
+    "en_service": 1,
+    "theta_aval": 31.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 469,
+    "theta_c_base": 55,
+    "theta_cw": 10.1
+   },
+   "expect": {
+    "Q_req_sto_base": 1618.7797,
+    "en_service": 1,
+    "theta_aval": 32.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 0,
+    "theta_c_base": 64.5,
+    "theta_cw": 16.7
+   },
+   "expect": {
+    "Q_req_sto_base": 27795.7,
+    "en_service": 1,
+    "theta_aval": 40.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 1007,
+    "theta_c_base": 55,
+    "theta_cw": 6.2
+   },
+   "expect": {
+    "Q_req_sto_base": 113111.5192,
+    "en_service": 1,
+    "theta_aval": 30.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 14.6
+   },
+   "expect": {
+    "Q_req_sto_base": 23492.6,
+    "en_service": 1,
+    "theta_aval": 34.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1290,
+    "theta_c_base": 59.6,
+    "theta_cw": 8.6
+   },
+   "expect": {
+    "Q_req_sto_base": 12455.73,
+    "en_service": 1,
+    "theta_aval": 34.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 237,
+    "theta_c_base": 52.2,
+    "theta_cw": 9.9
+   },
+   "expect": {
+    "Q_req_sto_base": 37535.7087,
+    "en_service": 1,
+    "theta_aval": 31.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 734,
+    "theta_c_base": 55,
+    "theta_cw": 16.9
+   },
+   "expect": {
+    "Q_req_sto_base": 100407.1398,
+    "en_service": 1,
+    "theta_aval": 35.95
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 2411,
+    "theta_c_base": 56.9,
+    "theta_cw": 16.8
+   },
+   "expect": {
+    "Q_req_sto_base": 27468.7807,
+    "en_service": 1,
+    "theta_aval": 36.85
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 500,
+    "theta_c_base": 55,
+    "theta_cw": 8
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 31.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 626,
+    "theta_c_base": 55,
+    "theta_cw": 13
+   },
+   "expect": {
+    "Q_req_sto_base": 18268.404,
+    "en_service": 1,
+    "theta_aval": 34
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 0,
+    "theta_c_base": 57.9,
+    "theta_cw": 14.6
+   },
+   "expect": {
+    "Q_req_sto_base": 50357.9,
+    "en_service": 1,
+    "theta_aval": 36.25
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 50.3,
+    "theta_cw": 5.8
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 28.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 923,
+    "theta_c_base": 60.4,
+    "theta_cw": 14
+   },
+   "expect": {
+    "Q_req_sto_base": 4155.1664,
+    "en_service": 1,
+    "theta_aval": 37.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 687,
+    "theta_c_base": 55,
+    "theta_cw": 6.6
+   },
+   "expect": {
+    "Q_req_sto_base": 130196.9196,
+    "en_service": 1,
+    "theta_aval": 30.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 55,
+    "theta_cw": 5.5
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 30.25
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 1000,
+    "theta_c_base": 55,
+    "theta_cw": 14.4
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 34.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 292,
+    "theta_c_base": 55,
+    "theta_cw": 8.5
+   },
+   "expect": {
+    "Q_req_sto_base": 65328.036,
+    "en_service": 1,
+    "theta_aval": 31.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 2429,
+    "theta_c_base": 55,
+    "theta_cw": 7
+   },
+   "expect": {
+    "Q_req_sto_base": 31875.504,
+    "en_service": 1,
+    "theta_aval": 31
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 0,
+    "theta_c_base": 55.7,
+    "theta_cw": 13
+   },
+   "expect": {
+    "Q_req_sto_base": 74490.15,
+    "en_service": 1,
+    "theta_aval": 34.35
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 213,
+    "theta_c_base": 55,
+    "theta_cw": 10.1
+   },
+   "expect": {
+    "Q_req_sto_base": 14986.7669,
+    "en_service": 1,
+    "theta_aval": 32.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 453,
+    "theta_c_base": 55,
+    "theta_cw": 11
+   },
+   "expect": {
+    "Q_req_sto_base": 2405.084,
+    "en_service": 1,
+    "theta_aval": 33
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 55,
+    "theta_cw": 14.2
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 34.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 74,
+    "theta_c_base": 58.1,
+    "theta_cw": 15
+   },
+   "expect": {
+    "Q_req_sto_base": 21353.3778,
+    "en_service": 1,
+    "theta_aval": 36.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 734,
+    "theta_c_base": 55,
+    "theta_cw": 14.5
+   },
+   "expect": {
+    "Q_req_sto_base": 12528.999,
+    "en_service": 1,
+    "theta_aval": 34.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 1000,
+    "theta_c_base": 55,
+    "theta_cw": 10.2
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 32.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 876,
+    "theta_c_base": 55,
+    "theta_cw": 10.1
+   },
+   "expect": {
+    "Q_req_sto_base": 6475.1188,
+    "en_service": 1,
+    "theta_aval": 32.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 55,
+    "theta_cw": 8.5
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 31.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 445,
+    "theta_c_base": 55,
+    "theta_cw": 10.6
+   },
+   "expect": {
+    "Q_req_sto_base": 28658.646,
+    "en_service": 1,
+    "theta_aval": 32.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 99,
+    "theta_c_base": 55,
+    "theta_cw": 17.9
+   },
+   "expect": {
+    "Q_req_sto_base": 38875.7173,
+    "en_service": 1,
+    "theta_aval": 36.45
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 204,
+    "theta_c_base": 55,
+    "theta_cw": 6.3
+   },
+   "expect": {
+    "Q_req_sto_base": 16764.8776,
+    "en_service": 1,
+    "theta_aval": 30.65
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 0,
+    "theta_c_base": 55,
+    "theta_cw": 16.1
+   },
+   "expect": {
+    "Q_req_sto_base": 45240.7,
+    "en_service": 1,
+    "theta_aval": 35.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 721,
+    "theta_c_base": 69.8,
+    "theta_cw": 16
+   },
+   "expect": {
+    "Q_req_sto_base": 48741.5626,
+    "en_service": 1,
+    "theta_aval": 42.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 261,
+    "theta_c_base": 55,
+    "theta_cw": 13.1
+   },
+   "expect": {
+    "Q_req_sto_base": 11646.3983,
+    "en_service": 1,
+    "theta_aval": 34.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 466,
+    "theta_c_base": 55,
+    "theta_cw": 8.1
+   },
+   "expect": {
+    "Q_req_sto_base": 138216.2698,
+    "en_service": 1,
+    "theta_aval": 31.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 698,
+    "theta_c_base": 55,
+    "theta_cw": 17.5
+   },
+   "expect": {
+    "Q_req_sto_base": 100395.975,
+    "en_service": 1,
+    "theta_aval": 36.25
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 660,
+    "theta_c_base": 55,
+    "theta_cw": 14.1
+   },
+   "expect": {
+    "Q_req_sto_base": 16172.678,
+    "en_service": 1,
+    "theta_aval": 34.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 0,
+    "theta_c_base": 64.2,
+    "theta_cw": 13.5
+   },
+   "expect": {
+    "Q_req_sto_base": 29482.05,
+    "en_service": 1,
+    "theta_aval": 38.85
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 0,
+    "theta_c_base": 51.2,
+    "theta_cw": 11.9
+   },
+   "expect": {
+    "Q_req_sto_base": 137117.7,
+    "en_service": 1,
+    "theta_aval": 31.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 0,
+    "theta_c_base": 61.6,
+    "theta_cw": 8.8
+   },
+   "expect": {
+    "Q_req_sto_base": 184219.2,
+    "en_service": 1,
+    "theta_aval": 35.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 366,
+    "theta_c_base": 61.4,
+    "theta_cw": 6.5
+   },
+   "expect": {
+    "Q_req_sto_base": 40480.0758,
+    "en_service": 1,
+    "theta_aval": 33.95
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 466,
+    "theta_c_base": 55,
+    "theta_cw": 9
+   },
+   "expect": {
+    "Q_req_sto_base": 1818.932,
+    "en_service": 1,
+    "theta_aval": 32
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 681,
+    "theta_c_base": 55,
+    "theta_cw": 15.1
+   },
+   "expect": {
+    "Q_req_sto_base": 14802.7803,
+    "en_service": 1,
+    "theta_aval": 35.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 55.4,
+    "theta_cw": 10.3
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 32.85
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 1500,
+    "theta_c_base": 65.9,
+    "theta_cw": 8.3
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 37.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 1014,
+    "theta_c_base": 55,
+    "theta_cw": 10.4
+   },
+   "expect": {
+    "Q_req_sto_base": 103013.4228,
+    "en_service": 1,
+    "theta_aval": 32.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 153,
+    "theta_c_base": 55,
+    "theta_cw": 17.1
+   },
+   "expect": {
+    "Q_req_sto_base": 15294.9619,
+    "en_service": 1,
+    "theta_aval": 36.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 336,
+    "theta_c_base": 55,
+    "theta_cw": 16
+   },
+   "expect": {
+    "Q_req_sto_base": 7438.548,
+    "en_service": 1,
+    "theta_aval": 35.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 238,
+    "theta_c_base": 55,
+    "theta_cw": 8
+   },
+   "expect": {
+    "Q_req_sto_base": 68982.182,
+    "en_service": 1,
+    "theta_aval": 31.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 253,
+    "theta_c_base": 55,
+    "theta_cw": 8.4
+   },
+   "expect": {
+    "Q_req_sto_base": 13386.3626,
+    "en_service": 1,
+    "theta_aval": 31.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1500,
+    "V_z": 318,
+    "theta_c_base": 54.1,
+    "theta_cw": 5.1
+   },
+   "expect": {
+    "Q_req_sto_base": 67358.634,
+    "en_service": 1,
+    "theta_aval": 29.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 500,
+    "theta_c_base": 51.2,
+    "theta_cw": 14.2
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 32.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 3000,
+    "V_z": 1427,
+    "theta_c_base": 55,
+    "theta_cw": 16.3
+   },
+   "expect": {
+    "Q_req_sto_base": 70797.7413,
+    "en_service": 1,
+    "theta_aval": 35.65
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 500,
+    "theta_c_base": 66.4,
+    "theta_cw": 15.5
+   },
+   "expect": {
+    "Q_req_sto_base": 0,
+    "en_service": 0,
+    "theta_aval": 40.95
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 500,
+    "V_z": 225,
+    "theta_c_base": 55.7,
+    "theta_cw": 5.4
+   },
+   "expect": {
+    "Q_req_sto_base": 16087.1975,
+    "en_service": 1,
+    "theta_aval": 30.55
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "V_tot": 1000,
+    "V_z": 218,
+    "theta_c_base": 55.9,
+    "theta_cw": 10.8
+   },
+   "expect": {
+    "Q_req_sto_base": 41016.9166,
+    "en_service": 1,
+    "theta_aval": 33.35
+   },
+   "intermediate": {}
+  }
+ ]
+}

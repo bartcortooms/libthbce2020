@@ -98,9 +98,10 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
 - **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; shutters and hot water; area, rooms and altitude. Insulation and the other equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
-- **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years.
+- **The plan can be drawn.** See [below](#draw-the-plan).
+- **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years. The hours of the hot water tank count in the same way ([below](#the-hot-water-of-a-described-house)).
 - **Automatic shutters give a range, never one figure.** They close by a light and a temperature that somebody sets, the method has no usual value for them, and a visitor rarely knows them. The house is calculated at both ends of what products offer: 10 000 lux and 24 °C, or 80 000 lux and 26 °C. The tabs, the list of choices and the answer to a trial give the lowest and the highest. The headline says so when the setting decides whether a ceiling is exceeded. The pictures and the accounts can only show one year: they show shutters that close often, and say it.
-- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 30 % too low to 18 % too high, the DH from 16 % too low to 124 % too high, and the Cep,nr from 10 % too low to 69 % too high. All of them meet their Bbio ceiling, and the page put 3 to 6 of them above it. The page reads these figures from `compared` in `own.ts`.
+- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 30 % too low to 18 % too high, the DH from 17 % too low to 120 % too high, and the Cep,nr from 19 % too low to 58 % too high. All of them meet their Bbio ceiling, and the page put 3 to 6 of them above it. The page reads these figures from `compared` in `own.ts`.
 - **The headline concludes by the same numbers.** The study of the house could be anywhere in that gap. A ceiling is passed or met only when every calculated year of the house, and every study in reach of those years, is on the same side of it. Otherwise the headline says **trop proche du plafond pour conclure · too close to the ceiling to conclude**, or **trop de valeurs supposées pour conclure · too many assumed values to conclude** while the open settings alone put the house on both sides. The tabs say the same of each figure. Cep is taken to be as far as Cep,nr, which is the one that was compared.
 - **An answer is not a trial.** It changes the house and the one it is compared with. While the house is described, a setting that is kept is an answer too. Beside the pictures it is tried as in any house.
 
@@ -111,7 +112,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm, areas and junctions from [`measureShape`](any-shape.md) |
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m, no roof windows |
 | Roof | Flat, or pitched over an unheated attic | |
-| Windows | An area for each side | Spread evenly over the walls and floors of that side, and never more than they take |
+| Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |
 | Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
 | Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
@@ -139,6 +140,11 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 | Lintel and jambs | 0 | Window in line with the insulation | Th-U 5/5, p. 79 |
 | Ridge | 0.05 | **Our own teaching value**, no source found | |
 | Edge of a flat roof | 0.18 | **Our own teaching value**, that of the example house | |
+| Drawn house: wall and lower roof | 0.04 and 0.07, or 0.18 | As for the main roof, by the eaves and the ends of the lower slopes, or a flat roof | As above |
+| Drawn house: foot of an upper wall on the ceiling below | 0.26 or 0.16 | Taken like the floor between the levels, no source found for this place | As above |
+| Drawn house: edge of the garage on the wall | 0.05 | **Our own teaching value**, no source found | |
+
+The lengths of eaves and gables come from the floor under each roof as it is drawn: an upper floor of its own shape has its own gables.
 
 **How they were chosen.** The details come from the [solution for single houses](https://www.ecologie.gouv.fr/sites/default/files/documents/dgaln_solution_technique_maison_individuelle-2.pdf) that the ministry approved in 2008 (pp. 6 and 7), without those it gives no points. Where the form does not know a dimension, the value is the middle of the published range. A legal limit is never taken as a usual value, nor are the defaults of Annexe IV §5.3, which the text calls unfavourable. No study of a real house was used to choose.
 
@@ -150,14 +156,23 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 
 | Machine | Published value | What the calculation uses |
 | --- | --- | --- |
-| Heat pump of the heating | Test: 95 minutes to heat, 36 W to stay warm, COP 3.0, water at 52.8 °C. Medians of some 520 test files | Pivot COP 3.31 × 0.8 = 2.65, 1,180 W, losses 2.80 × 1.1 = 3.08 W/K |
-| Heat pump water heater | Test: 421 minutes, 26.3 W, COP 2.96, water at 53.3 °C. Medians of some 70 test files | Pivot COP 3.10 × 0.8 = 2.48, 341 W, losses 1.94 × 1.1 = 2.13 W/K |
-| Electric tank | 1.73 kWh a day at 65 °C in a room of 20 °C: the median of ten tanks, **few models** | Losses 1.60 × 1.1 = 1.76 W/K |
+| Heat pump of the heating | Test: 95 minutes to heat, 36 W to stay warm, COP 3.0, water at 52.8 °C. Medians of some 520 test files | Pivot COP 3.31, 1,180 W, losses 2.80 W/K, all certified |
+| Heat pump water heater | Test: 421 minutes, 26.3 W, COP 2.96, water at 53.3 °C. Medians of some 70 test files | Pivot COP 3.10, 341 W, losses 1.94 W/K, all certified |
+| Electric tank | 1.73 kWh a day at 65 °C in a room of 20 °C: the median of ten tanks, **few models** | Losses 1.60 W/K, certified |
 | Pipes | 6 m for each 80 m² | Annexe III, Eq. 1730 ([AMB-068](choices-equipment.md)) |
 
 **From a test to the calculation.** A test of NF EN 16147 gives the COP of a day of taps. The method wants the COP, the power and the losses at one point, and its sheet 9.22 (pp. 1269 to 1289) finds the three that give the test back. [`water-test.ts`](../examples/studio/water-test.ts) runs that test, and a check compares it with the same machine calculated from the components in `spec/`. The title of the sheet speaks of water heaters only. Its Table 304 also lists the air-to-water pump that heats rooms and water, so the page uses it for both. For the water heater the sheet has no exact solution at 421 minutes. The values are the solution for 420.
 
-**A median is not a certificate.** No laboratory tested the machine of this house. The method takes 80 % of a COP that is only declared, and 2.7 at most (Eq. 1238). For losses it knows no declared value, so they get the 10 % that it adds to a test without a certificate (Eq. 1767). That last step is our reading.
+**The machine is a usual certified product, not the visitor's own.** The value keeps the status of the values it is the median of. For a machine without a certificate the method takes 80 % of the COP that the maker declares, and 2.7 at most (Eq. 1238), so its Cep is higher than here.
+
+**Why they count as certified.** The method wants a certificate from an independent body that is accredited to NF EN ISO/CEI 17065, by Cofrac or by another signatory of the European multilateral agreement (Annexe III, pp. 756 and 1091). Sheet 9.22 (p. 1287) asks it for four results: the time to heat, the power to stay warm, the COP and the temperature of the water.
+
+- **Pumps.** Bodies that give the Keymark must prove that accreditation ([CEN-CENELEC Internal Regulations, Part 4](https://www.dincertco.de/media/dincertco/dokumente_1/certification_schemes/geschaeftsordnung_cen_cenelec_teil_4_en.pdf), 9.4.2). The scheme tests to EN 16147 and corrects a declared time, power, temperature or efficiency that is further from the test than a tolerance ([Annex A](https://www.dincertco.de/media/dincertco/dokumente_1/certification_schemes/w%C3%A4rmepumpen_heat-pump_keymark_annex-a.pdf), A.4.3.1 to A.4.3.5). It checks the efficiency η and does not name the COP, from which η follows. The method takes such values without a reduction, for the COP (Eqs. 1238 and 2252) and for the losses (Eq. 1766).
+- **Electric tanks.** All the tanks of the study carry NF Électricité Performance. Its licences print this loss ([an example](https://res.cloudinary.com/sonepar-fr/raw/upload/s--VeWpJnmB--/v1/documents/16/chauffeo-vm-certificat-nf-atlantic.pdf)), measured by NF EN 60379, the standard that Table 282 names. The body, LCIE, is [accredited](https://tools.cofrac.fr/annexes/sect5/5-0014.pdf) to 17065 for this mark, NF 089.
+
+**This status was corrected after a first measurement had been seen.** The first version counted the pumps as declared and added 10 % to every loss. [What changed and what the first measurement gave](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) stands beside the results.
+
+**When the tank heats is open until it is given.** The pictures show a tank that heats at any time. The range and the headline also count the house with its tank heated only at night, and only in the afternoon, at both ends of the other open settings. Bbio needs none of this, since it knows no hot water. The precision under the figures was measured with the hours given, and the page says so while they are not.
 
 **What is assumed because the sources do not say it.** The test files give no volume of the tank: 200 L is the form's own, and files with 200 in their name have nearly the same medians. They do not say either whether the electronics were counted in the test, so the standby share is the default of the method, 2 %. There is no backup element.
 
@@ -165,7 +180,34 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 
 The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where one is assessed for these rooms. A split heats 100 m² a floor at most, and a stove 100 m² in all. In a larger house a pellet stove stays possible: whole bedrooms, from the last one, are left to their electric panels until the rest has 100 m², bathrooms not counted ([AMB-096](choices-equipment.md)). The page says how many. It refuses the stove where it would heat no more than the panels do. The library has no such part for a log stove, which is refused above 100 m². When an answer rules out the present equipment, the page takes other equipment and says why.
 
-The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which a plan editor or an import could write as well.
+The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which an import could write as well.
+
+#### Draw the plan
+
+**Dessiner le plan · Draw the plan**, under the first questions, puts the plan in the place of the questions and the settings. It serves someone with a paper plan, or who knows where the windows are.
+
+- **It starts from the answers.** Walls and windows stand where the calculation has them. What nobody said is grey, and becomes dark when it is typed, pulled or confirmed.
+- **Every length is a field** beside its wall. Typed round the house in the order of the tab key, a length never changes one typed before. A wall, a corner, a window, a door and the north can be pulled, or moved with the arrow keys (0.10 m, with Shift 1 m).
+- **Taper le tour · Type the round** goes round a paper plan: a length and a direction for each wall. The page works out the last two and asks whether the plan says the same.
+- **It is the same description as the form.** A rectangle whose windows were not touched goes back to the questions. Of a plan that says more, the form shows the lengths and the windows in words, without fields that would write over them. **Revenir aux questions courtes · Back to the short questions** turns the windows into an area for each side again, and can be taken back.
+- **The figures follow** by the calculation of the form, with its town, insulation, equipment and shutters.
+- **What cannot be done says why**, in one line under the plan: a second missing corner, an L with rooms under the slopes, two windows in one place. A value that cannot be is refused at its field, with the reason and the nearest value that can: a window higher than the ceiling, a wall too short for its windows, a ceiling too low for them. The last valid house stays, so no figure is ever that of a house with a part left out. Windows kept for a storey that was away are assumed again where they no longer fit, and the page says so.
+
+| On the plan | What the calculation does with it |
+| --- | --- |
+| Outline | A rectangle or an L, wings of 2 m at least, walls of 40 m at most |
+| Upper floor | Over the whole house, until one of its walls is pulled in or gets another length. Each wall then stands above the wall below or steps back by 0.40 m at least. Walls common to both floors move together |
+| Lower roof | Beside a smaller upper floor. Its ceiling area comes from the two outlines. Assumed: sloped where the main roof is and the windows above it leave room, else flat; no steeper than the main roof; insulated like it. The area of its slopes and the part of the upper walls that it hides follow from that |
+| Garage | One, unheated, outside against a wall of the ground floor. Its place and size start as a guess of 6.00 × 3.50 m. Assumed: walls of 2.50 m, not insulated, and a sloped roof beside a house of one storey with a sloped roof, else a flat one. A door between house and garage counts as wall |
+| Windows and sliding doors | Where they stand, with their width, height and sill. The two kinds are the casements and the sliding windows of the form. Each is shaded by the wall like those of the form, for its own size and orientation |
+| Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
+| Until one opening is changed | The openings are assumed again for each new outline |
+
+What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in grey is assumed too. The line under the title of the plan says so once, and on a phone the small house, far below it, says it again.
+
+A drawn house is an estimate like one that the questions describe: the headline and the tabs conclude by the same margins, which were measured on houses described by the short questions. The plan says more, but how much closer that comes is not measured. While a year is calculated the plan stays as it is. After half a second the old figures go pale, with **Calcul en cours… · Calculating…** in the place of what was said of their ceiling.
+
+Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Roof windows are not offered. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 
 ### Try a change
 

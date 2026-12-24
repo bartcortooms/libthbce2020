@@ -1,0 +1,35 @@
+// What the described house looks like: the shape that is calculated, with what the drawing says of the lower roof and the
+// garage, and with what nobody said marked as such.
+import { garageOf, levelsOf } from './own.ts'
+import { known, openingsOf } from './plan-house.ts'
+import { shapeMassing, type Massing } from './model.ts'
+import type { Described } from './own.ts'
+
+/** What nobody said of a drawn house: the parts whose place, size or kind the page assumes. */
+function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boolean): Massing['guess'] {
+  // The short questions say beside each answer what is assumed: only a drawn house has it in its picture.
+  if (!plan) return
+  const { garage, lower: said } = plan,
+    sure = new Set(openingsOf(plan).flatMap(({ opening }) => (opening.assumed ? [] : [opening.level + opening.id]))),
+    names = shape.levels.flatMap(({ openings }, k) => openings.map(({ id }) => levelsOf(answers)[k] + id)),
+    pitched = answers.roof === 'attic' || answers.storeys === 'slopes',
+    walls = [...known(plan), ...(stepped && plan.upper ? known(plan.upper) : [])]
+  return {
+    roof: (answers.storeys !== 'slopes' && !own.roof) || (pitched && own.pitch === undefined),
+    lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),
+    garage: Boolean(garage) && Boolean(garage!.assumed || !garage!.height || !garage!.roof),
+    walls: new Set(walls.flatMap((given, i) => (given ? [] : [i]))),
+    windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
+  }
+}
+export function describedMassing(described: Described): Massing {
+  const { answers, shape, plan, lower } = described,
+    massing = shapeMassing(shape),
+    guess = guessesIn(described, Boolean(massing.upper))
+  return {
+    ...massing,
+    ...(massing.lower && lower?.kind === 'attic' ? { lower: { rise: lower.rise } } : {}),
+    ...(massing.garage && plan ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } } : {}),
+    ...(guess && { guess })
+  }
+}

@@ -22,7 +22,7 @@ indexes:
   group: { meaning: one group of rooms of the zone }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats. Only the option as-printed of the reading categories-outside-homes uses it' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats. Only the option as-printed of the reading categories-outside-homes uses it' }
   categorie_CE1_CE2: { unit: choice, per: group, one_of: ['1', '2'], meaning: 'category of the group, 1 for CE1 and 2 for CE2 (p. 990). See the reading numbers-of-the-categories' }
   SREF_gr: { unit: m**2, per: group, from: reference-area, meaning: 'reference area of the group (Eqs. 2375 and 2376)' }
   A_gr_op: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of all opaque walls (Eq. 286, p. 286)' }
@@ -93,7 +93,7 @@ readings:
     in_2012: Eqs. 181 to 183, p. 161, print the area of each direction.
     status: Shown from the equations. The previous official text prints it.
   ratio-of-the-opaque-walls:
-    kind: error
+    kind: wording
     question: What does the second line of Eq. 2388 define?
     where: Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
     options:
@@ -107,7 +107,7 @@ readings:
     because: >
       The line can be calculated, and it says the same as Eq. 2389, so nothing contradicts it. It stands below the area of all opaque walls, and in the equations around it the second line divides the area of the first, so another ratio may have been meant. No page names or uses one.
     in_2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
-    status: The repetition is shown. No official answer known on what was meant.
+    status: 'A line that is printed twice. No result is wrong, and no official answer is known on what was meant.'
   share-in-the-roof:
     kind: gap
     question: What is the share of the horizontal windows?

@@ -18,7 +18,7 @@ import sys
 
 import yaml
 
-from thspec import ROOT, Component, runs_of, serves
+from thspec import ROOT, Component, run_there, runs_of, serves
 
 FOLDER = ROOT / 'year'
 GROUPS = ('first-hour', 'midnight', 'nine')
@@ -27,6 +27,7 @@ KEYS = {'do', 'in', 'homes', 'at', 'if', 'each', 'for', 'first'}
 PARTS = ('ahead', 'ahead_end', 'once', 'hour', 'end')
 ELEMENTS, ELEMENT = {'wall': 'k', 'bridge': 'l', 'window': 'w'}, re.compile(r'[klw]\d+')
 SERVICES = {'heats-rooms': 'heating', 'makes-hot-water': 'hot-water'}
+USE = 'id_fonction'      # the input with the service, in a component without runs
 END = 8761
 components = {}
 
@@ -170,8 +171,8 @@ class Sources:
 
     def __init__(self, order, year):
         home, kind = order.years[year]['home'], order.years[year]['calculation']
-        files = [] if kind == 'Th-B' else ['house-dh.json'] if home == 'house' else ['house-cep.json'] + ([f'house-{home}.json'] if home not in ('element', 'heat-pump') else [])
-        self.order, self.year, self.words, last = order, year, {}, {}
+        files = ['house.json'] if kind == 'Th-B' else ['house-dh.json'] if home == 'house' else ['house-cep.json'] + ([f'house-{home}.json'] if home not in ('element', 'heat-pump') else [])
+        self.order, self.year, self.words, self.files, last = order, year, {}, None, {}
         for file in files:
             last = read(file)
             self.words |= last.get('arrangements', {})
@@ -182,6 +183,7 @@ class Sources:
                     self.words[one] = [*self.words.get(one, []), 'loop-of-this-tank']
         emitters = last.get('emitters', {})
         self.of_emitters = {word for words in emitters.get('arrangements', []) for word in words}
+        self.on_networks = bool(emitters.get('generation'))       # then a list with a value for each network asks each of them
         for one in emitters.get('generation', []):
             self.words[one] = [*self.words.get(one, []), 'emitter-on-this-network']
         self.words['hot-water'] = self.words.get('hot-water', []) + self.words.get(home if home == 'heat-pump' else 'element', [])
@@ -193,7 +195,7 @@ class Sources:
                 self.all.setdefault(name, set()).add(tag)
 
     def true(self, word, tag, per=None):
-        if per == 'emitter' and word in self.of_emitters:
+        if per == 'emitter' and word in self.of_emitters or per == 'dp' and word == 'emitter-on-this-network' and self.on_networks:
             return True
         thing = tag.split('/')[0]
         return any(word in self.words.get(part, []) for part in ('house', thing or 'generation', tag))
@@ -202,6 +204,18 @@ class Sources:
         parts = tag.split('/')
         without_group = '/'.join(p for p in parts if p not in ('g0', 'g1'))
         return any((name, use, key) in self.given for use in {tag, without_group, parts[-1]})
+
+    def use(self, name, tag):
+        """The service of a component without runs, if its id_fonction in the files names one and the same for every element. `serves` then asks for it. links.rs has the same rule."""
+        item = component(name)['inputs'].get(USE)
+        if component(name).get('runs') or not item or self.is_given(name, tag, USE):
+            return None
+        if self.files is None:
+            from values import Files
+            self.files = Files(self.order, self.year)
+        value = self.files.find(name, tag, USE, item)[1]
+        uses = set(listed(value))
+        return uses.pop() if len(uses) == 1 else None
 
     def belongs(self, other, tag, per):
         """Whether a result of another thing can be an element of a list here: the windows of this group, the generations of the house, the tank beside the collectors."""
@@ -213,31 +227,53 @@ class Sources:
             return group == thing
         return thing == '' or {thing, group} == {'collectors', 'hot-water'}
 
-    def means(self, name, tag, key, item):
-        """The addresses that the links of this input mean here: [(source, output, tags)]."""
+    def means(self, name, tag, key, item, every=False, words_count=True, serves_count=True):
+        """The addresses that the links of this input mean here: [(source, output, tags)]. With `take: one` those of the first source that holds, or of every one. Without `words_count` as if every word were true, without `serves_count` as if every source served every run."""
         now, thing, found = tag.split('/')[-1], tag.split('/')[0], []
+        services = [now, self.use(name, tag), *([SERVICES[w] for w in SERVICES if self.true(w, tag)] if now == thing else [])] if item.get('serves') else [now]
         for link in listed(item.get('from')):
             source, _, output = link.partition('.')
             output = output or key
-            services = [SERVICES[w] for w in SERVICES if self.true(w, tag)] if now == thing else []
-            if source not in self.all or not any(serves(item, key, source, output, run) for run in [now, *services]):
+            if source not in self.all or serves_count and not any(serves(item, key, source, output, run) for run in services):
                 continue
             only = item.get('only_with') or {}
             words = listed(only.get(f'{source}.{output}', only.get(source, []))) if isinstance(only, dict) else listed(only)
-            if not all(self.true(word, tag, item.get('per')) for word in words):
+            if words_count and not all(self.true(word, tag, item.get('per')) for word in words):
                 continue
             for run, more in runs_of(item, source):
-                if not all(self.true(word, tag, item.get('per')) for word in more):
+                if words_count and not all(self.true(word, tag, item.get('per')) for word in more):
                     continue
-                run = now if run == 'same' else run
+                run = run_there(item, run, now)
                 near = [join(thing, run), run] if run and component(source).get('runs') else [tag, thing, '']
                 tags = [t for t in near if t in self.all[source]][:1]
                 tags = tags or [t for t in self.all[source] if (not run or t.split('/')[-1] == run) and self.belongs(t, tag, item.get('per'))]
+                if not tags and (item.get('collect') or {}).get('sum') == 'run':        # every run of this thing
+                    tags = [t for t in self.all[source] if t.startswith(f'{thing}/')]
                 if tags:
                     found.append((source, output, sorted(tags)))
-            if found and item.get('take') != 'all':
+            if found and item.get('take') != 'all' and not every:
                 break
         return found
+
+
+def passed_over(order):
+    """The lists in which a later source has an element beside those of the first. This program and links.rs take one source for the whole list, and tools/follow.py takes the first for each element."""
+    found = {}
+    for year in order.years:
+        sources = Sources(order, year)
+        for name, tags in sources.all.items():
+            for key, item in component(name)['inputs'].items():
+                if not item.get('from') or item.get('take') != 'one' or not item.get('per'):
+                    continue
+                for tag in sorted(t for t in tags if not sources.is_given(name, t, key)):
+                    first, *later = sources.means(name, tag, key, item, every=True) or [None]
+                    served = {t.split('/')[0] for t in first[2]} if first else set()
+                    for source, output, theirs in later:
+                        # '' is the whole house, of which the others are parts
+                        if '' not in served and (beside := {t.split('/')[0] for t in theirs} - served - {''}):
+                            label = f'{address(name, tag)}.{key}: takes {first[0]} for {", ".join(sorted(served))} and leaves out {source}.{output} for {", ".join(sorted(beside))}, which follow.py takes too'
+                            found.setdefault(label, []).append(year)
+    return [f'{label} ({", ".join(years)})' for label, years in found.items()]
 
 
 def over_time(data, item):
@@ -277,7 +313,7 @@ def check(order):
     needed, named = {k: set(v) for k, v in link_faults(order).items()}, exceptions(order)
     faults += [f'{k}: this comes later or not in the hour ({", ".join(sorted(needed[k] - named.get(k, set())))})' for k in sorted(needed) if needed[k] - named.get(k, set())]
     faults += [f'{k}: an exception that is not needed ({", ".join(sorted(named[k] - needed.get(k, set())))})' for k in sorted(named) if named[k] - needed.get(k, set())]
-    return faults
+    return faults + passed_over(order)
 
 
 # --- Two programs that are known to be right

@@ -16,7 +16,7 @@ how_to_use: >
   All passes can always be done: once the draw has been stopped, or nothing is left to give, a pass takes nothing.
   After rooms-4, Q_w_sto_unit_report is what one tank could not give, and W_circ_prim the electricity of its pump. Both go to tank-totals. What is missing is asked again in the next hour. With a separate heater behind the tank, that heater gives it in this hour.
   The heat of an hour is limited to what warms all the water of the networks to its temperature. After hours in which too little was given, more can be owed. The rest then stays owed, although the tank is warm. A separate heater gets that rest too, and it cannot pass it on either.
-  Left out: two tanks in a row (p. 1162), a coil in the tank (Eqs. 1851 to 1865), and an exchanger for hot water, for which see tank-draw-through-an-exchanger.
+  Left out: two tanks in a row (p. 1162), a coil in the tank (Eqs. 1851 to 1865), which can only make hot water (p. 1121), and an exchanger for hot water, for which see tank-draw-through-an-exchanger.
 
 constants:
   rho_w: { unit: kg/m**3, value: '998', table: '285', page: 1116, meaning: 'density of water in this sheet. tank-zones uses 1 kg/L, so the tank loses 0.2 % more heat than is counted here' }

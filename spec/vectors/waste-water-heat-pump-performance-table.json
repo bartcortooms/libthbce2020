@@ -1,0 +1,13269 @@
+{
+ "component": "waste-water-heat-pump-performance-table",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-t01-declared",
+   "why": "declared pivot, below the limit after 20 % off",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.3,
+    "Val_Pabs": 8.4,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.7152,
+     3.096,
+     2.4768,
+     1.8576
+    ],
+    "Pabs_util_1": [
+     8.778,
+     7.98,
+     7.182,
+     6.384
+    ],
+    "COP_util_2": [
+     4.128,
+     3.44,
+     2.752,
+     2.064
+    ],
+    "Pabs_util_2": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "COP_util_3": [
+     4.5408,
+     3.784,
+     3.0272,
+     2.2704
+    ],
+    "Pabs_util_3": [
+     9.702,
+     8.82,
+     7.938,
+     7.056
+    ]
+   }
+  },
+  {
+   "id": "reader-t02-declared-capped",
+   "why": "declared pivot, 0.8 x 5.1 = 4.08 is above the limit",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 5.1,
+    "Val_Pabs": 11.3,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "Pabs_util_1": [
+     11.8085,
+     10.735,
+     9.6615,
+     8.588
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "Pabs_util_2": [
+     12.43,
+     11.3,
+     10.17,
+     9.04
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_3": [
+     13.0515,
+     11.865,
+     10.6785,
+     9.492
+    ]
+   }
+  },
+  {
+   "id": "reader-t03-default",
+   "why": "no COP known, default pivot; the power must still be entered",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 6.7,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "Pabs_util_1": [
+     7.0015,
+     6.365,
+     5.7285,
+     5.092
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "Pabs_util_2": [
+     7.37,
+     6.7,
+     6.03,
+     5.36
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_3": [
+     7.7385,
+     7.035,
+     6.3315,
+     5.628
+    ]
+   }
+  },
+  {
+   "id": "reader-t04-certified-pivot",
+   "why": "only the pivot tested, certified, above 3.7",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     4.6,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     9.1,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     4.968,
+     4.14,
+     3.312,
+     2.484
+    ],
+    "Pabs_util_1": [
+     9.5095,
+     8.645,
+     7.7805,
+     6.916
+    ],
+    "COP_util_2": [
+     5.52,
+     4.6,
+     3.68,
+     2.76
+    ],
+    "Pabs_util_2": [
+     10.01,
+     9.1,
+     8.19,
+     7.28
+    ],
+    "COP_util_3": [
+     6.072,
+     5.06,
+     4.048,
+     3.036
+    ],
+    "Pabs_util_3": [
+     10.5105,
+     9.555,
+     8.5995,
+     7.644
+    ]
+   }
+  },
+  {
+   "id": "reader-t05-laboratory-pivot",
+   "why": "only the pivot tested, by an accredited laboratory",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     4.6,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     9.1,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     4.4712,
+     3.726,
+     2.9808,
+     2.2356
+    ],
+    "Pabs_util_1": [
+     9.5095,
+     8.645,
+     7.7805,
+     6.916
+    ],
+    "COP_util_2": [
+     4.968,
+     4.14,
+     3.312,
+     2.484
+    ],
+    "Pabs_util_2": [
+     10.01,
+     9.1,
+     8.19,
+     7.28
+    ],
+    "COP_util_3": [
+     5.4648,
+     4.554,
+     3.6432,
+     2.7324
+    ],
+    "Pabs_util_3": [
+     10.5105,
+     9.555,
+     8.5995,
+     7.644
+    ]
+   }
+  },
+  {
+   "id": "reader-t06-rectangle",
+   "why": "2 x 2 tested pairs, mixed status",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     4.1,
+     3.3,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     9.25,
+     8.3,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     4.4,
+     3.7,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     9.6,
+     8.9,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     4.752,
+     3.69,
+     3.3,
+     2.376
+    ],
+    "Pabs_util_1": [
+     10.032,
+     9.25,
+     8.3,
+     7.296
+    ],
+    "COP_util_2": [
+     5.28,
+     4.4,
+     3.33,
+     2.64
+    ],
+    "Pabs_util_2": [
+     10.56,
+     9.6,
+     8.9,
+     7.68
+    ],
+    "COP_util_3": [
+     5.808,
+     4.84,
+     3.663,
+     2.904
+    ],
+    "Pabs_util_3": [
+     11.088,
+     10.08,
+     9.345,
+     8.064
+    ]
+   }
+  },
+  {
+   "id": "reader-t07-all-tested",
+   "why": "all 12 pairs tested, status alternating: no default used",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     3.63,
+     3.28,
+     3.07,
+     3
+    ],
+    "COR_1": [
+     "justified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     8.41,
+     7.94,
+     7.47,
+     7.0
+    ],
+    "Performance_2": [
+     3.76,
+     3.41,
+     3.2,
+     3.13
+    ],
+    "COR_2": [
+     "justified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_2": [
+     8.72,
+     8.25,
+     7.78,
+     7.31
+    ],
+    "Performance_3": [
+     3.89,
+     3.54,
+     3.33,
+     3.26
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_3": [
+     9.03,
+     8.56,
+     8.09,
+     7.62
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.267,
+     3.28,
+     2.763,
+     3
+    ],
+    "Pabs_util_1": [
+     8.41,
+     7.94,
+     7.47,
+     7.0
+    ],
+    "COP_util_2": [
+     3.384,
+     3.41,
+     2.88,
+     3.13
+    ],
+    "Pabs_util_2": [
+     8.72,
+     8.25,
+     7.78,
+     7.31
+    ],
+    "COP_util_3": [
+     3.501,
+     3.54,
+     2.997,
+     3.26
+    ],
+    "Pabs_util_3": [
+     9.03,
+     8.56,
+     8.09,
+     7.62
+    ]
+   }
+  },
+  {
+   "id": "reader-t01-declared-noreduction",
+   "why": "declared pivot, below the limit after 20 % off",
+   "origin": "independent-reading",
+   "readings": {
+    "declared-value": "without-the-factor"
+   },
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.3,
+    "Val_Pabs": 8.4,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "Pabs_util_1": [
+     8.778,
+     7.98,
+     7.182,
+     6.384
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "Pabs_util_2": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_3": [
+     9.702,
+     8.82,
+     7.938,
+     7.056
+    ]
+   }
+  },
+  {
+   "id": "reader-t01-declared-capfirst",
+   "why": "declared pivot, below the limit after 20 % off",
+   "origin": "independent-reading",
+   "readings": {
+    "declared-value": "cap-before-the-factor"
+   },
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.3,
+    "Val_Pabs": 8.4,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "Pabs_util_1": [
+     8.778,
+     7.98,
+     7.182,
+     6.384
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "Pabs_util_2": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_3": [
+     9.702,
+     8.82,
+     7.938,
+     7.056
+    ]
+   }
+  },
+  {
+   "id": "reader-t02-declared-capped-capfirst",
+   "why": "declared pivot, 0.8 x 5.1 = 4.08 is above the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "declared-value": "cap-before-the-factor"
+   },
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 5.1,
+    "Val_Pabs": 11.3,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "Pabs_util_1": [
+     11.8085,
+     10.735,
+     9.6615,
+     8.588
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "Pabs_util_2": [
+     12.43,
+     11.3,
+     10.17,
+     9.04
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_3": [
+     13.0515,
+     11.865,
+     10.6785,
+     9.492
+    ]
+   }
+  },
+  {
+   "id": "reader-t05-laboratory-pivot-uncorrected-defaults",
+   "why": "only the pivot tested, by an accredited laboratory",
+   "origin": "independent-reading",
+   "readings": {
+    "defaults-from-which-value": "before-the-correction"
+   },
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     4.6,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     9.1,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     4.968,
+     4.14,
+     3.312,
+     2.484
+    ],
+    "Pabs_util_1": [
+     9.5095,
+     8.645,
+     7.7805,
+     6.916
+    ],
+    "COP_util_2": [
+     5.52,
+     4.14,
+     3.68,
+     2.76
+    ],
+    "Pabs_util_2": [
+     10.01,
+     9.1,
+     8.19,
+     7.28
+    ],
+    "COP_util_3": [
+     6.072,
+     5.06,
+     4.048,
+     3.036
+    ],
+    "Pabs_util_3": [
+     10.5105,
+     9.555,
+     8.5995,
+     7.644
+    ]
+   }
+  },
+  {
+   "id": "reader-t06-rectangle-uncorrected-defaults",
+   "why": "2 x 2 tested pairs, mixed status",
+   "origin": "independent-reading",
+   "readings": {
+    "defaults-from-which-value": "before-the-correction"
+   },
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     4.1,
+     3.3,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     9.25,
+     8.3,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     4.4,
+     3.7,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     9.6,
+     8.9,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "COP_util_1": [
+     4.752,
+     3.69,
+     3.3,
+     2.376
+    ],
+    "Pabs_util_1": [
+     10.032,
+     9.25,
+     8.3,
+     7.296
+    ],
+    "COP_util_2": [
+     5.28,
+     4.4,
+     3.33,
+     2.64
+    ],
+    "Pabs_util_2": [
+     10.56,
+     9.6,
+     8.9,
+     7.68
+    ],
+    "COP_util_3": [
+     5.808,
+     4.84,
+     4.07,
+     2.904
+    ],
+    "Pabs_util_3": [
+     11.088,
+     10.08,
+     9.345,
+     8.064
+    ]
+   }
+  },
+  {
+   "id": "reader-t08-no-priority",
+   "why": "pivot and one cell (22 °C, 55 °C) tested, against the order of priority",
+   "origin": "independent-reading",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0.0,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Performance_2": [
+     0,
+     4,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0.0,
+     7.8,
+     0.0,
+     0.0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     3.8,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "justified",
+     "none"
+    ],
+    "Pabs_3": [
+     0.0,
+     0.0,
+     7.45,
+     0.0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "default",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 8,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     8.36,
+     7.6,
+     6.84,
+     6.08
+    ],
+    "Pabs_util_2": [
+     8.8,
+     8,
+     7.2,
+     6.4
+    ],
+    "Pabs_util_3": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "default-with-an-entry-without-effect",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 5,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 8,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     8.36,
+     7.6,
+     6.84,
+     6.08
+    ],
+    "Pabs_util_2": [
+     8.8,
+     8,
+     7.2,
+     6.4
+    ],
+    "Pabs_util_3": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "declared-below-the-cap",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.2,
+    "Pabs_pivot": 8,
+    "COP_util_1": [
+     3.456,
+     2.88,
+     2.304,
+     1.728
+    ],
+    "COP_util_2": [
+     3.84,
+     3.2,
+     2.56,
+     1.92
+    ],
+    "COP_util_3": [
+     4.224,
+     3.52,
+     2.816,
+     2.112
+    ],
+    "Pabs_util_1": [
+     8.36,
+     7.6,
+     6.84,
+     6.08
+    ],
+    "Pabs_util_2": [
+     8.8,
+     8,
+     7.2,
+     6.4
+    ],
+    "Pabs_util_3": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.2
+   }
+  },
+  {
+   "id": "declared-exactly-at-the-cap",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.625,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 8,
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     8.36,
+     7.6,
+     6.84,
+     6.08
+    ],
+    "Pabs_util_2": [
+     8.8,
+     8,
+     7.2,
+     6.4
+    ],
+    "Pabs_util_3": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "declared-above-the-cap",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 5.5,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 8,
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     8.36,
+     7.6,
+     6.84,
+     6.08
+    ],
+    "Pabs_util_2": [
+     8.8,
+     8,
+     7.2,
+     6.4
+    ],
+    "Pabs_util_3": [
+     9.24,
+     8.4,
+     7.56,
+     6.72
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "all-cells-entered",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     5.4,
+     4.7,
+     3.6,
+     3.3
+    ],
+    "COP_util_2": [
+     5.7,
+     4.5,
+     4.3,
+     3.6
+    ],
+    "COP_util_3": [
+     5.4,
+     5.3,
+     4.6,
+     3.51
+    ],
+    "Pabs_util_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Pabs_util_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Pabs_util_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "COP_corr_1": [
+     5.4,
+     4.7,
+     3.6,
+     3.3
+    ],
+    "COP_corr_2": [
+     5.7,
+     4.5,
+     4.3,
+     3.6
+    ],
+    "COP_corr_3": [
+     5.4,
+     5.3,
+     4.6,
+     3.51
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "only-a-certified-pivot",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     5.4,
+     4.5,
+     3.6,
+     2.7
+    ],
+    "COP_util_2": [
+     6,
+     5,
+     4,
+     3
+    ],
+    "COP_util_3": [
+     6.6,
+     5.5,
+     4.4,
+     3.3
+    ],
+    "Pabs_util_1": [
+     9.196,
+     8.36,
+     7.524,
+     6.688
+    ],
+    "Pabs_util_2": [
+     9.68,
+     8.8,
+     7.92,
+     7.04
+    ],
+    "Pabs_util_3": [
+     10.164,
+     9.24,
+     8.316,
+     7.392
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 5
+   }
+  },
+  {
+   "id": "only-a-justified-pivot",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     4.86,
+     4.05,
+     3.24,
+     2.43
+    ],
+    "COP_util_2": [
+     5.4,
+     4.5,
+     3.6,
+     2.7
+    ],
+    "COP_util_3": [
+     5.94,
+     4.95,
+     3.96,
+     2.97
+    ],
+    "Pabs_util_1": [
+     9.196,
+     8.36,
+     7.524,
+     6.688
+    ],
+    "Pabs_util_2": [
+     9.68,
+     8.8,
+     7.92,
+     7.04
+    ],
+    "Pabs_util_3": [
+     10.164,
+     9.24,
+     8.316,
+     7.392
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.5,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "two-rows-and-two-columns",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     4.7,
+     4,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     8.5,
+     7.7,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     4.3,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     8,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     4.86,
+     4.7,
+     3.6,
+     2.43
+    ],
+    "COP_util_2": [
+     5.4,
+     4.5,
+     4.3,
+     2.7
+    ],
+    "COP_util_3": [
+     5.94,
+     4.95,
+     4.73,
+     2.97
+    ],
+    "Pabs_util_1": [
+     9.196,
+     8.5,
+     7.7,
+     6.688
+    ],
+    "Pabs_util_2": [
+     9.68,
+     8.8,
+     8,
+     7.04
+    ],
+    "Pabs_util_3": [
+     10.164,
+     9.24,
+     8.4,
+     7.392
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     4.7,
+     3.6,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.5,
+     4.3,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "three-rows-and-one-column",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     4.86,
+     4.05,
+     3.87,
+     3.24
+    ],
+    "COP_util_2": [
+     5.4,
+     4.5,
+     4.3,
+     3.6
+    ],
+    "COP_util_3": [
+     5.94,
+     4.95,
+     4.73,
+     3.96
+    ],
+    "Pabs_util_1": [
+     9.196,
+     8.36,
+     7.6,
+     6.84
+    ],
+    "Pabs_util_2": [
+     9.68,
+     8.8,
+     8,
+     7.2
+    ],
+    "Pabs_util_3": [
+     10.164,
+     9.24,
+     8.4,
+     7.56
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.5,
+     4.3,
+     3.6
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "one-row-and-three-columns",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     4.7,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     8.5,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     5.3,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     9.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     4.86,
+     4.7,
+     3.24,
+     2.43
+    ],
+    "COP_util_2": [
+     5.4,
+     4.5,
+     3.6,
+     2.7
+    ],
+    "COP_util_3": [
+     5.94,
+     5.3,
+     3.96,
+     2.97
+    ],
+    "Pabs_util_1": [
+     9.196,
+     8.5,
+     7.524,
+     6.688
+    ],
+    "Pabs_util_2": [
+     9.68,
+     8.8,
+     7.92,
+     7.04
+    ],
+    "Pabs_util_3": [
+     10.164,
+     9.1,
+     8.316,
+     7.392
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     4.7,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.5,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     5.3,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "rows-in-another-order",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 3,
+    "theta_aval": [
+     "65",
+     "45",
+     "35",
+     "55"
+    ],
+    "Performance_1": [
+     0,
+     4.7,
+     0,
+     4
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "none",
+     "justified"
+    ],
+    "Pabs_1": [
+     0,
+     8.5,
+     0,
+     7.7
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     4.3
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     8
+    ],
+    "Performance_3": [
+     0,
+     5.3,
+     0,
+     4.6
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "none",
+     "certified"
+    ],
+    "Pabs_3": [
+     0,
+     9.1,
+     0,
+     8.3
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     2.43,
+     4.7,
+     4.86,
+     3.6
+    ],
+    "COP_util_2": [
+     2.7,
+     4.5,
+     5.4,
+     4.3
+    ],
+    "COP_util_3": [
+     2.97,
+     5.3,
+     5.94,
+     4.6
+    ],
+    "Pabs_util_1": [
+     6.688,
+     8.5,
+     9.196,
+     7.7
+    ],
+    "Pabs_util_2": [
+     7.04,
+     8.8,
+     9.68,
+     8
+    ],
+    "Pabs_util_3": [
+     7.392,
+     9.1,
+     10.164,
+     8.3
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     1,
+     4,
+     2
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "COP_corr_1": [
+     0,
+     4.7,
+     0,
+     3.6
+    ],
+    "COP_corr_2": [
+     0,
+     4.5,
+     0,
+     4.3
+    ],
+    "COP_corr_3": [
+     0,
+     5.3,
+     0,
+     4.6
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "declared-values-beside-tested-ones",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 6,
+    "Val_Pabs": 3,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     4.7,
+     4,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "justified",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     8.5,
+     7.7,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     4.3,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     8,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.5,
+    "Pabs_pivot": 8.8,
+    "COP_util_1": [
+     4.86,
+     4.7,
+     3.6,
+     2.43
+    ],
+    "COP_util_2": [
+     5.4,
+     4.5,
+     4.3,
+     2.7
+    ],
+    "COP_util_3": [
+     5.94,
+     4.95,
+     4.73,
+     2.97
+    ],
+    "Pabs_util_1": [
+     9.196,
+     8.5,
+     7.7,
+     6.688
+    ],
+    "Pabs_util_2": [
+     9.68,
+     8.8,
+     8,
+     7.04
+    ],
+    "Pabs_util_3": [
+     10.164,
+     9.24,
+     8.4,
+     7.392
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     4.7,
+     3.6,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.5,
+     4.3,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.5
+   }
+  },
+  {
+   "id": "refused-row-missing",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-twice",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "55"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-rows-entered",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 0,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-row",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1.5,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-five-rows",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 5,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-columns-entered",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 0,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-column",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1.5,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-four-columns",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 4,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cop",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": -1,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": -1,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-declared-cop",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 0,
+    "Val_Pabs": 8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-power",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-cop-is-missing-in-column-1",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     0,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-cop-is-missing-in-column-2",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     0,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-cop-is-missing-in-column-3",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     0,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-power-is-missing-in-column-1",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     0,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-power-is-missing-in-column-2",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     0,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-power-is-missing-in-column-3",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     0,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-status-is-missing-in-column-1",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "none",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-status-is-missing-in-column-2",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-needed-status-is-missing-in-column-3",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     4.7,
+     4,
+     3.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     9.3,
+     8.5,
+     7.7,
+     6.9
+    ],
+    "Performance_2": [
+     5.7,
+     5,
+     4.3,
+     3.6
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     9.6,
+     8.8,
+     8,
+     7.2
+    ],
+    "Performance_3": [
+     6,
+     5.3,
+     4.6,
+     3.9
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "none",
+     "justified"
+    ],
+    "Pabs_3": [
+     9.9,
+     9.1,
+     8.3,
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-cop-outside-in-column-1",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     3
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-cop-outside-in-column-2",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     3
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-cop-outside-in-column-3",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     3
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-power-outside-in-column-1",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     5
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-power-outside-in-column-2",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     5
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-power-outside-in-column-3",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-status-outside-in-column-1",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "certified"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-status-outside-in-column-2",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-a-status-outside-in-column-3",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     8.8,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "certified"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "55",
+     "65",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     1.9,
+     0,
+     4.9
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "none",
+     "justified"
+    ],
+    "Pabs_1": [
+     0,
+     13.9,
+     0,
+     30.6
+    ],
+    "Performance_2": [
+     0,
+     2.8,
+     0,
+     4.8
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     23.9,
+     0,
+     25.2
+    ],
+    "Performance_3": [
+     0,
+     4.7,
+     0,
+     3.4
+    ],
+    "COR_3": [
+     "none",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_3": [
+     0,
+     10.5,
+     0,
+     23.9
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.8,
+    "Pabs_pivot": 25.2,
+    "COP_util_1": [
+     5.184,
+     1.71,
+     2.592,
+     4.41
+    ],
+    "COP_util_2": [
+     5.76,
+     2.52,
+     2.88,
+     4.8
+    ],
+    "COP_util_3": [
+     6.336,
+     4.23,
+     3.168,
+     3.4
+    ],
+    "Pabs_util_1": [
+     26.334,
+     13.9,
+     19.152,
+     30.6
+    ],
+    "Pabs_util_2": [
+     27.72,
+     23.9,
+     20.16,
+     25.2
+    ],
+    "Pabs_util_3": [
+     29.106,
+     10.5,
+     21.168,
+     23.9
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     3,
+     1
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "COP_corr_1": [
+     0,
+     1.71,
+     0,
+     4.41
+    ],
+    "COP_corr_2": [
+     0,
+     2.52,
+     0,
+     4.8
+    ],
+    "COP_corr_3": [
+     0,
+     4.23,
+     0,
+     3.4
+    ],
+    "COP_pivot_defauts": 4.8
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "55",
+     "65",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     2.9,
+     0,
+     3.7
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "justified"
+    ],
+    "Pabs_2": [
+     0,
+     17.8,
+     0,
+     16.8
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.33,
+    "Pabs_pivot": 16.8,
+    "COP_util_1": [
+     3.5964,
+     2.349,
+     1.7982,
+     2.997
+    ],
+    "COP_util_2": [
+     3.996,
+     2.61,
+     1.998,
+     3.33
+    ],
+    "COP_util_3": [
+     4.3956,
+     2.871,
+     2.1978,
+     3.663
+    ],
+    "Pabs_util_1": [
+     17.556,
+     16.91,
+     12.768,
+     15.96
+    ],
+    "Pabs_util_2": [
+     18.48,
+     17.8,
+     13.44,
+     16.8
+    ],
+    "Pabs_util_3": [
+     19.404,
+     18.69,
+     14.112,
+     17.64
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     3,
+     1
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     2.61,
+     0,
+     3.33
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.33
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     3.5,
+     3.7,
+     5.2,
+     2.7
+    ],
+    "COR_2": [
+     "justified",
+     "justified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_2": [
+     19,
+     35.1,
+     17.3,
+     16.8
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.33,
+    "Pabs_pivot": 35.1,
+    "COP_util_1": [
+     2.835,
+     2.997,
+     4.212,
+     2.43
+    ],
+    "COP_util_2": [
+     3.15,
+     3.33,
+     4.68,
+     2.7
+    ],
+    "COP_util_3": [
+     3.465,
+     3.663,
+     5.148,
+     2.97
+    ],
+    "Pabs_util_1": [
+     18.05,
+     33.345,
+     16.435,
+     15.96
+    ],
+    "Pabs_util_2": [
+     19,
+     35.1,
+     17.3,
+     16.8
+    ],
+    "Pabs_util_3": [
+     19.95,
+     36.855,
+     18.165,
+     17.64
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     3.15,
+     3.33,
+     4.68,
+     2.7
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.33
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 5.9,
+    "Val_Pabs": 13.3,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 13.3,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     13.8985,
+     12.635,
+     11.3715,
+     10.108
+    ],
+    "Pabs_util_2": [
+     14.63,
+     13.3,
+     11.97,
+     10.64
+    ],
+    "Pabs_util_3": [
+     15.3615,
+     13.965,
+     12.5685,
+     11.172
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     2.4,
+     1.7,
+     5.8,
+     2.1
+    ],
+    "COR_2": [
+     "justified",
+     "justified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_2": [
+     39.4,
+     32,
+     14.3,
+     36.4
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 1.53,
+    "Pabs_pivot": 32,
+    "COP_util_1": [
+     1.944,
+     1.377,
+     5.22,
+     1.701
+    ],
+    "COP_util_2": [
+     2.16,
+     1.53,
+     5.8,
+     1.89
+    ],
+    "COP_util_3": [
+     2.376,
+     1.683,
+     6.38,
+     2.079
+    ],
+    "Pabs_util_1": [
+     37.43,
+     30.4,
+     13.585,
+     34.58
+    ],
+    "Pabs_util_2": [
+     39.4,
+     32,
+     14.3,
+     36.4
+    ],
+    "Pabs_util_3": [
+     41.37,
+     33.6,
+     15.015,
+     38.22
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     2.16,
+     1.53,
+     5.8,
+     1.89
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 1.53
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     1.8,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     19.6,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     2.5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     27.3,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.5,
+    "Pabs_pivot": 27.3,
+    "COP_util_1": [
+     2.7,
+     1.62,
+     1.8,
+     1.35
+    ],
+    "COP_util_2": [
+     3,
+     2.5,
+     2,
+     1.5
+    ],
+    "COP_util_3": [
+     3.3,
+     2.75,
+     2.2,
+     1.65
+    ],
+    "Pabs_util_1": [
+     28.5285,
+     19.6,
+     23.3415,
+     20.748
+    ],
+    "Pabs_util_2": [
+     30.03,
+     27.3,
+     24.57,
+     21.84
+    ],
+    "Pabs_util_3": [
+     31.5315,
+     28.665,
+     25.7985,
+     22.932
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     1.62,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     2.5,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.5
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     2.5,
+     3.6,
+     4.3
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_1": [
+     0,
+     2.8,
+     2.8,
+     35.8
+    ],
+    "Performance_2": [
+     0,
+     2.9,
+     5.9,
+     5.6
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_2": [
+     0,
+     20.9,
+     26.4,
+     37
+    ],
+    "Performance_3": [
+     0,
+     2.2,
+     3.1,
+     5.6
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_3": [
+     0,
+     13.9,
+     11.1,
+     34.7
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.61,
+    "Pabs_pivot": 20.9,
+    "COP_util_1": [
+     2.8188,
+     2.5,
+     3.6,
+     4.3
+    ],
+    "COP_util_2": [
+     3.132,
+     2.61,
+     5.9,
+     5.04
+    ],
+    "COP_util_3": [
+     3.4452,
+     2.2,
+     3.1,
+     5.04
+    ],
+    "Pabs_util_1": [
+     21.8405,
+     2.8,
+     2.8,
+     35.8
+    ],
+    "Pabs_util_2": [
+     22.99,
+     20.9,
+     26.4,
+     37
+    ],
+    "Pabs_util_3": [
+     24.1395,
+     13.9,
+     11.1,
+     34.7
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "COP_corr_1": [
+     0,
+     2.5,
+     3.6,
+     4.3
+    ],
+    "COP_corr_2": [
+     0,
+     2.61,
+     5.9,
+     5.04
+    ],
+    "COP_corr_3": [
+     0,
+     2.2,
+     3.1,
+     5.04
+    ],
+    "COP_pivot_defauts": 2.61
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 5.6,
+    "Val_Pabs": 17.8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "45",
+     "55",
+     "35",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 17.8,
+    "COP_util_1": [
+     2.664,
+     2.1312,
+     3.1968,
+     1.5984
+    ],
+    "COP_util_2": [
+     2.96,
+     2.368,
+     3.552,
+     1.776
+    ],
+    "COP_util_3": [
+     3.256,
+     2.6048,
+     3.9072,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     16.91,
+     15.219,
+     18.601,
+     13.528
+    ],
+    "Pabs_util_2": [
+     17.8,
+     16.02,
+     19.58,
+     14.24
+    ],
+    "Pabs_util_3": [
+     18.69,
+     16.821,
+     20.559,
+     14.952
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     1,
+     2,
+     4,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 2.4,
+    "Val_Pabs": 22.2,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "65",
+     "55",
+     "35",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 1.92,
+    "Pabs_pivot": 22.2,
+    "COP_util_1": [
+     1.0368,
+     1.3824,
+     2.0736,
+     1.728
+    ],
+    "COP_util_2": [
+     1.152,
+     1.536,
+     2.304,
+     1.92
+    ],
+    "COP_util_3": [
+     1.2672,
+     1.6896,
+     2.5344,
+     2.112
+    ],
+    "Pabs_util_1": [
+     16.872,
+     18.981,
+     23.199,
+     21.09
+    ],
+    "Pabs_util_2": [
+     17.76,
+     19.98,
+     24.42,
+     22.2
+    ],
+    "Pabs_util_3": [
+     18.648,
+     20.979,
+     25.641,
+     23.31
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     2,
+     4,
+     1
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 1.92
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     3.7,
+     2.6,
+     5.3,
+     2
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_1": [
+     31.2,
+     18.8,
+     36.1,
+     33.6
+    ],
+    "Performance_2": [
+     3.5,
+     3.7,
+     5.2,
+     3.4
+    ],
+    "COR_2": [
+     "justified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_2": [
+     14.3,
+     5.2,
+     14.7,
+     22.1
+    ],
+    "Performance_3": [
+     2.5,
+     3,
+     1.6,
+     4.7
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_3": [
+     26.9,
+     24.1,
+     12.7,
+     23.2
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 5.2,
+    "COP_util_1": [
+     3.7,
+     2.6,
+     5.3,
+     1.8
+    ],
+    "COP_util_2": [
+     3.15,
+     3.7,
+     4.68,
+     3.4
+    ],
+    "COP_util_3": [
+     2.25,
+     3,
+     1.6,
+     4.7
+    ],
+    "Pabs_util_1": [
+     31.2,
+     18.8,
+     36.1,
+     33.6
+    ],
+    "Pabs_util_2": [
+     14.3,
+     5.2,
+     14.7,
+     22.1
+    ],
+    "Pabs_util_3": [
+     26.9,
+     24.1,
+     12.7,
+     23.2
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "COP_corr_1": [
+     3.7,
+     2.6,
+     5.3,
+     1.8
+    ],
+    "COP_corr_2": [
+     3.15,
+     3.7,
+     4.68,
+     3.4
+    ],
+    "COP_corr_3": [
+     2.25,
+     3,
+     1.6,
+     4.7
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     5.8,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     19,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     4.5,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     20.4,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     5.9,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     21.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.05,
+    "Pabs_pivot": 20.4,
+    "COP_util_1": [
+     4.374,
+     5.22,
+     2.916,
+     2.187
+    ],
+    "COP_util_2": [
+     4.86,
+     4.05,
+     3.24,
+     2.43
+    ],
+    "COP_util_3": [
+     5.346,
+     5.9,
+     3.564,
+     2.673
+    ],
+    "Pabs_util_1": [
+     21.318,
+     19,
+     17.442,
+     15.504
+    ],
+    "Pabs_util_2": [
+     22.44,
+     20.4,
+     18.36,
+     16.32
+    ],
+    "Pabs_util_3": [
+     23.562,
+     21.1,
+     19.278,
+     17.136
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     5.22,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.05,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     5.9,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.05
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 2.1,
+    "Val_Pabs": 33.9,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 33.9,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     35.4255,
+     32.205,
+     28.9845,
+     25.764
+    ],
+    "Pabs_util_2": [
+     37.29,
+     33.9,
+     30.51,
+     27.12
+    ],
+    "Pabs_util_3": [
+     39.1545,
+     35.595,
+     32.0355,
+     28.476
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 4,
+    "Val_Pabs": 14.1,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 14.1,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     14.7345,
+     13.395,
+     12.0555,
+     10.716
+    ],
+    "Pabs_util_2": [
+     15.51,
+     14.1,
+     12.69,
+     11.28
+    ],
+    "Pabs_util_3": [
+     16.2855,
+     14.805,
+     13.3245,
+     11.844
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 2,
+    "Val_Pabs": 29.3,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 1.6,
+    "Pabs_pivot": 29.3,
+    "COP_util_1": [
+     1.728,
+     1.44,
+     1.152,
+     0.864
+    ],
+    "COP_util_2": [
+     1.92,
+     1.6,
+     1.28,
+     0.96
+    ],
+    "COP_util_3": [
+     2.112,
+     1.76,
+     1.408,
+     1.056
+    ],
+    "Pabs_util_1": [
+     30.6185,
+     27.835,
+     25.0515,
+     22.268
+    ],
+    "Pabs_util_2": [
+     32.23,
+     29.3,
+     26.37,
+     23.44
+    ],
+    "Pabs_util_3": [
+     33.8415,
+     30.765,
+     27.6885,
+     24.612
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 1.6
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 4.4,
+    "Val_Pabs": 15.3,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 15.3,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     15.9885,
+     14.535,
+     13.0815,
+     11.628
+    ],
+    "Pabs_util_2": [
+     16.83,
+     15.3,
+     13.77,
+     12.24
+    ],
+    "Pabs_util_3": [
+     17.6715,
+     16.065,
+     14.4585,
+     12.852
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     3,
+     2.5,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     19.6,
+     5.2,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.7,
+    "Pabs_pivot": 19.6,
+    "COP_util_1": [
+     2.916,
+     2.43,
+     2.25,
+     1.458
+    ],
+    "COP_util_2": [
+     3.24,
+     2.7,
+     2.5,
+     1.62
+    ],
+    "COP_util_3": [
+     3.564,
+     2.97,
+     2.75,
+     1.782
+    ],
+    "Pabs_util_1": [
+     20.482,
+     18.62,
+     4.94,
+     14.896
+    ],
+    "Pabs_util_2": [
+     21.56,
+     19.6,
+     5.2,
+     15.68
+    ],
+    "Pabs_util_3": [
+     22.638,
+     20.58,
+     5.46,
+     16.464
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     2.7,
+     2.5,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.7
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 1,
+    "theta_aval": [
+     "45",
+     "65",
+     "35",
+     "55"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     2.1,
+     1.8,
+     0,
+     2.3
+    ],
+    "COR_2": [
+     "certified",
+     "justified",
+     "none",
+     "certified"
+    ],
+    "Pabs_2": [
+     15.9,
+     9.6,
+     0,
+     8.5
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.1,
+    "Pabs_pivot": 15.9,
+    "COP_util_1": [
+     1.89,
+     1.458,
+     2.268,
+     2.07
+    ],
+    "COP_util_2": [
+     2.1,
+     1.62,
+     2.52,
+     2.3
+    ],
+    "COP_util_3": [
+     2.31,
+     1.782,
+     2.772,
+     2.53
+    ],
+    "Pabs_util_1": [
+     15.105,
+     9.12,
+     16.6155,
+     8.075
+    ],
+    "Pabs_util_2": [
+     15.9,
+     9.6,
+     17.49,
+     8.5
+    ],
+    "Pabs_util_3": [
+     16.695,
+     10.08,
+     18.3645,
+     8.925
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     1,
+     3,
+     4,
+     2
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     2.1,
+     1.62,
+     0,
+     2.3
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 2,
+    "theta_aval": [
+     "55",
+     "45",
+     "35",
+     "65"
+    ],
+    "Performance_1": [
+     4.4,
+     4.8,
+     3.8,
+     4.5
+    ],
+    "COR_1": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_1": [
+     26,
+     34.7,
+     38.3,
+     14.4
+    ],
+    "Performance_2": [
+     5.2,
+     2.7,
+     4,
+     4.7
+    ],
+    "COR_2": [
+     "justified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_2": [
+     20.5,
+     30.4,
+     4.9,
+     11.9
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.7,
+    "Pabs_pivot": 30.4,
+    "COP_util_1": [
+     3.96,
+     4.8,
+     3.8,
+     4.05
+    ],
+    "COP_util_2": [
+     4.68,
+     2.7,
+     4,
+     4.23
+    ],
+    "COP_util_3": [
+     5.148,
+     2.97,
+     4.4,
+     4.653
+    ],
+    "Pabs_util_1": [
+     26,
+     34.7,
+     38.3,
+     14.4
+    ],
+    "Pabs_util_2": [
+     20.5,
+     30.4,
+     4.9,
+     11.9
+    ],
+    "Pabs_util_3": [
+     21.525,
+     31.92,
+     5.145,
+     12.495
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     1,
+     4,
+     3
+    ],
+    "saisi_1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     3.96,
+     4.8,
+     3.8,
+     4.05
+    ],
+    "COP_corr_2": [
+     4.68,
+     2.7,
+     4,
+     4.23
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.7
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     2.4,
+     5.5,
+     2,
+     2.2
+    ],
+    "COR_2": [
+     "certified",
+     "certified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_2": [
+     21.1,
+     37.9,
+     17.6,
+     38.2
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 5.5,
+    "Pabs_pivot": 37.9,
+    "COP_util_1": [
+     2.16,
+     4.95,
+     1.8,
+     1.782
+    ],
+    "COP_util_2": [
+     2.4,
+     5.5,
+     2,
+     1.98
+    ],
+    "COP_util_3": [
+     2.64,
+     6.05,
+     2.2,
+     2.178
+    ],
+    "Pabs_util_1": [
+     20.045,
+     36.005,
+     16.72,
+     36.29
+    ],
+    "Pabs_util_2": [
+     21.1,
+     37.9,
+     17.6,
+     38.2
+    ],
+    "Pabs_util_3": [
+     22.155,
+     39.795,
+     18.48,
+     40.11
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     2.4,
+     5.5,
+     2,
+     1.98
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 5.5
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 3,
+    "Val_Pabs": 10.7,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "65",
+     "55",
+     "35",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.4,
+    "Pabs_pivot": 10.7,
+    "COP_util_1": [
+     1.296,
+     1.728,
+     2.592,
+     2.16
+    ],
+    "COP_util_2": [
+     1.44,
+     1.92,
+     2.88,
+     2.4
+    ],
+    "COP_util_3": [
+     1.584,
+     2.112,
+     3.168,
+     2.64
+    ],
+    "Pabs_util_1": [
+     8.132,
+     9.1485,
+     11.1815,
+     10.165
+    ],
+    "Pabs_util_2": [
+     8.56,
+     9.63,
+     11.77,
+     10.7
+    ],
+    "Pabs_util_3": [
+     8.988,
+     10.1115,
+     12.3585,
+     11.235
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     2,
+     4,
+     1
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.4
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.7,
+    "Val_Pabs": 25.5,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 25.5,
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     26.6475,
+     24.225,
+     21.8025,
+     19.38
+    ],
+    "Pabs_util_2": [
+     28.05,
+     25.5,
+     22.95,
+     20.4
+    ],
+    "Pabs_util_3": [
+     29.4525,
+     26.775,
+     24.0975,
+     21.42
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 3.9,
+    "Val_Pabs": 28.3,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "55",
+     "45",
+     "35",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.12,
+    "Pabs_pivot": 28.3,
+    "COP_util_1": [
+     2.2464,
+     2.808,
+     3.3696,
+     1.6848
+    ],
+    "COP_util_2": [
+     2.496,
+     3.12,
+     3.744,
+     1.872
+    ],
+    "COP_util_3": [
+     2.7456,
+     3.432,
+     4.1184,
+     2.0592
+    ],
+    "Pabs_util_1": [
+     24.1965,
+     26.885,
+     29.5735,
+     21.508
+    ],
+    "Pabs_util_2": [
+     25.47,
+     28.3,
+     31.13,
+     22.64
+    ],
+    "Pabs_util_3": [
+     26.7435,
+     29.715,
+     32.6865,
+     23.772
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     1,
+     4,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.12
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 2.2,
+    "Val_Pabs": 4.2,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "55",
+     "65",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 1.76,
+    "Pabs_pivot": 4.2,
+    "COP_util_1": [
+     1.9008,
+     1.2672,
+     0.9504,
+     1.584
+    ],
+    "COP_util_2": [
+     2.112,
+     1.408,
+     1.056,
+     1.76
+    ],
+    "COP_util_3": [
+     2.3232,
+     1.5488,
+     1.1616,
+     1.936
+    ],
+    "Pabs_util_1": [
+     4.389,
+     3.591,
+     3.192,
+     3.99
+    ],
+    "Pabs_util_2": [
+     4.62,
+     3.78,
+     3.36,
+     4.2
+    ],
+    "Pabs_util_3": [
+     4.851,
+     3.969,
+     3.528,
+     4.41
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     3,
+     1
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 1.76
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     2.2,
+     3.2,
+     1.8,
+     4.9
+    ],
+    "COR_1": [
+     "justified",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     29.8,
+     13.4,
+     4.3,
+     6.7
+    ],
+    "Performance_2": [
+     3.2,
+     5.5,
+     5.1,
+     4.6
+    ],
+    "COR_2": [
+     "certified",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_2": [
+     24.9,
+     2.3,
+     30.3,
+     5.8
+    ],
+    "Performance_3": [
+     3.8,
+     6,
+     1.8,
+     5.5
+    ],
+    "COR_3": [
+     "certified",
+     "justified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_3": [
+     11.7,
+     4.4,
+     31.4,
+     9.2
+    ]
+   },
+   "expect": {
+    "COP_pivot": 5.5,
+    "Pabs_pivot": 2.3,
+    "COP_util_1": [
+     1.98,
+     3.2,
+     1.62,
+     4.9
+    ],
+    "COP_util_2": [
+     3.2,
+     5.5,
+     4.59,
+     4.14
+    ],
+    "COP_util_3": [
+     3.8,
+     5.4,
+     1.62,
+     4.95
+    ],
+    "Pabs_util_1": [
+     29.8,
+     13.4,
+     4.3,
+     6.7
+    ],
+    "Pabs_util_2": [
+     24.9,
+     2.3,
+     30.3,
+     5.8
+    ],
+    "Pabs_util_3": [
+     11.7,
+     4.4,
+     31.4,
+     9.2
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "COP_corr_1": [
+     1.98,
+     3.2,
+     1.62,
+     4.9
+    ],
+    "COP_corr_2": [
+     3.2,
+     5.5,
+     4.59,
+     4.14
+    ],
+    "COP_corr_3": [
+     3.8,
+     5.4,
+     1.62,
+     4.95
+    ],
+    "COP_pivot_defauts": 5.5
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.4,
+    "Val_Pabs": 37.7,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.52,
+    "Pabs_pivot": 37.7,
+    "COP_util_1": [
+     3.8016,
+     3.168,
+     2.5344,
+     1.9008
+    ],
+    "COP_util_2": [
+     4.224,
+     3.52,
+     2.816,
+     2.112
+    ],
+    "COP_util_3": [
+     4.6464,
+     3.872,
+     3.0976,
+     2.3232
+    ],
+    "Pabs_util_1": [
+     39.3965,
+     35.815,
+     32.2335,
+     28.652
+    ],
+    "Pabs_util_2": [
+     41.47,
+     37.7,
+     33.93,
+     30.16
+    ],
+    "Pabs_util_3": [
+     43.5435,
+     39.585,
+     35.6265,
+     31.668
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.52
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 3,
+    "theta_aval": [
+     "55",
+     "35",
+     "45",
+     "65"
+    ],
+    "Performance_1": [
+     5.4,
+     0,
+     5.6,
+     0
+    ],
+    "COR_1": [
+     "certified",
+     "none",
+     "justified",
+     "none"
+    ],
+    "Pabs_1": [
+     5.9,
+     0,
+     20.7,
+     0
+    ],
+    "Performance_2": [
+     4.5,
+     0,
+     4.6,
+     0
+    ],
+    "COR_2": [
+     "justified",
+     "none",
+     "justified",
+     "none"
+    ],
+    "Pabs_2": [
+     26.1,
+     0,
+     4.8,
+     0
+    ],
+    "Performance_3": [
+     2,
+     0,
+     2,
+     0
+    ],
+    "COR_3": [
+     "certified",
+     "none",
+     "justified",
+     "none"
+    ],
+    "Pabs_3": [
+     37,
+     0,
+     9.3,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.14,
+    "Pabs_pivot": 4.8,
+    "COP_util_1": [
+     5.4,
+     4.4712,
+     5.04,
+     2.2356
+    ],
+    "COP_util_2": [
+     4.05,
+     4.968,
+     4.14,
+     2.484
+    ],
+    "COP_util_3": [
+     2,
+     5.4648,
+     1.8,
+     2.7324
+    ],
+    "Pabs_util_1": [
+     5.9,
+     5.016,
+     20.7,
+     3.648
+    ],
+    "Pabs_util_2": [
+     26.1,
+     5.28,
+     4.8,
+     3.84
+    ],
+    "Pabs_util_3": [
+     37,
+     5.544,
+     9.3,
+     4.032
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     4,
+     1,
+     3
+    ],
+    "saisi_1": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "saisi_2": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "saisi_3": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "COP_corr_1": [
+     5.4,
+     0,
+     5.04,
+     0
+    ],
+    "COP_corr_2": [
+     4.05,
+     0,
+     4.14,
+     0
+    ],
+    "COP_corr_3": [
+     2,
+     0,
+     1.8,
+     0
+    ],
+    "COP_pivot_defauts": 4.14
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     2.6,
+     5.1,
+     2.6
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     38.6,
+     3.2,
+     6.9
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.34,
+    "Pabs_pivot": 38.6,
+    "COP_util_1": [
+     2.5272,
+     2.106,
+     4.131,
+     2.34
+    ],
+    "COP_util_2": [
+     2.808,
+     2.34,
+     4.59,
+     2.6
+    ],
+    "COP_util_3": [
+     3.0888,
+     2.574,
+     5.049,
+     2.86
+    ],
+    "Pabs_util_1": [
+     40.337,
+     36.67,
+     3.04,
+     6.555
+    ],
+    "Pabs_util_2": [
+     42.46,
+     38.6,
+     3.2,
+     6.9
+    ],
+    "Pabs_util_3": [
+     44.583,
+     40.53,
+     3.36,
+     7.245
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     2.34,
+     4.59,
+     2.6
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.34
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.9,
+    "Val_Pabs": 24,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 24,
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     25.08,
+     22.8,
+     20.52,
+     18.24
+    ],
+    "Pabs_util_2": [
+     26.4,
+     24,
+     21.6,
+     19.2
+    ],
+    "Pabs_util_3": [
+     27.72,
+     25.2,
+     22.68,
+     20.16
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 3.6,
+    "Val_Pabs": 22.6,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.88,
+    "Pabs_pivot": 22.6,
+    "COP_util_1": [
+     3.1104,
+     2.592,
+     2.0736,
+     1.5552
+    ],
+    "COP_util_2": [
+     3.456,
+     2.88,
+     2.304,
+     1.728
+    ],
+    "COP_util_3": [
+     3.8016,
+     3.168,
+     2.5344,
+     1.9008
+    ],
+    "Pabs_util_1": [
+     23.617,
+     21.47,
+     19.323,
+     17.176
+    ],
+    "Pabs_util_2": [
+     24.86,
+     22.6,
+     20.34,
+     18.08
+    ],
+    "Pabs_util_3": [
+     26.103,
+     23.73,
+     21.357,
+     18.984
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.88
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 3.1,
+    "Val_Pabs": 28.6,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "55",
+     "45",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.48,
+    "Pabs_pivot": 28.6,
+    "COP_util_1": [
+     2.6784,
+     1.7856,
+     2.232,
+     1.3392
+    ],
+    "COP_util_2": [
+     2.976,
+     1.984,
+     2.48,
+     1.488
+    ],
+    "COP_util_3": [
+     3.2736,
+     2.1824,
+     2.728,
+     1.6368
+    ],
+    "Pabs_util_1": [
+     29.887,
+     24.453,
+     27.17,
+     21.736
+    ],
+    "Pabs_util_2": [
+     31.46,
+     25.74,
+     28.6,
+     22.88
+    ],
+    "Pabs_util_3": [
+     33.033,
+     27.027,
+     30.03,
+     24.024
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     2,
+     1,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.48
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 5.2,
+    "Val_Pabs": 6.8,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 6.8,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     7.106,
+     6.46,
+     5.814,
+     5.168
+    ],
+    "Pabs_util_2": [
+     7.48,
+     6.8,
+     6.12,
+     5.44
+    ],
+    "Pabs_util_3": [
+     7.854,
+     7.14,
+     6.426,
+     5.712
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 5.9,
+    "Val_Pabs": 17.2,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 17.2,
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     17.974,
+     16.34,
+     14.706,
+     13.072
+    ],
+    "Pabs_util_2": [
+     18.92,
+     17.2,
+     15.48,
+     13.76
+    ],
+    "Pabs_util_3": [
+     19.866,
+     18.06,
+     16.254,
+     14.448
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "default",
+    "Val_COP": 3.3,
+    "Val_Pabs": 18.7,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.96,
+    "Pabs_pivot": 18.7,
+    "COP_util_1": [
+     3.1968,
+     2.664,
+     2.1312,
+     1.5984
+    ],
+    "COP_util_2": [
+     3.552,
+     2.96,
+     2.368,
+     1.776
+    ],
+    "COP_util_3": [
+     3.9072,
+     3.256,
+     2.6048,
+     1.9536
+    ],
+    "Pabs_util_1": [
+     19.5415,
+     17.765,
+     15.9885,
+     14.212
+    ],
+    "Pabs_util_2": [
+     20.57,
+     18.7,
+     16.83,
+     14.96
+    ],
+    "Pabs_util_3": [
+     21.5985,
+     19.635,
+     17.6715,
+     15.708
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.96
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 3,
+    "theta_aval": [
+     "65",
+     "45",
+     "55",
+     "35"
+    ],
+    "Performance_1": [
+     0,
+     4.3,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     8.4,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     3.8,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     19.1,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     4.3,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     9.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.42,
+    "Pabs_pivot": 19.1,
+    "COP_util_1": [
+     1.8468,
+     3.87,
+     2.4624,
+     3.6936
+    ],
+    "COP_util_2": [
+     2.052,
+     3.42,
+     2.736,
+     4.104
+    ],
+    "COP_util_3": [
+     2.2572,
+     4.3,
+     3.0096,
+     4.5144
+    ],
+    "Pabs_util_1": [
+     14.516,
+     8.4,
+     16.3305,
+     19.9595
+    ],
+    "Pabs_util_2": [
+     15.28,
+     19.1,
+     17.19,
+     21.01
+    ],
+    "Pabs_util_3": [
+     16.044,
+     9.1,
+     18.0495,
+     22.0605
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     1,
+     2,
+     4
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     3.87,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     3.42,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     4.3,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.42
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 3.3,
+    "Val_Pabs": 11.1,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.64,
+    "Pabs_pivot": 11.1,
+    "COP_util_1": [
+     2.8512,
+     2.376,
+     1.9008,
+     1.4256
+    ],
+    "COP_util_2": [
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "COP_util_3": [
+     3.4848,
+     2.904,
+     2.3232,
+     1.7424
+    ],
+    "Pabs_util_1": [
+     11.5995,
+     10.545,
+     9.4905,
+     8.436
+    ],
+    "Pabs_util_2": [
+     12.21,
+     11.1,
+     9.99,
+     8.88
+    ],
+    "Pabs_util_3": [
+     12.8205,
+     11.655,
+     10.4895,
+     9.324
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.64
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     3.4,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     14.8,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     4.3,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     27.3,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     5.2,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     18.9,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.3,
+    "Pabs_pivot": 27.3,
+    "COP_util_1": [
+     4.644,
+     3.06,
+     3.096,
+     2.322
+    ],
+    "COP_util_2": [
+     5.16,
+     4.3,
+     3.44,
+     2.58
+    ],
+    "COP_util_3": [
+     5.676,
+     4.68,
+     3.784,
+     2.838
+    ],
+    "Pabs_util_1": [
+     28.5285,
+     14.8,
+     23.3415,
+     20.748
+    ],
+    "Pabs_util_2": [
+     30.03,
+     27.3,
+     24.57,
+     21.84
+    ],
+    "Pabs_util_3": [
+     31.5315,
+     18.9,
+     25.7985,
+     22.932
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     3.06,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     4.3,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     4.68,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.3
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     2.6,
+     2.6,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "justified",
+     "certified",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     15.8,
+     22.5,
+     0
+    ],
+    "Performance_2": [
+     0,
+     4,
+     2.9,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "justified",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     15.4,
+     12.1,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.6,
+    "Pabs_pivot": 15.4,
+    "COP_util_1": [
+     3.888,
+     2.34,
+     2.6,
+     1.944
+    ],
+    "COP_util_2": [
+     4.32,
+     3.6,
+     2.61,
+     2.16
+    ],
+    "COP_util_3": [
+     4.752,
+     3.96,
+     2.871,
+     2.376
+    ],
+    "Pabs_util_1": [
+     16.093,
+     15.8,
+     22.5,
+     11.704
+    ],
+    "Pabs_util_2": [
+     16.94,
+     15.4,
+     12.1,
+     12.32
+    ],
+    "Pabs_util_3": [
+     17.787,
+     16.17,
+     12.705,
+     12.936
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     2.34,
+     2.6,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     3.6,
+     2.61,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.6
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     3.8,
+     3.8,
+     2.4
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_1": [
+     0,
+     35.6,
+     9.7,
+     9.5
+    ],
+    "Performance_2": [
+     0,
+     4.6,
+     4.7,
+     2.4
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_2": [
+     0,
+     17,
+     39.9,
+     20.5
+    ],
+    "Performance_3": [
+     0,
+     5.1,
+     1.6,
+     2.8
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_3": [
+     0,
+     7,
+     36.4,
+     22.9
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.6,
+    "Pabs_pivot": 17,
+    "COP_util_1": [
+     4.968,
+     3.8,
+     3.42,
+     2.16
+    ],
+    "COP_util_2": [
+     5.52,
+     4.6,
+     4.23,
+     2.16
+    ],
+    "COP_util_3": [
+     6.072,
+     5.1,
+     1.44,
+     2.8
+    ],
+    "Pabs_util_1": [
+     17.765,
+     35.6,
+     9.7,
+     9.5
+    ],
+    "Pabs_util_2": [
+     18.7,
+     17,
+     39.9,
+     20.5
+    ],
+    "Pabs_util_3": [
+     19.635,
+     7,
+     36.4,
+     22.9
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "COP_corr_1": [
+     0,
+     3.8,
+     3.42,
+     2.16
+    ],
+    "COP_corr_2": [
+     0,
+     4.6,
+     4.23,
+     2.16
+    ],
+    "COP_corr_3": [
+     0,
+     5.1,
+     1.44,
+     2.8
+    ],
+    "COP_pivot_defauts": 4.6
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "65",
+     "55",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     1.8,
+     3.4
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "certified",
+     "justified"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     22.7,
+     17
+    ],
+    "Performance_2": [
+     0,
+     0,
+     4,
+     3.1
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "justified",
+     "justified"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     25.4,
+     29.3
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.79,
+    "Pabs_pivot": 29.3,
+    "COP_util_1": [
+     3.0132,
+     1.5066,
+     1.8,
+     3.06
+    ],
+    "COP_util_2": [
+     3.348,
+     1.674,
+     3.6,
+     2.79
+    ],
+    "COP_util_3": [
+     3.6828,
+     1.8414,
+     3.96,
+     3.069
+    ],
+    "Pabs_util_1": [
+     30.6185,
+     22.268,
+     22.7,
+     17
+    ],
+    "Pabs_util_2": [
+     32.23,
+     23.44,
+     25.4,
+     29.3
+    ],
+    "Pabs_util_3": [
+     33.8415,
+     24.612,
+     26.67,
+     30.765
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     3,
+     2,
+     1
+    ],
+    "saisi_1": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "saisi_2": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     1.8,
+     3.06
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     3.6,
+     2.79
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.79
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     1.8,
+     3.4,
+     3.7
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     7.2,
+     35.8,
+     8.2
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 1.8,
+    "Pabs_pivot": 7.2,
+    "COP_util_1": [
+     1.944,
+     1.62,
+     3.06,
+     3.33
+    ],
+    "COP_util_2": [
+     2.16,
+     1.8,
+     3.4,
+     3.7
+    ],
+    "COP_util_3": [
+     2.376,
+     1.98,
+     3.74,
+     4.07
+    ],
+    "Pabs_util_1": [
+     7.524,
+     6.84,
+     34.01,
+     7.79
+    ],
+    "Pabs_util_2": [
+     7.92,
+     7.2,
+     35.8,
+     8.2
+    ],
+    "Pabs_util_3": [
+     8.316,
+     7.56,
+     37.59,
+     8.61
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     1.8,
+     3.4,
+     3.7
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 1.8
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 1,
+    "M_amont": 3,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     1.5,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     26.9,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     2.2,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "justified",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     12.5,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     2,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "certified",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     30.7,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 1.98,
+    "Pabs_pivot": 12.5,
+    "COP_util_1": [
+     2.1384,
+     1.5,
+     1.4256,
+     1.0692
+    ],
+    "COP_util_2": [
+     2.376,
+     1.98,
+     1.584,
+     1.188
+    ],
+    "COP_util_3": [
+     2.6136,
+     2,
+     1.7424,
+     1.3068
+    ],
+    "Pabs_util_1": [
+     13.0625,
+     26.9,
+     10.6875,
+     9.5
+    ],
+    "Pabs_util_2": [
+     13.75,
+     12.5,
+     11.25,
+     10
+    ],
+    "Pabs_util_3": [
+     14.4375,
+     30.7,
+     11.8125,
+     10.5
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     1.5,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     1.98,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     2,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 1.98
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 4.7,
+    "Val_Pabs": 5.7,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "45",
+     "35",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 5.7,
+    "COP_util_1": [
+     3.33,
+     3.996,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     3.7,
+     4.44,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.07,
+     4.884,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     5.415,
+     5.9565,
+     4.8735,
+     4.332
+    ],
+    "Pabs_util_2": [
+     5.7,
+     6.27,
+     5.13,
+     4.56
+    ],
+    "Pabs_util_3": [
+     5.985,
+     6.5835,
+     5.3865,
+     4.788
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     1,
+     4,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 2,
+    "M_amont": 3,
+    "theta_aval": [
+     "55",
+     "35",
+     "45",
+     "65"
+    ],
+    "Performance_1": [
+     2.2,
+     0,
+     4.7,
+     0
+    ],
+    "COR_1": [
+     "certified",
+     "none",
+     "certified",
+     "none"
+    ],
+    "Pabs_1": [
+     31.3,
+     0,
+     28,
+     0
+    ],
+    "Performance_2": [
+     2.8,
+     0,
+     2.8,
+     0
+    ],
+    "COR_2": [
+     "justified",
+     "none",
+     "certified",
+     "none"
+    ],
+    "Pabs_2": [
+     28.8,
+     0,
+     31.6,
+     0
+    ],
+    "Performance_3": [
+     2.7,
+     0,
+     4.5,
+     0
+    ],
+    "COR_3": [
+     "justified",
+     "none",
+     "certified",
+     "none"
+    ],
+    "Pabs_3": [
+     25.5,
+     0,
+     2.2,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.8,
+    "Pabs_pivot": 31.6,
+    "COP_util_1": [
+     2.2,
+     3.024,
+     4.7,
+     1.512
+    ],
+    "COP_util_2": [
+     2.52,
+     3.36,
+     2.8,
+     1.68
+    ],
+    "COP_util_3": [
+     2.43,
+     3.696,
+     4.5,
+     1.848
+    ],
+    "Pabs_util_1": [
+     31.3,
+     33.022,
+     28,
+     24.016
+    ],
+    "Pabs_util_2": [
+     28.8,
+     34.76,
+     31.6,
+     25.28
+    ],
+    "Pabs_util_3": [
+     25.5,
+     36.498,
+     2.2,
+     26.544
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     4,
+     1,
+     3
+    ],
+    "saisi_1": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "saisi_2": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "saisi_3": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "COP_corr_1": [
+     2.2,
+     0,
+     4.7,
+     0
+    ],
+    "COP_corr_2": [
+     2.52,
+     0,
+     2.8,
+     0
+    ],
+    "COP_corr_3": [
+     2.43,
+     0,
+     4.5,
+     0
+    ],
+    "COP_pivot_defauts": 2.8
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 1,
+    "theta_aval": [
+     "55",
+     "65",
+     "35",
+     "45"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     3.5,
+     5.1,
+     2.6,
+     5.2
+    ],
+    "COR_2": [
+     "justified",
+     "justified",
+     "certified",
+     "justified"
+    ],
+    "Pabs_2": [
+     38.6,
+     22.6,
+     4.6,
+     24.6
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 4.68,
+    "Pabs_pivot": 24.6,
+    "COP_util_1": [
+     2.835,
+     4.131,
+     2.34,
+     4.212
+    ],
+    "COP_util_2": [
+     3.15,
+     4.59,
+     2.6,
+     4.68
+    ],
+    "COP_util_3": [
+     3.465,
+     5.049,
+     2.86,
+     5.148
+    ],
+    "Pabs_util_1": [
+     36.67,
+     21.47,
+     4.37,
+     23.37
+    ],
+    "Pabs_util_2": [
+     38.6,
+     22.6,
+     4.6,
+     24.6
+    ],
+    "Pabs_util_3": [
+     40.53,
+     23.73,
+     4.83,
+     25.83
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     2,
+     3,
+     4,
+     1
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     3.15,
+     4.59,
+     2.6,
+     4.68
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 4.68
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "none",
+    "Statut_val_pivot": "declared",
+    "Val_COP": 5.4,
+    "Val_Pabs": 12.2,
+    "M_aval": 1,
+    "M_amont": 1,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_1": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_2": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 3.7,
+    "Pabs_pivot": 12.2,
+    "COP_util_1": [
+     3.996,
+     3.33,
+     2.664,
+     1.998
+    ],
+    "COP_util_2": [
+     4.44,
+     3.7,
+     2.96,
+     2.22
+    ],
+    "COP_util_3": [
+     4.884,
+     4.07,
+     3.256,
+     2.442
+    ],
+    "Pabs_util_1": [
+     12.749,
+     11.59,
+     10.431,
+     9.272
+    ],
+    "Pabs_util_2": [
+     13.42,
+     12.2,
+     10.98,
+     9.76
+    ],
+    "Pabs_util_3": [
+     14.091,
+     12.81,
+     11.529,
+     10.248
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_2": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 3.7
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 4,
+    "M_amont": 3,
+    "theta_aval": [
+     "65",
+     "35",
+     "45",
+     "55"
+    ],
+    "Performance_1": [
+     3.5,
+     4.3,
+     2.5,
+     2.3
+    ],
+    "COR_1": [
+     "certified",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_1": [
+     10.5,
+     16.3,
+     15.3,
+     24.5
+    ],
+    "Performance_2": [
+     4.8,
+     4.7,
+     3,
+     2.6
+    ],
+    "COR_2": [
+     "justified",
+     "certified",
+     "justified",
+     "justified"
+    ],
+    "Pabs_2": [
+     5.7,
+     22.3,
+     28,
+     18.4
+    ],
+    "Performance_3": [
+     4.5,
+     4.1,
+     5.9,
+     4.3
+    ],
+    "COR_3": [
+     "justified",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_3": [
+     8.4,
+     37.7,
+     33.4,
+     28.4
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.7,
+    "Pabs_pivot": 28,
+    "COP_util_1": [
+     3.5,
+     4.3,
+     2.5,
+     2.3
+    ],
+    "COP_util_2": [
+     4.32,
+     4.7,
+     2.7,
+     2.34
+    ],
+    "COP_util_3": [
+     4.05,
+     4.1,
+     5.9,
+     4.3
+    ],
+    "Pabs_util_1": [
+     10.5,
+     16.3,
+     15.3,
+     24.5
+    ],
+    "Pabs_util_2": [
+     5.7,
+     22.3,
+     28,
+     18.4
+    ],
+    "Pabs_util_3": [
+     8.4,
+     37.7,
+     33.4,
+     28.4
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     3,
+     4,
+     1,
+     2
+    ],
+    "saisi_1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "COP_corr_1": [
+     3.5,
+     4.3,
+     2.5,
+     2.3
+    ],
+    "COP_corr_2": [
+     4.32,
+     4.7,
+     2.7,
+     2.34
+    ],
+    "COP_corr_3": [
+     4.05,
+     4.1,
+     5.9,
+     4.3
+    ],
+    "COP_pivot_defauts": 2.7
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Statut_donnees": "measured",
+    "Statut_val_pivot": "default",
+    "Val_COP": 0,
+    "Val_Pabs": 0,
+    "M_aval": 3,
+    "M_amont": 2,
+    "theta_aval": [
+     "35",
+     "45",
+     "55",
+     "65"
+    ],
+    "Performance_1": [
+     0,
+     5,
+     2.5,
+     4.3
+    ],
+    "COR_1": [
+     "none",
+     "certified",
+     "justified",
+     "certified"
+    ],
+    "Pabs_1": [
+     0,
+     16.4,
+     18.6,
+     25.3
+    ],
+    "Performance_2": [
+     0,
+     2.3,
+     5.1,
+     2.4
+    ],
+    "COR_2": [
+     "none",
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "Pabs_2": [
+     0,
+     24.7,
+     8,
+     6.9
+    ],
+    "Performance_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COR_3": [
+     "none",
+     "none",
+     "none",
+     "none"
+    ],
+    "Pabs_3": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "COP_pivot": 2.3,
+    "Pabs_pivot": 24.7,
+    "COP_util_1": [
+     2.484,
+     5,
+     2.25,
+     4.3
+    ],
+    "COP_util_2": [
+     2.76,
+     2.3,
+     5.1,
+     2.4
+    ],
+    "COP_util_3": [
+     3.036,
+     2.53,
+     5.61,
+     2.64
+    ],
+    "Pabs_util_1": [
+     25.8115,
+     16.4,
+     18.6,
+     25.3
+    ],
+    "Pabs_util_2": [
+     27.17,
+     24.7,
+     8,
+     6.9
+    ],
+    "Pabs_util_3": [
+     28.5285,
+     25.935,
+     8.4,
+     7.245
+    ],
+    "N_amont": 3,
+    "Val_theta_amont_1": 16,
+    "Val_theta_amont_2": 19,
+    "Val_theta_amont_3": 22
+   },
+   "intermediate": {
+    "rang_l": [
+     4,
+     1,
+     2,
+     3
+    ],
+    "saisi_1": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_2": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "saisi_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_corr_1": [
+     0,
+     5,
+     2.25,
+     4.3
+    ],
+    "COP_corr_2": [
+     0,
+     2.3,
+     5.1,
+     2.4
+    ],
+    "COP_corr_3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "COP_pivot_defauts": 2.3
+   }
+  }
+ ]
+}

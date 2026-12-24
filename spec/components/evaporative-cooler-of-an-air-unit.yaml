@@ -1,0 +1,300 @@
+id: evaporative-cooler-of-an-air-unit
+title: Cooling the air of an air handling unit by letting water evaporate in it
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.5.3, Eqs. 476 to 486, pp. 375 and 376, 6.3.3.4.11, Eqs. 550 to 559, pp. 384 and 385, and 6.3.3.4.13, Eqs. 566 and 567, p. 386
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Air cools when water evaporates in it. An air handling unit can use this on warm days in two ways: in the supply air itself, which then reaches the rooms cooler and more humid, or in the stale air, which then cools the fresh air in the heat exchanger. This component gives the air behind such a humidifier and the electricity of its pump.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a unit that has such a humidifier, as neutral (indirect way) or as supply-air (direct way). A unit has one of the two.
+  This is the first calculation of the hour, in which the unit does not follow the needs of the rooms, for all types of unit. A unit of type 3 or 4 that then heats or cools calculates the indirect way once more with its new flow and air (p. 389) and shares out the electricity of the pump (Eqs. 615 to 617, p. 395). With the direct way it has no second calculation in the cooling season (p. 387). The second calculation of the indirect way is the run active, and results-of-an-air-handling-unit shares out the electricity. The flow comes from flows-of-a-balanced-ventilation-unit for type 1, and from flows-of-an-air-handling-unit or fresh-air-of-an-air-handling-unit for the others.
+  As neutral it stands behind the extract fan, and theta_out goes to exchanger-of-an-air-unit. The humidity of that air leaves with it. As supply-air it stands behind the supply fan, and its air goes to supply-ducts-of-an-air-unit.
+  In an hour in which it rests the air passes unchanged. W_aux_adiab goes to supply-ducts-of-an-air-unit.
+
+constants:
+  A: { unit: '1', value: '18.8161', eq: '477', page: 375, meaning: 'a number of the formula for saturated air. With it the humidity comes out in grams per kg' }
+  B: { unit: K, value: '4110.34', eq: '477', page: 375, meaning: 'the same. The page says that it has no unit' }
+  C: { unit: K, value: '235.0', eq: '477', page: 375, meaning: the same }
+  g_per_kg: { unit: '1', value: '1000', eq: '476', page: 375, meaning: 'the printed 1000, grams in a kilogram' }
+  guess_theta: { unit: 1/K, value: '0.2545', eq: '476', page: 375, meaning: 'the printed 0.2545 of the first guess, in g/kg per °C. The name is ours' }
+  guess_omega: { unit: '1', value: '0.3636', eq: '476', page: 375, meaning: 'the printed 0.3636 of the first guess. The name is ours' }
+  fall: { unit: K, value: '2.5', eq: '476', page: 375, meaning: 'the printed 2.5: by how many °C air cools for each gram of water that it takes up. The name is ours' }
+  step: { unit: '1', value: '0.1', eq: '476', page: 375, meaning: 'the printed 0.1, in g/kg, by which each pass of the loop goes on' }
+  theta_low: { unit: degC, value: '-50', basis: 'Ours. The coldest air that is accepted', meaning: limit of the domain }
+  theta_high: { unit: degC, value: '60', basis: 'Ours. The warmest air that is accepted', meaning: limit of the domain }
+  omega_high: { unit: '1', value: '0.1', basis: 'Ours. Saturated air of 50 °C holds less', meaning: 'limit of the domain, in kg per kg' }
+  omega_low: { unit: '1', value: '0.00001', basis: 'Ours. outdoor-climate can give a humidity a little below 0, and a logarithm needs more than 0', meaning: 'lowest humidity with which the procedure starts, in kg per kg. Eq. 476 (p. 375) starts from the humidity itself, and so do we above this value. The humidity of the result is still counted from the true value' }
+  g_low: { unit: '1', value: '0.000001', basis: 'Ours. See the reason given with g_wet', meaning: 'a humidity that is certainly too low, in g/kg' }
+  g_high: { unit: '1', value: '150', basis: 'Ours. See the reason given with g_wet', meaning: 'a humidity that is certainly too high, in g/kg' }
+  theta_one: { unit: degC, value: '1', basis: Ours, meaning: 'one degree, to give a number a unit' }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: specific heat of air }
+  L_v: { unit: J/kg, value: '2501000', table: '61', page: 352, meaning: 'heat that it takes to evaporate one kg of water, printed Lv' }
+  eta_hum: { unit: '1', value: '0.8', table: '61', page: 347, meaning: 'efficiency of the humidifier, printed ηhum_indir and ηhum_dir. See the reading entered-efficiency' }
+  pump_1: { unit: '1', value: '-0.0057', eq: '566', page: 386, meaning: 'a number of the curve of the pump. This name and the next five are ours' }
+  pump_2: { unit: '1', value: '-0.7842', eq: '566', page: 386, meaning: the same }
+  pump_3: { unit: '1', value: '18778', eq: '566', page: 386, meaning: the same }
+  pump_4: { unit: '1', value: '-0.0000003', eq: '566', page: 386, meaning: 'the same, printed -3E-07' }
+  pump_5: { unit: '1', value: '0.0004', eq: '566', page: 386, meaning: the same }
+  pump_6: { unit: '1', value: '0.0031', eq: '566', page: 386, meaning: the same }
+  s_per_h: { unit: '1', value: '3600', eq: '566', page: 386, meaning: the printed 3600 }
+  per_flow: { unit: s/kg, value: '1', basis: 'Ours. The curve has numbers without units', meaning: 'turns the flow into the number that the curve takes. See the reading units-of-the-pump' }
+  per_watt: { unit: W, value: '1', basis: Ours, meaning: 'turns the number of the curve into watts' }
+
+functions:
+  omega_sat:
+    of: { theta: degC }
+    unit: '1'
+    eq: 480 and 552
+    page: '376, 384'
+    is: 0.001 * exp(A - B / (theta + C))
+    meaning: 'water vapour in saturated air of that temperature, in kg per kg of dry air'
+  omega_function:
+    of: { theta: degC, start: '1', gain: '1' }
+    unit: K
+    eq: '476'
+    page: 375
+    is: (theta + C - fall * gain) * (A - log(start + gain)) - B
+    meaning: 'Ω of the procedure FADIAB: above 0 as long as the air can take up more water. The logarithm is the natural one, because Eq. 526 (p. 381) has the same numbers with exp. The name is ours'
+
+inputs:
+  theta_in: { unit: degC, from: [stale-air-of-an-air-unit.theta_extr2, winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: { stale-air-of-an-air-unit.theta_extr2: [neutral, active], winter-treatment-of-an-air-unit.theta_souf3: supply-air, supply-fan-of-an-air-unit.theta_souf2: supply-air }, run: { stale-air-of-an-air-unit: same, supply-fan-of-an-air-unit: neutral }, meaning: 'air before the humidifier: the stale air behind the extract fan, printed θextr2, or the supply air behind its fan, printed θsouf2. A unit that also treats the air in winter lets it pass unchanged outside the heating season. The name is ours, as are the next two' }
+  omega_in: { unit: '1', from: [stale-air-of-an-air-unit.omega_extr2, winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: { stale-air-of-an-air-unit.omega_extr2: [neutral, active], winter-treatment-of-an-air-unit.omega_souf3: supply-air, supply-fan-of-an-air-unit.omega_souf2: supply-air }, run: { stale-air-of-an-air-unit: same, supply-fan-of-an-air-unit: neutral }, meaning: 'its humidity, in kg of water vapour per kg of dry air' }
+  q_m: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit.q_m_rep_cond, flows-of-a-balanced-ventilation-unit.q_m_sou_cond, fresh-air-of-an-air-handling-unit.q_m_rep_cond, flows-of-an-air-handling-unit.q_m_sou_cond], take: one, serves: { flows-of-a-balanced-ventilation-unit.q_m_rep_cond: neutral, flows-of-a-balanced-ventilation-unit.q_m_sou_cond: supply-air, fresh-air-of-an-air-handling-unit.q_m_rep_cond: [neutral, active], flows-of-an-air-handling-unit.q_m_sou_cond: supply-air }, run: same, names: { supply-air: neutral }, meaning: 'mass of that air: qm,rep,cond, which is negative, or qm,sou,cond' }
+  active: { unit: '1', from: [cooling-season-of-an-air-unit.Aut_adiab_indirect, cooling-season-of-an-air-unit.Aut_adiab_direct], take: one, serves: { cooling-season-of-an-air-unit.Aut_adiab_indirect: [neutral, active], cooling-season-of-an-air-unit.Aut_adiab_direct: supply-air }, meaning: '1 if water evaporates in this hour, otherwise 0. The name is ours' }
+
+runs:
+  neutral: { page: 375, meaning: 'the indirect way: water evaporates in the stale air (Type_Humidification_Ete = 2), in the first calculation of the hour. The names of the runs are ours' }
+  active: { page: 389, meaning: 'the same in the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms' }
+  supply-air: { page: 384, meaning: 'the direct way: water evaporates in the supply air (Type_Humidification_Ete = 1). It has no second calculation (p. 387)' }
+
+equations:
+  theta_wet: { unit: degC, basis: 'Ours. theta_in while the procedure is needed, otherwise 20 °C, whose result is not used', is: theta_in if active == 1 else 20 * theta_one, meaning: 'temperature with which the procedure FADIAB starts, printed Θ' }
+  omega_wet: { unit: '1', basis: Ours. As theta_wet, is: "max(omega_in, omega_low) if active == 1 else 0.005", meaning: 'humidity with which it starts, in kg per kg, printed ω' }
+  omega_log: { unit: '1', eq: '476', page: 375, is: omega_wet, meaning: 'the ω to which the second and the fourth line add Δω in g/kg. The name is ours. See the reading grams-or-kilograms' }
+  d_first: { unit: '1', eq: '476', page: 375, is: 'max(0, guess_theta * (theta_wet - 0 * theta_one) - guess_omega * g_per_kg * omega_wet)', meaning: 'first guess of Δω, in g/kg. The name is ours' }
+  g_wet:
+    unit: '1'
+    eq: '476'
+    page: 375
+    zero: (theta_wet + C - fall * (g_wet - omega_log)) * (A - log(g_wet)) - B
+    between: [g_low, g_high]
+    direction: falls
+    solvable: theta_wet > theta_low and theta_wet < theta_high and omega_wet < omega_high
+    because: >
+      This is Ω of the page, with the humidity at the end, ω + Δω, as the unknown. The loop goes on as long as Ω is above 0, so this value says after how many passes it ends. In the domain Ω is positive at the lower bound and negative at the upper one. In between it falls: the logarithm grows with the humidity and the temperature goes down.
+    meaning: 'humidity of the air at its wet-bulb temperature, in g/kg. The name is ours'
+  passes: { unit: '1', eq: '476', page: 375, is: 'max(0, -floor(-((g_wet - omega_log - d_first) / step)))', meaning: 'how often the loop runs: until Ω is no longer above 0. The name is ours' }
+  d_last: { unit: '1', eq: '476', page: 375, is: d_first + step * passes, meaning: 'Δω after the last pass, in g/kg. The name is ours' }
+  Omega_last: { unit: K, eq: '476', page: 375, is: 'omega_function(theta_wet, omega_log, d_last)', meaning: 'Ω after the last pass, 0 or below' }
+  Omega_prev: { unit: K, eq: '476', page: 375, is: 'omega_function(theta_wet, omega_log, max(d_first, d_last - step))', meaning: 'Ω one pass before. If the loop never ran there is none, and this is Ω itself' }
+  FADIAB: { unit: '1', eq: '476', page: 375, is: d_last - step * Omega_last / (Omega_last - Omega_prev), meaning: 'most water that the air can take up without heat from outside, in g/kg. See the readings loop-that-never-runs and steps-or-the-exact-value' }
+  omega_gain: { unit: '1', eq: 478 and 550, page: '375, 384', is: FADIAB, meaning: 'the result of the procedure as Eqs. 478 and 550 take it. The name is ours. See the reading grams-or-kilograms' }
+  omega_hum_first: { unit: '1', eq: 478 and 550, page: '375, 384', is: omega_in + eta_hum * omega_gain, meaning: 'humidity that the humidifier would reach, printed ωextr,hum and ωsouf,hum. The name is ours' }
+  omega_hum_lim: { unit: '1', eq: '479 and 551', page: '376, 384', is: eta_hum * omega_sat(theta_in) if active == 1 else omega_in, meaning: 'highest humidity that is allowed, the first formula on p. 376 and Eq. 551: a share of that of saturated air as warm as the air before the humidifier' }
+  omega_hum: { unit: '1', eq: '481 to 483, 553 and 554', page: '376, 384', is: omega_hum_lim if omega_hum_lim < omega_hum_first else omega_hum_first, meaning: 'the same with that limit. Page 376 shows only the number 483 beside these formulas. 479 to 482 stand in the text layer of the PDF. See the reading air-above-the-limit' }
+  omega_out: { unit: '1', eq: '483, 484, 555 and 557', page: '376, 385', is: omega_hum if active == 1 else omega_in, meaning: 'humidity behind the humidifier, printed ωextr3 and ωsouf3' }
+  theta_out: { unit: degC, eq: '483, 485, 556 and 558', page: '376, 385', is: theta_in - L_v / C_pa * (omega_out - omega_in) if active == 1 else theta_in, meaning: 'temperature there, printed θextr3 and θsouf3' }
+  q_m_eau_ete: { unit: kg/s, eq: 486 and 559, page: '376, 385', is: 'q_m * max(omega_out - omega_in, 0)', meaning: 'water that evaporates. See the reading sign-of-the-stale-air' }
+  W_aux_adiab: { unit: W, eq: '566, 567, 615 and 616', page: '386, 395', is: "(pump_1 * (q_m_eau_ete * per_flow) ** 2 + pump_2 * (q_m_eau_ete * per_flow) + pump_3) * ((q_m_eau_ete * per_flow) / s_per_h) / (pump_4 * (q_m_eau_ete * per_flow) ** 2 + pump_5 * (q_m_eau_ete * per_flow) + pump_6) * per_watt if active == 1 else 0", meaning: 'electricity of the pump, printed in Wh, which is the same number for one hour. See the reading units-of-the-pump' }
+
+outputs: [omega_out, theta_out, W_aux_adiab]
+
+readings:
+  grams-or-kilograms:
+    kind: error
+    question: The procedure FADIAB adds a humidity in kg per kg to one in g per kg. Which unit holds?
+    where: Eqs. 476 and 478, p. 375, with Eq. 530, p. 382, and Eq. 550, p. 384
+    options:
+      as-printed:
+        says: 'ω stays in kg per kg inside the logarithm, and the result of the procedure is added to a humidity in kg per kg.'
+        effect: as-printed
+      grams-inside:
+        says: Inside the procedure all humidities are in g per kg, as Δω is. Its result is divided by 1000 where a humidity in kg per kg takes it.
+        with: { winter-treatment-of-an-air-unit: { grams-or-kilograms: grams-inside } }
+        sets:
+          omega_log: g_per_kg * omega_wet
+          omega_gain: FADIAB / g_per_kg
+    chosen: grams-inside
+    because: >
+      Reason C: the units do not agree. The page takes ω in « kg/kg d’air sec », and multiplies it by 1000 in the first line only. It gives Δω steps of « 0.1 (g/kg as) ». Added as they stand, air of 20 °C with 7 g/kg could take up more than 5 kg of water per kg, and the limit that follows would decide alone in every hour.
+      In grams the last line of the loop is the formula of p. 381 for saturated air (Eq. 526, whose 0.001 turns grams into kg), at a temperature that falls by 2.5 °C for each gram. That is Lv/Cpa of Table 61 for one gram.
+    status: Settled by the units.
+  loop-that-never-runs:
+    kind: gap
+    question: What does the procedure give if the air is saturated from the start, so that the loop never runs?
+    where: Eq. 476, p. 375, whose last line uses the Ω of the pass before
+    options:
+      as-printed:
+        says: Nothing. Such an hour cannot be calculated, because the last line divides by a difference that does not exist.
+        effect: as-printed
+      the-first-guess:
+        says: Δω as it stands then, so the first guess. For saturated air this is 0.
+        with: { winter-treatment-of-an-air-unit: { loop-that-never-runs: the-first-guess } }
+        sets:
+          FADIAB: d_first if passes == 0 else d_last - step * Omega_last / (Omega_last - Omega_prev)
+    chosen: the-first-guess
+    because: >
+      Reason B: Ωprev has no value. We tried temperatures from −20 to 60 °C with every humidity: the first guess never lies above the final value, so the loop is left out only for air that is saturated or more humid. The guess is then 0, and such air can take up no water.
+    status: Follows from the page.
+  steps-or-the-exact-value:
+    kind: wording
+    question: Is the result that of the printed steps, or the exact humidity at the wet-bulb temperature?
+    where: Eq. 476, p. 375
+    options:
+      steps:
+        says: That of the steps of 0.1 g/kg, with a straight line between the last two.
+      exact:
+        says: The exact value, at which Ω is 0. It differs by less than 0.0002 g/kg above 10 °C.
+        with: { winter-treatment-of-an-air-unit: { steps-or-the-exact-value: exact } }
+        sets:
+          FADIAB: max(0, g_wet - omega_log)
+    chosen: steps
+    because: The page prints the steps, so we follow them. The number of passes is calculated from the point where Ω is 0, which gives the same as running the loop.
+    status: Settled by the text.
+  air-above-the-limit:
+    kind: error
+    question: What does the humidifier do with air that is already more humid than the limit?
+    where: The two conditions around Eq. 483, p. 376, and Eqs. 553 and 554, p. 384
+    options:
+      as-printed:
+        says: It brings the air down to the limit. The air leaves drier and warmer than it came, and no water goes anywhere.
+        effect: as-printed
+      nothing:
+        says: Nothing. The air passes unchanged.
+        sets:
+          omega_hum: max(omega_in, min(omega_hum_first, omega_hum_lim))
+    chosen: nothing
+    because: >
+      Reason C: a humidifier cannot dry air. As printed, water would vanish and warm the air, by 2.5 °C for each gram. Page 384 has a line for this case that gives the air its own humidity (Eq. 554), but it stands behind « Sinon », after a first condition that is always true then: the humidity that the humidifier would reach is never below that of the air. Page 376 has the same two conditions and prints the limit in the second one too.
+      With 80 % the case is ordinary: fresh air above 80 % relative humidity on a mild day.
+    status: Read in Eq. 554. No official answer known.
+  sign-of-the-stale-air:
+    kind: error
+    question: The flow of stale air is negative. Is the water that evaporates in it negative too?
+    where: Eq. 486, p. 376, with the sign of the flow in Eq. 758, p. 465, and Eq. 578, p. 388
+    options:
+      as-printed:
+        says: Yes. The pump then has negative electricity.
+        effect: as-printed
+      positive:
+        says: No. The size of the flow counts.
+        sets:
+          q_m_eau_ete: abs(q_m) * max(omega_out - omega_in, 0)
+    chosen: positive
+    because: 'Reason C: water that evaporates and electricity that a pump uses are not negative. Equation 474 (p. 375) uses the size of the same flow. In the supply air nothing changes.'
+    status: Settled by the quantity.
+  units-of-the-pump:
+    kind: gap
+    question: In which unit does the curve of the pump take the flow of water?
+    where: Eq. 566, p. 386, with Eqs. 486 and 559, pp. 376 and 385, and the flow of water in Table 61, p. 348
+    options:
+      kg-per-second:
+        says: In kg/s, as the sheet calculates it.
+      litres-per-hour:
+        says: In litres per hour, which is the number that the 3600 suggests. The result is then in thousandths of a watt.
+        with: { winter-treatment-of-an-air-unit: { units-of-the-pump: litres-per-hour } }
+        sets:
+          W_aux_adiab: >
+            (pump_1 * (q_m_eau_ete * per_flow * s_per_h) ** 2 + pump_2 * (q_m_eau_ete * per_flow * s_per_h) + pump_3) * ((q_m_eau_ete * per_flow * s_per_h) / s_per_h) / (pump_4 * (q_m_eau_ete * per_flow * s_per_h) ** 2 + pump_5 * (q_m_eau_ete * per_flow * s_per_h) + pump_6) * per_watt / g_per_kg if active == 1 else 0
+    chosen: kg-per-second
+    because: >
+      Equation 486 gives the flow in kg/s, and Table 61 has that unit too. The page puts it in the curve as it stands and says nothing of another unit.
+      Against it, the curve looks like the pressure of a pump in Pa, times a flow, divided by an efficiency. With kg/s the pressure and the efficiency hardly change, and the 3600 has no use. But that reading needs two conversions that no page prints, and the print gives no impossible result. In litres per hour the efficiency has its maximum, 14 %, near 670 l/h. For 10 l/h the page gives about 5 W and that reading about 7 W. Between about 1341 and 1747 l/h that reading gives a negative number.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: litres-per-hour
+      against: 'The equation on page 386 divides the flow by 3600, which has a use only if the flow is per hour. The efficiency in the curve has a normal value only for hundreds of litres per hour. Two judges who saw only the pages chose litres per hour, 62 and 68 % sure.'
+  both-seasons-at-once:
+    kind: gap
+    question: What if the unit is in its heating and its cooling season on the same day?
+    where: 6.3.3.4.9, p. 380, and 6.3.3.4.11, p. 384, which both start from θsouf2 and both give θsouf3
+    options:
+      one-after-the-other:
+        says: The humidifier takes the air as the winter treatment leaves it.
+      from-the-fan:
+        says: Both take the air behind the fan, and the last one counts. In an hour in which this device works the caller then passes the air behind the fan.
+        with: { precooling-coil-of-an-air-unit: { both-seasons-at-once: from-the-fan } }
+        effect: elsewhere
+        in: caller
+    chosen: one-after-the-other
+    because: >
+      As printed, two results have the same name, and the heat or the water of the first would be counted and lost. The page describes the winter treatment
+      first. Two judges who saw only the pages chose a chain apart from each other, 62 and 64 % sure. On a day with one season both ways give the same. Page
+      363 makes the use of this device depend on the season, « période de chauffage ou non ». So the text did not mean the two to meet, but the condition
+      printed there lets them.
+    in_2012: Equation 717, p. 422, takes the air behind the humidifier for the cold coil.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: from-the-fan
+      against: 'Equations 550, 552, 554 and 556 print the air behind the fan, and that is a clear print.'
+  humidifier-that-rests-and-the-others:
+    kind: contradiction
+    question: Do the equations for a device that does not work undo what the others did?
+    where: Eqs. 546 and 547, p. 384, and Eqs. 557 to 559, p. 385, against Eqs. 486, 528, 532 and 535
+    options:
+      passes-the-air-on:
+        says: No. The air of the device before it passes unchanged, and each humidifier has its own water.
+      last-equation-counts:
+        says: Yes. The supply air is then that behind the fan, and the water in the stale air is 0 in every hour.
+        effect: not-calculated
+    chosen: passes-the-air-on
+    because: >
+      Reason C: several sections write to the same names, θsouf3, ωsouf3 and qeau,ETE. Taken one after the other, Eqs. 557 and 558 would undo the coil and
+      the humidifier of winter in every hour, after their heat was counted, and Eq. 559 would leave the pump of Eq. 566 without water. Equations 560 and 561
+      (p. 385) take the air « en sortie de l’humidificateur, de la batterie de pré-refroidissement ou du dispositif de rafraichissement adiabatique », so of
+      the device that the unit has. The words are « Sinon, l’humidité et la température ne sont pas modifiés à ce stade ».
+    status: 'Page 385 says in words that a device at rest leaves the air as it is, against Eqs. 557 and 558 beneath. No official correction known.'
+  entered-efficiency:
+    kind: contradiction
+    question: Is the efficiency of a humidifier for summer always 80 %, or does the project give it?
+    where: ηhum_indir and ηhum_dir in Table 61, p. 347, with pp. 375 and 384
+    options:
+      always-80:
+        says: Always 80 %.
+      entered:
+        says: The project gives that of its product, and 80 % holds if nothing is known. Not calculated here.
+        effect: not-calculated
+    chosen: always-80
+    because: >
+      Table 61 has 0.8 in its column of conventional values, which p. 16 explains as the value that holds by convention, where there is one. The efficiency
+      of the winter humidifier stands in the same column with the same number, and p. 382 says that it is fixed. Against it, pp. 375 and 384 begin with «
+      Connaissant le rendement nominal », which sounds like data of a product, and the table gives limits. Two judges who saw only the pages chose this
+      apart from each other, 66 and 62 % sure. Annexe II calls a conventional value « d’utilisation obligatoire, non modifiable » (§ 2.2, page numbered 18).
+    status: 'Table 61 and Annexe II say the chosen option. The words on pp. 375 and 384 and the limits of the table speak against it. No official answer known.'
+
+domain:
+  - { require: active == 0 or active == 1, because: it says yes or no }
+
+properties:
+  - name: water that evaporates takes its heat from the air
+    zero: C_pa * (theta_in - theta_out) - L_v * (omega_out - omega_in)
+  - name: the humidifier never warms or dries the air
+    true: theta_out <= theta_in and omega_out >= omega_in
+  - name: the water of the pump is the water that the air gains
+    zero: q_m_eau_ete - abs(q_m) * (omega_out - omega_in)
+  - name: the pump never uses negative electricity, up to a ton of water per second
+    when: q_m_eau_ete * per_flow < 1000
+    true: W_aux_adiab >= 0
+  - name: at rest the air passes unchanged
+    when: active == 0
+    true: theta_out == theta_in and omega_out == omega_in and W_aux_adiab == 0
+  - name: the air never becomes more than saturated
+    when: active == 1 and omega_in < omega_sat(theta_in)
+    true: omega_out <= omega_sat(theta_out) * 1.0001
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients, logarithms and exponentials. g_wet only counts the passes of the loop, so it does not have to be exact. Where Ω comes out near 0 at the end of a pass, one pass more or less gives the same result. Running the loop as printed gives it too

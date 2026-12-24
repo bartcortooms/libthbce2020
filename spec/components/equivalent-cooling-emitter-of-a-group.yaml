@@ -29,9 +29,9 @@ indexes:
   emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'
 
 constants:
-  P_sd_fr: { unit: '1', value: '0.5', eq: '§8.1.3.1.7', page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
-  margin_tested: { unit: K, value: '-0.5', eq: '§8.1.3.1.6', page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
-  limit_cooling: { unit: K, value: '-0.4', eq: '§8.1.3.1.6', page: 517, meaning: 'highest certified variation in time for cooling, the one nearest to 0. Table 81 (p. 508) has the same limit. The name is ours' }
+  P_sd_fr: { unit: '1', value: '0.5', section: 8.1.3.1.7, page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
+  margin_tested: { unit: K, value: '-0.5', section: 8.1.3.1.6, page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
+  limit_cooling: { unit: K, value: '-0.4', section: 8.1.3.1.6, page: 517, meaning: 'highest certified variation in time for cooling, the one nearest to 0. Table 81 (p. 508) has the same limit. The name is ours' }
   h_4: { unit: m, value: '4', table: '84', page: 515, meaning: 'ceiling height where the second column begins. The names of the three heights are ours' }
   h_6: { unit: m, value: '6', table: '84', page: 515, meaning: ceiling height where the third column begins }
   h_8: { unit: m, value: '8', table: '84', page: 515, meaning: ceiling height where the last column begins }
@@ -235,7 +235,7 @@ readings:
       would_choose: before-the-addition
       against: 'The sentence with the limit (p. 517) speaks of the value that is entered, and a tested value is entered too.'
   one-back-loss-for-both:
-    kind: gap
+    kind: wording
     question: Does an emitter that heats and cools lose the same share behind it in both uses?
     where: Eq. 795, p. 517, with Eq. 810, p. 524
     options:
@@ -249,7 +249,7 @@ readings:
     in_2012: Page 515 also has one Pper for heat and cold, and Eq. 874, p. 522, uses it for both. It prints no formula for the loss.
     status: Settled by Eq. 810 for the one value. No official answer known on R_si.
   conventional-thermostat:
-    kind: gap
+    kind: wording
     question: Is the 0.5 of the thermostat fixed, or a default that a project may replace?
     where: Table 81, p. 508, which gives limits and a conventional value, and §8.1.3.1.7, p. 518
     options:
@@ -309,11 +309,13 @@ readings:
           Rat_eff_fr: Rat_fr
     chosen: emitters-cool-it-all
     because: >
-      Eq. 797 divides by the sum. An air conditioner in one room is then charged with cooling the whole group. Rat_em_eq_fr could reduce the need, but no equation on pp. 520 to 529 uses it.
+      Eq. 797 divides by the sum. An air conditioner in one room is then charged with cooling the whole group. Rat_em_eq_fr could reduce the need, but no
+      equation on pp. 520 to 529 uses it. Main rooms with cooling and main rooms without it are two groups by Annexe II (page numbered 12), so this is for
+      the other rooms.
     in_2012: Eqs. 862 and 863, p. 517, print the same.
     status: Settled by Eq. 797.
   group-without-cooling:
-    kind: gap
+    kind: wording
     question: What is the equivalent emitter of a group without any cooling?
     where: §8.1.3.2, p. 520, with Eqs. 802, 807 and 809, pp. 521 to 524
     options:
@@ -323,9 +325,12 @@ readings:
         says: There is none, and the sheet is not applied for cooling. Not calculated here.
         effect: not-calculated
     chosen: all-zero
-    because: The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. These zeros would not stop Eqs. 802 to 809 from cooling the group. Whether it is cooled follows from i_clim and the cooling season, in heating-and-cooling-need.
+    because: >
+      The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. These zeros would not stop Eqs. 802 to 809 from cooling the group.
+      Whether it is cooled follows from i_clim and the cooling season, in heating-and-cooling-need. Page 518 gives every group an equivalent emitter for
+      heat and for cold.
     in_2012: Page 517 has the same sentence.
-    status: No official answer known.
+    status: 'The sentence above Eq. 797 settles it.'
   emitters-that-only-heat:
     kind: gap
     question: Does an emitter that only heats count in Eq. 797 for cooling?
@@ -337,7 +342,10 @@ readings:
         says: Yes, if a share for cooling was entered for it. List it with that share. Cold would then disappear, because Eq. 810 multiplies its part by 0.
         effect: not-calculated
     chosen: left-out
-    because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
+    because: >
+      The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an
+      emitter. Whoever gives the list decides, so no formula changes. Page 509 defines the share as the part of the cold that this emitter provides, which
+      is 0 here.
     in_2012: Eqs. 862 and 863, p. 517, have no condition either.
     status: No official answer known. The balance of heat supports the choice.
 

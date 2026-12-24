@@ -111,7 +111,7 @@ readings:
       (C) Heat would flow from cold to warm. tank-draw-through-a-coil has the same reading and gives the reasons. Here the print would also count a tank as warm enough that is colder than the water to deliver, and the heater behind it would stand still.
     status: Conservation of energy and the direction of heat. No official answer known.
   number-of-passes:
-    kind: gap
+    kind: wording
     question: After how many passes does the hour end if heat is still missing?
     where: pp. 1145 and 1146, with Eq. 1950, p. 1157, and p. 1159
     options:
@@ -124,9 +124,9 @@ readings:
     chosen: four
     because: >
       Eq. 1950 gives 4 for a separate instantaneous heater, and p. 1159 allows no more. Eq. 1944 adds what the last pass left untreated, which is always 0 if the passes go on until nothing is missing. Against it, four passes give at most 8 °C of the tank in an hour, so that the heater also works behind a hot tank in an hour with a large draw. Page 1144 names no limit.
-    status: The text supports it. No official answer known.
+    status: 'Eq. 1950 and p. 1159 settle it together.'
   passes-of-lukewarm-water:
-    kind: gap
+    kind: contradiction
     question: Does the draw end after a pass whose water left the coil too cool?
     where: 9.12.3.3.5, pp. 1145 and 1146, against Eq. 1920, p. 1141
     options:
@@ -139,9 +139,9 @@ readings:
     chosen: goes-on
     because: >
       Eq. 1942 adds up what the passes leave to the heater, and Eq. 1943 keeps a rest for the next pass. Neither would be needed if the first lukewarm pass were the last. The pages on the coil have no line like Eq. 1920. Against it, Table 286 (p. 1126) names the signal that ends a draw without saying for which of the two arrangements.
-    status: The text supports it. No official answer known. Two judges, who saw only the official documents, chose the same with 88 and 90 % confidence.
+    status: 'Page 1145 speaks of a rest « à chaque itération de puisage », and Table 286 (p. 1126) names a signal that ends the draw. No official answer known.'
   balance-of-a-pass:
-    kind: gap
+    kind: contradiction
     question: If a zone cannot give its whole share, is that heat asked again in the next pass, or is it for the heater?
     where: Eqs. 1940, p. 1145, and 1942 and 1943, p. 1146
     options:
@@ -155,7 +155,7 @@ readings:
     chosen: for-the-heater
     because: >
       Page 1146 gives this balance for the pass as a whole, after both cases, and p. 1145 takes only Eq. 1938 from the paragraph before (it names 9.12.3.3.4.2, but the equation is in 9.12.3.3.4.1). Eq. 1865 (p. 1123), for the same coil in the sheet before, keeps only the first part of the rest and would lose what no pass has treated. Against our choice, the equations stand under the case of lukewarm water. The two differ only if a zone would become colder than the cold water. With four equal zones that needs water that is delivered less than 8 °C above the cold water.
-    status: The text supports it. No official answer known. It hardly ever matters.
+    status: 'Page 1146 gives one balance for the whole pass, but it stands under the case of lukewarm water. No official answer known. It hardly ever matters.'
   temperature-at-the-start-of-the-coil:
     kind: wording
     question: Do the upper zones and the water that leaves the coil start from another temperature than the lowest zone?

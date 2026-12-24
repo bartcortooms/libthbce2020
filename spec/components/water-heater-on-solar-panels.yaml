@@ -96,10 +96,13 @@ readings:
         in: tank-thermostat-of-a-backup
     chosen: from-the-tank
     because: >
-      Page 1824 says that the energy goes directly to the tank and so lowers what is left for the backup. Page 1161 has that order for every tank: the backup works only if the base could not warm the water around its sensor. The demand then already counts the heat of the panels, and to subtract it again would count it twice.
-      The sheet does not say what Qreq is. If it were the demand before the panels, Qrest could fall below 0, because Eq. 3337 has no limit.
-      The result is not that of Eq. 3337 in each hour: heat in the lowest zone lowers the demand only when it reaches the zones of the backup, often some hours later. As long as the tank stays below its highest temperature the energy is the same in the end, but for the losses. When the tank is full, Eq. 3337 would also subtract heat that never came into the water.
-      Two judges who saw only the pages chose this apart from each other, 77 and 74 % sure.
+      Page 1824 says that the energy goes directly to the tank and so lowers what is left for the backup. Page 1161 has that order for every tank: the
+      backup works only if the base could not warm the water around its sensor. The demand then already counts the heat of the panels, and to subtract it
+      again would count it twice. The sheet does not say what Qreq is. If it were the demand before the panels, Qrest could fall below 0, because Eq. 3337
+      has no limit. The result is not that of Eq. 3337 in each hour: heat in the lowest zone lowers the demand only when it reaches the zones of the backup,
+      often some hours later. As long as the tank stays below its highest temperature the energy is the same in the end, but for the losses. When the tank
+      is full, Eq. 3337 would also subtract heat that never came into the water. Two judges who saw only the pages chose this apart from each other, 77 and
+      74 % sure. Page 1824 also calls these panels « un générateur de base pour la production stockage ».
     in_2012: The 2012 text does not have this water heater.
     status: No official answer known.
   electricity-of-these-panels:
@@ -115,9 +118,11 @@ readings:
         in: own-electricity-of-a-building
     chosen: neither
     because: >
-      Page 1818 covers only panels that feed the hot water without passing the grid, and p. 1824 treats their power as heat for the tank, like that of a solar loop. Eq. 2524 adds Pond, the power behind an inverter, which this water heater does not have. The sheet gives no use of energy.
-      If it were counted on both sides, the electricity bought would be the same in most hours, but the rates of self-use would change.
-      Two judges who saw only the pages chose this apart from each other, 85 and 82 % sure.
+      Page 1818 covers only panels that feed the hot water without passing the grid, and p. 1824 treats their power as heat for the tank, like that of a
+      solar loop. Eq. 2524 adds Pond, the power behind an inverter, which this water heater does not have. The sheet gives no use of energy. If it were
+      counted on both sides, the electricity bought would be the same in most hours, but the rates of self-use would change. Two judges who saw only the
+      pages chose this apart from each other, 85 and 82 % sure. Annexe II counts only « les installations photovoltaïques connectées au réseau électrique »
+      (page numbered 50).
     in_2012: The 2012 text does not have this water heater.
     status: No official answer known.
   one-tank-for-the-row:
@@ -211,7 +216,7 @@ readings:
     in_2012: The 2012 text does not have this water heater.
     status: No official answer known.
   limits-of-the-film:
-    kind: gap
+    kind: wording
     question: Does all the electricity of the panels reach the water?
     where: Eq. 3336, p. 1824
     options:
@@ -224,9 +229,9 @@ readings:
     because: >
       Equation 3336 sets the heat equal to the power of the panels. That power already counts the losses of the wiring between the panels (Fm). Table 327 (p. 1348) calls the same quantity the power taken in by the inverter, but this sheet has none.
     in_2012: The 2012 text does not have this water heater.
-    status: No official answer known.
+    status: 'Eq. 3336 settles it: the only limit on the page is the highest temperature of the tank.'
   place-of-the-backup:
-    kind: gap
+    kind: wording
     question: Where does the electricity of the grid warm the water?
     where: The second paragraph of p. 1818, and p. 1824
     options:
@@ -243,7 +248,7 @@ readings:
     in_2012: The 2012 text does not have this water heater.
     status: Settled by p. 1818.
   efficiency-of-the-panels:
-    kind: gap
+    kind: wording
     question: What is the efficiency ηSTC in Eq. 3334?
     where: Eq. 3334, p. 1823, and Table 418, p. 1820
     options:

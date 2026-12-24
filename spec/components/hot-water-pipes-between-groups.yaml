@@ -20,7 +20,7 @@ how_to_use: >
   A house with its own water heater can skip it: with Type_reseau none, Q_w_prim_e is the sum of what is asked and nothing is lost (p. 1024).
   Q_w_prim_e goes to generation-control as one element of Q_sys, and id_encl under its own name. With several networks the generation takes the highest id_encl (Eq. 1007, p. 670).
   phi_pertes_vc_prim_e, phi_aux_vc_dp_e and Rat_surface_prim_e go to recovered-losses, for a loop and for a wire alike. W_rechauffe goes to generation-totals. W_aux_prim_e goes to energy-use-of-a-zone-or-building. W_rechauffe is not part of it,
-  so nothing counts twice. For the whole building give all elements of W_aux_prim_e. W_aux_dp_e is their sum.
+  so nothing counts twice. For the whole building give all elements of W_aux_prim_e. W_aux_dp_e is their sum. A network may supply several buildings (p. 1074): list the networks of all of them, and give each building only its own elements.
   The page adds up the networks of each group. Here every network of a group is an element of its own. If a group has several on this shared network, add their shares, or pass them to the next component one by one.
   In a formula, 0 times a quantity, such as 0 * Q_2nd_total, is simply 0. It only carries the unit.
   All lengths are entered, but for a network that also warms a tank in each home (sheet 16.17), tanks-in-homes-on-a-mixed-network calculates them. The sheet has no default for them, nor for U_prim_e and P_circ_e.
@@ -191,7 +191,7 @@ readings:
     in_2012: The same equations (Eqs. 1438, 1451 and 1460, pp. 961, 964 and 966).
     status: No official answer known.
   wire-behind-a-central-tank:
-    kind: gap
+    kind: wording
     question: Does the water in a pipe with a wire also leave as warm as the central tank, if the homes have backup heaters?
     where: Eq. 1741, p. 1079, against Eq. 1753, p. 1083, with p. 1205
     options:
@@ -205,9 +205,9 @@ readings:
     because: >
       Eq. 1741 stands in the section on loops, and the section on wires has only Eq. 1753. The sheet of that solar system assumes a loop (p. 1205), so the case should not arise. Against it, the sentence above Eq. 1741 speaks of shared pipes without naming a loop, and water does not leave a tank warmer than the tank is.
     in_2012: The same equations in the same sections (Eqs. 1439 and 1451, pp. 961 and 964).
-    status: No official answer known.
+    status: 'Page 1205 settles it: these pipes are « supposée bouclée ».'
   heat-of-a-wire:
-    kind: gap
+    kind: wording
     question: Do the rooms get back a part of the heat that a pipe with a wire loses inside the heated volume?
     where: Pages 1083 and 1084, with Eq. 2361, p. 1339
     options:
@@ -219,10 +219,13 @@ readings:
         in: recovered-losses
     chosen: recovered
     because: >
-      The sheet calculates this loss apart for a wire too, Table 280 lists it as a result for every kind of network, and Eq. 2361 names no exception. The pipe gives the same heat to the rooms, whatever warms the water. Against it, pp. 1083 and 1084 say that these losses
-      are not added to the losses of the hot water pipes. The heading and sentence with Eq. 1761 show what follows from that: the generation does not have to supply them. The input decides there, so no formula changes here.
+      The sheet calculates this loss apart for a wire too, Table 280 lists it as a result for every kind of network, and Eq. 2361 names no exception. The
+      pipe gives the same heat to the rooms, whatever warms the water. Against it, pp. 1083 and 1084 say that these losses are not added to the losses of
+      the hot water pipes. The heading and sentence with Eq. 1761 show what follows from that: the generation does not have to supply them. The input
+      decides there, so no formula changes here. Page 1078 lets each group served recover the heat lost inside the heated volume, before it treats loops and
+      wires apart.
     in_2012: The same sentences and equations (pp. 964 to 966). We did not look up the sheet on recovered heat.
-    status: No official answer known.
+    status: 'Page 1078 settles it, in its part for every kind of network.'
   holidays-with-a-running-pump:
     kind: contradiction
     question: Do the pipes lose heat on days without hot water if the pump or the wire keeps working?

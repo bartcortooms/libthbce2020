@@ -1,0 +1,110 @@
+id: supply-fan-of-an-air-unit
+title: Mixing box and supply fan of an air unit
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.7 and 6.3.3.4.8, Eqs. 515 to 520
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Behind the heat exchanger of an air unit, a mixing box can add stale air from the rooms to the fresh air. The supply fan then warms the mixture. This component gives the temperature and the humidity after each of the two.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after exchanger-of-an-air-unit. In an hour in which a unit of type 3 or 4 heats or cools, run it once more as active (p. 389): its air then goes to active-supply-air-of-an-air-handling-unit and active-coils-of-an-air-handling-unit. A balanced unit of a home or a small office (type 1) has no mixing box: all its supplied air is fresh.
+  theta_souf2 and omega_souf2 go to supply-ducts-of-an-air-unit, unless a coil or a humidifier follows the fan: winter-treatment-of-an-air-unit, precooling-coil-of-an-air-unit or evaporative-cooler-of-an-air-unit.
+  Page 380 puts the supply fan between the mixing box and the coil that heats the fresh air.
+
+constants:
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: specific heat of air }
+  eta_el_vent: { unit: '1', value: '0.8', table: '61', page: 352, meaning: 'share of the power of the fan that warms the air. See heat-or-efficiency of stale-air-of-an-air-unit' }
+  q_m_nul: { unit: kg/s, value: '0.000001', section: 6.3.3.4.8, page: 380, meaning: 'the printed 1.10-6. Below this flow the fan does not warm the air. The name is ours' }
+  T_0: { unit: K, value: '273', eq: '412', page: 364, meaning: 'the printed 273 that turns °C into kelvins. Used in the checks only' }
+
+inputs:
+  boite_melange: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a mixing box, so if it can recirculate air (p. 380). 0 for type 1. The name is ours' }
+  q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral, flows-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
+  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral }, run: same, meaning: 'the part of it that is fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
+  Pvent_sou: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral, fans-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: electric power of the supply fan in this hour }
+  theta_souf1: { unit: degC, from: exchanger-of-an-air-unit, run: same, meaning: fresh air behind the exchanger }
+  omega_souf1: { unit: '1', from: exchanger-of-an-air-unit, run: same, meaning: its humidity in kg of water vapour per kg of dry air }
+  theta_extr2: { unit: degC, from: stale-air-of-an-air-unit, run: same, meaning: 'stale air behind the extract fan, before any humidifier in the stale air. It has no effect without a mixing box' }
+  omega_extr2: { unit: '1', from: stale-air-of-an-air-unit, run: same, meaning: its humidity }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
+
+equations:
+  theta_souf_mel:
+    unit: degC
+    eq: 515 and 517
+    page: 380
+    is: "((q_m_sou_cond - q_m_air_neuf) * theta_extr2 + q_m_air_neuf * theta_souf1) / q_m_sou_cond if boite_melange == '1' else theta_souf1"
+    meaning: temperature behind the mixing box
+  omega_souf_mel:
+    unit: '1'
+    eq: 516 and 518
+    page: 380
+    is: "((q_m_sou_cond - q_m_air_neuf) * omega_extr2 + q_m_air_neuf * omega_souf1) / q_m_sou_cond if boite_melange == '1' else omega_souf1"
+    meaning: humidity behind it
+  theta_souf2: { unit: degC, eq: '519', page: 380, is: 'theta_souf_mel + (eta_el_vent * Pvent_sou / (C_pa * q_m_sou_cond) if q_m_sou_cond >= q_m_nul else 0)', meaning: temperature behind the supply fan }
+  omega_souf2: { unit: '1', eq: '520', page: 380, is: omega_souf_mel, meaning: 'humidity there, which the fan does not change' }
+
+outputs: [theta_souf_mel, omega_souf_mel, theta_souf2, omega_souf2]
+
+readings:
+  hour-without-air:
+    kind: gap
+    question: What does the mixing box give in an hour in which the unit blows in no air?
+    where: Eqs. 515 and 516, p. 380, which divide by the flow
+    options:
+      as-printed:
+        says: They have no value, so such an hour cannot be calculated.
+        effect: as-printed
+      goes-on:
+        says: The air is that behind the exchanger, as without a box. No heat or water depends on it.
+        with: { flows-of-a-balanced-ventilation-unit: { hour-without-air: goes-on } }
+        sets:
+          theta_souf_mel: "((q_m_sou_cond - q_m_air_neuf) * theta_extr2 + q_m_air_neuf * theta_souf1) / q_m_sou_cond if boite_melange == '1' and q_m_sou_cond > 0 else theta_souf1"
+          omega_souf_mel: "((q_m_sou_cond - q_m_air_neuf) * omega_extr2 + q_m_air_neuf * omega_souf1) / q_m_sou_cond if boite_melange == '1' and q_m_sou_cond > 0 else omega_souf1"
+    chosen: goes-on
+    because: >
+      Reason B: a division by zero in ordinary use. Outside homes a unit can stand still while nobody is there. The line below Eq. 519 treats a flow of 0 in the same way: the fan then leaves the air as it is.
+    in_2012: Page 419 mixes only above 0.01 m³/h.
+    status: No official answer known.
+
+domain:
+  - { require: q_m_air_neuf >= 0 and q_m_sou_cond >= q_m_air_neuf, because: the fresh air is a part of the air blown in }
+  - { require: "boite_melange == '1' or q_m_air_neuf == q_m_sou_cond", because: without a mixing box all air is fresh }
+  - { require: Pvent_sou >= 0, because: 'Table 61 (pp. 344 and 345) has the lower bound 0' }
+  - { require: theta_souf1 > -T_0 and theta_extr2 > -T_0, because: temperatures are above absolute zero }
+
+properties:
+  - name: the mixing box keeps the heat of the two airs
+    zero: q_m_sou_cond * theta_souf_mel - (q_m_sou_cond - q_m_air_neuf) * theta_extr2 - q_m_air_neuf * theta_souf1
+  - name: and their water
+    zero: q_m_sou_cond * omega_souf2 - (q_m_sou_cond - q_m_air_neuf) * omega_extr2 - q_m_air_neuf * omega_souf1
+  - name: the mixture lies between the two airs
+    true: >
+      T_0 + theta_souf_mel >= (T_0 + min(theta_souf1, theta_extr2)) * (1 - 0.000000000001) and T_0 + theta_souf_mel <= (T_0 + max(theta_souf1, theta_extr2)) * (1 + 0.000000000001)
+  - name: the fan warms the air with 80 % of its electricity
+    when: q_m_sou_cond >= q_m_nul
+    zero: q_m_sou_cond * C_pa * (theta_souf2 - theta_souf_mel) - 0.8 * Pvent_sou
+  - name: a fan that moves no air warms none
+    when: q_m_sou_cond < q_m_nul
+    true: theta_souf2 == theta_souf_mel
+  - name: with fresh air only, the stale air does not count
+    when: q_m_air_neuf == q_m_sou_cond
+    zero: theta_souf_mel - theta_souf1
+  - name: twice the air and the power give the same air
+    when: q_m_sou_cond >= q_m_nul
+    scale: { by: '2', of: [q_m_sou_cond, q_m_air_neuf, Pvent_sou] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and quotients. Nothing is rounded.

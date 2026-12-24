@@ -40,7 +40,7 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
-`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it.
+`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, a smaller upper floor and a garage.
 
 ## What it can describe
 
@@ -128,19 +128,21 @@ The gap is the form less the study, as a share of the study: median, then lowest
 
 | Houses | Bbio | DH | Cep,nr |
 | --- | ---: | ---: | ---: |
-| 16 single, shutters that close often | −1 % (−15 to +14) | +3 % (−9 to +17) | +27 % (+13 to +48) |
-| 16 single, shutters that seldom close | +4 % (−10 to +18) | +53 % (+27 to +75) | +34 % (+20 to +54) |
-| 18 rows, automatic ones close often | −17 % (−30 to 0) | +4 % (−16 to +124) | +1 % (−10 to +66) |
-| 18 rows, automatic ones seldom close | −17 % (−25 to +2) | +19 % (+1 to +124) | +1 % (−6 to +69) |
-| 16 single, only department, dimensions and storeys | +3 % (−14 to +18) | +49 % (+39 to +96) | +26 % (+11 to +51) |
+| 16 single, shutters that close often | −1 % (−15 to +14) | +2 % (−10 to +16) | +18 % (+4 to +38) |
+| 16 single, shutters that seldom close | +4 % (−10 to +18) | +52 % (+27 to +74) | +24 % (+11 to +44) |
+| 18 rows, automatic ones close often | −17 % (−30 to 0) | +3 % (−17 to +120) | −8 % (−19 to +55) |
+| 18 rows, automatic ones seldom close | −17 % (−25 to +2) | +18 % (0 to +120) | −8 % (−14 to +58) |
+| 16 single, only department, dimensions and storeys | +3 % (−14 to +18) | +48 % (+36 to +95) | +15 % (+3 to +39) |
 
 **The range between the two shutter settings is not a guarantee that the study lies inside it.** For DH it held 7 of the 16 single houses and 3 of the 7 rows with automatic shutters, for Bbio 3 and 1, for Cep,nr none. Other differences are larger than the setting of the shutters.
 
-**Values were chosen because they are better founded, and not because they come closer.** The door, the shutter boxes and catalogue glazing came first. Then the wall around each window began to shade it, because the method asks for that ([studio](studio.md#the-windows-of-a-described-house)). That brought DH closer in the median. For Cep,nr it moved the single houses away, from +18 to +25 % and from +27 to +31 %. Then came the usual junctions. They lose a little less than the former teaching values: every median fell by 1 to 4 points. That is closer for the single houses, except for Bbio when their shutters close often, and further away for the Bbio of the rows. Last came the [usual hot water](studio.md#the-hot-water-of-a-described-house) and the pellet stove in houses above 100 m². They moved the Cep,nr of the single houses away, from +23 to +27 % and from +30 to +34 %, and left the rows where they were. Each rule was written down before it was calculated, and nothing was changed afterwards.
+**Values were chosen because they are better founded, and not because they come closer.** The door, the shutter boxes and catalogue glazing came first. Then the wall around each window began to shade it, because the method asks for that ([studio](studio.md#the-windows-of-a-described-house)). That brought DH closer in the median. For Cep,nr it moved the single houses away, from +18 to +25 % and from +27 to +31 %. Then came the usual junctions. They lose a little less than the former teaching values: every median fell by 1 to 4 points. That is closer for the single houses, except for Bbio when their shutters close often, and further away for the Bbio of the rows. Last came the [usual hot water](studio.md#the-hot-water-of-a-described-house) and the pellet stove in houses above 100 m². With them the Cep,nr of the single houses went from +23 to +18 % and from +30 to +24 %. That of the rows went from +1 to −8 %, further away. Each rule was written down before it was calculated. Nothing was changed after a result, with one exception.
+
+**The exception: the status of the hot water machines was corrected after a first measurement had been seen.** At first the median pump counted as one that nobody certified, so the method took 80 % of its COP, and every loss was raised by 10 %. That measurement moved the Cep,nr of the single houses away, to +27 % (+13 to +48) and +34 % (+20 to +54), and left the rows at +1 % (−10 to +69 over both settings). The reason for the correction is in the texts and not in that result: the form describes a house with a usual product, the values are those of certified products, and their certificates are of the kind that the method asks for ([why](studio.md#the-hot-water-of-a-described-house)). The corrected rule was written down before the second measurement, which gave the table above, and no value was changed after it. A reader should still know that the first result was known.
 
 **The coefficients of the junctions are published values of usual details**, window sills included ([list and sources](studio.md#the-junctions-of-a-described-house)). Most come from an older edition of the Th-U rules, read in an unofficial copy, where they are defaults for each detail. The ridge and the edge of a flat roof keep teaching values of our own. The defaults of Annexe IV §5.3 are not used: the text calls them unfavourable, for someone who proves nothing.
 
-- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 13 or 10 of the 16 single houses, by the setting of the shutters, and in all 18 rows, for DH in all 34, and for Cep,nr in 9 or 7 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
+- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 13 or 10 of the 16 single houses, by the setting of the shutters, and in all 18 rows, for DH in all 34, and for Cep,nr in 10 or 9 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
 - **The open weather of the page** changed the Bbio gap little when it was tried, before the door and all that followed, by 2 to 3 points in the median.
 - **The three first questions** seem about as close for Bbio as all of them. That is chance: the ceilings also move by 11 % in the median, because the assumed area is larger than the real one.
 
@@ -164,8 +166,9 @@ The 15 importable single houses were changed from the study to the form one grou
 ### What is not known
 
 - **DH and Cep were not split in steps.** The import carries no equipment. With the glazing of the study the DH gap falls from +59 to +39 % (A) and from +72 to +42 % (B). The setting of automatic shutters alone moves DH by 78 % of the study in the median of the single houses, so without it no closer figure can be given.
-- **Hot water** alone still adds 17 to 24 % of the Cep,nr of the study to the imported single houses. The form takes 80 % of the COP of a median test, because nobody certified the machine of this house. The studies have certified machines, so a gap in this direction is expected.
-- **When the tank heats** matters as much. The gaps above have the answer of the study, and 28 of the 34 studies restrict the hours. Left at the assumed “at any time”, the median Cep,nr is +39 or +45 % for the single houses and +9 % for the rows, and one row reaches +84 %.
+- **Hot water** alone still adds 8 to 14 % of the Cep,nr of the study to the imported single houses. The form has a usual certified machine. What is left of this gap was not split further.
+- **When the tank heats** matters as much. The gaps above have the answer of the study, and 28 of the 34 studies restrict the hours. Left at the assumed “at any time”, the median Cep,nr is +28 or +34 % for the single houses and −1 % for the rows, and one row reaches +70 %. That is why hours nobody gave stay open on the page: it calculates the night and the afternoon as well, and its precision only holds for hours that are given.
 - **The five houses with a pellet stove** now keep it in the form. Their electric panels do more of the heating than in the studies: that adds 20 to 29 % of the Cep,nr of the study.
 - **The rows** cannot be imported, so the cause of their low Bbio is not established. The rows with automatic shutters and those with manual ones are both below the study.
-- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the library calculates it, the form does not ask it yet), an unheated space against a wall (12; the library calculates a garage, the form does not ask it yet), roof windows (7).
+- **A drawn plan** came after these comparisons, which use the areas by side. The plan takes the lengths, the size and the place of each window, the door, a smaller upper floor and a garage. How much closer it comes to the studies is not measured yet.
+- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the plan has it since, the questions do not ask it), an unheated space against a wall (12; the plan has a garage since), roof windows (7).

@@ -48,7 +48,7 @@ readings:
     in_2012: Eq. 1255 (p. 872) prints the index source, and Eq. 1284 (p. 877) the index boucle.
     status: The text around the equations settles it.
   which-month:
-    kind: gap
+    kind: wording
     question: Is the month that of the calendar, or that of the scenarios of use?
     where: idmois(j) in Eqs. 1408, p. 920, 1437, p. 925, and 1461, p. 933
     options:
@@ -61,7 +61,7 @@ readings:
     chosen: calendar
     because: Tables 243 and 244 describe it as the number of the month of the year, and the ground does not follow the use of the building. The sheets do not say more, nor how a day belongs to a month. The input decides, so no formula changes.
     in_2012: Eq. 1254 (p. 872) has the same symbol.
-    status: No official answer known. It matters on a few days around the end of a month.
+    status: 'Table 243 (p. 914) with p. 28 settles it: the number of the month comes from the climate, beside the day of the month.'
   one-value-for-a-month:
     kind: wording
     question: Does the temperature change from day to day, or from month to month?

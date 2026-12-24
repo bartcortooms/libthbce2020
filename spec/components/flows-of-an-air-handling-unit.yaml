@@ -1,0 +1,338 @@
+id: flows-of-an-air-handling-unit
+title: Mass of air through an air handling unit that can recirculate air or change its flow
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.3.1, 6.3.3.4.3.2 and 6.3.3.4.3.4 for Type_ventilation_mecaniq = 2, 3 and 4, Eqs. 412, 419, 421 to 431, 442 and 444 to 453, with 5.6.3.1.1, 5.6.3.4.2 and 5.6.3.4.3, Eqs. 132 and 156 to 158
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit has a large flow, the active one, with which it can heat and cool, and a small one, the neutral one, which is only the fresh air that hygiene asks. This component says how much air the unit blows into each group in this hour and how much it draws out, before the needs of the rooms are known.
+  A unit with a constant flow takes the active flow while it is in use, and the neutral flow otherwise. A unit with a variable flow takes the neutral one. If water that evaporates cools its air, its flow rises with the temperature of the rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, after hours-of-an-air-handling-unit and cooling-season-of-an-air-unit, for a unit of type 2, 3 or 4 (p. 353). A unit of type 1 has flows-of-a-balanced-ventilation-unit. Then come fresh-air-of-an-air-handling-unit and fans-of-an-air-handling-unit, and after them the same chain as for type 1: stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit, the coils and humidifiers, and supply-ducts-of-an-air-unit. An evaporative cooler in the stale air (type_ete indirect) comes before the exchanger.
+  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools has other flows in its second calculation, see active-flows-of-an-air-handling-unit (pp. 387 and 388), but not while stronger ventilation runs, and with direct evaporative cooling not in the cooling season (p. 387).
+  A group that stands in the list more than once has a part of q_m_spec_repris in each entry: add them.
+  Air drawn out is negative in all flows.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', eq: '156, 419 and 421', page: '155, 365', meaning: seconds in an hour }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: 61 and 21, page: '352, 141', meaning: 'reference density of air, in sheets 6.3 and 5.6' }
+  theta_ref: { unit: degC, value: '20', table: '61', page: 352, meaning: temperature at which sheet 6.3 gives air that density }
+  theta_ref_56: { unit: degC, value: '19', table: '21', page: 141, meaning: 'the same in sheet 5.6, printed θref as well. See the reading reference-temperature of flows-of-a-balanced-ventilation-unit' }
+  T_0: { unit: K, value: '273', eq: 132 and 412, page: '142, 364', meaning: 'the printed 273 that turns °C into kelvins. Not 273.15' }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+  theta_base_min: { unit: degC, value: '22', section: 6.3.3.4.2, page: 363, meaning: 'lowest base temperature, « fixée conventionnellement à 22°C ». The name is ours' }
+
+inputs:
+  type_centrale: { unit: choice, one_of: ['2', '3', '4'], meaning: 'printed Type_ventilation_mecaniq (p. 353): 2 for a constant flow that is only prepared, 3 for a constant flow whose temperature follows the need, 4 for a flow that follows the need' }
+  in_use: { unit: '1', from: hours-of-an-air-handling-unit, meaning: '1 with people in the building, during a restart, or after a need in an empty hour (pp. 365 to 371), otherwise 0' }
+  theta_s: { unit: degC, from: hours-of-an-air-handling-unit, meaning: mean temperature of the groups at the end of the hour before }
+  type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete: none (0), direct (1) or indirect (2). See code-of-the-indirect-way of cooling-season-of-an-air-unit' }
+  Aut_adiab: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in an hour in which evaporative cooling is allowed (p. 363), otherwise 0. Without effect in a unit without water, type_ete none' }
+  theta_i_base: { unit: degC, meaning: 'temperature of the rooms at which a flow that comes down is the neutral one again (Table 61, p. 346, and Eq. 426); the flow begins to rise delta_i1 above it, the same as in cooling-season-of-an-air-unit. Below 22 °C it counts as 22 °C. Any number without evaporative cooling' }
+  delta_i1: { unit: K, meaning: 'first width of the control (Table 61, p. 346, and Figure 73, p. 366), printed Δθi1, not negative. 0 without evaporative cooling' }
+  delta_i2: { unit: K, meaning: 'second width: over so many kelvins the flow goes from one end to the other. Printed Δθi2, not negative' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+  q_souCH_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_CH, run: supply, meaning: 'air blown into the group at the active flow, with all leaks, as it passes the fan (Table 61, p. 344)' }
+  q_spec_souCH: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_CH, run: supply, meaning: 'the same with the leaks of the ducts in the heated volume only (sheet 6.2, p. 341)' }
+  q_souZN_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_ZN, run: supply, meaning: 'air blown into the group at the neutral flow of this hour, with all leaks, as it passes the fan (Table 61, p. 344)' }
+  q_spec_souZN: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_ZN, run: supply, meaning: 'the same with the leaks of the ducts in the heated volume only (sheet 6.2, p. 341)' }
+  q_sou_rafnoc_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_rafnoc, run: supply, meaning: 'air blown into the group while stronger ventilation runs, with all leaks (Table 61, p. 344). Without effect in other hours' }
+  q_spec_sou_rafnoc: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_rafnoc, run: supply, meaning: 'the same with the leaks in the heated volume only (Eq. 775, p. 468)' }
+  q_repCH_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_CH, run: extract, meaning: 'air drawn out of the group, negative at the active flow, with all leaks, as it passes the fan (Table 61, p. 344)' }
+  q_spec_repCH: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_CH, run: extract, meaning: 'the same with the leaks of the ducts in the heated volume only (sheet 6.2, p. 341)' }
+  q_repZN_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_ZN, run: extract, meaning: 'air drawn out of the group, negative at the neutral flow of this hour, with all leaks, as it passes the fan (Table 61, p. 344)' }
+  q_spec_repZN: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_ZN, run: extract, meaning: 'the same with the leaks of the ducts in the heated volume only (sheet 6.2, p. 341)' }
+  q_rep_rafnoc_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_rafnoc, run: extract, meaning: 'air drawn out of the group, negative while stronger ventilation runs, with all leaks (Table 61, p. 344). Without effect in other hours' }
+  q_spec_rep_rafnoc: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_spec_rafnoc, run: extract, meaning: 'the same with the leaks in the heated volume only (Eq. 775, p. 468)' }
+
+state:
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, serves: {}, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 61, p. 343)', initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: supply-ducts-of-an-air-unit.rho_air_souffle, run: neutral, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle(h−1)', initial: { is: rho_air_souffle_first, because: Not stated on the pages read. See first-hour of flows-of-a-balanced-ventilation-unit } }
+  q_m_sou_cond_1: { unit: kg/s, per: group, from: flows-of-an-air-handling-unit.q_m_sou_cond_g, run: neutral, meaning: 'mass blown in for the group in the hour before, printed qm,sou,cond(h−1). See the reading flow-that-is-kept', initial: { is: '0', because: Not stated. With the chosen reading the flow then begins at the neutral one } }
+  q_m_rep_cond_1: { unit: kg/s, per: group, from: flows-of-an-air-handling-unit.q_m_rep_cond_g, run: neutral, meaning: the same for the air drawn out, initial: { is: '0', because: The same } }
+  theta_s_1: { unit: degC, from: hours-of-an-air-handling-unit.theta_s, meaning: 'theta_s of the hour before: the temperature of the rooms one hour earlier', initial: { is: theta_i_first, because: 'Not stated. The temperature then neither rises nor falls' } }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". The name is ours' }
+
+equations:
+  regle: { unit: '1', basis: 'The conditions on pp. 366 and 370', is: "1 if type_centrale == '4' and type_ete != 'none' and Aut_adiab == 1 and in_use == 1 and i_rafnoc_active == 0 else 0", meaning: '1 if the temperature of the rooms steers the flow. The name is ours' }
+  plein: { unit: '1', basis: 'The conditions on pp. 365, 369 and 370', is: "1 if type_centrale != '4' and in_use == 1 and i_rafnoc_active == 0 else 0", meaning: '1 if a unit with a constant flow takes the active flow. The name is ours' }
+  theta_base: { unit: degC, basis: 'p. 363, as in cooling-season-of-an-air-unit', is: 'max(theta_i_base, theta_base_min)', meaning: 'base temperature that counts, never below 22 °C. See the reading lowest-base of cooling-season-of-an-air-unit. The name is ours' }
+  theta_hum_1: { unit: degC, eq: '426', page: 366, is: theta_base + delta_i1, meaning: 'above it a rising temperature raises the flow' }
+  theta_hum_2: { unit: degC, eq: '426', page: 366, is: theta_base + delta_i1 + delta_i2, meaning: from here on the flow is the active one }
+  theta_hum_3: { unit: degC, eq: '426', page: 366, is: theta_base + delta_i2, meaning: 'below it a falling temperature lowers the flow. Figure 73 prints θhum' }
+  theta_hum_4: { unit: degC, eq: '426', page: 366, is: theta_base, meaning: 'down to here the flow is the neutral one. The equation prints q for θ' }
+  monte: { unit: '1', eq: '427 and 449', page: '367, 371', is: 1 if theta_s <= theta_s else 0, meaning: '1 while the temperature of the rooms rises, « augmentation de température d’air ». The name is ours. See the reading direction-of-the-temperature' }
+  rho_i_fin: { unit: kg/m**3, per: group, eq: '412', page: 364, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin), meaning: 'density of the air of the group as sheet 6.3 has it, without regard to its humidity' }
+  q_m_sou_plein_g: { unit: kg/s, per: group, eq: 421 and 423, page: 365, is: 1 / s_per_h * rho_air_souffle_1 * q_souCH_cond, meaning: 'mass blown in at the active flow. The name is ours' }
+  q_m_sou_neutre_g: { unit: kg/s, per: group, eq: '422, 424, 425 and 428', page: '365 to 367', is: 1 / s_per_h * rho_air_souffle_1 * q_souZN_cond, meaning: 'mass blown in at the neutral flow of this hour. The name is ours' }
+  q_m_sou_avant_g: { unit: kg/s, per: group, basis: 'Ours. The equation takes the flow of the hour before as it is. See the reading flow-that-is-kept', is: q_m_sou_cond_1, meaning: 'flow of the hour before from which the steered flow goes on. The name is ours' }
+  q_m_sou_regle_g:
+    unit: kg/s
+    per: group
+    eq: '427'
+    page: '366, 367'
+    is: >
+      q_m_sou_neutre_g if theta_s <= theta_hum_4 else (q_m_sou_plein_g if theta_s >= theta_hum_2 else
+      ((q_m_sou_avant_g if theta_s <= theta_hum_1 else max(q_m_sou_avant_g, q_m_sou_neutre_g + (q_m_sou_plein_g - q_m_sou_neutre_g) * ((theta_s - theta_hum_1) / (theta_hum_2 - theta_hum_1)))) if monte == 1 else
+      (q_m_sou_avant_g if theta_s >= theta_hum_3 else min(q_m_sou_avant_g, q_m_sou_neutre_g + (q_m_sou_plein_g - q_m_sou_neutre_g) * ((theta_s - theta_hum_4) / (theta_hum_3 - theta_hum_4))))))
+    meaning: 'mass blown in while the temperature of the rooms steers the flow. The name is ours. See the readings direction-of-the-temperature'
+  q_m_sou_cond_g:
+    unit: kg/s
+    per: group
+    eq: '419 and 421 to 428'
+    page: '365 to 367'
+    is: "1 / s_per_h * rho_air_souffle_1 * q_sou_rafnoc_cond if i_rafnoc_active == 1 else (q_m_sou_regle_g if regle == 1 else (q_m_sou_plein_g if plein == 1 else q_m_sou_neutre_g))"
+    meaning: 'mass that passes the supply fan for this group in this hour'
+  q_sou_fuites_hvc: { unit: m**3/h, per: group, basis: 'Table 61, p. 344, and Eq. 3184, p. 1717. See leaks-outside of flows-of-a-balanced-ventilation-unit', is: q_sou_rafnoc_cond - q_spec_sou_rafnoc if i_rafnoc_active == 1 else (q_souCH_cond - q_spec_souCH if regle == 1 or plein == 1 else q_souZN_cond - q_spec_souZN), meaning: 'air that leaks out of the supply ducts outside the heated volume. Sheet 6.2 gives the leaks of a duct the same size at every flow above 0' }
+  q_m_sou_spec_g: { unit: kg/s, per: group, eq: '429', page: 367, is: 'max(0, q_m_sou_cond_g - 1 / s_per_h * rho_air_souffle_1 * q_sou_fuites_hvc)', meaning: 'mass that reaches the group' }
+  q_m_sou_spec: { unit: kg/s, eq: '431', page: 368, is: 'sum_over(group, q_m_sou_spec_g)', meaning: 'the same for all groups' }
+  q_m_sou_cond: { unit: kg/s, eq: '430', page: 367, is: 'sum_over(group, q_m_sou_cond_g)', meaning: mass that passes the supply fan }
+  neutre_g: { unit: '1', per: group, eq: '433', page: 368, is: 1 if q_m_sou_cond_g == q_m_sou_neutre_g else 0, meaning: '1 if the group gets exactly the neutral flow. The page then writes « pas de recyclage ». The name is ours' }
+  q_spec_souffle: { unit: m**3/h, per: group, basis: 'Ours. The mass of Eq. 429 (p. 367) turned back into a volume, which Eqs. 157 and 158 (p. 155) take', is: s_per_h / rho_air_souffle_1 * q_m_sou_spec_g, meaning: 'volume of air that reaches the group in this hour, with the density with which its mass was made. Page 155 turns it into the mass for the air balance' }
+  q_m_rep_plein_g: { unit: kg/s, per: group, eq: 444 and 446, page: 370, is: 1 / s_per_h * rho_i_fin * q_repCH_cond, meaning: 'mass drawn out at the active flow, negative. The name is ours' }
+  q_m_rep_neutre_g: { unit: kg/s, per: group, eq: '445, 447, 448 and 450', page: '370, 371', is: 1 / s_per_h * rho_i_fin * q_repZN_cond, meaning: 'mass drawn out at the neutral flow of this hour, negative. The name is ours' }
+  q_m_rep_avant_g: { unit: kg/s, per: group, basis: 'Ours. The equation takes the flow of the hour before as it is. See the reading flow-that-is-kept', is: q_m_rep_cond_1, meaning: 'flow of the hour before from which the steered flow goes on. The name is ours' }
+  q_m_rep_regle_g:
+    unit: kg/s
+    per: group
+    eq: '449'
+    page: '370, 371'
+    is: >
+      q_m_rep_neutre_g if theta_s <= theta_hum_4 else (q_m_rep_plein_g if theta_s >= theta_hum_2 else
+      ((q_m_rep_avant_g if theta_s <= theta_hum_1 else max(q_m_rep_avant_g, q_m_rep_neutre_g + (q_m_rep_plein_g - q_m_rep_neutre_g) * ((theta_s - theta_hum_1) / (theta_hum_2 - theta_hum_1)))) if monte == 1 else
+      (q_m_rep_avant_g if theta_s >= theta_hum_3 else min(q_m_rep_avant_g, q_m_rep_neutre_g + (q_m_rep_plein_g - q_m_rep_neutre_g) * ((theta_s - theta_hum_4) / (theta_hum_3 - theta_hum_4))))))
+    meaning: 'mass drawn out while the temperature of the rooms steers the flow, negative. The name is ours. See the readings direction-of-the-temperature and larger-flow-with-a-minus-sign'
+  q_m_rep_cond_g:
+    unit: kg/s
+    per: group
+    eq: '442 and 444 to 450'
+    page: '369 to 371'
+    is: "1 / s_per_h * rho_i_fin * q_rep_rafnoc_cond if i_rafnoc_active == 1 else (q_m_rep_regle_g if regle == 1 else (q_m_rep_plein_g if plein == 1 else q_m_rep_neutre_g))"
+    meaning: 'mass that passes the extract fan for this group in this hour, negative'
+  q_rep_fuites_hvc: { unit: m**3/h, per: group, basis: 'Table 61, p. 344, and Eq. 3184, p. 1717. See leaks-outside of flows-of-a-balanced-ventilation-unit', is: q_rep_rafnoc_cond - q_spec_rep_rafnoc if i_rafnoc_active == 1 else (q_repCH_cond - q_spec_repCH if regle == 1 or plein == 1 else q_repZN_cond - q_spec_repZN), meaning: 'air that leaks into the extract ducts outside the heated volume, negative. Sheet 6.2 gives the leaks of a duct the same size at every flow above 0' }
+  q_m_rep_spec_g: { unit: kg/s, per: group, eq: '451', page: 371, is: 'min(0, q_m_rep_cond_g - 1 / s_per_h * rho_i_fin * q_rep_fuites_hvc)', meaning: 'mass that leaves the group, negative' }
+  q_m_rep_spec: { unit: kg/s, eq: '453', page: 372, is: 'sum_over(group, q_m_rep_spec_g)', meaning: 'the same for all groups, negative' }
+  rho_int:
+    unit: kg/m**3
+    per: group
+    eq: '132'
+    page: 142
+    is: rho_ref * (T_0 + theta_ref_56) / (T_0 + theta_i_fin) * ((1 + omega_i_fin) / (1 + omega_i_fin * (M_a / M_w)))
+    meaning: density of the air of the group as sheet 5.6 has it, with its humidity
+  q_m_spec_repris: { unit: kg/s, per: group, eq: '156', page: 155, is: rho_int * s_per_h**(-1) * (s_per_h / rho_i_fin * q_m_rep_spec_g), meaning: 'types 2 and 3: mass drawn out of the group for the air balance of the zone, negative. See mass-flow-of-the-group of flows-of-a-balanced-ventilation-unit. For type 4 take q_m_spec_repris of supply-ducts-of-an-air-unit (Eq. 159): see the reading air-drawn-out-by-a-variable-unit there' }
+
+outputs: [regle, q_m_sou_cond_g, q_m_sou_plein_g, neutre_g, q_m_sou_spec_g, q_m_sou_cond, q_m_sou_spec, q_spec_souffle, rho_i_fin, q_m_rep_cond_g, q_m_rep_spec_g, q_m_rep_spec, q_m_spec_repris]
+
+readings:
+  neutral-flow-under-the-control:
+    kind: contradiction
+    question: From which flow does the control by temperature start in an empty hour with a restart or a need, the neutral flow of an empty hour or that of an occupied one?
+    where: The text of pp. 366 and 370 and Figure 73, against Eqs. 427, 449 and 467
+    options:
+      of-this-hour:
+        says: That of this hour, so the small one of an empty hour. The equations print the neutral flow of hour h.
+      of-an-occupied-hour:
+        says: That of an occupied hour. No formula changes. In such an hour the caller takes both neutral flows and Taux_AN_min from air-handling-unit-flows with I_vent = 1.
+        effect: elsewhere
+        in: caller
+    chosen: of-this-hour
+    because: >
+      Equations 427, 449 and 467 print the neutral flow of hour h, and sheet 6.2 gives one such flow for each hour: that of an empty hour if nobody is there (Eqs. 407 and 409, pp. 337 and 338). Equation 433 compares the flow with the same quantity. Page 357 also gives an empty hour the neutral flow of an empty hour. Against it, the text of pp. 366 and 370 and Figure 73 say Qv_sou_ZN,occ and Qv_rep_ZN,occ, and Eq. 466 takes the power that belongs to it. All those words fit an occupied hour, and there both answers are the same.
+      Two judges who saw only the pages chose this apart from each other, 65 and 66 % sure.
+    status: Read in the equations. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-an-occupied-hour
+      against: 'The text on page 366 says that the flow moves between Qv_sou_ZN,occ and Qv_sou_CH, under a heading that covers empty hours with a restart or a need too. Figure 73 and page 370 say the same.'
+  direction-of-the-temperature:
+    kind: error
+    question: When does the temperature of the rooms rise, so that the flow follows the right-hand branch of Figure 73?
+    where: The conditions « Si θi,fin ≤ θi,fin » in Eqs. 427 and 449, pp. 367 and 371
+    options:
+      against-the-hour-before:
+        says: If it was not lower at the end of the hour before than one hour earlier. A temperature that stays the same counts as rising.
+        sets:
+          monte: 1 if theta_s_1 <= theta_s else 0
+      always:
+        says: Always. The two sides of the condition are the same symbol, so it holds in every hour, and the falling branch is never used.
+        effect: as-printed
+    chosen: against-the-hour-before
+    because: >
+      The page writes « augmentation de température d’air » beside the condition and « diminution » beside its opposite, and Figure 73 has two branches with arrows. The hours of the two symbols are lost in print. The text says that the temperature of the hour before steers the flow, so the other one is that of the hour before that. Beside the falling branch the page says « température opérative » (see p. 367), but both conditions print the air temperature θi, so we take that.
+    in_2012: 'Page 245 prints the same steps for windows that open by themselves, with the hours: θop,fin(h-2) ≤ θop,fin(h-1).'
+    status: Shown by the words beside the condition and by the figure.
+  larger-flow-with-a-minus-sign:
+    kind: error
+    question: Which of two flows drawn out does the control take, the larger or the smaller one?
+    where: MAX and MIN in Eq. 449, p. 371, with flows that are negative
+    options:
+      as-printed:
+        says: The highest number while the temperature rises. With negative flows that is the smaller one, so the unit goes on drawing out little air until the upper limit.
+        effect: as-printed
+      as-the-supply:
+        says: The larger flow while the temperature rises and the smaller one while it falls, as for the air blown in.
+        sets:
+          q_m_rep_regle_g: >
+            q_m_rep_neutre_g if theta_s <= theta_hum_4 else (q_m_rep_plein_g if theta_s >= theta_hum_2 else
+            ((q_m_rep_avant_g if theta_s <= theta_hum_1 else min(q_m_rep_avant_g, q_m_rep_neutre_g + (q_m_rep_plein_g - q_m_rep_neutre_g) * ((theta_s - theta_hum_1) / (theta_hum_2 - theta_hum_1)))) if monte == 1 else
+            (q_m_rep_avant_g if theta_s >= theta_hum_3 else max(q_m_rep_avant_g, q_m_rep_neutre_g + (q_m_rep_plein_g - q_m_rep_neutre_g) * ((theta_s - theta_hum_4) / (theta_hum_3 - theta_hum_4))))))
+    chosen: as-the-supply
+    because: >
+      Reason A. Page 370 says of the air drawn out: « Le profil choisi pour cette évolution du débit repris est identique au profil à hystérésis détaillé au 6.3.3.4.3.2 ». Equation 451 (p. 371) knows the sign: it takes MIN(0; …) where Eq. 429 takes MAX. As printed, the unit would blow in much more than it draws out during a warming day.
+    status: Shown from the text of p. 370. No official correction known.
+  control-in-an-empty-hour:
+    kind: contradiction
+    question: Does the temperature of the rooms steer the flow in an empty hour with a restart or a need, if water may evaporate?
+    where: The conditions of Eqs. 427 and 449, pp. 366 and 370, against p. 357
+    options:
+      as-in-use:
+        says: Yes, as in an hour with people.
+      neutral-flow:
+        says: No. The unit runs at the neutral flow of an empty hour, with fresh air only. The caller passes in_use = 0 to this component and to the fans in such an hour.
+        effect: elsewhere
+        in: caller
+    chosen: as-in-use
+    because: >
+      The condition with the restart and the need stands three times under « Aut_adiab = 1 » (pp. 366, 370 and 373), and those words have an effect in empty hours only. Against it, p. 357 says of every empty hour that the unit then runs at the neutral flow with fresh air only, and names no restart. It describes the control before the equations do.
+      A judge who saw only the pages chose this too, 82 % sure.
+    status: The equations are followed. No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: neutral-flow
+      against: 'Page 357: « En inoccupation […] Le débit volumique est pris égal au débit de zone neutre en inoccupation et le taux d’air neuf est de 100%. »'
+  restart-of-a-variable-unit:
+    kind: contradiction
+    question: Does a unit of type 4 without evaporation run at the active flow in a restart, in the first calculation of the hour?
+    where: Eqs. 425 and 448, pp. 366 and 370, against p. 356
+    options:
+      neutral-flow:
+        says: No. It runs at the neutral flow, and only heating or cooling in the second calculation raises it.
+      active-flow:
+        says: Yes, also if no group turns out to need heat or cold.
+        effect: not-calculated
+    chosen: neutral-flow
+    because: >
+      Equation 425 has the neutral flow « systématiquement », and the first calculation takes heating and cooling to be off (pp. 358 and 363). Page 356 gives a restart the active flow, but it speaks of the whole hour, and a restart mostly comes with a need. A judge who saw only the pages chose this too, 93 % sure.
+    status: Read in the equations and in the order of the calculation.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: active-flow
+      against: 'Page 356 gives a unit of type 4 the active flow « en période de relance ou lorsque les besoins sont non-nuls ».'
+  mass-or-volume-that-is-kept:
+    kind: wording
+    question: While the flow is kept, does its mass stay the same or its volume?
+    where: qm,sou,cond(h−1) and qm,rep,cond(h−1) in Eqs. 427 and 449, against Figure 73, p. 366
+    options:
+      mass:
+        says: Its mass.
+      volume:
+        says: Its volume, so the mass changes with the density of the air.
+        effect: not-calculated
+    chosen: mass
+    because: The equations compare and keep masses. Figure 73 has the volume on its axis, but it draws the shape of the control. The two differ by the change of density in one hour, about 0.3 % for each kelvin.
+    status: Read in the equations.
+  flow-that-is-kept:
+    kind: gap
+    question: From which flow does the control go on if the hour before had another mode, such as an empty hour or stronger ventilation?
+    where: qm,sou,cond(h−1) and qm,rep,cond(h−1) in Eqs. 427 and 449, pp. 367 and 371
+    options:
+      as-printed:
+        says: From that flow, whatever it was.
+        effect: as-printed
+      within-the-two-flows:
+        says: From that flow, but at least the neutral and at most the active flow of this hour.
+        sets:
+          q_m_sou_avant_g: 'min(max(q_m_sou_cond_1, q_m_sou_neutre_g), q_m_sou_plein_g)'
+          q_m_rep_avant_g: 'max(min(q_m_rep_cond_1, q_m_rep_neutre_g), q_m_rep_plein_g)'
+    chosen: within-the-two-flows
+    because: >
+      Reason A. Two judges who saw only the pages chose this apart from each other, 78 and 77 % sure. Pages 357 and 366 say that in use the flow moves « entre » the neutral and the active flow, and Figure 73 has no other. As printed, a morning between the two limits would keep the flow of the empty night, which can be 0, for hours with people in the building. Against it, the equations are a clear print.
+    status: Read in the text and the figure. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Equations 427 and 449 (pp. 367 and 371) print the flow of the hour before without a limit.'
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: in_use == 0 or in_use == 1, because: it says yes or no }
+  - { require: Aut_adiab == 0 or Aut_adiab == 1, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: delta_i1 >= 0 and delta_i2 >= 0, because: 'Table 61 (p. 346) has the lower bound 0' }
+  - { require: q_spec_souZN >= 0 and q_spec_souCH >= 0 and q_spec_sou_rafnoc >= 0, per: group, because: supply is counted positive }
+  - { require: q_souZN_cond >= q_spec_souZN and q_souCH_cond >= q_spec_souCH and q_sou_rafnoc_cond >= q_spec_sou_rafnoc, per: group, because: 'the leaks outside the heated volume add to the flow (p. 341)' }
+  - { require: q_spec_repZN <= 0 and q_spec_repCH <= 0 and q_spec_rep_rafnoc <= 0, per: group, because: 'what leaves is negative (p. 136)' }
+  - { require: q_repZN_cond <= q_spec_repZN and q_repCH_cond <= q_spec_repCH and q_rep_rafnoc_cond <= q_spec_rep_rafnoc, per: group, because: 'the leaks outside the heated volume add to the flow (p. 341)' }
+  - { require: "type_centrale != '4' or (q_souCH_cond >= q_souZN_cond and q_repCH_cond <= q_repZN_cond)", per: group, because: 'the neutral flow is the smaller of the two (Figure 73, p. 366)' }
+  - { require: q_m_sou_cond_1 >= 0 and q_m_rep_cond_1 <= 0, per: group, because: supply is counted positive and extraction negative }
+  - { require: theta_i_fin > -T_0, per: group, because: Eqs. 132 and 412 divide by the temperature in kelvins }
+  - { require: omega_i_fin > -(M_w / M_a), per: group, because: Eq. 132 divides by 1 + ω × Ma/Mw }
+  - { require: rho_air_souffle_1 > 0, per: group, because: it is the density of air }
+
+properties:
+  - name: at the active flow the outlets draw out what sheet 6.2 gives for it
+    when: "type_centrale != '4' and in_use == 1 and i_rafnoc_active == 0"
+    per: group
+    zero: s_per_h / rho_i_fin * q_m_rep_spec_g - q_spec_repCH
+  - name: every flow of this hour is one that sheet 6.2 gives, or lies between the neutral and the active one
+    per: group
+    when: i_rafnoc_active == 0
+    true: >
+      q_m_sou_cond_g >= min(q_m_sou_neutre_g, q_m_sou_plein_g) * (1 - 0.000000001) and q_m_sou_cond_g <= max(q_m_sou_neutre_g, q_m_sou_plein_g) * (1 + 0.000000001)
+      and q_m_rep_cond_g <= max(q_m_rep_neutre_g, q_m_rep_plein_g) * (1 - 0.000000001) and q_m_rep_cond_g >= min(q_m_rep_neutre_g, q_m_rep_plein_g) * (1 + 0.000000001)
+  - name: a unit with a variable flow that does not cool with water stays at the neutral flow
+    per: group
+    when: "type_centrale == '4' and Aut_adiab == 0 and i_rafnoc_active == 0"
+    true: neutre_g == 1 and q_m_rep_cond_g == q_m_rep_neutre_g
+  - name: a unit with a constant flow has the active flow in use
+    per: group
+    when: "type_centrale != '4' and in_use == 1 and i_rafnoc_active == 0"
+    true: q_m_sou_cond_g == q_m_sou_plein_g and q_m_rep_cond_g == q_m_rep_plein_g
+  - name: at rest every unit has the neutral flow
+    per: group
+    when: in_use == 0 and i_rafnoc_active == 0
+    true: neutre_g == 1 and q_m_rep_cond_g == q_m_rep_neutre_g
+  - name: rooms at the upper limit get all the air
+    per: group
+    when: regle == 1 and theta_s >= theta_hum_2 and theta_s > theta_hum_4
+    true: q_m_sou_cond_g == q_m_sou_plein_g and q_m_rep_cond_g == q_m_rep_plein_g
+  - name: the fans move at least what the group gets or gives
+    per: group
+    true: q_m_sou_cond_g >= q_m_sou_spec_g and q_m_sou_spec_g >= 0 and q_m_rep_cond_g <= q_m_rep_spec_g and q_m_rep_spec_g <= 0
+  - name: outside the control the group gets the volume that sheet 6.2 gives
+    per: group
+    when: regle == 0
+    zero: 'q_spec_souffle - (q_spec_sou_rafnoc if i_rafnoc_active == 1 else (q_spec_souCH if plein == 1 else q_spec_souZN))'
+  - name: the totals of the groups
+    zero: q_m_sou_cond + q_m_sou_spec + q_m_rep_spec - sum_over(group, q_m_sou_cond_g + q_m_sou_spec_g + q_m_rep_spec_g)
+  - name: in other hours stronger ventilation does not count
+    when: i_rafnoc_active == 0
+    scale: { by: '1/2', of: [q_sou_rafnoc_cond, q_spec_sou_rafnoc, q_rep_rafnoc_cond, q_spec_rep_rafnoc] }
+  - name: twice the air is twice the mass
+    scale:
+      by: '2'
+      of: [q_souCH_cond, q_spec_souCH, q_souZN_cond, q_spec_souZN, q_sou_rafnoc_cond, q_spec_sou_rafnoc, q_repCH_cond, q_spec_repCH, q_repZN_cond, q_spec_repZN, q_rep_rafnoc_cond, q_spec_rep_rafnoc, q_m_sou_cond_1, q_m_rep_cond_1]
+      grows: [q_m_sou_cond_g, q_m_sou_plein_g, q_m_sou_spec_g, q_m_sou_cond, q_m_sou_spec, q_spec_souffle, q_m_rep_cond_g, q_m_rep_spec_g, q_m_rep_spec, q_m_spec_repris]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and quotients. Nothing is rounded.

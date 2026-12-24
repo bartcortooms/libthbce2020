@@ -83,7 +83,7 @@ readings:
       The paragraph says that the need must equal the energy drawn in the laboratory, and that the effect of the taps is cancelled. The need is multiplied by this factor (Eq. 1692, p. 1057), and p. 1611 takes the entered value as the factor itself. With 0 nothing is drawn, and the COP of the test is 0 for every machine. Then no data can repeat a test.
     status: The text on p. 1279 settles it.
   temperature-to-deliver:
-    kind: gap
+    kind: contradiction
     question: How warm must the water be to leave the tank in the test?
     where: Sheet 9.22 is silent. p. 1275, with Table 271, p. 1044, and Table 278, p. 1069
     options:
@@ -97,7 +97,7 @@ readings:
     because: >
       Page 1275 keeps the assumptions of the method where the sheet says nothing, and the method prints both values. In the year the user enters it, and 53 °C counts if nothing is entered (reading temperature-to-deliver of tank-draw), because the sheet on the pipes defines the quantity. That speaks for 53 °C here too.
       But in the test the tank is only as warm as its reference temperature, and it cools by 2 K before the heat pump starts. With 53 °C no water could be drawn at the start of a test at 53 °C or less, and often none at a little more. Page 1279 requires that the need and the energy drawn are the same, and p. 1591 describes a test at any temperature above 52.5 °C. With 48 °C such a test can be repeated.
-    status: No official answer known.
+    status: 'The general rules lead to 53 °C, but then the test that p. 1279 describes cannot be repeated. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -146,7 +146,10 @@ readings:
           z_reg_base: '4'
     chosen: lowest
     because: >
-      The table gives one zone, zbase = 1, described as that of the generator in a sentence without a verb. It has no line for the sensor, which Table 284 lists apart from the zone of the heater. If the sheet names only one zone, it is the best supported value. See also the reading zone-of-the-sensor of tank-thermostat. A draw starts the heat pump only if the sensor is below about the setpoint, so the zone can change the hour of the start.
+      The table gives one zone, zbase = 1, described as that of the generator in a sentence without a verb. It has no line for the sensor, which Table 284
+      lists apart from the zone of the heater. If the sheet names only one zone, it is the best supported value. See also the reading zone-of-the-sensor of
+      tank-thermostat. A draw starts the heat pump only if the sensor is below about the setpoint, so the zone can change the hour of the start. Wherever
+      the text places a sensor, it is in the zone of its heater (pp. 1179, 1202, 1223 and 1234).
     status: No official answer known.
   number-of-the-fluid:
     kind: contradiction

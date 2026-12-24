@@ -14,9 +14,9 @@ how_often: { is: once, page: 1454 }
 how_to_use: >
   Run it once per use before the first hour of the year: once for heating and once for hot water. Both tables are always completed. For a machine that never mixes, ignore the results with melange in their name.
   The other columns differ from that of the pivot by one factor for each temperature of the air. extract-air-heat-pump-at-full-load has these factors and applies them (Tables 367, 370, 375 and 378).
-  The sheet is for homes of 200 m² at most, and for larger ones with a backup (p. 1448). The caller checks that.
+  The sheet is for homes of 200 m² at most, and for larger ones with a backup (p. 1448). The caller checks that. See the reading area-of-the-limit.
   A machine on extracted air that was not tested at the flow of the home: find COP and power at the pivot on the straight line between the tests with the flows below and above it, and enter those before any correction (pp. 1454, 1455 and 1459). That step is not calculated here. The mixture always has the same flow, 350 m³/h (p. 1479). See the reading flow-outside-the-tests.
-  The rest is like heat-pump-performance-table, which is for all other machines.
+  The rest is like heat-pump-performance-table, the general one.
 
 indexes:
   row: 'rows of the printed table, one for each temperature of the water. Both tables of one use have the same rows, and all lists follow the order of theta_aval'
@@ -279,6 +279,23 @@ equations:
 outputs: [Pabs_pivot_air_extrait, Pabs_pivot_melange, COP_air_extrait, COP_melange, Pabs_air_extrait, Pabs_melange]
 
 readings:
+  area-of-the-limit:
+    kind: wording
+    question: Which area must be 200 m² at most?
+    where: The scope on p. 1448
+    options:
+      each-home:
+        says: The living area of each home that has such a machine.
+      whole-building:
+        says: The reference area of the building. A block of flats above 200 m² then needs a backup for every machine.
+        effect: elsewhere
+        in: caller
+    chosen: each-home
+    because: >
+      Page 1448 writes “SREF (surface habitable)”. The two are the same area in a home: the reference area of a group of use 1 or 2 is its living area (Eq. 2375, p. 1359, and Eq. 2412, p. 1371). So only the size of what is measured is open.
+      The scope speaks of the rooms for living in (“locaux à usage d'habitation”), and p. 1448 describes one machine in one house. Against it, the method knows a reference area for a group, a zone and a building, and none for a home.
+      Two judges who saw only the pages chose this apart from each other, both 80 % sure.
+    status: No official answer known.
   other-temperatures-of-the-air:
     kind: contradiction
     question: Can values that were measured with air at other temperatures than the pivot be entered?
@@ -340,7 +357,7 @@ readings:
     because: The text and Table 363 on p. 1458 put the pivot at 15 °C, and Table 367 and the lines that fill the table start from the fourth column, which is 15 °C. Only the title of Table 366 says 20. The title of Table 369, for extracted air alone, says it too, and there it is right.
     status: The text itself settles it. No official answer known.
   data-of-two-tables:
-    kind: gap
+    kind: contradiction
     question: Does each of the two tables have its own measured or declared values?
     where: The list of inputs, p. 1450, against pp. 1458 and 1459
     options:
@@ -351,8 +368,13 @@ readings:
         effect: elsewhere
         in: caller
     chosen: each-its-own
-    because: The list has one matrix for each use. But the two pivots are at different temperatures of the air, and each has a largest value and a power of its own. A COP measured at 20 °C is no COP at 15 °C. The inputs decide, so no formula changes.
-    status: No official answer known. No effect on a machine that never mixes.
+    because: >
+      The list has one matrix for each use. But the two pivots are at different temperatures of the air, and each has a largest value and a power of its
+      own. A COP measured at 20 °C is no COP at 15 °C. The inputs decide, so no formula changes. For hot water p. 1463 and p. 1464 each name the pivot « à
+      fournir systématiquement par l’utilisateur », one at 15 °C and one at 20 °C.
+    status: >
+      Pages 1463 and 1464 ask for a pivot for each table, and the list on p. 1450 has one. No official answer known. No effect on a machine that never
+      mixes.
   declared-values-outside-the-pivot:
     kind: contradiction
     question: Can the maker declare values for other rows than that of the pivot?

@@ -20,7 +20,7 @@ how_to_use: >
   Each of the six values has its own status, so a boiler can have a certified efficiency and a default standby loss.
   Efficiencies are in percent of the higher heating value (PCS), as Table 114 (pp. 695–696) says: 88 and not 0.88, which would be accepted and would mean 0.88 %. A value on the lower heating value (PCI), which can be above 100, must first be divided by PCSI.
   Left out: wood boilers. They have the PCSI 1.08 (p. 699), columns of their own in Tables 118 and 119 (p. 701) and two more inputs, the kind of wood and the way of loading (pp. 695, 696 and 702).
-  Also left out: gas radiators, gas water heaters and warm-air heaters, which are in sheet 8.20 (pp. 710–728): see gas-radiator and gas-water-heater. Their efficiencies are on PCI, not on PCS as here. Which test standard each value must follow is in Table 117 (p. 700).
+  Also left out: gas radiators, gas water heaters and warm-air heaters, which are in sheet 8.20 (pp. 710–728): see gas-radiator, gas-water-heater and warm-air-heater. Their efficiencies are on PCI, not on PCS as here. Which test standard each value must follow is in Table 117 (p. 700).
 
 constants:
   one_kW: { unit: kW, value: '1', eq: '1072, 1077', page: 701, meaning: 'the formulas take the number of kilowatts. The name is ours' }
@@ -231,23 +231,24 @@ readings:
     in_2012: Page 684 multiplies a declared value by 0.8.
     status: The text itself settles it.
   unknown-intermediate-power:
-    kind: gap
+    kind: wording
     question: What if the power at part load is not known?
     where: Pint in Table 114, p. 696, with pp. 700–701
     options:
       must-be-given:
         says: There is no result.
-      thirty-percent:
-        says: Pass 0.3 × P_ngen.
         effect: elsewhere
         in: caller
-    chosen: must-be-given
+      thirty-percent:
+        says: Pass 0.3 × P_ngen.
+    chosen: thirty-percent
     because: >
-      The table has a dash in the column for defaults, and §8.19.3.1.4 has no formula. Against it, the table describes the value as the power at 30 % load, so 0.3 × P_ngen is the natural estimate. The input decides, so no formula changes.
+      Table 114 (p. 696) defines the value: « puissance thermique utile à 30% de charge en régime basse température ». So it is known as soon as the nominal
+      power is. The dash in the column for defaults takes nothing away from that. The input decides, so no formula changes.
     in_2012: Table 110, p. 678, has a dash too and does not say 30 %. Page 685 says that the partial load is generally 30 %.
-    status: No official answer known.
+    status: 'Table 114 settles it.'
   default-better-than-declared:
-    kind: gap
+    kind: wording
     question: May the default be used when a declared value, lowered by 20 %, is worse?
     where: The four statuses, p. 700
     options:
@@ -260,7 +261,7 @@ readings:
     chosen: as-the-status-says
     because: The page gives the default to a value about which there is no information. It does not say what to do if the information makes the result worse, and nothing in the calculation checks it. The input decides, so no formula changes.
     in_2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default.
-    status: No official answer known.
+    status: 'Page 700 settles it: the default is for a value about which there is « aucune information disponible ».'
   tank-sold-with-the-boiler:
     kind: gap
     question: If a boiler is sold with its hot water tank, where does the loss of the tank count?

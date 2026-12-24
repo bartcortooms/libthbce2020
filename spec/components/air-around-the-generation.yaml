@@ -53,7 +53,7 @@ outputs: [theta_amb_vc, theta_amb]
 
 readings:
   generation-for-hot-water-only:
-    kind: gap
+    kind: wording
     question: Which season counts for a tank whose generation heats no rooms?
     where: p. 670, with Eq. 839, p. 554, and p. 653
     options:
@@ -69,7 +69,7 @@ readings:
       heater belongs to which generation. Water at 55 °C loses 9 % less to air at 23 °C than to air at 20 °C. Whether the radiators and the tank of a house form one generation or two is a question of its own: see the reading one-generation-or-two of generation-control, which takes two.
       The input decides, so no formula changes.
     in_2012: The same cases with the same indicators (Eq. 1054, p. 649).
-    status: No official answer known.
+    status: 'Eq. 839 settles it: it gives 0 for a generation that heats no rooms.'
   neither-heating-nor-cooling:
     kind: wording
     question: What is the temperature when neither the heating nor the cooling may run?

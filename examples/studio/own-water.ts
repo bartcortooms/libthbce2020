@@ -1,8 +1,9 @@
 // The hot water of a described house. The form asks what heats the water and when. The machine itself is a usual one:
-// the median of published tests, with the reduction that the method gives to a value nobody certified for this product.
-// Where the values come from and what they are worth: docs/studio.md, "The hot water of a described house". No study of
-// a real house was used.
-import { describedBy } from './own.ts'
+// the median of certified products. The value keeps the status of what it is the median of, so the method takes it as it is:
+// it is a usual product, and not the visitor's own. Where the values come from and why they count as certified:
+// docs/studio.md, "The hot water of a described house". No study of a real house was used.
+import { waterWord } from './equipment.ts'
+import { describedBy, read, write } from './own.ts'
 import type { Recharge } from './own.ts'
 import type { House } from '../../dist/index.js'
 import type { Inputs } from './types.ts'
@@ -46,7 +47,7 @@ export const usualPumps = {
     machine: { cop: 3.101, absorbedW: 340.8, loss: 1.9403 }
   }
 } as const satisfies Record<string, { test: WaterTest; machine: WaterMachine }>
-/** Losses of electric tanks at 65 °C in a room of 20 °C, in kWh a day: the median of ten of 200 L, few models. */
+/** Certified losses of electric tanks at 65 °C in a room of 20 °C, in kWh a day: the median of ten of 200 L, few models. */
 export const electricLossKwh = 1.73
 /** W/K, from the difference of 45 K. */
 const electricLoss = (electricLossKwh * 1000) / (45 * 24)
@@ -67,16 +68,31 @@ export function rechargeable(inputs: Inputs) {
   const { water } = inputs
   return water === 'same' || (water === 'tank' && describedBy(inputs).answers.area <= 100)
 }
+/** Gas heats the water as it is drawn: there is no tank to ask about. */
+export const hasTank = (inputs: Inputs) => waterWord(inputs) !== 'gas'
+export const asksRecharge = (inputs: Inputs) => hasTank(inputs) && rechargeable(inputs)
+/** Nobody has said when the tank of this house heats. The pictures show it at any time. */
+export const hoursOpen = (inputs: Inputs) =>
+  inputs.example === 'mine' && asksRecharge(inputs) && describedBy(inputs).own.recharge === undefined
+/** The house itself, and again with the tank heated only at night and only in the afternoon while the hours are open. */
+export function atAllHours(inputs: Inputs): Inputs[] {
+  if (!hoursOpen(inputs)) return [inputs]
+  const own = read(inputs.own)
+  return [inputs, ...(['night', 'day'] as const).map(recharge => ({ ...inputs, own: write({ ...own, recharge }) }))]
+}
 
-const pumpSource = note('median of the Heat Pump Keymark tests, converted by sheet 9.22 of the method for 200 L')
+const pumpSource = note(
+  'median of machines certified by the Heat Pump Keymark, converted by sheet 9.22 of the method for 200 L'
+)
 const performance = ({ cop, absorbedW }: WaterMachine) => ({
-  // Neither certified nor tested for the product of this house: the method takes 80 % of it, and 2.7 at most.
-  kind: 'DECLARED_COP',
-  declaredCopPivot: cop,
+  // Certified tests give a certified pivot (Eq. 2252), which the method does not reduce (Eq. 1238).
+  kind: 'MEASURED_PIVOT',
+  status: 'CERTIFIED',
+  copPivot: cop,
   absorbedPowerPivotW: absorbedW
 })
-// The method has no declared losses. Of what it has, a test that is not a certificate comes nearest: 10 % more.
-const losses = ({ loss }: WaterMachine) => ({ standingLossStatus: 'JUSTIFIED', standingLossCoefficient: loss })
+// They come from the same tests, so they are certified as well (p. 1287) and nothing is added (Eq. 1766).
+const losses = ({ loss }: WaterMachine) => ({ standingLossStatus: 'CERTIFIED', standingLossCoefficient: loss })
 
 interface Stored {
   tank: Record<string, unknown>
@@ -91,12 +107,14 @@ interface Watered {
     kind?: string
     secondary?: object
     distribution?: object
-    generator?: { performance: object; source: string }
+    generator?: { performance: object; source: string; compressorControl?: string }
+    controller?: object
+    condenserCorrection?: object
   }
 }
 /** Six metres of pipe for 80 m² (Annexe III, Eq. 1730). */
 const pipes = { heatedPipeLength: { kind: 'SOURCE_EQ1730' } }
-/** Changes the hot water of `installation` in place. The pumps without a certificate keep the values of the method. */
+/** Changes the hot water of `installation` in place. A pump chosen without a certificate keeps the values of the method. */
 export function waterFor(installation: House['installation'], inputs: Inputs) {
   const all = installation as unknown as Watered,
     { hp, tank, domesticHotWater: own } = all,
@@ -116,15 +134,20 @@ export function waterFor(installation: House['installation'], inputs: Inputs) {
     // The orientation only goes with the default losses.
     delete ownTank.orientation
     Object.assign(ownTank, {
-      lossStatus: 'JUSTIFIED',
+      // The licences of NF Électricité Performance print this loss, measured by NF EN 60379 as Table 282 asks.
+      lossStatus: 'CERTIFIED',
       lossCoefficient: electricLoss,
-      source: note(`vertical ${volumeL} L tank that loses ${electricLossKwh} kWh a day, the median of ten tanks`)
+      source: note(
+        `vertical ${volumeL} L tank that loses ${electricLossKwh} kWh a day, the median of ten certified tanks`
+      )
     })
   } else if (own.generator && !inputs.heat.endsWith('-default')) {
     const { machine } = usualPumps.heater
     Object.assign(own.generator, { performance: performance(machine), source: pumpSource })
-    // The sheet lets the water cool by 2 K before the pump starts again (Eq. 2263).
-    Object.assign(controller, { hysteresis: { status: 'SOURCE_DEFAULT_2K' } })
     Object.assign(ownTank, losses(machine))
+    // A tested water heater: sheet 9.22 fixes how its pump starts and stops, and the library the rest (AMB-063).
+    delete own.condenserCorrection
+    delete own.generator.compressorControl
+    own.controller = { baseSensorZone: controller.baseSensorZone, programming }
   }
 }

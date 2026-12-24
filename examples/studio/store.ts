@@ -24,6 +24,7 @@ export const opening: Readonly<View> = Object.freeze({
   // `?fermes` in the address arrives without a companion, to compare the two arrivals.
   beside: globalThis.location?.search.includes('fermes') ? '' : 'change',
   describing: false,
+  drawing: false,
   sheet: ''
 })
 /** The house of the first visit: an example, to change at will. */
@@ -382,6 +383,7 @@ function put(house: House) {
     delta: false,
     panel: trial?.setting ?? '',
     describing: false,
+    drawing: false,
     busy: false,
     error: '',
     notice: '',
@@ -529,7 +531,7 @@ export const pairOnScreen = () => {
 export function go(patch: Partial<View>) {
   const other = patch.fig && patch.fig !== state.fig
   if (patch.fig || patch.near !== undefined || patch.describing === false) hush()
-  Object.assign(state, other ? { layer: '' } : {}, patch)
+  Object.assign(state, other ? { layer: '' } : {}, patch.describing === false ? { drawing: false } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
   // Another figure may not count the time on screen. A time that is asked for with it stays.
   if (other && patch.near === undefined && patch.period === undefined && patch.hour === undefined) emit('figure')

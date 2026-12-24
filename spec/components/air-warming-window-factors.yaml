@@ -12,7 +12,7 @@ how_often: { is: once, because: 'Ours. The results are data of the window (p. 14
 how_to_use: >
   Run it once for each window or window door with this function. The sheet speaks of outdoor air only (p. 1410), so not for a window that takes its air from a buffer space. First find the data of the same window with three panes and no air that passes. Give those as the inputs with base in their name.
 
-  U_sp_vert and U_ap_vert are inputs of window-heat-and-light. The values for a horizontal window have no effect at 60° or steeper, where these windows stand. The results with Sw in their name are inputs of window-factors, under the same names.
+  U_sp_vert and U_ap_vert are inputs of window-heat-and-light. The values for a horizontal window have no effect at 60° or steeper, where these windows stand. The results whose name begins with Sw are inputs of window-factors, under the same names.
   Use them there with bare_factors_c given. If the solar factor for conditions c is not known, find its default (Eq. 215) for the window without air first: see the reading default-before-the-air. The light factors Tl do not change (p. 1416), and all other data of the window stay. window-factors refuses three parts that add up to more than 1. The lower U-value then holds in every formula, also in that for the cold sky (Eq. 222).
   Without a movable protection, give 0 for the inputs with ap in their name. The results with ap then have no meaning, and nothing uses them.
   For a venetian blind, window-factors takes lists of factors. Add DSw2_ap to every value of its lists for the second part and DSw3_ap to every value for the third: see the reading venetian-blind.
@@ -161,13 +161,13 @@ equations:
   DSw3_ap: { unit: '1', eq: '2564', page: '1414, 1415', is: "polynome(Q_ouvrant, 0, T_Sw3_m2[type_baie, 'ap'], T_Sw3_m1[type_baie, 'ap'], 0)", meaning: 'the same with the protection in place. The polynomial holds from 0 here: the straight line of the table is for a bare window' }
   U_ap_vert: { unit: W/(m**2*K), eq: '2565', page: 1416, is: U_ap_vert_base - c_v * Q_ouvrant * ETA_ap / A_parieto, meaning: 'U-value of the window with its protection in place, less the heat that the air brings back. Printed with a prime, like the results below. See the reading below-zero' }
   U_sp_vert: { unit: W/(m**2*K), eq: '2566', page: 1416, is: U_sp_vert_base - c_v * Q_ouvrant * ETA_sp / A_parieto, meaning: the same without the protection }
-  Sw2_sp_c: { unit: '1', eq: 'without a number, Sw2′sp', page: 1416, is: Sw2_sp_c_base + DSw2_sp_c, meaning: 'second part of the solar factor of the bare window, for Th-B and Th-C. See the reading season-of-the-supplements' }
-  Sw3_sp_c: { unit: '1', eq: 'without a number, Sw3′sp', page: 1416, is: Sw3_sp_c_base + DSw3_sp, meaning: third part of the same }
-  Sw2_ap_c: { unit: '1', eq: 'without a number, Sw2′ap', page: 1416, is: Sw2_ap_c_base + DSw2_ap, meaning: second part with the protection in place }
-  Sw3_ap_c: { unit: '1', eq: 'without a number, Sw3′ap', page: 1416, is: Sw3_ap_c_base + DSw3_ap, meaning: third part of the same }
-  Sw1_sp_e: { unit: '1', eq: 'without a number, Sw1e′sp', page: 1416, is: Sw1_sp_c_base, meaning: 'first part of the solar factor of the bare window, for Th-D. See the reading first-part-in-summer' }
-  Sw2_sp_e: { unit: '1', eq: 'without a number, Sw2e′sp', page: 1416, is: Sw2_sp_e_base + DSw2_sp_e, meaning: second part of the same }
-  Sw3_sp_e: { unit: '1', eq: 'without a number, Sw3e′sp', page: 1416, is: Sw3_sp_e_base + DSw3_sp, meaning: third part of the same }
+  Sw2_sp_c: { unit: '1', basis: 'without a number, Sw2′sp', page: 1416, is: Sw2_sp_c_base + DSw2_sp_c, meaning: 'second part of the solar factor of the bare window, for Th-B and Th-C. See the reading season-of-the-supplements' }
+  Sw3_sp_c: { unit: '1', basis: 'without a number, Sw3′sp', page: 1416, is: Sw3_sp_c_base + DSw3_sp, meaning: third part of the same }
+  Sw2_ap_c: { unit: '1', basis: 'without a number, Sw2′ap', page: 1416, is: Sw2_ap_c_base + DSw2_ap, meaning: second part with the protection in place }
+  Sw3_ap_c: { unit: '1', basis: 'without a number, Sw3′ap', page: 1416, is: Sw3_ap_c_base + DSw3_ap, meaning: third part of the same }
+  Sw1_sp_e: { unit: '1', basis: 'without a number, Sw1e′sp', page: 1416, is: Sw1_sp_c_base, meaning: 'first part of the solar factor of the bare window, for Th-D. See the reading first-part-in-summer' }
+  Sw2_sp_e: { unit: '1', basis: 'without a number, Sw2e′sp', page: 1416, is: Sw2_sp_e_base + DSw2_sp_e, meaning: second part of the same }
+  Sw3_sp_e: { unit: '1', basis: 'without a number, Sw3e′sp', page: 1416, is: Sw3_sp_e_base + DSw3_sp, meaning: third part of the same }
   Sw2_ap_e: { unit: '1', basis: 'As in winter. Table 346, p. 1415, has the same supplement for both', is: Sw2_ap_e_base + DSw2_ap, meaning: 'second part with the protection in place, for Th-D. See the reading protection-in-summer' }
   Sw3_ap_e: { unit: '1', basis: 'As in winter. Table 347, p. 1415, likewise', is: Sw3_ap_e_base + DSw3_ap, meaning: third part of the same }
 
@@ -258,7 +258,7 @@ readings:
       would_choose: summer-data
       against: 'The two other lines for summer start from the summer data, and Th-D has a first part of its own (p. 222). Two people who read only the pages took this one for a slip.'
   protection-in-summer:
-    kind: gap
+    kind: wording
     question: Does a window with its protection in place also get the supplements in Th-D?
     where: The three lines for Th-D, p. 1416, and Tables 346 and 347, p. 1415
     options:
@@ -271,8 +271,11 @@ readings:
           Sw3_ap_e: Sw3_ap_e_base
     chosen: supplements-too
     because: >
-      The tables have a row for summer with a protection, with the same numbers as in winter. Without the supplements that row would have no use. The page explains only what is different in summer, and that is the bare window.
-    status: No official answer known.
+      The tables have a row for summer with a protection, with the same numbers as in winter. Without the supplements that row would have no use. The page
+      explains only what is different in summer, and that is the bare window. Page 238 gives a window behind its protection the same solar factor in Th-D as
+      in the other calculations, by default and for protections other than venetian blinds. Page 238 gives a window behind its protection the same solar
+      factor in Th-D as in the other calculations.
+    status: 'Table 346 and Eq. 216 (p. 238) settle it.'
   season-of-the-supplements:
     kind: wording
     question: Do the rows for winter and summer follow the calculation or the date?
@@ -288,7 +291,7 @@ readings:
       Page 1416 says that Th-D needs other solar factors than Th-B and Th-C, and calls them those of summer. The method treats every window in this way (Eqs. 223 and 224).
     status: No official answer known.
   windows-in-the-bbio:
-    kind: gap
+    kind: contradiction
     question: Do these values also hold in the calculation of the Bbio?
     where: p. 1416, with the ventilation of the Bbio, pp. 324 and 325
     options:
@@ -301,7 +304,7 @@ readings:
     chosen: also-there
     because: >
       Page 1416 speaks of the solar factors used for Th-B and Th-C together. Against it, the Bbio assumes balanced ventilation that already gets half of the heat back (pp. 324 and 325). We infer that its fresh air does not come through the windows, so that the heat of the same air is credited twice. The page does not name the U-value.
-    status: No official answer known.
+    status: 'Page 1416 says the chosen option. What we infer from pp. 324 and 325 speaks against it. No official answer known.'
   venetian-blind:
     kind: gap
     question: Which supplements does a window with a venetian blind get?
@@ -314,7 +317,8 @@ readings:
         effect: not-calculated
     chosen: every-value
     because: >
-      The sheet speaks of a movable protection and excludes none. It has one supplement for all heights of the sun. This changes nothing here: the caller adds DSw2_ap and DSw3_ap.
+      The sheet speaks of a movable protection and excludes none. It has one supplement for all heights of the sun. This changes nothing here: the caller
+      adds DSw2_ap and DSw3_ap. Page 225 lists the venetian blind as one of the kinds of movable protection.
     status: No official answer known.
   window-door-with-two-sashes:
     kind: gap
@@ -332,7 +336,7 @@ readings:
       The page has one type for window doors and does not count their sashes. The height of the glass, along which the air is warmed, sets a door apart.
     status: No official answer known.
   sashes-of-different-size:
-    kind: gap
+    kind: wording
     question: What is the area of one sash if the two are not equally large?
     where: 'Apariéto, p. 1416'
     options:
@@ -345,7 +349,7 @@ readings:
     chosen: each-its-own
     because: >
       The page defines the area as that of one sash with its part of the frame. It gives half the window for a window with two sashes "in general", which fits sashes of the same size. For the U-value the heat of the whole window is the same both ways, as long as no value stops at 0.
-    status: No official answer known.
+    status: 'The definition on p. 1416 settles it.'
   one-sash-of-two:
     kind: gap
     question: What if air passes only one of the two sashes of a window?
@@ -376,7 +380,7 @@ readings:
       Page 1416 says that the factors without a prime are those of the window without air that passes, and the default of Eq. 215 is one of these. The sheet has supplements of its own for winter.
     status: No official answer known.
   temperature-of-the-air:
-    kind: gap
+    kind: wording
     question: At which temperature does the air from these windows enter the room in the air balance?
     where: 16.1.3, p. 1410, with p. 142
     options:
@@ -388,8 +392,10 @@ readings:
         in: air-entering-a-group
     chosen: outdoor
     because: >
-      Page 1410 says that the heat that the air recovers is put into the U-value, and that of the sun into the solar factor. Eqs. 2565 and 2566 take off just the heat that warms the air.
-    status: No official answer known.
+      Page 1410 says that the heat that the air recovers is put into the U-value, and that of the sun into the solar factor. Eqs. 2565 and 2566 take off
+      just the heat that warms the air. Page 142 takes the outdoor temperature for fresh air from an air inlet that does not come through a buffer space.
+      Page 142 takes the outdoor temperature for all fresh air that does not come through a buffer space.
+    status: 'Pages 142 and 1410 settle it.'
 
 domain:
   - { require: Q_ouvrant >= 0 and Q_ouvrant <= Q_40, because: 'the tables hold from 0 to 40 m³/h. See the reading flow-above-40' }

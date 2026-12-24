@@ -15,7 +15,7 @@ summary: >
 how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per network between groups, or once per air handling unit, and per day, after running-season-of-a-group for each group that it serves and at the same moment, the first hour of the day (p. 554). See the reading hour-of-the-change of season-of-a-generation. The page prints the same formula twice, Eq. 842 for the network and Eq. 843 for the unit. An air handling unit has pipes of its own, apart from the other networks (p. 568). They take the season of the unit. With one group the results are those of the group.
-  For a unit, Aut_ch is its heating season (Eq. 409, p. 363) and goes to balanced-ventilation-of-a-dwelling. Aut_fr is its cooling season if at least one of its groups is cooled (Eq. 410). If none is, the unit has an equivalent cooling season for passive cooling (Eq. 411), which this component does not give: run season-of-the-day once more for its groups with i_clim = 1, and take the largest Aut_fr_pro. See the reading unit-without-a-cooled-group.
+  For a unit, Aut_ch is its heating season (Eq. 409, p. 363) and goes to balanced-ventilation-of-a-dwelling or exchanger-of-an-air-unit. Aut_fr is its cooling season if at least one of its groups is cooled (Eq. 410). If none is, the unit has an equivalent cooling season for passive cooling (Eq. 411), which this component does not give. cooling-season-of-an-air-unit does: for it, run season-of-the-day once more for its groups with i_clim = 1, and take the largest Aut_fr_pro. See the reading unit-without-a-cooled-group.
   A network inside a group has no season in this sheet. Figure 95 (p. 566) gives it that of the group.
   Page 554 limits the sheet to the energy calculation (Th-C). In Th-B there are no such networks and units. For Th-D the reading summer-comfort of running-season-of-a-group decides which seasons the groups have: pass those.
 
@@ -68,7 +68,7 @@ readings:
     in_2012: The same formulas (Eqs. 905 and 906, p. 539) and table (p. 536).
     status: No official answer known.
   group-on-two-generations:
-    kind: gap
+    kind: wording
     question: A group is kept in season by one generation. Are its pipes from another generation in season too?
     where: Eqs. 840 and 842, pp. 554 and 555, against p. 551
     options:
@@ -82,7 +82,7 @@ readings:
       Eq. 842 takes the season of the group and does not look at the generation behind the network. Against it, p. 551 says that networks which can be shut off have their own dates. Take a group on boiler A, always connected and kept on by other groups, and on boiler B, which can be shut off.
       The pipes of B are then in season, while B itself is not (Eq. 839). See the reading chain-of-generations of season-of-a-generation. With one generation for each service there is no difference.
     in_2012: The same formulas (pp. 538 and 539) and words (p. 535).
-    status: The equation. No official answer known.
+    status: 'Eqs. 840 and 842 settle it as printed.'
   unit-without-a-cooled-group:
     kind: contradiction
     question: Does an air handling unit have a cooling season if none of its groups has a cooling system?

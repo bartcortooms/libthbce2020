@@ -87,7 +87,7 @@ readings:
       The generation takes the heat given off the heat asked to find what is still missing (Eq. 1028, p. 677). The heat that the machines put into the tank is not that, and the difference could then be below 0. The page prints the rest for the rooms itself, and the sheet keeps the rest for the hot water in the tank. So the printed Qfou can only be a result to look at. tank-totals has the same rule (Eqs. 1953 to 1958).
     status: Shown from the equations. No official answer known.
   tank-outside-the-heated-volume:
-    kind: gap
+    kind: contradiction
     question: Do the losses warm the home if the tank stands outside the heated volume?
     where: 'ΦVC = Pe, p. 1804'
     options:
@@ -98,8 +98,11 @@ readings:
         effect: elsewhere
         in: caller
     chosen: only-inside
-    because: 'ΦVC is the name of the losses to the heated volume in the whole method. The tank stands where its generation is, and for other tanks Eq. 1961 (p. 1163) multiplies the losses by the indicator of that place. This sheet does not name the indicator.'
-    status: No official answer known.
+    because: >
+      ΦVC is the name of the losses to the heated volume in the whole method. The tank stands where its generation is, and for other tanks Eq. 1961 (p.
+      1163) multiplies the losses by the indicator of that place. This sheet does not name the indicator. Page 1092 says of the losses of a tank that they
+      can be recovered « si la génération à laquelle le ballon appartient est en volume chauffé ».
+    status: 'The page prints it without a condition, and pp. 1092 and 1163 set one. No official answer known.'
   count-that-never-falls:
     kind: wording
     question: Does the count of hours with missing hot water start again after an hour in which nothing was missing?

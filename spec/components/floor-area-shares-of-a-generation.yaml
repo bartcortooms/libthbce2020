@@ -17,7 +17,7 @@ how_to_use: >
   Run it once for each generation, the text's word for heaters that work together (p. 653). Rat_surf goes to recovered-losses as Rat_surf_gen: for each group its own element.
   List each group that the generation serves with at least one service, once. A group with several networks or services still counts once. Groups that the generation does not serve are not listed.
   The energy that the generation uses is not shared in this way, but by demand: see demand-shares-of-a-generation.
-  If no group that it serves lies in its building, all shares are 0 and the heat warms nobody. If the generation stands outside the heated volume, its phi_vc_tot in generation-totals is 0, and the shares have no effect.
+  If no group that it serves lies in its building, all shares are 0 and the heat warms nobody. If the generation stands outside the heated volume, its phi_vc_tot in generation-totals is 0, and the shares have no effect. Only the losses of a solar-loop stay in it, because its sheet does not ask for the place.
 
 indexes:
   group: { meaning: 'one group of rooms that the generation serves' }
@@ -34,7 +34,7 @@ outputs: [Rat_surf]
 
 readings:
   groups-reached-by-air-only:
-    kind: gap
+    kind: wording
     question: Does the generation serve a group that gets its heat or cold only through an air handling unit?
     where: Eq. 988, p. 666, with p. 656
     options:
@@ -46,8 +46,10 @@ readings:
         in: caller
     chosen: served
     because: >
-      Page 656 counts the networks of air handling units among the shared networks of the whole sheet. Against it, no page says that such a group is served by the generation. The input decides, so no formula changes.
-    status: No official answer known. No effect without such a unit.
+      Page 656 counts the networks of air handling units among the shared networks of the whole sheet. Against it, no page says that such a group is served
+      by the generation. The input decides, so no formula changes. Page 554 finds the groups that a generation serves through the networks of emitters and
+      through those of air handling units.
+    status: 'Pages 554 and 656 settle it together.'
   groups-in-another-building:
     kind: contradiction
     question: Do served groups in another building count in the floor area over which the heat is shared?
@@ -66,7 +68,7 @@ readings:
     in_2012: The same equation and sentence (Eqs. 1040 and 1041, p. 645).
     status: The text itself settles it.
   which-floor-area:
-    kind: gap
+    kind: wording
     question: Which floor area of a group counts?
     where: Agr in Table 110, p. 658, and Eq. 988, p. 666
     options:
@@ -80,7 +82,7 @@ readings:
     because: >
       The table calls it the total area of the group that the generation serves, and Eqs. 990 to 992 have other symbols for areas served. It does not say useful area. Against it, the words can also be read as the area that is served. The input decides, so no formula changes.
     in_2012: The same symbol in Eq. 1040, p. 645.
-    status: No official answer known.
+    status: 'Table 110 and p. 666 settle it together: the total area of the groups served.'
 
 domain:
   - { require: count(group) >= 1, because: a generation serves something }

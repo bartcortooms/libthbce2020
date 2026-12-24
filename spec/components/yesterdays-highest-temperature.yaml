@@ -23,7 +23,7 @@ inputs:
   IHJ: { unit: h, from: legal-time, meaning: 'hour of that day, 1 to 24. The day number goes up in hour 1' }
 
 state:
-  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_1: { unit: degC, from: [group-heat-balance.theta_op_end, heating-and-cooling-need.theta], take: one, run: { group-heat-balance: real-power }, only_with: { group-heat-balance.theta_op_end: cooled-by-the-ground }, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
   Topjmax_previous: { unit: degC, from: yesterdays-highest-temperature.Topjmax, meaning: Topjmax of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
   Topj_1_max_previous: { unit: degC, from: yesterdays-highest-temperature.Topj_1_max, meaning: Topj_1_max of the previous hour, initial: { is: 0, because: Not used on day 1. Give any finite number } }
 

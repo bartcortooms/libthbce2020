@@ -1,6 +1,6 @@
 id: heat-pump-air-source-fans
 title: Fans that bring air to a heat pump through ducts
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,10 +34,13 @@ inputs:
 state:
   phi_rejet_gnr_previous:
     unit: W
+    eq: '1338'
+    page: 821
     per: generator
     from: [heat-pump-in-an-hour.phi_rejet, heat-moved-between-rooms.phi_rejet_ecart, gas-absorption-heat-pump-in-an-hour.phi_rejet, gas-engine-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
+    only_with: machine-on-this-source
     meaning: 'heat that the machine gave to the source in the hour before, for all its services together, with phi_rejet_ecart if heat-moved-between-rooms runs for it (Eq. 1338, p. 821, in Wh for the hour, the same number). Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: 'The text gives none. With 0 for all, Eq. 1452 divides by nominal power' }
 
@@ -67,7 +70,7 @@ outputs: [W_aux_am, W_aux_am_gnr]
 
 readings:
   unit-of-the-power:
-    kind: error
+    kind: wording
     question: What is the unit of Pvent,gaine?
     where: Table 243, p. 915, against Eq. 1443, p. 926
     options:
@@ -79,7 +82,7 @@ readings:
     chosen: watt
     because: The table itself describes a part of a power, and Eq. 1443 gives an energy only with a power. The equation also spells the name differently, Pvent_gainé.
     in_2012: Page 867 prints °C too, and Eq. 1289 (p. 878) is the same.
-    status: Shown from the equation. No official correction known.
+    status: 'The words of the same row and Eq. 1443 settle it.'
   heat-in-both-directions:
     kind: error
     question: How is the fan divided if one machine heated and another cooled in the hour before?

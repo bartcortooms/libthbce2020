@@ -41,7 +41,7 @@ inputs:
   L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: cooling-of-the-group, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_fr: { unit: W/(m*K), meaning: 'average heat that these pipes take up per metre and per degree inside the heated volume. It has no default' }
   U_moyen_hvc_fr: { unit: W/(m*K), meaning: 'the same outside the heated volume. It has no default' }
-  P_aux_fr: { unit: W, meaning: 'electric power of the pump of these pipes. A pump that belongs to the cooler or to shared pipes is counted there. No effect if Mod_circ is 0' }
+  P_aux_fr: { unit: W, meaning: 'electric power of the pump of these pipes. With a heat pump or an electric cooler: if its test counts the part for its own exchanger, enter only the part for the pipes, otherwise the whole (p. 913). A pump that belongs to the cooler or to shared pipes is counted there. No effect if Mod_circ is 0' }
 
 equations:
   theta_moy: { unit: degC, eq: '881', page: 587, is: (theta_ret + theta_dep) / 2, meaning: 'average temperature of the water. The text takes supply and return pipes as equally long' }
@@ -206,8 +206,9 @@ readings:
         in: caller
     chosen: not-counted
     because: >
-      The text calls these networks the pipes in contact with the emitters, and does not mention this case. A cooled floor or ceiling is an emitter (p. 569), and the cold of its pipes is what Q_sys_fr_em already asks for. Counting them would
-      add the same cold a second time. The input decides, so no formula changes.
+      The text calls these networks the pipes in contact with the emitters, and does not mention this case. A cooled floor or ceiling is an emitter (p.
+      569), and the cold of its pipes is what Q_sys_fr_em already asks for. Counting them would add the same cold a second time. The input decides, so no
+      formula changes. The sheet that sorts pipes into inside and outside says that it is not about heated or cooled floors (p. 623).
     in_2012: The same words (pp. 553 and 566).
     status: No official answer known.
   rest-of-the-pump:
@@ -242,7 +243,7 @@ readings:
     in_2012: The same single values (p. 566) and equations (Eqs. 946 and 947, p. 571).
     status: No official answer known.
   pump-outside:
-    kind: gap
+    kind: wording
     question: Does the pump also warm the rooms if it stands outside the heated volume?
     where: Eq. 886 and the sentence above it, p. 587, with Table 97, p. 583
     options:
@@ -255,7 +256,7 @@ readings:
     chosen: always-half
     because: The page fixes the half by convention and names no condition. There is no input for the place of the pump. The pump of shared pipes gives 0 by convention, also without a condition (p. 609).
     in_2012: The same sentence (p. 571) and the same table (p. 567).
-    status: No official answer known.
+    status: 'Page 587 settles it by convention.'
 
 domain:
   - { require: Q_sys_fr_em <= 0, per: emitter, because: 'a need for cold is zero or negative (Eq. 810, p. 524, and Eq. 863, p. 578)' }

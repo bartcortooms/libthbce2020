@@ -1,0 +1,93 @@
+id: own-electricity-of-a-zone
+title: Electricity that a zone of a building makes and that is used in the building
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.4.3.5.1, Eqs. 2532 to 2534, with Eq. 2521
+  sheet: 13.4, the hourly energy balance
+summary: >
+  A building can have several zones, such as homes and shops. This component says how much of the electricity that the building makes belongs to one zone, and how much of that the building uses itself.
+  The results inform only. The electricity that a zone imports comes from own-electricity-of-a-building.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each zone, after own-electricity-of-a-building. A building with one zone does not need it: the results are those of the building.
+  All zones have the share TAC of the building. What it gives is the electricity of this zone that is used somewhere in the building. Page 1369 speaks of electricity used in the zone, but Eqs. 2532 to 2534 take the share of the building. It can be more than the zone uses, if its generator makes much.
+
+indexes:
+  generation: { meaning: 'the part of one group of the zone in the electricity of one generation that makes heat and electricity. May be empty, and the sum is then 0' }
+
+inputs:
+  TAC: { unit: '1', from: own-electricity-of-a-building, meaning: 'share of its production that the building of this zone uses itself (Eq. 2528, p. 1394)' }
+  E_elec_prod_PV: { unit: Wh, from: own-electricity-of-a-building, meaning: 'electricity that the solar panels make for that whole building (Eq. 2523, p. 1392)' }
+  W_elec_tous_usages_bat: { unit: Wh, from: own-electricity-of-a-building.W_elec_tous_usages, meaning: 'electricity that this whole building uses, with the plug loads (Eq. 2519, p. 1392)' }
+  W_elec_tous_usages_zn: { unit: Wh, from: energy-use-of-a-zone-or-building.W_elec_tous_usages, only_with: for-the-same-whole, meaning: 'the same for this zone' }
+  Q_ef_prelec: { unit: Wh, per: generation, from: electricity-of-a-generation-by-group, collect: { each: group }, only_with: part-of-this-whole, meaning: 'electricity made together with heat for each group of this zone (Eq. 1493, p. 950)' }
+
+equations:
+  E_elec_prod_coge_zn: { unit: Wh, basis: 'Eqs. 2520 and 2521, p. 1392, which own-electricity-of-a-building has for the building', is: 'sum_over(generation, Q_ef_prelec)', meaning: 'electricity made together with heat for the zone' }
+  part_zn: { unit: '1', basis: 'Ours, after Eq. 2525, p. 1393', is: W_elec_tous_usages_zn / W_elec_tous_usages_bat if W_elec_tous_usages_bat > 0 else 0, meaning: 'part of the zone in the solar electricity. See the reading sun-of-a-zone' }
+  E_elec_prod_PV_zn: { unit: Wh, basis: 'Named in Table 332, p. 1366, without a formula', is: E_elec_prod_PV * part_zn, meaning: solar electricity of the zone }
+  E_elec_prod_tot_zn: { unit: Wh, basis: 'As Eq. 2526, p. 1393, for the building', is: E_elec_prod_PV_zn + E_elec_prod_coge_zn, meaning: electricity that the zone makes }
+  E_elec_prod_AC_zn: { unit: Wh, eq: '2532', page: 1394, is: TAC * E_elec_prod_tot_zn, meaning: the part of it that the building uses itself }
+  E_elec_prod_PV_AC_zn: { unit: Wh, eq: '2533', page: 1394, is: TAC * E_elec_prod_PV_zn, meaning: the same for solar electricity }
+  E_elec_prod_coge_AC_zn: { unit: Wh, eq: '2534', page: 1394, is: TAC * E_elec_prod_coge_zn, meaning: the same for electricity made together with heat }
+
+outputs: [E_elec_prod_PV_zn, E_elec_prod_coge_zn, E_elec_prod_tot_zn, E_elec_prod_AC_zn, E_elec_prod_PV_AC_zn, E_elec_prod_coge_AC_zn]
+
+readings:
+  sun-of-a-zone:
+    kind: gap
+    question: How much of the solar electricity belongs to a zone?
+    where: 'Eqs. 2532 and 2533, p. 1394, with Eqs. 2523 to 2525, pp. 1392 and 1393, which are for the building'
+    options:
+      by-use:
+        says: 'A part in proportion to the electricity that the zone uses in the hour, with its plug loads. In an hour in which nobody uses any, none: the exports of the zones then lack it.'
+      by-area:
+        says: 'A part in proportion to its floor area.'
+        effect: not-calculated
+      panels-of-the-zone:
+        says: 'What the panels on that zone make. No table links a panel to a zone.'
+        effect: not-calculated
+    chosen: by-use
+    because: >
+      Table 332 (p. 1366) lists the solar electricity attributed to a zone, the monthly and yearly results of a zone need it (pp. 1373 to 1375), and no
+      equation gives it. Between the buildings of a project Eq. 2525 (p. 1393) divides by the use of electricity in the hour, and Eq. 2536 (p. 1394) lowers
+      the import of a zone in proportion to its use. With this choice, and without cogeneration, what a zone uses less what it imports is exactly its own
+      electricity. Against it, electricity made together with heat is divided by the demand for heat (Eq. 1492, p. 950), and other shares of a zone go by
+      area (p. 1326). Eq. 2536 has the same share of own electricity for all zones, which fits this choice only.
+    status: No official answer known. The results of the building do not depend on it.
+
+domain:
+  - { require: TAC >= 0 and TAC <= 1, because: 'it is a share (Table 337, p. 1388)' }
+  - { require: E_elec_prod_PV >= 0, because: panels make electricity or none }
+  - { require: W_elec_tous_usages_zn >= 0, because: a zone does not use a negative amount of electricity }
+  - { require: W_elec_tous_usages_zn <= W_elec_tous_usages_bat * 1.000000001, because: 'the zone is a part of the building. The rest is for rounding' }
+  - { require: Q_ef_prelec >= 0, per: generation, because: a generator makes electricity or none }
+
+properties:
+  - name: the two sources add up
+    zero: E_elec_prod_AC_zn - E_elec_prod_PV_AC_zn - E_elec_prod_coge_AC_zn
+  - name: no more is used than made
+    true: E_elec_prod_AC_zn >= 0 and E_elec_prod_AC_zn <= E_elec_prod_tot_zn
+  - name: a zone that is the whole building has all its panels
+    when: W_elec_tous_usages_zn == W_elec_tous_usages_bat and W_elec_tous_usages_bat > 0
+    zero: E_elec_prod_PV_zn - E_elec_prod_PV
+  - name: solar electricity follows the use
+    zero: E_elec_prod_PV_zn * W_elec_tous_usages_bat - E_elec_prod_PV * W_elec_tous_usages_zn if W_elec_tous_usages_bat > 0 else 0 * E_elec_prod_PV * W_elec_tous_usages_zn
+  - name: when nobody uses electricity the zone gets no solar electricity
+    when: W_elec_tous_usages_bat == 0
+    zero: E_elec_prod_PV_zn
+  - name: a building that uses all it makes uses all of the zone
+    when: TAC == 1
+    zero: E_elec_prod_AC_zn - E_elec_prod_PV_zn - sum_over(generation, Q_ef_prelec)
+  - name: a building that uses none of it uses none of the zone
+    when: TAC == 0
+    zero: E_elec_prod_AC_zn
+  - name: twice the energy is twice every result
+    scale: { by: '2', of: [E_elec_prod_PV, W_elec_tous_usages_bat, W_elec_tous_usages_zn, Q_ef_prelec], grows: [E_elec_prod_PV_zn, E_elec_prod_coge_zn, E_elec_prod_tot_zn, E_elec_prod_AC_zn, E_elec_prod_PV_AC_zn, E_elec_prod_coge_AC_zn] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

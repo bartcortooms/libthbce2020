@@ -8,7 +8,7 @@ It needs Python 3 with PyYAML and **a Rust compiler** (`rustc`, 2021 edition). I
 spec/tools/rust/run.sh       # after any change of the specification
 ```
 
-This translates everything again, compiles it, and compares it with the specification: every written case of every component, the eight years with `expected.json`, `expected-cep.json`, `expected-dh.json` and `expected-homes.json`, the `DH` that six of them take with six more summer years, and what `year.rs` gives by itself with `given.json`. Then `order.py` compares the order of the calculations, the source of every value and the counts of `checks.json`. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
+This translates everything again, compiles what changed, and compares it with the specification: every written case of every component, the eight years with `expected.json`, `expected-cep.json`, `expected-dh.json` and `expected-homes.json`, the `DH` that six of them take with six more summer years, and what `year.rs` gives by itself with `given.json`. Then `order.py` compares the order of the calculations, the source of every value and the counts of `checks.json`. It ends with an error if anything differs. The first time takes a few minutes, and all of it stays under 1 GB of memory. All it makes is in `build/`.
 
 - **A result was meant to change:** renew the `expected` files too.
 - **A component is new in the year, or asks for a new value:** `year.rs` or the house must follow, and `given.json` if `year.rs` gives it. The error names the component and the input.
@@ -26,7 +26,8 @@ python3 effects.py ../.. build/thbce build/data dh base heavy                   
 
 | File | What it holds |
 | --- | --- |
-| `gen.py`, `support.rs` | The generator, and the arithmetic that its modules share. An operation without a result, such as a division by 0, is a refusal |
+| `gen.py`, `support.rs` | The generator, and what its modules share: the arithmetic and the form of a component. An operation without a result, such as a division by 0, is a refusal |
+| `build.sh` | Compiles the modules in small libraries, one after the other, and then the program. rustc needs memory for a whole library at once, so this takes about 0.3 GB, also with more components. What did not change is used again. `../test_rust_build.py` tests that |
 | `links.rs` | Finds each input by the fields of the component (`from`, `take`, `serves`, `only_with`, `run`, `step`, `collect`, `per`, `window`, `initial`), and knows from `how_often` whether a result may be older than this hour. Knows no component |
 | `year.rs` | What no field says: the order, what is left out, first values that have only a name, rounding |
 | `main.rs`, `data.py`, `check.py` | The command line, the data of a run, and the comparison |

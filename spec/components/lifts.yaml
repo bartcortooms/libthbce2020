@@ -343,7 +343,7 @@ readings:
       Page 1306 gives this equation for lifts that serve several zones. For one lift in one zone both options are equal, and for lifts in one zone of flats Eq. 2294 gives 8 hours, which the chosen option gives too. Against it, Eq. 2297 guards against a night longer than the standstill, which hardly happens with a mean, so the authors may have met it. The third option is a mean too. We keep the printed weights.
     status: A year has 8,760 hours, and p. 1306 has the word for mean. The weights are our choice. No official answer known.
   lift-that-moves-at-night:
-    kind: gap
+    kind: error
     question: What if a lift moves so much that its nights are longer than its whole standstill?
     where: Eq. 2297, p. 1306
     options:
@@ -358,7 +358,12 @@ readings:
     because: >
       Equation 2293 defines Timmob as all the time without motion in a year, and the night is a part of it, so it cannot be longer. As printed, a year with more motion than that would have more than 8760 hours. Equation 2297 guards against a negative time by day, and forgets the night.
       The night is cut to the standstill and to nothing less. It takes more than 1,668 hours of motion a year in offices, about 4.6 hours a day. In all other lifts nothing changes.
-    status: Shown from the equations. No official correction known.
+    status: 'The equations as printed give more hours than a year has. No official correction known.'
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Eq. 2297 is printed for every case, « dans tous les cas », and leaves the night as it is.'
   mean-load:
     kind: contradiction
     question: Is the mean load of a trip 0.2 or 0.4 of the full load?
@@ -397,7 +402,7 @@ readings:
       would_choose: table
       against: 'The table of symbols (Table 309, pp. 1298 and 1299) gives 120 kg for a person, 75 W for the door drive and 13 s for the light. The list on p. 1300 has the same numbers in another order.'
   timer-of-the-light:
-    kind: gap
+    kind: contradiction
     question: Does the light of the cabin go out while the lift waits?
     where: Tempec, p. 1300, and Eqs. 2274 to 2276, p. 1304
     options:
@@ -505,7 +510,7 @@ readings:
       FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) lists the « bâtiments à usage d’habitation »: houses, collective housing, lodging without a use of its own in RE2020 if the private rooms have a kitchen, and holiday residences with a kitchen. Hotels and health establishments are not on it.
     status: No official answer known on this sheet. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence for the choice.
   nights-at-the-weekend:
-    kind: gap
+    kind: wording
     question: Are the nights of weekends and holidays counted twice?
     where: Eq. 2295, p. 1306
     options:
@@ -518,9 +523,9 @@ readings:
     chosen: as-printed
     because: >
       The page does not say what the three terms are. If they are nights, weekends and holidays, the nights of the last two are in the first term already. But the number is a convention, and the hours that remain, 1,668, are possible. It matters if the standby has steps, or if the night is longer than the standstill.
-    status: No official answer known.
+    status: 'Eq. 2295 settles it as printed.'
   zone-without-a-lift:
-    kind: gap
+    kind: wording
     question: What does a zone that no lift serves add?
     where: Eqs. 2282, 2296 and 2305, pp. 1305, 1306 and 1308
     options:
@@ -549,7 +554,7 @@ readings:
     because: The table starts at use 2, and nothing on the pages names houses.
     status: No official answer known.
   flag-of-the-standby:
-    kind: gap
+    kind: wording
     question: What does ScVeille decide?
     where: Pages 1295 and 1296, and the rules on p. 1304
     options:

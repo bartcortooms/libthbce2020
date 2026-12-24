@@ -10,9 +10,9 @@ const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/hea
 const near = (got, wanted, name) => expect(Math.abs(got - wanted), name).toBeLessThanOrEqual(absolute * Math.max(1, Math.abs(wanted)))
 const LIMITS = { none: 'NONE', either: 'EITHER', both: 'BOTH' }
 
-// The library has the four typologies of Table 216 and a lost time of half a minute, and no limit for extracted air.
+// The library has the four typologies of Table 216 and a lost time of half a minute, and no limit for extracted air or waste water.
 const typology = given => Number(Object.keys(HEATING_EMITTER_DFOU0_MIN).find(key => HEATING_EMITTER_DFOU0_MIN[key] === given.D_fou0))
-const calculated = cases.filter(item => item.expect !== 'refused' && !item.readings && item.given.air !== 'extract' && item.given.D_eq === HEATING_DEQ_MIN)
+const calculated = cases.filter(item => item.expect !== 'refused' && !item.readings && !['extract', 'waste-water'].includes(item.given.air) && item.given.D_eq === HEATING_DEQ_MIN)
 const general = calculated.filter(item => typology(item.given) && item.given.id_fougen !== 'cooling')
 // The library has no machine for three services, so no time to change over.
 const cooling = calculated.filter(({ given: g }) => typology(g) && g.id_fougen === 'cooling' && g.R_puis_dispo === 1)

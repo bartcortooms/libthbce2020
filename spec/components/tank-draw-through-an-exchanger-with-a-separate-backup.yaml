@@ -163,7 +163,7 @@ readings:
     because: Eq. 1920 has no condition, and the page says that no further pass follows in the hour. Eqs. 1802 and 1806 do the same for a tank without an exchanger. No heat is lost. Against it, a tank that is still warm gives less than it could.
     status: The text itself settles it.
   tank-that-is-no-warmer:
-    kind: gap
+    kind: wording
     question: What happens if the top of the tank is no warmer than the water that enters the exchanger?
     where: The cases on p. 1141, with Eqs. 1900 to 1904, p. 1137
     options:
@@ -174,7 +174,7 @@ readings:
         effect: not-calculated
     chosen: nothing-drawn
     because: The page changes the two warmer cases and leaves the third of p. 1137 as it was. Sheet 9.11 sends the same case there in words (p. 1120).
-    status: The text supports it.
+    status: 'Page 1120 settles it in words, for the same case in sheet 9.11.'
 
 domain:
   - { require: Q_rechauf_boucle >= 0 and Q_req_ECS >= Q_rechauf_boucle and Q_report_before >= 0, because: a tank is asked for heat and not for cold. The heat for a loop is a part of what is asked }

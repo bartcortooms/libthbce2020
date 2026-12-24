@@ -22,7 +22,7 @@ how_to_use: >
   528), which cooling-coils-of-the-emitters does.
 
   Give the emitters in the same list and order as the two components on the equivalent emitter. The sheet speaks of ducted or cased emitters like fan coils, with at least three speeds (p. 524). Give every other emitter Gest_VCV none. Do not count a fan twice whose
-  electricity is already in the power of a heat pump or of direct geocooling.
+  electricity is already in the power of a heat pump. For fan coils that the ground cools and that also heat, give id_em_froid 0 here: emitter-cooled-by-the-ground has their fans for the cooling, and their standby in all other hours, also those of the heating.
 
 indexes:
   emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'
@@ -208,7 +208,7 @@ readings:
     in_2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
     status: Follows the equation. It hardly ever matters.
   need-to-dry-the-air:
-    kind: gap
+    kind: wording
     question: Does the cold that dries the air count in the need that sets the speed?
     where: Eq. 812, pp. 525 and 526, with Eq. 828, p. 529
     options:
@@ -221,7 +221,7 @@ readings:
     because: Eq. 828 comes last in the sheet and gives the sum the same name, Qsys_fr. But the cold that dries the air depends on the flow of the fan, so using it here would go round in a circle.
     status: Settled by the order of the sheet.
   need-of-the-other-use:
-    kind: gap
+    kind: wording
     question: Does a fan react to a need, or a restart, for a use that its emitter does not have?
     where: Eq. 812, pp. 525 and 526
     options:
@@ -236,7 +236,7 @@ readings:
       The equation has no condition on the use of the emitter, and idbch and idbfr are those of the group. The signal of a restart is one for both uses too: a fan that only cools runs at high speed during a restart of the heating. Against it, Eq. 811 does look at the use, and a fan without anything to do has reached its setpoint. It matters only if both seasons are open on the
       same day.
     in_2012: Eq. 876, pp. 523 and 524, has no such condition either.
-    status: No official answer known. No effect if every fan coil heats and cools.
+    status: 'Eq. 812 settles it as printed.'
   density-of-the-previous-hour:
     kind: wording
     question: Which density of the air is that of the previous hour?
@@ -291,7 +291,10 @@ readings:
         says: Defaults. An emitter could have its own thresholds. Not calculated here.
         effect: not-calculated
     chosen: fixed
-    because: The table calls them conventional, and the sheet names no source for other values. Against it, the table gives limits for them, and the symbols carry the index of the emitter.
+    because: >
+      The table calls them conventional, and the sheet names no source for other values. Against it, the table gives limits for them, and the symbols carry
+      the index of the emitter. Page 16 says that every table lists the possible range of a value and, where there is one, its conventional value. So limits
+      beside it do not make it free.
     in_2012: Table 77, p. 506, has the same values and limits.
     status: No official answer known.
 

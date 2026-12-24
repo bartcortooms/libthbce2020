@@ -42,12 +42,28 @@ export function standOf(key: Judged, years: readonly Figures[] | undefined): Sta
 /** Every ceiling of the house, each with what can be said of it. */
 export const standsOf = (item: Figures, years: (key: Judged) => readonly Figures[] | undefined) =>
   verdict(item).judged.map(key => ({ key, stand: standOf(key, years(key)) }))
-/** The same for a reader. */
-export function howFar() {
+/** The same for a reader. `hours`: nobody has said when the tank heats, which every compared house did. */
+export function howFar(drawn = false, hours = false) {
   const { buildings, aboveBbio } = compared,
     [fewest, most] = aboveBbio
-  return L(
-    `Pour ${buildings} bâtiments neufs réels décrits ainsi, le Bbio allait ${gapWords('bbio')}, le DH ${gapWords('dh')} et le Cep,nr ${gapWords('cepNr')}. Tous respectent leur plafond de Bbio, et la page en plaçait ${fewest} à ${most} au-dessus.`,
-    `For ${buildings} real new buildings described this way, the Bbio went ${gapWords('bbio')}, the DH ${gapWords('dh')} and the Cep,nr ${gapWords('cepNr')}. All of them meet their Bbio ceiling, and the page put ${fewest} to ${most} of them above it.`
+  const words = L(
+    `Pour ${buildings} bâtiments neufs réels décrits par les questions courtes, le Bbio allait ${gapWords('bbio')}, le DH ${gapWords('dh')} et le Cep,nr ${gapWords('cepNr')}. Tous respectent leur plafond de Bbio, et la page en plaçait ${fewest} à ${most} au-dessus.`,
+    `For ${buildings} real new buildings described by the short questions, the Bbio went ${gapWords('bbio')}, the DH ${gapWords('dh')} and the Cep,nr ${gapWords('cepNr')}. All of them meet their Bbio ceiling, and the page put ${fewest} to ${most} of them above it.`
+  )
+  // The comparison came before the plan: it says more of a house, and nobody has seen yet how much closer that comes.
+  return (
+    words +
+    (drawn
+      ? L(
+          ' Votre plan en dit plus, mais son écart n’est pas mesuré : il garde ces marges.',
+          ' Your plan says more, but how close it comes is not measured: it keeps these margins.'
+        )
+      : '') +
+    (hours
+      ? L(
+          ' Ces marges valent pour une maison dont les heures de chauffe du ballon sont données. Les vôtres ne le sont pas : la page calcule donc aussi la nuit et l’après-midi avant de conclure.',
+          ' These margins hold for a house whose tank heating hours are given. Yours are not: so the page also calculates the night and the afternoon before it concludes.'
+        )
+      : '')
   )
 }

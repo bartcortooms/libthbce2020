@@ -16,10 +16,11 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each generation (heaters that work together, p. 653) with a cogeneration unit, after demand-shares-of-a-generation has been run for each group and service.
+  Run it also for a generation with a solar tank for both uses: Eq. 1520 (p. 955) needs Rat_pelec. The list of machines may then be empty.
   Give Q_ef_prelec of the groups of a building to own-electricity-of-a-building, one element for each generation and group. There it lowers the electricity that is imported. Do not take it off anything before.
   With one group it is the whole electricity. The sum over the groups is what the machines made, so the result of a building that has the generation for itself does not depend on the shares.
   This is the part of heating and hot water together. The fuel is shared for each service apart, in energy-of-a-generation-by-group.
-  Left out: the totals of the month and the year by machine, generation and group, and their primary energy (Eqs. 1515 to 1519, pp. 954 and 955). They are results to show.
+  The totals of the month and the year by machine, generation and group, and their primary energy (Eqs. 1515 to 1519, pp. 954 and 955), are in yearly-production-of-a-generation. They are results to show.
 
 indexes:
   gnr: { meaning: 'one heater of the generation, or a number of equal ones. Heaters that make no electricity can be left out' }
@@ -33,7 +34,7 @@ inputs:
   Q_req_gr_ecs: { unit: Wh, per: group, from: demand-shares-of-a-generation.Q_req_gr, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water (Eq. 1004). 0 without hot water' }
   Rat_bes_ch: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: heating, only_with: heats-rooms, meaning: 'share of the group in the demand for heating (Eq. 999, p. 669). In an hour without that demand it follows the floor areas, and only then it counts here. 0 without heating' }
   Rat_bes_ecs: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water (Eq. 1001)' }
-  A_dess_ch: { unit: m**2, per: dp, from: pipes-between-groups, only_with: heats-rooms, meaning: 'floor area that the shared heating network serves (p. 656), A_dess of demand-shares-of-a-generation in its run for heating. An empty list without heating' }
+  A_dess_ch: { unit: m**2, per: dp, from: [pipes-between-groups, pipes-to-an-air-handling-unit], take: one, only_with: { pipes-between-groups: heats-rooms, pipes-to-an-air-handling-unit: heats-rooms }, meaning: 'floor area that the shared heating network serves (p. 656), A_dess of demand-shares-of-a-generation in its run for heating. An empty list without heating' }
   A_dess_ecs: { unit: m**2, per: dp_e, from: hot-water-pipes-between-groups.A_dess_e, only_with: makes-hot-water, meaning: 'the same for hot water. An empty list without hot water' }
 
 equations:

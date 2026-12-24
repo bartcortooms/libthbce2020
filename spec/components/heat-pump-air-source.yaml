@@ -26,7 +26,7 @@ inputs:
   air: { unit: choice, one_of: [outdoor, unheated-space, extract], from: heat-pump-water-heater-data, meaning: 'where the air comes from, printed idamont-air-type: 1, 2 or 3 (Table 243, p. 915)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect on another source }
   theta_et: { unit: degC, from: unglazed-buffer-space, meaning: 'air temperature of the unheated space. It already includes the heat that the machine took in the hour before (Eqs. 109 to 114, p. 124). No effect on another source. Whether the space is glazed cannot be seen here, so that check is for the caller. See the readings which-machines-use-an-unheated-space and air-of-a-heated-room' }
-  T_air_extrait: { unit: degC, from: [balanced-ventilation-with-recirculated-air.T_air_extrait_recalcule, balanced-ventilation-with-a-heat-pump.T_air_extrait_recalcule, extract-fan, balanced-ventilation-of-a-dwelling], take: one, meaning: 'temperature of the stale air behind the fan. For a system that also blows air in it is T_air_extrait of balanced-ventilation-of-a-dwelling, and for one with a heat pump T_air_extrait_recalcule of balanced-ventilation-with-a-heat-pump, or of balanced-ventilation-with-recirculated-air for a unit that recirculates air. One source has one ventilation system, which can serve several groups (p. 919). Without any flow in an hour it has no value (Eq. 652, p. 408): any number will do, because heat-pump-extract-air-limit then gives 0. No effect on another source. See the readings air-of-a-balanced-system and hour-of-the-stale-air' }
+  T_air_extrait: { unit: degC, from: [balanced-ventilation-with-recirculated-air.T_air_extrait_recalcule, balanced-ventilation-with-a-heat-pump.T_air_extrait_recalcule, extract-fan, balanced-ventilation-of-a-dwelling, results-of-an-air-handling-unit, exchanger-of-an-air-unit], take: one, run: { exchanger-of-an-air-unit: neutral }, meaning: 'temperature of the stale air behind the fan. For a system that also blows air in it is T_air_extrait of balanced-ventilation-of-a-dwelling or of exchanger-of-an-air-unit, and for one with a heat pump T_air_extrait_recalcule of balanced-ventilation-with-a-heat-pump, or of balanced-ventilation-with-recirculated-air for a unit that recirculates air. For an air handling unit of type 3 or 4 it is that of results-of-an-air-handling-unit. One source has one ventilation system, which can serve several groups (p. 919). Without any flow in an hour it has no value (Eq. 652, p. 408): any number will do, because heat-pump-extract-air-limit then gives 0. No effect on another source. See the readings air-of-a-balanced-system and hour-of-the-stale-air' }
 
 equations:
   theta_amont:
@@ -78,9 +78,9 @@ readings:
       Eqs. 109 to 111 is for spaces without glass. The input decides, so no formula changes.
     status: Pages 124 and 748 settle it for electric heat pumps.
   hour-of-the-stale-air:
-    kind: gap
+    kind: contradiction
     question: Some air handling units calculate their hour twice, before and after the heating and cooling of the rooms. Which stale air does the heat pump get?
-    where: Eq. 1407, p. 919, with Figure 72, p. 358, and p. 388
+    where: Eq. 1407, p. 919, with Figure 72, p. 358, and pp. 388 and 389
     options:
       last-result:
         says: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
@@ -90,16 +90,20 @@ readings:
         in: caller
     chosen: last-result
     because: >
-      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. Pages 1708 and 1712 give a heat pump in a ventilation unit the recalculated values. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
-      rooms at the end of the hour before. The input decides, so no formula changes.
-    status: No official answer known. It matters only for balanced-ventilation-with-a-heat-pump, and there the text says it.
+      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values
+      have names of their own (pp. 388 and 389), and the sheet of the source does not use them. Pages 1708 and 1712 give a heat pump in a ventilation unit the
+      recalculated values. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the rooms at the end of the
+      hour before. The input decides, so no formula changes. Page 348 calls this one output of the unit the temperature « utilisée pour les machines
+      thermodynamiques sur air extrait ».
+    status: >
+      Figure 72 speaks for the chosen option, the names on pp. 388 and 389 for the other. For balanced-ventilation-with-a-heat-pump the text says it. For the units of results-of-an-air-handling-unit it does not. No official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: first-result
-      against: 'Page 388 gives the values of the second calculation a name of their own. The sheet that gives the heat pump its air (p. 919) does not use that name.'
+      against: 'Pages 388 and 389 give the values of the second calculation names of their own. The sheet that gives the heat pump its air (p. 919) does not use them.'
   air-of-a-heated-room:
-    kind: gap
+    kind: wording
     question: What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?
     where: p. 919, with the kinds of source in Table 243, p. 915, and “air ambiant”, p. 786
     options:
@@ -111,7 +115,7 @@ readings:
     chosen: not-covered
     because: Table 243 has three kinds of air, and the second is that of a volume that is not heated. Page 748 says the same. Pages 750 and 786 speak only of ambient air, without saying which room is meant. We found no page that takes the heat of such a machine out of a heated room.
     in_2012: The same three kinds (p. 867) and the same formulas (p. 871).
-    status: No official answer known.
+    status: 'Table 243 and p. 748 settle it: they list every kind of source, and this one is not there.'
 
 properties:
   - name: outdoors, neither the house nor its ventilation matters

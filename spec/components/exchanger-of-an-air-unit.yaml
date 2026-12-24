@@ -1,0 +1,446 @@
+id: exchanger-of-an-air-unit
+title: Heat exchanger of an air unit, with its bypass and its protection against frost
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.3.3 and 6.3.3.4.6, Eqs. 396 to 398, 487 to 514, with 6.12.3.5, Eqs. 776 and 778
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In a balanced ventilation unit a heat exchanger warms the fresh air with the heat of the stale air. This component gives both airs behind it in one hour, and its electricity. The exchanger is given by one efficiency, or by its UA value, and then its efficiency follows the flows.
+  In mild weather a bypass leads the fresh air past it. If the stale air could freeze in it, a coil warms the fresh air first, or the exchanger stops.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after stale-air-of-an-air-unit. A unit without an exchanger runs it too, with none. In an hour in which a unit of type 3 or 4 heats or cools, run it once more as active (p. 389).
+  Its fresh air goes on to supply-fan-of-an-air-unit. W_ech goes to supply-ducts-of-an-air-unit. Q_ag is a demand for heat on the network of the coil against frost and goes to pipes-to-an-air-handling-unit. For a unit of type 3 or 4, results-of-an-air-handling-unit says which of the two calculations gives these values. That an electric coil goes the same way is ours: the pages do not name one.
+  T_air_extrait and q_m_air_extrait serve a heat pump that takes heat from the air that leaves the unit. Without one they change nothing.
+  A ground duct or a ground water loop gives theta_an. A unit has one of them at most (Eq. 386, p. 359), and both name the balanced unit among those that they serve.
+
+constants:
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: specific heat of air }
+  c_justifie: { unit: '1', value: '0.9', eq: '397', page: 361, meaning: 'the printed 0.9, for an efficiency that an accredited laboratory has measured. The name is ours' }
+  c_declare: { unit: '1', value: '0.8', eq: '398', page: 361, meaning: 'the printed 0.8, for an efficiency that the manufacturer only declares. The name is ours' }
+  epsilon_utile_max: { unit: '1', value: '0.5', table: '61', page: 352, meaning: highest efficiency without a certificate or a test }
+  LIM_min: { unit: degC, value: '-10', table: '61', page: 347, meaning: 'lowest value of θs,ech,rep,LIM. The name is ours' }
+  LIM_max: { unit: degC, value: '10', table: '61', page: 347, meaning: 'highest value of θs,ech,rep,LIM. The name is ours' }
+  T_0: { unit: K, value: '273', eq: '412', page: 364, meaning: 'the printed 273 that turns °C into kelvins' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
+
+inputs:
+  theta_extr3: { unit: degC, from: [evaporative-cooler-of-an-air-unit.theta_out, stale-air-of-an-air-unit.theta_extr2], take: one, serves: {}, run: same, only_with: { evaporative-cooler-of-an-air-unit.theta_out: water-in-the-stale-air }, meaning: 'stale air where it enters the exchanger. Without a humidifier in the stale air it is the air behind the extract fan (Eq. 485, p. 376). Table 61 (p. 349) describes it as air behind the exchanger, against Eqs. 512 and 513' }
+  theta_i_bypass: { unit: degC, from: stale-air-of-an-air-unit, run: same, meaning: 'mean indoor temperature that steers the bypass, printed θi,fin: at the end of the previous hour, weighted by the flows of the calculation that is running' }
+  theta_an: { unit: degC, from: [ground-duct, ground-water-loop, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: same, ground-water-loop: same }, names: { neutral: flow-of-this-hour, active: flow-of-the-second-calculation }, collect: { own: unit }, meaning: 'fresh air that enters the unit in this hour (Eqs. 487 to 491, pp. 376 and 377). Without a ground duct or a ground water loop it is the outdoor air' }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
+  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral }, run: same, meaning: 'mass flow of fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
+  q_m_air_extrait: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral }, run: same, meaning: 'mass flow of stale air that the unit throws out, not negative (Eqs. 455 and 456, p. 372, which give it below 0)' }
+  Aut_ch: { unit: '1', from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Printed Autch,eff (Table 61, p. 343). Equation 409 (p. 363) takes it for all controls of the unit, also for the settings of the bypass. If its groups differ, see season-of-a-network' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. An hour in which only the pump of a ground water loop asks for more air (Type_Surventilation_PH = 1, p. 347) does not count here: see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+  Aut_adiab_indirect: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in an hour in which a humidifier cools the stale air (indirect evaporative cooling, Eq. 493, p. 377), otherwise 0. 0 for a unit without one. The name is ours' }
+  type_echangeur: { unit: choice, one_of: [none, simplified, detailed], meaning: 'none without an exchanger, simplified for one given by its efficiency, detailed for one given by its UA value. See the reading codes-of-the-exchanger' }
+  epsilon_saisi: { unit: '1', meaning: 'simplified only: efficiency as documented, 0 to 1 (Table 61, p. 346), the share of the temperature difference that the fresh air recovers. See the reading flow-of-the-efficiency. Otherwise any number from 0 to 1 will do, such as 0' }
+  statut_echangeur: { unit: choice, one_of: [declared, justified, certified], meaning: 'simplified only: what supports that value. Printed idstatut_echangeur 0, 1 and 2. declared if nothing is known (Table 61, p. 346). See the reading support-for-the-UA-value' }
+  UA: { unit: W/K, meaning: 'detailed only: heat that the exchanger passes per kelvin between the two airs (Table 61, p. 346, printed UAsaisi), above 0. Otherwise any number that is not negative will do, such as 0' }
+  sens_ecoulement: { unit: choice, one_of: [counter, parallel, crossed], meaning: 'detailed only: how the two airs flow, against each other, side by side, or crossed with both airs mixed. Printed idtype_echangeur 1, 2 and 3 (Table 61, p. 346)' }
+  isbypass: { unit: choice, one_of: ['0', '1'], meaning: '1 if the exchanger has a bypass, or can stop if it is rotary (p. 377)' }
+  theta_ext_bypass_hiver: { unit: degC, meaning: 'the bypass can open only if the fresh air is above this temperature, in the heating season (Table 61, p. 345). We saw no default. Any number without a bypass' }
+  theta_ext_bypass_ete: { unit: degC, meaning: the same in the rest of the year }
+  theta_int_bypass_hiver: { unit: degC, meaning: 'the bypass can open only above this indoor temperature, in the heating season (Table 61, p. 345)' }
+  theta_int_bypass_ete: { unit: degC, meaning: the same in the rest of the year }
+  Is_antigel: { unit: choice, one_of: ['0', '1'], meaning: '1 if a coil can warm the fresh air to keep frost out of the exchanger (Table 61, p. 346)' }
+  theta_s_ech_rep_LIM: { unit: degC, meaning: 'lowest temperature allowed for the stale air behind the exchanger, −10 to 10 (Table 61, p. 347). Defaults of Table 62 (p. 379): −5 °C for a rotary exchanger and 0 °C for plates outside homes, 5 °C in other cases' }
+  P_ech: { unit: W, meaning: 'electric power of the exchanger, for the motor of a rotary one (Table 61, p. 346). 0 for plates' }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
+
+equations:
+  delta_bypass:
+    unit: '1'
+    eq: '492 to 495 and 776'
+    page: '377, 378, 469'
+    is: "1 if i_rafnoc_active == 1 else (0 if Aut_adiab_indirect == 1 else (1 if isbypass == '1' and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) else 0))"
+    meaning: '1 if the fresh air goes past the exchanger. Equation 494 shows the settings for the time outside the heating season, as an example. Page 377 names both sets. The 0 for a unit without a bypass is ours. See the reading fresh-or-outdoor-air-for-the-bypass'
+  epsilon_t:
+    unit: '1'
+    eq: 396 to 398
+    page: '360, 361'
+    is: "epsilon_saisi if statut_echangeur == 'certified' else (c_justifie * epsilon_saisi if statut_echangeur == 'justified' else min(c_declare * epsilon_saisi, epsilon_utile_max))"
+    meaning: 'simplified: efficiency that the calculation uses. Equation 396 prints ε for it'
+  C_air_rejete: { unit: W/K, eq: '499', page: 378, is: C_pa * q_m_air_extrait, meaning: heat that one kelvin takes from the stale air }
+  C_air_neuf: { unit: W/K, eq: '499', page: 378, is: C_pa * q_m_air_neuf, meaning: the same for the fresh air }
+  C_min: { unit: W/K, eq: 499 and 500, page: 378, is: 'min(C_air_neuf, C_air_rejete)', meaning: 'the smaller of the two. The name is ours' }
+  C_ratio: { unit: '1', eq: '499', page: 378, is: "C_min / max(C_air_neuf, C_air_rejete) if type_echangeur == 'detailed' else 1", meaning: 'detailed: the smaller over the larger, printed C. Equation 501 holds only if this is exactly 1, and Eq. 502 for any other value. The 1 in the other cases is ours and is not used' }
+  NUT: { unit: '1', eq: '500', page: 378, is: "UA / C_min if type_echangeur == 'detailed' else 1", meaning: 'detailed: size of the exchanger against the smaller flow. The 1 in the other cases is ours and is not used' }
+  epsilon_NUT:
+    unit: '1'
+    eq: 501 to 504
+    page: 378
+    is: >
+      ((NUT / (NUT + 1) if C_ratio == 1 else (1 - exp(-(NUT * (1 - C_ratio)))) / (1 - C_ratio * exp(-(NUT * (1 - C_ratio))))) if sens_ecoulement == 'counter'
+      else ((1 - exp(-(NUT * (1 + C_ratio)))) / (1 + C_ratio) if sens_ecoulement == 'parallel'
+      else 1 / (1 / (1 - exp(-NUT)) + C_ratio / (1 - exp(-(NUT * C_ratio))) - 1 / NUT))) if type_echangeur == 'detailed' else 0
+    meaning: 'detailed: efficiency for the smaller flow, printed ε. The name is ours'
+  epsilon_avant_gel:
+    unit: '1'
+    eq: '496, 498 and 505'
+    page: '378, 379'
+    is: "0 if delta_bypass == 1 or type_echangeur == 'none' else (epsilon_t if type_echangeur == 'simplified' else C_min / C_air_neuf * epsilon_NUT)"
+    meaning: 'efficiency before the check for frost, for the fresh air. Printed ε. The name is ours'
+  epsilon_echange: { unit: '1', basis: 'Ours. The sheet has the efficiency before it at all flows', is: epsilon_avant_gel, meaning: 'the same, but not more than the stale air can give. See the reading unequal-flows' }
+  theta_e_ech_min: { unit: degC, eq: '506', page: 379, is: theta_extr3 + (theta_s_ech_rep_LIM - theta_extr3) / epsilon_avant_gel if epsilon_avant_gel > 0 else -T_0, meaning: 'fresh air colder than this would cool the stale air below its limit. See the reading unequal-flows. Page 379 does not use the equation if ε is 0. The −273 °C for that case is ours, so that no air is colder. If the stale air is itself below the limit, the fresh air must be at least as warm as that limit, and the coil warms it that far: the page has no upper limit' }
+  antigel_actif: { unit: '1', eq: '506', page: 379, is: "1 if Aut_ch == 1 and epsilon_echange > 0 and Is_antigel == '1' else 0", meaning: '1 if the coil against frost is ready to work. The name is ours. See the reading frost-without-a-coil' }
+  theta_souf_ag: { unit: degC, eq: 507 and 510, page: 379, is: 'max(theta_an, theta_e_ech_min) if antigel_actif == 1 else theta_an', meaning: 'fresh air where it enters the exchanger, after the coil against frost' }
+  Q_ag: { unit: Wh, eq: 508 and 511, page: 379, is: 'C_pa * q_m_air_neuf * max(0 * theta_an, theta_souf_ag - theta_an) * one_hour if antigel_actif == 1 else 0', meaning: 'heat that the coil against frost asks for in this hour, not negative. Printed Wag, in W, which is the same number for one hour' }
+  epsilon: { unit: '1', eq: '509', page: 379, is: 0 if antigel_actif == 0 and theta_an < theta_e_ech_min else epsilon_echange, meaning: 'efficiency of this hour. See the reading frost-without-a-coil' }
+  W_ech: { unit: W, eq: 496 and 497, page: 378, is: "0 if delta_bypass == 1 or type_echangeur == 'none' else P_ech", meaning: 'electricity of the exchanger. The table has Wh, which is the same number for one hour. See the reading power-of-an-exchanger-in-frost' }
+  theta_souf1: { unit: degC, eq: '512', page: 380, is: theta_souf_ag + epsilon * (theta_extr3 - theta_souf_ag), meaning: fresh air behind the exchanger }
+  omega_souf1: { unit: '1', eq: '514', page: 380, is: we, meaning: 'its humidity, that of the outdoor air. The exchanger passes on no moisture' }
+  T_air_extrait: { unit: degC, eq: '513', page: 380, is: theta_extr3 - epsilon * (theta_extr3 - theta_souf_ag), meaning: 'stale air behind the exchanger, printed θair,rejeté. Table 61 (p. 348) lists it as θair_extrait. See the reading unequal-flows. Page 914 describes the air of a heat pump on extract air differently: see air-of-a-balanced-system of heat-pump-air-source' }
+
+outputs: [delta_bypass, epsilon, W_ech, Q_ag, theta_souf_ag, theta_souf1, omega_souf1, T_air_extrait]
+
+readings:
+  frost-without-a-coil:
+    kind: contradiction
+    question: Does the exchanger stop when it could freeze and no coil prevents that?
+    where: The words before Eq. 509 against the title and the first paragraph of §6.3.3.4.6.4, all on p. 379
+    options:
+      stops:
+        says: Yes, in every season. In that hour nothing warms the fresh air before the supply fan. Outside the heating season this also holds for a unit with a coil, which then rests.
+      never:
+        says: No. The section is only for units with a coil, as its title says.
+        sets:
+          epsilon: epsilon_echange
+      only-in-the-heating-season:
+        says: Yes, but only in the heating season, the only time in which the section is called.
+        sets:
+          epsilon: 0 if Aut_ch == 1 and antigel_actif == 0 and theta_an < theta_e_ech_min else epsilon_echange
+      only-with-a-bypass:
+        says: Yes, but only an exchanger that has a bypass or can stop. Another one goes on in frost.
+        sets:
+          epsilon: "0 if isbypass == '1' and antigel_actif == 0 and theta_an < theta_e_ech_min else epsilon_echange"
+    chosen: stops
+    because: >
+      One sentence names the case: "Si Is_antigel=0 (absence de l’antigel) ou hors période de chauffage effective (Autch,eff(j)=0), on considère alors que lorsqu’un risque de givrage est identifié, l’échangeur est bypassé". Equations 509 to 511 follow from it and would have no use otherwise.
+      Against it, the title is "Prise en compte de la sécurité antigel de l’échangeur (Is_antigel = 1)", and a sentence below it says "L’algorithme n’est appelé qu’au cours de la saison de chauffage effective (Autch,eff(j)=1)". The threshold θeech,min of that test is printed only in the case with a coil (Eq. 506). An exchanger without a bypass cannot be passed, but Eq. 509 has no such condition, and p. 377 limits only its own section to units with a bypass. balanced-ventilation-of-a-dwelling has the same question and weighs more evidence.
+    in_2012: Page 409 lists a balanced unit without a coil against frost. For larger units p. 418 has no check for frost if the coil is absent.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: only-in-the-heating-season
+      against: 'A sentence on page 379 says that this frost calculation is called only during the effective heating season. We let the exchanger stop in every season.'
+  hour-without-air:
+    kind: gap
+    question: What does the exchanger do in an hour in which one of the two flows is 0?
+    where: Eqs. 499, 500 and 505, pp. 378 and 379, which divide by a flow
+    options:
+      as-printed:
+        says: The detailed method has no value for it, so such an hour cannot be calculated.
+        effect: as-printed
+      goes-on:
+        says: It passes no heat, because one of the two airs is missing. Its electricity stays as Eqs. 496 and 497 give it.
+        with: { flows-of-a-balanced-ventilation-unit: { hour-without-air: goes-on } }
+        sets:
+          C_ratio: "C_min / max(C_air_neuf, C_air_rejete) if type_echangeur == 'detailed' and C_min > 0 else 1"
+          NUT: "UA / C_min if type_echangeur == 'detailed' and C_min > 0 else 1"
+          epsilon_avant_gel: "0 if delta_bypass == 1 or type_echangeur == 'none' or C_min == 0 else (epsilon_t if type_echangeur == 'simplified' else C_min / C_air_neuf * epsilon_NUT)"
+    chosen: goes-on
+    because: >
+      Reason B: a division by zero in ordinary use. Outside homes a unit can stand still while nobody is there. Heat goes from one air to the other, so without one of them there is none. With the simplified method the same follows from the limit of the reading unequal-flows if the stale air is missing.
+      It is strange that a rotary exchanger then keeps its electricity, but Eq. 497 has no condition on the flows. A project can give a power of 0 only for all hours.
+    in_2012: Eq. 675 weighs the flows and has the same division.
+    status: No official answer known.
+  unequal-flows:
+    kind: error
+    question: How warm is the stale air behind the exchanger if the two flows are not equal?
+    where: Eq. 513, p. 380, next to Eq. 512, and Eq. 506, p. 379
+    options:
+      as-printed:
+        says: It loses as many kelvins as the fresh air gains.
+        effect: as-printed
+      same-heat:
+        says: It loses as much heat as the fresh air gains, without a limit. The threshold for frost follows from that too.
+        sets:
+          theta_e_ech_min: theta_extr3 + (theta_s_ech_rep_LIM - theta_extr3) * q_m_air_extrait / (epsilon_avant_gel * q_m_air_neuf) if epsilon_avant_gel > 0 else -T_0
+          T_air_extrait: theta_extr3 if epsilon == 0 else theta_extr3 - epsilon * (theta_extr3 - theta_souf_ag) * q_m_air_neuf / q_m_air_extrait
+      same-heat-with-a-limit:
+        says: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters. The threshold for frost, and with it the work of the coil, follow from that too.
+        sets:
+          epsilon_echange: 0 if epsilon_avant_gel == 0 else min(epsilon_avant_gel, q_m_air_extrait / q_m_air_neuf)
+          theta_e_ech_min: theta_extr3 + (theta_s_ech_rep_LIM - theta_extr3) * q_m_air_extrait / (epsilon_echange * q_m_air_neuf) if epsilon_echange > 0 else -T_0
+          T_air_extrait: theta_extr3 if epsilon == 0 else theta_extr3 - epsilon * (theta_extr3 - theta_souf_ag) * q_m_air_neuf / q_m_air_extrait
+    chosen: same-heat-with-a-limit
+    because: >
+      Reason C: as printed, heat appears or disappears in the exchanger if the two mass flows differ. So one of the two equations must give way. Equation 505 (p. 379) refers the efficiency to the flow of fresh air: "l’efficacité ramenée aux écarts de températures". So Eq. 512 for the fresh air stands and Eq. 513 for the stale air does not.
+      Equation 506 is Eq. 513 solved for the limit, so it changes with it. Page 379 says what it is for: the stale air must not leave the exchanger colder than the limit. With equal flows nothing changes. Against it, both equations are explicit.
+      The limit matters for the simplified method only: Eq. 505 already keeps the detailed one below it. No exchanger can cool the stale air below the temperature of the fresh air that enters it.
+      balanced-ventilation-of-a-dwelling makes the same choice.
+    in_2012: Eqs. 675 and 702 weigh the two flows for the stale air in the detailed method. Eq. 676, p. 416, does not for an exchanger with a fixed efficiency.
+    status: Shown from the equations. No official correction known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: same-heat
+      against: 'The sheet gives no limit for an exchanger with a fixed efficiency (Eqs. 512 and 513, p. 380).'
+  efficiency-at-unequal-flows:
+    kind: wording
+    question: Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
+    where: Eq. 505, p. 379, after the last case of the detailed method and without a heading of its own, against Eq. 498, p. 378
+    options:
+      detailed-method-only:
+        says: No. The simplified method uses the efficiency of its documents as it is.
+      both-methods:
+        says: Yes.
+        sets:
+          epsilon_avant_gel: "0 if delta_bypass == 1 or type_echangeur == 'none' or C_min == 0 else C_min / C_air_neuf * (epsilon_t if type_echangeur == 'simplified' else epsilon_NUT)"
+    chosen: detailed-method-only
+    because: Page 378 says that the efficiency of the simplified method "est constante". With Eq. 505 it would change with the flows. That equation also takes the heat capacity flows of Eq. 499, which belongs to the detailed method.
+    in_2012: Page 415 separates the two. Eq. 667 weighs the flows for the detailed method, and Eq. 668 does not for the simplified one.
+    status: Settled by the text. The previous official text agrees.
+  support-for-the-UA-value:
+    kind: gap
+    question: Is a UA value also lowered if no certificate or test supports it?
+    where: Eqs. 396 to 398, pp. 360 and 361, which name only εsaisi, with UAsaisi in Table 61, p. 346, and UA in Eq. 500, p. 378
+    options:
+      as-entered:
+        says: No. The value counts as it is entered.
+      like-an-efficiency:
+        says: Yes, by the same 0.9 or 0.8, without a ceiling.
+        sets:
+          NUT: "UA * (1 if statut_echangeur == 'certified' else (c_justifie if statut_echangeur == 'justified' else c_declare)) / C_min if type_echangeur == 'detailed' and C_min > 0 else 1"
+    chosen: as-entered
+    because: >
+      No equation leads from UAsaisi to UA, and the table defines the status as that of "l’efficacité d’échangeur". Its description names no method. Against it, a value without any support then counts in full, while a declared efficiency never counts for more than half. A lower UA value would be the rule of other sheets for such data, but no page gives it here.
+    status: No official answer known.
+  heating-and-cooling-efficiency:
+    kind: wording
+    question: Has the exchanger one efficiency, or one for heating and one for cooling?
+    where: εmodeCH_saisi, εmodeFR_saisi, idstatut_echangeur_ch and idstatut_echangeur_fr, pp. 360 and 361, against Table 61, p. 346
+    options:
+      one:
+        says: One efficiency with one status, all year.
+      two:
+        says: One for each. No formula changes. The caller then gives the value for the season.
+        effect: elsewhere
+        in: caller
+    chosen: one
+    because: >
+      Table 61 has a single εsaisi, "en mode ventilation seule", and a single status. Equations 396 to 398 use only that εsaisi, and Eq. 498 calls the result constant. The names with CH and FR stand only in the words around the equations.
+    in_2012: Page 412 has one efficiency, with the same three kinds of support.
+    status: Settled by the table and the equations.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: two
+      against: 'The text on pages 360 and 361 names two entered efficiencies and two statuses, one for heating and one for cooling.'
+  flow-of-the-efficiency:
+    kind: gap
+    question: At which flow is the efficiency of the exchanger entered?
+    where: The sentence on the efficiency of the exchanger, p. 360, with εsaisi in Table 61, p. 346
+    options:
+      weekly-mean:
+        says: At the flow of an hour with people, and in a home at the mean flow of the week, which the calculation has in every hour. No formula changes. The caller takes the efficiency at that flow.
+      normal-flow:
+        says: In a home, at the normal flow. No formula changes. The caller takes the efficiency at that flow.
+        effect: elsewhere
+        in: caller
+      high-flow:
+        says: In a home, at the high flow. No formula changes. The caller takes the efficiency at that flow.
+        effect: elsewhere
+        in: caller
+    chosen: weekly-mean
+    because: >
+      Page 360 asks for flows that belong to « la zone neutre en occupation ». Outside homes this is the flow of an hour with people. A home has its weekly mean in every hour (sheet 6.2, Eq. 403, p. 336, « quelle que soit l’occupation », printed there for other systems). Equations 391 to 394 on the same p. 360 take the mean power of the fans over the week, with weights of the same kind (the longest Dugd of its terminals, Eq. 390), and use it "en occupation et inoccupation". And p. 378 uses one efficiency in every hour. Against it, a home never runs at its mean flow, only at the normal and the high one, and p. 360 does not name homes. balanced-ventilation-of-a-dwelling has the same question.
+    status: No official answer known. Read on the same page.
+  power-of-an-exchanger-in-frost:
+    kind: contradiction
+    question: Does a rotary exchanger use electricity in an hour in which it stops because of frost?
+    where: Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
+    options:
+      as-printed:
+        says: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
+      nothing:
+        says: No. It stands still, as with an open bypass.
+        sets:
+          W_ech: "0 if delta_bypass == 1 or type_echangeur == 'none' or antigel_actif == 0 and theta_an < theta_e_ech_min else P_ech"
+    chosen: as-printed
+    because: >
+      Equation 509 changes the efficiency and Eq. 511 the heat of the coil, and neither line mentions Wech. Against it, the text says that the exchanger is
+      bypassed, and Eq. 496 gives a bypassed exchanger no electricity. Plates use none anyway. A judge who saw only the pages chose this too, 62 % sure.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: nothing
+      against: 'Page 379 says that air bypasses the exchanger when it could freeze. Page 378 gives a bypassed exchanger no electricity, and page 377 counts stopping a rotary one as a bypass.'
+  codes-of-the-exchanger:
+    kind: wording
+    question: Which code stands for an exchanger that is given by an efficiency, 0 or 1?
+    where: Eqs. 496 and 498, p. 378, against idniveau_detail_echangeur in Table 61, p. 346
+    options:
+      as-the-equations:
+        says: '1. In the equations type_échangeur is 0 without an exchanger, 1 for the simplified and 2 for the detailed method.'
+      as-the-table:
+        says: '0. In the table 0 is the simplified and 1 the detailed method. This component uses words, so all results are the same.'
+        effect: none
+    chosen: as-the-equations
+    because: The headings on p. 378 explain their codes in words, so the text settles it. The table has another name, and no code for a missing exchanger.
+    in_2012: Pages 414 and 415 have the reverse of the table, 0 for the detailed and 1 for the simplified method.
+    status: Settled by the text.
+  fresh-or-outdoor-air-for-the-bypass:
+    kind: contradiction
+    question: Which temperature must lie above the first setting of the bypass, that of the fresh air at the unit or that outdoors?
+    where: Eq. 494, p. 378, and the conditions on p. 377, against the first sentence of §6.3.3.4.6.2 on that page and θext,bypass in Table 61, p. 345
+    options:
+      fresh-air:
+        says: That of the fresh air at the unit, θan, behind a ground duct or a water loop if there is one.
+      outdoor-air:
+        says: That of the outdoor air. Without a ground duct or a water loop both are the same. Not calculated here, because this component does not know the outdoor temperature.
+        effect: not-calculated
+    chosen: fresh-air
+    because: >
+      Page 377 says « la température d’air neuf » in both conditions, and Eq. 494 prints θan. Against it, the first sentence of the section says that the bypass is steered « en fonction des température extérieure et intérieure ». The table calls the setting an outdoor temperature, and so do the names of the settings.
+    in_2012: Page 413 speaks of the outdoor temperature.
+    status: The conditions and the equation support the choice. No official answer known.
+  exchanger-without-a-bypass:
+    kind: contradiction
+    question: Does the air go past the exchanger while stronger ventilation runs, if the unit has no bypass?
+    where: Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
+    options:
+      always-past-it:
+        says: Yes, by convention. Every exchanger is out of use while the function runs.
+      only-with-a-bypass:
+        says: No. The exchanger then goes on exchanging heat, and warms the fresh air. A coil against frost rests (Eq. 778, p. 469).
+        sets:
+          antigel_actif: "1 if Aut_ch == 1 and epsilon_echange > 0 and Is_antigel == '1' and i_rafnoc_active == 0 else 0"
+          delta_bypass: "1 if isbypass == '1' and (i_rafnoc_active == 1 or Aut_adiab_indirect == 0 and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete)) else 0"
+    chosen: always-past-it
+    because: >
+      Equation 776 has no condition on a bypass, and the sentence above it says « on considère que le by-pass est activé », which is how a convention is worded. Note 2 on p. 356 says the same, for air handling units, of cooling with more air. Page 377 limits only its own section to exchangers that have a bypass or can stop.
+      Against it, Table 61 (p. 346) knows exchangers without a bypass, and in reality those go on warming the fresh air. That is strange, but possible as a convention.
+    status: Page 469 as printed, with p. 356. No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: only-with-a-bypass
+      against: 'Page 377 prints the same rule in a section that applies only to heat exchangers that have a bypass or can stop. Table 61 (page 346) knows exchangers without a bypass, and in reality those go on warming the fresh air.'
+  temperatures-while-the-bypass-is-open:
+    kind: wording
+    question: Do the temperatures still decide about the bypass while stronger ventilation runs?
+    where: Eq. 492 against « Sinon » and Eqs. 494 and 495, pp. 377 and 378, and Eq. 776, p. 469
+    options:
+      do-not-count:
+        says: No. The air goes past the exchanger in every such hour.
+      decide-again:
+        says: Yes. Equations 494 and 495 come after Eq. 492 and replace its value.
+        sets:
+          delta_bypass: "1 if isbypass == '1' and Aut_adiab_indirect == 0 and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) else 0"
+    chosen: do-not-count
+    because: On p. 377 « Sinon » follows the test for indirect evaporative cooling (Eq. 493) and not Eq. 492. Taken in order, Eq. 492 would then have no effect. Equation 776 gives 1 without any test.
+    status: Page 469 settles it.
+
+domain:
+  - { require: q_m_air_neuf >= 0 and q_m_air_extrait >= 0, because: both are given as sizes }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: Aut_adiab_indirect == 0 or Aut_adiab_indirect == 1, because: it says yes or no }
+  - { require: epsilon_saisi >= 0 and epsilon_saisi <= 1, because: 'Table 61 (p. 346) gives these limits' }
+  - { require: UA >= 0, because: 'Table 61 (p. 346) has the lower bound 0' }
+  - { require: "type_echangeur != 'detailed' or UA > 0", because: 'Eq. 504 divides by it. An exchanger that passes no heat is none' }
+  - { require: P_ech >= 0, because: 'Table 61 (p. 346) has the lower bound 0' }
+  - { require: theta_s_ech_rep_LIM >= LIM_min and theta_s_ech_rep_LIM <= LIM_max, because: 'Table 61 (p. 347) gives these limits' }
+  - { require: theta_an > -T_0 and theta_extr3 > -T_0 and theta_i_bypass > -T_0, because: temperatures are above absolute zero }
+
+properties:
+  - name: the fresh air gains as much heat in the exchanger as the stale air loses
+    zero: q_m_air_neuf * (theta_souf1 - theta_souf_ag) - q_m_air_extrait * (theta_extr3 - T_air_extrait)
+  - name: the exchanger brings no air past the two temperatures that enter it
+    true: >
+      T_0 + theta_souf1 >= (T_0 + min(theta_souf_ag, theta_extr3)) * (1 - 0.000000000001) and T_0 + theta_souf1 <= (T_0 + max(theta_souf_ag, theta_extr3)) * (1 + 0.000000000001)
+      and T_0 + T_air_extrait >= (T_0 + min(theta_souf_ag, theta_extr3)) * (1 - 0.000000000001) and T_0 + T_air_extrait <= (T_0 + max(theta_souf_ag, theta_extr3)) * (1 + 0.000000000001)
+  - name: while the exchanger works the stale air stays at or above its limit
+    when: epsilon > 0
+    true: T_0 + T_air_extrait >= (T_0 + theta_s_ech_rep_LIM) * (1 - 0.000000000001)
+  - name: while the coil against frost works the stale air leaves at exactly that limit
+    when: Q_ag > 0
+    zero: T_air_extrait - theta_s_ech_rep_LIM
+  - name: this coil gives the heat that the fresh air gains before the exchanger
+    zero: Q_ag - C_pa * q_m_air_neuf * (theta_souf_ag - theta_an) * one_hour
+  - name: it rests outside the heating season, in a unit without one, with an open bypass and without an exchanger
+    when: "Aut_ch == 0 or Is_antigel == '0' or delta_bypass == 1 or type_echangeur == 'none'"
+    true: Q_ag == 0 and theta_souf_ag == theta_an
+  - name: a unit with this coil never stops its exchanger in the heating season because of frost
+    when: "Aut_ch == 1 and Is_antigel == '1'"
+    zero: epsilon - epsilon_echange
+  - name: otherwise it stops for frost only if the stale air would fall below that limit
+    when: epsilon == 0 and epsilon_echange > 0
+    true: theta_extr3 - epsilon_echange * q_m_air_neuf / q_m_air_extrait * (theta_extr3 - theta_an) < theta_s_ech_rep_LIM
+  - name: a passed exchanger leaves both airs as they were and uses nothing
+    when: "delta_bypass == 1 or type_echangeur == 'none'"
+    true: epsilon == 0 and W_ech == 0 and theta_souf1 == theta_an and T_air_extrait == theta_extr3
+  - name: an exchanger in use has its usual electricity
+    when: "delta_bypass == 0 and type_echangeur != 'none'"
+    zero: W_ech - P_ech
+  - name: while stronger ventilation runs the air goes past every exchanger
+    when: i_rafnoc_active == 1
+    true: delta_bypass == 1
+  - name: while the stale air is cooled by a humidifier it does not
+    when: i_rafnoc_active == 0 and Aut_adiab_indirect == 1
+    true: delta_bypass == 0
+  - name: in other hours an open bypass sends in air that is cooler than the rooms, with both temperatures above their settings
+    when: delta_bypass == 1 and i_rafnoc_active == 0
+    true: >
+      isbypass == '1' and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete)
+      and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete)
+  - name: a bypass opens if the rooms and the fresh air are above the highest setting
+    when: "isbypass == '1' and Aut_adiab_indirect == 0 and theta_i_bypass > max(theta_an, theta_int_bypass_hiver, theta_int_bypass_ete) and theta_an > max(theta_ext_bypass_hiver, theta_ext_bypass_ete)"
+    true: delta_bypass == 1
+  - name: a declared efficiency up to 0.625 counts for four fifths
+    when: statut_echangeur == 'declared' and epsilon_saisi <= 0.625
+    zero: 5 * epsilon_t - 4 * epsilon_saisi
+  - name: and a higher one for exactly half
+    when: statut_echangeur == 'declared' and epsilon_saisi > 0.63
+    zero: 2 * epsilon_t - 1
+  - name: an efficiency from a test counts for a tenth less
+    when: statut_echangeur == 'justified'
+    zero: 10 * epsilon_t - 9 * epsilon_saisi
+  - name: with one efficiency the fresh air gains that share, or all that the stale air can give
+    when: "type_echangeur == 'simplified' and epsilon > 0"
+    zero: epsilon * q_m_air_neuf - min(epsilon_t * q_m_air_neuf, q_m_air_extrait)
+  - name: in a counterflow exchanger the logarithm of the two end differences gives its size
+    when: "type_echangeur == 'detailed' and sens_ecoulement == 'counter' and epsilon > 0 and C_ratio < 0.99 and NUT < 10 and abs(theta_extr3 - theta_souf_ag) > T_0 / 273"
+    zero: "log((T_air_extrait - theta_souf_ag) / (theta_extr3 - theta_souf1)) - (UA / C_air_neuf - UA / C_air_rejete)"
+  - name: in one with flows side by side the difference behind it does
+    when: "type_echangeur == 'detailed' and sens_ecoulement == 'parallel' and epsilon > 0 and NUT < 5 and abs(theta_extr3 - theta_souf_ag) > T_0 / 273"
+    zero: "log((theta_extr3 - theta_souf_ag) / (T_air_extrait - theta_souf1)) - (UA / C_air_neuf + UA / C_air_rejete)"
+  - name: whatever its direction, an exchanger recovers no more than one with airs that flow against each other
+    when: "type_echangeur == 'detailed' and epsilon > 0"
+    true: >
+      epsilon_NUT <= (NUT / (NUT + 1) if abs(C_ratio - 1) < 0.000001 else (1 - exp(-(NUT * (1 - C_ratio)))) / (1 - C_ratio * exp(-(NUT * (1 - C_ratio))))) * (1 + 0.000001)
+  - name: and no less than one with airs side by side
+    when: "type_echangeur == 'detailed' and epsilon > 0"
+    true: epsilon_NUT >= (1 - exp(-(NUT * (1 + C_ratio)))) / (1 + C_ratio) * (1 - 0.00000001)
+  - name: twice the flows and the exchanger give the same air
+    scale: { by: '2', of: [q_m_air_neuf, q_m_air_extrait, UA, P_ech], grows: [W_ech, Q_ag] }
+  - name: the UA value does not count in the simplified method
+    when: type_echangeur != 'detailed'
+    scale: { by: '3', of: [UA] }
+  - name: and the documented efficiency not in the detailed one
+    when: type_echangeur != 'simplified'
+    scale: { by: '1/2', of: [epsilon_saisi] }
+  - name: without a bypass its settings do not count
+    when: isbypass == '0'
+    scale: { by: '3', of: [theta_ext_bypass_hiver, theta_ext_bypass_ete, theta_int_bypass_hiver, theta_int_bypass_ete] }
+  - name: the fresh air keeps its water
+    zero: omega_souf1 - we
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and exponentials. Nothing is rounded. For two flows that differ by less than a millionth, Eq. 502 divides two very small numbers and loses digits

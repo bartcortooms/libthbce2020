@@ -15,7 +15,7 @@ how_to_use: >
   Run it once per hour for each tank, for all the equal boilers that warm this tank together. It is for the boiler QB1 of the maker Qarnot Computing only, for hot water shared by a building and never for the rooms (p. 1672). For the same boiler in a hot water loop see loop-heater-with-computers.
   It is the main heater of the tank. tank-thermostat gives the heat that is asked, and exchanger-of-a-tank-heater the temperature, also for a boiler connected by pipes. Give the nominal power there as P_max, in W, for one boiler.
   Then Q_fou_ecs goes into the tank with tank-zones, or with tank-warmed-through-pipes for a boiler connected by pipes, and Q_cons goes to tank-totals. Q_cef_3_50 is the same electricity for one tank. tank-totals counts it, so do not add it again.
-  The boiler gives only the base (p. 1671). The backup heater is a component of its own, for example joule-generator.
+  The boiler gives only the base and must have a backup heater (p. 1671). That heater is a component of its own, for example joule-generator.
   The boiler loses no heat to the rooms: the page says that the heat of the router and the boards is not recovered (p. 1674), and names no other loss.
   W_non_compte is electricity that no result of the method contains. It is shown so that the balance can be followed. Do not add it to anything.
   The equations have one temperature for all boilers. We keep that also for boilers in a row, one behind the other, although each would warm the water for the next.
@@ -62,7 +62,7 @@ readings:
   factor-of-primary-energy:
     kind: contradiction
     question: Does the electricity of the auxiliaries count 2.3 times?
-    where: Eq. 3151, p. 1675, against Table 397, p. 1674, and Table 333 with Eq. 2426, pp. 1371 and 1372
+    where: Eq. 3151, p. 1675, against Table 397, p. 1674, and Table 333 with Eq. 2488, pp. 1371 and 1377
     options:
       once:
         says: No. It counts as it is. The factor of primary energy comes later, for the whole building.
@@ -73,7 +73,7 @@ readings:
         effect: as-printed
     chosen: once
     because: >
-      Reason A. Table 397 calls the result a consumption in final energy. The factor that turns electricity into primary energy is 2.3 (Table 333), and Eq. 2426 applies it to the final energy of the building. With Eq. 3151 as printed it would count twice, 5.29 in all. Equation 3157 gives the same auxiliaries of the same boiler in a loop without a factor, and calls the result final energy too (p. 1678). Sheet 16.23, which also warms a tank with waste heat, prints Qcons = Paux (Eq. 3372, p. 1835).
+      Reason A. Table 397 calls the result a consumption in final energy. The factor that turns electricity into primary energy is 2.3 (Table 333), and Eq. 2488 (p. 1377) applies it to the final energy of the building. With Eq. 3151 as printed it would count twice, 5.29 in all. Equation 3157 gives the same auxiliaries of the same boiler in a loop without a factor, and calls the result final energy too (p. 1678). Sheet 16.23, which also warms a tank with waste heat, prints Qcons = Paux (Eq. 3372, p. 1835).
       Against it, the factor is printed clearly, and no sentence explains it.
     status: No official answer known. The table and the second half of the sheet support the choice.
     doubt:
@@ -118,7 +118,7 @@ readings:
     chosen: of-one-boiler
     because: >
       Reason A. Table 397 defines Paux_chaudière as the power of the auxiliaries of one boiler, and Table 398 (p. 1676) does so again for the loop. The radiator of the same maker multiplies its standby power by the number of radiators (Eq. 3134, p. 1668), and sheet 8.20 the auxiliaries of a heater that burns fuel by the number of heaters (Eq. 1167, p. 726).
-      Against it, Eq. 3150 prints Paux without the word chaudière, and several boilers may share one router.
+      Against it, Eq. 3150 prints Paux without the word chaudière, and p. 1671 has one computer cabinet at the foot of the building for one or several boilers.
     status: No official answer known. The table supports the choice.
     doubt:
       level: medium
@@ -153,7 +153,7 @@ readings:
     chosen: power-that-is-left
     because: >
       The equation has the power on its left side. Table 398 (p. 1676) allows only a slope of 0 or below and a height of 0 or above, so the line falls as the water gets warmer, as a power does and a loss does not.
-      Against it, the tables call it a function of the loss of power, and Table 397 (p. 1673) also allows a positive slope.
+      Against it, the sentence above the equation says that the loss of power is modelled so, the tables call the line a function of the loss of power, and Table 397 (p. 1673) also allows a positive slope.
     status: The text itself settles it.
   line-without-bounds:
     kind: gap
@@ -228,7 +228,7 @@ readings:
         effect: as-printed
     chosen: nothing
     because: >
-      Pages 674 and 678 switch the heaters for hot water off outside its period, and a heater that is not called gives no results. The radiator of the same maker is treated in the same way outside its season (sheet 16.14).
+      Pages 674 and 678 switch the heaters for hot water off outside its period, and a heater that is not called gives no results. Page 674 says it for hot water made at once, without a tank. We carry it over to the heater of a tank. The radiator of the same maker is treated in the same way outside its season (sheet 16.14).
       It has no effect as long as the heater of a tank is never switched off, which is the chosen option of days-without-hot-water in tank-thermostat. Against it, Eq. 3151 has no condition.
     status: No official answer known.
   standby-as-an-auxiliary:
@@ -248,7 +248,7 @@ readings:
       Against it, p. 659 describes Qcons as the energy without the auxiliaries of the heater.
     status: No official answer known.
   who-pays-for-the-computing:
-    kind: gap
+    kind: wording
     question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
     where: Pages 1674 and 1675, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
     options:
@@ -262,9 +262,9 @@ readings:
     because: >
       Page 1675 says that the heat of the computers must not be counted, and p. 1674 calls their electricity free. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
       Against it, the computers stand in the building, and neither sheet names the other.
-    status: No official answer known.
+    status: 'Pages 1674 and 1675 and Eqs. 2518 to 2527 settle it as printed.'
   cut-off-of-the-internet:
-    kind: gap
+    kind: wording
     question: Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
     where: Page 1675, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
     options:

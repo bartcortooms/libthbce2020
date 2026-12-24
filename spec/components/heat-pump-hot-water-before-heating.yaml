@@ -16,7 +16,7 @@ how_to_use: >
   Such a machine takes its heat from outdoor air, ground water, brine or the soil (Table 148, p. 760). The machine of sheet 16.6 takes it from extracted air, alone or mixed with outdoor air: extract-air-heat-pump-source and extract-air-heat-pump-at-full-load come before this component.
   Then give tau_charge to demand-on-one-of-several-heaters as R_fonctecs. It gives back the part of the hour that is left, and heat-pump-in-an-hour does the heating with that part.
   Add phi_rejet to that of the heating: the sum goes to the source in the next hour (Eq. 1338, p. 821). If the machine did not heat, this value is the sum.
-  Q_cons already contains the power at rest that belongs to the hot water. Never add W_aux_pro to it. If the machine is the backup of a tank, give Q_fou, Q_rest and Q_cons to element-beside-a-backup-heat-pump first (sheet 16.16). For any other tank give Q_fou to tank-zones, and Q_cons and W_aux_pro to tank-totals: see the reading second-result.
+  Q_cons already contains the power at rest that belongs to the hot water. Never add W_aux_pro to it. If the machine is the backup of a tank, give Q_fou, Q_rest and Q_cons to element-beside-a-backup-heat-pump first (sheet 16.16). For any other tank give Q_fou to tank-zones, or to tank-warmed-through-pipes if pipes join the machine and the tank, and Q_cons and W_aux_pro to tank-totals: see the reading second-result.
   The electricity of the pumps or fans at the source comes on top (heat-pump-source-pumps, heat-pump-air-source-fans). The sheet gives no losses to the rooms: see the reading losses-to-the-rooms of heat-pump-in-an-hour.
   The heat pump of a hybrid product (sheet 16.4) has almost no power for hot water in some hours, less than at rest: see the reading full-power-below-the-power-at-rest.
   A machine may cool the rooms too, for example the units of sheet 16.3 (p. 1429), which give heat and cold to the air of the rooms. Enter services three-services then, and run demand-on-a-machine-that-cools and heat-pump-in-an-hour for cooling in the time that is left. After hot water, cooling loses a quarter of an hour more, in which the machine changes over: heat-pump-in-an-hour takes it off (Eq. 1294, p. 814). If the same machine was bought without cooling, see the reading three-services-without-cooling of heat-pump-performance-table.
@@ -120,7 +120,10 @@ readings:
         effect: not-calculated
     chosen: compressor-alone
     because: >
-      Eq. 1300 (p. 816) gives the power of the compressor at full load, and Eq. 1301 multiplies it by the load. Page 817 says that partial load has no effect here, so there is no cost of starts. The other ways of working leave the power at rest out of Eq. 1333 too. The difference is small: with 40 W at rest, at most 40 W for each machine.
+      Eq. 1300 (p. 816) gives the power of the compressor at full load, and Eq. 1301 multiplies it by the load. Page 817 says that partial load has no
+      effect here, so there is no cost of starts. The other ways of working leave the power at rest out of Eq. 1333 too. The difference is small: with 40 W
+      at rest, at most 40 W for each machine. Page 809 says outright that hot water is calculated without the corrections for part load, and that Deq and
+      Dfou0 are not defined for it. So Eq. 1302 cannot be applied.
     status: No official answer known.
   full-power-below-the-power-at-rest:
     kind: error
@@ -143,12 +146,17 @@ readings:
         effect: not-calculated
     chosen: nothing
     because: >
-      This departs from Eq. 1300, because it gives an impossible quantity: a compressor cannot give electricity back. With 1 W at full load, 1.65 W of heat and 20 W at rest the source would give 20.65 W. So the difference stops at 0. Normally only the table of a hybrid heat pump has such powers: there 1 W stands for a heat pump that is out of use for hot water. Another machine has its power at rest inside its full power.
-      At most the power at rest is at stake, and only in the heat that the source gives. With the full power the balance would close to the last watt-hour, but for every other machine the power at rest stays out of it too.
-      The electricity stays the power of the table, for the part of the hour in which the machine makes hot water (see the reading electricity-for-a-part-of-the-hour), also where that is less than it uses at rest. While only hot water is in season the power at rest of the other part comes on top (Eq. 1322, p. 818).
+      This departs from Eq. 1300, because it gives an impossible quantity: a compressor cannot give electricity back. With 1 W at full load, 1.65 W of heat
+      and 20 W at rest the source would give 20.65 W. So the difference stops at 0. Normally only the table of a hybrid heat pump has such powers: there 1 W
+      stands for a heat pump that is out of use for hot water. Another machine has its power at rest inside its full power. At most the power at rest is at
+      stake, and only in the heat that the source gives. With the full power the balance would close to the last watt-hour, but for every other machine the
+      power at rest stays out of it too. The electricity stays the power of the table, for the part of the hour in which the machine makes hot water (see
+      the reading electricity-for-a-part-of-the-hour), also where that is less than it uses at rest. While only hot water is in season the power at rest of
+      the other part comes on top (Eq. 1322, p. 818). Page 818 replaces Eq. 1300 for hot water by Eqs. 1319 to 1323, which subtract nothing. So the question
+      is open only for the heat from the source (Eq. 1333, p. 820).
     status: Shown from the equation. No official answer known.
   time-that-hot-water-takes:
-    kind: gap
+    kind: wording
     question: Which part of the hour is gone for the heating?
     where: R_fonct,ecs and Rat_Fonct_ECS on pp. 753 and 813, which have no equation, with R_puis_dispo on p. 749
     options:
@@ -158,8 +166,11 @@ readings:
         says: The text does not say. The heating of this hour cannot be calculated.
         effect: not-calculated
     chosen: the-load
-    because: Hot water is made at full power (p. 817), so the load is the time. Figure 139 (p. 818) draws the time of the hot water in the hour, with the heating after it, and p. 811 describes the load for hot water in the same way.
-    status: No official answer known. The figure agrees with the choice.
+    because: >
+      Hot water is made at full power (p. 817), so the load is the time. Figure 139 (p. 818) draws the time of the hot water in the hour, with the heating
+      after it, and p. 811 describes the load for hot water in the same way. Page 1747 prints Rfonct_ECS = LR, and p. 1558 Rpuis_dispo = 1 − LR. Both stand
+      in the sheet of one product, and the quantities are those of sheet 8.23.
+    status: 'Pages 1558 and 1747 settle it.'
   second-result:
     kind: contradiction
     question: Does W_aux_pro hold the power at rest of the whole hour, and is it added to the electricity?
@@ -215,7 +226,7 @@ readings:
     because: >
       Page 819 gives the power at rest of such a machine to the cooling in the cooling season, and writes that iECS_seule is false (« faux ») then. The lines on p. 675 look at the heating season only. They were written for every heater, and p. 819 for this machine.
       Page 819 also says that this power counts once for all services. While only the cooling is in season it is called in every hour in which hot water leaves time (p. 676), and its run has this power for that time: see the reading power-at-rest-beside-hot-water of heat-pump-in-an-hour. With 1 here the same power would count twice.
-      Against it, the lines on pp. 675, 678 and 685 are the only ones that calculate the indicator, and the first case on p. 819 speaks of hot water outside the heating season without naming the cooling season. For a machine that does not cool the two options are the same.
+      Against it, the lines on pp. 675, 678 and 685 are the only ones that calculate the indicator for a machine with several services (p. 683 sets it to 1 for heaters in turn that only make hot water), p. 687 takes Autch = 0 to mean the same as idecs_seule = 1, and the first case on p. 819 speaks of hot water outside the heating season without naming the cooling season. For a machine that does not cool the two options are the same.
     status: No official answer known. Two judges who saw only the pages chose this apart from each other, 72 and 62 % sure.
     doubt:
       level: medium

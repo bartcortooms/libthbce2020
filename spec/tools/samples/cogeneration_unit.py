@@ -99,6 +99,7 @@ NAMED = {
     'all-of-the-fuel-used-with-the-burner': {**ROOMS, 'theta_aval_ch': '70', 'eta_el_sup100': '25', 'Q_req_ch': '20000'},
     'no-electricity-at-all': {**EXACT, 'eta_el_sup0': '0', 'eta_el_sup100': '0', 'Pw_aux_sup0': '0', 'Pw_aux_sup100': '0', 'Pw_aux_veille': '0', 'phi_thstab_30': '0', 'Q_req_ch': '8000'},
     'refused-no-machine': {**BOTH, 'R_dim': '0'},
+    'refused-half-a-machine': {**BOTH, 'R_dim': '1.5'},
     'refused-engine-without-power': {**BOTH, 'P_th_sup0': '0', 'P_th_chp_min': '0'},
     'refused-burner-without-power': {**BOTH, 'P_th_sup100': '10'},
     'refused-least-power-above-full-power': {**BOTH, 'P_th_chp_min': '10.1'},

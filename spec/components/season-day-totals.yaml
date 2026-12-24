@@ -190,7 +190,7 @@ readings:
       The text does not say which of the two hours to drop. If hleg marks the end of an hour, drop the one at the start, and if it marks the start, drop the one at the end: both give the
       time from nine to nine, which is what the sums say. For eight-to-eight speaks that this sheet runs before all other calculations of the group (p. 80), so the hour of the test has no need yet. That holds only if hleg marks the end. See the reading start-or-end-of-the-hour of legal-time.
     in_2012: 'Its sums run over whole days, and the test is made at the first step of the day (pp. 84 to 91).'
-    status: The number of hours is settled by the text. Which hour drops out is not.
+    status: 'The text gives the number of hours, and not which hour drops out. No official answer known.'
   calendar-days:
     kind: contradiction
     question: Does a day run from nine to nine or from midnight to midnight?

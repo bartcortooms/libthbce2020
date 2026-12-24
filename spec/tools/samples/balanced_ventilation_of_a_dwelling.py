@@ -29,7 +29,7 @@ def draw(rng):
                 epsilon_saisi=rng.choice(['0', '0.5', pick(rng, 0.3, 1, 2), pick(rng, 0.3, 1, 2)]),
                 statut_echangeur=rng.choice(['declared', 'justified', 'certified']), P_ech=rng.choice(['0', pick(rng, 1, 20)]), theta_s_ech_rep_LIM=rng.choice(['5', '0', '-5', pick(rng, -10, 10)]),
                 isbypass=rng.choice(['0', '1', '1']), theta_ext_bypass_hiver=pick(rng, 5, 18), theta_ext_bypass_ete=pick(rng, 5, 18), theta_int_bypass_hiver=pick(rng, 18, 26), theta_int_bypass_ete=pick(rng, 18, 26),
-                Aut_ch=rng.choice(['0', '1']), b_et=rng.choice(['0', '1', pick(rng, 0, 1, 2)]), theta_ext=rng.choice([pick(rng, -15, 38), pick(rng, 8, 24)]), we=pick(rng, 0, 0.016, 4))
+                Aut_ch=rng.choice(['0', '1']), b_et=rng.choice(['0', '1', pick(rng, 0, 1, 2), pick(rng, -1, 2, 2)]), theta_ext=rng.choice([pick(rng, -15, 38), pick(rng, 8, 24)]), we=pick(rng, 0, 0.016, 4))
 
 
 KITCHEN = {'q_spec_souffle': '0', 'q_souffle_cond': '0', 'A_cond_souffle': '0', 'theta_i_fin': '22', 'omega_i_fin': '0.011'}
@@ -108,8 +108,9 @@ NAMED = {
     'refused-limit-below-the-table': unit({}, theta_s_ech_rep_LIM='-10.5'),
     'refused-limit-above-the-table': unit({}, theta_s_ech_rep_LIM='10.5'),
     'refused-half-a-season': unit({}, Aut_ch='0.5'),
-    'refused-negative-b': unit({}, b_et='-0.1'),
-    'refused-b-above-1': unit({}, b_et='1.1'),
+    'buffer-space-cooled-below-outdoors': unit({}, b_et='1.4'),
+    'buffer-space-warmed-by-the-sun': unit({}, b_et='-0.3'),
+    'refused-ducts-below-absolute-zero': unit({}, b_et='30'),
     'refused-outdoors-below-absolute-zero': unit({}, theta_ext='-274', epsilon_saisi='1'),
     'refused-outdoors-at-absolute-zero': unit({}, theta_ext='-273'),
     'refused-rooms-below-absolute-zero': unit({'theta_i_fin': '-274'}),
@@ -128,6 +129,7 @@ AT_THE_LIMIT = {
     'domain: sum_over(group, q_repris_cond) < 0 -> sum_over(group, q_repris_cond) <= 0': 'Refused either way: Eq. 472 divides by the flow.',
     'domain: sum_over(group, q_souffle_cond) > 0 -> sum_over(group, q_souffle_cond) >= 0': 'Refused either way: Eq. 570 divides by the flow.',
     'domain: count(terminal) > 0 -> count(terminal) >= 0': 'Refused either way: there is no largest of nothing.',
+    'domain: theta_lnc > -T_0 -> theta_lnc >= -T_0': 'The temperature is a sum of two products, so rounding decides at the limit itself, and a test there would not be fair.',
     'domain: theta_i_fin > -T_0 -> theta_i_fin >= -T_0': 'Refused either way: the density divides by the temperature in kelvins.',
     'domain: omega_i_fin > -(M_w / M_a) -> omega_i_fin >= -(M_w / M_a)': 'Refused either way: the density divides by 0.',
     'domain: we > -(M_w / M_a) -> we >= -(M_w / M_a)': 'Refused either way: the density divides by 0.',

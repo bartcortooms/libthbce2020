@@ -1,6 +1,6 @@
 id: tank-draw-through-a-coil
 title: Heat that a coil for hot water takes from a tank of heating water
-version: 0.2.0
+version: 0.2.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -87,6 +87,19 @@ equations:
 outputs: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil]
 
 readings:
+  pass-that-the-rest-belongs-to:
+    kind: contradiction
+    question: Under which pass stands the heat that a pass leaves missing, its own or the next one?
+    where: 'Eq. 1940, p. 1145, against Eq. 1862, p. 1123, with Eq. 1796, p. 1106'
+    options:
+      its-own:
+        says: 'Under its own. The next pass takes it from there.'
+      the-next:
+        says: 'Under the next one, as sheet 9.11 prints for the same coil. If Eq. 1796 then holds as well, each rest is taken one pass too late, and the second pass finds none.'
+        effect: not-calculated
+    chosen: its-own
+    because: 'Eq. 1796 takes the rest of the pass before, so that pass must hold it. Eq. 1899 (p. 1137), for an exchanger beside the tank, also gives the rest the number of its own pass. If Eq. 1862 means the heat that the next pass is asked for, both give the same.'
+    status: The equations settle it together. No official answer known.
   water-warmer-than-the-tank:
     kind: error
     question: Can the water leave a zone warmer than the zone itself?
@@ -108,7 +121,7 @@ readings:
       For one draw in a house this happens with coils above about 40 kW. The limit changes nothing below. The exact formula, 1 − exp(−NUT), would change every tank, and nothing on the page asks for it.
     status: Conservation of energy and the direction of heat. No official answer known.
   number-of-passes:
-    kind: gap
+    kind: wording
     question: After how many passes does the hour end if heat is still missing?
     where: §9.12.3.3.4.1, pp. 1143 to 1145, with Figure 190, p. 1129, and p. 1159, against Eq. 1905, p. 1137
     options:
@@ -121,9 +134,9 @@ readings:
     chosen: four
     because: >
       Page 1159 describes the loop for every kind of tank, and allows no more than Nb_iter,vp passes. Equation 1905, for an exchanger beside the tank, lists the ends of the loop without that one. Figure 190 shows the end of the loop as pass Nb_iter_vp, and that is 4 for a tank with one heater (Eq. 1950, p. 1157). Four passes give at most 8 °C of the tank in one hour: 1.9 kWh for 200 L. A larger demand stays owed for the next hour.
-    status: No official answer known.
+    status: 'Eq. 1950 and p. 1159 settle it together: the limit holds « quel que soit le type d’assemblage ».'
   heat-carried-from-pass-to-pass:
-    kind: gap
+    kind: wording
     question: Does the next pass start from what the last one left, and who sets its temperatures?
     where: Eqs. 1932 and 1940, pp. 1144 and 1145, with p. 1129
     options:

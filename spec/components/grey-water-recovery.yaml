@@ -29,7 +29,7 @@ how_to_use: >
   Several showers can share one exchanger. Such an exchanger with its showers is a unit here (index u). Describe identical units once and give their number. A house with one exchanger under its only shower has one unit with
   Nb_echangeurs = 1, Nb_relies = 1 and Nb_non_relies = 0. Baths count as showers (p. 1248).
   Table 299 numbers the positions: 0 is taps-and-heater, 1 is heater, 2 is taps. Figure 205 (p. 1241) sends the preheated temperature back to the needs for positions 0 and 1. That is a slip: p. 1247 and the formulas need it for 0 and 2.
-  Left out: one exchanger for several groups (Type 0, p. 1242, Eqs. 2201 to 2211), and the pump that lifts the waste water, which is in grey-water-lift-pump.
+  For one exchanger that several groups share (Type 0, p. 1242, Eqs. 2201 to 2211), grey-water-recovery-of-several-groups comes after this component. Left out: the pump that lifts the waste water, which is in grey-water-lift-pump.
   The titles on p. 1266 give the numbers of the two types the other way round. The lines under them agree with p. 1242: 0 is several groups, 1 is one group.
   Page 1241 admits only exchangers that need no cleaning or are easy to clean. Nothing here can check that.
   Pages 1057 to 1066 print the calculation of the volumes and needs a second time (Eqs. 1695 to 1728), with the same mistakes. A search of the text of 2012 for this kind of recovery found nothing. Only the reading share-of-the-showers has an entry for it.

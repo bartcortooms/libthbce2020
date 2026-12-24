@@ -122,7 +122,7 @@ readings:
       would_choose: entered-value
       against: 'Eq. 1009 (p. 671) gives the heater one constant temperature, entered by the user, when hot water is made while it is used. It makes no exception for substations in the flats.'
   main-pipes-without-a-flow:
-    kind: gap
+    kind: wording
     question: Do the main pipes lose heat in an hour in which no water flows at all?
     where: Eq. 2883, p. 1540, against Eqs. 2885 and 2888, pp. 1540 and 1541
     options:
@@ -138,7 +138,7 @@ readings:
       The condition on the flow stands only at the pipes to the modules. Mod_pertes, the factor that could stop the losses of the main pipes, is always 1 (Eq. 2875, p. 1538). So the network stays warm all year. Against it, water that stands still cools down.
       The case needs an hour without a draw, exchangers that are not kept warm, and a smallest flow of 0.
     in_2012: Eq. 981, p. 589, has no condition on the flow either.
-    status: No official answer known.
+    status: 'Eqs. 2875 and 2883 settle it as printed.'
   heating-or-hot-water:
     kind: wording
     question: Does the generation supply this heat as heating or as hot water?
@@ -161,7 +161,7 @@ readings:
       would_choose: heating-when-rooms-are-heated
       against: 'Page 1541 sends the results to the heating mode of the generation if there are needs for heating to cover. It does not say that needs met through other pipes are left out.'
   shares-of-the-groups:
-    kind: gap
+    kind: wording
     question: How are the losses and the electricity of the shared pipes divided among the groups?
     where: Table of inputs, p. 1527, with Eqs. 2883 and 2889, pp. 1540 and 1541
     options:
@@ -172,8 +172,10 @@ readings:
         effect: not-calculated
     chosen: by-floor-area
     because: >
-      The sheet lists the floor area of the group among its inputs and uses it nowhere. The sheet on shared hot water pipes has the same input with the same description, and divides the electricity by it (Eqs. 1737 and 1750, pp. 1078 and 1081). recovered-losses divides the heat in that way too. A building with one group has nothing to divide.
-    status: No official answer known.
+      The sheet lists the floor area of the group among its inputs and uses it nowhere. The sheet on shared hot water pipes has the same input with the same
+      description, and divides the electricity by it (Eqs. 1737 and 1750, pp. 1078 and 1081). recovered-losses divides the heat in that way too. A building
+      with one group has nothing to divide. Page 1338 divides the losses of what serves several groups « aux proratas des surfaces utiles ».
+    status: 'Page 1338 settles it for the losses. For the electricity we follow the sheet on shared hot water pipes.'
   short-pipes-without-a-flow:
     kind: contradiction
     question: Do the pipes to the modules lose heat in an hour in which water flows only through the valve at the top of the riser?

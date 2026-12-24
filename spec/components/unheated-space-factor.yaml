@@ -143,7 +143,7 @@ readings:
       would_choose: left-out
       against: 'Page 21 describes the heat loss of the space as the loss to the outside, and its air flow as air from outside. A wall to another unheated space is neither.'
   default-air-in-formula-4:
-    kind: gap
+    kind: wording
     question: May the default air loss of Table 6 be used in the calculation?
     where: Formula 7, p. 21, with §1.5.2.2, p. 26
     options:
@@ -156,9 +156,9 @@ readings:
     because: >
       Page 26 says that these values "doivent être utilisées" if none is calculated, without limiting their use, and Formula 7 takes exactly this quantity. Against it, the section is about default values of b as a whole.
       No formula changes.
-    status: No official answer known.
+    status: 'Page 26 settles it: the values « doivent être utilisées » if none is calculated.'
   several-groups:
-    kind: gap
+    kind: wording
     question: Does a space that touches several groups of rooms have one factor or one for each group?
     where: The line on Diu, p. 21, "du volume chauffé", with Annexe III, p. 118
     options:
@@ -171,7 +171,7 @@ readings:
     chosen: one
     because: >
       Annexe III defines the space at the level of the building and adds up the conductances to all groups (Eq. 107, p. 123). A space has one temperature. With one group at a time, D_iu is too small and each factor too high. No formula changes.
-    status: No official answer known.
+    status: 'Page 118 of Annexe III settles it: the space is defined at the level of the building.'
   exactly-12-degrees:
     kind: contradiction
     question: Is a space heated to exactly 12 °C an unheated space?
@@ -234,11 +234,12 @@ readings:
         in: caller
     chosen: left-out
     because: >
-      Page 21 speaks of the loss "vers l'extérieur" and of walls to the outside or to another unheated space, and names no ground. The simplified formula for the same spaces, on p. 240, excludes floors on the ground in so many words. Against it,
-      leaving it out makes the space look warmer than it is. It can also change the row of the default tables. No formula changes.
+      Page 21 speaks of the loss "vers l'extérieur" and of walls to the outside or to another unheated space, and names no ground. The simplified formula
+      for the same spaces, on p. 240, excludes floors on the ground in so many words. Against it, leaving it out makes the space look warmer than it is. It
+      can also change the row of the default tables. No formula changes. Annexe III adds the floor of a glazed space to its losses (Eq. 115, p. 125).
     status: No official answer known.
   crawl-space-or-basement:
-    kind: gap
+    kind: wording
     question: Does this factor apply to a crawl space or an unheated basement?
     where: §1.4.1, p. 19, with §1.4.2 and §1.4.3, p. 20, against §1.5.1, p. 21
     options:
@@ -252,9 +253,9 @@ readings:
     because: >
       Pages 19 and 20 set 1 for walls and bridges beside them, and the transmittance Ue of such a floor already takes the space below into account (definition on p. 8). A factor on top would count it twice.
       Against it, both places speak of indicators of the envelope and not of the hourly calculation, and p. 21 speaks of any unheated space. No formula changes.
-    status: No official answer known.
+    status: 'Pages 19 and 20 settle it: b = 1.'
   resistance-instead:
-    kind: gap
+    kind: contradiction
     question: May the resistance Ru of an uninsulated attic or garage replace the factor?
     where: §4.3.1.1.1.4, pp. 239 and 240, with the note on p. 21
     options:
@@ -267,9 +268,11 @@ readings:
         effect: not-calculated
     chosen: factor
     because: >
-      Page 239 calls the resistance a simplified way for both kinds of space and refers to this section as the more detailed one. Page 21 calls it approximate. Annexe III (p. 124) asks for the factor. Never use both: the space would count twice. Page 239 adds that
-      Ru does not enter the intrinsic properties of the floor below an attic.
-    status: Both ways are official. The choice is the project's.
+      Page 239 calls the resistance a simplified way for both kinds of space and refers to this section as the more detailed one. Page 21 calls it
+      approximate. Annexe III (p. 124) asks for the factor. Never use both: the space would count twice. Page 239 adds that Ru does not enter the intrinsic
+      properties of the floor below an attic. Page 236 allows the resistance outright for an attic that is not in use, « sans passer par un calcul de b ».
+      This component holds the other way.
+    status: 'Both ways are official. The choice is the project’s.'
     doubt:
       level: medium
       sign: outvoted

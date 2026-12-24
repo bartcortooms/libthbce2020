@@ -1,0 +1,10254 @@
+{
+ "component": "active-supply-air-of-an-air-handling-unit",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "type 3, heat need in two of three groups (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     5200,
+     2600,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 7800,
+    "theta_bouches": 22.907826639227984,
+    "theta_souf_CHFR": 23.026478262589173,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-02",
+   "origin": "independent-reading",
+   "why": "type 3, all groups (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     5200,
+     2600,
+     1500
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9300,
+    "theta_bouches": 23.739086510265775,
+    "theta_souf_CHFR": 23.86988643585987,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "type 3, only a reported need: 583 gives the neutral air again (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 18.58527530983148,
+    "theta_souf_CHFR": 18.640755761581545,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-04",
+   "origin": "independent-reading",
+   "why": "as t3-heat-report-only (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 18.58527530983148,
+    "theta_souf_CHFR": 18.640755761581545,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-05",
+   "origin": "independent-reading",
+   "why": "type 3 with both: the report changes nothing (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     5200,
+     2600,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 7800,
+    "theta_bouches": 22.907826639227984,
+    "theta_souf_CHFR": 23.026478262589173,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "air behind the fan warmer than needed: 599 limits at 0 (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     150,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 22.4,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 150,
+    "theta_bouches": 18.668401296935258,
+    "theta_souf_CHFR": 18.725096578908616,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "air above 60 C, seventh hour: message (597) (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     52000,
+     34000,
+     15000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 6
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 101000,
+    "theta_bouches": 74.55677329304264,
+    "theta_souf_CHFR": 75.43023942847516,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "as t3-heat-all (heating)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     5200,
+     2600,
+     1500
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     18.7,
+     18.5,
+     18.4
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     15.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9300,
+    "theta_bouches": 23.774998727756767,
+    "theta_souf_CHFR": 23.906323486182487,
+    "P_ZN": -2922.14729
+   }
+  },
+  {
+   "id": "reader-09",
+   "origin": "independent-reading",
+   "why": "type 3 cooling, with drying (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -7000,
+     -4200,
+     -900
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -12100,
+    "theta_bouches": 18.767432543935602,
+    "theta_souf_CHFR": 18.62487437391188,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-10",
+   "origin": "independent-reading",
+   "why": "type 3 cooling, air already drier than the coil surface (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -7000,
+     -4200,
+     -900
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0071,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -12100,
+    "theta_bouches": 18.7161643914492,
+    "theta_souf_CHFR": 18.572856971963276,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-11",
+   "origin": "independent-reading",
+   "why": "type 3, only a reported cooling need (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 25.40837552710427,
+    "theta_souf_CHFR": 25.362870258684374,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-12",
+   "origin": "independent-reading",
+   "why": "coil surface 26 C above the air behind the fan 25.1 C: BP limited at 1 (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -7000,
+     -4200,
+     -900
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -12100,
+    "theta_bouches": 18.767432543935602,
+    "theta_souf_CHFR": 18.62487437391188,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-13",
+   "origin": "independent-reading",
+   "why": "coil surface equal to the air behind the fan: 606 divides by 0 (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -7000,
+     -4200,
+     -900
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -12100,
+    "theta_bouches": 18.767432543935602,
+    "theta_souf_CHFR": 18.62487437391188,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-14",
+   "origin": "independent-reading",
+   "why": "air to be colder than the coil surface: BP below 0, more drying than the whole stream (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -24000,
+     -13000,
+     -7000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -44000,
+    "theta_bouches": 1.259491951945478,
+    "theta_souf_CHFR": 0.8610670413298477,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-15",
+   "origin": "independent-reading",
+   "why": "as t3-cool-colder-than-coil (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -24000,
+     -13000,
+     -7000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -44000,
+    "theta_bouches": 1.259491951945478,
+    "theta_souf_CHFR": 0.8610670413298477,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-16",
+   "origin": "independent-reading",
+   "why": "air behind the fan colder than needed: 603 limits at 0, 612 (cooling)",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -500,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3,
+     24.9
+    ],
+    "T_air_souffle": [
+     25.3,
+     25.4,
+     25.5
+    ],
+    "omega_air_souffle": 0.011,
+    "q_m_sou_spec_ZN": [
+     0.85,
+     0.565,
+     0.32
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0.33
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0.35
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.3
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     6
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1,
+     27.9
+    ],
+    "theta_souf2": 20,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -500,
+    "theta_bouches": 25.133956395568372,
+    "theta_souf_CHFR": 25.084440676668983,
+    "P_ZN": -586.433295
+   }
+  },
+  {
+   "id": "reader-17",
+   "origin": "independent-reading",
+   "why": "type 4, share below 1, two groups (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3846802894015123,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-18",
+   "origin": "independent-reading",
+   "why": "need in one group, both supplied (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     4000,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.17096901751178326,
+    "Q_besoin": 4000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-19",
+   "origin": "independent-reading",
+   "why": "share above 1: 583, share 1 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     18000,
+     11000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 29000,
+    "theta_bouches": 38.81478594964408,
+    "theta_souf_CHFR": 39.15353597727464,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-20",
+   "origin": "independent-reading",
+   "why": "need chosen near the greatest: continuity of 583 and 586 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     14500,
+     9180
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 23680,
+    "theta_bouches": 35.193292541473454,
+    "theta_souf_CHFR": 35.48129052488152,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-21",
+   "origin": "independent-reading",
+   "why": "reported need with a small need: share 1 at nominal temperature gives more than the need (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-22",
+   "origin": "independent-reading",
+   "why": "as t4-heat-report-and-need (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9000,
+    "theta_bouches": 25.20014907682216,
+    "theta_souf_CHFR": 25.348101945721552,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-23",
+   "origin": "independent-reading",
+   "why": "only a reported need, type 4 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-24",
+   "origin": "independent-reading",
+   "why": "as t4-heat-report-only (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-25",
+   "origin": "independent-reading",
+   "why": "as t4-heat-report-only (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 19.073562484052292,
+    "theta_souf_CHFR": 19.13565663152266,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-26",
+   "origin": "independent-reading",
+   "why": "reported need and share above 1 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "Q_sys": [
+     18000,
+     11000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 29000,
+    "theta_bouches": 38.81478594964408,
+    "theta_souf_CHFR": 39.15353597727464,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-27",
+   "origin": "independent-reading",
+   "why": "as t4-heat-share-below-1 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3853356538878932,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-28",
+   "origin": "independent-reading",
+   "why": "as t4-heat-share-above-1 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     18000,
+     11000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature",
+    "one-temperature-for-all-ducts": "exact"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 29000,
+    "theta_bouches": 38.81478594964408,
+    "theta_souf_CHFR": 39.153516419685076,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-29",
+   "origin": "independent-reading",
+   "why": "one group with long bare ducts: 595 is not the inverse (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     2,
+     260
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3846802894015123,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 39.48469707693627,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-30",
+   "origin": "independent-reading",
+   "why": "as t4-heat-ducts-very-different (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     2,
+     260
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature",
+    "one-temperature-for-all-ducts": "exact"
+   },
+   "expect": {
+    "tau": 0.3846802894015123,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 38.40570471928771,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-31",
+   "origin": "independent-reading",
+   "why": "third group without supply outlets, only extraction (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     17.4
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8,
+     17
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.25
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     0
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     13.2
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3755228811339566,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-32",
+   "origin": "independent-reading",
+   "why": "as t4-heat-group-without-outlets (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6,
+     17.4
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8,
+     17
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62,
+     -0.25
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9,
+     0
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3,
+     13.2
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3853356538878932,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-33",
+   "origin": "independent-reading",
+   "why": "nominal 18 C below the rooms: greatest heat not positive, taken as share above 1 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     19.8,
+     19.5
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 18,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9000,
+    "theta_bouches": 26.021406442587473,
+    "theta_souf_CHFR": 26.18086851099316,
+    "P_ZN": -146.234304
+   }
+  },
+  {
+   "id": "reader-34",
+   "origin": "independent-reading",
+   "why": "wheel stopped by the bypass in the second calculation (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3846802894015123,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-35",
+   "origin": "independent-reading",
+   "why": "as t4-heat-exchanger-differs (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3846802894015123,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-36",
+   "origin": "independent-reading",
+   "why": "as t4-heat-exchanger-differs-2 (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     2000,
+     900
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.12395253769604285,
+    "Q_besoin": 2900,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-37",
+   "origin": "independent-reading",
+   "why": "wheel running only in the second calculation (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     2000,
+     900
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.12395253769604285,
+    "Q_besoin": 2900,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-38",
+   "origin": "independent-reading",
+   "why": "pump of the ground water loop in both parts of the hour (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     3000
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.3846802894015123,
+    "Q_besoin": 9000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -1352.667312
+   }
+  },
+  {
+   "id": "reader-39",
+   "origin": "independent-reading",
+   "why": "type 4 cooling with drying (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.4817482258806974,
+    "Q_besoin": -8000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-40",
+   "origin": "independent-reading",
+   "why": "as t4-cool-share-below-1 (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature",
+    "cold-of-the-first-calculation": "as-printed"
+   },
+   "expect": {
+    "tau": 0.427515944466846,
+    "Q_besoin": -8000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-41",
+   "origin": "independent-reading",
+   "why": "share above 1: 584 (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -13000,
+     -8000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -21000,
+    "theta_bouches": 11.037784214033419,
+    "theta_souf_CHFR": 10.79026180269698,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-42",
+   "origin": "independent-reading",
+   "why": "as t4-cool-share-above-1 (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -13000,
+     -8000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature",
+    "cold-of-the-first-calculation": "as-printed"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -21000,
+    "theta_bouches": 11.037784214033419,
+    "theta_souf_CHFR": 10.79026180269698,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-43",
+   "origin": "independent-reading",
+   "why": "share between the two signs of 592 (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -9500,
+     -6700
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.9755401574084122,
+    "Q_besoin": -16200,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-44",
+   "origin": "independent-reading",
+   "why": "as t4-cool-near-1 (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -9500,
+     -6700
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature",
+    "cold-of-the-first-calculation": "as-printed"
+   },
+   "expect": {
+    "tau": 0.8657197875453632,
+    "Q_besoin": -16200,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-45",
+   "origin": "independent-reading",
+   "why": "air behind the fan makes outlets colder than nominal without cooling (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -3000,
+     -1500
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 12.3,
+    "omega_souf2": 0.0078,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.24101149702517627,
+    "Q_besoin": -4500,
+    "theta_bouches": 12.526642587637674,
+    "theta_souf_CHFR": 12.299985216631754,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-46",
+   "origin": "independent-reading",
+   "why": "as t4-cool-already-colder (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -3000,
+     -1500
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 12.3,
+    "omega_souf2": 0.0078,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature",
+    "one-temperature-for-all-ducts": "exact"
+   },
+   "expect": {
+    "tau": 0.24101149702517627,
+    "Q_besoin": -4500,
+    "theta_bouches": 12.526642587637674,
+    "theta_souf_CHFR": 12.3,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-47",
+   "origin": "independent-reading",
+   "why": "as before with unequal ducts: 595 sets a coil load where none is needed, or 603 limits it (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -3000,
+     -1500
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     5,
+     120
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 12.3,
+    "omega_souf2": 0.0078,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.2625313038219856,
+    "Q_besoin": -4500,
+    "theta_bouches": 13.564762112702224,
+    "theta_souf_CHFR": 12.14870064476344,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-48",
+   "origin": "independent-reading",
+   "why": "type 4 cooling without drying (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.007,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.485614947714906,
+    "Q_besoin": -8000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-49",
+   "origin": "independent-reading",
+   "why": "reported cooling need with a small need (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -8000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-50",
+   "origin": "independent-reading",
+   "why": "as t4-cool-report-and-need (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -8000,
+    "theta_bouches": 19.802104574159074,
+    "theta_souf_CHFR": 19.677406402539216,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-51",
+   "origin": "independent-reading",
+   "why": "only a reported cooling need (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-52",
+   "origin": "independent-reading",
+   "why": "as t4-cool-report-only (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "Q_sys": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-53",
+   "origin": "independent-reading",
+   "why": "share above 1 and air colder than the coil surface (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -19000,
+     -12500
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -31500,
+    "theta_bouches": 3.9589100770088526,
+    "theta_souf_CHFR": 3.6121834720551753,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-54",
+   "origin": "independent-reading",
+   "why": "as t4-cool-colder-than-coil (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -19000,
+     -12500
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -31500,
+    "theta_bouches": 3.9589100770088526,
+    "theta_souf_CHFR": 3.6121834720551753,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-55",
+   "origin": "independent-reading",
+   "why": "indirect evaporation running, pump in both parts (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 22.6,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.4817482258806974,
+    "Q_besoin": -8000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-56",
+   "origin": "independent-reading",
+   "why": "pump of the ground water loop, cooling (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     -5000,
+     -3000
+    ],
+    "theta_i_moy": [
+     25.6,
+     26.3
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.8
+    ],
+    "omega_air_souffle": 0.0118,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     28.4,
+     29.1
+    ],
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.4817482258806974,
+    "Q_besoin": -8000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.793990436989267,
+    "P_ZN": -1053.28385
+   }
+  },
+  {
+   "id": "reader-57",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     6000,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     25.5
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.28837730220368074,
+    "Q_besoin": 6000,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -2491.060748
+   }
+  },
+  {
+   "id": "reader-58",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     0,
+     -2500
+    ],
+    "theta_i_moy": [
+     20.3,
+     25.5
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.24660962675782797,
+    "Q_besoin": -2500,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.990992632560733,
+    "P_ZN": -2491.060748
+   }
+  },
+  {
+   "id": "reader-59",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (heating)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     2500,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     25.5
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "theta_nom": 35,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.12015720925153364,
+    "Q_besoin": 2500,
+    "theta_bouches": 35,
+    "theta_souf_CHFR": 35.28528915848225,
+    "P_ZN": -2491.060748
+   }
+  },
+  {
+   "id": "reader-60",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (cooling)",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "Q_sys": [
+     0,
+     -7000
+    ],
+    "theta_i_moy": [
+     20.3,
+     25.5
+    ],
+    "T_air_souffle": [
+     17.1,
+     16.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.25,
+     0.19
+    ],
+    "q_m_sou_spec_g": [
+     0.87,
+     0.575
+    ],
+    "q_m_sou_cond_g": [
+     0.9,
+     0.6
+    ],
+    "q_m_rep_cond_g": [
+     -0.8,
+     -0.62
+    ],
+    "H_cond_sou_ext": [
+     12,
+     9
+    ],
+    "theta_lnc": [
+     14.9,
+     14.3
+    ],
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "theta_nom": 14,
+    "trop_chaud_1": 2
+   },
+   "readings": {
+    "mean-of-the-rooms": "by-the-air-drawn-out",
+    "small-need-and-energy-left-over": "whole-hour-at-the-nominal-temperature"
+   },
+   "expect": {
+    "tau": 0.6905069549219184,
+    "Q_besoin": -7000,
+    "theta_bouches": 14,
+    "theta_souf_CHFR": 13.990992632560733,
+    "P_ZN": -2491.060748
+   }
+  },
+  {
+   "id": "reader-61",
+   "origin": "independent-reading",
+   "why": "warmer than the nominal temperature but below 60 degrees: not counted",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     9000.0
+    ],
+    "theta_i_moy": [
+     19.7
+    ],
+    "T_air_souffle": [
+     15.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.143
+    ],
+    "q_m_sou_spec_g": [
+     0.318
+    ],
+    "q_m_sou_cond_g": [
+     0.331
+    ],
+    "q_m_rep_cond_g": [
+     -0.322
+    ],
+    "H_cond_sou_ext": [
+     0.0
+    ],
+    "theta_lnc": [
+     8.4
+    ],
+    "theta_souf2": 16.9,
+    "omega_souf2": 0.0057,
+    "theta_nom": 35.0,
+    "trop_chaud_1": 2
+   },
+   "expect": {
+    "tau": 1.0,
+    "theta_souf_CHFR": 45.79218103009823,
+    "trop_chaud": 0
+   }
+  },
+  {
+   "id": "reader-62",
+   "origin": "independent-reading",
+   "why": "above 60 degrees with 4 hours counted before",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     15200.0
+    ],
+    "theta_i_moy": [
+     19.7
+    ],
+    "T_air_souffle": [
+     15.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.143
+    ],
+    "q_m_sou_spec_g": [
+     0.318
+    ],
+    "q_m_sou_cond_g": [
+     0.331
+    ],
+    "q_m_rep_cond_g": [
+     -0.322
+    ],
+    "H_cond_sou_ext": [
+     0.0
+    ],
+    "theta_lnc": [
+     8.4
+    ],
+    "theta_souf2": 16.9,
+    "omega_souf2": 0.0057,
+    "theta_nom": 35.0,
+    "trop_chaud_1": 4
+   },
+   "expect": {
+    "tau": 1.0,
+    "theta_souf_CHFR": 64.97386217314872,
+    "trop_chaud": 5
+   }
+  },
+  {
+   "id": "reader-63",
+   "origin": "independent-reading",
+   "why": "above 60 degrees with none before; variable flow, load above 1",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     14700.0
+    ],
+    "theta_i_moy": [
+     20.3
+    ],
+    "T_air_souffle": [
+     15.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.143
+    ],
+    "q_m_sou_spec_g": [
+     0.318
+    ],
+    "q_m_sou_cond_g": [
+     0.331
+    ],
+    "q_m_rep_cond_g": [
+     -0.322
+    ],
+    "H_cond_sou_ext": [
+     0.0
+    ],
+    "theta_lnc": [
+     8.4
+    ],
+    "theta_souf2": 16.9,
+    "omega_souf2": 0.0057,
+    "theta_nom": 35.0,
+    "trop_chaud_1": 0
+   },
+   "expect": {
+    "tau": 1.0,
+    "theta_souf_CHFR": 63.75738396928372,
+    "trop_chaud": 1
+   }
+  },
+  {
+   "id": "reader-64",
+   "origin": "independent-reading",
+   "why": "below 60 degrees with 4 hours counted before: starts again at 0",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     4100.0
+    ],
+    "theta_i_moy": [
+     20.9
+    ],
+    "T_air_souffle": [
+     15.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.143
+    ],
+    "q_m_sou_spec_g": [
+     0.318
+    ],
+    "q_m_sou_cond_g": [
+     0.331
+    ],
+    "q_m_rep_cond_g": [
+     -0.322
+    ],
+    "H_cond_sou_ext": [
+     0.0
+    ],
+    "theta_lnc": [
+     8.4
+    ],
+    "theta_souf2": 16.9,
+    "omega_souf2": 0.0057,
+    "theta_nom": 35.0,
+    "trop_chaud_1": 4
+   },
+   "expect": {
+    "tau": 1.0,
+    "theta_souf_CHFR": 31.293328419481636,
+    "trop_chaud": 0
+   }
+  },
+  {
+   "id": "reader-65",
+   "origin": "independent-reading",
+   "why": "variable flow that works for a part of the hour",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "Q_sys": [
+     2350.0
+    ],
+    "theta_i_moy": [
+     19.2
+    ],
+    "T_air_souffle": [
+     15.8
+    ],
+    "omega_air_souffle": 0.0052,
+    "q_m_sou_spec_ZN": [
+     0.143
+    ],
+    "q_m_sou_spec_g": [
+     0.318
+    ],
+    "q_m_sou_cond_g": [
+     0.331
+    ],
+    "q_m_rep_cond_g": [
+     -0.322
+    ],
+    "H_cond_sou_ext": [
+     0.0
+    ],
+    "theta_lnc": [
+     8.4
+    ],
+    "theta_souf2": 16.9,
+    "omega_souf2": 0.0057,
+    "theta_nom": 35.0,
+    "trop_chaud_1": 1
+   },
+   "expect": {
+    "tau": 0.41959042365495075,
+    "theta_souf_CHFR": 35.0,
+    "trop_chaud": 0
+   }
+  },
+  {
+   "id": "heats-for-a-part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000,
+     500
+    ],
+    "theta_i_moy": [
+     20.5,
+     18
+    ],
+    "T_air_souffle": [
+     17,
+     16.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     9,
+     14
+    ]
+   },
+   "expect": {
+    "tau": 0.18814126269557083,
+    "Q_besoin": 3500,
+    "theta_bouches": 32,
+    "theta_souf_CHFR": 32.254136351163545,
+    "P_ZN": -1228.3315,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 19.785714285714285,
+    "C_souf": 1422.491,
+    "theta_besoin": 21.382679398323084,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 17.912154643187787,
+    "theta_choisi": 32,
+    "P_sys_max": 18603.043,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "heats-for-the-whole-hour",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     30000,
+     500
+    ],
+    "theta_i_moy": [
+     20.5,
+     18
+    ],
+    "T_air_souffle": [
+     17,
+     16.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     9,
+     14
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 30500,
+    "theta_bouches": 40.36346732597956,
+    "theta_souf_CHFR": 40.71632856987634,
+    "P_ZN": -1228.3315,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 19.785714285714285,
+    "C_souf": 1422.491,
+    "theta_besoin": 40.36346732597956,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 17.912154643187787,
+    "theta_choisi": 32,
+    "P_sys_max": 18603.043,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "cools-for-a-part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 23,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -3500,
+     -600
+    ],
+    "theta_i_moy": [
+     25.5,
+     24
+    ],
+    "T_air_souffle": [
+     22,
+     22.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     29,
+     27
+    ]
+   },
+   "expect": {
+    "tau": 0.30971036415518,
+    "Q_besoin": -4100,
+    "theta_bouches": 15,
+    "theta_souf_CHFR": 14.841684810709245,
+    "P_ZN": -1230.258,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 25.071428571428573,
+    "C_souf": 1436.582,
+    "theta_besoin": 21.3610535284446,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 23.063137807384546,
+    "theta_choisi": 15,
+    "P_sys_max": -13238.175,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "cools-for-the-whole-hour",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 23,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -30000,
+     -600
+    ],
+    "theta_i_moy": [
+     25.5,
+     24
+    ],
+    "T_air_souffle": [
+     22,
+     22.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     29,
+     27
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -30600,
+    "theta_bouches": 2.9144907843756918,
+    "theta_souf_CHFR": 2.613514596430382,
+    "P_ZN": -1230.258,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 25.071428571428573,
+    "C_souf": 1436.582,
+    "theta_besoin": 2.9144907843756918,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 23.063137807384546,
+    "theta_choisi": 15,
+    "P_sys_max": -13238.175,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "fresh-air-colder-than-the-nominal-air",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 11,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -3500,
+     -600
+    ],
+    "theta_i_moy": [
+     25.5,
+     24
+    ],
+    "T_air_souffle": [
+     22,
+     22.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     29,
+     27
+    ]
+   },
+   "expect": {
+    "tau": 0.2193371799448381,
+    "Q_besoin": -4100,
+    "theta_bouches": 11.203136130682859,
+    "theta_souf_CHFR": 11.000001614238565,
+    "P_ZN": -1230.258,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 25.071428571428573,
+    "C_souf": 1436.582,
+    "theta_besoin": 21.3610535284446,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 11.203136130682859,
+    "theta_choisi": 11.203136130682859,
+    "P_sys_max": -18692.68129111136,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "constant-flow-that-heats",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000,
+     500
+    ],
+    "theta_i_moy": [
+     20.5,
+     18
+    ],
+    "T_air_souffle": [
+     17,
+     16.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     9,
+     14
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3500,
+    "theta_bouches": 21.382679398323084,
+    "theta_souf_CHFR": 21.51148569238712,
+    "P_ZN": -1228.3315,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 19.785714285714285,
+    "C_souf": 1422.491,
+    "theta_besoin": 21.382679398323084,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 17.912154643187787,
+    "theta_choisi": 32,
+    "P_sys_max": 18603.043,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "constant-flow-that-cools",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 23,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -3500,
+     -600
+    ],
+    "theta_i_moy": [
+     25.5,
+     24
+    ],
+    "T_air_souffle": [
+     22,
+     22.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     29,
+     27
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -4100,
+    "theta_bouches": 21.3610535284446,
+    "theta_souf_CHFR": 21.27782613501517,
+    "P_ZN": -1230.258,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 25.071428571428573,
+    "C_souf": 1436.582,
+    "theta_besoin": 21.3610535284446,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 23.063137807384546,
+    "theta_choisi": 15,
+    "P_sys_max": -13238.175,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "only-heat-left-over",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 19.450945559585264,
+    "theta_souf_CHFR": 19.572681505627948,
+    "P_ZN": -1065.9075,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 19.450945559585264,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 32,
+    "P_sys_max": 12750.655,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "heat-left-over-and-a-small-need",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000,
+     500
+    ],
+    "theta_i_moy": [
+     20.5,
+     18
+    ],
+    "T_air_souffle": [
+     17,
+     16.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     9,
+     14
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3500,
+    "theta_bouches": 21.382679398323084,
+    "theta_souf_CHFR": 21.51148569238712,
+    "P_ZN": -1228.3315,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 19.785714285714285,
+    "C_souf": 1422.491,
+    "theta_besoin": 21.382679398323084,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 17.912154643187787,
+    "theta_choisi": 32,
+    "P_sys_max": 18603.043,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "heat-left-over-and-a-large-need",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     30000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 30000,
+    "theta_bouches": 48.97661566927313,
+    "theta_souf_CHFR": 49.44227603467616,
+    "P_ZN": -1065.9075,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 48.97661566927313,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 32,
+    "P_sys_max": 12750.655,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "only-cold-left-over",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 23,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     25.5
+    ],
+    "T_air_souffle": [
+     22
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     29
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 24.450936284876185,
+    "theta_souf_CHFR": 24.39794734030541,
+    "P_ZN": -1076.47575,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 25.5,
+    "C_souf": 1026.13,
+    "theta_besoin": 24.450936284876185,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 23.0690851867492,
+    "theta_choisi": 15,
+    "P_sys_max": -9697.88925,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "cold-left-over-and-a-small-need",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 23,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -3500,
+     -600
+    ],
+    "theta_i_moy": [
+     25.5,
+     24
+    ],
+    "T_air_souffle": [
+     22,
+     22.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0.4
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     29,
+     27
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -4100,
+    "theta_bouches": 21.3610535284446,
+    "theta_souf_CHFR": 21.27782613501517,
+    "P_ZN": -1230.258,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.4,
+    "q_m_sou_cond": 1.44,
+    "theta_i_unite": 25.071428571428573,
+    "C_souf": 1436.582,
+    "theta_besoin": 21.3610535284446,
+    "expH": [
+     0.9884858022084669,
+     0.9879507925109308
+    ],
+    "theta_sans_batterie": 23.063137807384546,
+    "theta_choisi": 15,
+    "P_sys_max": -13238.175,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "nominal-air-colder-than-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3000,
+    "theta_bouches": 22.40351257055405,
+    "theta_souf_CHFR": 22.559640958532768,
+    "P_ZN": -1065.9075,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 22.40351257055405,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 15,
+    "P_sys_max": -4522.45,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "nominal-air-that-brings-nothing-more",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 20.5,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3000,
+    "theta_bouches": 23.452567010968785,
+    "theta_souf_CHFR": 23.620915119548485,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 23.452567010968785,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 20.5,
+    "P_sys_max": 0,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "nominal-air-warmer-than-the-rooms-while-it-cools",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 30,
+    "omega_souf2": 0.011,
+    "theta_nom": 29,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -3500
+    ],
+    "theta_i_moy": [
+     25.5
+    ],
+    "T_air_souffle": [
+     20
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     29
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -3500,
+    "theta_bouches": 20.440597438920996,
+    "theta_souf_CHFR": 20.340894788821796,
+    "P_ZN": -1691.60475,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 25.5,
+    "C_souf": 1026.13,
+    "theta_besoin": 20.440597438920996,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 29.988485802208466,
+    "theta_choisi": 29,
+    "P_sys_max": 5283.05975,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "group-without-inlets",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000,
+     0
+    ],
+    "theta_i_moy": [
+     20.5,
+     20.5
+    ],
+    "T_air_souffle": [
+     17,
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12,
+     12
+    ],
+    "theta_lnc": [
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "tau": 0.23528203060940792,
+    "Q_besoin": 3000,
+    "theta_bouches": 32,
+    "theta_souf_CHFR": 32.26791133328732,
+    "P_ZN": -1065.9075,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 22.40351257055405,
+    "expH": [
+     0.9884858022084669,
+     1
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 32,
+    "P_sys_max": 12750.655,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "hotter-than-the-coil-can-make-it",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     60000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 60000,
+    "theta_bouches": 78.502285778961,
+    "theta_souf_CHFR": 79.31187056372438,
+    "P_ZN": -1065.9075,
+    "trop_chaud": 7
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 78.502285778961,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 32,
+    "P_sys_max": 12750.655,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "no-longer-too-hot",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": {
+    "tau": 0.23528203060940792,
+    "Q_besoin": 3000,
+    "theta_bouches": 32,
+    "theta_souf_CHFR": 32.26791133328732,
+    "P_ZN": -1065.9075,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1,
+    "q_m_sou_cond": 1.03,
+    "theta_i_unite": 20.5,
+    "C_souf": 1016.065,
+    "theta_besoin": 22.40351257055405,
+    "expH": [
+     0.9884858022084669
+    ],
+    "theta_sans_batterie": 17.896372219876202,
+    "theta_choisi": 32,
+    "P_sys_max": 12750.655,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [],
+    "theta_i_moy": [],
+    "T_air_souffle": [],
+    "q_m_sou_spec_ZN": [],
+    "q_m_sou_spec_g": [],
+    "q_m_sou_cond_g": [],
+    "q_m_rep_cond_g": [],
+    "H_cond_sou_ext": [],
+    "theta_lnc": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-energy-left-over-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0.5,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -1
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-cold",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0105,
+    "theta_souf2": 23,
+    "omega_souf2": 0.011,
+    "theta_nom": 15,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     1
+    ],
+    "theta_i_moy": [
+     25.5
+    ],
+    "T_air_souffle": [
+     22
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     29
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-first-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     -0.1
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000,
+     500
+    ],
+    "theta_i_moy": [
+     20.5,
+     18
+    ],
+    "T_air_souffle": [
+     17,
+     16.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1,
+     -0.1
+    ],
+    "q_m_sou_cond_g": [
+     1.03,
+     0.41
+    ],
+    "q_m_rep_cond_g": [
+     -0.9,
+     -0.5
+    ],
+    "H_cond_sou_ext": [
+     12,
+     5
+    ],
+    "theta_lnc": [
+     9,
+     14
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-air-in-the-group-than-at-the-fan",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1.2
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-extraction",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     0.1
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-air",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     -1
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-far-too-dry",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": -1,
+    "theta_nom": 32,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-count",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 18,
+    "omega_souf2": 0.0055,
+    "theta_nom": 32,
+    "trop_chaud_1": -1,
+    "Q_sys": [
+     3000
+    ],
+    "theta_i_moy": [
+     20.5
+    ],
+    "T_air_souffle": [
+     17
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3
+    ],
+    "q_m_sou_spec_g": [
+     1
+    ],
+    "q_m_sou_cond_g": [
+     1.03
+    ],
+    "q_m_rep_cond_g": [
+     -0.9
+    ],
+    "H_cond_sou_ext": [
+     12
+    ],
+    "theta_lnc": [
+     9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0137,
+    "theta_souf2": 19.4,
+    "omega_souf2": 0.0124,
+    "theta_nom": 45,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     9792,
+     2540
+    ],
+    "theta_i_moy": [
+     20.5,
+     18.3
+    ],
+    "T_air_souffle": [
+     17,
+     11.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0.1599,
+     1.713
+    ],
+    "q_m_sou_spec_g": [
+     0.50635,
+     1.62735
+    ],
+    "q_m_sou_cond_g": [
+     0.533,
+     1.713
+    ],
+    "q_m_rep_cond_g": [
+     -0.162,
+     -0.499
+    ],
+    "H_cond_sou_ext": [
+     22.4,
+     14.1
+    ],
+    "theta_lnc": [
+     19.2,
+     18.1
+    ]
+   },
+   "expect": {
+    "tau": 0.1765012866654574,
+    "Q_besoin": 12332,
+    "theta_bouches": 45,
+    "theta_souf_CHFR": 45.429748880132834,
+    "P_ZN": -12410.74385925,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.1337,
+    "q_m_sou_cond": 2.246,
+    "theta_i_unite": 18.822083704363312,
+    "C_souf": 2194.9201204,
+    "theta_besoin": 18.786208203237717,
+    "expH": [
+     0.9590849628763579,
+     0.9918513012221122
+    ],
+    "theta_sans_batterie": 19.389978681983145,
+    "theta_choisi": 45,
+    "P_sys_max": 69869.17904669,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0098,
+    "theta_souf2": 12.1,
+    "omega_souf2": 0.0104,
+    "theta_nom": 33.8,
+    "trop_chaud_1": 5,
+    "Q_sys": [
+     0,
+     1288
+    ],
+    "theta_i_moy": [
+     21.5,
+     21.2
+    ],
+    "T_air_souffle": [
+     21.5,
+     9
+    ],
+    "q_m_sou_spec_ZN": [
+     0.2913,
+     0.2868
+    ],
+    "q_m_sou_spec_g": [
+     0.971,
+     0.9082
+    ],
+    "q_m_sou_cond_g": [
+     0.971,
+     0.956
+    ],
+    "q_m_rep_cond_g": [
+     -2.313,
+     -2.891
+    ],
+    "H_cond_sou_ext": [
+     37.2,
+     9.1
+    ],
+    "theta_lnc": [
+     19.3,
+     11.2
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 1288,
+    "theta_bouches": 20.163726146396712,
+    "theta_souf_CHFR": 20.22289747982335,
+    "P_ZN": -3582.70410864,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.8792,
+    "q_m_sou_cond": 1.927,
+    "theta_i_unite": 21.355012771392083,
+    "C_souf": 1926.2401344,
+    "theta_besoin": 20.163726146396712,
+    "expH": [
+     0.9626334968413123,
+     0.9905825682806836
+    ],
+    "theta_sans_batterie": 12.23136167028112,
+    "theta_choisi": 33.8,
+    "P_sys_max": 27554.73798048,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0129,
+    "theta_souf2": 23.4,
+    "omega_souf2": 0.0075,
+    "theta_nom": 27.1,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     11340,
+     10459,
+     4736
+    ],
+    "theta_i_moy": [
+     21.1,
+     20.3,
+     16.2
+    ],
+    "T_air_souffle": [
+     12.1,
+     17.1,
+     22.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0.727,
+     0.3144
+    ],
+    "q_m_sou_spec_g": [
+     1.19605,
+     0.727,
+     0.9956
+    ],
+    "q_m_sou_cond_g": [
+     1.259,
+     0.727,
+     1.048
+    ],
+    "q_m_rep_cond_g": [
+     -2.084,
+     -1.304,
+     -1.27
+    ],
+    "H_cond_sou_ext": [
+     6.1,
+     30.6,
+     0
+    ],
+    "theta_lnc": [
+     4.6,
+     14.7,
+     6.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 26535,
+    "theta_bouches": 28.036219241940653,
+    "theta_souf_CHFR": 28.21971010316183,
+    "P_ZN": -323.54370368,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.91865,
+    "q_m_sou_cond": 3.034,
+    "theta_i_unite": 19.22925839000908,
+    "C_souf": 2976.22037125,
+    "theta_besoin": 28.036219241940653,
+    "expH": [
+     0.9951953615166014,
+     0.9590234560153021,
+     1
+    ],
+    "theta_sans_batterie": 23.277094761951194,
+    "theta_choisi": 27.1,
+    "P_sys_max": 23748.60522018,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.012,
+    "theta_souf2": 18.9,
+    "omega_souf2": 0.0113,
+    "theta_nom": 15.8,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     -9844
+    ],
+    "theta_i_moy": [
+     27.5
+    ],
+    "T_air_souffle": [
+     22.8
+    ],
+    "q_m_sou_spec_ZN": [
+     1.69
+    ],
+    "q_m_sou_spec_g": [
+     1.69
+    ],
+    "q_m_sou_cond_g": [
+     1.69
+    ],
+    "q_m_rep_cond_g": [
+     -2.493
+    ],
+    "H_cond_sou_ext": [
+     0
+    ],
+    "theta_lnc": [
+     24
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -9844,
+    "theta_bouches": 17.120646695796918,
+    "theta_souf_CHFR": 17.120646695796918,
+    "P_ZN": -8165.08628,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.69,
+    "q_m_sou_cond": 1.69,
+    "theta_i_unite": 27.5,
+    "C_souf": 1735.08751,
+    "theta_besoin": 17.120646695796918,
+    "expH": [
+     1
+    ],
+    "theta_sans_batterie": 18.9,
+    "theta_choisi": 15.8,
+    "P_sys_max": -12135.437587,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0084,
+    "theta_souf2": 8.4,
+    "omega_souf2": 0.0076,
+    "theta_nom": 34.2,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     0,
+     10670
+    ],
+    "theta_i_moy": [
+     21.2,
+     15
+    ],
+    "T_air_souffle": [
+     13,
+     21.9
+    ],
+    "q_m_sou_spec_ZN": [
+     1.934,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.8373,
+     1.47725
+    ],
+    "q_m_sou_cond_g": [
+     1.934,
+     1.555
+    ],
+    "q_m_rep_cond_g": [
+     -2.955,
+     -0.635
+    ],
+    "H_cond_sou_ext": [
+     24.5,
+     0
+    ],
+    "theta_lnc": [
+     10.5,
+     12.7
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 10670,
+    "theta_bouches": 16.801579045412634,
+    "theta_souf_CHFR": 16.84584336741588,
+    "P_ZN": -16197.7342736,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.31455,
+    "q_m_sou_cond": 3.489,
+    "theta_i_unite": 18.436744052737176,
+    "C_souf": 3380.5360614,
+    "theta_besoin": 16.801579045412634,
+    "expH": [
+     0.9874864630958344,
+     1
+    ],
+    "theta_sans_batterie": 8.414566488616389,
+    "theta_choisi": 34.2,
+    "P_sys_max": 69485.9894484,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.01,
+    "theta_souf2": 21,
+    "omega_souf2": 0.007,
+    "theta_nom": 17.7,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     -5081,
+     0
+    ],
+    "theta_i_moy": [
+     27.3,
+     24.8
+    ],
+    "T_air_souffle": [
+     28.9,
+     24
+    ],
+    "q_m_sou_spec_ZN": [
+     1.464,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.464,
+     0.2014
+    ],
+    "q_m_sou_cond_g": [
+     1.464,
+     0.212
+    ],
+    "q_m_rep_cond_g": [
+     -0.321,
+     -2.029
+    ],
+    "H_cond_sou_ext": [
+     17.5,
+     0
+    ],
+    "theta_lnc": [
+     27.3,
+     24.7
+    ]
+   },
+   "expect": {
+    "tau": 0.27956105384890717,
+    "Q_besoin": -5081,
+    "theta_bouches": 17.7,
+    "theta_souf_CHFR": 17.599764850788098,
+    "P_ZN": 2399.32032,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.6654,
+    "q_m_sou_cond": 1.676,
+    "theta_i_unite": 26.997670229374325,
+    "C_souf": 1696.726174,
+    "theta_besoin": 25.417167894293353,
+    "expH": [
+     0.988188056892609,
+     1
+    ],
+    "theta_sans_batterie": 21.06500233512416,
+    "theta_choisi": 17.7,
+    "P_sys_max": -18174.9207554,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0088,
+    "theta_souf2": 31.2,
+    "omega_souf2": 0.0135,
+    "theta_nom": 23.9,
+    "trop_chaud_1": 5,
+    "Q_sys": [
+     -4557,
+     -6346,
+     0
+    ],
+    "theta_i_moy": [
+     25.5,
+     25.4,
+     23.6
+    ],
+    "T_air_souffle": [
+     15.8,
+     23.6,
+     14.8
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0,
+     2.006
+    ],
+    "q_m_sou_spec_g": [
+     2.0881,
+     1.453,
+     2.006
+    ],
+    "q_m_sou_cond_g": [
+     2.198,
+     1.453,
+     2.006
+    ],
+    "q_m_rep_cond_g": [
+     -0.92,
+     -0.767,
+     -2.926
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     0
+    ],
+    "theta_lnc": [
+     28.8,
+     23.5,
+     26.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -10903,
+    "theta_bouches": 19.723939021183323,
+    "theta_souf_CHFR": 19.723939021183323,
+    "P_ZN": -18042.9974912,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 5.5471,
+    "q_m_sou_cond": 5.657,
+    "theta_i_unite": 24.78670837013935,
+    "C_souf": 5717.4237055,
+    "theta_besoin": 19.723939021183323,
+    "expH": [
+     1,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 31.2,
+    "theta_choisi": 23.9,
+    "P_sys_max": 12973.3100359,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0085,
+    "theta_souf2": 25.3,
+    "omega_souf2": 0.0093,
+    "theta_nom": 21.9,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     -7462,
+     -988
+    ],
+    "theta_i_moy": [
+     22.3,
+     22
+    ],
+    "T_air_souffle": [
+     23.4,
+     23.1
+    ],
+    "q_m_sou_spec_ZN": [
+     0.4944,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.648,
+     1.26065
+    ],
+    "q_m_sou_cond_g": [
+     1.648,
+     1.327
+    ],
+    "q_m_rep_cond_g": [
+     -0.095,
+     -2.247
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     19.2,
+     25.4
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -8450,
+    "theta_bouches": 19.516922143217894,
+    "theta_souf_CHFR": 19.516922143217894,
+    "P_ZN": 555.5624712,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.90865,
+    "q_m_sou_cond": 2.975,
+    "theta_i_unite": 22.16997576195142,
+    "C_souf": 2975.60421435,
+    "theta_besoin": 19.516922143217894,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 25.3,
+    "theta_choisi": 21.9,
+    "P_sys_max": -1358.903486235,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0094,
+    "theta_souf2": 15.2,
+    "omega_souf2": 0.0111,
+    "theta_nom": 43.6,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     9250
+    ],
+    "theta_i_moy": [
+     16.1
+    ],
+    "T_air_souffle": [
+     16.7
+    ],
+    "q_m_sou_spec_ZN": [
+     0.079
+    ],
+    "q_m_sou_spec_g": [
+     0.079
+    ],
+    "q_m_sou_cond_g": [
+     0.079
+    ],
+    "q_m_rep_cond_g": [
+     -2.843
+    ],
+    "H_cond_sou_ext": [
+     30.8
+    ],
+    "theta_lnc": [
+     16.7
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9250,
+    "theta_bouches": 130.78482694357055,
+    "theta_souf_CHFR": 184.78846137691949,
+    "P_ZN": 48.4997748,
+    "trop_chaud": 2
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.079,
+    "q_m_sou_cond": 0.079,
+    "theta_i_unite": 16.1,
+    "C_souf": 81.078727,
+    "theta_besoin": 130.78482694357055,
+    "expH": [
+     0.6787189674355347
+    ],
+    "theta_sans_batterie": 15.681921548846699,
+    "theta_choisi": 43.6,
+    "P_sys_max": 2181.1652177,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0084,
+    "theta_souf2": 22.2,
+    "omega_souf2": 0.0113,
+    "theta_nom": 22.4,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     11684
+    ],
+    "theta_i_moy": [
+     20
+    ],
+    "T_air_souffle": [
+     8.5
+    ],
+    "q_m_sou_spec_ZN": [
+     1.903
+    ],
+    "q_m_sou_spec_g": [
+     1.80785
+    ],
+    "q_m_sou_cond_g": [
+     1.903
+    ],
+    "q_m_rep_cond_g": [
+     -1.674
+    ],
+    "H_cond_sou_ext": [
+     7
+    ],
+    "theta_lnc": [
+     17
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 11684,
+    "theta_bouches": 14.252291838512596,
+    "theta_souf_CHFR": 14.242226552790344,
+    "P_ZN": -22352.215534,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.80785,
+    "q_m_sou_cond": 1.903,
+    "theta_i_unite": 20,
+    "C_souf": 1856.08163015,
+    "theta_besoin": 14.252291838512596,
+    "expH": [
+     0.9963502129834355
+    ],
+    "theta_sans_batterie": 22.181021107513864,
+    "theta_choisi": 22.4,
+    "P_sys_max": 26806.81144636,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0054,
+    "theta_souf2": 15.2,
+    "omega_souf2": 0.0062,
+    "theta_nom": 36.2,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     7414
+    ],
+    "theta_i_moy": [
+     20.2
+    ],
+    "T_air_souffle": [
+     20.1
+    ],
+    "q_m_sou_spec_ZN": [
+     1.754
+    ],
+    "q_m_sou_spec_g": [
+     1.754
+    ],
+    "q_m_sou_cond_g": [
+     1.754
+    ],
+    "q_m_rep_cond_g": [
+     -2.605
+    ],
+    "H_cond_sou_ext": [
+     5.8
+    ],
+    "theta_lnc": [
+     12.6
+    ]
+   },
+   "expect": {
+    "tau": 0.2580669069096161,
+    "Q_besoin": 7414,
+    "theta_bouches": 36.2,
+    "theta_souf_CHFR": 36.27770096033831,
+    "P_ZN": -178.1857028,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.754,
+    "q_m_sou_cond": 1.754,
+    "theta_i_unite": 20.2,
+    "C_souf": 1784.424884,
+    "theta_besoin": 24.25498396826885,
+    "expH": [
+     0.9967183908408819
+    ],
+    "theta_sans_batterie": 15.191467816186293,
+    "theta_choisi": 36.2,
+    "P_sys_max": 28728.9838468,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0119,
+    "theta_souf2": 30.3,
+    "omega_souf2": 0.0026,
+    "theta_nom": 11.7,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     -6035,
+     -11709,
+     -9673
+    ],
+    "theta_i_moy": [
+     26.3,
+     25.2,
+     24.3
+    ],
+    "T_air_souffle": [
+     16.3,
+     17.9,
+     27.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.4755,
+     0,
+     0.997
+    ],
+    "q_m_sou_spec_g": [
+     1.585,
+     2.80345,
+     0.94715
+    ],
+    "q_m_sou_cond_g": [
+     1.585,
+     2.951,
+     0.997
+    ],
+    "q_m_rep_cond_g": [
+     -1.907,
+     -0.594,
+     -1.577
+    ],
+    "H_cond_sou_ext": [
+     15.9,
+     0,
+     0
+    ],
+    "theta_lnc": [
+     21.6,
+     26,
+     33.4
+    ]
+   },
+   "expect": {
+    "tau": 0.3808147958183969,
+    "Q_besoin": -27417,
+    "theta_bouches": 11.7,
+    "theta_souf_CHFR": 11.671578905554435,
+    "P_ZN": -1710.5292611,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 5.3356,
+    "q_m_sou_cond": 5.533,
+    "theta_i_unite": 25.36700371092286,
+    "C_souf": 5393.0003848,
+    "theta_besoin": 19.966015915113495,
+    "expH": [
+     0.990077837260578,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 30.27527170376012,
+    "theta_choisi": 11.7,
+    "P_sys_max": -71995.62701097,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0123,
+    "theta_souf2": 16.9,
+    "omega_souf2": 0.0136,
+    "theta_nom": 34.5,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     2240,
+     6912,
+     6792
+    ],
+    "theta_i_moy": [
+     17.3,
+     15.6,
+     21.2
+    ],
+    "T_air_souffle": [
+     9.8,
+     13.8,
+     20.1
+    ],
+    "q_m_sou_spec_ZN": [
+     0.6498,
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.0577,
+     0,
+     2.5
+    ],
+    "q_m_sou_cond_g": [
+     2.166,
+     0,
+     2.5
+    ],
+    "q_m_rep_cond_g": [
+     -1.038,
+     -0.504,
+     -2.377
+    ],
+    "H_cond_sou_ext": [
+     37.7,
+     0,
+     0
+    ],
+    "theta_lnc": [
+     2.2,
+     8.1,
+     1.2
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 15944,
+    "theta_bouches": 21.76585433142669,
+    "theta_souf_CHFR": 21.924365493802725,
+    "P_ZN": -5012.4386115,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 4.5577,
+    "q_m_sou_cond": 4.666,
+    "theta_i_unite": 19.439236895802708,
+    "C_souf": 4698.4782376,
+    "theta_besoin": 21.76585433142669,
+    "expH": [
+     0.982847266070532,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 16.782951890514134,
+    "theta_choisi": 34.5,
+    "P_sys_max": 75775.10629822,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0028,
+    "theta_souf2": 15.1,
+    "omega_souf2": 0.0041,
+    "theta_nom": 22.9,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     0,
+     -231,
+     -9933
+    ],
+    "theta_i_moy": [
+     25.7,
+     23.5,
+     27.6
+    ],
+    "T_air_souffle": [
+     21.6,
+     17.1,
+     29.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0,
+     2.347
+    ],
+    "q_m_sou_spec_g": [
+     2.1584,
+     1.875,
+     2.347
+    ],
+    "q_m_sou_cond_g": [
+     2.272,
+     1.875,
+     2.347
+    ],
+    "q_m_rep_cond_g": [
+     -1.219,
+     -2.603,
+     -0.244
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     0
+    ],
+    "theta_lnc": [
+     29.6,
+     32.6,
+     21.4
+    ]
+   },
+   "expect": {
+    "tau": 0.13804060629453305,
+    "Q_besoin": -10164,
+    "theta_bouches": 15.1,
+    "theta_souf_CHFR": 15.1,
+    "P_ZN": 4746.216056,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 6.3804,
+    "q_m_sou_cond": 6.494,
+    "theta_i_unite": 25.752394834179675,
+    "C_souf": 6466.5545412,
+    "theta_besoin": 24.914578666469037,
+    "expH": [
+     1,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 15.1,
+    "theta_choisi": 15.1,
+    "P_sys_max": -73630.50824562,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.009,
+    "theta_souf2": 22.5,
+    "omega_souf2": 0.0035,
+    "theta_nom": 22.3,
+    "trop_chaud_1": 3,
+    "Q_sys": [
+     -5260,
+     0
+    ],
+    "theta_i_moy": [
+     26.1,
+     25.2
+    ],
+    "T_air_souffle": [
+     25.3,
+     16.8
+    ],
+    "q_m_sou_spec_ZN": [
+     0.417,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.417,
+     2.5878
+    ],
+    "q_m_sou_cond_g": [
+     0.417,
+     2.724
+    ],
+    "q_m_rep_cond_g": [
+     -0.27,
+     -2.771
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     18.3,
+     20.5
+    ]
+   },
+   "expect": {
+    "tau": 0.5936207807614019,
+    "Q_besoin": -5260,
+    "theta_bouches": 22.3,
+    "theta_souf_CHFR": 22.3,
+    "P_ZN": -341.095992,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.0048,
+    "q_m_sou_cond": 3.141,
+    "theta_i_unite": 25.32490015974441,
+    "C_souf": 3042.074544,
+    "theta_besoin": 23.483690843211633,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 22.5,
+    "theta_choisi": 22.3,
+    "P_sys_max": -8860.8757821,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0022,
+    "theta_souf2": 12.9,
+    "omega_souf2": 0.0108,
+    "theta_nom": 28.6,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     9406,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     15.1,
+     21.5,
+     22.5
+    ],
+    "T_air_souffle": [
+     10.7,
+     8.8,
+     10.6
+    ],
+    "q_m_sou_spec_ZN": [
+     2.924,
+     0,
+     0.5214
+    ],
+    "q_m_sou_spec_g": [
+     2.924,
+     0,
+     1.738
+    ],
+    "q_m_sou_cond_g": [
+     2.924,
+     0,
+     1.738
+    ],
+    "q_m_rep_cond_g": [
+     -2.697,
+     -2.592,
+     -1.342
+    ],
+    "H_cond_sou_ext": [
+     0,
+     2.6,
+     0
+    ],
+    "theta_lnc": [
+     17.4,
+     15.9,
+     4.8
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9406,
+    "theta_bouches": 15.797829262873055,
+    "theta_souf_CHFR": 15.797829262873055,
+    "P_ZN": -19261.45842676,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 4.662,
+    "q_m_sou_cond": 4.662,
+    "theta_i_unite": 17.858730158730157,
+    "C_souf": 4782.111768,
+    "theta_besoin": 15.797829262873055,
+    "expH": [
+     1,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 12.9,
+    "theta_choisi": 28.6,
+    "P_sys_max": 70627.41133796,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0085,
+    "theta_souf2": 20.5,
+    "omega_souf2": 0.0135,
+    "theta_nom": 18.9,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     -533,
+     -3546
+    ],
+    "theta_i_moy": [
+     23.4,
+     24.1
+    ],
+    "T_air_souffle": [
+     24.3,
+     21.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.215,
+     2.894
+    ],
+    "q_m_sou_spec_g": [
+     0.20425,
+     2.7493
+    ],
+    "q_m_sou_cond_g": [
+     0.215,
+     2.894
+    ],
+    "q_m_rep_cond_g": [
+     -1.775,
+     -0.434
+    ],
+    "H_cond_sou_ext": [
+     0,
+     30.2
+    ],
+    "theta_lnc": [
+     28.3,
+     29.3
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -4079,
+    "theta_bouches": 20.251654469843388,
+    "theta_souf_CHFR": 20.163830742779655,
+    "P_ZN": -7488.9175495,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.95355,
+    "q_m_sou_cond": 3.109,
+    "theta_i_unite": 24.051592151817303,
+    "C_souf": 3044.23875275,
+    "theta_besoin": 20.251654469843388,
+    "expH": [
+     1,
+     0.9896804708339276
+    ],
+    "theta_sans_batterie": 20.584531847275073,
+    "theta_choisi": 18.9,
+    "P_sys_max": -8193.758917425,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0133,
+    "theta_souf2": 21.7,
+    "omega_souf2": 0.0091,
+    "theta_nom": 23.5,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     26.1
+    ],
+    "T_air_souffle": [
+     22.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.384
+    ],
+    "q_m_sou_cond_g": [
+     0.384
+    ],
+    "q_m_rep_cond_g": [
+     -1.726
+    ],
+    "H_cond_sou_ext": [
+     6.8
+    ],
+    "theta_lnc": [
+     26.8
+    ]
+   },
+   "expect": {
+    "tau": 0,
+    "Q_besoin": 0,
+    "theta_bouches": 21.78898834078477,
+    "theta_souf_CHFR": 21.7,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.384,
+    "q_m_sou_cond": 0.384,
+    "theta_i_unite": 26.1,
+    "C_souf": 392.698752,
+    "theta_besoin": 26.1,
+    "expH": [
+     0.9825513057284767
+    ],
+    "theta_sans_batterie": 21.78898834078477,
+    "theta_choisi": 21.78898834078477,
+    "P_sys_max": -1692.9288984312705,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0138,
+    "theta_souf2": 19.7,
+    "omega_souf2": 0.0092,
+    "theta_nom": 21.5,
+    "trop_chaud_1": 3,
+    "Q_sys": [
+     -3729,
+     -6240
+    ],
+    "theta_i_moy": [
+     22.4,
+     27.8
+    ],
+    "T_air_souffle": [
+     20.8,
+     21.3
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3087,
+     2.012
+    ],
+    "q_m_sou_spec_g": [
+     0.97755,
+     2.012
+    ],
+    "q_m_sou_cond_g": [
+     1.029,
+     2.012
+    ],
+    "q_m_rep_cond_g": [
+     -1.842,
+     -0.931
+    ],
+    "H_cond_sou_ext": [
+     0,
+     10.2
+    ],
+    "theta_lnc": [
+     29.9,
+     29.1
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -9969,
+    "theta_bouches": 18.196943283494555,
+    "theta_souf_CHFR": 18.16049905323945,
+    "P_ZN": -13996.09678768,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.98955,
+    "q_m_sou_cond": 3.041,
+    "theta_i_unite": 26.03425933668947,
+    "C_souf": 3057.8193638,
+    "theta_besoin": 18.196943283494555,
+    "expH": [
+     1,
+     0.9949733297775909
+    ],
+    "theta_sans_batterie": 19.731262219198413,
+    "theta_choisi": 19.731262219198413,
+    "P_sys_max": -5277.329848159727,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0121,
+    "theta_souf2": 15.3,
+    "omega_souf2": 0.0105,
+    "theta_nom": 43.6,
+    "trop_chaud_1": 3,
+    "Q_sys": [
+     9094,
+     11849
+    ],
+    "theta_i_moy": [
+     16.1,
+     19.9
+    ],
+    "T_air_souffle": [
+     16.2,
+     8.8
+    ],
+    "q_m_sou_spec_ZN": [
+     2.167,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.167,
+     1.19415
+    ],
+    "q_m_sou_cond_g": [
+     2.167,
+     1.257
+    ],
+    "q_m_rep_cond_g": [
+     -0.325,
+     -0.6
+    ],
+    "H_cond_sou_ext": [
+     0,
+     33.2
+    ],
+    "theta_lnc": [
+     7.2,
+     10.1
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 20943,
+    "theta_bouches": 23.592375864049398,
+    "theta_souf_CHFR": 23.724143379643774,
+    "P_ZN": 222.7985881,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.36115,
+    "q_m_sou_cond": 3.424,
+    "theta_i_unite": 17.45006470999509,
+    "C_souf": 3445.90139725,
+    "theta_besoin": 23.592375864049398,
+    "expH": [
+     1,
+     0.9740870896674665
+    ],
+    "theta_sans_batterie": 15.25053237526356,
+    "theta_choisi": 43.6,
+    "P_sys_max": 89887.299965725,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0025,
+    "theta_souf2": 29.7,
+    "omega_souf2": 0.0067,
+    "theta_nom": 14.4,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     -2099,
+     -6541
+    ],
+    "theta_i_moy": [
+     25,
+     25
+    ],
+    "T_air_souffle": [
+     20.4,
+     27.3
+    ],
+    "q_m_sou_spec_ZN": [
+     0.7203,
+     2.9
+    ],
+    "q_m_sou_spec_g": [
+     2.28095,
+     2.755
+    ],
+    "q_m_sou_cond_g": [
+     2.401,
+     2.9
+    ],
+    "q_m_rep_cond_g": [
+     -1.708,
+     -1.312
+    ],
+    "H_cond_sou_ext": [
+     20,
+     0
+    ],
+    "theta_lnc": [
+     29.4,
+     22.3
+    ]
+   },
+   "expect": {
+    "tau": 0.14961562816320922,
+    "Q_besoin": -8640,
+    "theta_bouches": 14.4,
+    "theta_souf_CHFR": 14.343510890439562,
+    "P_ZN": 3392.1162565,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 5.03595,
+    "q_m_sou_cond": 5.301,
+    "theta_i_unite": 25,
+    "C_souf": 5127.91148295,
+    "theta_besoin": 23.976604069522477,
+    "expH": [
+     0.9917540048128427,
+     1
+    ],
+    "theta_sans_batterie": 29.698879533987302,
+    "theta_choisi": 14.4,
+    "P_sys_max": -57747.97797577,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0022,
+    "theta_souf2": 19.9,
+    "omega_souf2": 0.0027,
+    "theta_nom": 41.2,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     8780,
+     9514
+    ],
+    "theta_i_moy": [
+     21.8,
+     21.1
+    ],
+    "T_air_souffle": [
+     10.6,
+     16
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.521,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.521,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.58,
+     -0.821
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     11.1,
+     13.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 18294,
+    "theta_bouches": 56.53322751970309,
+    "theta_souf_CHFR": 56.53322751970309,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.521,
+    "q_m_sou_cond": 0.521,
+    "theta_i_unite": 21.8,
+    "C_souf": 526.700261,
+    "theta_besoin": 56.53322751970309,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 19.9,
+    "theta_choisi": 41.2,
+    "P_sys_max": 10217.9850634,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0022,
+    "theta_souf2": 19.3,
+    "omega_souf2": 0.005,
+    "theta_nom": 13.9,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     -10350,
+     -3716
+    ],
+    "theta_i_moy": [
+     26.7,
+     26.5
+    ],
+    "T_air_souffle": [
+     27.2,
+     21.4
+    ],
+    "q_m_sou_spec_ZN": [
+     1.859,
+     0.0387
+    ],
+    "q_m_sou_spec_g": [
+     1.859,
+     0.12255
+    ],
+    "q_m_sou_cond_g": [
+     1.859,
+     0.129
+    ],
+    "q_m_rep_cond_g": [
+     -1.036,
+     -0.914
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     25.8,
+     22.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -14066,
+    "theta_bouches": 20.06269292710702,
+    "theta_souf_CHFR": 20.06269292710702,
+    "P_ZN": 739.47033538,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.98155,
+    "q_m_sou_cond": 1.988,
+    "theta_i_unite": 26.687630895006436,
+    "C_souf": 2011.5704825,
+    "theta_besoin": 20.06269292710702,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 19.3,
+    "theta_choisi": 13.9,
+    "P_sys_max": -26462.69118488,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.006,
+    "theta_souf2": 19.8,
+    "omega_souf2": 0.0078,
+    "theta_nom": 19.1,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     -10844
+    ],
+    "theta_i_moy": [
+     22.4
+    ],
+    "T_air_souffle": [
+     15.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.223
+    ],
+    "q_m_sou_spec_g": [
+     0.223
+    ],
+    "q_m_sou_cond_g": [
+     0.223
+    ],
+    "q_m_rep_cond_g": [
+     -1.727
+    ],
+    "H_cond_sou_ext": [
+     1.6
+    ],
+    "theta_lnc": [
+     32.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -10844,
+    "theta_bouches": -32.23891336110002,
+    "theta_souf_CHFR": -32.702287913676926,
+    "P_ZN": -1587.50578,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.223,
+    "q_m_sou_cond": 0.223,
+    "theta_i_unite": 22.4,
+    "C_souf": 227.521102,
+    "theta_besoin": -32.23891336110002,
+    "expH": [
+     0.9928932777145737
+    ],
+    "theta_sans_batterie": 19.890255373024914,
+    "theta_choisi": 19.1,
+    "P_sys_max": 836.6861434,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0121,
+    "theta_souf2": 19.6,
+    "omega_souf2": 0.0033,
+    "theta_nom": 11.1,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     -10154,
+     -7940,
+     -2021
+    ],
+    "theta_i_moy": [
+     23.1,
+     25.1,
+     22.8
+    ],
+    "T_air_souffle": [
+     25.9,
+     19.7,
+     23.9
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0.3183,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.2439,
+     1.00795,
+     0.399
+    ],
+    "q_m_sou_cond_g": [
+     2.362,
+     1.061,
+     0.399
+    ],
+    "q_m_rep_cond_g": [
+     -1.908,
+     -2.945,
+     -0.733
+    ],
+    "H_cond_sou_ext": [
+     3.5,
+     17.9,
+     8.3
+    ],
+    "theta_lnc": [
+     23.5,
+     21.1,
+     23.9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -20115,
+    "theta_bouches": 17.696960473476658,
+    "theta_souf_CHFR": 17.662167953299843,
+    "P_ZN": -1767.19275126,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.65085,
+    "q_m_sou_cond": 3.822,
+    "theta_i_unite": 23.619385896435077,
+    "C_souf": 3694.80258315,
+    "theta_besoin": 17.696960473476658,
+    "expH": [
+     0.9985281269244051,
+     0.9833695829277057,
+     0.9795343851765768
+    ],
+    "theta_sans_batterie": 19.619659540690964,
+    "theta_choisi": 11.1,
+    "P_sys_max": -44489.46659834,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0042,
+    "theta_souf2": 8.6,
+    "omega_souf2": 0.0082,
+    "theta_nom": 42.9,
+    "trop_chaud_1": 5,
+    "Q_sys": [
+     7016,
+     8851,
+     2409
+    ],
+    "theta_i_moy": [
+     16.4,
+     21,
+     15.4
+    ],
+    "T_air_souffle": [
+     20.3,
+     20.7,
+     16.7
+    ],
+    "q_m_sou_spec_ZN": [
+     0.5757,
+     0,
+     0.2244
+    ],
+    "q_m_sou_spec_g": [
+     1.82305,
+     0,
+     0.748
+    ],
+    "q_m_sou_cond_g": [
+     1.919,
+     0,
+     0.748
+    ],
+    "q_m_rep_cond_g": [
+     -0.546,
+     -1.119,
+     -1.539
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     37.8
+    ],
+    "theta_lnc": [
+     7.6,
+     14.5,
+     6.7
+    ]
+   },
+   "expect": {
+    "tau": 0.26973231139779164,
+    "Q_besoin": 18276,
+    "theta_bouches": 42.9,
+    "theta_souf_CHFR": 43.42303779291202,
+    "P_ZN": 2571.6706977,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.57105,
+    "q_m_sou_cond": 2.667,
+    "theta_i_unite": 16.109068279496704,
+    "C_souf": 2625.0574763,
+    "theta_besoin": 24.05086417765153,
+    "expH": [
+     1,
+     1,
+     0.9510074722585818
+    ],
+    "theta_sans_batterie": 8.573892695753242,
+    "theta_choisi": 42.9,
+    "P_sys_max": 67756.06491225,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0136,
+    "theta_souf2": 8.1,
+    "omega_souf2": 0.0123,
+    "theta_nom": 22.7,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     7324,
+     1752
+    ],
+    "theta_i_moy": [
+     16.9,
+     22
+    ],
+    "T_air_souffle": [
+     23.8,
+     8.3
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.4484,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.472,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.635,
+     -1.438
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     16.5,
+     12.7
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 9076,
+    "theta_bouches": 36.57980482254771,
+    "theta_souf_CHFR": 36.57980482254771,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.4484,
+    "q_m_sou_cond": 0.472,
+    "theta_i_unite": 16.9,
+    "C_souf": 461.1834356,
+    "theta_besoin": 36.57980482254771,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 8.1,
+    "theta_choisi": 22.7,
+    "P_sys_max": 2674.86392648,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0108,
+    "theta_souf2": 13.2,
+    "omega_souf2": 0.0045,
+    "theta_nom": 18.4,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     9807,
+     0,
+     5789
+    ],
+    "theta_i_moy": [
+     17.8,
+     18,
+     15.3
+    ],
+    "T_air_souffle": [
+     20.1,
+     14.1,
+     8.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0.366,
+     0,
+     0.293
+    ],
+    "q_m_sou_spec_g": [
+     0.3477,
+     0,
+     0.293
+    ],
+    "q_m_sou_cond_g": [
+     0.366,
+     0,
+     0.293
+    ],
+    "q_m_rep_cond_g": [
+     -0.842,
+     -1.884,
+     -1.426
+    ],
+    "H_cond_sou_ext": [
+     0,
+     10.1,
+     0
+    ],
+    "theta_lnc": [
+     11.3,
+     12.6,
+     13.9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 15596,
+    "theta_bouches": 38.88718722572444,
+    "theta_souf_CHFR": 38.88718722572444,
+    "P_ZN": -1150.1891732,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.6407,
+    "q_m_sou_cond": 0.659,
+    "theta_i_unite": 16.656719213360386,
+    "C_souf": 649.8203645,
+    "theta_besoin": 38.88718722572444,
+    "expH": [
+     1,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 13.2,
+    "theta_choisi": 18.4,
+    "P_sys_max": 2283.0085294,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0085,
+    "theta_souf2": 29.9,
+    "omega_souf2": 0.0023,
+    "theta_nom": 16.2,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     -11580,
+     -4577
+    ],
+    "theta_i_moy": [
+     23.2,
+     24.9
+    ],
+    "T_air_souffle": [
+     20.9,
+     16.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.5883,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.961,
+     2.0235
+    ],
+    "q_m_sou_cond_g": [
+     1.961,
+     2.13
+    ],
+    "q_m_rep_cond_g": [
+     -1.206,
+     -1.231
+    ],
+    "H_cond_sou_ext": [
+     18.2,
+     30.8
+    ],
+    "theta_lnc": [
+     29.7,
+     21
+    ]
+   },
+   "expect": {
+    "tau": 0.5337794317053397,
+    "Q_besoin": -16157,
+    "theta_bouches": 16.2,
+    "theta_souf_CHFR": 16.103841559375738,
+    "P_ZN": -1382.25585495,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.9845,
+    "q_m_sou_cond": 4.091,
+    "theta_i_unite": 24.0633329150458,
+    "C_souf": 4025.1777605,
+    "theta_besoin": 19.70594626070552,
+    "expH": [
+     0.9908168001736606,
+     0.985728959817074
+    ],
+    "theta_sans_batterie": 29.832990036734387,
+    "theta_choisi": 16.2,
+    "P_sys_max": -30269.0569181,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.004,
+    "theta_souf2": 21,
+    "omega_souf2": 0.0139,
+    "theta_nom": 26.5,
+    "trop_chaud_1": 3,
+    "Q_sys": [
+     6256,
+     7580,
+     2871
+    ],
+    "theta_i_moy": [
+     17.8,
+     21.1,
+     19.8
+    ],
+    "T_air_souffle": [
+     22.4,
+     11.4,
+     20
+    ],
+    "q_m_sou_spec_ZN": [
+     1.786,
+     0.3036,
+     0.7245
+    ],
+    "q_m_sou_spec_g": [
+     1.6967,
+     1.012,
+     2.415
+    ],
+    "q_m_sou_cond_g": [
+     1.786,
+     1.012,
+     2.415
+    ],
+    "q_m_rep_cond_g": [
+     -2.471,
+     -0.982,
+     -0.833
+    ],
+    "H_cond_sou_ext": [
+     25.8,
+     0,
+     19.7
+    ],
+    "theta_lnc": [
+     13.9,
+     5.6,
+     18.8
+    ]
+   },
+   "expect": {
+    "tau": 0.5210615848995375,
+    "Q_besoin": 16707,
+    "theta_bouches": 26.5,
+    "theta_souf_CHFR": 26.591477202395684,
+    "P_ZN": 5487.7155256,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 5.1237,
+    "q_m_sou_cond": 5.213,
+    "theta_i_unite": 19.394472744305872,
+    "C_souf": 5284.7737569,
+    "theta_besoin": 23.59422027306654,
+    "expH": [
+     0.98574307485811,
+     1,
+     0.9919240890997651
+    ],
+    "theta_sans_batterie": 20.957089261544755,
+    "theta_choisi": 26.5,
+    "P_sys_max": 32063.38844423,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0132,
+    "theta_souf2": 23.1,
+    "omega_souf2": 0.0022,
+    "theta_nom": 19.2,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     -4441,
+     -5598
+    ],
+    "theta_i_moy": [
+     24.2,
+     26.4
+    ],
+    "T_air_souffle": [
+     19.8,
+     17.4
+    ],
+    "q_m_sou_spec_ZN": [
+     1.509,
+     0.1
+    ],
+    "q_m_sou_spec_g": [
+     1.509,
+     0.1
+    ],
+    "q_m_sou_cond_g": [
+     1.509,
+     0.1
+    ],
+    "q_m_rep_cond_g": [
+     -1.981,
+     -2.549
+    ],
+    "H_cond_sou_ext": [
+     11.3,
+     0
+    ],
+    "theta_lnc": [
+     20.1,
+     19.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -10039,
+    "theta_bouches": 13.380103367786223,
+    "theta_souf_CHFR": 13.33301600131332,
+    "P_ZN": -7766.9641776,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.609,
+    "q_m_sou_cond": 1.609,
+    "theta_i_unite": 24.336730888750775,
+    "C_souf": 1625.131834,
+    "theta_besoin": 13.380103367786223,
+    "expH": [
+     0.9925838955488083,
+     1
+    ],
+    "theta_sans_batterie": 23.07913442830917,
+    "theta_choisi": 19.2,
+    "P_sys_max": -580.9007124,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.0035,
+    "theta_souf2": 24.8,
+    "omega_souf2": 0.0041,
+    "theta_nom": 16.6,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     -11118,
+     -4660
+    ],
+    "theta_i_moy": [
+     24.6,
+     25
+    ],
+    "T_air_souffle": [
+     28.8,
+     14.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.5508,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.836,
+     1.8563
+    ],
+    "q_m_sou_cond_g": [
+     1.836,
+     1.954
+    ],
+    "q_m_rep_cond_g": [
+     -0.554,
+     -2.266
+    ],
+    "H_cond_sou_ext": [
+     0,
+     23.6
+    ],
+    "theta_lnc": [
+     28.6,
+     24.8
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -15778,
+    "theta_bouches": 21.210672376510573,
+    "theta_souf_CHFR": 21.188321346672332,
+    "P_ZN": 2342.0572308,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.6923,
+    "q_m_sou_cond": 3.79,
+    "theta_i_unite": 24.801099585624137,
+    "C_souf": 3742.1571269,
+    "theta_besoin": 21.210672376510573,
+    "expH": [
+     1,
+     0.9880660268983589
+    ],
+    "theta_sans_batterie": 24.8,
+    "theta_choisi": 16.6,
+    "P_sys_max": -33031.86049356,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0022,
+    "theta_souf2": 22.5,
+    "omega_souf2": 0.0126,
+    "theta_nom": 40.2,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     928
+    ],
+    "theta_i_moy": [
+     21.1
+    ],
+    "T_air_souffle": [
+     23.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.855
+    ],
+    "q_m_sou_cond_g": [
+     1.855
+    ],
+    "q_m_rep_cond_g": [
+     -0.897
+    ],
+    "H_cond_sou_ext": [
+     0
+    ],
+    "theta_lnc": [
+     9.7
+    ]
+   },
+   "expect": {
+    "tau": 0.025452523187448225,
+    "Q_besoin": 928,
+    "theta_bouches": 40.2,
+    "theta_souf_CHFR": 40.2,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.855,
+    "q_m_sou_cond": 1.855,
+    "theta_i_unite": 21.1,
+    "C_souf": 1908.90259,
+    "theta_besoin": 21.58614319288026,
+    "expH": [
+     1
+    ],
+    "theta_sans_batterie": 22.5,
+    "theta_choisi": 40.2,
+    "P_sys_max": 36460.039469,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.003,
+    "theta_souf2": 27.4,
+    "omega_souf2": 0.0041,
+    "theta_nom": 18,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     -4235,
+     -6794,
+     -3824
+    ],
+    "theta_i_moy": [
+     26.1,
+     28,
+     24.4
+    ],
+    "T_air_souffle": [
+     26.4,
+     27.9,
+     28.2
+    ],
+    "q_m_sou_spec_ZN": [
+     2.14,
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.14,
+     2.4092,
+     2.553
+    ],
+    "q_m_sou_cond_g": [
+     2.14,
+     2.536,
+     2.553
+    ],
+    "q_m_rep_cond_g": [
+     -2.23,
+     -1.9,
+     -1.567
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     0
+    ],
+    "theta_lnc": [
+     29.2,
+     31.6,
+     24.7
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -14853,
+    "theta_bouches": 24.16017752945434,
+    "theta_souf_CHFR": 24.16017752945434,
+    "P_ZN": 649.37658,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 7.1022,
+    "q_m_sou_cond": 7.229,
+    "theta_i_unite": 26.13342344625609,
+    "C_souf": 7198.1010066,
+    "theta_besoin": 24.16017752945434,
+    "expH": [
+     1,
+     1,
+     1
+    ],
+    "theta_sans_batterie": 27.4,
+    "theta_choisi": 18,
+    "P_sys_max": -59194.5800756,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0024,
+    "theta_souf2": 14.4,
+    "omega_souf2": 0.0053,
+    "theta_nom": 17.5,
+    "trop_chaud_1": 5,
+    "Q_sys": [
+     -442,
+     0,
+     -8846
+    ],
+    "theta_i_moy": [
+     25.6,
+     22.7,
+     27.5
+    ],
+    "T_air_souffle": [
+     26.3,
+     14.7,
+     19.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.3453,
+     1.998,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.09345,
+     1.8981,
+     2.897
+    ],
+    "q_m_sou_cond_g": [
+     1.151,
+     1.998,
+     2.897
+    ],
+    "q_m_rep_cond_g": [
+     -1.981,
+     -0.302,
+     -0.204
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     3.2
+    ],
+    "theta_lnc": [
+     19.8,
+     21.7,
+     20.6
+    ]
+   },
+   "expect": {
+    "tau": 0.18189808216024186,
+    "Q_besoin": -9288,
+    "theta_bouches": 14.403260146661596,
+    "theta_souf_CHFR": 14.399998134550021,
+    "P_ZN": -15905.88387768,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 5.88855,
+    "q_m_sou_cond": 6.046,
+    "theta_i_unite": 25.59996773399224,
+    "C_souf": 5980.99434645,
+    "theta_besoin": 21.38764409375443,
+    "expH": [
+     1,
+     1,
+     0.9989025996461294
+    ],
+    "theta_sans_batterie": 14.403260146661596,
+    "theta_choisi": 14.403260146661596,
+    "P_sys_max": -51061.5609009984,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0092,
+    "theta_souf2": 10.5,
+    "omega_souf2": 0.012,
+    "theta_nom": 28.1,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     4822,
+     9518
+    ],
+    "theta_i_moy": [
+     16.4,
+     21.2
+    ],
+    "T_air_souffle": [
+     23.5,
+     22.3
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.924,
+     1.095
+    ],
+    "q_m_sou_cond_g": [
+     0.924,
+     1.095
+    ],
+    "q_m_rep_cond_g": [
+     -0.892,
+     -2.99
+    ],
+    "H_cond_sou_ext": [
+     3.9,
+     5.6
+    ],
+    "theta_lnc": [
+     0.7,
+     15.7
+    ]
+   },
+   "expect": {
+    "tau": 0.7595410693704818,
+    "Q_besoin": 14340,
+    "theta_bouches": 28.1,
+    "theta_souf_CHFR": 28.186997228598166,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.019,
+    "q_m_sou_cond": 2.019,
+    "theta_i_unite": 19.00326894502229,
+    "C_souf": 2075.45124,
+    "theta_besoin": 25.91260977829573,
+    "expH": [
+     0.9958131836694848,
+     0.9949292465656492
+    ],
+    "theta_sans_batterie": 10.495522739385395,
+    "theta_choisi": 28.1,
+    "P_sys_max": 18879.821748,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.005,
+    "theta_souf2": 14.8,
+    "omega_souf2": 0.0106,
+    "theta_nom": 29.4,
+    "trop_chaud_1": 3,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     20.2
+    ],
+    "T_air_souffle": [
+     15.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.5916
+    ],
+    "q_m_sou_spec_g": [
+     1.8734
+    ],
+    "q_m_sou_cond_g": [
+     1.972
+    ],
+    "q_m_rep_cond_g": [
+     -1.421
+    ],
+    "H_cond_sou_ext": [
+     28
+    ],
+    "theta_lnc": [
+     19.7
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 18.730622923206916,
+    "theta_souf_CHFR": 18.716844030198345,
+    "P_ZN": -2822.644878,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.8734,
+    "q_m_sou_cond": 1.972,
+    "theta_i_unite": 20.2,
+    "C_souf": 1920.9806132,
+    "theta_besoin": 18.730622923206916,
+    "expH": [
+     0.9859850385576655
+    ],
+    "theta_sans_batterie": 14.86867331106744,
+    "theta_choisi": 29.4,
+    "P_sys_max": 20495.66651944,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0063,
+    "theta_souf2": 11.8,
+    "omega_souf2": 0.0075,
+    "theta_nom": 36.8,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     3950,
+     0
+    ],
+    "theta_i_moy": [
+     17.2,
+     17.1
+    ],
+    "T_air_souffle": [
+     19.9,
+     20.6
+    ],
+    "q_m_sou_spec_ZN": [
+     1.511,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.43545,
+     0.263
+    ],
+    "q_m_sou_cond_g": [
+     1.511,
+     0.263
+    ],
+    "q_m_rep_cond_g": [
+     -2.393,
+     -1.007
+    ],
+    "H_cond_sou_ext": [
+     22.1,
+     35.4
+    ],
+    "theta_lnc": [
+     17.7,
+     2.5
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3950,
+    "theta_bouches": 21.862019869848567,
+    "theta_souf_CHFR": 22.32487798636811,
+    "P_ZN": 4151.2130613,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.69845,
+    "q_m_sou_cond": 1.774,
+    "theta_i_unite": 17.184515293355705,
+    "C_souf": 1731.95192625,
+    "theta_besoin": 21.862019869848567,
+    "expH": [
+     0.9855663362345568,
+     0.8747667735916044
+    ],
+    "theta_sans_batterie": 11.69986850091897,
+    "theta_choisi": 36.8,
+    "P_sys_max": 29821.8634607,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0108,
+    "theta_souf2": 21.5,
+    "omega_souf2": 0.0127,
+    "theta_nom": 13.8,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     -8113,
+     -4511
+    ],
+    "theta_i_moy": [
+     22.4,
+     25.8
+    ],
+    "T_air_souffle": [
+     25.4,
+     16.5
+    ],
+    "q_m_sou_spec_ZN": [
+     0.8583,
+     0.504
+    ],
+    "q_m_sou_spec_g": [
+     2.861,
+     0.504
+    ],
+    "q_m_sou_cond_g": [
+     2.861,
+     0.504
+    ],
+    "q_m_rep_cond_g": [
+     -1.459,
+     -0.112
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     30.2,
+     32.9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -12624,
+    "theta_bouches": 18.63865880446621,
+    "theta_souf_CHFR": 18.63865880446621,
+    "P_ZN": -2166.7212972,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.365,
+    "q_m_sou_cond": 3.365,
+    "theta_i_unite": 22.90924219910847,
+    "C_souf": 3463.395965,
+    "theta_besoin": 18.63865880446621,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 21.5,
+    "theta_choisi": 13.8,
+    "P_sys_max": -29382.1913794,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0069,
+    "theta_souf2": 16.4,
+    "omega_souf2": 0.0125,
+    "theta_nom": 21.5,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     -9168,
+     0
+    ],
+    "theta_i_moy": [
+     26.6,
+     24.7
+    ],
+    "T_air_souffle": [
+     28.4,
+     18.8
+    ],
+    "q_m_sou_spec_ZN": [
+     0.0654,
+     1.786
+    ],
+    "q_m_sou_spec_g": [
+     0.2071,
+     1.6967
+    ],
+    "q_m_sou_cond_g": [
+     0.218,
+     1.786
+    ],
+    "q_m_rep_cond_g": [
+     -0.201,
+     -1.068
+    ],
+    "H_cond_sou_ext": [
+     34.5,
+     0
+    ],
+    "theta_lnc": [
+     27.4,
+     33.8
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -9168,
+    "theta_bouches": 14.807621954048281,
+    "theta_souf_CHFR": 14.57425521284075,
+    "P_ZN": -10613.76737936,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.9038,
+    "q_m_sou_cond": 2.004,
+    "theta_i_unite": 24.906686626746506,
+    "C_souf": 1958.772225,
+    "theta_besoin": 14.807621954048281,
+    "expH": [
+     0.8544365759881081,
+     1
+    ],
+    "theta_sans_batterie": 16.574182181028203,
+    "theta_choisi": 16.574182181028203,
+    "P_sys_max": -5707.710893602036,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0106,
+    "theta_souf2": 28.1,
+    "omega_souf2": 0.01,
+    "theta_nom": 16.8,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     -6392,
+     -1304
+    ],
+    "theta_i_moy": [
+     22,
+     26.4
+    ],
+    "T_air_souffle": [
+     29.3,
+     14.9
+    ],
+    "q_m_sou_spec_ZN": [
+     0.5361,
+     0.1107
+    ],
+    "q_m_sou_spec_g": [
+     1.787,
+     0.369
+    ],
+    "q_m_sou_cond_g": [
+     1.787,
+     0.369
+    ],
+    "q_m_rep_cond_g": [
+     -0.58,
+     -0.574
+    ],
+    "H_cond_sou_ext": [
+     19.9,
+     0
+    ],
+    "theta_lnc": [
+     27.1,
+     26.2
+    ]
+   },
+   "expect": {
+    "tau": 0.4854225467498487,
+    "Q_besoin": -7696,
+    "theta_bouches": 16.8,
+    "theta_souf_CHFR": 16.70497245563835,
+    "P_ZN": 2707.54291104,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.156,
+    "q_m_sou_cond": 2.156,
+    "theta_i_unite": 22.753061224489795,
+    "C_souf": 2208.3908,
+    "theta_besoin": 20.4941960413166,
+    "expH": [
+     0.9889914774822782,
+     1
+    ],
+    "theta_sans_batterie": 28.090875589174782,
+    "theta_choisi": 16.8,
+    "P_sys_max": -15854.22855104,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.0094,
+    "theta_souf2": 31.7,
+    "omega_souf2": 0.0125,
+    "theta_nom": 22.3,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     23.9
+    ],
+    "T_air_souffle": [
+     28.9
+    ],
+    "q_m_sou_spec_ZN": [
+     0.5433
+    ],
+    "q_m_sou_spec_g": [
+     1.811
+    ],
+    "q_m_sou_cond_g": [
+     1.811
+    ],
+    "q_m_rep_cond_g": [
+     -0.818
+    ],
+    "H_cond_sou_ext": [
+     0
+    ],
+    "theta_lnc": [
+     21.2
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 0,
+    "theta_bouches": 25.391729316000486,
+    "theta_souf_CHFR": 25.391729316000486,
+    "P_ZN": 2779.528233,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.811,
+    "q_m_sou_cond": 1.811,
+    "theta_i_unite": 23.9,
+    "C_souf": 1863.292625,
+    "theta_besoin": 25.391729316000486,
+    "expH": [
+     1
+    ],
+    "theta_sans_batterie": 31.7,
+    "theta_choisi": 22.3,
+    "P_sys_max": -5760.796433,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0043,
+    "theta_souf2": 19.8,
+    "omega_souf2": 0.0111,
+    "theta_nom": 25.2,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     3544,
+     0
+    ],
+    "theta_i_moy": [
+     21.2,
+     19.2
+    ],
+    "T_air_souffle": [
+     11.3,
+     19.1
+    ],
+    "q_m_sou_spec_ZN": [
+     0.49,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.4655,
+     2.109
+    ],
+    "q_m_sou_cond_g": [
+     0.49,
+     2.22
+    ],
+    "q_m_rep_cond_g": [
+     -0.976,
+     -1.11
+    ],
+    "H_cond_sou_ext": [
+     0,
+     12
+    ],
+    "theta_lnc": [
+     15.9,
+     15.3
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3544,
+    "theta_bouches": 19.041505438838605,
+    "theta_souf_CHFR": 19.058018502150976,
+    "P_ZN": -4918.278519,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.5745,
+    "q_m_sou_cond": 2.71,
+    "theta_i_unite": 19.56162361623616,
+    "C_souf": 2642.2428185,
+    "theta_besoin": 19.041505438838605,
+    "expH": [
+     1,
+     0.9946412432316408
+    ],
+    "theta_sans_batterie": 19.780245763794866,
+    "theta_choisi": 25.2,
+    "P_sys_max": 19816.238027,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0117,
+    "theta_souf2": 9.9,
+    "omega_souf2": 0.0053,
+    "theta_nom": 33.8,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     11075
+    ],
+    "theta_i_moy": [
+     16.3
+    ],
+    "T_air_souffle": [
+     12.2
+    ],
+    "q_m_sou_spec_ZN": [
+     0.2421
+    ],
+    "q_m_sou_spec_g": [
+     0.76665
+    ],
+    "q_m_sou_cond_g": [
+     0.807
+    ],
+    "q_m_rep_cond_g": [
+     -1.694
+    ],
+    "H_cond_sou_ext": [
+     0
+    ],
+    "theta_lnc": [
+     19.2
+    ]
+   },
+   "expect": {
+    "tau": 0.7561369764834582,
+    "Q_besoin": 11075,
+    "theta_bouches": 33.8,
+    "theta_souf_CHFR": 33.8,
+    "P_ZN": -1019.81843271,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.76665,
+    "q_m_sou_cond": 0.807,
+    "theta_i_unite": 16.3,
+    "C_souf": 778.68563835,
+    "theta_besoin": 29.213017875347592,
+    "expH": [
+     1
+    ],
+    "theta_sans_batterie": 9.9,
+    "theta_choisi": 33.8,
+    "P_sys_max": 14646.817103835,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.0089,
+    "theta_souf2": 30.1,
+    "omega_souf2": 0.0044,
+    "theta_nom": 11.3,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     -11066,
+     -5762
+    ],
+    "theta_i_moy": [
+     24.1,
+     24.7
+    ],
+    "T_air_souffle": [
+     27.3,
+     14.7
+    ],
+    "q_m_sou_spec_ZN": [
+     0.384,
+     0.8826
+    ],
+    "q_m_sou_spec_g": [
+     0.384,
+     2.942
+    ],
+    "q_m_sou_cond_g": [
+     0.384,
+     2.942
+    ],
+    "q_m_rep_cond_g": [
+     -0.344,
+     -1.51
+    ],
+    "H_cond_sou_ext": [
+     0,
+     19.2
+    ],
+    "theta_lnc": [
+     28.5,
+     24.2
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -16828,
+    "theta_bouches": 17.33857314384475,
+    "theta_souf_CHFR": 17.29907243483644,
+    "P_ZN": -7766.5187964,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.326,
+    "q_m_sou_cond": 3.326,
+    "theta_i_unite": 24.63072760072159,
+    "C_souf": 3372.736952,
+    "theta_besoin": 17.33857314384475,
+    "expH": [
+     1,
+     0.9935337475960471
+    ],
+    "theta_sans_batterie": 30.066253783530566,
+    "theta_choisi": 11.3,
+    "P_sys_max": -37194.5187796,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0106,
+    "theta_souf2": 30.1,
+    "omega_souf2": 0.004,
+    "theta_nom": 13.5,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     0,
+     -4933,
+     -6081
+    ],
+    "theta_i_moy": [
+     26.3,
+     26.4,
+     27.5
+    ],
+    "T_air_souffle": [
+     28.8,
+     25.4,
+     19.5
+    ],
+    "q_m_sou_spec_ZN": [
+     2.483,
+     0,
+     0.797
+    ],
+    "q_m_sou_spec_g": [
+     2.483,
+     1.5865,
+     0.797
+    ],
+    "q_m_sou_cond_g": [
+     2.483,
+     1.67,
+     0.797
+    ],
+    "q_m_rep_cond_g": [
+     -2.888,
+     -0.555,
+     -0.339
+    ],
+    "H_cond_sou_ext": [
+     0,
+     4,
+     0
+    ],
+    "theta_lnc": [
+     32.1,
+     19.8,
+     31.4
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -11014,
+    "theta_bouches": 24.260612276856936,
+    "theta_souf_CHFR": 24.264199582665114,
+    "P_ZN": -172.779563,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 4.8665,
+    "q_m_sou_cond": 4.95,
+    "theta_i_unite": 26.52912770985308,
+    "C_souf": 4931.32178,
+    "theta_besoin": 24.260612276856936,
+    "expH": [
+     1,
+     0.9976219081148571,
+     1
+    ],
+    "theta_sans_batterie": 30.09173625080478,
+    "theta_choisi": 13.5,
+    "P_sys_max": -64078.041687,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0097,
+    "theta_souf2": 15.2,
+    "omega_souf2": 0.0134,
+    "theta_nom": 35.2,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     0
+    ],
+    "theta_i_moy": [
+     16.9
+    ],
+    "T_air_souffle": [
+     11.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0.546
+    ],
+    "q_m_sou_spec_g": [
+     0.5187
+    ],
+    "q_m_sou_cond_g": [
+     0.546
+    ],
+    "q_m_rep_cond_g": [
+     -0.503
+    ],
+    "H_cond_sou_ext": [
+     39.5
+    ],
+    "theta_lnc": [
+     12.5
+    ]
+   },
+   "expect": {
+    "tau": 0,
+    "Q_besoin": 0,
+    "theta_bouches": 35.2,
+    "theta_souf_CHFR": 36.89255029153448,
+    "P_ZN": -2962.5306438,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.5187,
+    "q_m_sou_cond": 0.546,
+    "theta_i_unite": 16.9,
+    "C_souf": 534.5317614,
+    "theta_besoin": 11.35770886272353,
+    "expH": [
+     0.9306119995119213
+    ],
+    "theta_sans_batterie": 15.012652398682187,
+    "theta_choisi": 35.2,
+    "P_sys_max": 12744.46187742,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0064,
+    "theta_souf2": 8.3,
+    "omega_souf2": 0.0084,
+    "theta_nom": 22.8,
+    "trop_chaud_1": 0,
+    "Q_sys": [
+     4321,
+     11822,
+     1622
+    ],
+    "theta_i_moy": [
+     18.1,
+     16.3,
+     19.4
+    ],
+    "T_air_souffle": [
+     12.4,
+     10.4,
+     9.3
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.7056,
+     2.6581,
+     1.471
+    ],
+    "q_m_sou_cond_g": [
+     2.848,
+     2.798,
+     1.471
+    ],
+    "q_m_rep_cond_g": [
+     -0.572,
+     -2.142,
+     -2.345
+    ],
+    "H_cond_sou_ext": [
+     0,
+     23.7,
+     0.7
+    ],
+    "theta_lnc": [
+     9.1,
+     17.2,
+     16.6
+    ]
+   },
+   "expect": {
+    "tau": 0.4970163485036154,
+    "Q_besoin": 17765,
+    "theta_bouches": 22.8,
+    "theta_souf_CHFR": 22.81922165715279,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 6.8347,
+    "q_m_sou_cond": 7.117,
+    "theta_i_unite": 17.679750391385138,
+    "C_souf": 6980.7712084,
+    "theta_besoin": 20.224598155285964,
+    "expH": [
+     1,
+     0.9916155303319152,
+     0.9995270832745898
+    ],
+    "theta_sans_batterie": 8.330148338168348,
+    "theta_choisi": 22.8,
+    "P_sys_max": 35743.29104764,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0083,
+    "theta_souf2": 23.4,
+    "omega_souf2": 0.0128,
+    "theta_nom": 31.9,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     9752,
+     2042
+    ],
+    "theta_i_moy": [
+     18,
+     19.9
+    ],
+    "T_air_souffle": [
+     18.5,
+     13.8
+    ],
+    "q_m_sou_spec_ZN": [
+     2.193,
+     1.687
+    ],
+    "q_m_sou_spec_g": [
+     2.08335,
+     1.687
+    ],
+    "q_m_sou_cond_g": [
+     2.193,
+     1.687
+    ],
+    "q_m_rep_cond_g": [
+     -2.949,
+     -0.938
+    ],
+    "H_cond_sou_ext": [
+     26,
+     5.7
+    ],
+    "theta_lnc": [
+     11,
+     12
+    ]
+   },
+   "expect": {
+    "tau": 0.19643794357880862,
+    "Q_besoin": 11794,
+    "theta_bouches": 31.9,
+    "theta_souf_CHFR": 32.069148857167455,
+    "P_ZN": -9389.0159038,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.77035,
+    "q_m_sou_cond": 3.88,
+    "theta_i_unite": 18.850133276751496,
+    "C_souf": 3881.2887784,
+    "theta_besoin": 19.46976872093285,
+    "expH": [
+     0.9882839794025727,
+     0.9966470067443404
+    ],
+    "theta_sans_batterie": 23.301267993040167,
+    "theta_choisi": 31.9,
+    "P_sys_max": 60039.31717636,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0125,
+    "theta_souf2": 24,
+    "omega_souf2": 0.0137,
+    "theta_nom": 43.4,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     9540,
+     8003,
+     11724
+    ],
+    "theta_i_moy": [
+     16.5,
+     16.8,
+     19.9
+    ],
+    "T_air_souffle": [
+     20.4,
+     8.6,
+     19.8
+    ],
+    "q_m_sou_spec_ZN": [
+     0.4977,
+     2.11,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.659,
+     2.0045,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     1.659,
+     2.11,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.039,
+     -1.882,
+     -1.135
+    ],
+    "H_cond_sou_ext": [
+     11.6,
+     1,
+     37.5
+    ],
+    "theta_lnc": [
+     14.9,
+     16,
+     11
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 29267,
+    "theta_bouches": 20.228168236517885,
+    "theta_souf_CHFR": 20.245641325052816,
+    "P_ZN": -15804.51800875,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.6635,
+    "q_m_sou_cond": 3.769,
+    "theta_i_unite": 16.66414630817524,
+    "C_souf": 3777.3286085,
+    "theta_besoin": 20.228168236517885,
+    "expH": [
+     0.9930736374038593,
+     0.9995290039462362,
+     1
+    ],
+    "theta_sans_batterie": 23.970146718794055,
+    "theta_choisi": 43.4,
+    "P_sys_max": 116794.62303155,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0135,
+    "theta_souf2": 17.8,
+    "omega_souf2": 0.0081,
+    "theta_nom": 25.9,
+    "trop_chaud_1": 5,
+    "Q_sys": [
+     0,
+     10072
+    ],
+    "theta_i_moy": [
+     17.4,
+     22.7
+    ],
+    "T_air_souffle": [
+     21.1,
+     18
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.694,
+     0.0969
+    ],
+    "q_m_sou_cond_g": [
+     2.694,
+     0.102
+    ],
+    "q_m_rep_cond_g": [
+     -2.722,
+     -2.772
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     10.7,
+     10
+    ]
+   },
+   "expect": {
+    "tau": 0.42511589659000737,
+    "Q_besoin": 10072,
+    "theta_bouches": 25.9,
+    "theta_souf_CHFR": 25.9,
+    "P_ZN": 0,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.7909,
+    "q_m_sou_cond": 2.796,
+    "theta_i_unite": 17.58401590884661,
+    "C_souf": 2849.0149107,
+    "theta_besoin": 21.11927294178552,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 17.8,
+    "theta_choisi": 25.9,
+    "P_sys_max": 23692.36267284,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 1,
+    "omega_air_souffle": 0.0078,
+    "theta_souf2": 10.9,
+    "omega_souf2": 0.0094,
+    "theta_nom": 41.3,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     2689,
+     938
+    ],
+    "theta_i_moy": [
+     17.2,
+     18.4
+    ],
+    "T_air_souffle": [
+     16,
+     9.3
+    ],
+    "q_m_sou_spec_ZN": [
+     0.413,
+     0.0507
+    ],
+    "q_m_sou_spec_g": [
+     0.39235,
+     0.16055
+    ],
+    "q_m_sou_cond_g": [
+     0.413,
+     0.169
+    ],
+    "q_m_rep_cond_g": [
+     -2.401,
+     -1.069
+    ],
+    "H_cond_sou_ext": [
+     0,
+     38.9
+    ],
+    "theta_lnc": [
+     17.6,
+     1.3
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": 3627,
+    "theta_bouches": 22.233791054187545,
+    "theta_souf_CHFR": 23.79660669125947,
+    "P_ZN": -976.37160978,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.5529,
+    "q_m_sou_cond": 0.582,
+    "theta_i_unite": 17.548453608247424,
+    "C_souf": 565.7283858,
+    "theta_besoin": 22.233791054187545,
+    "expH": [
+     1,
+     0.7954838869379445
+    ],
+    "theta_sans_batterie": 10.329884979670311,
+    "theta_choisi": 41.3,
+    "P_sys_max": 14413.29561024,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0054,
+    "theta_souf2": 24.7,
+    "omega_souf2": 0.0035,
+    "theta_nom": 11.5,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     0,
+     -1301
+    ],
+    "theta_i_moy": [
+     23.9,
+     27
+    ],
+    "T_air_souffle": [
+     27.2,
+     14.1
+    ],
+    "q_m_sou_spec_ZN": [
+     0.518,
+     0.5118
+    ],
+    "q_m_sou_spec_g": [
+     0.518,
+     1.706
+    ],
+    "q_m_sou_cond_g": [
+     0.518,
+     1.706
+    ],
+    "q_m_rep_cond_g": [
+     -0.223,
+     -0.911
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     32.7,
+     20.8
+    ]
+   },
+   "expect": {
+    "tau": 0.04596624563924011,
+    "Q_besoin": -1301,
+    "theta_bouches": 11.5,
+    "theta_souf_CHFR": 11.5,
+    "P_ZN": -4970.52776724,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 2.224,
+    "q_m_sou_cond": 2.224,
+    "theta_i_unite": 26.27796762589928,
+    "C_souf": 2251.58872,
+    "theta_besoin": 23.49258870143922,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 24.7,
+    "theta_choisi": 11.5,
+    "P_sys_max": -28303.37744376,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0126,
+    "theta_souf2": 21.4,
+    "omega_souf2": 0.013,
+    "theta_nom": 15,
+    "trop_chaud_1": 2,
+    "Q_sys": [
+     0,
+     -9694
+    ],
+    "theta_i_moy": [
+     27.9,
+     27.5
+    ],
+    "T_air_souffle": [
+     14.1,
+     23
+    ],
+    "q_m_sou_spec_ZN": [
+     0.4674,
+     0.7848
+    ],
+    "q_m_sou_spec_g": [
+     1.558,
+     2.616
+    ],
+    "q_m_sou_cond_g": [
+     1.558,
+     2.616
+    ],
+    "q_m_rep_cond_g": [
+     -1.024,
+     -1.745
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     19.9,
+     26.4
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -9694,
+    "theta_bouches": 23.004313726535013,
+    "theta_souf_CHFR": 23.004313726535013,
+    "P_ZN": -10271.76881976,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 4.174,
+    "q_m_sou_cond": 4.174,
+    "theta_i_unite": 27.649305222807858,
+    "C_souf": 4298.34346,
+    "theta_besoin": 23.004313726535013,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 21.4,
+    "theta_choisi": 15,
+    "P_sys_max": -44099.28955824,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0133,
+    "theta_souf2": 21.6,
+    "omega_souf2": 0.0113,
+    "theta_nom": 19.6,
+    "trop_chaud_1": 3,
+    "Q_sys": [
+     -6321,
+     -10596
+    ],
+    "theta_i_moy": [
+     22.9,
+     23.9
+    ],
+    "T_air_souffle": [
+     14.7,
+     28
+    ],
+    "q_m_sou_spec_ZN": [
+     0.131,
+     0.737
+    ],
+    "q_m_sou_spec_g": [
+     0.131,
+     0.70015
+    ],
+    "q_m_sou_cond_g": [
+     0.131,
+     0.737
+    ],
+    "q_m_rep_cond_g": [
+     -2.409,
+     -0.312
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
+    ],
+    "theta_lnc": [
+     21.9,
+     21.3
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -16917,
+    "theta_bouches": 6.269058735277124,
+    "theta_souf_CHFR": 6.269058735277124,
+    "P_ZN": 2006.5852025,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.83115,
+    "q_m_sou_cond": 0.868,
+    "theta_i_unite": 23.742387054081693,
+    "C_souf": 853.32425085,
+    "theta_besoin": 6.269058735277124,
+    "expH": [
+     1,
+     1
+    ],
+    "theta_sans_batterie": 21.6,
+    "theta_choisi": 19.6,
+    "P_sys_max": -5541.384532155,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.0111,
+    "theta_souf2": 20.5,
+    "omega_souf2": 0.0097,
+    "theta_nom": 19.8,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     -7026
+    ],
+    "theta_i_moy": [
+     25.3
+    ],
+    "T_air_souffle": [
+     27.2
+    ],
+    "q_m_sou_spec_ZN": [
+     0.4869
+    ],
+    "q_m_sou_spec_g": [
+     1.623
+    ],
+    "q_m_sou_cond_g": [
+     1.623
+    ],
+    "q_m_rep_cond_g": [
+     -1.87
+    ],
+    "H_cond_sou_ext": [
+     7.1
+    ],
+    "theta_lnc": [
+     32
+    ]
+   },
+   "expect": {
+    "tau": 0.6964734213383389,
+    "Q_besoin": -7026,
+    "theta_bouches": 19.8,
+    "theta_souf_CHFR": 19.746832493729016,
+    "P_ZN": 949.45241943,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 1.623,
+    "q_m_sou_cond": 1.623,
+    "theta_i_unite": 25.3,
+    "C_souf": 1661.547873,
+    "theta_besoin": 21.642839301043722,
+    "expH": [
+     0.9956609173714654
+    ],
+    "theta_sans_batterie": 20.549899450228146,
+    "theta_choisi": 19.8,
+    "P_sys_max": -10087.96572093,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "cooling",
+    "isreport": 1,
+    "omega_air_souffle": 0.0111,
+    "theta_souf2": 26.3,
+    "omega_souf2": 0.0131,
+    "theta_nom": 24.3,
+    "trop_chaud_1": 1,
+    "Q_sys": [
+     -1620
+    ],
+    "theta_i_moy": [
+     26
+    ],
+    "T_air_souffle": [
+     21.6
+    ],
+    "q_m_sou_spec_ZN": [
+     0.171
+    ],
+    "q_m_sou_spec_g": [
+     0.171
+    ],
+    "q_m_sou_cond_g": [
+     0.171
+    ],
+    "q_m_rep_cond_g": [
+     -0.249
+    ],
+    "H_cond_sou_ext": [
+     0
+    ],
+    "theta_lnc": [
+     27.8
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -1620,
+    "theta_bouches": 12.417642588178218,
+    "theta_souf_CHFR": 12.417642588178218,
+    "P_ZN": -772.1979012,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 0.171,
+    "q_m_sou_cond": 0.171,
+    "theta_i_unite": 26,
+    "C_souf": 176.125383,
+    "theta_besoin": 12.417642588178218,
+    "expH": [
+     1
+    ],
+    "theta_sans_batterie": 26.3,
+    "theta_choisi": 24.3,
+    "P_sys_max": 472.7847501,
+    "depasse": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0132,
+    "theta_souf2": 21.9,
+    "omega_souf2": 0.0048,
+    "theta_nom": 40.4,
+    "trop_chaud_1": 7,
+    "Q_sys": [
+     9629,
+     9702
+    ],
+    "theta_i_moy": [
+     18.9,
+     22.3
+    ],
+    "T_air_souffle": [
+     17.5,
+     11.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0.8766,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.922,
+     0.18335
+    ],
+    "q_m_sou_cond_g": [
+     2.922,
+     0.193
+    ],
+    "q_m_rep_cond_g": [
+     -2.93,
+     -1.992
+    ],
+    "H_cond_sou_ext": [
+     1.4,
+     0
+    ],
+    "theta_lnc": [
+     5.8,
+     2
+    ]
+   },
+   "expect": {
+    "tau": 0.28268423468329995,
+    "Q_besoin": 19331,
+    "theta_bouches": 40.4,
+    "theta_souf_CHFR": 40.41546149651084,
+    "P_ZN": -1264.24864944,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.10535,
+    "q_m_sou_cond": 3.115,
+    "theta_i_unite": 19.100747097750656,
+    "C_souf": 3151.2594944,
+    "theta_besoin": 24.833931363491335,
+    "expH": [
+     0.9995238471067783,
+     1
+    ],
+    "theta_sans_batterie": 21.892808914305203,
+    "theta_choisi": 40.4,
+    "P_sys_max": 68383.72158128,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "4",
+    "sens": "heating",
+    "isreport": 0,
+    "omega_air_souffle": 0.0134,
+    "theta_souf2": 11,
+    "omega_souf2": 0.0123,
+    "theta_nom": 18,
+    "trop_chaud_1": 4,
+    "Q_sys": [
+     1859,
+     7896
+    ],
+    "theta_i_moy": [
+     20.1,
+     16.8
+    ],
+    "T_air_souffle": [
+     13.2,
+     9.4
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     2.558
+    ],
+    "q_m_sou_spec_g": [
+     1.8183,
+     2.558
+    ],
+    "q_m_sou_cond_g": [
+     1.914,
+     2.558
+    ],
+    "q_m_rep_cond_g": [
+     -2.683,
+     -0.33
+    ],
+    "H_cond_sou_ext": [
+     32.2,
+     0
+    ],
+    "theta_lnc": [
+     5.3,
+     1.3
+    ]
+   },
+   "expect": {
+    "tau": 0.5206337857376413,
+    "Q_besoin": 9755,
+    "theta_bouches": 18,
+    "theta_souf_CHFR": 18.091663459859387,
+    "P_ZN": -19506.9570424,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 4.3763,
+    "q_m_sou_cond": 4.472,
+    "theta_i_unite": 18.171110298654114,
+    "C_souf": 4501.0639367,
+    "theta_besoin": 16.00452098120715,
+    "expH": [
+     0.9834159862155685,
+     1
+    ],
+    "theta_sans_batterie": 10.95954197817858,
+    "theta_choisi": 18,
+    "P_sys_max": 18736.77864793,
+    "depasse": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "type_centrale": "3",
+    "sens": "cooling",
+    "isreport": 0,
+    "omega_air_souffle": 0.009,
+    "theta_souf2": 15.3,
+    "omega_souf2": 0.0031,
+    "theta_nom": 15.9,
+    "trop_chaud_1": 6,
+    "Q_sys": [
+     -10400,
+     -9362
+    ],
+    "theta_i_moy": [
+     27,
+     23.3
+    ],
+    "T_air_souffle": [
+     26.5,
+     23.7
+    ],
+    "q_m_sou_spec_ZN": [
+     0,
+     0.752
+    ],
+    "q_m_sou_spec_g": [
+     2.5859,
+     0.7144
+    ],
+    "q_m_sou_cond_g": [
+     2.722,
+     0.752
+    ],
+    "q_m_rep_cond_g": [
+     -0.534,
+     -0.628
+    ],
+    "H_cond_sou_ext": [
+     9,
+     0
+    ],
+    "theta_lnc": [
+     25.5,
+     26.9
+    ]
+   },
+   "expect": {
+    "tau": 1,
+    "Q_besoin": -19762,
+    "theta_bouches": 20.372345062876786,
+    "theta_souf_CHFR": 20.35911848803266,
+    "P_ZN": 307.558976,
+    "trop_chaud": 0
+   },
+   "intermediate": {
+    "q_m_sou_spec": 3.3003,
+    "q_m_sou_cond": 3.474,
+    "theta_i_unite": 26.199078871617733,
+    "C_souf": 3338.8244019,
+    "theta_besoin": 20.372345062876786,
+    "expH": [
+     0.9967187228705078,
+     1
+    ],
+    "theta_sans_batterie": 15.326224148167551,
+    "theta_choisi": 15.326224148167551,
+    "P_sys_max": -36610.11164496914,
+    "depasse": 0
+   }
+  }
+ ]
+}

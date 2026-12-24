@@ -7,7 +7,7 @@ import { palette } from './color.ts'
 import { departments } from './departments.ts'
 import { allowed, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
 import { drawHouse } from './house3d.ts'
-import { defaults, describedInputs, shapeMassing } from './model.ts'
+import { defaults, describedInputs } from './model.ts'
 import { titles } from './options.ts'
 import {
   answerKeys,
@@ -16,9 +16,12 @@ import {
   decide,
   decisions,
   describedBy,
+  glassKeys,
   heights,
+  lengthKeys,
   limits,
   mostGlass,
+  objection,
   rounded,
   read,
   sideNames,
@@ -28,34 +31,39 @@ import {
   write,
   zoneFor
 } from './own.ts'
+import { describedMassing } from './own-massing.ts'
 import { howFar } from './estimate.ts'
 import { setBackM } from './own-glass.ts'
 import { planOf, sideWords } from './own-plan.ts'
+import { nearest, Refused } from './plan-house.ts'
+import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
+import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
 import { rangeBox, undecided } from './own-range.ts'
-import { rechargeable, rechargeHours } from './own-water.ts'
+import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { phone } from './screen.ts'
-import type { HouseShape } from '../../dist/index.js'
 import type { WaterWord } from './equipment.ts'
-import type { Answer, Answers, Beside, Corner, Decision, Own, SideName } from './own.ts'
+import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName } from './own.ts'
 import type { Child } from './dom.ts'
 import type { Inputs, Shutters } from './types.ts'
 
 /** The questions of the house on screen again. */
 export function openMine() {
-  go({ describing: true, beside: 'change', panel: '', sheet: '' })
+  go({ describing: true, drawing: false, beside: 'change', panel: '', sheet: '' })
   scrollTo(0, 0)
 }
 
 /** Another house to describe, from the start. It takes the place of the visitor's house, which can be taken back. */
 export function describeNew() {
   adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {} })
-  go({ describing: true, beside: 'change', panel: '', sheet: '' })
+  go({ describing: true, drawing: false, beside: 'change', panel: '', sheet: '' })
   scrollTo(0, 0)
 }
 
 // ---- What an answer does
 /** What the last answer moved besides itself, and an answer that was not taken. */
 let moved: string[] = [],
+  /** A plan that gave way to the short questions, for as long as nothing else is answered. */
+  dropped: Own | undefined,
   fault: { key: Answer; words: string } | undefined
 /** The equipment that an answer made impossible gives way, and the page says why. */
 function follow(before: Inputs, after: Inputs) {
@@ -65,24 +73,49 @@ function follow(before: Inputs, after: Inputs) {
   const why = moved.length && refusal(before)
   if (why) moved.push(why)
 }
-function give(change: (own: Own, inputs: Inputs) => Own, also: Partial<Inputs> = {}) {
-  if (state.trial) fromHere()
-  fault = undefined
+/** What an answer moved besides itself, in one line. */
+export const gaveWay = () => moved.join(' ')
+/** Every answer goes this way, from a question or from the plan: into the description, and to the calculation. */
+export function give(change: (own: Own, inputs: Inputs) => Own, also: Partial<Inputs> = {}, said?: string) {
   const next = (inputs: Inputs): Inputs => {
-    const own = change({ ...describedBy(inputs).own }, inputs),
+    const before = describedBy(inputs).own,
+      { own, words } = brought(before, change({ ...before }, inputs)),
       zone = zoneFor(own) === zoneFor(describedBy(inputs).own) ? inputs.zone : zoneFor(own)
+    said ??= words
     return { ...inputs, ...also, zone, own: write(own) }
   }
+  // A house that the page cannot calculate is refused here, before anything changes.
+  describedBy(next(state.inputs))
+  if (state.trial) fromHere()
+  fault = undefined
+  dropped = undefined
   follow(next(state.inputs), allowed(next(state.inputs)))
+  if (said) moved.push(said)
   // The answer on hot water can bring its heating along.
   if (also.heat && also.heat !== state.inputs.heat)
     moved.unshift(titles(state.inputs).heat + L(' : ', ': ') + equipmentWords('heat', next(state.inputs))[0] + '.')
   describe(inputs => allowed(next(inputs)))
 }
-const answer = (patch: Partial<Answers>) => give(own => ({ ...own, ...patch }))
+/** Shows the last answer that was possible again, and why the new one is not taken. */
+function refuse(key: Answer, words: string) {
+  fault = { key, words }
+  // The field still holds what was typed.
+  last = undefined
+  draw()
+}
+/** Gives an answer, or says at its field why it cannot be. */
+function orSay(key: Answer, change: (own: Own) => Own, more: () => string = () => '') {
+  try {
+    give(change)
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error
+    refuse(key, error.message + more())
+  }
+}
+const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
 /** Back to what the page assumes. */
 const forget = (keys: readonly Answer[]) =>
-  give(own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own)
+  orSay(keys[0], own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own)
 
 /** An answer that is a setting of the page as well, or that setting back at what the page assumes. */
 const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
@@ -121,14 +154,30 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
     'aria-invalid': fault?.key === key ? 'true' : undefined,
     onchange: event => {
       const value = event.target.valueAsNumber
-      if (value >= min && value <= max) return answer({ [key]: rounded(key, value) })
-      fault = { key, words: L(`De ${n(min, 1)} à ${n(max, 1)}.`, `From ${n(min, 1)} to ${n(max, 1)}.`) }
-      draw()
+      if (!(value >= min && value <= max))
+        return refuse(key, L(`De ${n(min, 1)} à ${n(max, 1)}.`, `From ${n(min, 1)} to ${n(max, 1)}.`))
+      const wanted = rounded(key, value),
+        now = answers[key],
+        { own } = describedBy(state.inputs)
+      orSay(
+        key,
+        before => ({ ...before, [key]: wanted }),
+        () => {
+          const near = n(
+            nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step),
+            2
+          )
+          return wanted > now ? L(` Au plus ${near} ici.`, ` At most ${near} here.`) : L(` Au moins ${near} ici.`, ` At least ${near} here.`) // prettier-ignore
+        }
+      )
     }
   })
 }
 const wrong = (...keys: Answer[]) =>
   fault && keys.includes(fault.key) ? h('small.bad', { role: 'alert' }, fault.words) : null
+/** What the plan has answered: words in the place of the field. */
+const answered = (label: string, words: Child, note?: Child) =>
+  h('div.ask', h('b', label), h('span'), h('span.field', words), note ? h('small', note) : null)
 type Option<Value> = readonly [value: Value, words: string]
 const select = <Key extends Answer>(
   key: Key,
@@ -146,7 +195,56 @@ const select = <Key extends Answer>(
     options.map(([value, words]) => h('option', { value: String(value), selected: value === answers[key] }, words))
   )
 
-function firstQuestions(own: Own, answers: Answers) {
+const openPlan = () => {
+  go({ drawing: true, sheet: '' })
+  scrollTo(0, 0)
+}
+/** Back to the short questions. What they cannot say goes with the plan, so the plan can be taken back. */
+function dropPlan() {
+  const { own } = describedBy(state.inputs)
+  give(withoutPlan)
+  dropped = own
+  draw()
+}
+/** The way to the plan, beside the questions it takes over. */
+const planEntry = ({ plan }: Described) => [
+  h(
+    'button.second.wide.toPlan',
+    { type: 'button', 'data-key': 'draw-plan', onclick: openPlan },
+    plan ? L('Modifier le plan', 'Edit the plan') : L('Dessiner le plan', 'Draw the plan'),
+    h('small', L('murs, fenêtres et porte à leur place', 'walls, windows and door in their place'))
+  ),
+  plan
+    ? h(
+        'p.fromPlan',
+        h(
+          'button.link',
+          { type: 'button', 'data-key': 'drop-plan', onclick: dropPlan },
+          L('Revenir aux questions courtes', 'Back to the short questions')
+        ),
+        lostWords(plan)
+      )
+    : dropped
+      ? h(
+          'p.fromPlan',
+          L('Le plan est retiré. ', 'The plan is gone. '),
+          h(
+            'button.link',
+            {
+              type: 'button',
+              'data-key': 'plan-back',
+              onclick: () => {
+                const kept = partOf(dropped!)
+                give(own => withPart(own, kept))
+              }
+            },
+            L('Le reprendre', 'Take it back')
+          )
+        )
+      : null
+]
+function firstQuestions(described: Described) {
+  const { own, answers, plan } = described
   return [
     question(
       L('Département', 'Department'),
@@ -158,23 +256,40 @@ function firstQuestions(own: Own, answers: Answers) {
       ),
       mark(own, 'place')
     ),
-    question(
-      L('Largeur × profondeur', 'Width × depth'),
-      'own-width',
-      [number('width', answers), ' × ', number('depth', answers, L('Profondeur, en mètres', 'Depth, in metres')), ' m'],
-      mark(own, 'width', 'depth'),
-      wrong('width', 'depth') ?? L('dehors, murs compris', 'outside, walls included')
-    ),
+    plan
+      ? answered(L('Murs', 'Walls'), wallsLine(described), L('dehors, selon le plan', 'outside, from the plan'))
+      : question(
+          L('Largeur × profondeur', 'Width × depth'),
+          'own-width',
+          [
+            number('width', answers),
+            ' × ',
+            number('depth', answers, L('Profondeur, en mètres', 'Depth, in metres')),
+            ' m'
+          ],
+          mark(own, 'width', 'depth'),
+          wrong('width', 'depth') ?? L('dehors, murs compris', 'outside, walls included')
+        ),
     question(
       L('Niveaux', 'Storeys'),
       'own-storeys',
       select('storeys', answers, [
         ['one', L('de plain-pied', 'one level')],
-        ['two', L('avec un étage', 'a full upper floor')],
-        ['slopes', L('chambres sous les pentes', 'rooms under the slopes')]
+        [
+          'two',
+          plan?.upper
+            ? L('avec un étage plus petit, selon le plan', 'a smaller upper floor, from the plan')
+            : L('avec un étage', 'a full upper floor')
+        ],
+        // The page calculates rooms under the slopes for a rectangle only.
+        ...(plan && answers.corner !== 'none'
+          ? []
+          : [['slopes', L('chambres sous les pentes', 'rooms under the slopes')] as const])
       ]),
-      mark(own, 'storeys')
-    )
+      mark(own, 'storeys'),
+      wrong('storeys')
+    ),
+    plan?.garage ? answered(L('Garage', 'Garage'), garageLine(plan.garage)) : null
   ]
 }
 
@@ -188,8 +303,8 @@ const bearings = (): string[] => [
   L('à l’est', 'east'),
   L('au sud-est', 'south-east')
 ]
-function shapeQuestions(own: Own, answers: Answers) {
-  const { storeys, corner, roof } = answers,
+function shapeQuestions({ own, answers, plan }: Described) {
+  const { storeys, corner, roof, front } = answers,
     slopes = storeys === 'slopes',
     corners: Option<Corner>[] = [
       ['none', L('rectangle', 'rectangle')],
@@ -208,13 +323,15 @@ function shapeQuestions(own: Own, answers: Answers) {
         bearings()
           .map((words, i): Option<number> => [i * 45, words])
           .filter(([angle]) => !slopes || angle % 90 === 0)
+          // The plan turns by smaller steps.
+          .concat(front % 45 ? [[front, `${bearings()[Math.round(front / 45) % 8]}, ${front}°`]] : [])
       ),
       mark(own, 'front')
     ),
-    slopes
+    slopes || plan
       ? null
       : question(L('Forme', 'Shape'), 'own-corner', select('corner', answers, corners), mark(own, 'corner')),
-    corner === 'none'
+    corner === 'none' || plan
       ? null
       : question(
           L('Coin en moins', 'Missing corner'),
@@ -237,7 +354,8 @@ function shapeQuestions(own: Own, answers: Answers) {
             ['attic', L('en pente, combles perdus', 'pitched, unheated attic')],
             ['flat', L('plat', 'flat')]
           ]),
-          mark(own, 'roof')
+          mark(own, 'roof'),
+          wrong('roof')
         ),
     slopes || roof === 'attic'
       ? question(
@@ -257,8 +375,10 @@ function shapeQuestions(own: Own, answers: Answers) {
     )
   ]
 }
-function sideQuestions(own: Own, answers: Answers) {
-  const names = sideWords(),
+function sideQuestions(described: Described) {
+  const { own, answers, plan } = described,
+    placed = placesWindows(described),
+    names = sideWords(),
     kinds: Option<Beside>[] = [
       ['open', L('rien de proche', 'nothing near')],
       ['joined', L('maison accolée', 'joined house')],
@@ -269,20 +389,22 @@ function sideQuestions(own: Own, answers: Answers) {
     const [glass, beside, away] = [`${name}Glass`, `${name}Beside`, `${name}Away`] as const,
       kind = answers[beside],
       joined = kind === 'joined',
-      most = mostGlass(answers, name)
+      most = mostGlass(answers, name, plan)
     return h(
       'fieldset.sideAsk',
       h('legend', upper(names[name])),
-      question(
-        L('Fenêtres', 'Windows'),
-        'own-' + glass,
-        joined ? L('aucune', 'none') : [number(glass, answers), ' m²'],
-        joined ? null : mark(own, glass),
-        wrong(glass) ??
-          (!joined && (own[glass] ?? 0) > most
-            ? L(`ce mur en prend ${n(most, 1)} m² au plus`, `this wall takes ${n(most, 1)} m² at most`)
-            : null)
-      ),
+      placed
+        ? answered(L('Fenêtres', 'Windows'), windowsLine(name, described))
+        : question(
+            L('Fenêtres', 'Windows'),
+            'own-' + glass,
+            joined ? L('aucune', 'none') : [number(glass, answers), ' m²'],
+            joined ? null : mark(own, glass),
+            wrong(glass) ??
+              (!joined && (own[glass] ?? 0) > most
+                ? L(`ce mur en prend ${n(most, 1)} m² au plus`, `this wall takes ${n(most, 1)} m² at most`)
+                : null)
+          ),
       question(
         L('À côté', 'Beside it'),
         'own-' + beside,
@@ -293,7 +415,7 @@ function sideQuestions(own: Own, answers: Answers) {
             : null
         ],
         mark(own, beside),
-        wrong(away)
+        wrong(beside, away)
       )
     )
   }
@@ -446,9 +568,6 @@ function waterQuestion(own: Own, inputs: Inputs) {
     ]
   )
 }
-/** Gas heats the water as it is drawn: there is no tank to ask about. */
-const hasTank = (inputs: Inputs) => waterWord(inputs) !== 'gas'
-const asksRecharge = (inputs: Inputs) => hasTank(inputs) && rechargeable(inputs)
 function rechargeQuestion(own: Own, answers: Answers) {
   const { night, day } = rechargeHours
   return question(
@@ -459,24 +578,35 @@ function rechargeQuestion(own: Own, answers: Answers) {
       ['night', L(`la nuit, de ${night[0]} h à ${night[1]} h`, `at night, from ${night[0]}:00 to ${night[1]}:00`)],
       ['day', L(`l’après-midi, de ${day[0]} h à ${day[1]} h`, `in the afternoon, from ${day[0]}:00 to ${day[1]}:00`)]
     ]),
-    mark(own, 'recharge')
+    mark(own, 'recharge'),
+    own.recharge === undefined
+      ? L(
+          'Les images montrent « à toute heure ». La fourchette compte aussi la nuit et l’après-midi.',
+          'The pictures show “at any time”. The range counts the night and the afternoon as well.'
+        )
+      : null
   )
 }
 /** What the form counts and does not ask, in words. */
 const productWords = (inputs: Inputs) => {
-  const { solar, light } = typicalGlazing
+  const { solar, light } = typicalGlazing,
+    { doorM2 } = describedBy(inputs)
   return L(
-    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
-    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
+    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
+    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
   )
 }
 
 // ---- The form
 /** How many values of this house are assumed: answers that nobody gave, and settings that are not decided. */
 export function assumed(inputs: Inputs) {
-  const { own, answers } = describedBy(inputs),
+  const described = describedBy(inputs),
+    { own, answers, plan } = described,
+    // What the plan says is counted on the plan.
+    drawn: readonly string[] = [...(plan ? lengthKeys : []), ...(placesWindows(described) ? glassKeys : [])],
     slopes = answers.storeys === 'slopes'
   const asked = answerKeys.filter(key => {
+    if (drawn.includes(key)) return false
     const side = sideNames.find(name => key.startsWith(name) && key !== 'front')
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
     if (side && key.endsWith('Glass')) return answers[`${side}Beside`] !== 'joined'
@@ -486,7 +616,9 @@ export function assumed(inputs: Inputs) {
     return key !== 'pitch' || slopes || answers.roof === 'attic'
   })
   return (
-    asked.filter(key => own[key] === undefined).length + decisions.filter(key => !own.decided?.includes(key)).length
+    asked.filter(key => own[key] === undefined).length +
+    guessesOf(described) +
+    decisions.filter(key => !own.decided?.includes(key)).length
   )
 }
 export const assumedWords = (inputs: Inputs) => {
@@ -520,14 +652,14 @@ const more = (key: string, title: string, body: Child) =>
     body
   )
 /** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
-const honest = () =>
+const honest = (drawn: boolean, hours: boolean) =>
   h(
     'p.honest',
     L(
       'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe. ',
       'An estimate, not a certified result. Near a ceiling it does not say whether the house passes. '
     ),
-    howFar(),
+    howFar(drawn, hours),
     L(
       ' Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
       ' An older house is judged here by the rules for new ones: this is not its DPE.'
@@ -535,9 +667,9 @@ const honest = () =>
   )
 /** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
 let facing = -34
-function viewOf(shape: HouseShape, shutters: boolean) {
+export function viewOf(described: Described, shutters: boolean) {
   const { svg } = drawHouse(
-    { ...shapeMassing(shape), shutters },
+    { ...describedMassing(described), shutters },
     {
       azimuth: facing,
       size: [330, 217],
@@ -555,16 +687,22 @@ function viewOf(shape: HouseShape, shutters: boolean) {
   )
   return svg
 }
+/** Under a drawn house: what grey means. */
+export const greyWords = (described: Described) =>
+  Object.values(describedMassing(described).guess ?? {}).some(what => (typeof what === 'boolean' ? what : what.size))
+    ? h('p.greyWords', L('En gris : supposé.', 'In grey: assumed.'))
+    : null
 let last: { name: string; node: HTMLElement } | undefined
 /**
  * The questions. New figures only draw the range again: a field that is being filled in, or a list that is open, stays.
  */
 export function ownForm() {
   const { inputs, files, fig } = state,
-    { own, answers, shape } = describedBy(inputs),
+    described = describedBy(inputs),
+    { own, answers } = described,
     small = phone(),
     range = rangeBox({ inputs, files }, fig),
-    name = JSON.stringify([inputs, language(), small, fault, moved, unfolded.size === 0 && !last])
+    name = JSON.stringify([inputs, language(), small, fault, moved, Boolean(dropped), unfolded.size === 0 && !last])
   if (last?.name === name && last.node.isConnected) {
     last.node.querySelector('.reach')!.replaceWith(range)
     return last.node
@@ -598,17 +736,23 @@ export function ownForm() {
     ),
     h(
       'div.ownPlan',
-      h('div.ownViews', planOf(answers, shape), small ? null : viewOf(shape, Boolean(inputs.shutters))),
+      h(
+        'div.ownViews',
+        planOf(described),
+        small ? null : viewOf(described, Boolean(inputs.shutters)),
+        greyWords(described)
+      ),
       range
     ),
     h(
       'div.ownAsk',
       moved.length ? h('p.follows', { role: 'status' }, moved.join(' ')) : null,
       h('h3', L('Lieu et taille', 'Place and size')),
-      firstQuestions(own, answers),
-      more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(own, answers)),
+      firstQuestions(described),
+      planEntry(described),
+      more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(described)),
       more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), [
-        sideQuestions(own, answers),
+        sideQuestions(described),
         h('small', productWords(inputs))
       ]),
       more('daily', L('Volets et eau chaude', 'Shutters and hot water'), [
@@ -634,7 +778,7 @@ export function ownForm() {
             L(' : à droite, dans les réglages. ', ': on the right, in the settings. '),
             openSettings(inputs)
           ),
-      honest()
+      honest(Boolean(described.plan), hoursOpen(inputs))
     )
   )
   last = { name, node }

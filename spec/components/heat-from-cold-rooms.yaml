@@ -15,7 +15,7 @@ summary: >
   For one hour this component says how much heat goes into the tank, how much is still missing, and how much electricity the pump and the control use.
 how_often: { is: hour, page: 1827 }
 how_to_use: >
-  Run it once per hour for the set of equal exchangers at one tank, after the hot water has been drawn. It is the main heater of a tank for hot water only, and the tank must also have a backup heater, electric or not (p. 1825). It is meant for buildings with a restaurant or a canteen.
+  Run it once per hour for the set of equal exchangers at one tank, after the hot water has been drawn. It is the main heater of a tank for hot water only, and the tank must also have a backup heater, electric or not (p. 1825). It is for the uses 13 to 16, 26 and 27 of Table 4 only, restaurants and school canteens (p. 1825). A food shop is not one of them.
   The order of the hour: tank-losses, the draws, tank-thermostat for Q_req_ecs, tank-temperature-at-the-exchanger in the run base with z_ech 1 and hrel_ech 0 for theta_aval, this component, the tank, and last the backup. The thermostat aims at 55 °C (Eq. 1948, p. 1156), which is also the temperature at which this exchanger delivers.
   With the backup in a second tank or behind the tank, Q_fou goes to tank-warmed-through-pipes, with 55 °C as the temperature sent in. With the backup inside the tank it goes into the lowest zone, as Q_inj_1 of tank-zones. See the reading where-the-heat-enters.
   Q_cons goes to tank-totals, with electricity as the energy of this heater. W_aux_pro, phi_vc and Q_prelec are always 0. Q_rest needs no other taker: a backup inside the tank or in a second one looks at the water, one behind the tank warms the water that leaves, and what is missing in the tank is asked again in the next hour. See the reading what-the-backup-must-give.
@@ -170,9 +170,9 @@ readings:
       Equation 3367 is for this case: a flow of 0 gives the pump the power Puissancebridage. It stands after the end of the three conditions, so it holds in every hour, and Figure 235 (p. 1830) starts at the same power. Only the flow outside the conditions is not said: the list of values that are set at the start gives examples and does not name it. We take 0. Any other value would be a flow without a taker.
       Against it, Table 421 (p. 1828) gives the power of the pump a value of 0, which we take as the value before the calculation. For the smallest size the 13 hours of a day without heat add up to some 100 kWh in a year. Two judges who saw only the pages chose this apart from each other, 85 and 82 % sure.
     in_2012: The annex of 2018 prints the same (p. 11).
-    status: The text itself settles the power. The flow of 0 is ours.
+    status: 'The power is that of Eq. 3367. The flow of 0 is ours. No official answer known.'
   pump-with-a-small-demand:
-    kind: gap
+    kind: wording
     question: Does the pump run for the whole hour if the tank asks for little heat?
     where: Eqs. 3364 and 3366 to 3372, pp. 1834 and 1835
     options:
@@ -189,7 +189,7 @@ readings:
     in_2012: The annex of 2018 prints the same (pp. 11 and 12).
     status: The text itself settles it.
   electricity-of-the-cold-production:
-    kind: gap
+    kind: wording
     question: Who bears the electricity of the compressors that cool the cold rooms?
     where: 16.23 as a whole, with Eqs. 3372 and 3380, p. 1835
     options:
@@ -202,9 +202,9 @@ readings:
     because: >
       Equation 3380 sets the final energy for hot water equal to Qcons, which is the electricity of the pump and the control. The heat of a cold room comes off anyway (p. 1825), and the sheet asks for no performance of the compressors. Whether the exchanger makes them use more or less electricity is not said. Two judges who saw only the pages chose this apart from each other, 92 and 92 % sure.
     in_2012: The annex of 2018 has the same result (p. 12).
-    status: No official answer known. The formulas leave no other way.
+    status: 'Eqs. 3372 and 3380 settle it as printed.'
   heat-that-nobody-asks:
-    kind: gap
+    kind: wording
     question: What happens to heat that the condenser gives and the tank does not ask?
     where: Eq. 3366, p. 1834
     options:
@@ -217,7 +217,7 @@ readings:
     because: The minimum of Eq. 3366 takes no more than what is asked, and no result carries the rest. The exchanger stands before a condenser that works on air (p. 1825), which still takes what is left. The store of this system is the tank.
     status: The text itself settles it.
   what-the-backup-must-give:
-    kind: gap
+    kind: wording
     question: Is the heat that is left over asked of the backup, or does the backup look at the tank?
     where: Eq. 3374, p. 1835, with p. 1825 and step 4 on p. 1161
     options:
@@ -232,7 +232,7 @@ readings:
       Page 1825 makes this machine the base of a tank and asks for a backup on that tank. Page 1161 lets the backup of a tank work only if the base could not warm the water at its sensor. So it sees what is missing in the water. A backup behind the tank warms the water that leaves it, and sees it too. Asking for Q_rest too would count it twice. Two judges who saw only the pages chose this apart from each other, 92 and 93 % sure.
       Table 421 (p. 1827) says that Qrest is what is still to be given, and not by whom.
     in_2012: The annex of 2018 has the same words (p. 6).
-    status: No official answer known. The general sheet on tanks answers it.
+    status: 'Pages 1161 and 1825 settle it together.'
   where-the-heat-enters:
     kind: contradiction
     question: Where does the warmed water enter the tank?
@@ -298,7 +298,7 @@ readings:
       No formula uses the power in the name, and Eq. 3344 uses the size only to choose a pump. The limits that the text names are the demand and the greatest flow (p. 1829).
       Puissancemax is the power of the pump: Eq. 3369 gives it to the pump, and Figure 235 (p. 1830) shows 27, 45 and 130 W under that title. Two judges who saw only the pages chose this apart from each other, 88 and 92 % sure.
     in_2012: The annex of 2018 has the same table and formulas (pp. 8 to 11).
-    status: The text itself settles Puissancemax. No official answer known on the power in the name.
+    status: 'Page 1830 shows what Puissancemax is. No official answer known on the power in the name.'
   power-of-the-condenser:
     kind: error
     question: Where does the real power of the condenser come from?

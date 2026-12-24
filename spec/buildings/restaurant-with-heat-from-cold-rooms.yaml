@@ -4,7 +4,7 @@ about: 'One building with a restaurant, of one group. The condensers of the cold
 things:
   building:
     is: 'the building as a whole, with the weather and the calendar'
-    words: [one-group, not-in-the-homes, one-network]
+    words: [one-group, not-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the rooms and the taps'
@@ -44,22 +44,22 @@ things:
     runs: { joule-generator: [hot-water] }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine, so there is no such network and no pump for it. The sheet is only for groups without cooling' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
-  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: 1392, because: 'No cogeneration unit stands here, so Eq. 2520 adds up nothing. The electricity of solar panels is counted apart, in Eq. 2523' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'no heater here takes heat from outdoor air, water or the soil through a fan or pump of its own. The machines that cool food are not counted' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: 687, because: 'No heater here is a heat pump with a source in outdoor air, water, soil or waste water. The machines that cool the food are not counted: see the readings electricity-of-the-cold-production of heat-from-cold-rooms and electricity-of-the-refrigeration of refrigeration-heat' }
   - { components: [light-of-common-parts], page: '502', because: 'no homes share halls and stairs here. The sheet is for those of a block of flats' }
   - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are electric radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }
-  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: '585', because: 'no water carries the heat to the rooms, so Eq. 873 gives pipes without losses or electricity' }
-
+  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: 585, because: 'No water carries heat or cold to the rooms. Eq. 873 gives such a fictitious network no losses and no electricity, for heating and for cooling' }
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
 
@@ -155,24 +155,24 @@ expected:
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.phi_pertes_4, from: nothing, page: '1097', because: "losses are taken off only once, with the heat of the main heater" }
   - { input: tank-zones@tank/base.phi_pertes_4, from: [tank-losses@tank.phi_pertes_4], page: '1097', because: "losses of the hour with the first heat" }
   - { input: generation-control@rooms-generation/heating.Q_req_tot_ar_1, from: generation-control@rooms-generation/heating.Q_req_tot_ar, page: '673, 677', because: 'of the hour before' }
-  - { input: generation-control@rooms-generation/heating.Q_req_1, from: generation-control@rooms-generation/heating.Q_req_tot_sr, page: 673, because: 'of the hour before: Eqs. 1002 and 1004 build the demand of the hour from it' }
-  - { input: generation-totals@rooms-generation.Nb_sousdim_ch_1, from: generation-totals@rooms-generation.Nb_sousdim_ch, page: '690', because: 'of the hour before' }
-  - { input: generation-totals@rooms-generation.id_sousdim_court_ch_1, from: generation-totals@rooms-generation.id_sousdim_court_ch, page: '690', because: 'of the hour before' }
-  - { input: generation-totals@rooms-generation.id_sousdim_long_ch_1, from: generation-totals@rooms-generation.id_sousdim_long_ch, page: '690', because: 'of the hour before' }
-  - { input: temperature-of-a-generation@rooms-generation.theta_aval_ch_1, from: temperature-of-a-generation@rooms-generation.theta_aval_ch, page: '665', because: 'of the hour before' }
+  - { input: generation-control@rooms-generation/heating.Q_req_1, from: generation-control@rooms-generation/heating.Q_req_tot_sr, page: '669, 673', because: 'Eqs. 1014 and 1016 add the demand of the hour before. With one group Eqs. 1002 and 1004 make it Qreq_tot_sr of that hour' }
+  - { input: generation-totals@rooms-generation.Nb_sousdim_ch_1, from: generation-totals@rooms-generation.Nb_sousdim_ch, page: 688, because: 'Eq. 1059 goes on from the count of the hour before in the same generation. The two warnings are carried on too, by the reading warning-that-stays' }
+  - { input: generation-totals@rooms-generation.id_sousdim_court_ch_1, from: generation-totals@rooms-generation.id_sousdim_court_ch, page: 688, because: 'Eq. 1059 goes on from the count of the hour before in the same generation. The two warnings are carried on too, by the reading warning-that-stays' }
+  - { input: generation-totals@rooms-generation.id_sousdim_long_ch_1, from: generation-totals@rooms-generation.id_sousdim_long_ch, page: 688, because: 'Eq. 1059 goes on from the count of the hour before in the same generation. The two warnings are carried on too, by the reading warning-that-stays' }
+  - { input: temperature-of-a-generation@rooms-generation.theta_aval_ch_1, from: temperature-of-a-generation@rooms-generation.theta_aval_ch, page: '671, 672', because: 'In an hour with only heat left over, Eq. 1010 keeps the temperature of the hour before, which is the own result of this component one hour earlier. Here it changes nothing: one generation warms the air (Eq. 1012), and the other heats no rooms' }
   - { input: generation-control@water-generation/hot-water.Q_req_tot_ar_1, from: generation-control@water-generation/hot-water.Q_req_tot_ar, page: '673, 677', because: 'of the hour before' }
-  - { input: generation-control@water-generation/hot-water.Q_req_1, from: generation-control@water-generation/hot-water.Q_req_tot_sr, page: 673, because: 'of the hour before: Eqs. 1002 and 1004 build the demand of the hour from it' }
-  - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: generation-totals@water-generation.Nb_sousdim_ch, page: '690', because: 'of the hour before' }
-  - { input: generation-totals@water-generation.id_sousdim_court_ch_1, from: generation-totals@water-generation.id_sousdim_court_ch, page: '690', because: 'of the hour before' }
-  - { input: generation-totals@water-generation.id_sousdim_long_ch_1, from: generation-totals@water-generation.id_sousdim_long_ch, page: '690', because: 'of the hour before' }
-  - { input: temperature-of-a-generation@water-generation.theta_aval_ch_1, from: temperature-of-a-generation@water-generation.theta_aval_ch, page: '665', because: 'of the hour before' }
+  - { input: generation-control@water-generation/hot-water.Q_req_1, from: generation-control@water-generation/hot-water.Q_req_tot_sr, page: '669, 673', because: 'Eqs. 1014 and 1016 add the demand of the hour before. With one group Eqs. 1002 and 1004 make it Qreq_tot_sr of that hour' }
+  - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: generation-totals@water-generation.Nb_sousdim_ch, page: 688, because: 'Eq. 1059 goes on from the count of the hour before in the same generation. The two warnings are carried on too, by the reading warning-that-stays' }
+  - { input: generation-totals@water-generation.id_sousdim_court_ch_1, from: generation-totals@water-generation.id_sousdim_court_ch, page: 688, because: 'Eq. 1059 goes on from the count of the hour before in the same generation. The two warnings are carried on too, by the reading warning-that-stays' }
+  - { input: generation-totals@water-generation.id_sousdim_long_ch_1, from: generation-totals@water-generation.id_sousdim_long_ch, page: 688, because: 'Eq. 1059 goes on from the count of the hour before in the same generation. The two warnings are carried on too, by the reading warning-that-stays' }
+  - { input: temperature-of-a-generation@water-generation.theta_aval_ch_1, from: temperature-of-a-generation@water-generation.theta_aval_ch, page: '671, 672', because: 'In an hour with only heat left over, Eq. 1010 keeps the temperature of the hour before, which is the own result of this component one hour earlier. Here it changes nothing: one generation warms the air (Eq. 1012), and the other heats no rooms' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only, so the second step, for the rooms, is not done' }
   - { input: generation-totals@rooms-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: generation-totals@water-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
-  - { input: tank-totals@tank.phi_vc_base, from: nothing, zero: [heat-from-cold-rooms@cold-rooms.phi_vc], page: '1831, 1834', because: 'the exchangers give no heat to the rooms: the sheet prints 0' }
+  - { input: tank-totals@tank.phi_vc_base, from: nothing, zero: [heat-from-cold-rooms@cold-rooms.phi_vc], page: 1835, because: 'The exchangers lose no heat to the rooms: Eq. 3379 prints Phi_vc = 0' }
   - { input: tank-totals@tank.W_aux_pro, from: nothing, zero: [heat-from-cold-rooms@cold-rooms.W_aux_pro], page: '1834, 1835', because: 'what the pump and the control use is in Q_cons' }
   - { input: tank-totals-with-a-backup@tank.W_aux_pro_ap, from: nothing, zero: [joule-generator@element/hot-water.W_aux_pro], page: '692', because: '0 for an electric element' }
   - { input: tank-totals-with-a-backup@tank.phi_vc_ap, from: nothing, zero: [joule-generator@element/hot-water.phi_vc], page: '692', because: '0 for an electric element' }
   - { input: demand-of-a-group-on-the-generators@group.Q_sys_gr, from: [heating-and-cooling-need@group.Q_sys_ch_em], page: '585, 593', because: 'what the group asks of the shared network' }
-  - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: [pipes-between-groups@group.Q_sys_ds_req_ch], page: '593, 594', because: 'the same for all groups, before the losses of the shared pipes' }
-  - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: [pipes-between-groups@group.Q_sys_ch], page: '607, 668', because: 'with the losses of the shared pipes' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: [pipes-between-groups@group.Q_sys_ds_req_ch], page: '593, 594', because: 'Eq. 889 adds up what the networks behind the shared network ask for, before its own losses. There is one group here, so it is the demand of that group' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: [pipes-between-groups@group.Q_sys_ch], page: 607, because: 'The electric radiators have a fictitious network, which passes the demand of the group on unchanged (Eq. 919)' }

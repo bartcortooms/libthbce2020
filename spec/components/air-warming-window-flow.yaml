@@ -57,7 +57,7 @@ inputs:
   composants: { unit: choice, per: network, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
   Cd_eval: { unit: '1', per: network, meaning: 'Cd in that assessment. Used with evaluation only' }
   Cletres: { unit: choice, per: network, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown' }
-  A_cond_rep: { unit: m**2, per: network, from: extract-ventilation-of-a-dwelling, meaning: 'outer area of the ducts of the network (Eqs. 421 to 424, pp. 339 and 340). If a network serves several groups, add up their results. In a building without homes, the area by Eq. 424 or that of the project' }
+  A_cond_rep: { unit: m**2, per: network, from: extract-ventilation-of-a-dwelling, collect: { sum: group }, meaning: 'outer area of the ducts of the network (Eqs. 421 to 424, pp. 339 and 340). If a network serves several groups, add up their results. In a building without homes, the area by Eq. 424 or that of the project' }
   Dugd: { unit: h, per: network, meaning: 'hours per week at the high flow, by the second Table 57 (p. 336). Only one option of the reading hours-at-the-high-flow uses it. Otherwise give 14' }
   Ratfuitevc: { unit: '1', per: network, meaning: 'share of the ducts inside the heated rooms (Table 60, p. 340). Only one option of the reading leaks-of-the-ducts uses it. Otherwise give 1' }
   A_Tbat: { unit: m**2, from: envelope-of-a-zone.A_T_perm_zn, meaning: 'area of the envelope of the building, without the lowest floors. Run that component with the groups of the whole building. See the reading area-of-the-envelope' }
@@ -66,10 +66,10 @@ inputs:
 equations:
   SMEA_4Pa: { unit: m**3/h, eq: '2554', page: 1411, is: SMEA_20Pa * (dP_4 / dP_20)**0.5, meaning: flow through all inlets in these windows at 4 Pa }
   SMEA_np4Pa: { unit: m**3/h, eq: '2555', page: 1411, is: SMEA_np20Pa * (dP_4 / dP_20)**0.5, meaning: the same through the other inlets }
-  Q_conv: { unit: m**3/h, per: network, eq: 'bracket of 2556 and 2557', page: 1412, is: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else 11/12 * Q_base + 1/12 * Q_pointe", meaning: 'mean flow that is asked. The name is ours' }
+  Q_conv: { unit: m**3/h, per: network, eq: '2556, 2557', basis: 'bracket of 2556 and 2557', page: 1412, is: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else 11/12 * Q_base + 1/12 * Q_pointe", meaning: 'mean flow that is asked. The name is ours' }
   Cd: { unit: '1', per: network, basis: 'Table 58, p. 338', is: "Cd_eval if composants == 'evaluation' else T58[composants]", meaning: excess of the real flow }
   dP: { unit: Pa, per: network, basis: 'p. 339, with Table 60 and the text below it, p. 340', is: "0 if Q_conv == 0 else (T60_dP[usage] if ventilation == 'extract' else dP_basse)", meaning: 'pressure in the ducts. 0 in a network that draws no air (p. 339). Hybrid ventilation has low pressure (p. 340). See the reading low-pressure-extraction' }
-  q_fuites: { unit: m**3/h, per: network, eq: 'numerator of 2558 and 2559', page: 1412, is: 's_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into the ducts, as in Eq. 419 (p. 339). The name is ours. See the reading leaks-of-the-ducts' }
+  q_fuites: { unit: m**3/h, per: network, eq: '2558, 2559', basis: 'numerator of 2558 and 2559', page: 1412, is: 's_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into the ducts, as in Eq. 419 (p. 339). The name is ours. See the reading leaks-of-the-ducts' }
   Cfr: { unit: '1', per: network, eq: '2558, 2559', page: 1412, is: '1 if Q_conv == 0 else 1 + q_fuites / (Cd * Q_conv)', meaning: 'factor for these leaks. A network that draws no air has none' }
   Q_extrait: { unit: m**3/h, eq: '2556, 2557', page: 1412, is: 'sum_over(network, Cd * Cfr * Q_conv)', meaning: 'air drawn out of the building. The page has one network. See the reading several-networks' }
   Q_def_etanch: { unit: m**3/h, eq: '2560', page: 1412, is: A_Tbat * Q_4Pa_surf, meaning: flow through the leaks of the building at 4 Pa }
@@ -154,7 +154,7 @@ readings:
       would_choose: high
       against: 'The sentence below Table 60 (p. 340) counts mechanical systems with a single flow as high pressure, and lists only natural ventilation by duct and hybrid ventilation as low pressure.'
   sashes-with-different-inlets:
-    kind: gap
+    kind: wording
     question: How is the air divided over sashes whose inlets differ?
     where: Eqs. 2561 and 2562, p. 1412
     options:
@@ -167,9 +167,9 @@ readings:
     chosen: equally
     because: >
       The equations divide by the number of sashes, and the page has no flow for one sash apart. Against it, an inlet with twice the module lets in twice the air at the same pressure.
-    status: No official answer known.
+    status: 'Eq. 2562 settles it as printed. No official answer known on whether it was meant for inlets that differ.'
   inlets-that-adapt:
-    kind: gap
+    kind: contradiction
     question: Which flow at 4 Pa has an inlet that follows humidity or keeps its flow constant?
     where: Eqs. 2554 and 2555, p. 1411, with the curves on pp. 147 and 148
     options:
@@ -181,7 +181,7 @@ readings:
     chosen: square-root
     because: >
       The page has one formula for all inlets, although it allows ventilation that follows humidity (p. 1410). It does not say which module such an inlet has. Against it, sheet 5.6 lets an inlet that regulates itself leave the square root above a pressure ΔP1 of its own (pp. 147 and 148). At 4 Pa that matters only if ΔP1 is below 4 Pa. The question then remains for inlets that follow humidity.
-    status: No official answer known.
+    status: 'Eq. 2555 has one formula for all inlets. Sheet 5.6 has other curves. No official answer known.'
   hours-of-use:
     kind: contradiction
     question: How much of the time is a building other than a home in use here?
@@ -212,7 +212,7 @@ readings:
       Page 1410 speaks of all these inlets together (l'ensemble), and Eq. 2562 compares them with all leaks of the building and divides by the number of sashes. The later paragraph says that a sash with several inlets counts with all of them.
     status: No official answer known.
   whole-building:
-    kind: gap
+    kind: wording
     question: Is the flow found for the whole building, or for each home?
     where: 'p. 1411, "Le débit total extrait Qextrait pour le bâtiment étudié"'
     options:
@@ -225,7 +225,7 @@ readings:
     chosen: building
     because: >
       The page names the building for the air drawn out, and the symbol of the area, ATbat, has it too. Against it, air hardly passes from one flat to another, so a flat with few of these windows draws more through each.
-    status: No official answer known.
+    status: 'Page 1411 settles it as printed.'
   hybrid-outside-homes:
     kind: contradiction
     question: Can a building without homes have these windows with hybrid ventilation?
@@ -252,10 +252,11 @@ readings:
         effect: not-calculated
     chosen: each-part
     because: >
-      The page has one formula for homes and one for other uses, and does not say what to do with both. Parts with other uses have outlets and an envelope of their own, so each can be calculated by itself.
+      The page has one formula for homes and one for other uses, and does not say what to do with both. Parts with other uses have outlets and an envelope
+      of their own, so each can be calculated by itself. Annexe II makes a zone for each kind of use (page numbered 12), which fits.
     status: No official answer known.
   one-flow-for-the-year:
-    kind: gap
+    kind: wording
     question: Does the flow through the sash follow the hours?
     where: 16.1.3.1, pp. 1410 to 1412, with the flows of sheet 5.6 (p. 139) and note 2, p. 337
     options:
@@ -267,9 +268,9 @@ readings:
     chosen: one-mean
     because: >
       The formulas take a mean over the day or the week and give one number, and its results are data of the window (p. 1415). Against it, the hourly flow is known, and with hybrid ventilation it is a result of the calculation whenever the fan rests (p. 337).
-    status: No official answer known.
+    status: 'Eqs. 2556 and 2557 and p. 1415 settle it as printed.'
   area-of-the-envelope:
-    kind: gap
+    kind: wording
     question: Do the lowest floors count in the area that leaks?
     where: ATbat in Eq. 2560, p. 1412
     options:
@@ -281,8 +282,11 @@ readings:
         in: caller
     chosen: without-the-lowest-floors
     because: >
-      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361).
-    status: No official answer known.
+      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361). The words
+      are « m² de surfaces déperditives de la zone excepté les planchers bas ». Against it, AT without « perm » is the symbol of the whole envelope (Eq.
+      2392, p. 1360), and the area without the lowest floors is AT,perm (p. 1361). Page 1361 defines the leak « par m² de surfaces déperditives de la zone
+      excepté les planchers bas ».
+    status: 'Page 1361 settles it.'
   several-networks:
     kind: gap
     question: What is the flow of a building with several duct networks?
@@ -298,7 +302,7 @@ readings:
       The page gives the air drawn out of the building and does not limit the number of networks. Flows add up, and Cfr only turns the leaks of a network into a factor. With one network nothing changes.
     status: No official answer known.
   controls-of-the-flow:
-    kind: gap
+    kind: contradiction
     question: Is the flow lower in a building that adapts its ventilation to its use?
     where: Eqs. 2557 and 2559, p. 1412, with the first Table 57, p. 335
     options:
@@ -311,7 +315,7 @@ readings:
     chosen: not-counted
     because: >
       The equation has no such factor, and the page says that it takes the flow of Table 56, which is the one before controls. Against it, the ventilation of the building does have the factor (Eq. 400, p. 336).
-    status: No official answer known.
+    status: 'Eq. 2557 has no factor, and Eq. 400 has one for the same ventilation. No official answer known.'
 
 domain:
   - { require: SMEA_20Pa > 0 and SMEA_np20Pa >= 0, because: 'the windows have inlets, and a module is not negative' }

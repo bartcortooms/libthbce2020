@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 
 import fast
 import year
-from thspec import Component, run_of, runs_of, serves
+from thspec import Component, run_of, run_there, runs_of, serves
 
 
 class Exact(year.Components):
@@ -133,7 +133,7 @@ class Links(year.Components):
             return a == b or (not isinstance(a, str) and abs(a - b) <= 1e-9)
         groups, run = [(hour, [result[output] for result in results]) for hour, results in self.past[source]], run_of(item, source)
         if run == 'same':
-            run = self.making(key.split('.')[0])
+            run = run_there(item, run, self.making(key.split('.')[0]))
             if run not in runs:
                 return None
         if per == 'hour' or per == 'day':
@@ -184,7 +184,7 @@ def places(value, path=()):
     """Every value in house.json with where it stands. A list of numbers or words is one value."""
     if isinstance(value, dict):
         for name, inner in value.items():
-            if name not in ('about', 'name'):
+            if name not in ('about', 'name', 'arrangements'):
                 yield from places(inner, (*path, name))
     elif isinstance(value, list) and value and isinstance(value[0], dict):
         for i, inner in enumerate(value):

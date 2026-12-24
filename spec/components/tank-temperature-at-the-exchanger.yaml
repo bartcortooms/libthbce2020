@@ -203,7 +203,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: must-be-entered
-    because: The table gives the limits 0 and 1 and a dash for the conventional value, as for the other values that the user enters. The lowest zone is the coldest, so 0 is the most favourable value for a base heater and should not be assumed in silence.
+    because: >
+      The table gives the limits 0 and 1 and a dash for the conventional value, as for the other values that the user enters. The lowest zone is the
+      coldest, so 0 is the most favourable value for a base heater and should not be assumed in silence. The text itself takes 0 for a heat pump water
+      heater in its test (p. 1280) and 0.3 for the tank of a conventional electric heater (p. 1294). It gives neither as a default.
     status: No official answer known.
 
 domain:

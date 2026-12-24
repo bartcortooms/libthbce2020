@@ -4,20 +4,20 @@ about: 'Offices in two groups. The south rooms often need cold while the north r
 things:
   building:
     is: 'the offices as a whole, with the weather and the calendar'
-    words: [not-in-the-homes, one-network]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, cooling-pipes-between-groups: all, losses-of-the-shared-cooling-pipes: all, season-day-totals: all, season-running-sums: all }
+    words: [not-in-the-homes]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, cooling-pipes-between-groups: all, losses-of-the-shared-cooling-pipes: all }
   south:
     is: 'the group of rooms on the south side'
     part_of: building
     with: [generation]
     words: [season-with-cooling]
-    runs: { heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, losses-of-the-heating-pipes: all, losses-of-the-cooling-pipes: all, demand-shares-of-a-generation: [heating, cooling], demand-of-a-group-on-the-generators: all }
+    runs: { season-day-totals: all, season-running-sums: all, season-of-the-day: all, running-season-of-a-group: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, losses-of-the-heating-pipes: all, losses-of-the-cooling-pipes: all, demand-shares-of-a-generation: [heating, cooling], demand-of-a-group-on-the-generators: all }
   north:
     is: 'the group of rooms on the north side'
     part_of: building
     with: [generation]
     words: [season-with-cooling]
-    runs: { heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, losses-of-the-heating-pipes: all, losses-of-the-cooling-pipes: all, demand-shares-of-a-generation: [heating, cooling], demand-of-a-group-on-the-generators: all }
+    runs: { season-day-totals: all, season-running-sums: all, season-of-the-day: all, running-season-of-a-group: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, losses-of-the-heating-pipes: all, losses-of-the-cooling-pipes: all, demand-shares-of-a-generation: [heating, cooling], demand-of-a-group-on-the-generators: all }
   generation:
     is: 'the plant room: the machine and the boiler, which work one after the other for the heating. For the cooling the machine is alone'
     part_of: building
@@ -33,32 +33,54 @@ things:
     is: 'the thermofrigopompe, first of the cascade'
     part_of: generation
     with: [probes]
-    words: [heats-rooms, cools-rooms, heater-without-a-tank, heat-pump-without-limits]
+    words: [heats-rooms, cools-rooms, heater-without-a-tank]
     words_for: { heating: [in-a-cascade], cooling: [not-in-a-cascade] }
-    runs: { heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], heat-moved-between-rooms: all, source-electricity-by-use: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], heat-moved-between-rooms: all, source-electricity-by-use: all, electricity-of-one-machine: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   boiler:
     is: 'the gas boiler, second of the cascade'
     part_of: generation
     after: machine
     words: [heats-rooms, heater-without-a-tank, in-a-cascade, heater-before-this-one]
-    runs: { demand-on-one-of-several-heaters: [heating], combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: all }
+    runs: { demand-on-one-of-several-heaters: [heating], combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
 
 has_none:
-  - { components: [return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [return-from-emitters-cooled-by-the-ground], page: 971, because: 'In both buildings a machine cools the rooms. This sheet is only for groups without cooling, where the ground cools the emitters without a machine' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals], page: '688', because: 'no tank for the heating or cooling. The hot water is left out' }
-  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from the ground. Eq. 1291 has this limit for extracted air only' }
+  - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the machine takes its heat from the ground. Eq. 1291 has this limit for extracted air only' }
 
 left_out:
   - { components: [hot-water-pipes-between-groups, loop-heater-with-computers], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
 
 expected:
+  - { input: season-day-totals@south.Q_sys_ch, from: [heating-and-cooling-need@south.Q_sys_ch_brut], page: '80, 81, 87', because: 'The season is tested for each group by itself, with its own needs before the season is applied (Table 8). In the Bbio the end of the season follows from them (Eq. 71). The needs of the north group have no part in it' }
+  - { input: season-day-totals@south.Q_req_gen_ch, from: [demand-of-a-group-on-the-generators@south.Q_req_gen_ch], page: '81, 87, 1389', because: 'For the energy use the season of a group is tested with what this group asks of all its generators (Eq. 2499), not with what the plant room gives to both' }
+  - { input: season-day-totals@south.Q_sys_fr, from: [heating-and-cooling-need@south.Q_sys_fr_brut], page: '80, 81, 92', because: 'The cooling season too is tested for each group by itself, with its own need before the season is applied (Table 8). In the Bbio the end of the season follows from it' }
+  - { input: season-day-totals@south.Q_req_gen_fr, from: [demand-of-a-group-on-the-generators@south.Q_req_gen_fr], page: '81, 92, 1389', because: 'For the energy use the end of the cooling season of a group follows from what this group alone asks of its machines for cooling (Eq. 2499)' }
+  - { input: season-running-sums@south.Aut_ch_eff, from: [running-season-of-a-group@south.Aut_ch_eff], page: '86, 554', because: 'A new cold sum starts in spring only if the heating of this group has really stopped. If the networks of the plant room are always connected, the other group can keep it on (Eqs. 839 and 840)' }
+  - { input: season-day-totals@north.Q_sys_ch, from: [heating-and-cooling-need@north.Q_sys_ch_brut], page: '80, 81, 87', because: 'The season is tested for each group by itself, with its own needs before the season is applied (Table 8). In the Bbio the end of the season follows from them (Eq. 71). The needs of the south group have no part in it' }
+  - { input: season-day-totals@north.Q_req_gen_ch, from: [demand-of-a-group-on-the-generators@north.Q_req_gen_ch], page: '81, 87, 1389', because: 'For the energy use the season of a group is tested with what this group asks of all its generators (Eq. 2499), not with what the plant room gives to both' }
+  - { input: season-day-totals@north.Q_sys_fr, from: [heating-and-cooling-need@north.Q_sys_fr_brut], page: '80, 81, 92', because: 'The cooling season too is tested for each group by itself, with its own need before the season is applied (Table 8). In the Bbio the end of the season follows from it' }
+  - { input: season-day-totals@north.Q_req_gen_fr, from: [demand-of-a-group-on-the-generators@north.Q_req_gen_fr], page: '81, 92, 1389', because: 'For the energy use the end of the cooling season of a group follows from what this group alone asks of its machines for cooling (Eq. 2499)' }
+  - { input: season-running-sums@north.Aut_ch_eff, from: [running-season-of-a-group@north.Aut_ch_eff], page: '86, 554', because: 'A new cold sum starts in spring only if the heating of this group has really stopped. If the networks of the plant room are always connected, the other group can keep it on (Eqs. 839 and 840)' }
+  - { input: season-of-a-generation@generation.Aut_ch_pro, from: [season-of-the-day@south.Aut_ch_pro, season-of-the-day@north.Aut_ch_pro], page: '554', because: 'The generation is in season as long as one of the groups that it heats is (Eq. 839), so it needs the own season of both' }
+  - { input: season-of-a-generation@generation.Aut_fr_pro, from: [season-of-the-day@south.Aut_fr_pro, season-of-the-day@north.Aut_fr_pro], page: '554', because: 'The generation is in season for cooling as long as one of the groups that it cools is (Eq. 839), so it needs the own season of both' }
+  - { input: running-season-of-a-group@south.Aut_ch, from: [season-of-a-generation@generation.Aut_ch], page: '554, 555', because: 'Where the networks of the plant room are always connected, the heating of the group follows the season of the generation (Eq. 840). Otherwise it keeps its own (Eq. 841). Which holds is data of the project' }
+  - { input: heating-and-cooling-need@south.Aut_ch_pro, from: [running-season-of-a-group@south.Aut_ch_eff], page: '80, 524, 554', because: 'For the energy use the season in which the heating can really run counts, and not the own season of the group' }
+  - { input: running-season-of-a-group@south.Aut_fr, from: [season-of-a-generation@generation.Aut_fr], page: '554, 555', because: 'Where the networks of the plant room are always connected, the cooling of the group follows the cooling season of the generation (Eq. 840). Otherwise it keeps its own (Eq. 841). Which holds is data of the project' }
+  - { input: heating-and-cooling-need@south.Aut_fr_pro, from: [running-season-of-a-group@south.Aut_fr_eff], page: '80, 524, 554', because: 'For the energy use the season in which the cooling can really run counts, and not the own season of the group' }
+  - { input: running-season-of-a-group@north.Aut_ch, from: [season-of-a-generation@generation.Aut_ch], page: '554, 555', because: 'Where the networks of the plant room are always connected, the heating of the group follows the season of the generation (Eq. 840). Otherwise it keeps its own (Eq. 841). Which holds is data of the project' }
+  - { input: heating-and-cooling-need@north.Aut_ch_pro, from: [running-season-of-a-group@north.Aut_ch_eff], page: '80, 524, 554', because: 'For the energy use the season in which the heating can really run counts, and not the own season of the group' }
+  - { input: running-season-of-a-group@north.Aut_fr, from: [season-of-a-generation@generation.Aut_fr], page: '554, 555', because: 'Where the networks of the plant room are always connected, the cooling of the group follows the cooling season of the generation (Eq. 840). Otherwise it keeps its own (Eq. 841). Which holds is data of the project' }
+  - { input: heating-and-cooling-need@north.Aut_fr_pro, from: [running-season-of-a-group@north.Aut_fr_eff], page: '80, 524, 554', because: 'For the energy use the season in which the cooling can really run counts, and not the own season of the group' }
+  - { input: season-of-a-network@building.Aut_ch_eff, from: [running-season-of-a-group@south.Aut_ch_eff, running-season-of-a-group@north.Aut_ch_eff], page: '555', because: 'The shared pipes are in season while one of their groups is (Eq. 842)' }
+  - { input: season-of-a-network@building.Aut_fr_eff, from: [running-season-of-a-group@south.Aut_fr_eff, running-season-of-a-group@north.Aut_fr_eff], page: '555', because: 'The shared pipes with cold water are in the cooling season while one of their groups is (Eq. 842)' }
   - { input: pipes-between-groups@building.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@south.Q_sys_ch_ds, losses-of-the-heating-pipes@north.Q_sys_ch_ds], page: '586, 593', because: 'one element for each group network, with the losses of its pipes (Eq. 880)' }
-  - { input: losses-of-the-shared-heating-pipes@building.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@south.Q_sys_ch_ds, losses-of-the-heating-pipes@north.Q_sys_ch_ds], page: '586, 593, 608', because: 'the same two demands (Eqs. 880, 889 and 928)' }
-  - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: [losses-of-the-cooling-pipes@south.Q_sys_fr_ds, losses-of-the-cooling-pipes@north.Q_sys_fr_ds], page: '587, 593', because: 'the same for cold (Eq. 887)' }
-  - { input: losses-of-the-shared-cooling-pipes@building.Q_sys_fr_ds, from: [losses-of-the-cooling-pipes@south.Q_sys_fr_ds, losses-of-the-cooling-pipes@north.Q_sys_fr_ds], page: '587, 593, 609', because: 'the same two demands (Eqs. 887, 889 and 936)' }
+  - { input: losses-of-the-shared-heating-pipes@building.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@south.Q_sys_ch_ds, losses-of-the-heating-pipes@north.Q_sys_ch_ds], page: '586, 593, 608', because: 'The shared pipes carry what the heating pipes of both groups ask for, each with its own losses (Eqs. 880 and 889). Eq. 928 then adds the losses of the shared pipes' }
+  - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: [losses-of-the-cooling-pipes@south.Q_sys_fr_ds, losses-of-the-cooling-pipes@north.Q_sys_fr_ds], page: '587, 593', because: 'Eq. 889 adds up the cold that the cooling pipes of both groups ask for, each with its own losses (Eq. 887)' }
+  - { input: losses-of-the-shared-cooling-pipes@building.Q_sys_fr_ds, from: [losses-of-the-cooling-pipes@south.Q_sys_fr_ds, losses-of-the-cooling-pipes@north.Q_sys_fr_ds], page: '587, 593, 609', because: 'The shared cooling pipes carry what the cooling pipes of both groups ask for, each with its own losses (Eqs. 887 and 889). Eq. 936 then adds the losses of the shared pipes' }
   - { input: losses-of-the-cooling-pipes@south.Q_sys_fr_em, from: [cooling-need-with-drying@south.Q_sys_fr_tot_em], page: '529, 587', because: 'the cold of the emitters of this group, with that which dries the air (Eq. 828)' }
-  - { input: losses-of-the-cooling-pipes@north.Q_sys_fr_em, from: [cooling-need-with-drying@north.Q_sys_fr_tot_em], page: '529, 587', because: 'the same for this group' }
+  - { input: losses-of-the-cooling-pipes@north.Q_sys_fr_em, from: [cooling-need-with-drying@north.Q_sys_fr_tot_em], page: '529, 587', because: 'The cold of the emitters of the north rooms, with that which dries the air (Eq. 828), goes into the demand of their pipes (Eq. 887)' }
   - { input: demand-shares-of-a-generation@south/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668', because: 'one shared network for heat; Eq. 928 includes its losses; pipes-between-groups.Q_sys_ch is without them (Eq. 919)' }
   - { input: demand-shares-of-a-generation@south/cooling.Q_sys, from: [losses-of-the-shared-cooling-pipes@building.Q_sys_fr], page: '609, 668', because: 'one shared network for cold; Eq. 936 with its losses, zero or negative' }
   - { input: demand-shares-of-a-generation@north/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668', because: 'one shared network for heat; Eq. 928 includes its losses; pipes-between-groups.Q_sys_ch is without them (Eq. 919)' }
@@ -98,7 +120,7 @@ expected:
   - { input: demand-shares-of-a-generation@south/cooling.Rat_bes_dp_gr, from: [losses-of-the-shared-cooling-pipes@building.Rat_bes_prim_fr], page: '594, 669', because: 'Eq. 894, the value of the south group; without demand its share of the area' }
   - { input: demand-shares-of-a-generation@north/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch], page: '594, 669', because: 'Eq. 893, the value of the north group; without demand its share of the area; not Rat_bes_gen_dp, the share of the network in the generation' }
   - { input: demand-shares-of-a-generation@north/cooling.Rat_bes_dp_gr, from: [losses-of-the-shared-cooling-pipes@building.Rat_bes_prim_fr], page: '594, 669', because: 'Eq. 894, the value of the north group; without demand its share of the area' }
-  - { input: generation-control@generation/heating.i_a_refroidi, from: nothing, page: '651, 668, 677, 680', because: '0: our reading of the note on p. 677 is that sheet 8.16 replaces the test for type 508, the machine heats in an hour in which it cooled, and the boiler never cools' }
+  - { input: generation-control@generation/heating.i_a_refroidi, from: nothing, page: '651, 668, 677, 680', because: '0, because sheet 8.16 decides for this type (508) whether the machine heats in an hour in which it cooled, also in a cascade (readings machine-that-has-cooled of heat-moved-between-rooms and machine-in-a-cascade of heat-moved-between-rooms). The boiler never cools' }
   - { input: generation-totals@generation.id_relance_ch, from: [temperature-of-a-generation@generation.id_relance_ch], page: '670, 688', because: 'Eq. 1005, the same hour' }
   - { input: heat-pump-in-an-hour@machine/heating.en_service, from: [demand-on-one-of-several-heaters@machine/heating.appel], page: '651, 680', because: 'called for heating in the heating season, also when it cooled; heat-moved-between-rooms then decides if this run counts' }
   - { input: heat-pump-in-an-hour@machine/cooling.en_service, from: [demand-on-a-machine-that-cools@machine.appel], page: '679', because: 'cooling season and either a demand or no heating season' }
@@ -106,7 +128,7 @@ expected:
   - { input: heat-pump-in-an-hour@machine/cooling.R_puis_dispo, from: [demand-on-a-machine-that-cools@machine.R_pui_dispo], page: '679', because: '1 less the time for hot water, so 1 here' }
   - { input: demand-on-a-machine-that-cools@machine.R_fonctecs, from: nothing, page: '668, 679', because: '0: the machine makes no hot water' }
   - { input: demand-on-one-of-several-heaters@machine/heating.R_fonctecs, from: nothing, page: '668, 680', because: '0: the machine makes no hot water' }
-  - { input: demand-on-one-of-several-heaters@machine/heating.i_a_refroidi, from: nothing, page: '651, 668, 677, 680', because: '0, not i_a_refroidi of demand-on-a-machine-that-cools: that would shut the machine out of the heating, and our reading of the note on p. 677 is that sheet 8.16 replaces this test for type 508' }
+  - { input: demand-on-one-of-several-heaters@machine/heating.i_a_refroidi, from: nothing, page: '651, 668, 677, 680', because: '0, because the machine must stay available for heating in an hour in which it cooled. For type 508 sheet 8.16 replaces the test, also in a cascade (readings machine-that-has-cooled of heat-moved-between-rooms and machine-in-a-cascade of heat-moved-between-rooms)' }
   - { input: demand-on-one-of-several-heaters@machine/heating.i_a_refroidi_autre, from: without-effect, page: '677, 680', because: 'only used to share by power (Eq. 1026), not in a cascade; the value would be 0, a boiler does not cool' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, page: '678, 680, 704', because: '0: no hot water; R_fonctecs of combustion-boiler is 0 too but only known after this step' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.i_a_refroidi, from: nothing, page: '680', because: '0: a boiler does not cool' }
@@ -131,3 +153,5 @@ expected:
   - { input: heat-pump-in-an-hour@machine/cooling.theta_aval, from: [demand-and-temperature-for-cooling@generation.theta_aval_fr], page: '672, 679', because: 'temperature of the generation for cooling in this hour, not theta_moy of the pipes' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: '704, 707', because: 'no hot water in any hour, so Eqs. 1083 to 1106 for hot water play no part; theta_aval_ecs of temperature-of-a-generation would be the source' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'all heaters of a generation work at the same temperature' }
+  - { input: electricity-of-one-machine@machine.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
+  - { input: electricity-of-one-machine@machine.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

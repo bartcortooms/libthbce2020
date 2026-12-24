@@ -20,7 +20,7 @@ how_to_use: >
   Run it once per group and per hour. Pass the gaps to season-day-totals, which says which of the warm ones counts. A warm gap is half of the distance to its limit, as Eq. 61 prints it, and a cold gap is the whole distance. First run group-heat-balance for this hour without any power from emitters, and give its
   theta_op_mean here as theta_op_moy_0_0. The running mean of Eq. 57 is that of running-mean-outdoor-temperature. The limits here are not those of
   summer-comfort-limit, which adds a maximum and a night and takes another setpoint: see the reading setpoint-of-the-limits. The sheet also counts the hours with a gap and adds up the gaps over the year (Eqs. 62 to 65,
-  pp. 78 and 79). We found no sheet that uses those totals, and they are left out here.
+  pp. 78 and 79). They are in yearly-comfort-gaps. We found no sheet that uses them.
   Pages 71 to 79 give the limits no range of validity and no season: they are calculated in every hour. The period of adaptive comfort (p. 32) is not an input here. It counts in season-of-the-day and in the summer comfort (p. 1399).
 
 constants:
@@ -56,7 +56,7 @@ outputs: [i_inconf_cons_ch, i_inconf_cons_fr, i_inconf_C1_fr, i_inconf_C2_fr, i_
 
 readings:
   factor-of-the-warm-gap:
-    kind: error
+    kind: contradiction
     question: Does half of a gap that is too warm count, or the whole gap?
     where: Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
     options:
@@ -75,7 +75,7 @@ readings:
       whole gap speaks Eq. 60: there the factor holds the indicator of the gap itself, and only removes the −1 of an empty hour. Eq. 61 may be a copy with one index not changed, but
       no passage says so. The choice moves the start of the cooling season, which waits for a sum of these gaps (Eqs. 82 to 84, pp. 91–92).
     in_2012: Eq. 53, p. 76, prints the same factor in all four lines.
-    status: No official answer known. Two editions print it.
+    status: 'Eqs. 60 and 61 have different factors. No official answer known. Two editions print it.'
     doubt:
       level: high
       sign: probable-misprint
@@ -122,7 +122,7 @@ readings:
     in_2012: Page 72 has the same descriptions.
     status: Settled by the equations and Table 8.
   setpoint-without-cooling:
-    kind: gap
+    kind: contradiction
     question: Which cooling setpoint does a group without a cooling system have?
     where: Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
     options:
@@ -140,12 +140,12 @@ readings:
     because: >
       Equation 30 gives three cooling setpoints to each zone and does not ask whether it is cooled. Page 1402 says that the setpoint belongs to the zone because it comes with the scenarios of occupation, and p. 1399 calculates
       the summer comfort for all groups, cooled or not. Bbio needs the setpoint for every group: Annexe II of the same arrêté (§5.2.1, page numbered 93) counts the need for cooling even without a system. The official workbook of
-      scenarios of 29 April 2026 has one cooling setpoint per use, normally 26 °C, also in homes, and nothing for a group without cooling. Against it, p. 978 still says 28 °C for homes. In Th-C the choice
-      moves no season, since a group without cooling has none (p. 90).
+      scenarios of 29 April 2026 has one cooling setpoint per use, normally 26 °C, also in homes, and nothing for a group without cooling. Against it, p. 978 still says 28 °C for homes. In Th-C a group
+      without cooling has no season (p. 90). The choice then moves the season that extra-ventilation, ceiling-fans and cooling-season-of-an-air-unit borrow for it, and the totals of discomfort by the cooling setpoint, which no sheet uses.
       For the degree-hours the guide of the ministries starts from « 26°C » in every building and names no 28 °C for homes without cooling
       (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73). It does not speak of this sheet.
     in_2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
-    status: Read from Eq. 30 and p. 1402. No official answer known.
+    status: 'Eq. 30 and pp. 1399 and 1402 say the chosen option, p. 978 speaks for another. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

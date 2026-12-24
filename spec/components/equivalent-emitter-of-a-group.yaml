@@ -33,11 +33,11 @@ indexes:
   emitter: 'a heating emitter of the group (index em): a kind of appliance with the rooms that it serves. Leave out an emitter that only cools. See the reading emitters-that-only-cool'
 
 constants:
-  P_sd_ch: { unit: '1', value: '0.5', eq: '§8.1.3.1.7', page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
+  P_sd_ch: { unit: '1', value: '0.5', section: 8.1.3.1.7, page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
   delta_presence_ch: { unit: K, value: '-0.15', table: '81', page: 508, meaning: 'change of the heating setpoint if heating follows the presence of people, room by room' }
-  margin_tested: { unit: K, value: '0.5', eq: '§8.1.3.1.6', page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
-  limit_joule: { unit: K, value: '0.2', eq: '§8.1.3.1.6', page: 517, meaning: 'lowest certified variation in time of direct electric heating. The name is ours' }
-  limit_other: { unit: K, value: '0.4', eq: '§8.1.3.1.6', page: 517, meaning: 'the same for all other heating emitters. The name is ours' }
+  margin_tested: { unit: K, value: '0.5', section: 8.1.3.1.6, page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
+  limit_joule: { unit: K, value: '0.2', section: 8.1.3.1.6, page: 517, meaning: 'lowest certified variation in time of direct electric heating. The name is ours' }
+  limit_other: { unit: K, value: '0.4', section: 8.1.3.1.6, page: 517, meaning: 'the same for all other heating emitters. The name is ours' }
   h_4: { unit: m, value: '4', table: '82', page: 514, meaning: 'ceiling height where the second column begins. The names of the three heights are ours' }
   h_6: { unit: m, value: '6', table: '82', page: 514, meaning: ceiling height where the third column begins }
   h_8: { unit: m, value: '8', table: '82', page: 514, meaning: ceiling height where the last column begins }
@@ -86,8 +86,8 @@ tables:
     values: { room-thermostat: '2', manual: '2.5' }
 
 inputs:
-  Rat_s_ch: { unit: '1', per: emitter, from: [flue-heat-exchanger-of-a-stove.Rat_s_B_air, flue-heat-exchanger-of-a-stove.Rat_s_B_reste, flue-heat-exchanger-of-a-stove.Rat_s_C_air, flue-heat-exchanger-of-a-stove.Rat_s_C_reste, emitter-shares-with-a-stove.Rat_s_A, emitter-shares-with-a-stove.Rat_s_B, emitter-shares-with-a-stove.Rat_s_SDB, emitter-shares-with-a-stove.Rat_s_hors, emitter-shares-with-an-air-unit.Rat_s_B, emitter-shares-with-an-air-unit.Rat_s_SDB, emitter-shares-with-an-air-unit.Rat_s_hors, default-heating-of-a-home], take: one, only_with: { flue-heat-exchanger-of-a-stove.Rat_s_B_air: [rooms-with-air-from-the-flue, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_s_B_reste: [rooms-without-air-from-the-flue, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_s_C_air: [rooms-with-air-from-the-flue, emitter-in-the-remaining-rooms], flue-heat-exchanger-of-a-stove.Rat_s_C_reste: [rooms-without-air-from-the-flue, emitter-in-the-remaining-rooms], emitter-shares-with-a-stove.Rat_s_A: emitter-in-the-first-part, emitter-shares-with-a-stove.Rat_s_B: emitter-in-the-second-part, emitter-shares-with-a-stove.Rat_s_SDB: emitter-in-the-bathrooms, emitter-shares-with-a-stove.Rat_s_hors: emitter-in-the-remaining-rooms, emitter-shares-with-an-air-unit.Rat_s_B: [second-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-with-an-air-unit.Rat_s_SDB: emitter-in-the-bathrooms, emitter-shares-with-an-air-unit.Rat_s_hors: emitter-in-the-remaining-rooms }, meaning: 'floor area of the rooms that the emitter heats, divided by the floor area of the group. See the reading area-of-the-group. The links hold for a house with a stove or a home with an air unit. Each emitter takes that of its own rooms. Beside a wood stove with a thermostat that is part A for the stove, part B for the stove, part B again for the other emitter, and the bathrooms (p. 533). With a heat exchanger in the flue of the stove, flue-heat-exchanger-of-a-stove comes first: it divides part B and the rooms out of reach for all emitters but the stove. No link gives that of an air unit itself: it is Rat_s_A + Rat_s_B of emitter-shares-with-an-air-unit. Otherwise it follows from the plans' }
-  Rat_t_ch: { unit: '1', per: emitter, from: [flue-heat-exchanger-of-a-stove.Rat_t_Ech_B, flue-heat-exchanger-of-a-stove.Rat_t_Ech_C, flue-heat-exchanger-of-a-stove.Rat_t_autre_B_air, flue-heat-exchanger-of-a-stove.Rat_t_autre_C_air, emitter-shares-with-a-stove.Rat_t_poele_A, emitter-shares-with-a-stove.Rat_t_poele_B, emitter-shares-with-a-stove.Rat_t_autre_A, emitter-shares-with-a-stove.Rat_t_autre_B, emitter-shares-with-an-air-unit.Rat_t_autre_B, emitter-shares-of-linked-emitters.Rat_t_1, emitter-shares-of-linked-emitters.Rat_t_2, solar-air-share-of-heating.Rat_t_principal, solar-air-share-of-heating.Rat_t_solaire, default-heating-of-a-home], take: one, only_with: { flue-heat-exchanger-of-a-stove.Rat_t_Ech_B: [emitter-of-the-flue-exchanger, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_t_Ech_C: [emitter-of-the-flue-exchanger, emitter-in-the-remaining-rooms], flue-heat-exchanger-of-a-stove.Rat_t_autre_B_air: [rooms-with-air-from-the-flue, second-emitter-in-these-rooms, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_t_autre_C_air: [rooms-with-air-from-the-flue, second-emitter-in-these-rooms, emitter-in-the-remaining-rooms], emitter-shares-with-a-stove.Rat_t_poele_A: [first-emitter-in-these-rooms, emitter-in-the-first-part], emitter-shares-with-a-stove.Rat_t_poele_B: [first-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-with-a-stove.Rat_t_autre_A: [second-emitter-in-these-rooms, emitter-in-the-first-part], emitter-shares-with-a-stove.Rat_t_autre_B: [second-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-with-an-air-unit.Rat_t_autre_B: [second-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-of-linked-emitters.Rat_t_1: first-emitter-in-these-rooms, emitter-shares-of-linked-emitters.Rat_t_2: second-emitter-in-these-rooms, solar-air-share-of-heating.Rat_t_solaire: first-emitter-in-these-rooms, solar-air-share-of-heating.Rat_t_principal: second-emitter-in-these-rooms }, meaning: 'part of the heating of those rooms that this emitter provides. 1 if it is alone there, and no link gives that 1: the emitter of a bathroom beside a stove has it (p. 533). Sheet 8.2 (pp. 530–542) gives it for several emitters in the same rooms. An air unit has Rat_ch_air of emitter-shares-with-an-air-unit, divided by its share of the floor' }
+  Rat_s_ch: { unit: '1', per: emitter, from: [flue-heat-exchanger-of-a-stove.Rat_s_B_air, flue-heat-exchanger-of-a-stove.Rat_s_B_reste, flue-heat-exchanger-of-a-stove.Rat_s_C_air, flue-heat-exchanger-of-a-stove.Rat_s_C_reste, emitter-shares-with-a-stove.Rat_s_A, emitter-shares-with-a-stove.Rat_s_B, emitter-shares-with-a-stove.Rat_s_SDB, emitter-shares-with-a-stove.Rat_s_hors, emitter-shares-with-an-air-unit.Rat_s_air, emitter-shares-with-an-air-unit.Rat_s_B, emitter-shares-with-an-air-unit.Rat_s_SDB, emitter-shares-with-an-air-unit.Rat_s_hors, default-heating-of-a-home], take: one, only_with: { flue-heat-exchanger-of-a-stove.Rat_s_B_air: [rooms-with-air-from-the-flue, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_s_B_reste: [rooms-without-air-from-the-flue, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_s_C_air: [rooms-with-air-from-the-flue, emitter-in-the-remaining-rooms], flue-heat-exchanger-of-a-stove.Rat_s_C_reste: [rooms-without-air-from-the-flue, emitter-in-the-remaining-rooms], emitter-shares-with-a-stove.Rat_s_A: emitter-in-the-first-part, emitter-shares-with-a-stove.Rat_s_B: emitter-in-the-second-part, emitter-shares-with-a-stove.Rat_s_SDB: emitter-in-the-bathrooms, emitter-shares-with-a-stove.Rat_s_hors: emitter-in-the-remaining-rooms, emitter-shares-with-an-air-unit.Rat_s_air: emitter-of-the-air-unit, emitter-shares-with-an-air-unit.Rat_s_B: [second-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-with-an-air-unit.Rat_s_SDB: emitter-in-the-bathrooms, emitter-shares-with-an-air-unit.Rat_s_hors: emitter-in-the-remaining-rooms }, meaning: 'floor area of the rooms that the emitter heats, divided by the floor area of the group. See the reading area-of-the-group. The links hold for a house with a stove or a home with an air unit. Each emitter takes that of its own rooms. Beside a wood stove with a thermostat that is part A for the stove, part B for the stove, part B again for the other emitter, and the bathrooms (p. 533). With a heat exchanger in the flue of the stove, flue-heat-exchanger-of-a-stove comes first: it divides part B and the rooms out of reach for all emitters but the stove. An air unit is one emitter for its two parts, with Rat_s_air of emitter-shares-with-an-air-unit. Otherwise it follows from the plans' }
+  Rat_t_ch: { unit: '1', per: emitter, from: [flue-heat-exchanger-of-a-stove.Rat_t_Ech_B, flue-heat-exchanger-of-a-stove.Rat_t_Ech_C, flue-heat-exchanger-of-a-stove.Rat_t_autre_B_air, flue-heat-exchanger-of-a-stove.Rat_t_autre_C_air, emitter-shares-with-a-stove.Rat_t_poele_A, emitter-shares-with-a-stove.Rat_t_poele_B, emitter-shares-with-a-stove.Rat_t_autre_A, emitter-shares-with-a-stove.Rat_t_autre_B, emitter-shares-with-an-air-unit.Rat_t_air, emitter-shares-with-an-air-unit.Rat_t_autre_B, emitter-shares-of-linked-emitters.Rat_t_1, emitter-shares-of-linked-emitters.Rat_t_2, solar-air-share-of-heating.Rat_t_principal, solar-air-share-of-heating.Rat_t_solaire, default-heating-of-a-home], take: one, only_with: { flue-heat-exchanger-of-a-stove.Rat_t_Ech_B: [emitter-of-the-flue-exchanger, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_t_Ech_C: [emitter-of-the-flue-exchanger, emitter-in-the-remaining-rooms], flue-heat-exchanger-of-a-stove.Rat_t_autre_B_air: [rooms-with-air-from-the-flue, second-emitter-in-these-rooms, emitter-in-the-second-part], flue-heat-exchanger-of-a-stove.Rat_t_autre_C_air: [rooms-with-air-from-the-flue, second-emitter-in-these-rooms, emitter-in-the-remaining-rooms], emitter-shares-with-a-stove.Rat_t_poele_A: [first-emitter-in-these-rooms, emitter-in-the-first-part], emitter-shares-with-a-stove.Rat_t_poele_B: [first-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-with-a-stove.Rat_t_autre_A: [second-emitter-in-these-rooms, emitter-in-the-first-part], emitter-shares-with-a-stove.Rat_t_autre_B: [second-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-with-an-air-unit.Rat_t_air: emitter-of-the-air-unit, emitter-shares-with-an-air-unit.Rat_t_autre_B: [second-emitter-in-these-rooms, emitter-in-the-second-part], emitter-shares-of-linked-emitters.Rat_t_1: first-emitter-in-these-rooms, emitter-shares-of-linked-emitters.Rat_t_2: second-emitter-in-these-rooms, solar-air-share-of-heating.Rat_t_solaire: first-emitter-in-these-rooms, solar-air-share-of-heating.Rat_t_principal: second-emitter-in-these-rooms }, meaning: 'part of the heating of those rooms that this emitter provides. 1 if it is alone there, and no link gives that 1: the emitter of a bathroom beside a stove has it (p. 533). Sheet 8.2 (pp. 530–542) gives it for several emitters in the same rooms. An air unit has Rat_t_air of emitter-shares-with-an-air-unit for its two parts together' }
   appliance: { unit: choice, one_of: [stove-or-insert, joule, other], per: emitter, from: [flue-heat-exchanger-of-a-stove, default-heating-of-a-home], take: one, only_with: { flue-heat-exchanger-of-a-stove: emitter-of-the-flue-exchanger }, meaning: 'stove-or-insert has its own tables, also if it burns gas (p. 535). joule is direct electric heating, for which p. 517 allows a lower certified value. The links, here and below, hold for a home delivered without heating and for the emitter of a heat exchanger in the flue of a stove (sheet 16.2)' }
   convection:
     unit: choice
@@ -231,7 +231,7 @@ readings:
       would_choose: 'C'
       against: 'Our choice is marked uncertain. The list of radiant emitters (p. 513) does not name water radiators, and Table 85 (p. 515) says that they give 70 % of their heat to the air.'
   convection-of-a-gas-stove:
-    kind: gap
+    kind: wording
     question: Which share of convection has a gas stove?
     where: Table 85, p. 515, which names inserts and wood stoves, and §8.2.5, p. 535
     options:
@@ -246,7 +246,7 @@ readings:
       Page 535 sends gas stoves and inserts to what sheet 8.1 says about stoves and inserts, and that row of Table 85 has inserts without naming a fuel. Against it, the row says wood for stoves, and p. 535 speaks of appliances
       that heat by convection. Whoever fills in convection decides, so no formula changes.
     in_2012: The table has the same rows, p. 514.
-    status: No official answer known.
+    status: 'Page 535 with Table 85 settles it.'
   emitter-in-no-row:
     kind: gap
     question: Which share of convection has an emitter that Table 85 does not name, such as a beam that heats?
@@ -279,7 +279,9 @@ readings:
         says: None. Such a stove cannot be described.
         effect: not-calculated
     chosen: as-two
-    because: 1.4 K is the highest value that the table has. It is probably too low, since a second storey already adds 0.5 K. The text gives no way to a higher one.
+    because: >
+      1.4 K is the highest value that the table has. It is probably too low, since a second storey already adds 0.5 K. Page 513 also allows a value of its
+      own where it can be justified. That is the only way to a higher one: enter it as such.
     in_2012: Table 79, p. 513, has the same two columns.
     status: No official answer known.
   stove-under-a-high-ceiling:
@@ -466,7 +468,7 @@ readings:
       1.111 instead of 1.125 times the heat for the room.
     status: No official answer known.
   heated-walls-and-ceilings:
-    kind: gap
+    kind: wording
     question: What does a heated wall or ceiling lose behind it?
     where: §8.1.3.1.5, p. 517
     options:
@@ -479,7 +481,7 @@ readings:
     chosen: same-formula
     because: The text says that the losses of all emitters built into walls towards outdoors or an unheated space must be counted. It prints the formula under a line that names floors only. The reason for the formula holds for any flat layer.
     in_2012: Page 515 has the same demand without a formula.
-    status: No official answer known.
+    status: 'Page 517 settles it: the losses of emitters « intégrés aux parois » must be counted, with this formula.'
   unheated-space-behind:
     kind: gap
     question: Is the back loss smaller if an unheated space, and not outdoors, lies behind the emitter?
@@ -492,9 +494,12 @@ readings:
         effect: elsewhere
         in: caller
     chosen: as-given
-    because: Eq. 795 has no such factor. It calls U_e an equivalent transmittance, and does not say whether the unheated space is part of it.
+    because: >
+      Eq. 795 has no such factor. It calls U_e an equivalent transmittance. The method Th-Bat defines that one as taking account of the wall and of its
+      surroundings, and names a crawl space, an unheated basement and the ground (page 229 of its PDF). So for these the reduction is in U_e already, and a
+      factor would count it twice. Neither text says it for another unheated room.
     in_2012: Page 515 prints no formula.
-    status: No official answer known.
+    status: 'Follows from Th-Bat for a crawl space, an unheated basement and the ground. No official answer known for another unheated room.'
   conventional-values:
     kind: gap
     question: Are the 0.5 of the thermostat and the −0.15 K of presence detection fixed, or defaults that a project may replace?
@@ -507,10 +512,11 @@ readings:
         effect: not-calculated
     chosen: fixed
     because: >
-      Page 518 gives 0.5 whatever the control is. For −0.15 K no page of the sheet says so. We take the conventional value of the table in the same way, and the sheet names no source for another one. Against it, the table has limits for both, and
-      Eqs. 798 and 799 have them inside the sums, with the index of the emitter.
+      Page 518 gives 0.5 whatever the control is. For −0.15 K no page of the sheet says so. We take the conventional value of the table in the same way, and
+      the sheet names no source for another one. Against it, the table has limits for both, and Eqs. 798 and 799 have them inside the sums, with the index
+      of the emitter. Annexe II calls a conventional value « d’utilisation obligatoire, non modifiable » (page numbered 18).
     in_2012: Page 516 has the same sentence on 0.5, and Table 77, p. 507, the same limits. There was no presence detection.
-    status: Settled by p. 518 for the 0.5. No official answer known for the −0.15 K.
+    status: 'Page 518 gives the 0.5 for every control. No official answer known for the −0.15 K.'
   area-of-the-group:
     kind: contradiction
     question: Is the area that an emitter serves divided by the whole floor area of the group, or by the part that is heated?
@@ -561,7 +567,7 @@ readings:
     in_2012: Eqs. 862 and 863, p. 517, print the same.
     status: Settled by Eq. 797.
   group-without-emitters:
-    kind: gap
+    kind: wording
     question: What is the equivalent emitter of a group without any heating?
     where: §8.1.3.2, p. 520, with Eqs. 802, 809 and 810, pp. 521 and 524
     options:
@@ -578,7 +584,7 @@ readings:
       FAQ RE2020 038 of the ministry (5 February 2026) says that homes delivered without heating « doivent être évalué avec un système chauffage par défaut décrit au chapitre 8.33 », and refers to article 45 of the arrêté. That is wider than p. 1003, which speaks of works reserved for the buyer. Both stand. Other buildings without heating have no limit on their Cep: they are judged on Bbio, Ic construction and DH.
       So do not take the zeros for the Cep of such a home. default-heating-of-a-home gives the emitter, the heater and the networks to enter.
     in_2012: Page 517 has the same sentence.
-    status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand, and default-heating-of-a-home covers the homes.
+    status: 'Page 520 settles it, and pp. 1003 and 1012 for a home that is delivered without heating.'
   emitters-that-only-cool:
     kind: gap
     question: Does an emitter that only cools count in Eq. 797 for heating?
@@ -590,7 +596,10 @@ readings:
         says: Yes, if a share for heating was entered for it. List it with that share. Heat would then disappear, because Eq. 810 multiplies its part by 0.
         effect: not-calculated
     chosen: left-out
-    because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
+    because: >
+      The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an
+      emitter. Whoever gives the list decides, so no formula changes. Page 508 defines the share as the part of the heat that this emitter provides, which
+      is 0 here.
     in_2012: Eqs. 862 and 863, p. 517, have no condition either.
     status: No official answer known. The balance of heat supports the choice.
   surface-resistance-in-the-back-loss:
@@ -606,8 +615,11 @@ readings:
         in: caller
     chosen: same-as-in-the-floor
     because: >
-      Page 517 calls R_i the resistance of the same wall between the heating layer and the inside. Then R_i × U_e is a share of the whole resistance, and that holds only if both contain the same R_si. Page 292 takes 0.21 for the two surfaces of a floor with heat going down, which fits 0.17 inside.
-      Against it, the heat of a warm floor does go up into the room, and p. 292 has 0.14 for that direction. No page prints a value for this R_si.
+      Page 517 calls R_i the resistance of the same wall between the heating layer and the inside. Then R_i × U_e is a share of the whole resistance, and
+      that holds only if both contain the same R_si. Page 292 takes 0.21 for the two surfaces of a floor with heat going down, which fits 0.17 inside.
+      Against it, the heat of a warm floor does go up into the room, and p. 292 has 0.14 for that direction. No page prints a value for this R_si. The
+      Th-Bat rules name heated floors twice, and differently. Table 1 (p. 13) keeps 0.17 for them, for heat going down. A note on p. 242 gives them the
+      value for heat going up.
     status: No official answer known.
     doubt:
       level: medium

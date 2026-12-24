@@ -1,0 +1,131 @@
+id: extension-of-a-building
+title: Whether works on an existing building count as an extension
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.4
+  sheet: 4.4 FA_Extension_de_bâtiment
+summary: >
+  Works on an existing building build a new part of it, or they only change what is there. A new room beside a house is a new part, and so is a storey on top. Turning an attic or a garage into a bedroom within the existing walls is not, also if one of the walls is rebuilt.
+  This component says which of the two it is.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each of the works on an existing building, before everything else. With yes the new part is an extension, and default-hot-water-of-a-building does not apply (p. 1294). With no these works build no part of a building, unless genre is separate-building: then they are a new building.
+  A building that is wholly new needs none of this: it is no extension.
+  Which requirements hold for a small extension is in the arrêté (articles 50-2 and 50-3) and not in the Annexe.
+
+constants:
+  h_min: { unit: m, value: '1.8', section: 4.4, page: 70, meaning: 'how much higher the ridge of a house must become for its attic to count. The name is ours' }
+
+inputs:
+  travaux: { unit: choice, one_of: [new-part, storey-on-top, attic-of-a-house, attic-of-another-building, intermediate-floor, existing-room], meaning: 'the works: a new part with new rooms beside the building or under it, a storey on top, an existing attic made fit for use (of a house, or of any other building), a floor between two others, or an existing room, barn or garage made fit for use. The name is ours' }
+  accolee: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the new part stands against the building. For new-part, and for existing-room with none-left. The name is ours. See the reading how-much-contact' }
+  communique: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether one can go directly from the new part into the building. For new-part, and for existing-room with none-left. The name is ours' }
+  h_faitage: { unit: m, meaning: 'how much higher the ridge of the roof becomes, 0 if it stays. For attic-of-a-house only. The name is ours' }
+  enveloppe: { unit: choice, one_of: [kept, changed], meaning: 'whether the works change the envelope of the building, as a dormer or a new window does. For attic-of-a-house and intermediate-floor only. The name is ours' }
+  parois: { unit: choice, one_of: [kept, built, none-left], meaning: 'whether outer walls, floors or roofs are built or rebuilt: none (kept), some (built), or the room is built again after no wall was left standing (none-left). A wall shared with a neighbouring building does not count as left (FAQ RE2020 012). A room that is only a piece of a larger zone of the building is built, if other walls of that zone stand. We do not count a partition inside. The page does not say it. For existing-room only. A garage that becomes a room is on the list as an example: enter kept if only its door becomes a wall. The name is ours' }
+
+equations:
+  liste: { unit: choice, one_of: [first, second, neither], basis: 'The two lists on p. 70. The name is ours', is: "('first' if accolee == 'yes' and communique == 'yes' else 'neither') if travaux == 'new-part' else ('first' if travaux == 'storey-on-top' or (travaux == 'attic-of-a-house' and h_faitage >= h_min) else ('second' if (enveloppe == 'kept' and (travaux == 'attic-of-a-house' or travaux == 'intermediate-floor')) or (travaux == 'existing-room' and parois == 'kept') else 'neither'))", meaning: 'which list has the works: the first is construction of a part of a building, the second is not. With neither the answer in genre is ours, so works on neither list can still be construction. See the readings' }
+  genre: { unit: choice, one_of: [part-of-a-building, separate-building, no-construction], basis: 'The two lists on p. 70. The name is ours', is: "('part-of-a-building' if accolee == 'yes' and communique == 'yes' else 'separate-building') if travaux == 'new-part' or (travaux == 'existing-room' and parois == 'none-left') else ('part-of-a-building' if travaux == 'storey-on-top' or (travaux == 'attic-of-a-house' and h_faitage >= h_min) else 'no-construction')", meaning: 'what the works are. See the readings without-a-door, rebuilt-wall and works-in-neither-list' }
+  is_extension: { unit: choice, one_of: ['yes', 'no'], basis: 'The name of the sheet, p. 70. The name is ours', is: "'yes' if genre == 'part-of-a-building' else 'no'", meaning: whether they are an extension of an existing building }
+
+outputs: [genre, is_extension, liste]
+
+readings:
+  without-a-door:
+    kind: gap
+    question: What is a new part that stands against the building without a direct way into it?
+    where: 'The first line of the first list, p. 70'
+    options:
+      separate-building:
+        says: A new building.
+      extension:
+        says: An extension all the same.
+        sets:
+          genre: "('part-of-a-building' if accolee == 'yes' else 'separate-building') if travaux == 'new-part' or (travaux == 'existing-room' and parois == 'none-left') else ('part-of-a-building' if travaux == 'storey-on-top' or (travaux == 'attic-of-a-house' and h_faitage >= h_min) else 'no-construction')"
+    chosen: separate-building
+    because: The page asks for both, standing against the building and direct access, so this is no extension by the sheet. It is new construction all the same, and then only a building of its own is left. Against it, two buildings that touch enough count as one (p. 69), but that rule does not say what holds if one of them was there before.
+    status: No official answer known.
+  rebuilt-wall:
+    kind: gap
+    question: What is an existing room, barn or garage of which a wall is built or rebuilt, while others stand?
+    where: 'The last line of the second list against the first list, p. 70, with FAQ RE2020 012 of the ministry'
+    options:
+      no-construction:
+        says: No construction, as long as a piece of its own walls stands.
+      construction:
+        says: Construction of a part of the building, whatever stands.
+        sets:
+          genre: "('part-of-a-building' if accolee == 'yes' and communique == 'yes' else 'separate-building') if travaux == 'new-part' or (travaux == 'existing-room' and parois == 'none-left') else ('part-of-a-building' if travaux == 'storey-on-top' or (travaux == 'attic-of-a-house' and h_faitage >= h_min) or (travaux == 'existing-room' and parois == 'built') else 'no-construction')"
+    chosen: no-construction
+    because: >
+      FAQ RE2020 012 puts a building or a part of it that is partly destroyed and then rebuilt under the rules for existing buildings, as long as a piece of wall stands. If none is left, it is like new construction, and then we treat it as a new part. A wall shared with a neighbouring building does not count there, and a part is a zone of use or a whole storey. The first list of p. 70 fits: it asks for new rooms, and this one was there.
+      Against it, the second list frees an existing room only « sans création ni reconstruction de paroi », which suggests that a rebuilt wall makes a difference. The answer does not speak of a wall that is added where there was none, such as on the open side of a barn. We treat it the same way, because the room was there.
+      Two judges who saw only the page and the answer chose this apart from each other, 90 and 88 % sure for a rebuilt wall, 68 and 62 % for an added one.
+    status: No official answer known for an added wall. For a rebuilt one we follow FAQ RE2020 012 of the ministry (10 June 2025).
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: construction
+      against: 'The second list on p. 70 frees an existing room only if no wall is built or rebuilt.'
+  works-in-neither-list:
+    kind: gap
+    question: What are the other works that neither list describes, such as an attic whose ridge rises by 1 m, or a new floor with new windows?
+    where: 'The two lists on p. 70'
+    options:
+      no-construction:
+        says: No construction of a part of a building.
+      construction:
+        says: Construction, because only the works on the second list are free. This also holds for the attic of a building that is no house, even if its envelope stays as it is.
+        sets:
+          genre: "('part-of-a-building' if accolee == 'yes' and communique == 'yes' else 'separate-building') if travaux == 'new-part' or (travaux == 'existing-room' and parois == 'none-left') else ('no-construction' if liste == 'second' else 'part-of-a-building')"
+    chosen: no-construction
+    because: >
+      For the attic of a house the first list has a limit of 1.8 m, which would mean nothing if less also counted. A dormer or a new window adds no part to a building, and the page is about parts. Against it, the second list asks for an unchanged envelope, for an attic as well as for a new floor. The attic of any other building stands on neither list. If it really gets a new storey, enter storey-on-top.
+    status: No official answer known. Uncertain.
+  how-much-contact:
+    kind: gap
+    question: How much contact must a new part have with the building?
+    where: 'p. 70, with §4.3.3, p. 69'
+    options:
+      any:
+        says: Any, as long as there is a direct way between the two.
+      as-two-buildings:
+        says: 15 m² for a house and 50 m² for other buildings, as for two buildings. Enter no for accolee below that.
+        effect: elsewhere
+        in: caller
+    chosen: any
+    because: Page 69 defines when two buildings are « accolés », to count buildings. A small new room with a door into the house is part of that house, whatever the area of the wall between them. Against it, p. 70 uses the same word without another meaning.
+    status: No official answer known.
+
+domain:
+  - { require: h_faitage >= 0, because: 'the page is about raising the ridge' }
+  - { require: "travaux != 'attic-of-a-house' or h_faitage == 0 or enveloppe == 'changed'", because: 'a higher ridge changes the envelope' }
+
+properties:
+  - name: a storey on top is always an extension
+    when: travaux == 'storey-on-top'
+    true: genre == 'part-of-a-building' and is_extension == 'yes'
+  - name: a new floor or a room within walls that stay is never an extension
+    when: travaux == 'intermediate-floor' or (travaux == 'existing-room' and parois == 'kept')
+    true: genre == 'no-construction' and is_extension == 'no'
+  - name: a room of which some walls stay is never an extension
+    when: "travaux == 'existing-room' and parois != 'none-left'"
+    true: "genre == 'no-construction' and is_extension == 'no'"
+  - name: only new or wholly rebuilt rooms can be a building of their own
+    when: genre == 'separate-building'
+    true: (travaux == 'new-part' or parois == 'none-left') and is_extension == 'no'
+  - name: what stands on a list is what that list says
+    true: (liste != 'first' or genre == 'part-of-a-building') and (liste != 'second' or genre == 'no-construction')
+  - name: new rooms that do not touch the building, or have no way into it, are no extension
+    when: "travaux == 'new-part' and (accolee == 'no' or communique == 'no')"
+    true: genre == 'separate-building'
+  - name: an attic never makes a building of its own
+    when: travaux == 'attic-of-a-house'
+    true: genre != 'separate-building'
+
+accuracy:
+  absolute: '1e-9'
+  basis: Words and one printed limit.

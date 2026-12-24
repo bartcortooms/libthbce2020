@@ -1,0 +1,7687 @@
+{
+ "component": "grey-water-recovery-of-several-groups",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-taps-and-heater-1-groups",
+   "origin": "independent-reading",
+   "why": "1 group(s), position 0, ordinary hour",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     640.0
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 640.0,
+    "theta_ep": 18.9451653,
+    "theta_eg_evac": 25.2123504,
+    "V_ec_em": [
+     116.7934057953121
+    ],
+    "Q_w_em": [
+     6044.467526827685
+    ],
+    "theta_entrant": [
+     18.9451653
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-2-groups",
+   "origin": "independent-reading",
+   "why": "2 group(s), position 0, ordinary hour",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 19.408782141369862,
+    "theta_eg_evac": 25.03470184757895,
+    "V_ec_em": [
+     115.70954351952412,
+     56.86223863481626
+    ],
+    "Q_w_em": [
+     5988.373860537691,
+     2744.427516590089
+    ],
+    "theta_entrant": [
+     19.408782141369862,
+     19.408782141369862
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-3-groups",
+   "origin": "independent-reading",
+   "why": "3 group(s), position 0, ordinary hour",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0,
+     760.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5,
+     58.0
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.27213333333333,
+    "debit_eg_prim": 1560.0,
+    "debit_ef_prim": 1855.0,
+    "theta_ep": 19.124708674932613,
+    "theta_eg_evac": 25.01647013333333,
+    "V_ec_em": [
+     116.37698568586148,
+     57.14858008949412,
+     163.4261923883805
+    ],
+    "Q_w_em": [
+     6022.916328693232,
+     2758.247643729389,
+     9408.200756510485
+    ],
+    "theta_entrant": [
+     19.124708674932613,
+     19.124708674932613,
+     19.124708674932613
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-1-groups",
+   "origin": "independent-reading",
+   "why": "1 group(s), position 1, ordinary hour",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     396.8
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 396.8,
+    "theta_ep": 20.8940496,
+    "theta_eg_evac": 27.674940612923077,
+    "V_ec_em": [
+     132.58426966292134
+    ],
+    "Q_w_em": [
+     6861.7
+    ],
+    "theta_entrant": [
+     20.8940496
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-2-groups",
+   "origin": "independent-reading",
+   "why": "2 group(s), position 1, ordinary hour",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 27.96501992867067,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     20.768543626105263,
+     20.768543626105263
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-3-groups",
+   "origin": "independent-reading",
+   "why": "3 group(s), position 1, ordinary hour",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1,
+     471.2
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5,
+     58.0
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.27213333333333,
+    "debit_eg_prim": 1560.0,
+    "debit_ef_prim": 1150.1,
+    "theta_ep": 20.7556632,
+    "theta_eg_evac": 27.7112113805641,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783,
+     190.7070707070707
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765,
+     10978.720000000001
+    ],
+    "theta_entrant": [
+     20.7556632,
+     20.7556632,
+     20.7556632
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-1-groups",
+   "origin": "independent-reading",
+   "why": "1 group(s), position 2, ordinary hour. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 228.6990952757616,
+    "theta_ep": 20.894049600000002,
+    "theta_eg_evac": 31.035035115824247,
+    "V_ec_em": [
+     120.256993570762
+    ],
+    "Q_w_em": [
+     6223.720316764432
+    ],
+    "theta_entrant": [
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-2-groups",
+   "origin": "independent-reading",
+   "why": "2 group(s), position 2, ordinary hour. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 379.71995662671156,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 31.19885501018507,
+    "V_ec_em": [
+     120.45049374949046,
+     57.5585859460379
+    ],
+    "Q_w_em": [
+     6233.734628264255,
+     2778.0363713925467
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-3-groups",
+   "origin": "independent-reading",
+   "why": "3 group(s), position 2, ordinary hour. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5,
+     58.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.27213333333333,
+    "debit_eg_prim": 1560.0,
+    "debit_ef_prim": 674.378411143488,
+    "theta_ep": 20.7556632,
+    "theta_eg_evac": 30.838673170487983,
+    "V_ec_em": [
+     120.47027203305746,
+     57.56927776759897,
+     174.86898052294646
+    ],
+    "Q_w_em": [
+     6234.75822366284,
+     2778.5524068142804,
+     10066.944905235245
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-justified",
+   "origin": "independent-reading",
+   "why": "efficiency justified, position 0",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "justified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 18.51790392723288,
+    "theta_eg_evac": 26.061556210189472,
+    "V_ec_em": [
+     117.76788279883354,
+     57.74395492884255
+    ],
+    "Q_w_em": [
+     6094.900122429432,
+     2786.9831126631216
+    ],
+    "theta_entrant": [
+     18.51790392723288,
+     18.51790392723288
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-declared",
+   "origin": "independent-reading",
+   "why": "efficiency declared, position 0",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 13.727819616438357,
+    "theta_eg_evac": 31.582758652631583,
+    "V_ec_em": [
+     127.31181216694635,
+     61.78106945629173
+    ],
+    "Q_w_em": [
+     6588.831870982058,
+     2981.8324267731923
+    ],
+    "theta_entrant": [
+     13.727819616438357,
+     13.727819616438357
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-default",
+   "origin": "independent-reading",
+   "why": "efficiency default, position 0",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "default",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 13.082255693150685,
+    "theta_eg_evac": 32.32685601684211,
+    "V_ec_em": [
+     128.43126342774596,
+     62.24916245184524
+    ],
+    "Q_w_em": [
+     6646.76739180785,
+     3004.4247011570847
+    ],
+    "theta_entrant": [
+     13.082255693150685,
+     13.082255693150685
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-justified",
+   "origin": "independent-reading",
+   "why": "efficiency justified, position 1",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "justified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 19.74168926349474,
+    "theta_eg_evac": 28.698842483172026,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     19.74168926349474,
+     19.74168926349474
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-declared",
+   "origin": "independent-reading",
+   "why": "efficiency declared, position 1",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 14.220486821052631,
+    "theta_eg_evac": 32.6444681023025,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     14.220486821052631,
+     14.220486821052631
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-default",
+   "origin": "independent-reading",
+   "why": "efficiency default, position 1",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "default",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 13.476389456842107,
+    "theta_eg_evac": 33.17622357657884,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     13.476389456842107,
+     13.476389456842107
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-justified",
+   "origin": "independent-reading",
+   "why": "efficiency justified, position 2. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "justified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 368.014034421452,
+    "theta_ep": 19.74168926349474,
+    "theta_eg_evac": 31.723170367654618,
+    "V_ec_em": [
+     121.98191433337176,
+     58.384167562554616
+    ],
+    "Q_w_em": [
+     6312.991003452156,
+     2817.8826553229173
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-declared",
+   "origin": "independent-reading",
+   "why": "efficiency declared, position 2. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 315.7229158809763,
+    "theta_ep": 14.220486821052631,
+    "theta_eg_evac": 34.066779213011074,
+    "V_ec_em": [
+     128.89389697283895,
+     62.05378433303137
+    ],
+    "Q_w_em": [
+     6670.710296983821,
+     2994.9948739415927
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-default",
+   "origin": "independent-reading",
+   "why": "efficiency default, position 2. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "default",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 309.79414530177957,
+    "theta_ep": 13.476389456842107,
+    "theta_eg_evac": 34.33264754961303,
+    "V_ec_em": [
+     129.68487628586365,
+     62.46790932834993
+    ],
+    "Q_w_em": [
+     6711.646244860445,
+     3014.982409778145
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-declared-low",
+   "origin": "independent-reading",
+   "why": "declared, product under 0.15: factor 0.8 counts",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.15,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 13.238278300294738,
+    "theta_eg_evac": 33.34638532834727,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     13.238278300294738,
+     13.238278300294738
+    ]
+   }
+  },
+  {
+   "id": "reader-declared-between",
+   "origin": "independent-reading",
+   "why": "declared, 0.8 x product under 0.15 but product above it",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.18,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 13.350810285238357,
+    "theta_eg_evac": 32.017311513330526,
+    "V_ec_em": [
+     127.96978715442533,
+     62.05633525642826
+    ],
+    "Q_w_em": [
+     6622.884379496551,
+     2995.1179929838822
+    ],
+    "theta_entrant": [
+     13.350810285238357,
+     13.350810285238357
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-no-water",
+   "origin": "independent-reading",
+   "why": "hour without water: 0/0 in Eq. 2203. The reader left the temperature of the waste water open; the mean of the groups is his second option",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     0.0,
+     0.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "debit_eg_prim": 0.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "V_ec_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_em": [
+     0.0,
+     0.0
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ],
+    "theta_eg_ech": 35.27152,
+    "theta_eg_evac": 35.27152
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-one-group-idle",
+   "origin": "independent-reading",
+   "why": "the second group draws no water",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     0.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     0.0,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     0.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     0.0,
+     760.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5,
+     58.0
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.3997989380531,
+    "debit_eg_prim": 1130.0,
+    "debit_ef_prim": 1400.0,
+    "theta_ep": 18.820445670857147,
+    "theta_eg_evac": 25.091282177699117,
+    "V_ec_em": [
+     117.08023894635204,
+     0.0,
+     164.58306787767472
+    ],
+    "Q_w_em": [
+     6059.312146310031,
+     0.0,
+     9474.800343115918
+    ],
+    "theta_entrant": [
+     18.820445670857147,
+     18.820445670857147,
+     18.820445670857147
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-no-water",
+   "origin": "independent-reading",
+   "why": "hour without water: 0/0 in Eq. 2203. The reader left the temperature of the waste water open; the mean of the groups is his second option",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     0.0,
+     0.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "debit_eg_prim": 0.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "V_ec_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_em": [
+     0.0,
+     0.0
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ],
+    "theta_eg_ech": 35.27152,
+    "theta_eg_evac": 35.27152
+   }
+  },
+  {
+   "id": "reader-heater-one-group-idle",
+   "origin": "independent-reading",
+   "why": "the second group draws no water",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     0.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     0.0,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     0.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     0.0,
+     471.2
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5,
+     58.0
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.3997989380531,
+    "debit_eg_prim": 1130.0,
+    "debit_ef_prim": 868.0,
+    "theta_ep": 20.808516760353985,
+    "theta_eg_evac": 27.481398453108625,
+    "V_ec_em": [
+     132.58426966292134,
+     0.0,
+     190.7070707070707
+    ],
+    "Q_w_em": [
+     6861.7,
+     0.0,
+     10978.720000000001
+    ],
+    "theta_entrant": [
+     20.808516760353985,
+     20.808516760353985,
+     20.808516760353985
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-no-water",
+   "origin": "independent-reading",
+   "why": "hour without water: 0/0 in Eq. 2203. The reader took the printed formula for the water at the taps; this is his calculation with the other option. The reader left the temperature of the waste water open; the mean of the groups is his second option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     0.0,
+     0.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "debit_eg_prim": 0.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "V_ec_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_em": [
+     0.0,
+     0.0
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ],
+    "theta_eg_ech": 35.27152,
+    "theta_eg_evac": 35.27152
+   }
+  },
+  {
+   "id": "reader-taps-one-group-idle",
+   "origin": "independent-reading",
+   "why": "the second group draws no water. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     0.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     0.0,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     0.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5,
+     58.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.3997989380531,
+    "debit_eg_prim": 1130.0,
+    "debit_ef_prim": 523.3558670131966,
+    "theta_ep": 20.808516760353985,
+    "theta_eg_evac": 30.62544254271228,
+    "V_ec_em": [
+     120.3890189119602,
+     0.0,
+     174.76588808541885
+    ],
+    "Q_w_em": [
+     6230.553090260133,
+     0.0,
+     10061.010028245437
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-no-connected-shower",
+   "origin": "independent-reading",
+   "why": "taps draw water but nothing reaches the exchanger",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "debit_eg_prim": 0.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 10.5,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-no-connected-shower",
+   "origin": "independent-reading",
+   "why": "taps draw water but nothing reaches the exchanger",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "debit_eg_prim": 0.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 10.5,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-no-connected-shower",
+   "origin": "independent-reading",
+   "why": "taps draw water but nothing reaches the exchanger. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_eg_recup": [
+     0.0,
+     0.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "debit_eg_prim": 0.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-no-cold-flow",
+   "origin": "independent-reading",
+   "why": "waste water but no cold water: efficiency 0",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.303245473684214,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-equal-flows",
+   "origin": "independent-reading",
+   "why": "cold flow equal to waste flow",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     500.0,
+     450.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 950.0,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 25.03470184757895,
+    "V_ec_em": [
+     112.3613098072032,
+     55.419480056564595
+    ],
+    "Q_w_em": [
+     5815.091047107091,
+     2674.793495190062
+    ],
+    "theta_entrant": [
+     20.768543626105263,
+     20.768543626105263
+    ]
+   }
+  },
+  {
+   "id": "reader-more-cold",
+   "origin": "independent-reading",
+   "why": "much more cold water than waste water",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     1500.0,
+     900.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 2400.0,
+    "theta_ep": 14.564631852000002,
+    "theta_eg_evac": 25.03470184757895,
+    "V_ec_em": [
+     125.80752600002272,
+     61.150277039343095
+    ],
+    "Q_w_em": [
+     6510.979796842175,
+     2951.3875461653747
+    ],
+    "theta_entrant": [
+     14.564631852000002,
+     14.564631852000002
+    ]
+   }
+  },
+  {
+   "id": "reader-less-cold",
+   "origin": "independent-reading",
+   "why": "much less cold water than waste water",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     120.0,
+     80.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 200.0,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 33.14144681555679,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     20.768543626105263,
+     20.768543626105263
+    ]
+   }
+  },
+  {
+   "id": "reader-no-drain",
+   "origin": "independent-reading",
+   "why": "shared drain of length 0: 0/0 in Eq. 2204",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 0.0,
+    "L_evac_vnc": 0.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 36.283157894736846,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 21.174227368421057,
+    "theta_eg_evac": 28.65501793639889,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     21.174227368421057,
+     21.174227368421057
+    ]
+   }
+  },
+  {
+   "id": "reader-drain-heated-only",
+   "origin": "independent-reading",
+   "why": "whole drain in heated space",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 25.0,
+    "L_evac_vnc": 0.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.63183157894737,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 20.904578273684212,
+    "theta_eg_evac": 28.196391378942938,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     20.904578273684212,
+     20.904578273684212
+    ]
+   }
+  },
+  {
+   "id": "reader-drain-unheated-only",
+   "origin": "independent-reading",
+   "why": "whole drain outside heated space",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 0.0,
+    "L_evac_vnc": 25.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 33.86192105263159,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 20.17183531578948,
+    "theta_eg_evac": 26.950122109590033,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     20.17183531578948,
+     20.17183531578948
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-no-drain",
+   "origin": "independent-reading",
+   "why": "position 2, no shared drain. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 0.0,
+    "L_evac_vnc": 0.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 36.283157894736846,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 384.55354035740476,
+    "theta_ep": 21.174227368421057,
+    "theta_eg_evac": 31.9623032367303,
+    "V_ec_em": [
+     119.81984577234637,
+     57.217262269186065
+    ],
+    "Q_w_em": [
+     6201.096388179128,
+     2761.562554791131
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-warm-outside",
+   "origin": "independent-reading",
+   "why": "outside air warmer than the drain",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 39.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 30.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.987037052631585,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 19.65438508931507,
+    "theta_eg_evac": 25.43540371284211,
+    "V_ec_em": [
+     115.12384188022418,
+     56.61062085286755
+    ],
+    "Q_w_em": [
+     5958.061750748182,
+     2732.283310153226
+    ],
+    "theta_entrant": [
+     19.65438508931507,
+     19.65438508931507
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-before-40",
+   "origin": "independent-reading",
+   "why": "hot water of 40 degC in the hour before, one group. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     40.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.6064,
+    "V_ec_em": [
+     132.58426966292134
+    ],
+    "Q_w_em": [
+     6861.7
+    ],
+    "theta_entrant": [
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-before-38",
+   "origin": "independent-reading",
+   "why": "hot water of 38 degC in the hour before, one group. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     38.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.6064,
+    "V_ec_em": [
+     132.58426966292134
+    ],
+    "Q_w_em": [
+     6861.7
+    ],
+    "theta_entrant": [
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-before-30",
+   "origin": "independent-reading",
+   "why": "hot water of 30 degC in the hour before, one group. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     30.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.6064,
+    "V_ec_em": [
+     132.58426966292134
+    ],
+    "Q_w_em": [
+     6861.7
+    ],
+    "theta_entrant": [
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-before-22",
+   "origin": "independent-reading",
+   "why": "hot water of 22 degC in the hour before, one group. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0
+    ],
+    "Rat_douches_bains": [
+     80.0
+    ],
+    "V_eg_recup": [
+     120.0
+    ],
+    "debit_eg_recup": [
+     520.0
+    ],
+    "debit_ef_groupe": [
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6
+    ],
+    "theta_2nd_e": [
+     55.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     22.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.6064,
+    "debit_eg_prim": 520.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.6064,
+    "V_ec_em": [
+     132.58426966292134
+    ],
+    "Q_w_em": [
+     6861.7
+    ],
+    "theta_entrant": [
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-before-mixed",
+   "origin": "independent-reading",
+   "why": "one group had 28 degC in the hour before, the other 58. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     150.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     610.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     28.0,
+     58.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.3997989380531,
+    "debit_eg_prim": 1130.0,
+    "debit_ef_prim": 295.2288815492939,
+    "theta_ep": 20.808516760353985,
+    "theta_eg_evac": 32.706549492396945,
+    "V_ec_em": [
+     120.3890189119602,
+     174.76588808541885
+    ],
+    "Q_w_em": [
+     6230.553090260133,
+     10061.010028245437
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-before-below-start",
+   "origin": "independent-reading",
+   "why": "hot water before is colder than the first guess of the preheated water. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     21.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 151.85936212543993,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 33.661798647349904,
+    "V_ec_em": [
+     120.45049374949046,
+     57.5585859460379
+    ],
+    "Q_w_em": [
+     6233.734628264255,
+     2778.0363713925467
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-small-tepid-group",
+   "origin": "independent-reading",
+   "why": "a small tepid group beside a large one: test of the loop on each group or on the sum. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     10.0,
+     170.0
+    ],
+    "debit_eg_recup": [
+     60.0,
+     1200.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     24.0,
+     60.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.24190476190476,
+    "debit_eg_prim": 1260.0,
+    "debit_ef_prim": 611.358250257753,
+    "theta_ep": 20.743148571428573,
+    "theta_eg_evac": 30.27187826368351,
+    "V_ec_em": [
+     131.57637005583993,
+     172.78485394075773
+    ],
+    "Q_w_em": [
+     6809.537667684913,
+     9946.964864088512
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-loop-test",
+   "origin": "independent-reading",
+   "why": "small tepid group still moves over 5% when the sum no longer does. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     320.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     60.0
+    ],
+    "V_eg_recup": [
+     10.0,
+     170.0
+    ],
+    "debit_eg_recup": [
+     120.0,
+     1200.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     36.2
+    ],
+    "theta_2nd_e": [
+     55.0,
+     60.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.6,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     23.0,
+     39.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.258472727272725,
+    "debit_eg_prim": 1320.0,
+    "debit_ef_prim": 0.0,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.258472727272725,
+    "V_ec_em": [
+     132.58426966292134,
+     190.7070707070707
+    ],
+    "Q_w_em": [
+     6861.7,
+     10978.720000000001
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-very-different-hot",
+   "origin": "independent-reading",
+   "why": "groups with 65 and 45 degC. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     65.0,
+     45.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     65.0,
+     45.0
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 382.6361200557633,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 31.16733421924605,
+    "V_ec_em": [
+     95.47771902674234,
+     72.81095398544633
+    ],
+    "Q_w_em": [
+     6051.712003931523,
+     2921.430312235056
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-and-heater-three-exchangers",
+   "origin": "independent-reading",
+   "why": "three identical shared exchangers",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 3,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     40.0,
+     22.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 19.408782141369862,
+    "theta_eg_evac": 25.03470184757895,
+    "V_ec_em": [
+     115.70954351952412,
+     56.86223863481626
+    ],
+    "Q_w_em": [
+     5988.373860537691,
+     2744.427516590089
+    ],
+    "theta_entrant": [
+     19.408782141369862,
+     19.408782141369862
+    ]
+   }
+  },
+  {
+   "id": "reader-heater-three-exchangers",
+   "origin": "independent-reading",
+   "why": "three identical shared exchangers",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 3,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     40.0,
+     22.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 27.96501992867067,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     20.768543626105263,
+     20.768543626105263
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-three-exchangers",
+   "origin": "independent-reading",
+   "why": "three identical shared exchangers. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 3,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     40.0,
+     22.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 379.71995662671156,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 31.19885501018507,
+    "V_ec_em": [
+     120.45049374949046,
+     57.5585859460379
+    ],
+    "Q_w_em": [
+     6233.734628264255,
+     2778.0363713925467
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-all-showers-connected",
+   "origin": "independent-reading",
+   "why": "all water is for connected showers. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     100.0,
+     100.0
+    ],
+    "V_eg_recup": [
+     200.0,
+     90.0
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 379.71995662671156,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 31.19885501018507,
+    "V_ec_em": [
+     112.3613098072032,
+     55.419480056564595
+    ],
+    "Q_w_em": [
+     5815.091047107091,
+     2674.793495190062
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-taps-half-showers-connected",
+   "origin": "independent-reading",
+   "why": "half the showers connected. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     80.0,
+     33.75
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 379.71995662671156,
+    "theta_ep": 20.768543626105263,
+    "theta_eg_evac": 31.19885501018507,
+    "V_ec_em": [
+     124.49508572063408,
+     60.767244780247864
+    ],
+    "Q_w_em": [
+     6443.056418842836,
+     2932.900685696273
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "reader-other-group-temperatures",
+   "origin": "independent-reading",
+   "why": "very different waste water temperatures: weighting by flow",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     200.0,
+     800.0
+    ],
+    "debit_ef_groupe": [
+     640.0,
+     455.0
+    ],
+    "theta_eg_groupe": [
+     37.0,
+     28.0
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.45,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-of-the-other-taps": "as-printed",
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 29.10016,
+    "debit_eg_prim": 1000.0,
+    "debit_ef_prim": 1095.0,
+    "theta_ep": 17.532389260273973,
+    "theta_eg_evac": 21.399693759999998,
+    "V_ec_em": [
+     119.93084317972883,
+     58.666235436063054
+    ],
+    "Q_w_em": [
+     6206.840892502097,
+     2831.4965202038657
+    ],
+    "theta_entrant": [
+     17.532389260273973,
+     17.532389260273973
+    ]
+   }
+  },
+  {
+   "id": "reader-certified-full",
+   "origin": "independent-reading",
+   "why": "efficiency 1, C_trans 1",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     396.8,
+     282.1
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 1.0,
+    "C_trans": 1.0,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 678.9000000000001,
+    "theta_ep": 35.303245473684214,
+    "theta_eg_evac": 17.578062997806096,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     35.303245473684214,
+     35.303245473684214
+    ]
+   }
+  },
+  {
+   "id": "reader-efficiency-zero",
+   "origin": "independent-reading",
+   "why": "certified efficiency of 0. The reader took the printed formula for the water at the taps; this is his calculation with the other option",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     200.0,
+     90.0
+    ],
+    "Rat_douches_bains": [
+     80.0,
+     75.0
+    ],
+    "V_eg_recup": [
+     120.0,
+     67.5
+    ],
+    "debit_eg_recup": [
+     520.0,
+     430.0
+    ],
+    "debit_ef_groupe": [
+     0.0,
+     0.0
+    ],
+    "theta_eg_groupe": [
+     36.6,
+     35.9
+    ],
+    "theta_2nd_e": [
+     55.0,
+     52.0
+    ],
+    "theta_cw": 10.5,
+    "theta_ext": 4.0,
+    "L_evac_vc": 12.0,
+    "L_evac_vnc": 8.0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.0,
+    "C_trans": 0.92,
+    "theta_ec_previous": [
+     55.0,
+     50.5
+    ]
+   },
+   "expect": {
+    "theta_eg_ech": 35.303245473684214,
+    "debit_eg_prim": 950.0,
+    "debit_ef_prim": 288.1558988764045,
+    "theta_ep": 10.5,
+    "theta_eg_evac": 35.303245473684214,
+    "V_ec_em": [
+     132.58426966292134,
+     63.97590361445783
+    ],
+    "Q_w_em": [
+     6861.7,
+     3087.765
+    ],
+    "theta_entrant": [
+     10.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "id": "two-groups-to-taps-and-heater",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 23.9863625,
+    "V_ec_em": [
+     182.99053730004087,
+     57.57287032473853
+    ],
+    "Q_w_em": [
+     9151.173779837743,
+     3013.076168445191
+    ],
+    "theta_entrant": [
+     18.82562632871944,
+     18.793206969840842
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     141.1300721837618,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "two-groups-to-the-heater",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 23.9863625,
+    "V_ec_em": [
+     209.30232558139534,
+     66.66666666666667
+    ],
+    "Q_w_em": [
+     10467,
+     3489
+    ],
+    "theta_entrant": [
+     19.15471,
+     19.15471
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     167.4418604651163,
+     53.333333333333336
+    ]
+   }
+  },
+  {
+   "id": "two-groups-to-the-taps",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 777.0016454339648,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 30.49001060175641,
+    "V_ec_em": [
+     182.99053730004087,
+     57.57287032473853
+    ],
+    "Q_w_em": [
+     9151.173779837743,
+     3013.076168445191
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     601.9108499133125,
+     175.09079552065216
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 903.652913639701,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     141.1300721837618,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "one-group-alone",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300
+    ],
+    "Rat_douches_bains": [
+     80
+    ],
+    "V_eg_recup": [
+     240
+    ],
+    "debit_eg_recup": [
+     1300
+    ],
+    "debit_ef_groupe": [
+     1300
+    ],
+    "theta_eg_groupe": [
+     36.5
+    ],
+    "theta_2nd_e": [
+     53
+    ],
+    "theta_ec_previous": [
+     56
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.8335,
+    "debit_eg_prim": 1300,
+    "debit_ef_prim": 1300,
+    "theta_ep": 21.625075,
+    "theta_eg_evac": 24.208425,
+    "V_ec_em": [
+     182.41799632950108
+    ],
+    "Q_w_em": [
+     9122.54157844202
+    ],
+    "theta_entrant": [
+     18.95740483420875
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.5,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6665,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.625075,
+    "debit_ef": [
+     1300
+    ],
+    "C_eg": 1511.9,
+    "C_ef": 1511.9,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53
+    ],
+    "V_db": [
+     240
+    ],
+    "V_relies": [
+     240
+    ],
+    "V_ec_db": [
+     140.55753121322203
+    ]
+   }
+  },
+  {
+   "id": "three-groups",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.20154347826087,
+    "debit_eg_prim": 2300,
+    "debit_ef_prim": 2300,
+    "theta_ep": 21.34069456521739,
+    "theta_eg_evac": 23.86084891304348,
+    "V_ec_em": [
+     183.3112405785796,
+     57.68197379101929,
+     57.68197379101929
+    ],
+    "Q_w_em": [
+     9167.211830094187,
+     3018.7860983529945,
+     3018.7860983529945
+    ],
+    "theta_entrant": [
+     18.750963855069486,
+     18.719264490418052,
+     18.719264490418052
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 35.84782608695652,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6462826086956521,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.34069456521739,
+    "debit_ef": [
+     1300,
+     500,
+     500
+    ],
+    "C_eg": 2674.9,
+    "C_ef": 2674.9,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55,
+     55
+    ],
+    "V_db": [
+     240,
+     80,
+     80
+    ],
+    "V_relies": [
+     240,
+     80,
+     80
+    ],
+    "V_ec_db": [
+     141.45077546230056,
+     44.34864045768595,
+     44.34864045768595
+    ]
+   }
+  },
+  {
+   "id": "more-cold-water-than-waste-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     2600,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 3100,
+    "theta_ep": 16.64454758064516,
+    "theta_eg_evac": 23.9863625,
+    "V_ec_em": [
+     196.04115075288578,
+     62.047038313789805
+    ],
+    "Q_w_em": [
+     9803.821908001066,
+     3247.2317501521893
+    ],
+    "theta_entrant": [
+     15.22574417562098,
+     15.216695903118021
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     2600,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 3605.3,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     154.1806856366067,
+     48.71370498045648
+    ]
+   }
+  },
+  {
+   "id": "less-cold-water-than-waste-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     600,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1100,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 28.43656875,
+    "V_ec_em": [
+     209.30232558139534,
+     66.66666666666667
+    ],
+    "Q_w_em": [
+     10467,
+     3489
+    ],
+    "theta_entrant": [
+     19.15471,
+     19.15471
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     600,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 1279.3,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     167.4418604651163,
+     53.333333333333336
+    ]
+   }
+  },
+  {
+   "id": "one-group-without-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     0
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     0
+    ],
+    "debit_eg_recup": [
+     1300,
+     0
+    ],
+    "debit_ef_groupe": [
+     1300,
+     0
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     37
+    ],
+    "theta_2nd_e": [
+     53,
+     53
+    ],
+    "theta_ec_previous": [
+     56,
+     55
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.8335,
+    "debit_eg_prim": 1300,
+    "debit_ef_prim": 1300,
+    "theta_ep": 21.625075,
+    "theta_eg_evac": 24.208425,
+    "V_ec_em": [
+     182.41799632950108,
+     0
+    ],
+    "Q_w_em": [
+     9122.54157844202,
+     0
+    ],
+    "theta_entrant": [
+     18.95740483420875,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.5,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6665,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.625075,
+    "debit_ef": [
+     1300,
+     0
+    ],
+    "C_eg": 1511.9,
+    "C_ef": 1511.9,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     53
+    ],
+    "V_db": [
+     240,
+     0
+    ],
+    "V_relies": [
+     240,
+     0
+    ],
+    "V_ec_db": [
+     140.55753121322203,
+     0
+    ]
+   }
+  },
+  {
+   "id": "nobody-draws-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     0,
+     0
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     0,
+     0
+    ],
+    "debit_eg_recup": [
+     0,
+     0
+    ],
+    "debit_ef_groupe": [
+     0,
+     0
+    ],
+    "theta_eg_groupe": [
+     37,
+     37
+    ],
+    "theta_2nd_e": [
+     53,
+     53
+    ],
+    "theta_ec_previous": [
+     55,
+     55
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 36.318,
+    "debit_eg_prim": 0,
+    "debit_ef_prim": 0,
+    "theta_ep": 10,
+    "theta_eg_evac": 36.318,
+    "V_ec_em": [
+     0,
+     0
+    ],
+    "Q_w_em": [
+     0,
+     0
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 37,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.682,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.8431,
+    "debit_ef": [
+     0,
+     0
+    ],
+    "C_eg": 0,
+    "C_ef": 0,
+    "eps_ech_eg": 0,
+    "theta_ec": [
+     53,
+     53
+    ],
+    "V_db": [
+     0,
+     0
+    ],
+    "V_relies": [
+     0,
+     0
+    ],
+    "V_ec_db": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "nobody-draws-water-at-the-taps",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     0,
+     0
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     0,
+     0
+    ],
+    "debit_eg_recup": [
+     0,
+     0
+    ],
+    "debit_ef_groupe": [
+     0,
+     0
+    ],
+    "theta_eg_groupe": [
+     37,
+     37
+    ],
+    "theta_2nd_e": [
+     53,
+     53
+    ],
+    "theta_ec_previous": [
+     55,
+     55
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 36.318,
+    "debit_eg_prim": 0,
+    "debit_ef_prim": 0,
+    "theta_ep": 10,
+    "theta_eg_evac": 36.318,
+    "V_ec_em": [
+     0,
+     0
+    ],
+    "Q_w_em": [
+     0,
+     0
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 37,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.682,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.8431,
+    "debit_ef": [
+     0,
+     0
+    ],
+    "C_eg": 0,
+    "C_ef": 0,
+    "eps_ech_eg": 0,
+    "theta_ec": [
+     53,
+     53
+    ],
+    "V_db": [
+     0,
+     0
+    ],
+    "V_relies": [
+     0,
+     0
+    ],
+    "V_ec_db": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-tank-below-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     35,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 175.09079552065216,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 34.31662121065217,
+    "V_ec_em": [
+     182.99053730004087,
+     57.57287032473853
+    ],
+    "Q_w_em": [
+     9151.173779837743,
+     3013.076168445191
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     0,
+     175.09079552065216
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 203.63059519051848,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     141.1300721837618,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "both-tanks-at-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     40,
+     40
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 0,
+    "theta_ep": 10,
+    "theta_eg_evac": 35.42975,
+    "V_ec_em": [
+     209.30232558139534,
+     66.66666666666667
+    ],
+    "Q_w_em": [
+     10467,
+     3489
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     0,
+     0
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 0,
+    "eps_ech_eg": 0,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     167.4418604651163,
+     53.333333333333336
+    ]
+   }
+  },
+  {
+   "id": "shared-drain-without-length",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 0,
+    "L_evac_vnc": 0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 36.083333333333336,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.7375,
+    "theta_eg_evac": 24.345833333333335,
+    "V_ec_em": [
+     182.06038514826628,
+     57.256670424652384
+    ],
+    "Q_w_em": [
+     9104.657800879648,
+     2996.5278466741825
+    ],
+    "theta_entrant": [
+     19.03874041590821,
+     19.00419401417695
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0,
+    "theta_air": 20,
+    "F_am": 1,
+    "dtheta_prim": 0,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.7375,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     140.1999200319872,
+     43.923337091319056
+    ]
+   }
+  },
+  {
+   "id": "shared-drain-in-the-heated-volume",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.826,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.6217,
+    "theta_eg_evac": 24.2043,
+    "V_ec_em": [
+     182.4286922031512,
+     57.38183190875509
+    ],
+    "Q_w_em": [
+     9123.07646838739,
+     3003.0781729446976
+    ],
+    "theta_entrant": [
+     18.95496067535413,
+     18.92126338364378
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0,
+    "theta_air": 20,
+    "F_am": 0.984,
+    "dtheta_prim": 0.25733333333333336,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.6217,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     140.56822708687213,
+     44.04849857542175
+    ]
+   }
+  },
+  {
+   "id": "shared-drain-outside",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": -10,
+    "L_evac_vc": 0,
+    "L_evac_vnc": 20,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 33.318333333333335,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 20.49325,
+    "theta_eg_evac": 22.825083333333332,
+    "V_ec_em": [
+     185.88039943761234,
+     58.55752859947692
+    ],
+    "Q_w_em": [
+     9295.692895475555,
+     3064.6082592536245
+    ],
+    "theta_entrant": [
+     18.13015885692968,
+     18.10397566847963
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 1,
+    "theta_air": -10,
+    "F_am": 0.94,
+    "dtheta_prim": 2.765,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 20.49325,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     144.01993432133327,
+     45.22419526614358
+    ]
+   }
+  },
+  {
+   "id": "drain-that-loses-the-whole-difference",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 625,
+    "L_evac_vnc": 0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 20,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 14.5,
+    "theta_eg_evac": 15.5,
+    "V_ec_em": [
+     200.82150407731802,
+     63.7037037037037
+    ],
+    "Q_w_em": [
+     10042.882597402597,
+     3333.9333333333334
+    ],
+    "theta_entrant": [
+     13.561992420140768,
+     13.55813953488372
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0,
+    "theta_air": 20,
+    "F_am": 0,
+    "dtheta_prim": 16.083333333333332,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 14.5,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     158.96103896103895,
+     50.370370370370374
+    ]
+   }
+  },
+  {
+   "id": "waste-water-as-cold-as-the-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 20,
+    "theta_ext": 5,
+    "L_evac_vc": 625,
+    "L_evac_vnc": 0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 20,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 20,
+    "theta_eg_evac": 20,
+    "V_ec_em": [
+     181.8181818181818,
+     57.142857142857146
+    ],
+    "Q_w_em": [
+     6978,
+     2326
+    ],
+    "theta_entrant": [
+     20,
+     20
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0,
+    "theta_air": 20,
+    "F_am": 0,
+    "dtheta_prim": 16.083333333333332,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 20,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     145.45454545454547,
+     45.714285714285715
+    ]
+   }
+  },
+  {
+   "id": "two-shared-exchangers",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 2,
+    "V_uw_em": [
+     600,
+     200
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 777.0016454339648,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 30.49001060175641,
+    "V_ec_em": [
+     365.98107460008174,
+     115.14574064947706
+    ],
+    "Q_w_em": [
+     18302.347559675487,
+     6026.152336890382
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     601.9108499133125,
+     175.09079552065216
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 903.652913639701,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     480,
+     160
+    ],
+    "V_relies": [
+     480,
+     160
+    ],
+    "V_ec_db": [
+     282.2601443675236,
+     88.47907398281039
+    ]
+   }
+  },
+  {
+   "id": "showers-that-are-not-connected",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     600,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 777.0016454339648,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 30.49001060175641,
+    "V_ec_em": [
+     392.29286288143624,
+     57.57287032473853
+    ],
+    "Q_w_em": [
+     19618.173779837743,
+     3013.076168445191
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     601.9108499133125,
+     175.09079552065216
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 903.652913639701,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     480,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     308.5719326488781,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "other-share-of-showers",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     480,
+     100
+    ],
+    "Rat_douches_bains": [
+     50,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 23.9863625,
+    "V_ec_em": [
+     308.5719326488781,
+     57.57287032473853
+    ],
+    "Q_w_em": [
+     15431.373779837744,
+     3013.076168445191
+    ],
+    "theta_entrant": [
+     15.23380752759345,
+     18.793206969840842
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     141.1300721837618,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "all-water-for-showers",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     240,
+     80
+    ],
+    "Rat_douches_bains": [
+     100,
+     100
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 23.9863625,
+    "V_ec_em": [
+     141.1300721837618,
+     44.239536991405195
+    ],
+    "Q_w_em": [
+     7057.773779837744,
+     2315.276168445191
+    ],
+    "theta_entrant": [
+     21.4433875,
+     21.4433875
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     141.1300721837618,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "justified-efficiency",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "justified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 20.29904875,
+    "theta_eg_evac": 25.13070125,
+    "V_ec_em": [
+     186.45039657889976,
+     58.75214876133979
+    ],
+    "Q_w_em": [
+     9324.197882514198,
+     3074.793705424718
+    ],
+    "theta_entrant": [
+     17.98678243766853,
+     17.961761469532735
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.405,
+    "theta_ep_taps": 20.29904875,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.405,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     144.58993146262068,
+     45.41881542800646
+    ]
+   }
+  },
+  {
+   "id": "declared-efficiency-above-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 13.8144625,
+    "theta_eg_evac": 31.6152875,
+    "V_ec_em": [
+     202.2392528259028,
+     64.1968919308143
+    ],
+    "Q_w_em": [
+     10113.782794570574,
+     3359.744339199167
+    ],
+    "theta_entrant": [
+     13.024926481707544,
+     13.022220095884675
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.15,
+    "theta_ep_taps": 13.8144625,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.15,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     160.37878770962374,
+     50.863558597480974
+    ]
+   }
+  },
+  {
+   "id": "declared-efficiency-below-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "declared",
+    "eps_saisie": 0.1,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 11.830942,
+    "theta_eg_evac": 33.598808,
+    "V_ec_em": [
+     206.07539371629707,
+     65.53564546161743
+    ],
+    "Q_w_em": [
+     10305.6243643583,
+     3429.8080052337486
+    ],
+    "theta_entrant": [
+     11.459019460686811,
+     11.458433881280122
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.072,
+    "theta_ep_taps": 11.830942,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.072,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     164.214928600018,
+     52.202312128284106
+    ]
+   }
+  },
+  {
+   "id": "default-efficiency",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "default",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 13.05157,
+    "theta_eg_evac": 32.37818,
+    "V_ec_em": [
+     203.75977379999955,
+     64.7267800010632
+    ],
+    "Q_w_em": [
+     10189.822527964177,
+     3387.476031355643
+    ],
+    "theta_entrant": [
+     12.424654602752518,
+     12.422964653042657
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.12,
+    "theta_ep_taps": 13.05157,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.12,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     161.89930868372048,
+     51.393446667729876
+    ]
+   }
+  },
+  {
+   "id": "exchanger-that-recovers-nothing",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 10,
+    "theta_eg_evac": 35.42975,
+    "V_ec_em": [
+     209.30232558139534,
+     66.66666666666667
+    ],
+    "Q_w_em": [
+     10467,
+     3489
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0,
+    "theta_ep_taps": 10,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     167.4418604651163,
+     53.333333333333336
+    ]
+   }
+  },
+  {
+   "id": "perfect-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 1,
+    "C_trans": 1
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1354.3340535663365,
+    "theta_ep": 35.42975,
+    "theta_eg_evac": 16.296207556289698,
+    "V_ec_em": [
+     104.2875791300239,
+     32.01577223932585
+    ],
+    "Q_w_em": [
+     5215.317544713365,
+     1675.5454401451182
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 1,
+    "theta_ep_taps": 35.42975,
+    "debit_ef": [
+     1011.1690426708475,
+     343.1650108954891
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 1575.0905042976494,
+    "eps_ech_eg": 1,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     62.42711401374483,
+     18.682438905992512
+    ]
+   }
+  },
+  {
+   "id": "hot-water-of-40-degrees-at-the-taps",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     40,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 21.4433875,
+    "theta_eg_evac": 23.9863625,
+    "V_ec_em": [
+     300,
+     57.57287032473853
+    ],
+    "Q_w_em": [
+     10467,
+     3013.076168445191
+    ],
+    "theta_entrant": [
+     19.15471,
+     18.793206969840842
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 21.4433875,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     40,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     240,
+     44.239536991405195
+    ]
+   }
+  },
+  {
+   "id": "refused-no-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 0,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-volume",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     -1,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-waste-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     -1,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow-of-waste-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     -1,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow-of-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     -1,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-100",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     101,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     0,
+     100
+    ],
+    "Rat_douches_bains": [
+     -1,
+     80
+    ],
+    "V_eg_recup": [
+     0,
+     80
+    ],
+    "debit_eg_recup": [
+     0,
+     500
+    ],
+    "debit_ef_groupe": [
+     0,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-waste-water-than-the-showers-draw",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     299,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-above-1",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 1.1,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-efficiency",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": -0.1,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-transient-factor-above-1",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-transient-factor",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": -1,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length-outside",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": -1,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-drain-that-loses-more-than-all",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 400,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-waste-water-colder-than-the-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 21,
+    "theta_ext": 5,
+    "L_evac_vc": 625,
+    "L_evac_vnc": 0,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-waste-water-heated-to-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 47,
+    "L_evac_vc": 0,
+    "L_evac_vnc": 200,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-waste-water-of-exactly-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     37,
+     37
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 42,
+    "L_evac_vc": 0,
+    "L_evac_vnc": 200,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "transient-factor-of-0",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0
+   },
+   "expect": {
+    "theta_eg_ech": 35.42975,
+    "debit_eg_prim": 1800,
+    "debit_ef_prim": 1800,
+    "theta_ep": 10,
+    "theta_eg_evac": 35.42975,
+    "V_ec_em": [
+     209.30232558139534,
+     66.66666666666667
+    ],
+    "Q_w_em": [
+     10467,
+     3489
+    ],
+    "theta_entrant": [
+     10,
+     10
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 36.083333333333336,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.6535833333333333,
+    "eps_fixe": 0,
+    "theta_ep_taps": 10,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 2093.4,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     240,
+     80
+    ],
+    "V_relies": [
+     240,
+     80
+    ],
+    "V_ec_db": [
+     167.4418604651163,
+     53.333333333333336
+    ]
+   }
+  },
+  {
+   "id": "group-without-showers",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     0,
+     80
+    ],
+    "V_eg_recup": [
+     0,
+     80
+    ],
+    "debit_eg_recup": [
+     0,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": {
+    "theta_eg_ech": 34.38,
+    "debit_eg_prim": 500,
+    "debit_ef_prim": 1800,
+    "theta_ep": 13.0475,
+    "theta_eg_evac": 23.409,
+    "V_ec_em": [
+     209.30232558139534,
+     64.7295552509783
+    ],
+    "Q_w_em": [
+     10467,
+     3387.621274059949
+    ],
+    "theta_entrant": [
+     10,
+     12.419759964157267
+    ]
+   },
+   "intermediate": {
+    "theta_eg_entree": 35,
+    "b_prim": 0.3333333333333333,
+    "theta_air": 15,
+    "F_am": 0.969,
+    "dtheta_prim": 0.62,
+    "eps_fixe": 0.45,
+    "theta_ep_taps": 20.971,
+    "debit_ef": [
+     1300,
+     500
+    ],
+    "C_eg": 581.5,
+    "C_ef": 2093.4,
+    "eps_ech_eg": 0.45,
+    "theta_ec": [
+     53,
+     55
+    ],
+    "V_db": [
+     0,
+     80
+    ],
+    "V_relies": [
+     0,
+     80
+    ],
+    "V_ec_db": [
+     0,
+     51.39622191764496
+    ]
+   }
+  },
+  {
+   "id": "refused-hot-water-as-cold-as-the-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     53,
+     55
+    ],
+    "theta_ec_previous": [
+     10,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-lukewarm-water-at-the-taps",
+   "origin": "evaluator",
+   "given": {
+    "T_position": "taps-and-heater",
+    "Nb_echangeurs": 1,
+    "V_uw_em": [
+     300,
+     100
+    ],
+    "Rat_douches_bains": [
+     80,
+     80
+    ],
+    "V_eg_recup": [
+     240,
+     80
+    ],
+    "debit_eg_recup": [
+     1300,
+     500
+    ],
+    "debit_ef_groupe": [
+     1300,
+     500
+    ],
+    "theta_eg_groupe": [
+     36.5,
+     35
+    ],
+    "theta_2nd_e": [
+     39,
+     55
+    ],
+    "theta_ec_previous": [
+     56,
+     50
+    ],
+    "theta_cw": 10,
+    "theta_ext": 5,
+    "L_evac_vc": 10,
+    "L_evac_vnc": 5,
+    "valeur_eps": "certified",
+    "eps_saisie": 0.5,
+    "C_trans": 0.9
+   },
+   "expect": "refused"
+  }
+ ]
+}

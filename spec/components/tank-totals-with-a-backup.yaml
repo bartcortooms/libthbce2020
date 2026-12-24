@@ -19,7 +19,7 @@ how_to_use: >
   Then use Q_cef_1_50, Q_cef_3_50, phi_vc_sto and phi_vc_gnr from here, and no longer those of tank-totals, or they count twice. The fuel of the two heaters stays apart, because it may be another one: Q_cef_1_engen and Q_cef_3_engen of tank-totals are for the main heater, and Q_cef_1_engen_ap and Q_cef_3_engen_ap from here for the backup.
   A separate heater behind the tank, which warms the water as it flows (Type_prod_stockage 3), does not belong here. It is a heater without a tank, with its own results, and tank-totals counts the main heater.
   Nor does a solar tank with a backup inside: that backup is the only heater, and its use goes to tank-totals (see how_to_use there). The sun uses nothing but the electricity of its pump, which solar-loop gives.
-  The fans or pumps at the source of a heat pump are not in it, see the reading pumps-and-fans-at-the-source of tank-totals.
+  The fans or pumps at the source of a heat pump are not in it, except the pump to the collectors of solar-heat-pump-in-an-hour: see the reading pumps-and-fans-at-the-source of tank-totals.
 
 constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 1961 leaves it out' }
@@ -57,7 +57,7 @@ outputs: [Q_cef_1_50, Q_cef_3_50, Q_cef_1_engen_ap, Q_cef_3_engen_ap, phi_vc_sto
 
 readings:
   backup-in-a-second-tank:
-    kind: gap
+    kind: contradiction
     question: Does the energy of a backup in a second tank count, although the page gives its formula for a backup inside the tank?
     where: The first sentence of §9.14.3.2.5, p. 1163, with Eqs. 1961 and 1962
     options:
@@ -70,7 +70,9 @@ readings:
     because: >
       Page 673 calculates both heaters within the assembly, and Eqs. 1961 and 1962, on p. 1163, count the second tank and its heater. A heater that uses energy that nobody counts would make this arrangement look better than it is. Nothing on the page gives it another formula.
     in_2012: 'Eq. 1562 (p. 1044) adds the use of the two heaters for the second tank as well.'
-    status: No official answer known for 2020. The previous official text counts it.
+    status: >
+      The sentence on p. 1163 names the backup inside the tank only, and p. 673 updates the results of both heaters. No official answer known for 2020. The
+      previous official text counts it.
   tank-for-both-without-a-demand:
     kind: gap
     question: If the backup of tanks for hot water and heating works in an hour in which nothing is asked, for which use does its energy count?

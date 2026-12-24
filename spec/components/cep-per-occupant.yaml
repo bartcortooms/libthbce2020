@@ -85,7 +85,7 @@ readings:
       would_choose: free-entry
       against: 'Page 1405 makes the number of people an entry for the user, because it is not known in homes, and says that the values of its table may be used.'
   more-than-seven-rooms:
-    kind: gap
+    kind: wording
     question: How many people count in a home with more than seven main rooms?
     where: Table 342, p. 1405, which ends at 7
     options:
@@ -97,7 +97,7 @@ readings:
           occ_logement: min(pieces, pieces_max)
     chosen: as-many-as-rooms
     because: The sentence above the table says that the number is equal to that of the main rooms, and Eq. 131 of Annexe II (page numbered 95) has no upper limit. The table would allow either.
-    status: The sentence and Annexe II. No official answer known.
+    status: 'The sentence on p. 1405 and Eq. 131 of Annexe II settle it.'
   people-in-other-buildings:
     kind: contradiction
     question: How many people are in a zone that is neither homes nor a school?

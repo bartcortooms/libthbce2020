@@ -21,7 +21,7 @@ how_to_use: >
   Use it also for a backup heater in a second tank behind the first (Type_prod_stockage 2, p. 1161). All temperatures, volumes and losses are then those of the second tank. It has no run base: the temperatures with base are those after its last draw, and its run heating takes the losses and the heat of the backup together, the heat as Q_inj_1 to Q_inj_4 in the zone z_ap. two-tanks-in-series has the order of the hour.
   If the backup is a heat pump or a boiler, give Q_req_sto_ap to exchanger-of-a-tank-heater, in its run backup. A heat pump can have an electric element beside it, which has no thermostat of its own: that is element-beside-a-backup-heat-pump. For an electric backup give Q_req_sto_ap to joule-generator as Q_req, with hot-water as id_fougen and the power of the element of this one tank. Keep theta_reg for the next hour.
   The permitted hours and the hysteresis follow the same equations as in tank-thermostat. Its readings start-or-end-of-the-hour, hour-from-23-to-24, number-of-the-day-programme and temperature-before-the-first-hour hold here too.
-  Left out: the backup of a heat pump with an optimised control (pp. 1110–1113), and a tank with zones of unequal volume in a whole hour, because tank-zones has equal ones. A solar tank with a coil for the rooms does belong here: its setpoint is 55 °C, and z_ap and z_reg_ap are both 3 (Eqs. 2130, 2131, 2144 and 2145, pp. 1223 and 1234). Also a tank whose hot water is heated by an exchanger inside it. Page 1108 speaks of a volume drawn there too, but the table on p. 1115 gives one only for an exchanger outside the tank, so the first condition of Eq. 1813 is not clear.
+  Left out: the element of a heat pump water heater with an optimised control (pp. 1110–1113), which has night-control-of-a-backup, and a tank with zones of unequal volume in a whole hour, because tank-zones has equal ones. A solar tank with a coil for the rooms does belong here: its setpoint is 55 °C, and z_ap and z_reg_ap are both 3 (Eqs. 2130, 2131, 2144 and 2145, pp. 1223 and 1234). Also a tank whose hot water is heated by an exchanger inside it. Page 1108 speaks of a volume drawn there too, but the table on p. 1115 gives one only for an exchanger outside the tank, so the first condition of Eq. 1813 is not clear.
   The page prints the programme and the conditions for “all other cases” than a solar loop as the base (p. 1109). This component takes that as the solar loop itself needing no thermostat, and not its backup.
 
 constants:
@@ -45,7 +45,7 @@ inputs:
   dtheta_ap: { unit: K, meaning: 'hysteresis: how far the water may cool below the setpoint before the thermostat reacts, from 0 to 20 K (Table 284, p. 1102). No effect with default' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top. It heats this zone and those above it. See the reading zone-of-the-backup' }
   z_reg_ap: { unit: '1', meaning: 'zone with the temperature sensor of the backup, from 1 to 4. The table has no conventional value (p. 1102), so it must be entered. If the project says nothing, the zone of the backup itself is the best supported value: sheets 9.19 and 9.20 put both in the same zone (pp. 1223 and 1234). Below z_ap, the backup does not warm its own sensor' }
-  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
+  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091), or for heating water that makes hot water (reading equal-zones-with-a-coil of tank-zones). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
   V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
   V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
   V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
@@ -201,7 +201,7 @@ readings:
       would_choose: after-the-base
       against: 'The introduction on p. 1109 ties the conditions to the tank after the draws. Page 1161 says that the backup acts only if the main heater could not warm its part of the tank.'
   forbidden-hour:
-    kind: gap
+    kind: wording
     question: Is the backup switched on in an hour in which its programme forbids it to work?
     where: The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
     options:
@@ -215,7 +215,7 @@ readings:
     chosen: 'off'
     because: >
       Page 1109 sets the heat to 0 if f_p = 0 and has the rest calculated only in the other case. The test of the thermostat (Eq. 1813, p. 1110) belongs to that other case. So the text gives i_active,appoint no value in a forbidden hour. A heater that may give no heat is off. The heat is 0 in any case, so only the output i_active_ap differs.
-    status: No official answer known.
+    status: 'Pages 1103 and 1109 settle it: 0 means switched off, and the test belongs to the other hours.'
   condition-for-the-base-alone:
     kind: wording
     question: Does the condition of Eq. 1814 hold for a backup?
@@ -232,7 +232,7 @@ readings:
     in_2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). The other one stood in the sheet of the base (Eq. 1489, p. 983).
     status: The text itself settles it.
   zone-of-the-backup:
-    kind: gap
+    kind: contradiction
     question: In which zone does the backup give its heat, and how much of the tank does it heat?
     where: Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
     options:
@@ -250,8 +250,12 @@ readings:
           phi_chauffe: phi_pertes_3 + phi_pertes_4
     chosen: entered
     because: >
-      The table gives the limits 1 and 4 and no conventional value, and Figure 198 (p. 1158) lists z_ap among the data entered. Page 1086 puts the backup in zone 3 “generally”, so not always, and Eq. 1815 adds up the zones from z_ap. Against it, Table 281 describes the volume of the backup as that of the two upper zones also if it is not in zone 3 (p. 1090), and p. 1091 gives the two upper zones together the share f_aux of the tank, which is the part that the backup heats, and Figure 183 draws the backup in zone 3. Only zone 3 fits both. If the data of the house say nothing, 3 is the best supported value. For zone 3 all options agree.
-    status: No official answer known.
+      The table gives the limits 1 and 4 and no conventional value, and Figure 198 (p. 1158) lists z_ap among the data entered. Page 1086 puts the backup in
+      zone 3 “generally”, so not always, and Eq. 1815 adds up the zones from z_ap. Against it, Table 281 describes the volume of the backup as that of the
+      two upper zones also if it is not in zone 3 (p. 1090), and p. 1091 gives the two upper zones together the share f_aux of the tank, which is the part
+      that the backup heats, and Figure 183 draws the backup in zone 3. Only zone 3 fits both. If the data of the house say nothing, 3 is the best supported
+      value. For zone 3 all options agree. Page 1095 gives the heat to the zone z_ap, whatever the height of the exchanger.
+    status: 'Page 1095 and Eq. 1815 say the chosen option. Pages 1090 and 1091 speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

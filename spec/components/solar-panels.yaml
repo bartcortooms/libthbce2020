@@ -17,6 +17,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each set of equal panels that share one inverter, one slope and one direction (§12.2, p. 1343). Then give P_PV, N and Pc to solar-inverter.
+  The sheets are for panels that are connected to the grid (p. 1340).
   Sheet 16.22 (pp. 1818 to 1824) prints the same formulas for the panels of a water heater, with other numbers. Those panels have no inverter: run this component for them alone, and give P_PV to water-heater-on-solar-panels and to nothing else.
   First run sun-and-sky-on-a-surface with the slope and the direction of the panels, beta and alpha in degrees, and an albedo of 0.2 (Table 326, p. 1344).
   Then run shading-by-horizon and shading-by-masks for the distant masks. Fins and overhangs do not apply to collectors (p. 34), so give them a depth of 0.
@@ -181,7 +182,7 @@ readings:
     in_2012: Page 1137 prints 110⁻⁴ too.
     status: No answer is needed, because the result is the same.
   peak-power-in-the-efficiency:
-    kind: gap
+    kind: wording
     question: Is Pc in Eq. 2366 the peak power as entered, or the lower one for the calculation?
     where: Eq. 2366, p. 1350, and the four ways on p. 1349
     options:
@@ -196,7 +197,7 @@ readings:
       Page 1349 calls the results of the four ways the values for the calculation, and Eq. 2366 has the same symbol Pc as Eq. 2372. The sentence above it
       derives the efficiency from the parameters defined before. No sentence says which of the two is meant. In full sun the choice moves the temperature by up to about 3 degrees with a NOCT of 48 °C, and by up to about 10 with the highest NOCT, a closed back and vertical panels.
     in_2012: Pages 1136 and 1137 print the same ways and the same formula, with the same doubt.
-    status: No official answer known.
+    status: 'Pages 1349 and 1350 settle it.'
   area-of-one-panel:
     kind: wording
     question: Is S the area of one panel, or of all the panels?
@@ -264,7 +265,7 @@ readings:
     in_2012: Page 1136 prints the same.
     status: Settled by the print of p. 1349.
   own-correction-for-weak-light:
-    kind: gap
+    kind: wording
     question: May the user give a Γ of his own?
     where: Γ in Table 327, p. 1347, against Table 329, p. 1350
     options:
@@ -277,7 +278,7 @@ readings:
     because: >
       Page 1350 says that Γ is set by convention from the technology, and names no way to support another value. Against it, Table 327 gives it limits from 0 to infinity, and the title of Table 329 speaks of default values.
     in_2012: Page 1135 prints the same table. Page 1134 gives Γ no limits.
-    status: No official answer known.
+    status: 'Page 1350 settles it by convention, and Table 327 sends the reader to Table 329.'
   one-way-for-all-three:
     kind: gap
     question: Can the peak power be certified while μ or the NOCT is only declared?

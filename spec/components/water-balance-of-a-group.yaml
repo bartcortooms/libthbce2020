@@ -16,7 +16,8 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, after heating and cooling (p. 548). Before it come occupants-and-internal-gains, zone-air-balance and air-entering-a-group.
-  Keep omega_i_end. In the next hour it is omega_i_fin, the humidity at the end of the previous hour, in zone-air-balance, bbio-ventilation, imaginary-hall and
+  In the calculation of energy use water-balance-with-drying takes its place. There this one runs only for a group with an air handling unit of type 3 or 4 that heats or cools in this hour. Its result then goes to stale-air-of-an-air-unit and nowhere else, see air-for-the-balance-of-water. The balance that counts there is that of water-balance-with-drying, also at the start of the next hour.
+  Otherwise keep omega_i_end. In the next hour it is omega_i_fin, the humidity at the end of the previous hour, in zone-air-balance, bbio-ventilation, imaginary-hall and
   air-entering-a-group (as omega_o), and here. All of them must still use the old value in this hour, also for groups that are calculated later. For the first hour of the year see the reading first-hour.
   An imaginary hall has no balance of its own. A real hall has one, like any group. Table 89 also lists the mean humidity of the hour. No equation of the section on the Bbio
   gives it or needs it, so it is not here.
@@ -34,15 +35,15 @@ inputs:
   rho_int: { unit: kg/m**3, from: zone-air-balance, collect: { own: group }, meaning: 'density of the air of the group, calculated in this hour from the temperature and humidity at the end of the previous one (Eq. 132, p. 142). Printed ρi,g(h−1). See the reading which-density' }
 
 state:
-  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour, printed ωi,g,fin(h−1). This is omega_i_end of that hour', initial: { is: omega_i_first, because: Not stated in the text. See the reading first-hour. } }
+  omega_i_fin: { unit: '1', from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour, printed ωi,g,fin(h−1). This is omega_i_end of that hour', initial: { is: omega_i_first, because: Not stated in the text. See the reading first-hour. } }
 
 equations:
   Aw_int_occ: { unit: kg/s, table: '89', page: 544, basis: 'The conversion is not printed. See the reading moisture-per-hour-or-per-second', is: w_int_occ / s_per_h, meaning: 'moisture of the people, printed Aω_int_occ' }
   Aw_int_hors_occ: { unit: kg/s, table: '89', page: 544, basis: As above, is: w_int / s_per_h, meaning: 'other moisture, printed Aω_int_hors_occ' }
   A_int: { unit: kg/s, eq: '830', page: 546, is: Aw_int_occ + Aw_int_hors_occ, meaning: 'all moisture given off inside the group, printed Aω_int. The ωint of Eq. 44 (p. 61) has nearly the same name and leaves the people out' }
-  m_air: { unit: kg, eq: '831, the product below the line of B', page: 547, is: V * rho_int, meaning: 'air in the group. The name is ours. See the reading dry-or-moist-air' }
-  A_w: { unit: '1', eq: '831 with the values of 834', page: '547, 548', is: (sum_omega_Qma + A_int) / sum_Qma - omega_i_fin, meaning: 'how far the humidity would move if this hour went on for ever. Printed A. In the Bbio the share of the emitter is 1 and the flow over a cold coil 0' }
-  B_w: { unit: 1/s, eq: '831 with the values of 834', page: '547, 548', is: sum_Qma / m_air, meaning: 'part of the air that is renewed per second. Printed B' }
+  m_air: { unit: kg, eq: '831', basis: 'the product below the line of B', page: 547, is: V * rho_int, meaning: 'air in the group. The name is ours. See the reading dry-or-moist-air' }
+  A_w: { unit: '1', eq: '831, 834', basis: '831 with the values of 834', page: '547, 548', is: (sum_omega_Qma + A_int) / sum_Qma - omega_i_fin, meaning: 'how far the humidity would move if this hour went on for ever. Printed A. In the Bbio the share of the emitter is 1 and the flow over a cold coil 0' }
+  B_w: { unit: 1/s, eq: '831, 834', basis: '831 with the values of 834', page: '547, 548', is: sum_Qma / m_air, meaning: 'part of the air that is renewed per second. Printed B' }
   omega_i_end: { unit: '1', eq: 831 and 834, page: '547, 548', is: omega_i_fin + A_w * (1 - exp(-B_w * T)), meaning: 'kg of water vapour per kg of dry air in the group at the end of this hour, printed ωi,g,fin(h)' }
 
 outputs: [omega_i_end]
@@ -67,7 +68,7 @@ readings:
     in_2012: Table 85, p. 528, and Eq. 897, p. 532, give none either.
     status: Ours. No official answer known.
   no-air-enters:
-    kind: gap
+    kind: wording
     question: What is the humidity after an hour in which no air enters?
     where: Eq. 831, p. 547
     options:
@@ -82,7 +83,7 @@ readings:
     chosen: moisture-stays
     because: This is what Eq. 829 (p. 546), of which Eq. 831 is the solution, gives without entering air. It is also the limit of Eq. 831 for ever smaller flows.
     in_2012: Eqs. 892 and 894, pp. 530–531, are the same.
-    status: Algebra, from the equation on p. 546.
+    status: 'Eq. 829 (p. 546) settles it.'
   moisture-per-hour-or-per-second:
     kind: contradiction
     question: In which unit do the scenarios give the moisture?

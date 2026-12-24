@@ -21,6 +21,7 @@ how_to_use: >
   tank-draw and tank-zones have four draws, which is right for a backup that warms half the tank (f_aux 0.5). Eq. 1950 (p. 1157) gives the number for a backup in the tank as type 1, and does not name these two installations. We take it for them too. The installation has one tank (nb_assembl 1, pp. 1223 and 1234).
   Q_rest_ch goes to the heater that helps out. With independent this is another heating system of the house, which the installation does not contain (p. 1219). With connected it is the backup heater of the tank itself, called a second time for the rooms, at the temperature of the heaters for heating (Eq. 2150, p. 1237). See the reading temperature-of-the-second-call. In both cases demand-on-one-of-several-heaters takes Q_rest_ch as what the heater before it left, and takes off the time that the heater needed for hot water. What its second call uses counts for heating, and its losses in both calls count.
   For the generation, the tank is the first heater of a cascade and has given Q_puise_ch_SSC to the heating: heat-of-several-heaters takes it. solar-loop shares the electricity of its pump between the two uses.
+  A solar tank whose own water goes to the radiators has no such coil and is another installation (« ballon solaire mixte », pp. 1219 and 1229). Its heating is a draw of water from the tank.
   The coil gives heat only to a network with water. The component does not contain the pipes, pumps and emitters (p. 1217). A buffer tank without a solar loop follows other rules (tank-draw). Table 296 also allows the types 0 to 3, but the sheet has no control for them.
 
 constants:
@@ -35,7 +36,7 @@ constants:
 inputs:
   appoint_ch: { unit: choice, one_of: [independent, connected], meaning: 'who gives the rest of the heating: another system (Type_prod_stockage 4, sheet 9.19) or the backup heater of this tank (5, sheet 9.20) (Table 296, p. 1215). The name and the words are ours' }
   Q_req_ch: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat that the heating asks of the installation in this hour, with what was left over from the hour before, printed Qreq_ch(h)' }
-  theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest temperature of the heating networks: the average of departure and return under design conditions, printed θch_max with gen above it. See the reading temperature-that-the-heating-needs' }
+  theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest design temperature of the heating networks: the average of departure and return, or the departure for a network to an air handling unit, printed θch_max with gen above it. See the reading temperature-that-the-heating-needs' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank. Used only with independent' }
   dtheta_reg_bcl_ch: { unit: K, meaning: 'control value of the coil: how much warmer than the air around it the tank must be, 0 or more. The page gives no usual value. Used only with independent. See the reading control-value-with-a-connected-heater' }
   z_ech_ch: { unit: '1', meaning: 'zone in which the coil stands, from 1 at the bottom to 4 at the top. Both kinds of installation have it in zone 2 (Eqs. 2129 and 2143, pp. 1223 and 1233)' }
@@ -149,12 +150,12 @@ readings:
       Page 1217 says that each kind of installation has a control of its own, and Eq. 2120 stands under the other kind. Figure 204 lists the control value among the data for this kind, but no equation uses it there.
     status: No official answer known. The equations are clear.
   temperature-that-the-heating-needs:
-    kind: gap
+    kind: wording
     question: Which temperature of the heating networks must the tank exceed?
     where: Eq. 2117, p. 1217, with Table 296, p. 1215
     options:
       highest-of-the-networks:
-        says: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+        says: The highest design temperature of all networks. For a network to the rooms that is the average of departure and return (Eq. 900, p. 597), for one to an air handling unit the departure (Eq. 953, p. 618). It is the same in every hour (Eq. 980, p. 664).
       of-this-hour:
         says: The temperature at which heaters work for the heating in this hour, theta_aval_ch of temperature-of-a-generation. Pass that value.
         effect: elsewhere
@@ -172,7 +173,7 @@ readings:
       Table 296 calls it the highest temperature of the networks connected to the generation. That is close to what Table 110 (p. 661) calls the result of Eq. 980, and the symbol has no hour behind it. Against it, the sentence above Eq. 2116 speaks of the temperature that the generation expects, which can change with the hour.
       In mild weather a network that follows the outdoor temperature needs cooler water, and the solar tank would then help more often. The input decides, so no formula changes.
     in_2012: Eq. 1715, p. 1101, is the same.
-    status: No official answer known.
+    status: 'Table 296 and Eq. 980 settle it together.'
   temperature-that-the-control-sees:
     kind: contradiction
     question: Does the control look at the tank as it was at the end of the hour before, or after the hot water of this hour was drawn?
@@ -210,7 +211,7 @@ readings:
     in_2012: The same sentence and Eq. 1718, p. 1102.
     status: No official answer known. The equation is clear.
   zones-below-the-coil:
-    kind: gap
+    kind: contradiction
     question: Can the coil use the heat of the zones below it?
     where: Eq. 2116, p. 1217, against step 3, p. 1225
     options:
@@ -224,7 +225,7 @@ readings:
     because: >
       The sum of Eq. 2116 is clear, and the text above it speaks of the lower part of the tank. Step 3 takes the heat from zone 2 alone, which can then become colder than zone 1. The tank mixes the two afterwards (Eq. 1778, pp. 1094–1095), so no heat is lost. If both zones were warm enough, their mixture still is. If only zone 2 was, it is not cooled below the temperature that the heating needs.
     in_2012: Eq. 1714, p. 1101, and step 3, p. 1108, are the same.
-    status: No official answer known. The equation is clear.
+    status: 'Eq. 2116 and the words above it say the chosen option. Step 3 takes all the heat from one zone. No official answer known.'
   tank-outside-the-two-volumes:
     kind: gap
     question: Does the straight line also hold for a tank below 200 or above 2000 litres?
@@ -242,7 +243,7 @@ readings:
     in_2012: Eq. 1716, p. 1101, is the same.
     status: No official answer known.
   heat-that-passes-the-coil:
-    kind: gap
+    kind: wording
     question: Which heat decides how much warmer the tank must be than the network?
     where: Eq. 2117, p. 1217
     options:
@@ -255,7 +256,7 @@ readings:
     because: >
       The equation prints the demand. It makes the tank give a little less than it could. For 3000 Wh and 500 litres the difference is at most 1 K. With connected there is no question, because the coil then gives all or nothing.
     in_2012: Eq. 1715, p. 1101, is the same.
-    status: No official answer known. The equation is clear.
+    status: 'Eq. 2117 settles it as printed.'
   heat-over-one-hour:
     kind: wording
     question: How can a heat in Wh divided by W/K be a temperature?

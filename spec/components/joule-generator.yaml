@@ -28,7 +28,7 @@ constants:
 
 inputs:
   id_fougen: { unit: choice, one_of: [heating, hot-water], from: [default-heating-of-a-home, default-hot-water-of-a-building], take: one, only_with: { default-heating-of-a-home: heats-rooms, default-hot-water-of-a-building: makes-hot-water }, meaning: 'what the heater is for: rooms (1) or hot water (3). An electric heater cannot do both (p. 692). See the readings functions-of-the-table and use-of-the-demand. The link holds for a home delivered without heating' }
-  Q_req: { unit: Wh, from: [two-part-store-demand-of-the-backup.Q_req_app, tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap, demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, serves: { two-part-store-demand-of-the-backup.Q_req_app: hot-water, tank-thermostat.Q_req_sto_base: hot-water, tank-thermostat-of-a-backup.Q_req_sto_ap: hot-water, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating, generation-control: heating }, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, only_with: { tank-thermostat.Q_req_sto_base: main-heater }, meaning: 'heat asked of this heater in this hour, with what was left from earlier. The run heating is for a heater of the rooms. For hot water take the run hot-water. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10), with hot-water as id_fougen, also if the tank serves the heating: tank-totals divides what it uses. For a backup element it is Q_req_sto_ap of tank-thermostat-of-a-backup' }
+  Q_req: { unit: Wh, from: [two-part-store-demand-of-the-backup.Q_req_app, tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap, night-control-of-a-backup.Q_req_sto_ap, demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, serves: { two-part-store-demand-of-the-backup.Q_req_app: hot-water, tank-thermostat.Q_req_sto_base: hot-water, tank-thermostat-of-a-backup.Q_req_sto_ap: hot-water, night-control-of-a-backup.Q_req_sto_ap: hot-water, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating, generation-control: heating }, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, only_with: { tank-thermostat.Q_req_sto_base: main-heater }, meaning: 'heat asked of this heater in this hour, with what was left from earlier. The run heating is for a heater of the rooms. For hot water take the run hot-water. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10), with hot-water as id_fougen, also if the tank serves the heating: tank-totals divides what it uses. For a backup element it is Q_req_sto_ap of tank-thermostat-of-a-backup, or of night-control-of-a-backup' }
   P_ngen: { unit: W, from: default-heating-of-a-home, meaning: 'nominal power of the heater, or of all equal heaters together. For a tank it is the power of the heater of one tank, also if there are several tanks. See the readings power-in-kilowatts and several-heaters. The link holds for a home delivered without heating' }
 
 equations:
@@ -115,11 +115,14 @@ readings:
         says: The load is 1, because all of the power, which is none, is in use. This is not calculated here either.
         effect: not-calculated
     chosen: refused
-    because: Table 112 allows a power of 0, for which the load is 0 divided by 0. Table 110 of sheet 8.17 asks for at least 1 W (p. 657). A heater without power is the same as no heater. We accept values between 0 and 1 W too.
+    because: >
+      Table 112 allows a power of 0, for which the load is 0 divided by 0. Table 110 of sheet 8.17 asks for at least 1 W (p. 657). A heater without power is
+      the same as no heater. We accept values between 0 and 1 W too. Three other sheets give a machine without power a load of 0 (pp. 886, 970 and 987), so
+      the other option is the custom of the text.
     in_2012: Table 108, p. 672, and Eq. 1111, p. 674, are the same.
-    status: No official answer known.
+    status: 'No official answer known for this sheet.'
   working-time-when-heating:
-    kind: gap
+    kind: wording
     question: What is the working time for hot water of a heater for rooms?
     where: Eq. 1071, p. 692
     options:
@@ -131,9 +134,11 @@ readings:
           R_fonctecs: tau_charge
     chosen: zero
     because: >
-      The equation stands under hot water only and is said to be added there. Sheet 8.17 gives heating the part 1 − Rfonctecs of the power (pp. 667 and 677), so any other value would keep a heater from giving its full power to the room. Table 112 names the time for hot water.
+      The equation stands under hot water only and is said to be added there. Sheet 8.17 gives heating the part 1 − Rfonctecs of the power (pp. 667 and
+      677), so any other value would keep a heater from giving its full power to the room. Table 112 names the time for hot water. Page 668 sets the
+      variables of a heater to 0 at the start of every hour, and after a call for heating nothing changes this one (p. 684).
     in_2012: Eq. 1113, p. 674, stands under hot water too.
-    status: No official answer known. The table agrees.
+    status: 'Pages 668 and 692 settle it.'
   negative-demand:
     kind: gap
     question: What does the heater do if the demand is below 0?
@@ -149,7 +154,9 @@ readings:
         effect: not-calculated
     chosen: refused
     because: >
-      Table 112 gives the demand no lower limit. A negative one would earn electricity, which a heater cannot do. A demand for heat is not negative. Only cold water above 40 °C would make that of hot-water-needs negative. The text does not ask for a check.
+      Table 112 gives the demand no lower limit. A negative one would earn electricity, which a heater cannot do. A demand for heat is not negative. Only
+      cold water above 40 °C would make that of hot-water-needs negative. The text does not ask for a check. For burners Table 123 (p. 711) gives the same
+      demand a minimum of 0.
     in_2012: Table 108, p. 672, and Eq. 1109, p. 674, are the same.
     status: No official answer known.
   what-is-taken-off:
@@ -182,7 +189,7 @@ readings:
     in_2012: Table 108, p. 673, and Eq. 1107, p. 674, have the same two names.
     status: The text itself settles it.
   what-becomes-of-the-rest:
-    kind: gap
+    kind: wording
     question: Does the heat that is left over go to another heater or to the next hour?
     where: Table 112, p. 691
     options:
@@ -196,9 +203,9 @@ readings:
       The description names both ways and no formula of the sheet uses the rest of the hour before. Sheet 8.17 calculates the demand carried over for all generators together (Eq. 1028, p. 677) and corrects the demand for it before the heater is called
       (p. 673). Adding it here too would count it twice.
     in_2012: Table 108, p. 673, has the same description.
-    status: No official answer known. Sheet 8.17 answers it for heaters without a tank.
+    status: 'Pages 673 and 681 settle it: sheet 8.17 carries the rest over.'
   use-of-the-demand:
-    kind: gap
+    kind: wording
     question: What if heat is asked for another use than the one the heater is for?
     where: id_fonction and id_fougen in Table 112, p. 690, with p. 674
     options:
@@ -216,7 +223,7 @@ readings:
       Table 112 has id_fonction for generators with several functions, and this heater has one (p. 692). Sheet 8.17 calls, for each use, the generators that take part in it (p. 674). It also says there that id_fonction
       steers the calculation, so the third option would hold if the two ever differed. The text asks for no check.
     in_2012: Table 108, p. 672, describes both in the same way.
-    status: No official answer known.
+    status: 'Pages 674 and 692 settle it together: a heater is called only for its own use.'
   functions-of-the-table:
     kind: contradiction
     question: May an electric heater of this sheet cool, or serve both rooms and hot water?

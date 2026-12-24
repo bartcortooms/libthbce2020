@@ -1,0 +1,10187 @@
+{
+ "component": "active-flows-of-an-air-handling-unit",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "fresh air at its minimum, recycling",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_spec_repCH": [
+     -2515,
+     -1440
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.8657802022957154,
+     -0.5006835269993165
+    ],
+    "q_m_rep_spec_g": [
+     -0.8374565357427756,
+     -0.48066986579713067
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-02",
+   "origin": "independent-reading",
+   "why": "fresh air between the two limits",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_spec_repCH": [
+     -2515,
+     -1440
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.8657802022957154,
+     -0.5006835269993165
+    ],
+    "q_m_rep_spec_g": [
+     -0.8374565357427756,
+     -0.48066986579713067
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "above both limits, standard control",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_spec_repCH": [
+     -2515,
+     -1440
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.8657802022957154,
+     -0.5006835269993165
+    ],
+    "q_m_rep_spec_g": [
+     -0.8374565357427756,
+     -0.48066986579713067
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-04",
+   "origin": "independent-reading",
+   "why": "above both limits, optimised control, fresh air colder than the mean of the rooms: all fresh",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_spec_repCH": [
+     -2515,
+     -1440
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.8657802022957154,
+     -0.5006835269993165
+    ],
+    "q_m_rep_spec_g": [
+     -0.8374565357427756,
+     -0.48066986579713067
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-05",
+   "origin": "independent-reading",
+   "why": "extraction smaller than recycling: 454 raises it",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -1040,
+     -600
+    ],
+    "q_spec_repCH": [
+     -955,
+     -540
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.3463120809182862,
+     -0.20027341079972658
+    ],
+    "q_m_rep_spec_g": [
+     -0.3179884143653463,
+     -0.1802597495975408
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "as flows-little-extraction",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -1040,
+     -600
+    ],
+    "q_spec_repCH": [
+     -955,
+     -540
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.3463120809182862,
+     -0.20027341079972658
+    ],
+    "q_m_rep_spec_g": [
+     -0.3179884143653463,
+     -0.1802597495975408
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "indirect evaporation, all fresh air",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     26,
+     26
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     820,
+     650
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_spec_repCH": [
+     -2515,
+     -1440
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     25.8,
+     25.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.8492753623188406,
+     -0.4899665551839465
+    ],
+    "q_m_rep_spec_g": [
+     -0.8214920066740391,
+     -0.47035477472879256
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "neutral flow equal to active flow: test of 433 fails by the density",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1000,
+     1000
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     20.3,
+     19.6
+    ],
+    "rho_air_souffle": [
+     1.2119958634953465,
+     1.2132505175983437
+    ],
+    "q_souCH_cond": [
+     2700,
+     1800
+    ],
+    "q_spec_souCH": [
+     2610,
+     1730
+    ],
+    "q_souZN_cond": [
+     2700,
+     1800
+    ],
+    "q_repCH_cond": [
+     -2600,
+     -1500
+    ],
+    "q_spec_repCH": [
+     -2515,
+     -1440
+    ],
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1300,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "theta_i_fin": [
+     20.1,
+     19.8
+    ],
+    "rho_air_souffle_1": [
+     1.2115,
+     1.2132
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "q_m_sou_cond_g": [
+     0.9089968976215098,
+     0.6066252587991718
+    ],
+    "q_m_sou_spec_g": [
+     0.8787093976215098,
+     0.5830352587991718
+    ],
+    "q_m_rep_cond_g": [
+     -0.8657802022957154,
+     -0.5006835269993165
+    ],
+    "q_m_rep_spec_g": [
+     -0.8374565357427756,
+     -0.48066986579713067
+    ],
+    "q_m_sou_cond": 1.5156221564206818,
+    "q_m_sou_spec": 1.4617446564206817
+   }
+  },
+  {
+   "id": "reader-09",
+   "origin": "independent-reading",
+   "why": "only cold is asked",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0
+    ],
+    "Q_sys_fr": [
+     -5400.0
+    ],
+    "theta_i_moy": [
+     23.4
+    ],
+    "rho_air_souffle": [
+     1.214
+    ],
+    "rho_air_souffle_1": [
+     1.207
+    ],
+    "theta_i_fin": [
+     22.1
+    ],
+    "q_souCH_cond": [
+     2450.0
+    ],
+    "q_spec_souCH": [
+     2310.0
+    ],
+    "q_souZN_cond": [
+     980.0
+    ],
+    "q_repCH_cond": [
+     -2380.0
+    ],
+    "q_spec_repCH": [
+     -2255.0
+    ],
+    "Pvent_rep_CH": 640.0,
+    "Pvent_sou_CH": 910.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.8261944444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.7792555555555555
+    ],
+    "q_m_sou_plein_g": [
+     0.8261944444444443
+    ],
+    "q_m_rep_cond_g": [
+     -0.7842330184435448
+    ],
+    "q_m_rep_spec_g": [
+     -0.7428628614346212
+    ],
+    "Pvent_rep": 640.0,
+    "Pvent_sou": 910.0
+   }
+  },
+  {
+   "id": "reader-10",
+   "origin": "independent-reading",
+   "why": "only heat is asked, both seasons on, all of the hour before was given",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     7300.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 4100.0,
+    "Q_fou_ch_1": 4100.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-11",
+   "origin": "independent-reading",
+   "why": "heat and cold in the same hour, one group each",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     2600.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -3900.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-12",
+   "origin": "independent-reading",
+   "why": "no need, only heat left over from the hour before",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0
+    ],
+    "Q_sys_fr": [
+     0.0
+    ],
+    "theta_i_moy": [
+     18.3
+    ],
+    "rho_air_souffle": [
+     1.214
+    ],
+    "rho_air_souffle_1": [
+     1.207
+    ],
+    "theta_i_fin": [
+     17.5
+    ],
+    "q_souCH_cond": [
+     2450.0
+    ],
+    "q_spec_souCH": [
+     2310.0
+    ],
+    "q_souZN_cond": [
+     980.0
+    ],
+    "q_repCH_cond": [
+     -2380.0
+    ],
+    "q_spec_repCH": [
+     -2255.0
+    ],
+    "Pvent_rep_CH": 640.0,
+    "Pvent_sou_CH": 910.0,
+    "Q_req_tot_ar_ch_1": 8200.0,
+    "Q_fou_ch_1": 6900.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.8261944444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.7792555555555555
+    ],
+    "q_m_sou_plein_g": [
+     0.8261944444444443
+    ],
+    "q_m_rep_cond_g": [
+     -0.7979631536789106
+    ],
+    "q_m_rep_spec_g": [
+     -0.7559379098464378
+    ],
+    "Pvent_rep": 640.0,
+    "Pvent_sou": 910.0
+   }
+  },
+  {
+   "id": "reader-13",
+   "origin": "independent-reading",
+   "why": "no need, only cold left over from the hour before",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 9100.0,
+    "Q_fou_fr_1": 7750.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-14",
+   "origin": "independent-reading",
+   "why": "heat and cold asked, but no coil that cools",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1900.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -2700.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-15",
+   "origin": "independent-reading",
+   "why": "heat asked and left over, but no coil that heats",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     3300.0
+    ],
+    "Q_sys_fr": [
+     0.0
+    ],
+    "theta_i_moy": [
+     23.4
+    ],
+    "rho_air_souffle": [
+     1.214
+    ],
+    "rho_air_souffle_1": [
+     1.207
+    ],
+    "theta_i_fin": [
+     22.1
+    ],
+    "q_souCH_cond": [
+     2450.0
+    ],
+    "q_spec_souCH": [
+     2310.0
+    ],
+    "q_souZN_cond": [
+     980.0
+    ],
+    "q_repCH_cond": [
+     -2380.0
+    ],
+    "q_spec_repCH": [
+     -2255.0
+    ],
+    "Pvent_rep_CH": 640.0,
+    "Pvent_sou_CH": 910.0,
+    "Q_req_tot_ar_ch_1": 3600.0,
+    "Q_fou_ch_1": 3000.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.8261944444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.7792555555555555
+    ],
+    "q_m_sou_plein_g": [
+     0.8261944444444443
+    ],
+    "q_m_rep_cond_g": [
+     -0.7842330184435448
+    ],
+    "q_m_rep_spec_g": [
+     -0.7428628614346212
+    ],
+    "Pvent_rep": 640.0,
+    "Pvent_sou": 910.0
+   }
+  },
+  {
+   "id": "reader-16",
+   "origin": "independent-reading",
+   "why": "heat asked out of the heating season, cold in season: only the cold counts",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     1450.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -6100.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-17",
+   "origin": "independent-reading",
+   "why": "cold asked and left over out of the cooling season",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0
+    ],
+    "Q_sys_fr": [
+     -2100.0
+    ],
+    "theta_i_moy": [
+     23.4
+    ],
+    "rho_air_souffle": [
+     1.214
+    ],
+    "rho_air_souffle_1": [
+     1.207
+    ],
+    "theta_i_fin": [
+     22.1
+    ],
+    "q_souCH_cond": [
+     2450.0
+    ],
+    "q_spec_souCH": [
+     2310.0
+    ],
+    "q_souZN_cond": [
+     980.0
+    ],
+    "q_repCH_cond": [
+     -2380.0
+    ],
+    "q_spec_repCH": [
+     -2255.0
+    ],
+    "Pvent_rep_CH": 640.0,
+    "Pvent_sou_CH": 910.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 2900.0,
+    "Q_fou_fr_1": 2500.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "neutre_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.8261944444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.7792555555555555
+    ],
+    "q_m_sou_plein_g": [
+     0.8261944444444443
+    ],
+    "q_m_rep_cond_g": [
+     -0.7842330184435448
+    ],
+    "q_m_rep_spec_g": [
+     -0.7428628614346212
+    ],
+    "Pvent_rep": 640.0,
+    "Pvent_sou": 910.0
+   }
+  },
+  {
+   "id": "reader-18",
+   "origin": "independent-reading",
+   "why": "stronger ventilation against heat: no second calculation",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Q_sys_ch": [
+     900.0
+    ],
+    "Q_sys_fr": [
+     -4700.0
+    ],
+    "theta_i_moy": [
+     23.4
+    ],
+    "rho_air_souffle": [
+     1.214
+    ],
+    "rho_air_souffle_1": [
+     1.207
+    ],
+    "theta_i_fin": [
+     22.1
+    ],
+    "q_souCH_cond": [
+     2450.0
+    ],
+    "q_spec_souCH": [
+     2310.0
+    ],
+    "q_souZN_cond": [
+     980.0
+    ],
+    "q_repCH_cond": [
+     -2380.0
+    ],
+    "q_spec_repCH": [
+     -2255.0
+    ],
+    "Pvent_rep_CH": 640.0,
+    "Pvent_sou_CH": 910.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 5000.0,
+    "Q_fou_fr_1": 4300.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "neutre_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.8261944444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.7792555555555555
+    ],
+    "q_m_sou_plein_g": [
+     0.8261944444444443
+    ],
+    "q_m_rep_cond_g": [
+     -0.7842330184435448
+    ],
+    "q_m_rep_spec_g": [
+     -0.7428628614346212
+    ],
+    "Pvent_rep": 640.0,
+    "Pvent_sou": 910.0
+   }
+  },
+  {
+   "id": "reader-19",
+   "origin": "independent-reading",
+   "why": "water in the supply air in the cooling season: neither heat nor cold",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     2200.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -3500.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-20",
+   "origin": "independent-reading",
+   "why": "water in the supply air outside the cooling season: heat as usual",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     5200.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-21",
+   "origin": "independent-reading",
+   "why": "water in the stale air in the cooling season does not stop the cooling",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0
+    ],
+    "Q_sys_fr": [
+     -6800.0
+    ],
+    "theta_i_moy": [
+     23.4
+    ],
+    "rho_air_souffle": [
+     1.214
+    ],
+    "rho_air_souffle_1": [
+     1.207
+    ],
+    "theta_i_fin": [
+     22.1
+    ],
+    "q_souCH_cond": [
+     2450.0
+    ],
+    "q_spec_souCH": [
+     2310.0
+    ],
+    "q_souZN_cond": [
+     980.0
+    ],
+    "q_repCH_cond": [
+     -2380.0
+    ],
+    "q_spec_repCH": [
+     -2255.0
+    ],
+    "Pvent_rep_CH": 640.0,
+    "Pvent_sou_CH": 910.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.8261944444444443
+    ],
+    "q_m_sou_spec_g": [
+     0.7792555555555555
+    ],
+    "q_m_sou_plein_g": [
+     0.8261944444444443
+    ],
+    "q_m_rep_cond_g": [
+     -0.7842330184435448
+    ],
+    "q_m_rep_spec_g": [
+     -0.7428628614346212
+    ],
+    "Pvent_rep": 640.0,
+    "Pvent_sou": 910.0
+   }
+  },
+  {
+   "id": "reader-22",
+   "origin": "independent-reading",
+   "why": "nothing asked and nothing left over; the active flows are calculated all the same",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1705.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     610.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1664.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.5666944444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5532246687539414,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-23",
+   "origin": "independent-reading",
+   "why": "active flow equal to the neutral one in the first group only; no leaks outside the heated volume there",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     0.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -4400.0
+    ],
+    "theta_i_moy": [
+     20.7,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.196,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.231
+    ],
+    "theta_i_fin": [
+     19.6,
+     25.8
+    ],
+    "q_souCH_cond": [
+     1820.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     1820.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     1820.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -1760.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -1760.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.6046444444444444,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.6046444444444444,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.5852684144818976,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     -0.5852684144818976,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "reader-24",
+   "origin": "independent-reading",
+   "why": "both leaks take all the air of the first group: the flows at the vents stop at 0",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Q_sys_ch": [
+     3100.0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0.0
+    ],
+    "theta_i_moy": [
+     26.2,
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.151,
+     1.223
+    ],
+    "rho_air_souffle_1": [
+     1.209,
+     1.231
+    ],
+    "theta_i_fin": [
+     18.4,
+     25.8
+    ],
+    "q_souCH_cond": [
+     240.0,
+     3140.0
+    ],
+    "q_spec_souCH": [
+     5.0,
+     2980.0
+    ],
+    "q_souZN_cond": [
+     90.0,
+     1275.0
+    ],
+    "q_repCH_cond": [
+     -230.0,
+     -3050.0
+    ],
+    "q_spec_repCH": [
+     -3.0,
+     -2871.0
+    ],
+    "Pvent_rep_CH": 1130.0,
+    "Pvent_sou_CH": 1475.0,
+    "Q_req_tot_ar_ch_1": 0.0,
+    "Q_fou_ch_1": 0.0,
+    "Q_req_tot_ar_fr_1": 0.0,
+    "Q_fou_fr_1": 0.0
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond_g": [
+     0.07673333333333333,
+     1.066727777777778
+    ],
+    "q_m_sou_spec_g": [
+     0.0,
+     1.0120166666666668
+    ],
+    "q_m_sou_plein_g": [
+     0.07673333333333333,
+     1.066727777777778
+    ],
+    "q_m_rep_cond_g": [
+     -0.07507798573975044,
+     -0.9999440528141436
+    ],
+    "q_m_rep_spec_g": [
+     0.0,
+     -0.9414355744562676
+    ],
+    "Pvent_rep": 1130.0,
+    "Pvent_sou": 1475.0
+   }
+  },
+  {
+   "id": "heat-for-one-group",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "cold-for-one-group",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -1800,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "no-need",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-and-cold",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -1800
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-and-cold-without-a-cold-coil",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -1800
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-and-cold-without-a-warm-coil",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -1800
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-without-a-warm-coil",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "only-heat-left-over",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 1000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-left-over-by-rounding",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 3999.999999999,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "only-cold-left-over",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 3000,
+    "Q_fou_fr_1": 2000,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "cold-left-over-by-rounding",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 3000,
+    "Q_fou_fr_1": 2999.999999999,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-left-over-after-the-season",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 1000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "cold-left-over-after-the-season",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 3000,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     18
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.18
+    ],
+    "q_souCH_cond": [
+     3100,
+     700
+    ],
+    "q_spec_souCH": [
+     3030,
+     690
+    ],
+    "q_souZN_cond": [
+     900,
+     700
+    ],
+    "q_repCH_cond": [
+     -3050,
+     -650
+    ],
+    "q_spec_repCH": [
+     -2990,
+     -600
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0.22605555555555557
+    ],
+    "q_m_sou_cond": 1.271388888888889,
+    "q_m_sou_spec": 1.2442777777777778,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0.22944444444444445
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     -0.21815578465063
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     -0.20152317792946745
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.2082474226804123
+    ]
+   }
+  },
+  {
+   "id": "heat-and-cold-left-over",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 3000,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 1,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "stronger-ventilation",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -1800
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "water-in-the-supply-air-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -1800
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "water-in-the-supply-air-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "water-in-the-supply-air-with-both-seasons",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "water-in-the-stale-air-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -1800
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "more-leaks-than-air",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     26
+    ],
+    "rho_air_souffle": [
+     1.13
+    ],
+    "q_souCH_cond": [
+     100
+    ],
+    "q_spec_souCH": [
+     0
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -100
+    ],
+    "q_spec_repCH": [
+     0
+    ],
+    "theta_i_fin": [
+     19
+    ],
+    "rho_air_souffle_1": [
+     1.25
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.03138888888888889
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0.03138888888888889,
+    "q_m_sou_spec": 0,
+    "q_m_sou_plein_g": [
+     0.03138888888888889
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -0.0326644370122631
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1759197324414716
+    ]
+   }
+  },
+  {
+   "id": "group-without-terminals",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21,
+     21
+    ],
+    "rho_air_souffle": [
+     1.21,
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100,
+     0
+    ],
+    "q_spec_souCH": [
+     3030,
+     0
+    ],
+    "q_souZN_cond": [
+     900,
+     0
+    ],
+    "q_repCH_cond": [
+     -3050,
+     0
+    ],
+    "q_spec_repCH": [
+     -2990,
+     0
+    ],
+    "theta_i_fin": [
+     20.6,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.22
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0419444444444443,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.0182222222222221,
+     0
+    ],
+    "q_m_sou_cond": 1.0419444444444443,
+    "q_m_sou_spec": 1.0182222222222221,
+    "q_m_sou_plein_g": [
+     1.0419444444444443,
+     0
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.0132086167800454,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.9932494887146502,
+     0
+    ],
+    "Pvent_rep": 900,
+    "Pvent_sou": 1200
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1959183673469387,
+     1.1959183673469387
+    ]
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [],
+    "Q_sys_fr": [],
+    "theta_i_moy": [],
+    "rho_air_souffle": [],
+    "q_souCH_cond": [],
+    "q_spec_souCH": [],
+    "q_souZN_cond": [],
+    "q_repCH_cond": [],
+    "q_spec_repCH": [],
+    "theta_i_fin": [],
+    "rho_air_souffle_1": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-season-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0.5,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cooling-season-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0.5,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-stronger-ventilation-by-half",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0.5,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     -1
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-cold",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     1
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Q_req_tot_ar_ch_1",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": -1,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Q_fou_ch_1",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": -1,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Q_req_tot_ar_fr_1",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": -1,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Q_fou_fr_1",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": -1,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_rep_CH",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": -1,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-Pvent_sou_CH",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": -1,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-air-in-the-group-than-at-the-fan",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3200
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-supply",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     -1
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-neutral-supply",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     -1
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-air-out-of-the-group-than-at-the-fan",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -3100
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-extraction",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     1
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-without-weight",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     0
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-of-the-hour-before-without-weight",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 900,
+    "Pvent_sou_CH": 1200,
+    "Q_req_tot_ar_ch_1": 4000,
+    "Q_fou_ch_1": 4000,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     21
+    ],
+    "rho_air_souffle": [
+     1.21
+    ],
+    "q_souCH_cond": [
+     3100
+    ],
+    "q_spec_souCH": [
+     3030
+    ],
+    "q_souZN_cond": [
+     900
+    ],
+    "q_repCH_cond": [
+     -3050
+    ],
+    "q_spec_repCH": [
+     -2990
+    ],
+    "theta_i_fin": [
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1588.7,
+    "Pvent_sou_CH": 1520,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 9238,
+    "Q_fou_fr_1": 9238,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -1202,
+     -2161
+    ],
+    "theta_i_moy": [
+     28.7,
+     20
+    ],
+    "rho_air_souffle": [
+     1.18,
+     1.216
+    ],
+    "q_souCH_cond": [
+     0,
+     0
+    ],
+    "q_spec_souCH": [
+     0,
+     0
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     0,
+     -4702
+    ],
+    "q_spec_repCH": [
+     0,
+     -4513.92
+    ],
+    "theta_i_fin": [
+     28.2,
+     21.9
+    ],
+    "rho_air_souffle_1": [
+     1.253,
+     1.222
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_sou_plein_g": [
+     0,
+     0
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -1.5673333333333332
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -1.505043924494179
+    ],
+    "Pvent_rep": 1588.7,
+    "Pvent_sou": 1520
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1653960888299635,
+     1.2
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 386.4,
+    "Pvent_sou_CH": 1051.9,
+    "Q_req_tot_ar_ch_1": 16332,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     7585,
+     0,
+     129
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     -6706
+    ],
+    "theta_i_moy": [
+     21.6,
+     23.5,
+     28.3
+    ],
+    "rho_air_souffle": [
+     1.271,
+     1.176,
+     1.248
+    ],
+    "q_souCH_cond": [
+     3770,
+     6519,
+     1652
+    ],
+    "q_spec_souCH": [
+     3770,
+     6519,
+     1602.44
+    ],
+    "q_souZN_cond": [
+     1256,
+     6519,
+     1652
+    ],
+    "q_repCH_cond": [
+     -8606,
+     -3313,
+     -574
+    ],
+    "q_spec_repCH": [
+     -6884.8,
+     -3313,
+     -551.04
+    ],
+    "theta_i_fin": [
+     20.3,
+     18.3,
+     29.4
+    ],
+    "rho_air_souffle_1": [
+     1.141,
+     1.183,
+     1.261
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.3310194444444445,
+     2.12954,
+     0.5726933333333334
+    ],
+    "q_m_sou_spec_g": [
+     1.3310194444444445,
+     2.12954,
+     0.5553335666666667
+    ],
+    "q_m_sou_cond": 4.033252777777777,
+    "q_m_sou_spec": 4.015893011111111,
+    "q_m_sou_plein_g": [
+     1.3310194444444445,
+     2.12954,
+     0.5726933333333334
+    ],
+    "neutre_g": [
+     0,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.8530866711925773,
+     -1.0912973580663294,
+     -0.18606261754618875
+    ],
+    "q_m_rep_spec_g": [
+     -2.279940177272814,
+     -1.0912973580663294,
+     -0.1786471854474233
+    ],
+    "Pvent_rep": 386.4,
+    "Pvent_sou": 1051.9
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1934826883910388,
+     1.1858347386172006,
+     1.1669432459342848
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2205.1,
+    "Pvent_sou_CH": 1381.1,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     1021,
+     0,
+     5621
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     22.2,
+     24.8,
+     25.6
+    ],
+    "rho_air_souffle": [
+     1.226,
+     1.155,
+     1.273
+    ],
+    "q_souCH_cond": [
+     3066,
+     3339,
+     1906
+    ],
+    "q_spec_souCH": [
+     3066,
+     3339,
+     1524.8
+    ],
+    "q_souZN_cond": [
+     1022,
+     1113,
+     1906
+    ],
+    "q_repCH_cond": [
+     -8772,
+     -916,
+     -6970
+    ],
+    "q_spec_repCH": [
+     -7017.6,
+     -732.8,
+     -5576
+    ],
+    "theta_i_fin": [
+     16,
+     15,
+     21.5
+    ],
+    "rho_air_souffle_1": [
+     1.151,
+     1.228,
+     1.157
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.0441433333333334,
+     1.0712625,
+     0.6739827777777778
+    ],
+    "q_m_sou_spec_g": [
+     1.0441433333333334,
+     1.0712625,
+     0.5514693333333334
+    ],
+    "q_m_sou_cond": 2.7893886111111112,
+    "q_m_sou_spec": 2.666875166666667,
+    "q_m_sou_plein_g": [
+     1.0441433333333334,
+     1.0712625,
+     0.6739827777777778
+    ],
+    "neutre_g": [
+     0,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.902208672086721,
+     -0.3004119095589881,
+     -2.2797611073900423
+    ],
+    "q_m_rep_spec_g": [
+     -2.309314554439662,
+     -0.2382850577071363,
+     -1.8174611639831382
+    ],
+    "Pvent_rep": 2205.1,
+    "Pvent_sou": 1381.1
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1910569105691058,
+     1.180658159838818,
+     1.1774949765572673
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2748.8,
+    "Pvent_sou_CH": 831.3,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     4060
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     21.4,
+     28.5
+    ],
+    "rho_air_souffle": [
+     1.267,
+     1.13
+    ],
+    "q_souCH_cond": [
+     0,
+     7647
+    ],
+    "q_spec_souCH": [
+     0,
+     6117.6
+    ],
+    "q_souZN_cond": [
+     0,
+     2549
+    ],
+    "q_repCH_cond": [
+     -7989,
+     -5926
+    ],
+    "q_spec_repCH": [
+     -6391.2,
+     -5688.96
+    ],
+    "theta_i_fin": [
+     26.4,
+     18.1
+    ],
+    "rho_air_souffle_1": [
+     1.253,
+     1.185
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     2.4003083333333333
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     1.8968808333333333
+    ],
+    "q_m_sou_cond": 2.4003083333333333,
+    "q_m_sou_spec": 1.8968808333333333,
+    "q_m_sou_plein_g": [
+     0,
+     2.4003083333333333
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.650336277173913,
+     -1.9196440022111665
+    ],
+    "q_m_rep_spec_g": [
+     -2.1291211803135255,
+     -1.8401149514840394
+    ],
+    "Pvent_rep": 2748.8,
+    "Pvent_sou": 831.3
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1942934782608696,
+     1.1661691542288557
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1633.4,
+    "Pvent_sou_CH": 1052.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 11471,
+    "Q_fou_fr_1": 11471,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     22.6
+    ],
+    "rho_air_souffle": [
+     1.264
+    ],
+    "q_souCH_cond": [
+     7643
+    ],
+    "q_spec_souCH": [
+     6114.4
+    ],
+    "q_souZN_cond": [
+     7643
+    ],
+    "q_repCH_cond": [
+     -7048
+    ],
+    "q_spec_repCH": [
+     -5638.4
+    ],
+    "theta_i_fin": [
+     23.3
+    ],
+    "rho_air_souffle_1": [
+     1.179
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.683542222222222
+    ],
+    "q_m_sou_spec_g": [
+     2.182925722222222
+    ],
+    "q_m_sou_cond": 2.683542222222222,
+    "q_m_sou_spec": 2.182925722222222,
+    "q_m_sou_plein_g": [
+     2.683542222222222
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.3286693730266124
+    ],
+    "q_m_rep_spec_g": [
+     -1.8640357809465136
+    ],
+    "Pvent_rep": 1633.4,
+    "Pvent_sou": 1052.4
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1894451962110961
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 406.2,
+    "Pvent_sou_CH": 1449.7,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 1986,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     357,
+     7116,
+     3190
+    ],
+    "Q_sys_fr": [
+     -3468,
+     -6885,
+     -7710
+    ],
+    "theta_i_moy": [
+     26.2,
+     19.2,
+     18.8
+    ],
+    "rho_air_souffle": [
+     1.233,
+     1.219,
+     1.216
+    ],
+    "q_souCH_cond": [
+     7312,
+     0,
+     5442
+    ],
+    "q_spec_souCH": [
+     5849.6,
+     0,
+     5278.74
+    ],
+    "q_souZN_cond": [
+     7312,
+     0,
+     5442
+    ],
+    "q_repCH_cond": [
+     0,
+     0,
+     0
+    ],
+    "q_spec_repCH": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     24.1,
+     29.7,
+     29.2
+    ],
+    "rho_air_souffle_1": [
+     1.211,
+     1.241,
+     1.228
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     2.50436,
+     0,
+     1.8381866666666666
+    ],
+    "q_m_sou_spec_g": [
+     2.012424888888889,
+     0,
+     1.7824968666666667
+    ],
+    "q_m_sou_cond": 4.342546666666666,
+    "q_m_sou_spec": 3.7949217555555554,
+    "q_m_sou_plein_g": [
+     2.50436,
+     0,
+     1.8381866666666666
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0,
+     0
+    ],
+    "Pvent_rep": 406.2,
+    "Pvent_sou": 1449.7
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1751336898395721,
+     1.2032854209445585,
+     1.2049348869088417
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2340.6,
+    "Pvent_sou_CH": 1074.8,
+    "Q_req_tot_ar_ch_1": 8688,
+    "Q_fou_ch_1": 8688,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     18.8,
+     17.8
+    ],
+    "rho_air_souffle": [
+     1.128,
+     1.233
+    ],
+    "q_souCH_cond": [
+     2197,
+     8662
+    ],
+    "q_spec_souCH": [
+     2131.09,
+     8402.14
+    ],
+    "q_souZN_cond": [
+     2197,
+     8662
+    ],
+    "q_repCH_cond": [
+     0,
+     -7775
+    ],
+    "q_spec_repCH": [
+     0,
+     -6220
+    ],
+    "theta_i_fin": [
+     28.3,
+     21.8
+    ],
+    "rho_air_souffle_1": [
+     1.207,
+     1.13
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.6883933333333333,
+     2.966735
+    ],
+    "q_m_sou_spec_g": [
+     0.666295175,
+     2.8851678333333335
+    ],
+    "q_m_sou_cond": 3.6551283333333333,
+    "q_m_sou_spec": 3.551463008333333,
+    "q_m_sou_plein_g": [
+     0.6883933333333333,
+     2.966735
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -2.6112734983952315
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -2.0961050225924276
+    ],
+    "Pvent_rep": 2340.6,
+    "Pvent_sou": 1074.8
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2049348869088417,
+     1.2090784044016507
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2135.1,
+    "Pvent_sou_CH": 829.8,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 13922,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     1301
+    ],
+    "Q_sys_fr": [
+     -1784
+    ],
+    "theta_i_moy": [
+     24.9
+    ],
+    "rho_air_souffle": [
+     1.183
+    ],
+    "q_souCH_cond": [
+     4873
+    ],
+    "q_spec_souCH": [
+     3898.4
+    ],
+    "q_souZN_cond": [
+     1624
+    ],
+    "q_repCH_cond": [
+     -3931
+    ],
+    "q_spec_repCH": [
+     -3773.76
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "rho_air_souffle_1": [
+     1.139
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.6013219444444444
+    ],
+    "q_m_sou_spec_g": [
+     1.2929693333333334
+    ],
+    "q_m_sou_cond": 1.6013219444444444,
+    "q_m_sou_spec": 1.2929693333333334,
+    "q_m_sou_plein_g": [
+     1.6013219444444444
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.2887803513483271
+    ],
+    "q_m_rep_spec_g": [
+     -1.2362774225733983
+    ],
+    "Pvent_rep": 2135.1,
+    "Pvent_sou": 829.8
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1802618328298087
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 406.9,
+    "Pvent_sou_CH": 129.6,
+    "Q_req_tot_ar_ch_1": 11985,
+    "Q_fou_ch_1": 11985,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     6446,
+     2815
+    ],
+    "Q_sys_fr": [
+     -8463,
+     0
+    ],
+    "theta_i_moy": [
+     22.9,
+     16.9
+    ],
+    "rho_air_souffle": [
+     1.213,
+     1.163
+    ],
+    "q_souCH_cond": [
+     289,
+     0
+    ],
+    "q_spec_souCH": [
+     289,
+     0
+    ],
+    "q_souZN_cond": [
+     289,
+     0
+    ],
+    "q_repCH_cond": [
+     0,
+     -3422
+    ],
+    "q_spec_repCH": [
+     0,
+     -3285.12
+    ],
+    "theta_i_fin": [
+     16.6,
+     15.5
+    ],
+    "rho_air_souffle_1": [
+     1.187,
+     1.178
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.09737694444444445,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.09737694444444445,
+     0
+    ],
+    "q_m_sou_cond": 0.09737694444444445,
+    "q_m_sou_spec": 0.09737694444444445,
+    "q_m_sou_plein_g": [
+     0.09737694444444445,
+     0
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -1.1528642060480625
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -1.1065258582722104
+    ],
+    "Pvent_rep": 406.9,
+    "Pvent_sou": 129.6
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1882392700236566,
+     1.212832011038289
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 700.4,
+    "Pvent_sou_CH": 879.7,
+    "Q_req_tot_ar_ch_1": 10692,
+    "Q_fou_ch_1": 10635,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2135,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     28.2,
+     15.7
+    ],
+    "rho_air_souffle": [
+     1.244,
+     1.125
+    ],
+    "q_souCH_cond": [
+     0,
+     5984
+    ],
+    "q_spec_souCH": [
+     0,
+     5984
+    ],
+    "q_souZN_cond": [
+     0,
+     5984
+    ],
+    "q_repCH_cond": [
+     0,
+     -5779
+    ],
+    "q_spec_repCH": [
+     0,
+     -4623.2
+    ],
+    "theta_i_fin": [
+     20.3,
+     18.9
+    ],
+    "rho_air_souffle_1": [
+     1.243,
+     1.134
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     1.87
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     1.87
+    ],
+    "q_m_sou_cond": 1.87,
+    "q_m_sou_spec": 1.87,
+    "q_m_sou_plein_g": [
+     0,
+     1.87
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -1.9550248239233345
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -1.5683063130177732
+    ],
+    "Pvent_rep": 700.4,
+    "Pvent_sou": 879.7
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1673306772908367,
+     1.2178732248008313
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2360.1,
+    "Pvent_sou_CH": 98.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 13701,
+    "Q_fou_fr_1": 5756,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     26.6,
+     28.7
+    ],
+    "rho_air_souffle": [
+     1.128,
+     1.129
+    ],
+    "q_souCH_cond": [
+     8634,
+     3378
+    ],
+    "q_spec_souCH": [
+     6907.2,
+     3276.66
+    ],
+    "q_souZN_cond": [
+     2878,
+     0
+    ],
+    "q_repCH_cond": [
+     0,
+     0
+    ],
+    "q_spec_repCH": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     23.2,
+     21.7
+    ],
+    "rho_air_souffle_1": [
+     1.17,
+     1.199
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     2.70532,
+     1.0593783333333333
+    ],
+    "q_m_sou_spec_g": [
+     2.14411,
+     1.0256264833333333
+    ],
+    "q_m_sou_cond": 3.7646983333333335,
+    "q_m_sou_spec": 3.1697364833333332,
+    "q_m_sou_plein_g": [
+     2.70532,
+     1.0593783333333333
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0
+    ],
+    "Pvent_rep": 2360.1,
+    "Pvent_sou": 98.4
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1735647530040054,
+     1.1653960888299635
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 969.1,
+    "Pvent_sou_CH": 950.9,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 9539,
+    "Q_fou_fr_1": 9539,
+    "Q_sys_ch": [
+     2170,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     16.8,
+     18.1,
+     21.7
+    ],
+    "rho_air_souffle": [
+     1.131,
+     1.173,
+     1.181
+    ],
+    "q_souCH_cond": [
+     6711,
+     8637,
+     0
+    ],
+    "q_spec_souCH": [
+     6711,
+     6909.6,
+     0
+    ],
+    "q_souZN_cond": [
+     0,
+     8637,
+     0
+    ],
+    "q_repCH_cond": [
+     -4746,
+     -7097,
+     -1741
+    ],
+    "q_spec_repCH": [
+     -3796.8,
+     -5677.6,
+     -1392.8
+    ],
+    "theta_i_fin": [
+     17.6,
+     25.4,
+     23.7
+    ],
+    "rho_air_souffle_1": [
+     1.2,
+     1.234,
+     1.265
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.1083725,
+     2.8142225,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.1083725,
+     2.2221081666666667,
+     0
+    ],
+    "q_m_sou_cond": 4.922595,
+    "q_m_sou_spec": 4.330480666666666,
+    "q_m_sou_plein_g": [
+     2.1083725,
+     2.8142225,
+     0
+    ],
+    "neutre_g": [
+     0,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.5994685990338164,
+     -2.3811072941715334,
+     -0.5769856351091506
+    ],
+    "q_m_rep_spec_g": [
+     -1.2804555226401482,
+     -1.9165360251813635,
+     -0.46236637884580933
+    ],
+    "Pvent_rep": 969.1,
+    "Pvent_sou": 950.9
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2132505175983437,
+     1.207832360013741,
+     1.1930777061418392
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2220.5,
+    "Pvent_sou_CH": 2556.2,
+    "Q_req_tot_ar_ch_1": 8437,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     14.2,
+     27.7,
+     27.2
+    ],
+    "rho_air_souffle": [
+     1.122,
+     1.17,
+     1.278
+    ],
+    "q_souCH_cond": [
+     1557,
+     3277,
+     5884
+    ],
+    "q_spec_souCH": [
+     1557,
+     3277,
+     4707.2
+    ],
+    "q_souZN_cond": [
+     519,
+     0,
+     1961
+    ],
+    "q_repCH_cond": [
+     -7083,
+     0,
+     -6901
+    ],
+    "q_spec_repCH": [
+     -5666.4,
+     0,
+     -5520.8
+    ],
+    "theta_i_fin": [
+     25.9,
+     18,
+     14.1
+    ],
+    "rho_air_souffle_1": [
+     1.21,
+     1.215,
+     1.204
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.485265,
+     1.065025,
+     2.08882
+    ],
+    "q_m_sou_spec_g": [
+     0.485265,
+     1.065025,
+     1.6952457777777779
+    ],
+    "q_m_sou_cond": 3.63911,
+    "q_m_sou_spec": 3.2455357777777776,
+    "q_m_sou_plein_g": [
+     0.485265,
+     1.065025,
+     2.08882
+    ],
+    "neutre_g": [
+     0,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.4086803621169914,
+     0,
+     -2.2451621141461247
+    ],
+    "q_m_rep_spec_g": [
+     -1.9458011382963158,
+     0,
+     -1.7756409252456256
+    ],
+    "Pvent_rep": 2220.5,
+    "Pvent_sou": 2556.2
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.224233983286908,
+     1.169271699368141,
+     1.1712191872085276
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 1034.5,
+    "Pvent_sou_CH": 2339,
+    "Q_req_tot_ar_ch_1": 11995,
+    "Q_fou_ch_1": 11995,
+    "Q_req_tot_ar_fr_1": 5449,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     16,
+     22.8
+    ],
+    "rho_air_souffle": [
+     1.163,
+     1.144
+    ],
+    "q_souCH_cond": [
+     3375,
+     1412
+    ],
+    "q_spec_souCH": [
+     3375,
+     1412
+    ],
+    "q_souZN_cond": [
+     0,
+     1412
+    ],
+    "q_repCH_cond": [
+     -3309,
+     0
+    ],
+    "q_spec_repCH": [
+     -3309,
+     0
+    ],
+    "theta_i_fin": [
+     28.3,
+     28.7
+    ],
+    "rho_air_souffle_1": [
+     1.208,
+     1.211
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.0903125,
+     0.4487022222222222
+    ],
+    "q_m_sou_spec_g": [
+     1.0903125,
+     0.4487022222222222
+    ],
+    "q_m_sou_cond": 1.5390147222222221,
+    "q_m_sou_spec": 1.5390147222222221,
+    "q_m_sou_plein_g": [
+     1.0903125,
+     0.4487022222222222
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.1182664359861592,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -1.1182664359861592,
+     0
+    ],
+    "Pvent_rep": 1034.5,
+    "Pvent_sou": 2339
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.2166089965397924,
+     1.1886409736308317
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2777.8,
+    "Pvent_sou_CH": 758.9,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -8822
+    ],
+    "theta_i_moy": [
+     14.2
+    ],
+    "rho_air_souffle": [
+     1.234
+    ],
+    "q_souCH_cond": [
+     0
+    ],
+    "q_spec_souCH": [
+     0
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     -1116
+    ],
+    "q_spec_repCH": [
+     -1116
+    ],
+    "theta_i_fin": [
+     26.2
+    ],
+    "rho_air_souffle_1": [
+     1.19
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_sou_plein_g": [
+     0
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.3795125348189415
+    ],
+    "q_m_rep_spec_g": [
+     -0.3795125348189415
+    ],
+    "Pvent_rep": 2777.8,
+    "Pvent_sou": 758.9
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.224233983286908
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1554.4,
+    "Pvent_sou_CH": 2958.9,
+    "Q_req_tot_ar_ch_1": 4758,
+    "Q_fou_ch_1": 4758,
+    "Q_req_tot_ar_fr_1": 6815,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     19
+    ],
+    "rho_air_souffle": [
+     1.211
+    ],
+    "q_souCH_cond": [
+     3270
+    ],
+    "q_spec_souCH": [
+     2616
+    ],
+    "q_souZN_cond": [
+     1090
+    ],
+    "q_repCH_cond": [
+     -6301
+    ],
+    "q_spec_repCH": [
+     -6048.96
+    ],
+    "theta_i_fin": [
+     15.7
+    ],
+    "rho_air_souffle_1": [
+     1.155
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.0999916666666667
+    ],
+    "q_m_sou_spec_g": [
+     0.8901666666666667
+    ],
+    "q_m_sou_cond": 1.0999916666666667,
+    "q_m_sou_spec": 0.8901666666666667,
+    "q_m_sou_plein_g": [
+     1.0999916666666667
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -2.1075262557077625
+    ],
+    "q_m_rep_spec_g": [
+     -2.0222615980469842
+    ],
+    "Pvent_rep": 1554.4,
+    "Pvent_sou": 2958.9
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.204109589041096
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 79.4,
+    "Pvent_sou_CH": 1196.4,
+    "Q_req_tot_ar_ch_1": 11283,
+    "Q_fou_ch_1": 11283,
+    "Q_req_tot_ar_fr_1": 6096,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -4880,
+     -8899
+    ],
+    "theta_i_moy": [
+     18.3,
+     19.3
+    ],
+    "rho_air_souffle": [
+     1.221,
+     1.216
+    ],
+    "q_souCH_cond": [
+     7647,
+     0
+    ],
+    "q_spec_souCH": [
+     7647,
+     0
+    ],
+    "q_souZN_cond": [
+     7647,
+     0
+    ],
+    "q_repCH_cond": [
+     -3722,
+     0
+    ],
+    "q_spec_repCH": [
+     -2977.6,
+     0
+    ],
+    "theta_i_fin": [
+     16.4,
+     25.4
+    ],
+    "rho_air_souffle_1": [
+     1.146,
+     1.236
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     2.5936075,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.5936075,
+     0
+    ],
+    "q_m_sou_cond": 2.5936075,
+    "q_m_sou_spec": 2.5936075,
+    "q_m_sou_plein_g": [
+     2.5936075,
+     0
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.2479070831902963,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -0.9966870877975297,
+     0
+    ],
+    "Pvent_rep": 79.4,
+    "Pvent_sou": 1196.4
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.2070030895983521,
+     1.2028737598357853
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 602.8,
+    "Pvent_sou_CH": 1647.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 5214,
+    "Q_fou_fr_1": 631,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     28.8,
+     23.5
+    ],
+    "rho_air_souffle": [
+     1.223,
+     1.169
+    ],
+    "q_souCH_cond": [
+     2756,
+     0
+    ],
+    "q_spec_souCH": [
+     2673.32,
+     0
+    ],
+    "q_souZN_cond": [
+     2756,
+     0
+    ],
+    "q_repCH_cond": [
+     -3105,
+     -5812
+    ],
+    "q_spec_repCH": [
+     -3105,
+     -4649.6
+    ],
+    "theta_i_fin": [
+     23.7,
+     17.6
+    ],
+    "rho_air_souffle_1": [
+     1.233,
+     1.163
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     0.9362744444444444,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0.9079565444444444,
+     0
+    ],
+    "q_m_sou_cond": 0.9362744444444444,
+    "q_m_sou_spec": 0.9079565444444444,
+    "q_m_sou_plein_g": [
+     0.9362744444444444,
+     0
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.004821073558648,
+     -1.9144643057897694
+    ],
+    "q_m_rep_spec_g": [
+     -1.004821073558648,
+     -1.523797639123103
+    ],
+    "Pvent_rep": 602.8,
+    "Pvent_sou": 1647.4
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1650099403578529,
+     1.1858347386172006
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 285,
+    "Pvent_sou_CH": 681.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     1839,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     19.7,
+     15.8
+    ],
+    "rho_air_souffle": [
+     1.189,
+     1.258
+    ],
+    "q_souCH_cond": [
+     8561,
+     0
+    ],
+    "q_spec_souCH": [
+     8561,
+     0
+    ],
+    "q_souZN_cond": [
+     8561,
+     0
+    ],
+    "q_repCH_cond": [
+     -5747,
+     -2603
+    ],
+    "q_spec_repCH": [
+     -5517.12,
+     -2603
+    ],
+    "theta_i_fin": [
+     16.8,
+     20
+    ],
+    "rho_air_souffle_1": [
+     1.22,
+     1.141
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.8275080555555556,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.8275080555555556,
+     0
+    ],
+    "q_m_sou_cond": 2.8275080555555556,
+    "q_m_sou_spec": 2.8275080555555556,
+    "q_m_sou_plein_g": [
+     2.8275080555555556,
+     0
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.9176301104657785,
+     -0.8802850877192983
+    ],
+    "q_m_rep_spec_g": [
+     -1.8401573246364709,
+     -0.8802850877192983
+    ],
+    "Pvent_rep": 285,
+    "Pvent_sou": 681.4
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.2012299282541852,
+     1.2174515235457064
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 1571,
+    "Pvent_sou_CH": 244.5,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     24.7,
+     29.5
+    ],
+    "rho_air_souffle": [
+     1.137,
+     1.187
+    ],
+    "q_souCH_cond": [
+     7748,
+     8474
+    ],
+    "q_spec_souCH": [
+     6198.4,
+     6779.2
+    ],
+    "q_souZN_cond": [
+     2582,
+     8474
+    ],
+    "q_repCH_cond": [
+     -6706,
+     -5738
+    ],
+    "q_spec_repCH": [
+     -6437.76,
+     -5738
+    ],
+    "theta_i_fin": [
+     21.7,
+     25.1
+    ],
+    "rho_air_souffle_1": [
+     1.14,
+     1.153
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.447076666666667,
+     2.794066111111111
+    ],
+    "q_m_sou_spec_g": [
+     1.95637,
+     2.2512593333333335
+    ],
+    "q_m_sou_cond": 5.241142777777778,
+    "q_m_sou_spec": 4.207629333333333,
+    "q_m_sou_plein_g": [
+     2.447076666666667,
+     2.794066111111111
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.200042548426828,
+     -1.8525994490358126
+    ],
+    "q_m_rep_spec_g": [
+     -2.1111450029003036,
+     -1.8525994490358126
+    ],
+    "Pvent_rep": 1571,
+    "Pvent_sou": 244.5
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.181054753107155,
+     1.1623140495867768
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2258.3,
+    "Pvent_sou_CH": 2016.6,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     25.1,
+     23,
+     26.7
+    ],
+    "rho_air_souffle": [
+     1.235,
+     1.184,
+     1.148
+    ],
+    "q_souCH_cond": [
+     4633,
+     5554,
+     0
+    ],
+    "q_spec_souCH": [
+     4633,
+     4443.2,
+     0
+    ],
+    "q_souZN_cond": [
+     4633,
+     1851,
+     0
+    ],
+    "q_repCH_cond": [
+     -8903,
+     -2218,
+     -4360
+    ],
+    "q_spec_repCH": [
+     -8903,
+     -1774.4,
+     -3488
+    ],
+    "theta_i_fin": [
+     26.1,
+     25.7,
+     24.2
+    ],
+    "rho_air_souffle_1": [
+     1.129,
+     1.135,
+     1.234
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.589376388888889,
+     1.826648888888889,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.589376388888889,
+     1.4764383333333333,
+     0
+    ],
+    "q_m_sou_cond": 3.416025277777778,
+    "q_m_sou_spec": 3.065814722222222,
+    "q_m_sou_plein_g": [
+     1.589376388888889,
+     1.826648888888889,
+     0
+    ],
+    "neutre_g": [
+     1,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.9168947780386896,
+     -0.7318400900900901,
+     -1.4208430652875097
+    ],
+    "q_m_rep_spec_g": [
+     -2.9168947780386896,
+     -0.5867951174307887,
+     -1.1342840702224581
+    ],
+    "Pvent_rep": 2258.3,
+    "Pvent_sou": 2016.6
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.179469976517947,
+     1.1878378378378378,
+     1.1731731731731732
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "0",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1074,
+    "Pvent_sou_CH": 921.2,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 10180,
+    "Q_fou_fr_1": 5523,
+    "Q_sys_ch": [
+     0,
+     855
+    ],
+    "Q_sys_fr": [
+     -3390,
+     -6402
+    ],
+    "theta_i_moy": [
+     27.1,
+     29.3
+    ],
+    "rho_air_souffle": [
+     1.135,
+     1.214
+    ],
+    "q_souCH_cond": [
+     4277,
+     2704
+    ],
+    "q_spec_souCH": [
+     4277,
+     2704
+    ],
+    "q_souZN_cond": [
+     0,
+     901
+    ],
+    "q_repCH_cond": [
+     0,
+     0
+    ],
+    "q_spec_repCH": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     18.1,
+     19.3
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.156
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.3484430555555555,
+     0.9118488888888889
+    ],
+    "q_m_sou_spec_g": [
+     1.3484430555555555,
+     0.9118488888888889
+    ],
+    "q_m_sou_cond": 2.2602919444444445,
+    "q_m_sou_spec": 2.2602919444444445,
+    "q_m_sou_plein_g": [
+     1.3484430555555555,
+     0.9118488888888889
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0
+    ],
+    "Pvent_rep": 1074,
+    "Pvent_sou": 921.2
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1716094635121626,
+     1.1630830301025472
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1926.6,
+    "Pvent_sou_CH": 150.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 9316,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -8748,
+     0,
+     -1728
+    ],
+    "theta_i_moy": [
+     25.4,
+     21.1,
+     25.2
+    ],
+    "rho_air_souffle": [
+     1.138,
+     1.221,
+     1.236
+    ],
+    "q_souCH_cond": [
+     0,
+     1015,
+     4741
+    ],
+    "q_spec_souCH": [
+     0,
+     984.55,
+     3792.8
+    ],
+    "q_souZN_cond": [
+     0,
+     0,
+     4741
+    ],
+    "q_repCH_cond": [
+     0,
+     -6310,
+     -6140
+    ],
+    "q_spec_repCH": [
+     0,
+     -6057.6,
+     -4912
+    ],
+    "theta_i_fin": [
+     21.5,
+     23.8,
+     15.9
+    ],
+    "rho_air_souffle_1": [
+     1.197,
+     1.134,
+     1.241
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     0,
+     0.3442541666666667,
+     1.6277433333333333
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0.3346624166666667,
+     1.3008777222222223
+    ],
+    "q_m_sou_cond": 1.9719975,
+    "q_m_sou_spec": 1.6355401388888888,
+    "q_m_sou_plein_g": [
+     0,
+     0.3442541666666667,
+     1.6277433333333333
+    ],
+    "neutre_g": [
+     1,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -2.095466394650346,
+     -2.010976972948804
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -2.0124102401130592,
+     -1.5958344784293623
+    ],
+    "Pvent_rep": 1926.6,
+    "Pvent_sou": 150.4
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.17828418230563,
+     1.1955117307038423,
+     1.1790744466800804
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 2940,
+    "Pvent_sou_CH": 1065.5,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 9193,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     7708
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     27.8,
+     16.4
+    ],
+    "rho_air_souffle": [
+     1.136,
+     1.145
+    ],
+    "q_souCH_cond": [
+     3665,
+     0
+    ],
+    "q_spec_souCH": [
+     3665,
+     0
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     0,
+     -401
+    ],
+    "q_spec_repCH": [
+     0,
+     -384.96
+    ],
+    "theta_i_fin": [
+     29.2,
+     28.6
+    ],
+    "rho_air_souffle_1": [
+     1.165,
+     1.144
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.156511111111111,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.156511111111111,
+     0
+    ],
+    "q_m_sou_cond": 1.156511111111111,
+    "q_m_sou_spec": 1.156511111111111,
+    "q_m_sou_plein_g": [
+     1.156511111111111,
+     0
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.13532941718498043
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.1301352085200821
+    ],
+    "Pvent_rep": 2940,
+    "Pvent_sou": 1065.5
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1688829787234043,
+     1.2149274360746372
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1631,
+    "Pvent_sou_CH": 859.9,
+    "Q_req_tot_ar_ch_1": 7633,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     2104
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     24.5
+    ],
+    "rho_air_souffle": [
+     1.202
+    ],
+    "q_souCH_cond": [
+     526
+    ],
+    "q_spec_souCH": [
+     420.8
+    ],
+    "q_souZN_cond": [
+     175
+    ],
+    "q_repCH_cond": [
+     -3799
+    ],
+    "q_spec_repCH": [
+     -3647.04
+    ],
+    "theta_i_fin": [
+     21.1
+    ],
+    "rho_air_souffle_1": [
+     1.181
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.17562555555555556
+    ],
+    "q_m_sou_spec_g": [
+     0.1411141111111111
+    ],
+    "q_m_sou_cond": 0.17562555555555556,
+    "q_m_sou_spec": 0.1411141111111111,
+    "q_m_sou_plein_g": [
+     0.17562555555555556
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.2471787114845938
+    ],
+    "q_m_rep_spec_g": [
+     -1.1967148329852173
+    ],
+    "Pvent_rep": 1631,
+    "Pvent_sou": 859.9
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1818487394957984
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 286.5,
+    "Pvent_sou_CH": 983.6,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 14670,
+    "Q_fou_fr_1": 14670,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     19.2,
+     22.4
+    ],
+    "rho_air_souffle": [
+     1.243,
+     1.217
+    ],
+    "q_souCH_cond": [
+     5212,
+     115
+    ],
+    "q_spec_souCH": [
+     5212,
+     111.55
+    ],
+    "q_souZN_cond": [
+     0,
+     115
+    ],
+    "q_repCH_cond": [
+     -4994,
+     -7969
+    ],
+    "q_spec_repCH": [
+     -4994,
+     -6375.2
+    ],
+    "theta_i_fin": [
+     20.5,
+     15
+    ],
+    "rho_air_souffle_1": [
+     1.134,
+     1.273
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.7995877777777778,
+     0.03887638888888889
+    ],
+    "q_m_sou_spec_g": [
+     1.7995877777777778,
+     0.03765643055555556
+    ],
+    "q_m_sou_cond": 1.8384641666666666,
+    "q_m_sou_spec": 1.8372442083333334,
+    "q_m_sou_plein_g": [
+     1.7995877777777778,
+     0.03887638888888889
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.6692242756103126,
+     -2.6347517490408485
+    ],
+    "q_m_rep_spec_g": [
+     -1.6692242756103126,
+     -2.0942617027445523
+    ],
+    "Pvent_rep": 286.5,
+    "Pvent_sou": 983.6
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2032854209445585,
+     1.1902505077860528
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 962,
+    "Pvent_sou_CH": 1619.4,
+    "Q_req_tot_ar_ch_1": 16352,
+    "Q_fou_ch_1": 16352,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     4885
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     15
+    ],
+    "rho_air_souffle": [
+     1.141
+    ],
+    "q_souCH_cond": [
+     7195
+    ],
+    "q_spec_souCH": [
+     6979.15
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     0
+    ],
+    "q_spec_repCH": [
+     0
+    ],
+    "theta_i_fin": [
+     23.9
+    ],
+    "rho_air_souffle_1": [
+     1.251
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.2804152777777777
+    ],
+    "q_m_sou_spec_g": [
+     2.205407402777778
+    ],
+    "q_m_sou_cond": 2.2804152777777777,
+    "q_m_sou_spec": 2.205407402777778,
+    "q_m_sou_plein_g": [
+     2.2804152777777777
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "Pvent_rep": 962,
+    "Pvent_sou": 1619.4
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2208333333333334
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1627.1,
+    "Pvent_sou_CH": 141.7,
+    "Q_req_tot_ar_ch_1": 8516,
+    "Q_fou_ch_1": 8516,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     23.6
+    ],
+    "rho_air_souffle": [
+     1.181
+    ],
+    "q_souCH_cond": [
+     2261
+    ],
+    "q_spec_souCH": [
+     2261
+    ],
+    "q_souZN_cond": [
+     2261
+    ],
+    "q_repCH_cond": [
+     -8998
+    ],
+    "q_spec_repCH": [
+     -7198.4
+    ],
+    "theta_i_fin": [
+     23
+    ],
+    "rho_air_souffle_1": [
+     1.227
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.7417336111111111
+    ],
+    "q_m_sou_spec_g": [
+     0.7417336111111111
+    ],
+    "q_m_sou_cond": 0.7417336111111111,
+    "q_m_sou_spec": 0.7417336111111111,
+    "q_m_sou_plein_g": [
+     0.7417336111111111
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.962928748033266
+    ],
+    "q_m_rep_spec_g": [
+     -2.369141811096329
+    ],
+    "Pvent_rep": 1627.1,
+    "Pvent_sou": 141.7
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1854349291975725
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2357.4,
+    "Pvent_sou_CH": 2042.5,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 2245,
+    "Q_fou_fr_1": 126,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     15.5
+    ],
+    "rho_air_souffle": [
+     1.191
+    ],
+    "q_souCH_cond": [
+     834
+    ],
+    "q_spec_souCH": [
+     667.2
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     -5407
+    ],
+    "q_spec_repCH": [
+     -5407
+    ],
+    "theta_i_fin": [
+     28
+    ],
+    "rho_air_souffle_1": [
+     1.132
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     0.275915
+    ],
+    "q_m_sou_spec_g": [
+     0.22346566666666667
+    ],
+    "q_m_sou_cond": 0.275915,
+    "q_m_sou_spec": 0.22346566666666667,
+    "q_m_sou_plein_g": [
+     0.275915
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.8304459849797805
+    ],
+    "q_m_rep_spec_g": [
+     -1.8304459849797805
+    ],
+    "Pvent_rep": 2357.4,
+    "Pvent_sou": 2042.5
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2187175043327556
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 882.2,
+    "Pvent_sou_CH": 2891.8,
+    "Q_req_tot_ar_ch_1": 4143,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -2207,
+     0
+    ],
+    "theta_i_moy": [
+     22.2,
+     22.1
+    ],
+    "rho_air_souffle": [
+     1.207,
+     1.149
+    ],
+    "q_souCH_cond": [
+     7846,
+     4265
+    ],
+    "q_spec_souCH": [
+     6276.8,
+     4137.05
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     -3584,
+     0
+    ],
+    "q_spec_repCH": [
+     -3584,
+     0
+    ],
+    "theta_i_fin": [
+     17.8,
+     21.6
+    ],
+    "rho_air_souffle_1": [
+     1.224,
+     1.153
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.6305894444444444,
+     1.3612458333333333
+    ],
+    "q_m_sou_spec_g": [
+     2.0970614444444444,
+     1.3202662916666668
+    ],
+    "q_m_sou_cond": 3.9918352777777777,
+    "q_m_sou_spec": 3.417327736111111,
+    "q_m_sou_plein_g": [
+     2.6305894444444444,
+     1.3612458333333333
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.1857633242999097,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -1.1857633242999097,
+     0
+    ],
+    "Pvent_rep": 882.2,
+    "Pvent_sou": 2891.8
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1910569105691058,
+     1.1914605218569976
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1597.7,
+    "Pvent_sou_CH": 762.3,
+    "Q_req_tot_ar_ch_1": 10001,
+    "Q_fou_ch_1": 2735,
+    "Q_req_tot_ar_fr_1": 13565,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     28.1
+    ],
+    "rho_air_souffle": [
+     1.17
+    ],
+    "q_souCH_cond": [
+     4738
+    ],
+    "q_spec_souCH": [
+     4738
+    ],
+    "q_souZN_cond": [
+     4738
+    ],
+    "q_repCH_cond": [
+     -7158
+    ],
+    "q_spec_repCH": [
+     -6871.68
+    ],
+    "theta_i_fin": [
+     27.9
+    ],
+    "rho_air_souffle_1": [
+     1.203
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 1,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.53985
+    ],
+    "q_m_sou_spec_g": [
+     1.53985
+    ],
+    "q_m_sou_cond": 1.53985,
+    "q_m_sou_spec": 1.53985,
+    "q_m_sou_plein_g": [
+     1.53985
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.3218133510461643
+    ],
+    "q_m_rep_spec_g": [
+     -2.2288790871711224
+    ],
+    "Pvent_rep": 1597.7,
+    "Pvent_sou": 762.3
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.167718365991365
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "0",
+    "Is_froid": "0",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 125.9,
+    "Pvent_sou_CH": 866.5,
+    "Q_req_tot_ar_ch_1": 18915,
+    "Q_fou_ch_1": 18915,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     7488,
+     3565,
+     4661
+    ],
+    "Q_sys_fr": [
+     -5738,
+     0,
+     -2613
+    ],
+    "theta_i_moy": [
+     19.5,
+     28.7,
+     27.5
+    ],
+    "rho_air_souffle": [
+     1.22,
+     1.216,
+     1.254
+    ],
+    "q_souCH_cond": [
+     0,
+     0,
+     2121
+    ],
+    "q_spec_souCH": [
+     0,
+     0,
+     2121
+    ],
+    "q_souZN_cond": [
+     0,
+     0,
+     2121
+    ],
+    "q_repCH_cond": [
+     0,
+     -7490,
+     -4350
+    ],
+    "q_spec_repCH": [
+     0,
+     -5992,
+     -3480
+    ],
+    "theta_i_fin": [
+     25.4,
+     29.8,
+     29.7
+    ],
+    "rho_air_souffle_1": [
+     1.201,
+     1.193,
+     1.242
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0,
+     0.738815
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0,
+     0.738815
+    ],
+    "q_m_sou_cond": 0.738815,
+    "q_m_sou_spec": 0.738815,
+    "q_m_sou_plein_g": [
+     0,
+     0,
+     0.738815
+    ],
+    "neutre_g": [
+     1,
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -2.4246713070378965,
+     -1.413810316139767
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -1.9414986958533962,
+     -1.1331033455418154
+    ],
+    "Pvent_rep": 125.9,
+    "Pvent_sou": 866.5
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.202051282051282,
+     1.1653960888299635,
+     1.1700499168053244
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 1374.3,
+    "Pvent_sou_CH": 1415.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     7444,
+     1722
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     14.6,
+     26.3
+    ],
+    "rho_air_souffle": [
+     1.193,
+     1.223
+    ],
+    "q_souCH_cond": [
+     0,
+     6526
+    ],
+    "q_spec_souCH": [
+     0,
+     6330.22
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     -4884,
+     0
+    ],
+    "q_spec_repCH": [
+     -4688.64,
+     0
+    ],
+    "theta_i_fin": [
+     22.4,
+     27
+    ],
+    "rho_air_souffle_1": [
+     1.159,
+     1.188
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     2.2170272222222223
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     2.1524198222222224
+    ],
+    "q_m_sou_cond": 2.2170272222222223,
+    "q_m_sou_spec": 2.1524198222222224,
+    "q_m_sou_plein_g": [
+     0,
+     2.2170272222222223
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.6585674547983311,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -1.5939765272424746,
+     0
+    ],
+    "Pvent_rep": 1374.3,
+    "Pvent_sou": 1415.4
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.2225312934631432,
+     1.174741062479118
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 1,
+    "Pvent_rep_CH": 2084,
+    "Pvent_sou_CH": 1203,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     27
+    ],
+    "Q_sys_fr": [
+     -6248,
+     -3751
+    ],
+    "theta_i_moy": [
+     15.9,
+     23.3
+    ],
+    "rho_air_souffle": [
+     1.191,
+     1.222
+    ],
+    "q_souCH_cond": [
+     7307,
+     0
+    ],
+    "q_spec_souCH": [
+     5845.6,
+     0
+    ],
+    "q_souZN_cond": [
+     2435,
+     0
+    ],
+    "q_repCH_cond": [
+     -1820,
+     -6036
+    ],
+    "q_spec_repCH": [
+     -1820,
+     -5794.56
+    ],
+    "theta_i_fin": [
+     28,
+     14.7
+    ],
+    "rho_air_souffle_1": [
+     1.164,
+     1.255
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.4173991666666668,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     1.9448798333333333,
+     0
+    ],
+    "q_m_sou_cond": 2.4173991666666668,
+    "q_m_sou_spec": 1.9448798333333333,
+    "q_m_sou_plein_g": [
+     2.4173991666666668,
+     0
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.6152763355255567,
+     -1.9895916301046237
+    ],
+    "q_m_rep_spec_g": [
+     -0.6152763355255567,
+     -1.9076290301741405
+    ],
+    "Pvent_rep": 2084,
+    "Pvent_sou": 1203
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.217030114226376,
+     1.1866351670604118
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2481.2,
+    "Pvent_sou_CH": 1913.3,
+    "Q_req_tot_ar_ch_1": 4068,
+    "Q_fou_ch_1": 4068,
+    "Q_req_tot_ar_fr_1": 8648,
+    "Q_fou_fr_1": 8648,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     27.8,
+     15.9
+    ],
+    "rho_air_souffle": [
+     1.276,
+     1.234
+    ],
+    "q_souCH_cond": [
+     0,
+     4153
+    ],
+    "q_spec_souCH": [
+     0,
+     4153
+    ],
+    "q_souZN_cond": [
+     0,
+     1384
+    ],
+    "q_repCH_cond": [
+     0,
+     0
+    ],
+    "q_spec_repCH": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     17.3,
+     20.6
+    ],
+    "rho_air_souffle_1": [
+     1.152,
+     1.147
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     1.423556111111111
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     1.423556111111111
+    ],
+    "q_m_sou_cond": 1.423556111111111,
+    "q_m_sou_spec": 1.423556111111111,
+    "q_m_sou_plein_g": [
+     0,
+     1.423556111111111
+    ],
+    "neutre_g": [
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     0
+    ],
+    "Pvent_rep": 2481.2,
+    "Pvent_sou": 1913.3
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1688829787234043,
+     1.217030114226376
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "0",
+    "Is_froid": "0",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 991.9,
+    "Pvent_sou_CH": 2963,
+    "Q_req_tot_ar_ch_1": 4688,
+    "Q_fou_ch_1": 2096,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -1583
+    ],
+    "theta_i_moy": [
+     29.5
+    ],
+    "rho_air_souffle": [
+     1.18
+    ],
+    "q_souCH_cond": [
+     0
+    ],
+    "q_spec_souCH": [
+     0
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     -5351
+    ],
+    "q_spec_repCH": [
+     -5136.96
+    ],
+    "theta_i_fin": [
+     27.1
+    ],
+    "rho_air_souffle_1": [
+     1.195
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_sou_plein_g": [
+     0
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.727650688705234
+    ],
+    "q_m_rep_spec_g": [
+     -1.6579919971579722
+    ],
+    "Pvent_rep": 991.9,
+    "Pvent_sou": 2963
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.1623140495867768
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2310.6,
+    "Pvent_sou_CH": 1336.6,
+    "Q_req_tot_ar_ch_1": 17825,
+    "Q_fou_ch_1": 17825,
+    "Q_req_tot_ar_fr_1": 16903,
+    "Q_fou_fr_1": 16903,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -8261
+    ],
+    "theta_i_moy": [
+     14.8
+    ],
+    "rho_air_souffle": [
+     1.133
+    ],
+    "q_souCH_cond": [
+     1599
+    ],
+    "q_spec_souCH": [
+     1551.03
+    ],
+    "q_souZN_cond": [
+     1599
+    ],
+    "q_repCH_cond": [
+     -7433
+    ],
+    "q_spec_repCH": [
+     -7135.68
+    ],
+    "theta_i_fin": [
+     30
+    ],
+    "rho_air_souffle_1": [
+     1.175
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.5032408333333334
+    ],
+    "q_m_sou_spec_g": [
+     0.48758395833333334
+    ],
+    "q_m_sou_cond": 0.5032408333333334,
+    "q_m_sou_spec": 0.48758395833333334,
+    "q_m_sou_plein_g": [
+     0.5032408333333334
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.5224334028260365
+    ],
+    "q_m_rep_spec_g": [
+     -2.4265975832440785
+    ],
+    "Pvent_rep": 2310.6,
+    "Pvent_sou": 1336.6
+   },
+   "intermediate": {
+    "permis": 0,
+    "rho_i_moy": [
+     1.221681723419041
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 593.2,
+    "Pvent_sou_CH": 2714.2,
+    "Q_req_tot_ar_ch_1": 14794,
+    "Q_fou_ch_1": 7358,
+    "Q_req_tot_ar_fr_1": 18174,
+    "Q_fou_fr_1": 18174,
+    "Q_sys_ch": [
+     1988
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     17.7
+    ],
+    "rho_air_souffle": [
+     1.246
+    ],
+    "q_souCH_cond": [
+     5699
+    ],
+    "q_spec_souCH": [
+     5528.03
+    ],
+    "q_souZN_cond": [
+     5699
+    ],
+    "q_repCH_cond": [
+     -320
+    ],
+    "q_spec_repCH": [
+     -307.2
+    ],
+    "theta_i_fin": [
+     27.5
+    ],
+    "rho_air_souffle_1": [
+     1.271
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.9724872222222223
+    ],
+    "q_m_sou_spec_g": [
+     1.912125313888889
+    ],
+    "q_m_sou_cond": 1.9724872222222223,
+    "q_m_sou_spec": 1.912125313888889,
+    "q_m_sou_plein_g": [
+     1.9724872222222223
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.10751060658181401
+    ],
+    "q_m_rep_spec_g": [
+     -0.10335042909983952
+    ],
+    "Pvent_rep": 593.2,
+    "Pvent_sou": 2714.2
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2094943240454077
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1587.9,
+    "Pvent_sou_CH": 1919.5,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 1654,
+    "Q_fou_fr_1": 1055,
+    "Q_sys_ch": [
+     0,
+     0,
+     3864
+    ],
+    "Q_sys_fr": [
+     -1985,
+     -2448,
+     -561
+    ],
+    "theta_i_moy": [
+     26.3,
+     15,
+     26
+    ],
+    "rho_air_souffle": [
+     1.154,
+     1.255,
+     1.163
+    ],
+    "q_souCH_cond": [
+     3561,
+     7664,
+     6931
+    ],
+    "q_spec_souCH": [
+     3454.17,
+     7434.08,
+     6723.07
+    ],
+    "q_souZN_cond": [
+     3561,
+     0,
+     6931
+    ],
+    "q_repCH_cond": [
+     -4416,
+     0,
+     -8616
+    ],
+    "q_spec_repCH": [
+     -3532.8,
+     0,
+     -8271.36
+    ],
+    "theta_i_fin": [
+     18.1,
+     21.4,
+     24.4
+    ],
+    "rho_air_souffle_1": [
+     1.258,
+     1.273,
+     1.12
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     1.1414983333333333,
+     2.6717555555555554,
+     2.2390980555555555
+    ],
+    "q_m_sou_spec_g": [
+     1.1041671833333333,
+     2.590453288888889,
+     2.174408722222222
+    ],
+    "q_m_sou_cond": 6.052351944444444,
+    "q_m_sou_spec": 5.869029194444445,
+    "q_m_sou_plein_g": [
+     1.1414983333333333,
+     2.6717555555555554,
+     2.2390980555555555
+    ],
+    "neutre_g": [
+     1,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.441015703307718,
+     0,
+     -2.8143678929765885
+    ],
+    "q_m_rep_spec_g": [
+     -1.1446941643176802,
+     0,
+     -2.7011875298293124
+    ],
+    "Pvent_rep": 1587.9,
+    "Pvent_sou": 1919.5
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.174741062479118,
+     1.2208333333333334,
+     1.1759197324414716
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1031.8,
+    "Pvent_sou_CH": 1880.3,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 9391,
+    "Q_fou_fr_1": 9391,
+    "Q_sys_ch": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     -1215
+    ],
+    "theta_i_moy": [
+     22,
+     17.9,
+     15.5
+    ],
+    "rho_air_souffle": [
+     1.131,
+     1.279,
+     1.274
+    ],
+    "q_souCH_cond": [
+     4725,
+     0,
+     741
+    ],
+    "q_spec_souCH": [
+     4583.25,
+     0,
+     741
+    ],
+    "q_souZN_cond": [
+     0,
+     0,
+     247
+    ],
+    "q_repCH_cond": [
+     -4230,
+     -1360,
+     -2367
+    ],
+    "q_spec_repCH": [
+     -4230,
+     -1360,
+     -1893.6
+    ],
+    "theta_i_fin": [
+     15.2,
+     19.8,
+     27.5
+    ],
+    "rho_air_souffle_1": [
+     1.274,
+     1.129,
+     1.221
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.4844375,
+     0,
+     0.26223166666666664
+    ],
+    "q_m_sou_spec_g": [
+     1.43427375,
+     0,
+     0.26223166666666664
+    ],
+    "q_m_sou_cond": 1.7466691666666667,
+    "q_m_sou_spec": 1.6965054166666667,
+    "q_m_sou_plein_g": [
+     1.4844375,
+     0,
+     0.26223166666666664
+    ],
+    "neutre_g": [
+     0,
+     1,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     -1.4004406779661016,
+     -0.45660593560215423,
+     -0.8013067590987868
+    ],
+    "q_m_rep_spec_g": [
+     -1.4004406779661016,
+     -0.45660593560215423,
+     -0.6474451950388866
+    ],
+    "Pvent_rep": 1031.8,
+    "Pvent_sou": 1880.3
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.191864406779661,
+     1.2086627707115847,
+     1.2187175043327556
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 32.9,
+    "Pvent_sou_CH": 2144,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 11505,
+    "Q_fou_fr_1": 11505,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     14.3
+    ],
+    "rho_air_souffle": [
+     1.229
+    ],
+    "q_souCH_cond": [
+     5333
+    ],
+    "q_spec_souCH": [
+     5333
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     0
+    ],
+    "q_spec_repCH": [
+     0
+    ],
+    "theta_i_fin": [
+     29.6
+    ],
+    "rho_air_souffle_1": [
+     1.168
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     1.8206269444444445
+    ],
+    "q_m_sou_spec_g": [
+     1.8206269444444445
+    ],
+    "q_m_sou_cond": 1.8206269444444445,
+    "q_m_sou_spec": 1.8206269444444445,
+    "q_m_sou_plein_g": [
+     1.8206269444444445
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "Pvent_rep": 32.9,
+    "Pvent_sou": 2144
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.223807866341803
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 699.5,
+    "Pvent_sou_CH": 1902,
+    "Q_req_tot_ar_ch_1": 14615,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     6127
+    ],
+    "Q_sys_fr": [
+     -7141
+    ],
+    "theta_i_moy": [
+     28.4
+    ],
+    "rho_air_souffle": [
+     1.271
+    ],
+    "q_souCH_cond": [
+     0
+    ],
+    "q_spec_souCH": [
+     0
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     -619
+    ],
+    "q_spec_repCH": [
+     -594.24
+    ],
+    "theta_i_fin": [
+     17.8
+    ],
+    "rho_air_souffle_1": [
+     1.26
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 1,
+    "isreport_ch": 1,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_sou_plein_g": [
+     0
+    ],
+    "neutre_g": [
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -0.20058283565582835
+    ],
+    "q_m_rep_spec_g": [
+     -0.19226706307444366
+    ],
+    "Pvent_rep": 699.5,
+    "Pvent_sou": 1902
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1665560716655607
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1136.9,
+    "Pvent_sou_CH": 1809.7,
+    "Q_req_tot_ar_ch_1": 8758,
+    "Q_fou_ch_1": 8758,
+    "Q_req_tot_ar_fr_1": 15600,
+    "Q_fou_fr_1": 8260,
+    "Q_sys_ch": [
+     5649,
+     1934
+    ],
+    "Q_sys_fr": [
+     -814,
+     -8006
+    ],
+    "theta_i_moy": [
+     16.5,
+     26
+    ],
+    "rho_air_souffle": [
+     1.234,
+     1.17
+    ],
+    "q_souCH_cond": [
+     8140,
+     4762
+    ],
+    "q_spec_souCH": [
+     8140,
+     4619.14
+    ],
+    "q_souZN_cond": [
+     2713,
+     4762
+    ],
+    "q_repCH_cond": [
+     -6046,
+     0
+    ],
+    "q_spec_repCH": [
+     -6046,
+     0
+    ],
+    "theta_i_fin": [
+     20.7,
+     22.1
+    ],
+    "rho_air_souffle_1": [
+     1.204,
+     1.18
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 1,
+    "q_m_sou_cond_g": [
+     2.790211111111111,
+     1.54765
+    ],
+    "q_m_sou_spec_g": [
+     2.790211111111111,
+     1.5008236666666666
+    ],
+    "q_m_sou_cond": 4.337861111111111,
+    "q_m_sou_spec": 4.291034777777778,
+    "q_m_sou_plein_g": [
+     2.790211111111111,
+     1.54765
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.039698330454807,
+     0
+    ],
+    "q_m_rep_spec_g": [
+     -2.039698330454807,
+     0
+    ],
+    "Pvent_rep": 1136.9,
+    "Pvent_sou": 1809.7
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2145077720207254,
+     1.1759197324414716
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 987.7,
+    "Pvent_sou_CH": 1417.1,
+    "Q_req_tot_ar_ch_1": 11294,
+    "Q_fou_ch_1": 11294,
+    "Q_req_tot_ar_fr_1": 18024,
+    "Q_fou_fr_1": 18024,
+    "Q_sys_ch": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     26.3,
+     24.6,
+     18.9
+    ],
+    "rho_air_souffle": [
+     1.259,
+     1.241,
+     1.258
+    ],
+    "q_souCH_cond": [
+     6078,
+     459,
+     0
+    ],
+    "q_spec_souCH": [
+     6078,
+     445.23,
+     0
+    ],
+    "q_souZN_cond": [
+     0,
+     153,
+     0
+    ],
+    "q_repCH_cond": [
+     -7270,
+     -1737,
+     -1973
+    ],
+    "q_spec_repCH": [
+     -5816,
+     -1737,
+     -1973
+    ],
+    "theta_i_fin": [
+     29.2,
+     28.1,
+     24
+    ],
+    "rho_air_souffle_1": [
+     1.236,
+     1.132,
+     1.242
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.1256116666666665,
+     0.1582275,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     2.1256116666666665,
+     0.1538976,
+     0
+    ],
+    "q_m_sou_cond": 2.2838391666666666,
+    "q_m_sou_spec": 2.2795092666666665,
+    "q_m_sou_plein_g": [
+     2.1256116666666665,
+     0.1582275,
+     0
+    ],
+    "neutre_g": [
+     0,
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.372324312284219,
+     -0.5700504032258065,
+     -0.6601450268356743
+    ],
+    "q_m_rep_spec_g": [
+     -1.9024125540667027,
+     -0.5700504032258065,
+     -0.6601450268356743
+    ],
+    "Pvent_rep": 987.7,
+    "Pvent_sou": 1417.1
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.174741062479118,
+     1.1814516129032258,
+     1.2045220966084276
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 465.8,
+    "Pvent_sou_CH": 1249.6,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0,
+     6971
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     29.3,
+     22.7,
+     15.7
+    ],
+    "rho_air_souffle": [
+     1.18,
+     1.173,
+     1.231
+    ],
+    "q_souCH_cond": [
+     0,
+     8089,
+     2674
+    ],
+    "q_spec_souCH": [
+     0,
+     6471.2,
+     2593.78
+    ],
+    "q_souZN_cond": [
+     0,
+     0,
+     891
+    ],
+    "q_repCH_cond": [
+     0,
+     -1021,
+     -3122
+    ],
+    "q_spec_repCH": [
+     0,
+     -980.16,
+     -3122
+    ],
+    "theta_i_fin": [
+     25.9,
+     15.7,
+     22.6
+    ],
+    "rho_air_souffle_1": [
+     1.24,
+     1.207,
+     1.211
+    ]
+   },
+   "expect": {
+    "chauffe": 1,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     2.6356658333333334,
+     0.9143594444444444
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     2.0932534444444446,
+     0.8873743277777778
+    ],
+    "q_m_sou_cond": 3.550025277777778,
+    "q_m_sou_spec": 2.9806277722222223,
+    "q_m_sou_plein_g": [
+     0,
+     2.6356658333333334,
+     0.9143594444444444
+    ],
+    "neutre_g": [
+     1,
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.33722579190621127,
+     -1.056166724396721
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.3234096967670818,
+     -1.056166724396721
+    ],
+    "Pvent_rep": 465.8,
+    "Pvent_sou": 1249.6
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.1630830301025472,
+     1.1890429489347312,
+     1.2178732248008313
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1955.8,
+    "Pvent_sou_CH": 29.8,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     226
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "theta_i_moy": [
+     15.4
+    ],
+    "rho_air_souffle": [
+     1.188
+    ],
+    "q_souCH_cond": [
+     7645
+    ],
+    "q_spec_souCH": [
+     7415.65
+    ],
+    "q_souZN_cond": [
+     0
+    ],
+    "q_repCH_cond": [
+     0
+    ],
+    "q_spec_repCH": [
+     0
+    ],
+    "theta_i_fin": [
+     16.7
+    ],
+    "rho_air_souffle_1": [
+     1.235
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.52285
+    ],
+    "q_m_sou_spec_g": [
+     2.4441702083333334
+    ],
+    "q_m_sou_cond": 2.52285,
+    "q_m_sou_spec": 2.4441702083333334,
+    "q_m_sou_plein_g": [
+     2.52285
+    ],
+    "neutre_g": [
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0
+    ],
+    "q_m_rep_spec_g": [
+     0
+    ],
+    "Pvent_rep": 1955.8,
+    "Pvent_sou": 29.8
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.219140083217753
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "direct",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 1495.8,
+    "Pvent_sou_CH": 2718.8,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     15.3,
+     15.5
+    ],
+    "rho_air_souffle": [
+     1.216,
+     1.166
+    ],
+    "q_souCH_cond": [
+     7289,
+     7980
+    ],
+    "q_spec_souCH": [
+     7070.33,
+     6384
+    ],
+    "q_souZN_cond": [
+     0,
+     2660
+    ],
+    "q_repCH_cond": [
+     0,
+     -3746
+    ],
+    "q_spec_repCH": [
+     0,
+     -3596.16
+    ],
+    "theta_i_fin": [
+     21.1,
+     29.4
+    ],
+    "rho_air_souffle_1": [
+     1.213,
+     1.145
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     2.4620622222222224,
+     2.584633333333333
+    ],
+    "q_m_sou_spec_g": [
+     2.3883825805555556,
+     2.0770166666666667
+    ],
+    "q_m_sou_cond": 5.046695555555556,
+    "q_m_sou_spec": 4.465399247222222,
+    "q_m_sou_plein_g": [
+     2.4620622222222224,
+     2.584633333333333
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -1.2681432697862507
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -1.2197491780754923
+    ],
+    "Pvent_rep": 1495.8,
+    "Pvent_sou": 2718.8
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2195629552549427,
+     1.2187175043327556
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "0",
+    "Is_froid": "1",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 368.4,
+    "Pvent_sou_CH": 913.4,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "theta_i_moy": [
+     19.6,
+     26.5
+    ],
+    "rho_air_souffle": [
+     1.219,
+     1.199
+    ],
+    "q_souCH_cond": [
+     2153,
+     7132
+    ],
+    "q_spec_souCH": [
+     2088.41,
+     6918.04
+    ],
+    "q_souZN_cond": [
+     0,
+     2377
+    ],
+    "q_repCH_cond": [
+     0,
+     -1449
+    ],
+    "q_spec_repCH": [
+     0,
+     -1391.04
+    ],
+    "theta_i_fin": [
+     14.8,
+     27.6
+    ],
+    "rho_air_souffle_1": [
+     1.188,
+     1.222
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.7290297222222222,
+     2.3753522222222223
+    ],
+    "q_m_sou_spec_g": [
+     0.7077150222222223,
+     2.302724688888889
+    ],
+    "q_m_sou_cond": 3.1043819444444445,
+    "q_m_sou_spec": 3.010439711111111,
+    "q_m_sou_plein_g": [
+     0.7290297222222222,
+     2.3753522222222223
+    ],
+    "neutre_g": [
+     0,
+     0
+    ],
+    "q_m_rep_cond_g": [
+     0,
+     -0.47251752921535894
+    ],
+    "q_m_rep_spec_g": [
+     0,
+     -0.45368599228921125
+    ],
+    "Pvent_rep": 368.4,
+    "Pvent_sou": 913.4
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2016404647983596,
+     1.1739565943238732
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "indirect",
+    "Is_chaud": "1",
+    "Is_froid": "0",
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2856,
+    "Pvent_sou_CH": 147.6,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -6592,
+     -7370
+    ],
+    "theta_i_moy": [
+     15.7,
+     19.2
+    ],
+    "rho_air_souffle": [
+     1.212,
+     1.277
+    ],
+    "q_souCH_cond": [
+     1604,
+     2541
+    ],
+    "q_spec_souCH": [
+     1555.88,
+     2464.77
+    ],
+    "q_souZN_cond": [
+     0,
+     2541
+    ],
+    "q_repCH_cond": [
+     -8079,
+     -6064
+    ],
+    "q_spec_repCH": [
+     -6463.2,
+     -4851.2
+    ],
+    "theta_i_fin": [
+     21.9,
+     17.1
+    ],
+    "rho_air_souffle_1": [
+     1.12,
+     1.122
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 0,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0.5400133333333333,
+     0.9013491666666666
+    ],
+    "q_m_sou_spec_g": [
+     0.5250426666666667,
+     0.8775908166666667
+    ],
+    "q_m_sou_cond": 1.4413625,
+    "q_m_sou_spec": 1.4026334833333334,
+    "q_m_sou_plein_g": [
+     0.5400133333333333,
+     0.9013491666666666
+    ],
+    "neutre_g": [
+     0,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -2.7331104953238654,
+     -2.0268674423910564
+    ],
+    "q_m_rep_spec_g": [
+     -2.1979806207901254,
+     -1.6185595026001796
+    ],
+    "Pvent_rep": 2856,
+    "Pvent_sou": 147.6
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.2178732248008313,
+     1.2032854209445585
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "type_ete": "none",
+    "Is_chaud": "1",
+    "Is_froid": "1",
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "i_rafnoc_active": 0,
+    "Pvent_rep_CH": 2393.3,
+    "Pvent_sou_CH": 706.3,
+    "Q_req_tot_ar_ch_1": 0,
+    "Q_fou_ch_1": 0,
+    "Q_req_tot_ar_fr_1": 0,
+    "Q_fou_fr_1": 0,
+    "Q_sys_ch": [
+     0,
+     8779
+    ],
+    "Q_sys_fr": [
+     0,
+     -8160
+    ],
+    "theta_i_moy": [
+     14.8,
+     18.9
+    ],
+    "rho_air_souffle": [
+     1.215,
+     1.186
+    ],
+    "q_souCH_cond": [
+     0,
+     0
+    ],
+    "q_spec_souCH": [
+     0,
+     0
+    ],
+    "q_souZN_cond": [
+     0,
+     0
+    ],
+    "q_repCH_cond": [
+     -3496,
+     -5693
+    ],
+    "q_spec_repCH": [
+     -3356.16,
+     -4554.4
+    ],
+    "theta_i_fin": [
+     28.2,
+     15.7
+    ],
+    "rho_air_souffle_1": [
+     1.167,
+     1.272
+    ]
+   },
+   "expect": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "isreport_ch": 0,
+    "isreport_fr": 0,
+    "q_m_sou_cond_g": [
+     0,
+     0
+    ],
+    "q_m_sou_spec_g": [
+     0,
+     0
+    ],
+    "q_m_sou_cond": 0,
+    "q_m_sou_spec": 0,
+    "q_m_sou_plein_g": [
+     0,
+     0
+    ],
+    "neutre_g": [
+     1,
+     1
+    ],
+    "q_m_rep_cond_g": [
+     -1.186388695853602,
+     -1.9048178599977161
+    ],
+    "q_m_rep_spec_g": [
+     -1.1410443842112825,
+     -1.5196316228426532
+    ],
+    "Pvent_rep": 2393.3,
+    "Pvent_sou": 706.3
+   },
+   "intermediate": {
+    "permis": 1,
+    "rho_i_moy": [
+     1.221681723419041,
+     1.2045220966084276
+    ]
+   }
+  }
+ ]
+}

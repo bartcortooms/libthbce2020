@@ -36,6 +36,7 @@ state:
     from: [heat-pump-in-an-hour.phi_rejet, heat-moved-between-rooms.phi_rejet_ecart, gas-absorption-heat-pump-in-an-hour.phi_rejet]
     take: all
     collect: { sum: run }
+    only_with: machine-on-this-source
     meaning: 'heat that the machine gave to the source in the hour before, for all its services together, with phi_rejet_ecart if heat-moved-between-rooms runs for it (Eq. 1338, p. 821, in Wh for the hour, the same number). Positive when it cools rooms, negative if it heats. Table 243 (pp. 914 and 917) describes it for captured water only, but Eq. 1452 needs it for a tower too'
     initial: { is: 0, because: 'The note on p. 922 says so for the first hour of a season, for ground water. With 0 for all, Eq. 1452 divides by nominal power' }
 

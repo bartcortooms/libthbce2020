@@ -1,6 +1,6 @@
 {
  "component": "window-heat-and-light",
- "version": "0.1.4",
+ "version": "0.1.6",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -2107,7 +2107,7 @@
    }
   },
   {
-   "id": "glare-protection-alone",
+   "id": "refused-glare-protection-alone",
    "origin": "evaluator",
    "given": {
     "A_b": 2,
@@ -2154,33 +2154,7 @@
     "Tld_ap_ref": 0.15,
     "Tlid_ap_ref": 0.1
    },
-   "expect": {
-    "Rprot": 0,
-    "H_ges_b": 2.6,
-    "F_s1_b": 440,
-    "F_s2_b": 55,
-    "F_s3_b": 0,
-    "F_tvc_b": 0,
-    "Flt1_b": 12000,
-    "Flt2_b": 11580,
-    "Flt3_b": 1500
-   },
-   "intermediate": {
-    "I_sr_b": 550,
-    "U_sp": 1.3,
-    "U_ap": 1.1,
-    "R_part": 0,
-    "R_rest": 0,
-    "Tlii_sp": 0.5,
-    "Tld_sp": 0.5,
-    "Tlii_ap_dir": 0.05,
-    "Tlii_ap_ref": 0.05,
-    "Tl_behind_2": 0.1,
-    "Tl_behind_2_diffused": 0.1,
-    "Tlii2": 0,
-    "share_2": 0.7,
-    "share_bare": 0.3
-   }
+   "expect": "refused"
   },
   {
    "id": "absent-glare-protection-ignores-its-ratio",

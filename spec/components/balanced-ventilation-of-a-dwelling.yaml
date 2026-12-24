@@ -1,6 +1,6 @@
 id: balanced-ventilation-of-a-dwelling
 title: Air that a heat-recovery unit blows into a dwelling
-version: 0.1.8
+version: 0.1.11
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -23,7 +23,7 @@ how_to_use: >
   W_aux_v_gr is the electricity of ventilation of each group (Eq. 570). Do not count W_vent and W_ech as well: they are its parts. The heat of the fans is already in the temperatures.
   T_air_extrait and q_m_air_extrait serve a heat pump that works on the air that leaves the unit. Without one they change nothing. If the heat pump stands in the unit and warms the fresh air, run balanced-ventilation-with-a-heat-pump after the demand of the hour is known. Its results then replace these, and it takes theta_souf2 and delta_bypass. If the unit recirculates air of the rooms, balanced-ventilation-with-recirculated-air follows, which takes epsilon.
   Sheets 6.1 and 6.5 also give Hvent (Eqs. 382 and 655). Sheet 6.3 has no formula for it, so this component does not give it.
-  Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct or a ground water loop (the components ground-duct and ground-water-loop give their air), and an exchanger described by its UA value (Eqs. 499 to 505).
+  Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct or a ground water loop, an exchanger described by its UA value (Eqs. 499 to 505), and buildings other than homes. For a unit with any of these take the chain of flows-of-a-balanced-ventilation-unit, stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit and supply-ducts-of-an-air-unit. It gives the results of this component where both can be used.
 
 indexes:
   group: { meaning: a group of rooms that the unit serves }
@@ -60,14 +60,14 @@ inputs:
   R_rep: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the extract ducts outside the heated volume (Table 61, p. 344). We saw no default value' }
   R_sou: { unit: m**2*K/W, per: group, meaning: the same for the supply ducts }
   Dugd: { unit: h, per: terminal, meaning: 'hours per week at the high flow (Table 61, p. 344). Give one list: Dugd of both runs of balanced-ventilation-flows, for every group' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. With a water loop in the ground also 1 while its pump runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   Pvent_base_rep: { unit: W, meaning: 'electric power of the extract fan at the normal flow (Table 61, p. 344). See the reading flow-of-the-fan-power' }
   Pvent_pointe_rep: { unit: W, meaning: the same at the high flow }
   Pvent_base_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: 'electric power of the supply fan at the normal flow. In the assembly ALLIANCE, with a heat exchanger in the flue of a stove, it is 10 % higher (p. 1421)' }
   Pvent_pointe_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: the same at the high flow }
   P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
-  epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the normal flow of the dwelling (p. 360): see the reading flow-of-the-efficiency. 0 if there is no exchanger' }
+  epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the flows of « la zone neutre en occupation » (p. 360), which we take as the weekly mean flow of the dwelling: see the reading flow-of-the-efficiency. 0 if there is no exchanger' }
   statut_echangeur: { unit: choice, one_of: [declared, justified, certified], meaning: 'what supports that value. Printed idstatut_echangeur 0, 1 and 2. declared if nothing is known (Table 61, p. 346)' }
   P_ech: { unit: W, meaning: 'electric power of the exchanger, for the motor of a rotary one (Table 61, p. 346). Give 0 for plates, and also without an exchanger: Eq. 496 then has no electricity, but epsilon_saisi does not switch it off here' }
   theta_s_ech_rep_LIM: { unit: degC, meaning: 'lowest temperature allowed for the stale air behind the exchanger, −10 to 10 (Table 61, p. 347). Table 62 (p. 379) has a default of 5 °C for homes, as "autres cas"' }
@@ -77,7 +77,7 @@ inputs:
   theta_int_bypass_hiver: { unit: degC, meaning: 'the bypass can open only above this indoor temperature, in the heating season (Table 61, p. 345)' }
   theta_int_bypass_ete: { unit: degC, meaning: the same in the rest of the year }
   Aut_ch: { unit: '1', from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Equation 409 (p. 363) takes the effective season Autch,eff' }
-  b_et: { unit: '1', meaning: 'how cold the place with the ducts is: 0 as warm as the group, 1 as cold as outdoors (bet, Table 61, p. 343). For a buffer space see unheated-space-factor' }
+  b_et: { unit: '1', meaning: 'how cold the place with the ducts is: 0 as warm as the group, 1 as cold as outdoors (bet, Table 61, p. 343). In a buffer space it changes with the hour: it can lie above 1 while a water heater cools the space (Eqs. 110 and 111, p. 124), and below 0 while the sun warms it. For a buffer space see unheated-space-factor' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
 
@@ -104,8 +104,8 @@ functions:
 
 equations:
   Dugd_max: { unit: h, eq: '390', page: 360, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fans run at the high flow: those of the outlet that has the most. Printed Dugd again' }
-  Pvent_sou: { unit: W, eq: '391, 458 and 779', page: '360, 372, 469', is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'power of the supply fan in this hour. Without stronger ventilation it is the mean over the week, and Eqs. 392 and 459 give the same in empty hours. See the reading power-of-the-supply-fan' }
-  Pvent_rep: { unit: W, eq: '393, 457, 458 and 779', page: '360, 372, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: 'the same for the extract fan, with Eqs. 394 and 459' }
+  Pvent_sou: { unit: W, eq: '391, 392, 458, 459 and 779', page: '360, 372, 469', is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'power of the supply fan in this hour. Without stronger ventilation it is the mean over the week, and Eqs. 392 and 459 give the same in empty hours. See the reading power-of-the-supply-fan' }
+  Pvent_rep: { unit: W, eq: '393, 394, 457 to 459 and 779', page: '360, 372, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: 'the same for the extract fan, with Eqs. 394 and 459' }
   A_cond_rep_ext: { unit: m**2, per: group, basis: 'Described without a formula in Table 61, p. 348, and on p. 360. See the reading ducts-outside', is: (1 - Ratfuitevc_rep) * A_cond_rep, meaning: area of the extract ducts outside the heated volume }
   A_cond_sou_ext: { unit: m**2, per: group, basis: The same for the supply ducts, is: (1 - Ratfuitevc_souffle) * A_cond_souffle, meaning: area of the supply ducts outside the heated volume }
   H_cond_rep_ext: { unit: W/K, per: group, eq: '395', page: 360, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that the extract ducts lose per kelvin }
@@ -183,6 +183,22 @@ equations:
 outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, rho_air_souffle, W_vent, W_ech, W_aux_v_gr, T_air_extrait, omega_extr1, q_m_air_extrait, theta_souf2, delta_bypass, epsilon]
 
 readings:
+  powers-of-the-supply-fan:
+    kind: contradiction
+    question: From which powers is the mean power of the supply fan made, its own or those of the extract fan?
+    where: 'Eq. 391, p. 360, against the second line of Eq. 3185, p. 1717, for a unit with a heat pump'
+    options:
+      its-own:
+        says: Its own, at the normal and at the high flow.
+      of-the-extract-fan:
+        says: 'Those of the extract fan, as the sheet on units with a heat pump prints. For such a unit only.'
+        sets:
+          Pvent_sou: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week
+    chosen: its-own
+    because: >
+      Both equations name the power of the supply fan on the left. Eq. 391 makes it from the powers of that fan, and so does Eq. 3221 (p. 1723) for the same unit when it heats or cools. Eq. 3185 has the same right side in both of its lines, for the extract fan and for the supply fan.
+      As printed there, nothing would use the two powers of the supply fan. Against it, that print is clear, can be calculated, and is the one for a unit with a heat pump. With 40 W for the supply fan and 30 W for the other, it gives 10 W less.
+    status: No official answer known.
   frost-without-a-coil:
     kind: contradiction
     question: Does the exchanger stop when it could freeze and has no coil to prevent that?
@@ -198,10 +214,14 @@ readings:
         says: Yes, but only in the heating season, the only time in which the section is called.
         sets:
           epsilon: 0 if Aut_ch == 1 and theta_an < theta_e_ech_min else epsilon_echange
+      only-with-a-bypass:
+        says: Yes, but only an exchanger that has a bypass or can stop. Another one goes on in frost.
+        sets:
+          epsilon: "0 if isbypass == '1' and theta_an < theta_e_ech_min else epsilon_echange"
     chosen: stops
     because: >
       One sentence names the case: "Si Is_antigel=0 (absence de l’antigel) ou hors période de chauffage effective (Autch,eff(j)=0), on considère alors que lorsqu’un risque de givrage est identifié, l’échangeur est bypassé". Equations 509 to 511 follow from it and would have no use otherwise.
-      Against it, the title is "Prise en compte de la sécurité antigel de l’échangeur (Is_antigel = 1)", and a sentence below it says "L’algorithme n’est appelé qu’au cours de la saison de chauffage effective (Autch,eff(j)=1)". Taken literally, that sentence would leave no use for the words "hors période de chauffage" of the first.
+      Against it, the title is "Prise en compte de la sécurité antigel de l’échangeur (Is_antigel = 1)", and a sentence below it says "L’algorithme n’est appelé qu’au cours de la saison de chauffage effective (Autch,eff(j)=1)". Taken literally, that sentence would leave no use for the words "hors période de chauffage" of the first. An exchanger without a bypass cannot be passed, but Eq. 509 has no such condition, and p. 377 limits only its own section to units with a bypass.
       The choice weighs a lot in winter. With stale air at 20 °C, the default limit of 5 °C and an efficiency of 0.85, the exchanger stops below 2.4 °C outdoors. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 18), a proposal from before the text, wants the calculation to count what a unit does against frost, with the bypass of the exchanger as one of the measures. That speaks against the second option. It says nothing about the season.
     in_2012: Page 409 describes this kind of system without a coil against frost, and pp. 414 and 415 calculate it without a check for frost. For larger units p. 418 has no check either if the coil is absent. So the rule is new in 2020, and the 2012 text speaks for the second option.
     status: No official answer known.
@@ -231,6 +251,19 @@ readings:
       Equation 494 takes the temperature at the end of the previous hour. Page 358 says that the first phase uses those values.
     in_2012: Eq. 659, p. 413, gives this mean for the same rule.
     status: Read in the sheet and in the previous official text. No official answer known for 2020.
+  fresh-or-outdoor-air-for-the-bypass:
+    kind: contradiction
+    question: Which temperature must lie above the first setting of the bypass, that of the fresh air at the unit or that outdoors?
+    where: Eq. 494, p. 378, and the conditions on p. 377, against the first sentence of §6.3.3.4.6.2 on that page and θext,bypass in Table 61, p. 345
+    options:
+      fresh-air:
+        says: That of the fresh air at the unit, θan.
+      outdoor-air:
+        says: That of the outdoor air. This component has no ground duct and no ground water loop, so both are the same.
+        effect: none
+    chosen: fresh-air
+    because: Page 377 says « la température d’air neuf » in both conditions, and Eq. 494 prints θan. exchanger-of-an-air-unit, which can have a ground duct, weighs what speaks against it.
+    status: The conditions and the equation support the choice. No official answer known.
   mass-flow-of-the-group:
     kind: contradiction
     question: Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
@@ -245,14 +278,13 @@ readings:
           q_m_spec_souffle: 'max(0, q_m_sou_cond_g - 1 / s_per_h * rho_air_souffle_1 * (q_souffle_cond - q_spec_souffle))'
     chosen: sheet-5-6
     because: >
-      Equations 156 and 157 stand in the sheet of the air balance and name balanced ventilation. They print the same symbols as the balance itself. All other flows of the balance use the same densities, and the balance compares them. Against it, Figure 72 (p. 358) hands mass flows
-      from sheet 6.3 to the thermal calculation. The two differ by the reference of 19 or 20 °C, 0.3 %, by the humidity, 0.6 % at 0.01 kg/kg, and by the change of the supplied air from one hour to the next.
+      Equations 156 and 157 stand in the sheet of the air balance and name balanced ventilation. They print the same symbols as the balance itself. All other flows of the balance use the same densities, and the balance compares them. Table 21 (p. 137) gives sheet 5.6 the volume flows as inputs, and Table 61 has no mass flow to the groups among the results of sheet 6.3 (pp. 347 and 348), only among its internal variables (p. 350). Against it, the text and Figure 72 on p. 358 hand the mass flow of the supplied air from sheet 6.3 to the thermal calculation, the figure also lists it among the outputs, and p. 136 says that the mass flows of sheet 5.6 are in dry air, while its Eqs. 132 and 133 (p. 142) give the density of moist air. The two differ by the reference of 19 or 20 °C, 0.3 %, by the humidity, 0.6 % at 0.01 kg/kg, and by the change of the supplied air from one hour to the next.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: outvoted
       would_choose: sheet-6-3
-      against: 'The figure on page 358 hands the mass flows calculated in the ventilation sheet to the thermal calculation. We take those of the air balance sheet instead.'
+      against: 'The text and the figure on page 358 hand the mass flow of the supplied air, calculated in the ventilation sheet, to the thermal calculation. We take those of the air balance sheet instead.'
   reference-temperature:
     kind: contradiction
     question: At which temperature does air weigh 1.2 kg/m³?
@@ -271,7 +303,7 @@ readings:
     in_2012: Table 63, p. 408, has 20 °C in this sheet too.
     status: No official answer known.
   ducts-outside:
-    kind: gap
+    kind: wording
     question: How much of the ducts, and of their leaks, is outside the heated volume?
     where: Acond,rep,ext and Acond,souf,ext, Table 61, p. 348, and Eq. 395, p. 360. The leaks qfuites,hvc, Table 61, p. 344, and Eqs. 429 and 451, pp. 367 and 371
     options:
@@ -284,10 +316,10 @@ readings:
           A_cond_sou_ext: A_cond_souffle
     chosen: the-rest
     because: >
-      The table and p. 360 describe the areas in words, and we found no formula in this sheet. Sheet 6.5 calculates the same area for extraction as 1 − Ratfuitevc (Eq. 651, p. 408). Against it, Table 61 does not list Ratfuitevc. Sheet 6.2 has it, and its Table 60 calls it a share of ducts.
-      The leaks have no formula in either sheet. We take the flow of the fan less that of the group. Only with that value does Eq. 451 return the flow of Eq. 428. It is the same share, 1 − Ratfuitevc, of all leaks.
+      The table and p. 360 describe the areas in words, and we found no formula in this sheet. Two other sheets calculate the same area as 1 − Ratfuitevc: Eq. 651 (p. 408) for extraction, and Eq. 3186 (p. 1717) for a balanced unit with a heat pump. Against it, Table 61 does not list Ratfuitevc. Sheet 6.2 has it, and its Table 60 calls it a share of ducts.
+      The leaks have a formula in the sheet on a balanced unit with a heat pump: the share 1 − Ratfuitevc of all leaks (Eq. 3184, p. 1717). The flow of the fan less that of the group is the same number, and only with it does Eq. 451 return the flow of Eq. 428.
     in_2012: Eqs. 652 and 672, pp. 411 and 415, have this formula in the same sheet.
-    status: Read in sheet 6.5 and in the previous official text.
+    status: 'Eqs. 3184 and 3186 (p. 1717) settle it: they print these formulas « pour rappel » for a unit that is calculated by sheet 6.3.'
   group-without-air:
     kind: gap
     question: What do the equations give for a group that the unit only supplies, or only extracts from?
@@ -408,7 +440,7 @@ readings:
       would_choose: by-supplied-air
       against: 'The equation on page 386 shares the fan power over all groups that the unit serves, by the air blown in, and does not mention zones or floor area.'
   power-of-an-exchanger-in-frost:
-    kind: gap
+    kind: contradiction
     question: Does a rotary exchanger use electricity in an hour in which it stops because of frost?
     where: Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
     options:
@@ -419,13 +451,15 @@ readings:
         sets:
           W_ech: 0 if delta_bypass == 1 or theta_an < theta_e_ech_min else P_ech
     chosen: as-printed
-    because: Equation 509 changes the efficiency and Eq. 511 the heat of the coil, and neither line mentions Wech. Against it, the text says that the exchanger is bypassed, and Eq. 496 gives a bypassed exchanger no electricity. Plates use none anyway.
+    because: >
+      Equation 509 changes the efficiency and Eq. 511 the heat of the coil, and neither line mentions Wech. Against it, the text says that the exchanger is
+      bypassed, and Eq. 496 gives a bypassed exchanger no electricity. Plates use none anyway. A judge who saw only the pages chose this too, 62 % sure.
     status: No official answer known.
     doubt:
-      level: medium
-      sign: inferred-both-ways
+      level: high
+      sign: second-reader
       would_choose: nothing
-      against: 'Page 379 says that air bypasses the exchanger when it could freeze, and page 378 gives a bypassed exchanger no electricity.'
+      against: 'Page 379 says that air bypasses the exchanger when it could freeze. Page 378 gives a bypassed exchanger no electricity, and page 377 counts stopping a rotary one as a bypass.'
   sign-of-the-extracted-air:
     kind: error
     question: Is the flow of the extracted air for the heat pump negative?
@@ -470,8 +504,10 @@ readings:
         in: caller
     chosen: supplied-by-the-caller
     because: >
-      We found no first value in the sheet. The density of Eq. 564 at the temperature of the first indoor air is a natural value to supply. Its effect fades quickly, because the density of one hour only enters the next through the warming by the fan and the cooling in the ducts.
-      In an hour at 3 °C outdoors, 1.2 kg/m³ or the density of the outdoor air made 0.08 K of difference in the supplied air, and less than 0.001 K one hour later.
+      We found no first value in the sheet. The density of Eq. 564 at the temperature of the first indoor air is a natural value to supply. Its effect fades
+      quickly, because the density of one hour only enters the next through the warming by the fan and the cooling in the ducts. In an hour at 3 °C
+      outdoors, 1.2 kg/m³ or the density of the outdoor air made 0.08 K of difference in the supplied air, and less than 0.001 K one hour later. For a unit
+      with a heat pump p. 1724 starts the same density at ρref, 1.2 kg/m³. That is a good first value here too.
     status: No official answer known.
   flow-of-the-fan-power:
     kind: gap
@@ -500,28 +536,23 @@ readings:
     question: At which flow is the efficiency of the exchanger of a home entered?
     where: The sentence on the efficiency of the exchanger, p. 360, with εsaisi in Table 61, p. 346
     options:
+      weekly-mean:
+        says: At the mean flow of the week, which the calculation has in every hour (Eq. 403). No formula changes. The caller takes the efficiency at that flow.
       normal-flow:
         says: At the normal flow. No formula changes. The caller takes the efficiency at the normal flow that passes the unit.
-      weekly-mean:
-        says: At the mean flow of Eq. 403, which the calculation has in every hour. No formula changes. The caller takes the efficiency at that flow.
         effect: elsewhere
         in: caller
       high-flow:
         says: At the high flow. No formula changes. The caller takes the efficiency at that flow, where it is normally lowest.
         effect: elsewhere
         in: caller
-    chosen: normal-flow
+    chosen: weekly-mean
     because: >
-      Page 360 asks for flows that belong to « la zone neutre en occupation ». Table 61 (p. 345) uses these words for air handling units, whose neutral zone is the time without active heating or cooling. A home has no such state, only a normal and a high flow (p. 344). The normal flow comes closest: it is the flow while people are at home and nothing asks for more.
-      Against it, Eq. 498 (p. 378) uses one efficiency in every hour, and every hour has the weekly mean, which is a little higher. A certificate can give the value at another flow.
+      Page 360 asks for flows that belong to « la zone neutre en occupation ». Table 61 (p. 345) uses these words for air handling units, whose neutral zone is the time without active heating or cooling. A home has its weekly mean in every hour (sheet 6.2, Eq. 403, p. 336, « quelle que soit l’occupation », printed there for other systems). Equations 391 to 394 on the same p. 360 call the power at that mean the one "en occupation et inoccupation". And Eq. 498 (p. 378) uses one efficiency in every hour.
+      Against it, a home never runs at its mean flow, only at the normal and the high one (p. 344), and a certificate can give the value at another flow.
       The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, asks the method to say which flow holds. The sentence on p. 360 may be the answer, but it does not name homes.
     in_2012: We found no such sentence.
-    status: No official answer known. Uncertain.
-    doubt:
-      level: high
-      sign: second-reader
-      would_choose: weekly-mean
-      against: 'The reading calls its choice uncertain. Page 378 uses one efficiency in every hour, and every hour has the weekly mean flow, not the normal flow at which we enter the efficiency.'
+    status: No official answer known. Read on the same page.
 
   exchanger-without-a-bypass:
     kind: contradiction
@@ -611,7 +642,7 @@ domain:
   - { require: epsilon_saisi >= 0 and epsilon_saisi <= 1, because: 'Table 61 (p. 346) gives these limits' }
   - { require: theta_s_ech_rep_LIM >= LIM_min and theta_s_ech_rep_LIM <= LIM_max, because: 'Table 61 (p. 347) gives these limits' }
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it says yes or no }
-  - { require: b_et >= 0 and b_et <= 1, because: the temperature around the ducts lies between that of the group and that outdoors }
+  - { require: theta_lnc > -T_0, per: group, because: 'temperatures are above absolute zero. The coefficient of a buffer space has no limits' }
   - { require: theta_ext > -T_0, because: temperatures are above absolute zero }
   - { require: theta_i_fin > -T_0, per: group, because: Eqs. 132 and 412 divide by the temperature in kelvins }
   - { require: omega_i_fin > -(M_w / M_a), per: group, because: Eq. 132 divides by 1 + ω × Ma/Mw }

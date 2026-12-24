@@ -4,7 +4,7 @@ version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.2.3 for uses other than homes, Eqs. 383 to 386, 400 to 402, 412, 413, 419, 420, 424, 425 and 428 to 431, with Tables 57 to 60, 5.6.3.4.1, Eqs. 132 and 154, and 6.12.3.4, Eq. 775
+  section: 6.2.3 for uses other than homes, Eqs. 383 to 386, 400 to 402, 412, 413, 419, 420, 424, 425 and 428 to 431, with Tables 57 to 60, 5.6.3.1.1, Eq. 132, and 5.6.3.4.1, Eq. 154, and 6.12.3.4, Eq. 775
   sheet: 6.2 C_VEN_Bouche_conduit
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -78,7 +78,7 @@ inputs:
   A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: same, meaning: 'outer area of all ducts on this side. Used with 0 only. The project gives it, except in a building with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
   Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
   I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour in which the zone counts as occupied for ventilation, otherwise 0 (p. 331). It can lie between. See the reading partly-occupied' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a building without this function' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
   q_rafnoc: { unit: m**3/h, from: ducts-for-extra-ventilation, run: same, meaning: 'flow of all terminals of this side while that function runs, without leaks: negative for the outlets, positive for the inlets (Eqs. 758 and 759, p. 465). 0 without the function' }
 
 state:
@@ -131,7 +131,7 @@ readings:
     because: >
       The titles name balanced ventilation (VMC double flux) with the air handling units, and p. 331 repeats it in a sentence. But every place that uses the flows says the opposite. For balanced units, type 1, Eqs. 420 and 443 take qsou,cond and qrep,cond, « fonction de l’occupation », which only Eqs. 430 and 431 give.
       Table 61 marks these two « cas des systèmes double flux » and those with CH and ZN « cas des CTA » (pp. 343 and 344), and so does Table 56 for its inputs (p. 328). Equation 941 (p. 615) takes qsoufflé,max for balanced units and Eq. 942 (p. 616) qsoufflé,CH,max for the others.
-      Such a unit has two fan powers, in use and empty (p. 345), and no active mode (p. 353). balanced-ventilation-flows makes the same choice for homes.
+      Such a unit has two fan powers, in use and empty (p. 345), and no active mode (p. 387). balanced-ventilation-flows makes the same choice for homes.
     in_2012: The titles on pp. 373 and 374 exclude only units with a variable air flow, so balanced ventilation fell under Eqs. 522 to 525 (p. 373), which are the equations used here.
     status: Read in the sheets and in the previous official text. No official correction known.
   partly-occupied:
@@ -151,10 +151,14 @@ readings:
           q_regul: I_vent * Crdbnr * q_max + (1 - I_vent) * q_min
     chosen: occupied-above-zero
     because: >
-      The page knows only true and false, and the reading indicators-or-shares of zone-schedules found fractions for shops and two industrial uses. Page 331 calls the indicator true when the zone is occupied for ventilation, and an hour with a fraction still has people in it.
-      A weighted mean fits a fraction better, but no page gives that formula. bbio-ventilation-flows makes the same choice.
+      The page knows only true and false, and the reading indicators-or-shares of zone-schedules found fractions for shops and two industrial uses. Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 the flow halfway between the two values, but no page has that formula.
     in_2012: Page 373 also has only true and false.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: only-one-is-occupied
+      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator of this hour with the value 1 and put every other hour under the opposite case. But pp. 355 and 356 describe an empty hour by the value 0, and pp. 365 and 372 test the hour before with 0.'
   flow-that-the-project-gives:
     kind: wording
     question: Is the flow that the project enters the one asked of the terminals, or the one that the installation really moves?
@@ -187,7 +191,7 @@ readings:
       Page 335 speaks of the control « des terminaux de soufflage et de reprise », and the second line of the table of « détection d’utilisation du local ». Page 331 defines the flows for each terminal. Against it, the sentence above the table multiplies « les débits nominaux des systèmes ». If all rooms have the same control, both agree.
     status: The pages lead to the choice. No official answer known.
   more-air-when-empty:
-    kind: gap
+    kind: contradiction
     question: Which flow gives the default area of the ducts if more air flows when the building is empty?
     where: Eqs. 424 and 425, p. 340, with Eqs. 383 to 386, p. 331
     options:
@@ -201,9 +205,9 @@ readings:
     because: >
       Equations 383 and 384 define max as the flow in use and nothing else, and Eqs. 424 and 425 take that. Page 465 also calls it « débits d’occupation ». Against it, the words « débit maximal » and « débit minimal » (p. 331) expect that the flow in use is the larger one. Table 56-1 (p. 334) shows for the Bbio that it need not be: hotels with 3 to 5 stars, the part for the night, have 2 m³/h per m² in use and 2.2 when empty.
     in_2012: Eqs. 522 to 525, 560 and 561 (pp. 373 and 381) are the same.
-    status: The equations are followed as printed.
+    status: 'Eqs. 383, 384, 424 and 425 are clear, and the words « débit maximal » speak against them. No official answer known.'
   leaks-in-an-hour-without-flow:
-    kind: gap
+    kind: wording
     question: Do the ducts leak in hours in which the clock has stopped the system?
     where: The condition qrep,dep = 0 or qsouf,dep = 0, p. 339
     options:
@@ -217,7 +221,7 @@ readings:
     because: >
       qrep,dep is the flow of the hour, because Eqs. 400 to 402 give another one in empty hours, and the page sets the pressure to 0 when it is 0. A fan that stands still puts no pressure on its ducts.
     in_2012: Page 380 has the same condition.
-    status: Read in the equations.
+    status: 'Page 339 settles it with Eqs. 400 to 402.'
   leaks-while-only-the-extra-flow-runs:
     kind: gap
     question: Do the ducts leak at the extra flow if the clock has stopped the ordinary flow?
@@ -241,7 +245,7 @@ readings:
       would_choose: at-the-usual-pressure
       against: 'Eq. 775 (p. 468) adds leaks to the extra flow without a condition, and the fan that moves this flow puts the ducts under pressure. Page 339 names the ordinary flow only, and probably means ducts through which no air flows.'
   leaks-of-a-side-that-stands-still:
-    kind: gap
+    kind: contradiction
     question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -255,7 +259,7 @@ readings:
     chosen: as-in-other-hours
     because: >
       Page 468 takes the leaks from sheet 6.2, which knows nothing of the extra flow. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339). It matters if the project gives no extra flow for one side of a group.
-    status: No official answer known.
+    status: 'Page 468 takes the leaks from sheet 6.2 for the ordinary flow, and that sheet has no pressure where no air flows. No official answer known.'
   excess-on-the-extra-flow:
     kind: contradiction
     question: Does the excess Cdep of Table 58 come on top of the extra flow?
@@ -275,7 +279,7 @@ readings:
   extra-flow-below-the-ordinary-flow:
     kind: wording
     question: Does an extra flow that is lower than the ordinary one replace it?
-    where: Eq. 775, p. 468, against p. 461
+    where: Eq. 775, p. 468, and the lines above Eq. 760, p. 465, against p. 461
     options:
       replace:
         says: Yes. The project gives the flow, and it counts as given.
@@ -287,7 +291,7 @@ readings:
           q_cond: (q_dep + q_fuites if i_rafnoc_active == 0 else (min(q_dep + q_fuites, q_rafnoc + q_fuites_rafnoc) if Isouf == '0' else max(q_dep + q_fuites, q_rafnoc + q_fuites_rafnoc)))
     chosen: replace
     because: >
-      Equation 775 has no comparison with the ordinary flow. Against it, p. 461 describes the function as raising the flows. The same sentence joins that to the bypass with "et/ou", so a function without a higher flow is possible too. The project should then give the flow that the fans really move.
+      Equation 775 has no comparison with the ordinary flow. Against it, p. 461 describes the function as raising the flows. But that is one of three measures in a list with "et/ou", beside the bypass and the closing of the recirculation, and p. 465 has a rule only for the case in which these flows are the higher ones. So a function without a higher flow is possible too. The project should then give the flow that the fans really move.
     status: The equation supports the choice.
 
 domain:

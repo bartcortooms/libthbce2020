@@ -1,6 +1,6 @@
 id: yearly-efficiency-of-a-heater
 title: Heat given by a heater in a year, its efficiency and its auxiliaries
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
 how_often: { is: year-end, because: 'Ours. It adds up the hours of the year, or of a month for its auxiliaries' }
 how_to_use: >
   Run it once for each heater, with all hours of the year. For the auxiliaries of a month (Eq. 1527) give the hours of that month: the year is the sum of the twelve (Eq. 1528). The pages ask for the other results for the year only.
-  Take C_ef_ch, C_ef_fr and C_ef_ecs from yearly-energy-of-a-generation, run with the energies of this heater alone. They hold all kinds of energy, fuel and electricity, and the auxiliaries too. So never add C_ef_aux to them.
+  Take C_ef_ch, C_ef_fr and C_ef_ecs from yearly-energy-of-a-generation in its run `heater`, with the energies of this heater alone. They hold all kinds of energy, fuel and electricity, and the auxiliaries too. So never add C_ef_aux to them.
   C_ef_aux says how much of the energy was for auxiliaries. The results are final energy in Wh of the whole heater, not per m². Only C_ep_aux is primary energy.
   The electricity that a cogeneration unit makes is in none of the results, so its efficiency here is that of its heat. Eq. 1526 divides the sums of the year. It is not a mean of the hours.
   For several equal machines give either the values of one machine or those of all in every input.
@@ -29,13 +29,13 @@ constants:
   Coef_ep_50: { unit: '1', value: '2.3', section: 'Table 251, row 50', page: 948, meaning: 'primary energy for one unit of electricity. Both columns of the table have 2.3 for electricity' }
 
 inputs:
-  Q_fou_ch: { unit: Wh, per: hour, from: [solar-heat-pump-in-an-hour.Q_fou, heat-moved-between-rooms.Q_fou_ch, heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, combustion-boiler.Q_fou_ch, cogeneration-unit.Q_fou_ch, radiator-with-computers.Q_fou, joule-generator.Q_fou, wood-stove.Q_fou, gas-radiator.Q_fou, district-network-substation.Q_fou], take: one, run: { solar-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, heat-pump-in-an-hour: heating, compact-unit-in-an-hour: heating }, only_with: heats-rooms, meaning: 'heat that the heater gave for heating, printed with gnr above. 0 if it has no such service' }
+  Q_fou_ch: { unit: Wh, per: hour, from: [solar-heat-pump-in-an-hour.Q_fou, heat-moved-between-rooms.Q_fou_ch, heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, combustion-boiler.Q_fou_ch, cogeneration-unit.Q_fou_ch, radiator-with-computers.Q_fou, joule-generator.Q_fou, wood-stove.Q_fou, gas-radiator.Q_fou, warm-air-heater.Q_fou, district-network-substation.Q_fou], take: one, run: { solar-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, heat-pump-in-an-hour: heating, compact-unit-in-an-hour: heating }, only_with: heats-rooms, meaning: 'heat that the heater gave for heating, printed with gnr above. 0 if it has no such service' }
   Q_fou_fr: { unit: Wh, per: hour, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling }, only_with: cools-rooms, meaning: 'cold that the heater gave for cooling, printed with gnr above. Positive: see the reading cold-is-positive. 0 if it has no such service' }
   Q_fou_ecs: { unit: Wh, per: hour, from: [element-beside-a-backup-heat-pump.Q_fou, solar-heat-pump-in-an-hour.Q_fou, heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou, combustion-boiler.Q_fou_ecs, cogeneration-unit.Q_fou_ecs, boiler-with-computers.Q_fou_ecs, joule-generator.Q_fou, gas-water-heater.Q_fou, district-network-substation.Q_fou], take: one, run: { solar-heat-pump-in-an-hour: hot-water, gas-absorption-heat-pump-in-an-hour: hot-water, heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, compact-unit-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'heat that the heater gave for hot water, printed with gnr above. 0 if it has no such service' }
-  C_ef_ch: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for heating in the year, all kinds together (Eqs. 1494 and 1495, p. 951)' }
-  C_ef_fr: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for cooling in the year, all kinds together (Eqs. 1501 and 1502, p. 952)' }
-  C_ef_ecs: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for hot water in the year, all kinds together (Eqs. 1508 and 1509, p. 953)' }
-  W_aux: { unit: Wh, per: hour, meaning: 'electricity of all auxiliaries of the heater in this hour, for all services, printed with gnr above: W_aux_pro of the heater (that of heat-moved-between-rooms if it runs), and for a heat pump also W_aux_am_gnr of heat-pump-air-source-fans, heat-pump-source-pumps or cooling-tower-electricity (Eq. 1054, p. 687)' }
+  C_ef_ch: { unit: Wh, from: yearly-energy-of-a-generation, run: heater, meaning: 'final energy of this heater for heating in the year, all kinds together (Eqs. 1494 and 1495, p. 951)' }
+  C_ef_fr: { unit: Wh, from: yearly-energy-of-a-generation, run: heater, meaning: 'final energy of this heater for cooling in the year, all kinds together (Eqs. 1501 and 1502, p. 952)' }
+  C_ef_ecs: { unit: Wh, from: yearly-energy-of-a-generation, run: heater, meaning: 'final energy of this heater for hot water in the year, all kinds together (Eqs. 1508 and 1509, p. 953)' }
+  W_aux: { unit: Wh, per: hour, from: [electricity-of-one-machine.W_aux, combustion-boiler.W_aux_pro, cogeneration-unit.W_aux_pro, gas-water-heater.W_aux_pro, gas-radiator.W_aux_pro, warm-air-heater.W_aux_pro, wood-stove.W_aux_pro, joule-generator.W_aux_pro, district-network-substation.W_aux_pro], take: one, meaning: 'electricity of all auxiliaries of the heater in this hour, for all services, printed Waux with gnr above. For a heat pump with the fans or pumps at its source (Eq. 1054, p. 687). 0 for a heater without auxiliaries' }
 
 equations:
   Q_fou_3postes: { unit: Wh, eq: '1521', page: 956, is: 'sum_over(hour, Q_fou_ch + Q_fou_fr + Q_fou_ecs)', meaning: 'heat and cold that the heater gave in the year, added up' }
@@ -101,7 +101,7 @@ readings:
     because: Eq. 1054 (p. 687) adds the electricity at the source to Waux of the heater, so Eq. 1527 needs no term of its own for it.
     status: Settled by Eq. 1054.
   cold-is-positive:
-    kind: gap
+    kind: wording
     question: Does the cold given enter with a plus sign?
     where: Eqs. 1521 and 1525, pp. 956 and 959
     options:
@@ -114,7 +114,7 @@ readings:
     chosen: positive
     because: The note below Eq. 1526 calls the result for a machine that cools its EER, which is positive. The demand for cold on a generation is positive too (Eq. 994, p. 668).
     in_2012: The same equations, pp. 902 and 906.
-    status: No official answer known.
+    status: 'Eqs. 994, 1329 and 1335 settle it together.'
 
 domain:
   - { require: Q_fou_ch >= 0, per: hour, because: 'heat and cold given are sizes' }

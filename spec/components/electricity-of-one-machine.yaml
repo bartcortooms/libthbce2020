@@ -1,0 +1,85 @@
+id: electricity-of-one-machine
+title: Electricity of one heat pump, with its fans or pumps outside
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.8
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+summary: >
+  A heat pump uses electricity itself, and so do the fans or pumps that bring it heat from the air, the ground or water. This component adds the two for one machine: by use, for heating, cooling and hot water, and as the sum of all its auxiliaries.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each heat pump, after source-electricity-by-use and the component of its source. It is for what is counted machine by machine: the yearly energy and efficiency of the machine, and the part of a group in the energy of a water loop.
+  generation-totals adds the same electricity at the source to the sum of all heaters. So its results and these are two ways to count the same energy, and are never added to each other.
+  The auxiliaries of the machine itself are in its consumption already (p. 820). W_aux says how much of the electricity was for auxiliaries: do not add it to the consumption.
+  The parts of the electricity at the source come from source-electricity-by-use. It needs the load, the hot water, the cooling and the seasons, and it departs from the print of Eq. 1055 in its readings heating-booked-as-cooling and hours-in-which-it-counts. Where all three parts are 0, W_aux holds electricity at the source that no use has.
+  W_aux adds the auxiliaries of each call, as the pages do. A heat pump that is called twice in an hour reports its power at rest twice: see the reading power-at-rest-of-two-calls.
+  Give all inputs for the same number of equal machines. The electricity at the source is that of all of them.
+  Left out: the fuel of a machine that burns gas, which has no part in these equations.
+
+inputs:
+  Q_cef_ch: { unit: Wh, from: [solar-heat-pump-in-an-hour.Q_elec, heat-moved-between-rooms.Q_cef_1_50, heat-pump-in-an-hour.Q_cef_1_50, compact-unit-in-an-hour.Q_cef_1_50, gas-absorption-heat-pump-in-an-hour.Q_cef_1_50, gas-engine-heat-pump-in-an-hour.Q_cef_1_50], take: one, run: { solar-heat-pump-in-an-hour: heating, heat-pump-in-an-hour: heating, compact-unit-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating }, only_with: heats-rooms, meaning: 'electricity that the machine used for heating, before the addition of Eq. 1055, printed Qcef(1;50) with gnr above. The names with ch, fr and ecs are ours. 0 if it has no such service' }
+  Q_cef_fr: { unit: Wh, from: [cold-from-making-hot-water.Q_cef_2_50, heat-moved-between-rooms.Q_cef_2_50, heat-pump-in-an-hour.Q_cef_2_50, compact-unit-in-an-hour.Q_cef_2_50, gas-absorption-heat-pump-in-an-hour.Q_cef_2_50, gas-engine-heat-pump-in-an-hour.Q_cef_2_50, exchanger-for-cooling-with-the-ground.Q_cef_2_50], take: one, run: { heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, gas-engine-heat-pump-in-an-hour: cooling }, only_with: { cold-from-making-hot-water.Q_cef_2_50: cools-while-making-hot-water, heat-moved-between-rooms.Q_cef_2_50: cools-rooms, heat-pump-in-an-hour.Q_cef_2_50: cools-rooms, compact-unit-in-an-hour.Q_cef_2_50: cools-rooms, gas-absorption-heat-pump-in-an-hour.Q_cef_2_50: cools-rooms, gas-engine-heat-pump-in-an-hour.Q_cef_2_50: cools-rooms, exchanger-for-cooling-with-the-ground.Q_cef_2_50: cools-rooms }, meaning: 'the same for cooling, Qcef(2;50). For a machine that cools while it makes hot water, the electricity after the correction of cold-from-making-hot-water' }
+  Q_cef_ecs: { unit: Wh, from: [element-beside-a-backup-heat-pump.Q_cef_3_50, solar-heat-pump-in-an-hour.Q_elec, heat-pump-hot-water-before-heating.Q_cef_3_50, heat-pump-in-an-hour.Q_cef_3_50, compact-unit-in-an-hour.Q_cons_sto, gas-absorption-heat-pump-in-an-hour.Q_cef_3_50], take: one, run: { solar-heat-pump-in-an-hour: hot-water, compact-unit-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, heat-pump-in-an-hour: hot-water, gas-absorption-heat-pump-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'the same for hot water, Qcef(3;50). For a compact unit with the fan for the added outdoor air, as its tank takes it' }
+  W_aux_pro_ch: { unit: Wh, from: [solar-heat-pump-in-an-hour.W_aux_pro, heat-moved-between-rooms.W_aux_pro_chaud, heat-pump-in-an-hour.W_aux_pro, compact-unit-in-an-hour.W_aux_pro, gas-absorption-heat-pump-in-an-hour.W_aux_pro, gas-engine-heat-pump-in-an-hour.W_aux_pro], take: one, run: { solar-heat-pump-in-an-hour: heating, heat-pump-in-an-hour: heating, compact-unit-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating }, only_with: heats-rooms, meaning: 'electricity of the auxiliaries of the machine itself while it was called for heating, printed Waux,pro. 0 if it has no such service' }
+  W_aux_pro_fr: { unit: Wh, from: [heat-moved-between-rooms.W_aux_pro_froid, heat-pump-in-an-hour.W_aux_pro, compact-unit-in-an-hour.W_aux_pro, gas-absorption-heat-pump-in-an-hour.W_aux_pro, gas-engine-heat-pump-in-an-hour.W_aux_pro, exchanger-for-cooling-with-the-ground.W_aux_pro], take: one, run: { heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, gas-engine-heat-pump-in-an-hour: cooling }, only_with: cools-rooms, meaning: the same while it was called for cooling }
+  W_aux_pro_ecs: { unit: Wh, from: [solar-heat-pump-in-an-hour.W_aux_pro, heat-pump-hot-water-before-heating.W_aux_pro, heat-pump-in-an-hour.W_aux_pro, compact-unit-in-an-hour.W_aux_pro, gas-absorption-heat-pump-in-an-hour.W_aux_pro], take: one, run: { solar-heat-pump-in-an-hour: hot-water, compact-unit-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, heat-pump-in-an-hour: hot-water, gas-absorption-heat-pump-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: the same while it was called for hot water }
+  W_aux_am_gnr: { unit: Wh, from: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], take: one, collect: { own: generator }, meaning: 'electricity of the fans or pumps at the source, the part of this machine, printed Waux,am with gnr above (Eq. 1053). 0 for a machine without them' }
+  part_aux_ch: { unit: '1', from: source-electricity-by-use, meaning: 'part of that electricity that counts for heating (Eq. 1055)' }
+  part_aux_fr: { unit: '1', from: source-electricity-by-use, meaning: the same for cooling }
+  part_aux_ecs: { unit: '1', from: source-electricity-by-use, meaning: the same for hot water }
+
+equations:
+  Q_cef_gnr_1_50: { unit: Wh, eq: '1055', page: 687, is: Q_cef_ch + part_aux_ch * W_aux_am_gnr, meaning: 'electricity of this machine for heating, with that at its source, printed Qcef(1;50) with gnr above' }
+  Q_cef_gnr_2_50: { unit: Wh, eq: '1055', page: 687, is: Q_cef_fr + part_aux_fr * W_aux_am_gnr, meaning: 'the same for cooling, Qcef(2;50)' }
+  Q_cef_gnr_3_50: { unit: Wh, eq: '1055', page: 687, is: Q_cef_ecs + part_aux_ecs * W_aux_am_gnr, meaning: 'the same for hot water, Qcef(3;50)' }
+  W_aux: { unit: Wh, eq: '1054', page: 687, is: W_aux_pro_ch + W_aux_pro_fr + W_aux_pro_ecs + W_aux_am_gnr, meaning: 'electricity of all auxiliaries of the machine in this hour, printed Waux with gnr above. The pages add up those of each call (pp. 675 to 680), and Eq. 1054 adds those at the source' }
+
+outputs: [Q_cef_gnr_1_50, Q_cef_gnr_2_50, Q_cef_gnr_3_50, W_aux]
+
+readings:
+  power-at-rest-of-two-calls:
+    kind: contradiction
+    question: A machine makes hot water and heats in the same hour. Does its power at rest count once or twice among its auxiliaries?
+    where: Eq. 1054, p. 687, with pp. 675 to 680, against p. 819
+    options:
+      each-call:
+        says: As often as the machine is called. The pages add the Waux,pro of each call.
+      once:
+        says: Once, the largest of the calls.
+        sets:
+          W_aux: max(W_aux_pro_ch, W_aux_pro_fr, W_aux_pro_ecs) + W_aux_am_gnr
+    chosen: each-call
+    because: >
+      The pages add up the auxiliaries of each call of the machine (pp. 675 to 680), and Eq. 1054 adds those at the source to that sum. Equation 1337 (p.
+      820) gives the power at rest of the whole hour in each call, so a heat pump that is called twice reports it twice. Against it, p. 819 says that this
+      power counts only once. But it speaks of the electricity absorbed, and that is right here with both options: the consumption does not come from W_aux.
+      Only the yearly auxiliaries of the machine, which are shown and not added to anything, differ. See the reading second-result-beside-hot-water of
+      heat-pump-in-an-hour. Page 820 also introduces Eq. 1337 as a result « à l’issue du calcul de l’ensemble des modes ».
+    status: 'Pages 675 to 680 add it for each call, and pp. 819 and 820 count it once. No official answer known. It changes only a sum that is shown.'
+
+domain:
+  - { require: Q_cef_ch >= 0 and Q_cef_fr >= 0 and Q_cef_ecs >= 0, because: a machine does not use a negative amount of energy }
+  - { require: W_aux_pro_ch >= 0 and W_aux_pro_fr >= 0 and W_aux_pro_ecs >= 0 and W_aux_am_gnr >= 0, because: likewise }
+  - { require: part_aux_ch >= 0 and part_aux_fr >= 0 and part_aux_ecs >= 0, because: they are parts }
+  - { require: part_aux_ch + part_aux_fr + part_aux_ecs <= 1 + 1e-9, because: 'the electricity at the source counts at most once (Eq. 1055). See source-electricity-by-use for hours in which no service has it. The billionth is for rounding' }
+
+properties:
+  - name: no electricity at the source is lost or counted twice
+    when: part_aux_ch + part_aux_fr + part_aux_ecs == 1
+    zero: Q_cef_gnr_1_50 + Q_cef_gnr_2_50 + Q_cef_gnr_3_50 - Q_cef_ch - Q_cef_fr - Q_cef_ecs - W_aux_am_gnr
+  - name: without a source the machine uses what it used itself
+    when: W_aux_am_gnr == 0
+    zero: abs(Q_cef_gnr_1_50 - Q_cef_ch) + abs(Q_cef_gnr_2_50 - Q_cef_fr) + abs(Q_cef_gnr_3_50 - Q_cef_ecs) + abs(W_aux - W_aux_pro_ch - W_aux_pro_fr - W_aux_pro_ecs)
+  - name: each use bears its own part
+    zero: abs(Q_cef_gnr_1_50 - Q_cef_ch - part_aux_ch * W_aux_am_gnr) + abs(Q_cef_gnr_2_50 - Q_cef_fr - part_aux_fr * W_aux_am_gnr)
+  - name: the auxiliaries hold those of every call and those at the source
+    zero: W_aux - W_aux_pro_ch - W_aux_pro_fr - W_aux_pro_ecs - W_aux_am_gnr
+  - name: twice the energy is twice every result
+    scale: { by: '2', of: [Q_cef_ch, Q_cef_fr, Q_cef_ecs, W_aux_pro_ch, W_aux_pro_fr, W_aux_pro_ecs, W_aux_am_gnr], grows: [Q_cef_gnr_1_50, Q_cef_gnr_2_50, Q_cef_gnr_3_50, W_aux] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

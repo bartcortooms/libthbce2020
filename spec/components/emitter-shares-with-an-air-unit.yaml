@@ -1,6 +1,6 @@
 id: emitter-shares-with-an-air-unit
 title: Which part of a home an air unit without ducts heats
-version: 0.1.1
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -11,8 +11,8 @@ summary: >
   This component turns the floor areas into those shares, and checks whether the unit is powerful enough to count beyond its own room.
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
-  Run it once per home, that is a house or a flat (p. 530). If a group has several homes, see the reading several-homes-in-one-group. Nothing here changes during the year. The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
-  the unit (Rat_s_A + Rat_s_B, and Rat_ch_air divided by that sum: see the reading unit-in-two-lines), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).
+  An air unit without ducts stirs or blows the air of one room and follows the temperature of that room (p. 530). Run it once per home, that is a house or a flat (p. 530). If a group has several homes, see the reading several-homes-in-one-group. Nothing here changes during the year. The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
+  the unit (Rat_s_air, Rat_t_air: see the reading unit-in-two-lines), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).
   If different emitters heat different rooms of one part, divide its Rat_s among them by floor area, as the definition of Rat_s on p. 531 asks. Every emitter keeps its own variation in space and in time. Where there are only connections for later heaters, take the default variation in time (p. 532), which is temporal_source default there.
 
   Part A is the rooms where the unit stands, up to the first door. Nothing else heats them, and nothing is prepared for another heater (p. 531). If there is another heater, this table does not apply. Part B is the other rooms that the unit helps to heat, without the bathrooms, and at most one storey above it (p. 531).
@@ -60,13 +60,15 @@ equations:
   Rat_t_air_B: { unit: '1', basis: 'Table on p. 532, and the last sentence on size on p. 531', is: 'T_air_B[zone_climatique] if couvre_B == 1 else 0', meaning: the same in part B }
   Rat_t_autre_B: { unit: '1', basis: 'As above', is: 'T_autre_B[zone_climatique] if couvre_B == 1 else Rat_t_seul', meaning: part of the heating of part B that the other emitter provides }
   Rat_ch_air: { unit: '1', basis: 'Rat = Rats × Ratt, p. 531, added up over the parts', is: Rat_s_A * Rat_t_air_A + Rat_s_B * Rat_t_air_B, meaning: part of the heating of the home that the unit provides }
+  Rat_s_air: { unit: '1', basis: 'Ours, for the option one-line of the reading unit-in-two-lines', is: Rat_s_A + Rat_s_B, meaning: 'Rat_s_ch of the unit as one emitter: the rooms of both parts. The name is ours' }
+  Rat_t_air: { unit: '1', basis: 'Ours, for the option one-line of the reading unit-in-two-lines', is: Rat_ch_air / Rat_s_air, meaning: 'Rat_t_ch of the unit as one emitter: its part of the heating of those rooms together. The name is ours' }
   Rat_ch_autres: { unit: '1', basis: 'Rat = Rats × Ratt, p. 531, added up over the parts', is: Rat_s_B * Rat_t_autre_B + (Rat_s_SDB + Rat_s_hors) * Rat_t_seul, meaning: the same for all other emitters }
 
-outputs: [couvre_B, Rat_s_A, Rat_s_B, Rat_s_SDB, Rat_s_hors, Rat_t_air_A, Rat_t_air_B, Rat_t_autre_B, Rat_ch_air, Rat_ch_autres]
+outputs: [couvre_B, Rat_s_A, Rat_s_B, Rat_s_SDB, Rat_s_hors, Rat_t_air_A, Rat_t_air_B, Rat_t_autre_B, Rat_ch_air, Rat_s_air, Rat_t_air, Rat_ch_autres]
 
 readings:
   rooms-out-of-reach:
-    kind: gap
+    kind: contradiction
     question: How do the rooms that the unit does not heat enter the shares?
     where: The table on p. 532, against the limit of 100 m² on p. 531
     options:
@@ -79,7 +81,7 @@ readings:
         effect: as-printed
     chosen: as-a-fourth-part
     because: Page 531 defines Rats as the area served, divided by the area of the whole group. The table has three parts, and a home above the limit has a fourth. Without such rooms both options are the same.
-    status: No official answer known. Page 531 supports the choice.
+    status: 'The definition on p. 531 says what the shares are, and the table on p. 532 leaves these rooms out.'
   unit-that-is-too-small:
     kind: wording
     question: What are the shares if the unit cannot give 1.3 times the need of part A?
@@ -127,7 +129,7 @@ readings:
       would_choose: every-other-room
       against: 'The description of the method on p. 531 says that this part is all other rooms except the bathrooms, without naming a limit there.'
   bathrooms-in-the-limit:
-    kind: gap
+    kind: wording
     question: Do the bathrooms count in the 100 m² that a unit can heat?
     where: p. 531
     options:
@@ -139,9 +141,9 @@ readings:
         in: caller
     chosen: not-counted
     because: The limit is on what the unit heats, and part B leaves the bathrooms out. For stoves the text says outright that bathrooms do not count (p. 532 for wood, p. 536 for gas). Against it, p. 531 has no such sentence for air units.
-    status: No official answer known.
+    status: 'Page 531 settles it: the limit is on what the unit heats, and part B is « hors salle(s) de bains ».'
   several-homes-in-one-group:
-    kind: gap
+    kind: wording
     question: What are the shares if one group holds several flats, each with a unit?
     where: p. 531, which divides by the area of the group, with the table on p. 530, which allows flats
     options:
@@ -152,7 +154,7 @@ readings:
         effect: not-calculated
     chosen: scaled-to-the-group
     because: Page 531 defines Rats by the area of the whole group. The limits of 100 m² and of 1.3 times the need are for one unit, so they must be checked for each flat.
-    status: No official answer known. The definition on p. 531 supports the choice.
+    status: 'The definition of the share on p. 531 settles it.'
   part-b-without-another-heater:
     kind: gap
     question: What is the share of the unit in a room that has no other heater and no connection for one?
@@ -196,7 +198,7 @@ readings:
     because: Page 531 names it for both the rooms and the group. It gives the 100 m² without a kind of area. Pages 533 and 534 speak of the living area, but for another kind of appliance. Measure all parts in the same way.
     status: The text itself settles the shares, not the limit.
   unit-in-two-lines:
-    kind: gap
+    kind: wording
     question: If the unit stands twice in the list of emitters, how much power and air do its fans have there?
     where: The table on p. 532, which has two columns for one unit, with Eqs. 812 and 815, pp. 525 and 526
     options:

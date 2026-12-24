@@ -1,11 +1,12 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
-import { describedBy, siteOf, typicalBox, typicalDoor, typicalGlazing, wallM } from './own.ts'
+import { describedBy, garageOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
 import { inWall, setBackM } from './own-glass.ts'
+import { wallM } from './plan-house.ts'
 import { junctionsOf, usual } from './own-junctions.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
 import type { House, ShapedHouse, ShapeOpening } from '../../dist/index.js'
-import type { SideName } from './own.ts'
+import type { Described, SideName } from './own.ts'
 import type { Inputs } from './types.ts'
 
 const note = (text: string) => 'Atelier described house — illustrative value — ' + text
@@ -20,7 +21,7 @@ function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpe
   const { solar, light } = typicalGlazing,
     { front } = describedBy(inputs).answers,
     corner = typeId.endsWith('-corner'),
-    towards = front + turns[sideId.replace('-inner', '') as SideName],
+    towards = front + turns[sideId.split('-')[0] as SideName],
     kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner }),
     // One sixth of the sun that comes in is first absorbed by the window, as in the example.
     parts = (left: number) => ({ sw1: (solar * left * 5) / 6, sw2: (solar * left) / 6, sw3: 0 }),
@@ -52,7 +53,7 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
       ...level,
       openings: level.openings.map(opening => {
         const { sideId, typeId, widthM, heightM } = opening,
-          own = [typeId, sideId.replace('-inner', ''), Math.round(widthM * 100), Math.round(heightM * 100)].join('-')
+          own = [typeId, sideId.split('-')[0], Math.round(widthM * 100), Math.round(heightM * 100)].join('-')
         windowTypes[own] ??= placed(clear, opening, inputs)
         return { ...opening, typeId: own }
       })
@@ -64,7 +65,7 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
  * the walls, by area: the walls keep their U, and what they lose has these three in it.
  */
 function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) {
-  const { surfaces, shape } = describedBy(inputs),
+  const { surfaces, shape, doorM2 } = describedBy(inputs),
     area = surfaces.walls.reduce((sum, { netM2 }) => sum + netM2, 0),
     along = shape.levels.flatMap(({ openings }) => openings).reduce((sum, { widthM }) => sum + widthM, 0),
     boxM2 = inputs.shutters ? along * typicalBox.heightM : 0,
@@ -74,25 +75,59 @@ function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) 
     ...wall,
     uValue:
       uValue +
-      ((typicalDoor.uValue - uValue) * typicalDoor.areaM2 +
-        (typicalBox.uValue.inWall - uValue) * boxM2 +
-        usual.sill.psi * along) /
+      ((typicalDoor.uValue - uValue) * doorM2 + (typicalBox.uValue.inWall - uValue) * boxM2 + usual.sill.psi * along) /
         area,
     source:
       wall.source +
       ' · ' +
       note(
-        `wall U = ${uValue} averaged with a door of ${typicalDoor.areaM2} m² (Ud = ${typicalDoor.uValue}), ` +
+        `wall U = ${uValue} averaged with a door of ${Number(doorM2.toFixed(2))} m² (Ud = ${typicalDoor.uValue}), ` +
           `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall}) and ${along.toFixed(1)} m of window ` +
           `sills (ψ = ${usual.sill.psi}, ${usual.sill.source})`
       )
   }
 }
+type Roof = Extract<House['envelope'], { roof: { uValue: number } }>['roof']
+/** The roof beside a smaller upper floor and the garage: what the plan says of them, and what is assumed. */
+function besideHouse({ plan, shape, answers }: Described, roof: Roof) {
+  const { lowerRoof, garage } = shape,
+    u = plan?.lower?.u,
+    covered = {
+      ...roof,
+      uValue: u ?? roof.uValue,
+      source: u
+        ? note('insulation of the lower roof, chosen by the visitor')
+        : roof.source + ' · ' + note('assumed for the lower roof too')
+    }
+  return {
+    ...(lowerRoof?.kind === 'FLAT' ? { lowerRoof: covered } : {}),
+    ...(lowerRoof?.kind === 'UNHEATED_ATTIC'
+      ? { lowerCeiling: { uValue: covered.uValue, source: covered.source }, lowerAttic: ventilated }
+      : {}),
+    ...(garage && plan
+      ? {
+          garage: {
+            aueInsulation: garageOf(answers, plan).insulated ? 'INSULATED' : 'NON_INSULATED',
+            // Table 6 of Annexe IV §1.5.2, garage of a house.
+            uvUe: 3,
+            source: note('unheated garage')
+          }
+        }
+      : {})
+  }
+}
+const ventilated = {
+  aiuInsulation: 'INSULATED',
+  aueInsulation: 'NON_INSULATED',
+  uvUe: 3,
+  source: note('ventilated attic under tiles')
+}
 /** Takes the rectangular house of these settings apart, and builds the described one with it. */
 export function intoShape(house: House, inputs: Inputs): ShapedHouse {
-  const { answers, shape: described, floors } = describedBy(inputs),
+  const described = describedBy(inputs),
+    { answers, floors } = described,
     { envelope, limits } = house,
-    { shape, windowTypes } = glazed(described, envelope.windowTypes.clear as WindowType, inputs),
+    { shape, windowTypes } = glazed(described.shape, envelope.windowTypes.clear as WindowType, inputs),
     rest = without(structuredClone(house), 'geometry', 'envelope', 'limits'),
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
@@ -111,14 +146,10 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
             ceiling: { uValue: roof.uValue, source: roof.source },
-            attic: {
-              aiuInsulation: 'INSULATED',
-              aueInsulation: 'NON_INSULATED',
-              uvUe: 3,
-              source: note('ventilated attic under tiles')
-            }
+            attic: ventilated
           }
         : { roof }),
+      ...besideHouse(described, roof),
       windowTypes,
       junctions: junctionsOf(inputs)
     }

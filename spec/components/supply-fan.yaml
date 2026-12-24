@@ -1,6 +1,6 @@
 id: supply-fan
 title: Fan that blows fresh air into dwellings, and the air it brings
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -15,7 +15,7 @@ summary: >
   It also gives the mass, the temperature and the humidity of the air that reaches each group. The fan warms the air a little. The ducts outside the heated volume then exchange heat with their surroundings and lose air through leaks.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling instead, and one that only draws air out has extract-fan.
+  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling or the chain that begins with flows-of-a-balanced-ventilation-unit instead, and one that only draws air out has extract-fan.
   The volume flows, the ducts and Dugd come from the run supply of balanced-ventilation-flows. Its equations hold for a system that only blows air in too: Table 56 (p. 328) has the same Isouf of 1 for it, and Table 60 (p. 340) the same pressure. Do not make its run extract.
   Pass q_m_spec_souffle to zone-air-balance, where this system draws nothing out, and with T_air_souffle and omega_air_souffle to air-entering-a-group, as an entry system. Keep rho_air_souffle for the next hour.
   Cvent_g is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). Do not count Cvent as well: with Cvent_pc it is the sum of the groups. The heat of the fan is already in T_air_souffle, so do not add it to the gains of a group.
@@ -28,7 +28,7 @@ how_to_use: >
   In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and balanced-ventilation-flows gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here.
 
 indexes:
-  group: { meaning: a group of rooms that the system serves }
+  group: { meaning: 'a group of rooms that the system serves, once for each of its ducts if they are not alike. See the reading several-ducts-in-a-group' }
   terminal: { meaning: 'an inlet of the system, with its duct, in any group' }
 
 constants:
@@ -47,13 +47,13 @@ constants:
 inputs:
   Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 64, p. 402). See the reading flow-of-the-fan-power' }
   Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 64, p. 402)' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   Cvent_pc: { unit: W, meaning: 'electric power of a separate fan that moves the air through a ground duct (Table 64, p. 401). 0 without such a duct, and 0 if the fan of the system moves that air too. See the reading fan-of-a-ground-duct' }
   Dugd: { unit: h, per: terminal, from: balanced-ventilation-flows, run: supply, meaning: 'hours per week at the high flow, for each inlet of the system, in all its groups (second Table 57, p. 336)' }
   q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
   q_souffle_cond: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, ventilation-flows-outside-homes.q_cond], take: one, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
-  q_spec_souffle_systems: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, collect: { sum: system }, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
+  q_spec_souffle_systems: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, collect: { sum: system }, only_with: systems-of-this-group, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
   A_cond_souffle: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond], take: one, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 64, p. 402). Eq. 667 prints Acond,souf' }
   Ratfuitevc: { unit: '1', per: group, from: [balanced-ventilation-flows, ventilation-flows-outside-homes], take: one, run: supply, meaning: 'share of the ducts, and of their leaks, inside the heated volume, 0 to 1 (Table 64, p. 402). See the reading share-of-leaks-or-of-ducts of extract-fan' }
   R_souf: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the ducts outside the heated volume (Table 64, p. 402). Eq. 666 prints Rsoufflé. The text gives no default value' }
@@ -108,7 +108,7 @@ equations:
     is: sum_over(group, theta_i_fin * rho_air_souffle * q_souffle_cond) / sum_over(group, rho_air_souffle * q_souffle_cond)
     meaning: 'mean temperature of the groups at the end of the previous hour, for the control of a ground duct. See the reading temperature-for-the-ground-duct'
   q_m_air_neuf: { unit: kg/s, basis: 'The sum in Eq. 672, p. 410, in kg/s. See the reading air-for-the-ground-duct', is: 'abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'mass of fresh air that passes the fan, leaks included. ground-duct takes it in the next hour' }
-  H_vent: { unit: W/K, basis: 'Eq. 672, p. 410, divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
+  H_vent: { unit: W/K, eq: '672', page: 410, basis: 'Divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
   rho_air_souff_56:
     unit: kg/m**3
     per: group
@@ -122,7 +122,7 @@ outputs: [Cvent, Cvent_g, T_air_souffle, omega_air_souffle, q_m_spec_souffle, rh
 
 readings:
   calculations-that-use-it:
-    kind: gap
+    kind: contradiction
     question: Which calculations use this sheet?
     where: §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
     options:
@@ -134,10 +134,12 @@ readings:
         in: [bbio-ventilation-flows, bbio-ventilation]
     chosen: consumption-and-summer
     because: >
-      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright. Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461).
-      Against it, p. 400 speaks of the C alone. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here.
+      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright.
+      Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461). Against it, p. 400 speaks of the C alone. The
+      reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here. Page 456 names this very sheet among the
+      systems to which a ground duct can be connected in Th-C and in the summer comfort calculation Th-DC.
     in_2012: Page 431 names only the calculation of the Cep.
-    status: No official answer known.
+    status: 'Page 456 says the chosen option for the older name Th-DC. Page 400 speaks for the other. No official answer known.'
     doubt:
       level: medium
       sign: judged-again
@@ -156,9 +158,13 @@ readings:
         in: caller
     chosen: through-the-fan
     because: >
-      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without excess and leaks.
-      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that.
-      Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the high flow. extract-fan has the same question.
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the
+      heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without
+      excess and leaks. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on
+      this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page
+      answers that. Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the
+      high flow. extract-fan has the same question. For air handling units the powers entered belong to the flows with excess and leaks (Eqs. 466 and 467,
+      p. 373).
     in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
     status: No official answer known.
     doubt:
@@ -224,7 +230,7 @@ readings:
       would_choose: left-out
       against: 'Equation 646 (p. 408) gives the electricity of a group as its part of the fan of the system and nothing else.'
   air-from-a-buffer-space:
-    kind: gap
+    kind: wording
     question: What does the fan get if it takes its air from a sunspace or another buffer space?
     where: Iclimatique in Table 64, p. 402, against Eqs. 657 and 658, p. 409
     options:
@@ -239,7 +245,7 @@ readings:
       Table 64 gives Iclimatique for a connection with a ground duct or a buffer space. Page 142 has the same symbol for the air inlets of a group, and there the air has the temperature behind the buffer space. Against it, p. 409 describes that case as a ground duct only, and Eq. 658 prints its temperature.
       Equation 669 has the humidity of the outdoor air in every case, and p. 142 does the same for the air inlets behind a buffer space.
     in_2012: Table 65, p. 432, has the same words, and Eqs. 775 and 776, p. 437, name only the ground duct.
-    status: No official answer known.
+    status: 'Table 64 (p. 402) with Eq. 657 settles it.'
   density-of-the-supplied-air:
     kind: contradiction
     question: Does the density of the air blown in count its humidity?
@@ -329,26 +335,31 @@ readings:
           T_sou2: T_lnc if q_souffle_cond == 0 else T_sou1 - (T_sou1 - T_lnc) * (1 - exp(-(s_per_h * H_cond_souf_ext / (C_pa * rho_prev * q_souffle_cond))))
     chosen: does-not-count
     because: >
-      The equation cannot be calculated without flow. Every sum weighs the group with a flow of 0, so only its own temperature and density depend on the choice. The last option is what Eq. 664 approaches if the flow becomes very small. We take the value of balanced-ventilation-of-a-dwelling. The caller may as well leave such a group out.
+      The equation cannot be calculated without flow. Every sum weighs the group with a flow of 0, so only its own temperature and density depend on the
+      choice. The last option is what Eq. 664 approaches if the flow becomes very small. We take the value of balanced-ventilation-of-a-dwelling. The caller
+      may as well leave such a group out. For a fan without air p. 380 likewise leaves the temperature as it was before the fan.
     in_2012: Eq. 778, p. 437, divides by the flow too.
     status: Algebra.
   several-ducts-in-a-group:
-    kind: gap
+    kind: wording
     question: If several ducts of the system reach one group, is Eq. 664 calculated for each duct or once for the group?
     where: Eqs. 664, 666 and 667, p. 410, against pp. 339 and 340
     options:
       once-for-the-group:
         says: Once, with the area and the flow of all its ducts together. The caller gives one resistance, one share and one b for them.
-      each-duct:
-        says: For each duct. No formula changes. The caller gives each duct an entry of its own in the list of groups, with the temperature of its group, and mixes the air of these entries by mass flow afterwards.
         effect: elsewhere
         in: caller
-    chosen: once-for-the-group
+      each-duct:
+        says: For each duct. No formula changes. The caller gives each duct an entry of its own in the list of groups, with the temperature of its group, and mixes the air of these entries by mass flow afterwards.
+    chosen: each-duct
     because: >
-      The equations have the index of a group and a system, and no index of a duct. Table 64 (p. 402) gives one area of supply ducts for the two. Against it, p. 339 lets the project give the area for each outlet with its duct, and the note on p. 340 speaks of several in one group.
-      Equation 664 is not linear, so the two differ if the ducts are not alike. With 8 and 2 m² of duct (R_souf 0.6), 60 m³/h in each and 10 K of difference, the supplied air changes by about 0.2 K.
+      The note on p. 340 gives each duct of a group an area of its own, and sheet 6.3 calculates this loss « pour chaque composant bouches-conduits » (p.
+      360, and p. 385 for supply air). Sheet 6.5 has the same equation, with the index of a group and a system and none of a duct.
+      supply-ducts-of-an-air-unit chooses the same. Equation 664 is not linear, so the two options differ if the ducts are not alike. With 8 and 2 m² of
+      duct (R_souf 0.6), 60 m³/h in each and 10 K of difference, the supplied air changes by about 0.2 K. Until now this component took all ducts of a group
+      as one.
     in_2012: Eqs. 778, 780 and 781, p. 437, have no index of a duct either.
-    status: No official answer known.
+    status: 'Pages 340, 360 and 385 settle it together. Sheet 6.5 does not say it itself.'
   system-without-air:
     kind: gap
     question: What does a system give that blows no air into any group?
@@ -399,10 +410,13 @@ readings:
         in: caller
     chosen: supplied-by-the-caller
     because: >
-      We found no first value in the sheet. The density of Eq. 670 at the temperature of the first indoor air is a natural value to supply. Its effect fades quickly, because the density of one hour only enters the next through the warming by the fan and the exchange in the ducts. balanced-ventilation-of-a-dwelling has the same question.
+      We found no first value in the sheet. The density of Eq. 670 at the temperature of the first indoor air is a natural value to supply. Its effect fades
+      quickly, because the density of one hour only enters the next through the warming by the fan and the exchange in the ducts.
+      balanced-ventilation-of-a-dwelling has the same question. For a unit with a heat pump p. 1724 starts the same density at ρref, 1.2 kg/m³. That is a
+      good first value here too.
     status: No official answer known.
   temperature-for-the-ground-duct:
-    kind: gap
+    kind: contradiction
     question: With which density does Eq. 671 weigh the groups, if the ground duct needs the result before this system is calculated?
     where: Eq. 671, p. 410, which prints ρair_souffle without the mark prev, with p. 409
     options:
@@ -414,10 +428,14 @@ readings:
           theta_i_fin_s: sum_over(group, theta_i_fin * rho_air_souffle_1 * q_souffle_cond) / sum_over(group, rho_air_souffle_1 * q_souffle_cond)
     chosen: this-hour
     because: >
-      We follow the print: Eqs. 663 and 664 have the mark prev, and this one has not. Against it, the duct comes first in the hour (p. 409), and the density of this hour depends on its result. That only matters for the control of ground-duct-bypass-by-indoor-air, which we do not follow, and only with several groups.
-      Whoever follows it with several groups should take the other option, which can be calculated before the duct.
+      We follow the print: Eqs. 663 and 664 have the mark prev, and this one has not. Against it, the duct comes first in the hour (p. 409), and the density
+      of this hour depends on its result. That only matters for the control of ground-duct-bypass-by-indoor-air, which we do not follow, and only with
+      several groups. Whoever follows it with several groups should take the other option, which can be calculated before the duct. If the duct takes the
+      result of the hour before, as Table 74 says, both hold: Eq. 671 is then calculated at the end of each hour with the density of that hour.
     in_2012: Eq. 785, p. 438, is the same.
-    status: No official answer known.
+    status: >
+      Eq. 671 prints the density of this hour, and Table 74 (p. 455) gives the ground duct the temperature « à la fin du pas de temps précédent ». No
+      official answer known.
   air-for-the-ground-duct:
     kind: gap
     question: Which mass of fresh air does the ground duct get from this system?

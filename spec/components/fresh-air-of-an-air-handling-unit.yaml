@@ -1,0 +1,303 @@
+id: fresh-air-of-an-air-handling-unit
+title: Fresh air, recirculated air and air that is thrown out in an air handling unit
+version: 0.2.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.3.3 and 6.3.3.4.3.5, Eqs. 432 to 441 and 454 to 456, with 6.12.3.6, Eq. 777
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit can blow air from the rooms in again, so that it need not heat or cool so much fresh air. This component says how much of the air that it blows in is fresh in this hour. It is at least what hygiene asks. In mild weather it can be more, up to all of it, because outdoor air then cools for free. It also says how much stale air the unit throws out.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, for a unit of type 2, 3 or 4 (p. 353), after flows-of-an-air-handling-unit. A unit of type 1 has flows-of-a-balanced-ventilation-unit. In an hour in which a unit of type 3 or 4 heats or cools, run it once more as active, with the flows of active-flows-of-an-air-handling-unit (p. 388).
+  q_m_air_neuf goes to exchanger-of-an-air-unit and supply-fan-of-an-air-unit, and to ground-duct or ground-water-loop: as the flow of this hour in their second run, and as that of the hour before in their first run in the next hour. q_m_air_extrait goes to exchanger-of-an-air-unit and to a heat pump on extracted air. q_m_rep_cond goes to stale-air-of-an-air-unit. It can be more than the groups give: see the reading flow-of-the-fan-or-of-the-groups there.
+  A unit that cannot recirculate air has Taux_AN_min = 1 (see share-without-recirculated-air of air-handling-unit-flows), so all its air is fresh here.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }
+
+constants:
+  T_0: { unit: K, value: '273', eq: '412', page: 364, meaning: 'the printed 273 that turns °C into kelvins' }
+
+inputs:
+  q_m_sou_cond_g: { unit: kg/s, per: group, from: [flows-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: 'mass that passes the supply fan for this group (Eqs. 419 to 428)' }
+  q_m_sou_plein_g: { unit: kg/s, per: group, from: [flows-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: 'the same at the active flow. See the reading fresh-air-between-the-two-flows' }
+  neutre_g: { unit: '1', per: group, from: [flows-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: '1 if the group gets exactly the neutral flow (Eq. 433), otherwise 0' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, from: [flows-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: 'mass that passes the extract fan for this group, negative (Eqs. 442 to 450)' }
+  calcul: { unit: choice, one_of: [first, second], meaning: 'first in the run neutral and second in the run active. It says which temperature of the rooms counts. The name is ours' }
+  theta_i_moy_g: { unit: degC, per: group, from: group-heat-balance.theta_i_mean, run: real-power, serves: { group-heat-balance.theta_i_mean: active }, meaning: 'mean air temperature of the group in this hour. It is not known yet in the run neutral: any temperature then' }
+  Taux_AN_min: { unit: '1', per: group, from: air-handling-unit-flows, run: supply, meaning: 'smallest share of fresh air in the active flow of this hour, 0 to 1 (Table 61, p. 344)' }
+  theta_an: { unit: degC, from: [ground-duct, ground-water-loop, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: flow-of-the-previous-hour, ground-water-loop: flow-of-the-previous-hour }, collect: { own: unit }, meaning: 'fresh air that enters the unit, with the flow of the hour before (Eqs. 413 to 417, p. 364). Without a ground duct or a ground water loop it is the outdoor air' }
+  T_ENC: { unit: degC, meaning: 'at this temperature of the fresh air and below, the unit takes the smallest share of fresh air (Table 61, p. 345, printed θENC). We saw no default' }
+  T_ENF: { unit: degC, meaning: 'from this temperature on the kind of control decides (Table 61, p. 345, printed θENF). Between the two the share rises to all fresh air' }
+  Type_regul_AN: { unit: choice, one_of: [standard, optimised], meaning: 'control of the fresh air (Table 61, p. 345): standard (0) or optimised (1). standard if nothing is known (p. 368)' }
+  type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete: none (0), direct (1) or indirect (2). See code-of-the-indirect-way of cooling-season-of-an-air-unit' }
+  Aut_adiab: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in an hour in which evaporative cooling is allowed (p. 363), otherwise 0' }
+  occupied: { unit: '1', from: hours-of-an-air-handling-unit, meaning: '1 in an hour with people, otherwise 0. See the reading free-cooling-while-nobody-is-there' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. An hour in which only the pump of a ground water loop asks for more air (Type_Surventilation_PH = 1, p. 347) does not count here: see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+
+state:
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
+
+equations:
+  theta_i_air: { unit: degC, per: group, basis: 'Eq. 438, p. 369, and p. 388', is: "theta_i_moy_g if calcul == 'second' else theta_i_fin", meaning: 'temperature of the rooms that counts here. See the reading mean-temperature-in-the-second-calculation. The name is ours' }
+  q_m_air_neuf_min_g: { unit: kg/s, per: group, eq: '433', page: 368, is: q_m_sou_cond_g if neutre_g == 1 else Taux_AN_min * q_m_sou_cond_g, meaning: 'smallest flow of fresh air for the group. At the neutral flow all air is fresh' }
+  q_m_air_neuf_min: { unit: kg/s, eq: '434', page: 368, is: 'sum_over(group, q_m_air_neuf_min_g)', meaning: the same for the unit }
+  q_m_sou_cond: { unit: kg/s, eq: '430', page: 367, is: 'sum_over(group, q_m_sou_cond_g)', meaning: mass that passes the supply fan }
+  q_m_rep_groupes: { unit: kg/s, eq: '452', page: 371, is: 'sum_over(group, q_m_rep_cond_g)', meaning: 'mass that the unit draws out of its ducts, negative. Printed qm,rep,cond. The name is ours' }
+  theta_i_moy: { unit: degC, basis: 'Described on p. 369, « la moyenne barycentrique des températures des débits repris », and in Table 61, p. 348. See the reading mean-temperature-without-air', is: 'sum_over(group, q_m_rep_cond_g * theta_i_air) / q_m_rep_groupes', meaning: 'mean temperature of the air drawn out of the groups. Equation 438 prints θi,moy(h). In the first calculation of the hour only that of the hour before is known (p. 358)' }
+  tout_neuf: { unit: '1', eq: 432 and 440, page: '368, 369', is: "1 if i_rafnoc_active == 1 or (type_ete == 'indirect' and Aut_adiab == 1) else 0", meaning: '1 if all air must be fresh: with stronger ventilation (also Eq. 777, p. 469) and with indirect evaporative cooling. The name is ours' }
+  q_m_air_neuf_libre:
+    unit: kg/s
+    eq: 435 to 439
+    page: '368, 369'
+    is: >
+      q_m_air_neuf_min if theta_an <= T_ENC else (q_m_air_neuf_min + (q_m_sou_cond - q_m_air_neuf_min) * ((theta_an - T_ENC) / (T_ENF - T_ENC)) if theta_an < T_ENF
+      else (q_m_sou_cond if Type_regul_AN == 'optimised' and theta_an < theta_i_moy else q_m_air_neuf_min))
+    meaning: 'flow of fresh air that the control sets by the temperature of the fresh air. The name is ours'
+  q_m_air_neuf_regle: { unit: kg/s, basis: Ours. See the reading free-cooling-while-nobody-is-there, is: q_m_air_neuf_libre, meaning: 'the same with regard to the hours without people. The name is ours' }
+  q_m_air_neuf: { unit: kg/s, eq: 432 and 435 to 440, page: '368, 369', is: q_m_sou_cond if tout_neuf == 1 else q_m_air_neuf_regle, meaning: mass of fresh air that enters the unit }
+  Taux_AN: { unit: '1', eq: '441', page: 369, is: q_m_air_neuf / q_m_sou_cond, meaning: share of fresh air in the air blown in. See the reading hour-without-air }
+  q_m_rep_cond: { unit: kg/s, eq: '454', page: 372, is: 'min(q_m_rep_groupes, q_m_air_neuf - q_m_sou_cond) if Taux_AN < 1 else q_m_rep_groupes', meaning: 'mass that passes the extract fan, negative. It is at least the air that is recirculated' }
+  q_m_air_extrait: { unit: kg/s, eq: 455 and 456, page: 372, is: q_m_rep_cond - (q_m_air_neuf - q_m_sou_cond) if Taux_AN < 1 else q_m_rep_cond, meaning: 'mass of stale air that the unit throws out: what it draws out less what it recirculates. See the reading sign-of-the-extracted-air' }
+
+outputs: [q_m_air_neuf, Taux_AN, q_m_rep_cond, q_m_air_extrait]
+
+readings:
+  mean-temperature-in-the-second-calculation:
+    kind: wording
+    question: With which temperature of the rooms does the second calculation of the hour compare the outdoor air?
+    where: θi,moy(h) in Eq. 438, p. 369, with p. 388
+    options:
+      mean-of-this-hour:
+        says: The mean of this hour, which is known by then.
+      end-of-the-hour-before:
+        says: That of the end of the hour before, as in the first calculation.
+        sets:
+          theta_i_air: theta_i_fin
+    chosen: mean-of-this-hour
+    because: >
+      The symbol carries the hour h, and the second calculation takes the mean of this hour for the air drawn out (p. 388). Against it, p. 388 calls the paragraph on the fresh air identical and names no other temperature there. Two judges who saw only the pages chose this apart from each other, 74 and 85 % sure.
+    status: Read in the symbol.
+  fresh-air-between-the-two-flows:
+    kind: contradiction
+    question: How much fresh air does a unit take at least while its flow lies between the neutral and the active one?
+    where: Eq. 433, p. 368, against pp. 356 and 357
+    options:
+      as-printed:
+        says: The smallest share times the flow of this hour. Just above the neutral flow that is much less than the fresh air that hygiene asks.
+        effect: as-printed
+      as-at-the-active-flow:
+        says: As much as at the active flow, so what hygiene asks.
+        sets:
+          q_m_air_neuf_min_g: 'q_m_sou_cond_g if neutre_g == 1 else min(q_m_sou_cond_g, Taux_AN_min * q_m_sou_plein_g)'
+      the-neutral-flow:
+        says: The neutral flow itself, with all its leaks.
+        effect: not-calculated
+    chosen: as-at-the-active-flow
+    because: >
+      Reason A. Page 356 says for these units « Le débit d’air neuf minimal est égal au débit de la zone neutre en occupation », p. 357 lets the fresh air start from that flow, and p. 368 calls the smallest flow « hygiénique ». As printed, a unit with a neutral flow of 1000 and an active flow of 3000 m³/h takes 1000 of fresh air at 1000, but 334 at 1001. This happens only in a unit of type 4 that cools with water in the supply air. At the active flow and at the neutral flow both options give the same. Against it, the equation is a clear print and multiplies by the flow of this hour.
+      Leaks belong to the fresh air in the proportion of its share (p. 368), so the neutral flow with all its leaks is a little more. The limit to the flow of this hour is ours, for terminals with different excess.
+      Two judges who saw only the pages chose this apart from each other, 62 and 68 % sure.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Equation 433 (p. 368) multiplies the smallest share by the flow of this hour.'
+  free-cooling-while-nobody-is-there:
+    kind: contradiction
+    question: Does the unit take more fresh air than hygiene asks in an hour without people, if the outdoor air can cool?
+    where: Eqs. 435 to 439, pp. 368 and 369, against pp. 355 and 356
+    options:
+      in-every-hour:
+        says: Yes. The equations have no condition on people.
+        effect: as-printed
+      only-with-people:
+        says: No. Without people the fresh air is always the smallest flow.
+        sets:
+          q_m_air_neuf_regle: q_m_air_neuf_libre if occupied == 1 else q_m_air_neuf_min
+    chosen: only-with-people
+    because: >
+      Reason A. Page 355 says of an empty hour: « Le débit d’air neuf est toujours pris égal au débit de zone neutre en inoccupation », and p. 356 that it is « restant égal » to that flow. Both set this against the hours with people, for which they allow all fresh air « si cela présente un intérêt thermique ». Stronger ventilation (Eq. 432) and indirect evaporative cooling (Eq. 440) still take all fresh air. Against it, Eqs. 435 to 439 have no condition, and pp. 355 and 356 describe the units before the equations do.
+      Two judges who saw only the pages chose this apart from each other, 66 and 75 % sure.
+    in_2012: Page 416 has these controls under « En occupation » only, and p. 417 gives an empty hour no fresh air.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: in-every-hour
+      against: 'Equations 435 to 439 (pp. 368 and 369) set the fresh air by the temperatures in every hour. They have no condition on people.'
+  fresh-air-between-the-two-temperatures:
+    kind: contradiction
+    question: How much fresh air does the unit take while the outdoor air lies between the two limits?
+    where: Eq. 436, p. 368, against Table 61, p. 345
+    options:
+      a-growing-share:
+        says: A share that grows from the smallest flow at the lower limit to all at the upper limit.
+      only-fresh-air:
+        says: Fresh air only.
+        sets:
+          q_m_air_neuf_libre: q_m_air_neuf_min if theta_an <= T_ENC else (q_m_sou_cond if theta_an < T_ENF or (Type_regul_AN == 'optimised' and theta_an < theta_i_moy) else q_m_air_neuf_min)
+    chosen: a-growing-share
+    because: The equation is clear and joins both ends without a jump at the lower limit. Page 357 also says of a unit of type 4 with water in the supply air that the fresh air « varie linéairement » between the two flows. Against it, Table 61 calls the two temperatures the range in which the unit works « en tout air neuf ».
+    in_2012: 'Equations 681 and 683, p. 416, print the same growing share.'
+    status: Followed as printed.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: only-fresh-air
+      against: 'Table 61 (p. 345) calls θENC and θENF the « plage de température de fonctionnement de la centrale en tout air neuf ».'
+  indirect-cooling-with-a-constant-flow:
+    kind: contradiction
+    question: Does a unit of type 2 or 3 also take fresh air only while water evaporates in its stale air?
+    where: Eq. 440, p. 369, against p. 357
+    options:
+      fresh-air-only:
+        says: Yes, like a unit of type 4.
+      as-without-water:
+        says: No. Its fresh air follows Eqs. 435 to 439. The caller passes Aut_adiab = 0 to this component for such a unit.
+        effect: elsewhere
+        in: caller
+    chosen: fresh-air-only
+    because: >
+      Page 369 says that no air can then be recirculated, and it sorts by the way of evaporation and not by the type of unit. Page 357 says of types 1 to 3 that the flows are ruled as without evaporation. Their total flows are (Eqs. 421 to 424), and p. 355 announces the rules of the « débits totaux », so both can hold. Against it, p. 355 speaks of the fresh air too.
+      A judge who saw only the pages chose this too, 87 % sure.
+    status: The equation is followed. No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: as-without-water
+      against: 'Page 357 says of units with a constant flow: « La gestion des débits est identique à celle présentée en cas d’absence de système adiabatique. » Page 355 rules their fresh air as well.'
+  hour-of-the-mean-temperature:
+    kind: wording
+    question: Of which hour is the mean temperature of the rooms with which the outdoor air is compared in the first calculation?
+    where: θi,moy(h) in Eq. 438, p. 369
+    options:
+      end-of-the-hour-before:
+        says: That of the end of the hour before, with the flows of this hour as weights.
+      mean-over-this-hour:
+        says: The mean over this hour, as the symbol says.
+        effect: not-calculated
+    chosen: end-of-the-hour-before
+    because: >
+      The rooms are calculated after the unit, so their mean over this hour is not known yet, and p. 358 has the first calculation start from the temperatures of the hour before. The text calls the temperature that of the air drawn out, whose flows of this hour are known here. Against it, the symbol carries (h), and the index of a group. Two judges who saw only the pages chose this apart from each other, 73 and 77 % sure for the weights and 93 % for the hour.
+    status: Follows from the order of the calculation.
+  optimised-control-in-winter:
+    kind: wording
+    question: Does the optimised control also take more fresh air outside the cooling season?
+    where: Eq. 438, p. 369, against « en mode refroidissement » in the sentence above it
+    options:
+      by-the-temperatures-only:
+        says: Yes, whenever the outdoor air is above the upper limit and below the temperature of the rooms.
+      in-the-cooling-season:
+        says: Only in the cooling season of the unit.
+        effect: not-calculated
+    chosen: by-the-temperatures-only
+    because: The condition has temperatures only. We read the words as what the fresh air is for, and not as a condition.
+    status: Read in the equation. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: in-the-cooling-season
+      against: 'Page 369: « on maintient un débit d’air neuf supérieur au débit minimal en mode refroidissement si la température extérieure est inférieure » to the mean of the air drawn out.'
+  mean-temperature-without-air:
+    kind: gap
+    question: What is the mean temperature of the air drawn out if the unit draws out none?
+    where: θi,moy in Eq. 438, p. 369
+    options:
+      plain-mean:
+        says: The plain mean of the entries in the list of groups.
+        sets:
+          theta_i_moy: 'sum_over(group, q_m_rep_cond_g * theta_i_air) / q_m_rep_groupes if q_m_rep_groupes < 0 else sum_over(group, theta_i_air) / count(group)'
+      no-value:
+        says: It has no value, so such an hour cannot be calculated.
+        effect: as-printed
+    chosen: plain-mean
+    because: Reason B. A unit can stand still while nobody is there. stale-air-of-an-air-unit takes the same mean for the bypass.
+    status: No official answer known.
+  hour-without-air:
+    kind: wording
+    question: What does the unit do in an hour in which it blows in no air?
+    where: Eq. 441, p. 369, which divides by the flow
+    options:
+      as-printed:
+        says: The equation has no value, so such an hour cannot be calculated.
+        effect: as-printed
+      goes-on:
+        says: The hour is calculated. No air is all fresh air.
+        with: { stale-air-of-an-air-unit: { hour-without-air: goes-on }, supply-ducts-of-an-air-unit: { hour-without-air: goes-on } }
+        sets:
+          Taux_AN: 1 if q_m_sou_cond == 0 else q_m_air_neuf / q_m_sou_cond
+    chosen: goes-on
+    because: >
+      Reason B: a division by zero in ordinary use. The neutral flow of an empty hour can be 0 (Table 56, p. 328). flows-of-a-balanced-ventilation-unit
+      makes the same choice. Without recirculated air all air is fresh air (Eq. 433, p. 368).
+    status: 'Page 380 settles it: it says what the fan does without air, so such an hour is calculated.'
+  sign-of-the-extracted-air:
+    kind: error
+    question: Is the flow of the extracted air negative where the exchanger and a heat pump take it?
+    where: Eqs. 455 and 456, p. 372, against Eq. 499, p. 378, and Eqs. 1453 and 1454, p. 929
+    options:
+      as-printed:
+        says: Yes, like every flow that leaves.
+        effect: as-printed
+      positive:
+        says: No. Its size counts.
+        sets:
+          q_m_air_extrait: 'abs(q_m_rep_cond - (q_m_air_neuf - q_m_sou_cond) if Taux_AN < 1 else q_m_rep_cond)'
+    chosen: positive
+    because: 'Reason C, as in flows-of-a-balanced-ventilation-unit: Eq. 499 makes a heat capacity flow of it, and a negative one would give the exchanger a negative size.'
+    status: Shown from the equations. No official correction known.
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: q_m_sou_cond_g >= 0 and q_m_sou_plein_g >= 0, per: group, because: supply is counted positive }
+  - { require: q_m_rep_cond_g <= 0, per: group, because: 'what leaves is negative (p. 136)' }
+  - { require: neutre_g == 0 or neutre_g == 1, per: group, because: it says yes or no }
+  - { require: Taux_AN_min >= 0 and Taux_AN_min <= 1, per: group, because: it is a share }
+  - { require: T_ENC <= T_ENF, because: 'Table 61 (p. 345) gives them as a range' }
+  - { require: Aut_adiab == 0 or Aut_adiab == 1, because: it says yes or no }
+  - { require: occupied == 0 or occupied == 1, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: theta_an > -T_0, because: temperatures are above absolute zero }
+  - { require: theta_i_fin > -T_0 and theta_i_moy_g > -T_0, per: group, because: temperatures are above absolute zero }
+
+properties:
+  - name: the fresh air lies between the smallest flow and all the air blown in
+    true: q_m_air_neuf >= 0 * q_m_air_neuf and q_m_air_neuf <= q_m_sou_cond * (1 + 0.000000001) and (i_rafnoc_active == 1 or q_m_air_neuf >= q_m_air_neuf_min * (1 - 0.000000001))
+  - name: what is drawn out is recirculated or thrown out
+    zero: -q_m_rep_cond - q_m_air_extrait - (q_m_sou_cond - q_m_air_neuf)
+  - name: the unit draws out at least what it recirculates, and throws nothing negative out
+    true: q_m_air_extrait >= 0 and (Taux_AN >= 1 or q_m_rep_cond <= q_m_air_neuf - q_m_sou_cond)
+  - name: at the neutral flow all air is fresh
+    when: min_over(group, neutre_g) == 1
+    zero: q_m_air_neuf - q_m_sou_cond
+  - name: so it is with stronger ventilation
+    when: i_rafnoc_active == 1
+    zero: q_m_air_neuf - q_m_sou_cond
+  - name: and with indirect evaporative cooling
+    when: "type_ete == 'indirect' and Aut_adiab == 1"
+    zero: q_m_air_neuf - q_m_sou_cond
+  - name: in the cold the unit takes no more than hygiene asks
+    when: "theta_an <= T_ENC and i_rafnoc_active == 0 and (type_ete != 'indirect' or Aut_adiab == 0)"
+    zero: q_m_air_neuf - q_m_air_neuf_min
+  - name: twice the air changes no share
+    scale:
+      by: '2'
+      of: [q_m_sou_cond_g, q_m_sou_plein_g, q_m_rep_cond_g]
+      grows: [q_m_air_neuf, q_m_rep_cond, q_m_air_extrait]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and quotients. Nothing is rounded.

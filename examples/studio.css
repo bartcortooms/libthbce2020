@@ -59,7 +59,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .setting { border: 1px solid var(--edge); border-radius: 5px; padding: 3px 8px 3px 10px; font-size: 13px; background: var(--paper); } .setting::after { content: "›"; margin-left: 7px; color: var(--accent); font-weight: 600; }
 .setting:hover { background: var(--tint); border-color: var(--accent); }
 summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
-summary::before, .monthly button::before { content: "+"; display: inline-block; flex: none; width: 14px; color: var(--accent); font-weight: 600; } details[open] > summary::before, .monthly button[aria-expanded="true"]::before { content: "−"; }
+summary::before, .monthly button::before, .planRow::before { content: "+"; display: inline-block; flex: none; width: 14px; color: var(--accent); font-weight: 600; } details[open] > summary::before, .monthly button[aria-expanded="true"]::before, .planRow[aria-expanded="true"]::before { content: "−"; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 caption { text-align: left; font-size: 12.5px; color: var(--faint); padding-bottom: 3px; }
 th, td { text-align: right; padding: 5px 8px; border-top: 1px solid var(--hair); font-weight: 400; }
@@ -196,8 +196,12 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 @keyframes lineIn { from { opacity: 0; } } @keyframes lineOut { to { opacity: 0; } }
 #image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
 /* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
-[data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
-[data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
+[data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image { opacity: .65; }
+.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab > :not(.tabName, .standing, .judges), [data-pale="true"] .exactly { opacity: .45; }
+/* Pale is old, grey is not concluded: the line under the bar says which, at full strength. */
+.standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
+/* A house that is being described or drawn is on screen at once: only what is judged of it waits. */
+[data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline { color: var(--faint); }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead:not(:has(> div:first-child p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
@@ -264,6 +268,11 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
 .house3d .shutter { fill: var(--track); }
 .ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
+p.greyWords { color: var(--soft); font-size: 12.5px; margin: 0; }
+/* Assumed: grey, thin and without the blue of glass, as on the plan. The pictures of the year keep their colours. */
+.house3d .guess :is(.face, .trim, .unheated, .reveal, .course):not(.glass) { stroke: var(--mark); stroke-width: .8px; }
+:is(.ownViews, .planView) .house3d .guess :is(.glass, .reveal) { fill: var(--void); } :is(.ownViews, .planView) .house3d .window.guess .frame { stroke: var(--edge); stroke-width: 1px; }
+.house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }
@@ -580,7 +589,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .decide { padding: 11px 0; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--soft); } .decide b { color: var(--ink); font-weight: 600; } .decide small { display: block; font-weight: 400; color: var(--faint); }
 .guessed { color: var(--faint); } .knownHere { font-size: 13px; }
 .plan { display: block; width: 100%; max-width: 640px; max-height: max(180px, calc(50vh - 190px)); margin: 6px auto 0; } .ownViews .house3d { display: block; width: 100%; height: max(180px, calc(50vh - 195px)); margin-top: 6px; } .ownViews .compass { display: none; } .plan text { font-size: 8.5px; fill: var(--soft); } .plan .size { font-size: 9.5px; font-weight: 600; fill: var(--ink); } .plan .needle { fill: var(--soft); }
-.plan .walls { fill: var(--shell); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; } .plan .bay { stroke: var(--opening); stroke-width: 3.5; } .plan .neighbour { fill: var(--track); stroke: var(--edge); } .plan .tree { fill: var(--tint); stroke: var(--less); }
+.plan .walls { fill: var(--shell); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; } .plan .above { fill: var(--paper); stroke-width: 1.4; } .plan .walls:has(~ .side) { stroke: none; } .plan .side { stroke: var(--ink); stroke-width: 2; stroke-linecap: square; } .plan .side.guess { stroke: var(--mark); stroke-width: 1.4; } .plan .garage { fill: var(--void); stroke: var(--ink); } .plan .garage.guess { stroke: var(--mark); } .plan .bay { stroke: var(--opening); stroke-width: 3.5; } .plan .bay.guess { stroke: var(--edge); } .plan .neighbour { fill: var(--track); stroke: var(--edge); } .plan .tree { fill: var(--tint); stroke: var(--less); }
 .ask { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 10px; align-content: center; align-items: center; min-height: 48px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .ask > label { font-weight: 600; line-height: 1.25; } .ask > .field { grid-column: 2; grid-row: 1 / span 2; }
 .ask .field { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; } .ask select { width: 100%; min-width: 0; flex: 1 1 0; text-overflow: ellipsis; } .ask input { width: 64px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 7px; background: var(--paper); font: inherit; } .ask [aria-invalid="true"] { border-color: var(--over); }
 .ask > small { grid-column: 2 / -1; color: var(--faint); font-size: 12px; padding-bottom: 3px; } .ask > small.bad { color: var(--over); }
@@ -588,6 +597,49 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .ask.wide > select { grid-column: 2; } .ask select.open { color: var(--faint); font-style: italic; }
 .sideAsk select + input { width: 50px; } .sideAsk { border: 0; margin: 0 0 8px; padding: 0; } .sideAsk legend { font-size: 13px; font-weight: 600; color: var(--soft); padding: 6px 0 2px; } .sideAsk .ask > label { font-weight: 500; }
 .more { border-top: 1px solid var(--hair); } .more > summary { padding: 10px 0; font-weight: 600; color: var(--accent); cursor: pointer; } .more > small { display: block; font-size: 12px; color: var(--faint); margin-bottom: 8px; }
+.fromPlan { font-size: 12.5px; color: var(--faint); padding: 7px 0 4px; } .fromPlan.bad { color: var(--over); } .toPlan small { display: block; font-weight: 400; color: var(--faint); } .ask > b { font-weight: 600; } .ask .field > span:only-child { white-space: normal; }
+/* The plan editor takes the width of the settings as well: they come back with the questions. */
+@media (min-width: 960px) { [data-drawing="true"] #page { grid-template-columns: minmax(0, 1fr); } [data-drawing="true"] #aside { display: none; } }
+.planEditor { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 30vw, 380px); gap: 8px 28px; align-items: start; } .planEditor .ownHead { grid-column: 1 / -1; } .planEditor h2:focus { outline: none; }
+.planBar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; } .planTurns { display: flex; gap: 16px; font-size: 13.5px; } .planTurns :disabled { color: var(--edge); text-decoration: none; cursor: default; }
+.planSheet { position: relative; height: clamp(300px, calc(100vh - 372px), 620px); margin-top: 6px; overflow: hidden; }
+.planDrawing { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; } .planDrawing text { font-size: 13px; fill: var(--ink); }
+.planGrid { stroke: var(--hair); stroke-width: 1; fill: none; } .planInside { fill: var(--paper); } .planJoined { fill: var(--track); stroke: var(--edge); }
+.planWall .band { fill: var(--mark); } .planWall.guess .band { fill: var(--rule); } .planWall:hover .band { fill: var(--soft); } .planWall.on .band, .planWall:focus-visible .band { fill: var(--accent); } .planWall .hit { stroke: transparent; stroke-width: 22px; fill: none; }
+.planEdge { fill: none; stroke: var(--ink); stroke-width: 1.2; pointer-events: none; } .planEdge.guess { stroke: var(--mark); }
+.planDrawing [data-grab] { cursor: grab; touch-action: none; } .planDrawing [data-grab]:focus { outline: none; }
+.planOpening .gap { fill: var(--paper); } .planOpening:hover .gap { fill: var(--tint); } .planOpening .jamb { stroke: var(--ink); stroke-width: 1.2; fill: none; } .planOpening .pane { stroke: var(--cooling); stroke-width: 2.2; fill: none; } .planOpening.door .pane { stroke: var(--soft); stroke-width: 1.2; }
+.planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; }
+.planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
+.planOther { fill: none; stroke: var(--mark); stroke-width: 1; pointer-events: none; }
+.planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
+.planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }
+.planCorner .hit { fill: transparent; } .planCorner .dot { fill: var(--paper); stroke: var(--soft); stroke-width: 1.2; } .planCorner:is(:hover, :focus-visible) .dot { stroke: var(--accent); stroke-width: 2; } .planCorner.on .dot { fill: var(--accent); stroke: var(--accent); }
+.planArea, .planPlace { pointer-events: none; } .planArea text, .planPlace text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; } .planDrawing .planArea text { font: 620 17px var(--text); } .planDrawing .planArea .small { font: 12px var(--ui); fill: var(--faint); }
+.planPlace path { stroke: var(--accent); stroke-width: 1; fill: none; } .planDrawing .planPlace text { font-size: 12px; fill: var(--accent); } .planGuide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 4; }
+.planWalk { fill: none; stroke: var(--ink); stroke-width: 3; } .planBack { fill: none; stroke: var(--mark); stroke-width: 2; stroke-dasharray: 6 5; } .planFrom { fill: var(--ink); } .planHere { fill: var(--accent); } .planDrawing text.guess { fill: var(--faint); font-style: italic; }
+.planNorth .hit { fill: transparent; } .planNorth .dial { fill: var(--paper); stroke: var(--edge); } .planNorth path { fill: var(--ink); } .planNorth.guess path { fill: var(--mark); } .planDrawing .planNorth text { font-size: 11px; font-weight: 600; } .planDrawing .planNorth.guess text { fill: var(--faint); } .planNorth:is(.on, :focus-visible) .dial { stroke: var(--accent); stroke-width: 2; }
+/* A length is a field that looks like the length on a drawing. */
+.planLengths { position: absolute; inset: 0; pointer-events: none; }
+.planLength { position: absolute; width: 46px; height: 24px; padding: 0; text-align: center; font-size: 13.5px; font-weight: 600; border: 1px solid transparent; border-radius: 4px; background: var(--paper); transform: translate(-50%, -50%); pointer-events: auto; cursor: text; } .planLength.upright { transform: translate(-50%, -50%) rotate(-90deg); }
+.planLength.guess, .planField .guess, .planList .guess, .planLine .guess { color: var(--faint); font-style: italic; font-weight: 400; } .planLength.indoors:not(:focus) { background: none; }
+.planLength:hover { border-color: var(--edge); } .planLength:focus { width: 54px; outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); z-index: 2; color: var(--ink); font-style: normal; } .planLength.upright:focus { transform: translate(-50%, -50%); }
+.planHint { font-size: 13px; color: var(--soft); min-height: 20px; margin-top: 6px; } .planHint.bad, .planEditor .bad { color: var(--over); }
+.planView .house3d { display: block; width: 100%; height: clamp(130px, calc(50vh - 220px), 240px); } .planView .compass { display: none; } .planSide { border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 6px; } .walking .planView { display: none; } .walking .planSide { border: 0; margin: 0; }
+.planHead { position: relative; padding-right: 40px; margin-bottom: 8px; } .planHead h3 { font: 620 17px/1.25 var(--text); } .planHead p { color: var(--soft); font-size: 13.5px; margin-top: 2px; } .planHead .x { position: absolute; right: -6px; top: -6px; }
+.planField, .planLine { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .planIn { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--soft); }
+.planIn input { width: 74px; border: 1px solid var(--edge); border-radius: 5px; padding: 5px 8px; background: var(--paper); text-align: right; } .planSide select { max-width: 210px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 7px; background: var(--paper); }
+.planActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0 4px; font-size: 13.5px; } .planMore { border-top: 1px solid var(--hair); margin-top: 8px; } .planChoices { display: grid; gap: 8px; justify-items: start; } .planNote { font-size: 13px; color: var(--soft); padding-top: 8px; }
+.planList { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--hair); } .planList li { border-top: 1px solid var(--hair); } .planList li.on { background: var(--paper); box-shadow: -3px 0 0 var(--accent); padding: 0 0 0 10px; } .planList .bad { font-size: 13px; padding-bottom: 6px; }
+.planRow { display: flex; justify-content: space-between; width: 100%; padding: 9px 0; font-size: 13.5px; } .planRow b { font-weight: 600; margin-right: auto; } .planRow:hover b { color: var(--accent); }
+.planLeg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .planLeg .planIn input { width: 88px; font-size: 17px; padding: 8px 10px; } .planLeg ::placeholder { color: var(--mark); font-style: italic; font-size: 15px; }
+.planArrow { width: 44px; height: 44px; border: 1px solid var(--edge); border-radius: 5px; background: var(--paper); color: var(--accent); font-size: 19px; text-align: center; } .planArrow:hover { background: var(--tint); } .planArrow:disabled { color: var(--edge); background: none; border-color: var(--rule); }
+.planLegs { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 12px 0 0; margin: 0; font-size: 13.5px; color: var(--soft); } .planClose { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 13.5px; } .planClose .primary { margin-top: 10px; }
+@media (max-width: 959px) {
+  .planEditor { grid-template-columns: minmax(0, 1fr); gap: 8px; } .planEditor .ownHead { grid-column: 1; } .planSheet { height: 330px; margin-inline: -8px; } .planBeside { display: flex; flex-direction: column; } .planSide { order: 1; border: 0; margin: 0; } .planView { order: 2; } .planView .house3d { height: 190px; }
+  .planBar .seg button { min-height: 44px; } .planTurns .link, .planActs .link { min-height: 44px; } .planField, .planLine { min-height: 52px; font-size: 14.5px; } .planIn input, .planSide select { min-height: 44px; font-size: 16px; } .planSide :is(.second, .setting), .planClose .primary { min-height: 44px; } .planRow { min-height: 44px; align-items: center; font-size: 14.5px; } .planHead .x { width: 44px; height: 44px; }
+  .planLength { height: 28px; } .planLength:focus { font-size: 16px; width: 54px; height: 34px; }
+}
 /* The range keeps its height while it is calculated. */
 .reach { margin: 10px 0 12px; font-size: 13px; } .reach b { font-weight: 600; } .reach > small { display: block; min-height: 18px; color: var(--soft); font-size: 12.5px; } .reachTrack { display: block; position: relative; height: 10px; margin: 6px 0 5px; border-radius: 5px; background: var(--track); }
 .reachTrack i { position: absolute; top: 0; bottom: 0; } .reachTrack .span { background: var(--track-fill); border-radius: 5px; } .reachTrack .limit { width: 2px; margin-left: -1px; top: -4px; bottom: -4px; background: var(--ink); } .reachTrack .own { width: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); }

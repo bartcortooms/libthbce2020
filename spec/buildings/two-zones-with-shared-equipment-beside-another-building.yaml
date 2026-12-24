@@ -1,0 +1,307 @@
+title: A building with two zones and shared equipment, beside another building
+about: 'A block with flats and offices, two zones of one group each. Two boiler rooms, two shared heating networks, several ventilation systems, two car parks, heat pumps on two sources and an unheated space between them. The neighbour is another building of the project. Not a whole calculation: only what adds up results, so that a result of the wrong zone, network, source or building shows. A result with a value for each zone or wall stands here as a thing for each.'
+
+links_only: 'a trial of sums and lists. Whatever feeds the things below is not described, so no year can be calculated from it'
+
+things:
+  building:
+    is: 'the block of flats and offices as a whole'
+    words: [one-group, whole-year]
+    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, own-electricity-of-a-building: all, own-electricity-by-month: all, energy-by-use-and-kind: all, cep-of-a-building: all, wood-by-heater-and-fuel: all }
+  neighbour:
+    is: 'the other building of the project, with a car park of its own'
+    words: []
+    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, own-electricity-of-a-building: all }
+  neighbour-group:
+    is: 'the rooms of the neighbour, which the machine for heat and electricity of the block also serves'
+    part_of: neighbour
+    words: []
+    runs: { electricity-of-a-generation-by-group: all }
+  neighbour-machine:
+    is: 'a machine that makes heat and electricity from wood, in the neighbour'
+    part_of: neighbour
+    words: [heats-rooms, makes-hot-water, burns-wood]
+    runs: { cogeneration-unit: all }
+  neighbour-electricity:
+    is: 'the part of the rooms of the neighbour, here all of it, in the electricity of that machine'
+    part_of: neighbour-group
+    with: [neighbour-machine]
+    words: []
+    runs: { electricity-of-a-generation-by-group: all }
+  flats:
+    is: 'the zone with the flats'
+    part_of: building
+    words: []
+    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, energy-by-use-and-kind: all, wood-by-heater-and-fuel: all, zone-air-balance: all, own-electricity-of-a-zone: all, own-electricity-by-month: all }
+  offices:
+    is: 'the zone with the offices'
+    part_of: building
+    words: []
+    runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, energy-by-use-and-kind: all, zone-air-balance: all, own-electricity-of-a-zone: all }
+  flats-group:
+    is: 'the rooms of the flats, one group'
+    part_of: flats
+    words: []
+    runs: { artificial-lighting: all, fans-of-the-emitters: all, ceiling-fans: all, electricity-of-a-generation-by-group: all, recovered-losses: all, winter-and-occupation-means: all }
+  offices-group:
+    is: 'the rooms of the offices, one group'
+    part_of: offices
+    words: []
+    runs: { artificial-lighting: all, fans-of-the-emitters: all, ceiling-fans: all, electricity-of-a-generation-by-group: all, recovered-losses: all, winter-and-occupation-means: all }
+  flats-ventilation:
+    is: 'a ventilation system that draws air out of the flats, and the flows by convention'
+    part_of: flats-group
+    words: []
+    runs: { extract-ventilation-of-a-dwelling: all, bbio-ventilation-flows: all, extract-fan: all }
+  flats-kitchens:
+    is: 'a second system that draws air out of the flats, out of their kitchens'
+    part_of: flats-group
+    words: []
+    runs: { extract-ventilation-of-a-dwelling: all }
+  offices-ventilation:
+    is: 'the ventilation system of the offices, which draws air out of them, and the flows by convention'
+    part_of: offices-group
+    words: []
+    runs: { extract-ventilation-of-a-dwelling: all, bbio-ventilation-flows: all, extract-fan: all }
+  first-shared-network:
+    is: 'the heating pipes between the first boiler room and the two groups, with heat modules'
+    part_of: building
+    words: []
+    runs: { demand-of-the-heat-modules-by-service: all }
+  second-shared-network:
+    is: 'the heating pipes between the second boiler room and the flats, with heat modules'
+    part_of: building
+    words: []
+    runs: { demand-of-the-heat-modules-by-service: all }
+  offices-air-unit-pipes:
+    is: 'the pipes to the coils of an air handling unit that serves the offices only'
+    part_of: offices-group
+    words: []
+    runs: { losses-of-the-pipes-to-an-air-handling-unit: all }
+  flats-radiators:
+    is: 'the pipes of the radiators in the flats, fed by the first shared network'
+    part_of: flats-group
+    with: [first-shared-network]
+    words: []
+    runs: { losses-of-the-heating-pipes: all }
+  flats-floor:
+    is: 'the pipes of the floor heating in the flats, fed by the second shared network'
+    part_of: flats-group
+    with: [second-shared-network]
+    words: []
+    runs: { losses-of-the-heating-pipes: all }
+  offices-radiators:
+    is: 'the pipes of the radiators in the offices, fed by the first shared network'
+    part_of: offices-group
+    with: [first-shared-network]
+    words: []
+    runs: { losses-of-the-heating-pipes: all }
+  flats-share-of-the-pump:
+    is: 'the part of the flats in the pump of the first shared network'
+    part_of: flats
+    words: []
+    runs: { losses-of-the-shared-heating-pipes: all }
+  offices-share-of-the-pump:
+    is: 'the part of the offices in the same pump'
+    part_of: offices
+    words: []
+    runs: { losses-of-the-shared-heating-pipes: all }
+  first-boiler-room:
+    is: 'the generation of the flats alone, with a wood stove. It supplies their loop of hot water'
+    part_of: flats
+    with: [flats-loop]
+    words: [heats-rooms, makes-hot-water, not-in-a-cascade, not-for-solar-air]
+    runs: { generation-totals: all }
+  stove:
+    is: 'a wood stove in the flats'
+    part_of: first-boiler-room
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { wood-stove: all }
+  second-boiler-room:
+    is: 'the generation of the offices alone. It supplies the loop of hot water'
+    part_of: offices
+    with: [loop]
+    words: [heats-rooms, makes-hot-water, not-in-a-cascade, not-for-solar-air]
+    runs: { generation-totals: all }
+  offices-stove:
+    is: 'a wood stove in the hall of the offices'
+    part_of: second-boiler-room
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { wood-stove: all }
+  flats-loop:
+    is: 'the loop of hot water of the flats, with an electric heater that keeps it warm'
+    part_of: flats
+    words: []
+    runs: { hot-water-pipes-between-groups: all }
+  loop:
+    is: 'the loop of hot water of the offices, with an electric heater that keeps it warm'
+    part_of: offices
+    words: []
+    runs: { hot-water-pipes-between-groups: all }
+  machine-for-both:
+    is: 'a machine of the block that makes heat and electricity from gas'
+    part_of: building
+    words: [heats-rooms, makes-hot-water]
+    runs: { cogeneration-unit: all }
+  flats-part-of-the-car-park:
+    is: 'the part of the flats in the car park under the block, its light and its fans'
+    part_of: flats
+    words: []
+    runs: { car-park-light: all, car-park-fans: all }
+  offices-part-of-the-car-park:
+    is: 'the part of the offices in the same car park'
+    part_of: offices
+    words: []
+    runs: { car-park-light: all, car-park-fans: all }
+  offices-part-of-the-roof-car-park:
+    is: 'a second car park, on the roof, for the offices only'
+    part_of: offices
+    words: []
+    runs: { car-park-light: all, car-park-fans: all }
+  flats-lift:
+    is: 'the lift of the flats, with the light of their stairs and a moving walkway'
+    part_of: flats
+    words: []
+    runs: { lifts: all, light-of-common-parts: all, escalators: all }
+  offices-lift:
+    is: 'the same for the offices'
+    part_of: offices
+    words: []
+    runs: { lifts: all, light-of-common-parts: all, escalators: all }
+  store-room:
+    is: 'an unheated store room beside the flats. A heat pump takes its heat from its air'
+    part_of: building
+    words: []
+    runs: { buffer-space-heated-side: all, unglazed-buffer-space: all }
+  wall-to-the-store-room:
+    is: 'the wall between the flats and the store room, with its bridge'
+    part_of: flats-group
+    with: [store-room]
+    words: []
+    runs: { opaque-walls: all, thermal-bridges: all }
+  outer-wall:
+    is: 'an outer wall of the flats, with its bridge'
+    part_of: flats-group
+    words: []
+    runs: { opaque-walls: all, thermal-bridges: all }
+  borehole-water:
+    is: 'ground water that a pump brings up for two heat pumps'
+    part_of: building
+    words: []
+    runs: { heat-pump-water-source: all, heat-pump-source-pumps: all }
+  water-machine:
+    is: 'a heat pump on the ground water, for the flats'
+    part_of: building
+    with: [borehole-water]
+    words: [heats-rooms]
+    runs: { heat-pump-in-an-hour: [heating] }
+  second-water-machine:
+    is: 'a heat pump on the ground water, for the offices'
+    part_of: building
+    with: [borehole-water]
+    words: [heats-rooms]
+    runs: { heat-pump-in-an-hour: [heating] }
+  store-room-machine:
+    is: 'a heat pump that takes its heat from the air of the store room'
+    part_of: building
+    with: [store-room]
+    words: [makes-hot-water]
+    runs: { heat-pump-in-an-hour: [hot-water] }
+  first-car-park-in-a-year:
+    is: 'the car park under the block over the whole year'
+    part_of: offices-part-of-the-car-park
+    words: []
+    runs: { yearly-energy-of-a-car-park: all }
+  roof-car-park-in-a-year:
+    is: 'the car park on the roof over the whole year'
+    part_of: offices-part-of-the-roof-car-park
+    words: []
+    runs: { yearly-energy-of-a-car-park: all }
+  machine-in-a-year:
+    is: 'the electricity of the machine of the block over the whole year'
+    part_of: machine-for-both
+    words: []
+    runs: { yearly-production-of-a-generation: [heater] }
+  flats-part-of-the-machine:
+    is: 'the part of the flats in the electricity of that machine over the whole year, and the whole of it'
+    part_of: flats-group
+    words: []
+    runs: { yearly-production-of-a-generation: [group, generation] }
+
+expected:
+  - { input: energy-use-of-a-zone-or-building@flats.Q_cef_gen_gr, from: [generation-totals@first-boiler-room.Q_cef_gen_1_50, generation-totals@first-boiler-room.Q_cef_gen_3_50, wood-stove@stove.Q_cef_1_40], page: '743, 1389, 1390', because: 'A zone adds up what the generations of its own groups use, here the first boiler room with its stove. What is lost: the gas and the auxiliaries of the machine for heat and electricity (Eq. 1224) and the electricity of the heat pumps, of which the flats would bear a share, so what the flats use is too low. Each boiler room also counts for one zone only here, although its shared network reaches the other. This file only tests lists. Nothing here cools' }
+  - { input: energy-use-of-a-zone-or-building@offices.Q_cef_gen_gr, from: [generation-totals@second-boiler-room.Q_cef_gen_1_50, generation-totals@second-boiler-room.Q_cef_gen_3_50, wood-stove@offices-stove.Q_cef_1_40], page: '1389, 1390' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_ecl, from: artificial-lighting@flats-group.C_ECL_GR, page: '1391, 1392' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_vent_loc_tot, from: fans-of-the-emitters@offices-group.W_vent_loc_tot, page: '1390, 1391', because: 'Eq. 2504 adds the local fans of the emitters to the electricity for ventilation of the group. Eq. 2511 adds the groups of the zone' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_abs_GA, from: ceiling-fans@offices-group.W_abs_BA, page: '1390, 1391', because: 'Eq. 2504 adds Wabs-GA, the electricity of the ceiling fans, to that for ventilation. See the reading ceiling-fans' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_ventmoy, from: extract-fan@flats-ventilation.Cvent_g, page: '1390, 1391', because: 'Eq. 2504 begins with the electricity of the ventilation of the group, and by our reading several-ventilation-systems all its systems count. Only the first system of the flats has a fan in this file. That of the kitchens is not described, and its electricity would come on top' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_aux_ds, from: [losses-of-the-heating-pipes@flats-radiators.W_aux_ds, losses-of-the-heating-pipes@flats-floor.W_aux_ds], page: '1390, 1391', because: 'Eq. 2505 adds the pumps of all heating pipes inside the group. Eq. 2512 adds the groups of the zone' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_aux_dp, from: losses-of-the-shared-heating-pipes@offices-share-of-the-pump.W_aux_dp, page: '606, 1390, 1391', because: 'Eq. 2505 counts the part of the shared pump that belongs to the group, and the offices are one group. The pages do not say how to divide it: we take the share in the heat asked (reading pump-of-each-group of losses-of-the-shared-heating-pipes)' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_aux_dCTA, from: losses-of-the-pipes-to-an-air-handling-unit@offices-air-unit-pipes.W_aux_dCTA, page: '1390, 1391', because: 'Eqs. 2505 and 2512: the pumps of the networks of air units, for the groups of the zone' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_aux_dCTA, from: nothing, page: '1390, 1391', because: 'the unit serves no group of the flats' }
+  - { input: energy-use-of-a-zone-or-building@neighbour.W_aux_dCTA, from: nothing, page: '1390, 1391', because: 'the unit serves no group of the neighbour' }
+  - { input: energy-use-of-a-zone-or-building@building.W_aux_dCTA, from: losses-of-the-pipes-to-an-air-handling-unit@offices-air-unit-pipes.W_aux_dCTA, page: '1390, 1391', because: 'both zones, of which one has such a unit' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_aux_prim_e, from: hot-water-pipes-between-groups@loop.W_aux_prim_e, page: '1076, 1390, 1391', because: 'The part of each group in the pump of its hot water loop counts as electricity for distribution (Eq. 2505), and the zone adds up its groups (Eq. 2512). Each zone has one group and a loop of its own' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_aux_prim_e, from: hot-water-pipes-between-groups@flats-loop.W_aux_prim_e, page: '1076, 1390, 1391', because: 'The part of each group in the pump of its hot water loop counts as electricity for distribution (Eq. 2505), and the zone adds up its groups (Eq. 2512). Each zone has one group and a loop of its own' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_cef_ecl_park, from: car-park-light@flats-part-of-the-car-park.W_cef_ecl_park, page: '1333, 1386, 1391', because: 'The share of the zone in the light of each car park that serves it: one for the flats, two for the offices' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_cef_ecl_park, from: [car-park-light@offices-part-of-the-car-park.W_cef_ecl_park, car-park-light@offices-part-of-the-roof-car-park.W_cef_ecl_park], page: '1333, 1386, 1391', because: 'The share of the zone in the light of each car park that serves it: one for the flats, two for the offices' }
+  - { input: energy-use-of-a-zone-or-building@offices.W_cef_vent_park, from: [car-park-fans@offices-part-of-the-car-park.W_cef_vent_park, car-park-fans@offices-part-of-the-roof-car-park.W_cef_vent_park], page: '1326, 1386, 1391', because: 'The share of the offices in the fans of each car park, added over the two car parks that serve them' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_cef_ascenseurs, from: lifts@flats-lift.W_cef_ascenseurs, page: '1298, 1387' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_cef_mobilier, from: electricity-of-appliances@flats.W_cef_mobilier, page: '96, 1391', because: 'The electricity of the appliances of the zone (Eq. 94), which Eq. 2515 adds to the other uses' }
+  - { input: energy-use-of-a-zone-or-building@building.W_cef_ascenseurs, from: [lifts@flats-lift.W_cef_ascenseurs, lifts@offices-lift.W_cef_ascenseurs], page: '1298, 1391', because: 'the building adds up its zones' }
+  - input: own-electricity-of-a-building@building.W_elec_cons
+    from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier]
+    page: '1392, 1394'
+    because: 'Eq. 2517 already adds the zones for each use of the building, so the uses of the zones are not items too. The plug loads come on top (Eq. 2519)'
+  - { input: own-electricity-of-a-building@building.Q_ef_prelec, from: [electricity-of-a-generation-by-group@flats-group.Q_ef_prelec, electricity-of-a-generation-by-group@offices-group.Q_ef_prelec], page: '947, 1392', because: 'The electricity made for a building is the sum over its zones and their groups, here the group of the flats and the group of the offices (Eqs. 2520 to 2522). The part of the neighbour''s group belongs to the other building' }
+  - { input: own-electricity-of-a-building@neighbour.Q_ef_prelec, from: [electricity-of-a-generation-by-group@neighbour-group.Q_ef_prelec, electricity-of-a-generation-by-group@neighbour-electricity.Q_ef_prelec], page: '947, 1392', because: 'Eq. 2520 adds the electricity of every generation that serves the group: its part in the machine of the block, and the machine that the neighbour has of its own. The building adds its groups (Eqs. 2521 and 2522), here one' }
+  - { input: electricity-of-a-generation-by-group@neighbour-electricity.Q_prelec, from: cogeneration-unit@neighbour-machine.Q_prelec, page: '688, 950', because: 'only the own machine of the neighbour (Eq. 1058). Its part in the machine of the block is a run of its own' }
+  - { input: own-electricity-by-month@building.Cef_tot_comb, from: [cogeneration-unit@machine-for-both.Q_cef_1_engen, cogeneration-unit@machine-for-both.Q_cef_3_engen], page: 1395, because: 'the machines of this building' }
+  - input: cep-of-a-building@building.Q_imp
+    from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau]
+    page: '1366, 1375'
+    because: 'every kind once. The electricity comes after the use of its own electricity, and Qcef for electricity does not count beside it'
+  - input: energy-by-use-and-kind@offices/imported.Q
+    from: [energy-use-of-a-zone-or-building@offices.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@offices.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@offices.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@offices.Q_cef_ch_bois, energy-use-of-a-zone-or-building@offices.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@offices.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@offices.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@offices.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@offices.Q_cef_fr_bois, energy-use-of-a-zone-or-building@offices.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@offices.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@offices.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@offices.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@offices.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@offices.Q_cef_ecs_reseau]
+    page: '1366, 1387, 1394'
+    because: 'These are the results of the offices for every kind of energy but electricity (Table 332). The electricity that a zone imports is that of Eq. 2536 (p. 1394). No result in this file gives it for each use of the offices, so the project enters it'
+  - { input: wood-by-heater-and-fuel@flats.Q, from: wood-stove@stove.Q_cef_1_40, page: 1374, because: 'The wood stove of the flats is the only wood heater connected to this zone' }
+  - { input: wood-by-heater-and-fuel@building.Q, from: [wood-stove@stove.Q_cef_1_40, wood-stove@offices-stove.Q_cef_1_40], page: '1376, 1377', because: 'both stoves. The machine of the block burns gas' }
+  - { input: zone-air-balance@flats.q_m_spec_repris, from: [extract-ventilation-of-a-dwelling@flats-ventilation.q_m_spec_repris, extract-ventilation-of-a-dwelling@flats-kitchens.q_m_spec_repris], page: '154, 155', because: 'Eq. 152 adds up the air drawn out by all systems. The flats have two, the general one and that of the kitchens' }
+  - { input: zone-air-balance@offices.q_m_spec_repris, from: extract-ventilation-of-a-dwelling@offices-ventilation.q_m_spec_repris, page: '154, 155', because: 'The offices have one ventilation system, which only draws air out. The flow drawn out comes from it, and its flow blown in is 0' }
+  - { input: zone-air-balance@offices.q_m_spec_souffle, from: extract-ventilation-of-a-dwelling@offices-ventilation.q_m_spec_souffle, page: '154, 155', because: 'The offices have one ventilation system, which only draws air out. The flow drawn out comes from it, and its flow blown in is 0' }
+  - { input: winter-and-occupation-means@offices-group.q_spec_souffle, from: bbio-ventilation-flows@offices-ventilation.q_spec_souffle, page: '1355, 1364', because: 'Eq. 2411 belongs to the results of Th-B. That calculation uses one conventional ventilation system for each group and not the installed one' }
+  - { input: winter-and-occupation-means@offices-group.q_spec_repris, from: bbio-ventilation-flows@offices-ventilation.q_spec_repris, page: '1355, 1364', because: 'Eq. 2411 belongs to the results of Th-B. That calculation uses one conventional ventilation system for each group and not the installed one' }
+  - { input: extract-fan@offices-ventilation.q_spec_repris_systems, from: without-effect, page: 407, because: 'Eq. 642 prints a sum over the systems of one group. By our reading division-over-the-groups (over-the-groups) the power is divided over the groups of the system instead, so this sum is not used' }
+  - { input: demand-of-the-heat-modules-by-service@first-shared-network.Q_ch_gr, from: [losses-of-the-heating-pipes@flats-radiators.Q_sys_ch_ds, losses-of-the-heating-pipes@offices-radiators.Q_sys_ch_ds], page: 594, because: 'the networks that this shared network feeds, for each group' }
+  - { input: demand-of-the-heat-modules-by-service@second-shared-network.Q_ch_gr, from: losses-of-the-heating-pipes@flats-floor.Q_sys_ch_ds, page: 594 }
+  - { input: recovered-losses@flats-group.phi_pertes_vc_ds, from: [losses-of-the-heating-pipes@flats-radiators.phi_pertes_vc_ds, losses-of-the-heating-pipes@flats-floor.phi_pertes_vc_ds], page: 1338 }
+  - { input: recovered-losses@offices-group.phi_aux_vc_ds, from: losses-of-the-heating-pipes@offices-radiators.phi_aux_vc_ds, page: 1338 }
+  - { input: generation-totals@second-boiler-room.W_rechauffe, from: hot-water-pipes-between-groups@loop.W_rechauffe, page: '688, 1080', because: 'this generation supplies the loop' }
+  - { input: generation-totals@first-boiler-room.W_rechauffe, from: hot-water-pipes-between-groups@flats-loop.W_rechauffe, page: '688, 1080', because: 'the hot water of the flats comes from here' }
+  - { input: buffer-space-heated-side@store-room.H_Th_set_op, from: opaque-walls@wall-to-the-store-room.H_Th_set_k, page: 293, because: 'only the wall between the flats and the space' }
+  - { input: buffer-space-heated-side@store-room.H_Th_set_pt, from: thermal-bridges@wall-to-the-store-room.H_Th_set_l, page: 301, because: 'Only the bridge of the wall between the flats and the store room counts. That Eq. 305 gives its value without a buffer space is our reading name-of-the-second-conductance of thermal-bridges' }
+  - { input: heat-pump-water-source@borehole-water.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@water-machine/heating.phi_rejet, heat-pump-in-an-hour@second-water-machine/heating.phi_rejet], page: '821, 919', because: 'Two heat pumps take their heat from this water, and Eq. 1404 adds what they exchanged in the hour before' }
+  - { input: heat-pump-source-pumps@borehole-water.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@water-machine/heating.phi_rejet, heat-pump-in-an-hour@second-water-machine/heating.phi_rejet], page: '821, 919', because: 'The pumps serve two heat pumps on this water, and Eq. 1404 adds what they exchanged in the hour before' }
+  - { input: unglazed-buffer-space@store-room.Phi_rejet_gnr_previous, from: heat-pump-in-an-hour@store-room-machine/hot-water.phi_rejet, page: '119, 821', because: 'only the machine that takes its heat from the store room' }
+  - { input: energy-use-of-a-zone-or-building@flats.W_cef_escalators, from: escalators@flats-lift.W_cef_escalators, page: 1387 }
+  - { input: energy-use-of-a-zone-or-building@offices.W_cef_ecl_parties_communes, from: light-of-common-parts@offices-lift.W_cef_ecl_parties_communes, page: '503, 1386, 1391', because: 'The light of halls and stairs of the zone (Eq. 2510). It is 0 for offices, because the sheet counts it for blocks of flats only (Eq. 793)' }
+  - { input: yearly-energy-of-a-car-park@first-car-park-in-a-year.Pvent, from: car-park-fans@offices-part-of-the-car-park.Pvent, page: 1326, because: 'one car park at a time' }
+  - { input: yearly-energy-of-a-car-park@roof-car-park-in-a-year.Pvent, from: car-park-fans@offices-part-of-the-roof-car-park.Pvent, page: 1326 }
+  - { input: yearly-energy-of-a-car-park@roof-car-park-in-a-year.Pecapp, from: car-park-light@offices-part-of-the-roof-car-park.Pecapp, page: 1333 }
+  - { input: own-electricity-of-a-zone@flats.TAC, from: own-electricity-of-a-building@building.TAC, page: 1394, because: 'the share of the building of this zone, not of the neighbour' }
+  - { input: own-electricity-of-a-zone@flats.E_elec_prod_PV, from: own-electricity-of-a-building@building.E_elec_prod_PV, page: '1392, 1394' }
+  - { input: own-electricity-of-a-zone@flats.W_elec_tous_usages_bat, from: own-electricity-of-a-building@building.W_elec_tous_usages, page: 1392 }
+  - { input: own-electricity-of-a-zone@flats.W_elec_tous_usages_zn, from: energy-use-of-a-zone-or-building@flats.W_elec_tous_usages, page: 1391 }
+  - { input: own-electricity-of-a-zone@offices.W_elec_tous_usages_zn, from: energy-use-of-a-zone-or-building@offices.W_elec_tous_usages, page: 1391 }
+  - { input: own-electricity-of-a-zone@flats.Q_ef_prelec, from: electricity-of-a-generation-by-group@flats-group.Q_ef_prelec, page: 1392, because: 'Eq. 2521: the groups of this zone' }
+  - { input: own-electricity-of-a-zone@offices.Q_ef_prelec, from: electricity-of-a-generation-by-group@offices-group.Q_ef_prelec, page: 1392 }
+  - { input: own-electricity-by-month@flats.E_elec_prod_PV, from: own-electricity-of-a-zone@flats.E_elec_prod_PV_zn, page: '1366, 1373', because: 'the months of a zone take what is attributed to the zone' }
+  - { input: own-electricity-by-month@flats.E_elec_prod_coge_AC, from: own-electricity-of-a-zone@flats.E_elec_prod_coge_AC_zn, page: '1366, 1373' }
+  - { input: own-electricity-by-month@flats.E_elec_prod_PV_AC, from: own-electricity-of-a-zone@flats.E_elec_prod_PV_AC_zn, page: '1366, 1373' }
+  - { input: own-electricity-by-month@flats.E_elec_prod_coge, from: own-electricity-of-a-zone@flats.E_elec_prod_coge_zn, page: '1366, 1373' }
+  - { input: own-electricity-by-month@flats.Cef_tot_comb, from: nothing, page: '1375, 1395', because: 'Eq. 2455 sets the fuel of the whole building beside the electricity of one zone. By our reading fuel-in-watt-hours of own-electricity-by-month both are taken for the building, as in Eq. 2541, so a zone gets no such rate' }
+  - { input: own-electricity-by-month@building.E_elec_prod_PV, from: own-electricity-of-a-building@building.E_elec_prod_PV, page: '1366, 1376' }
+  - { input: yearly-production-of-a-generation@machine-in-a-year/heater.Q_prelec, from: cogeneration-unit@machine-for-both.Q_prelec, page: 954 }
+  - { input: yearly-production-of-a-generation@flats-part-of-the-machine/group.Q_prelec, from: electricity-of-a-generation-by-group@flats-group.Q_ef_prelec, page: 955 }
+  - { input: yearly-production-of-a-generation@flats-part-of-the-machine/generation.Q_prelec, from: electricity-of-a-generation-by-group@flats-group.Q_prelec_tot, page: 955 }

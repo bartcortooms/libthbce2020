@@ -17,11 +17,11 @@ how_often: { is: hour }
 how_to_use: >
   Run it for each duct, in each hour, with all units that take their air from it. A unit that blows air in can have one, alone or with extraction (p. 456). A unit that only extracts cannot, and no unit can have a duct
   with air and one with water at the same time (Eq. 386, p. 359).
-  theta_an is the temperature of the fresh air that enters each of those units, the same for all (p. 460). It takes the place of theta_ext in Eqs. 413 and 487, so in the equation theta_an of balanced-ventilation-of-a-dwelling.
-  That component has no ground duct yet and must be given it there. The density of the fresh air (Eq. 418), the bypass of its exchanger (Eq. 494) and the air that enters the exchanger (Eq. 510) then follow theta_an. The air around its own ducts (Eq. 471)
+  theta_an is the temperature of the fresh air that enters each of those units, the same for all (p. 460). It takes the place of theta_ext in Eqs. 413 and 487, and goes to exchanger-of-an-air-unit. balanced-ventilation-of-a-dwelling has no ground duct: such a home takes the chain that begins with flows-of-a-balanced-ventilation-unit. The density of the fresh air (Eq. 418), the bypass of its exchanger (Eq. 494) and the air that enters the exchanger (Eq. 510) then follow theta_an. The air around its own ducts (Eq. 471)
   keeps the real outdoor temperature.
-  In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result, if no balanced unit shares the duct. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. If both kinds share the duct, both take that second result. See the readings
+  In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result, if no balanced unit shares the duct. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. If both kinds share the duct, both take the result of flow-of-this-hour. If a unit of type 3 or 4 then heats or cools the rooms, the run flow-of-the-second-calculation follows. See the readings
   flow-of-which-hour and several-units.
+  The duct does not start stronger ventilation in summer: see the reading stronger-ventilation-with-the-duct. In the heating season the unit keeps its normal flow (p. 432).
   For a duct without a bypass see the reading duct-without-a-bypass, which says what to give. For its electricity see the reading fan-of-the-duct.
   The water loop of sheet 6.9 is in ground-water-loop. Table 69 also lists the season of cooling and a class of altitude, which no formula of the sheet uses.
 
@@ -44,7 +44,7 @@ inputs:
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour, at which the air enters the duct (p. 456)' }
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
   theta_sol: { unit: degC, from: ground-temperature, meaning: 'temperature of the ground around the duct in this hour (Eq. 721, p. 437)' }
-  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in (Table 69, p. 434), 0 or more. For balanced ventilation it is Eq. 432 (p. 368): all that passes the supply fan, the leaks of the supply ducts included, which balanced-ventilation-of-a-dwelling calculates as q_m_sou_cond. For a unit that only blows air in it is q_m_air_neuf of supply-fan, of the hour before. Which hour it belongs to depends on the run' }
+  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in (Table 69, p. 434), 0 or more. For balanced ventilation it is Eq. 432 (p. 368): all that passes the supply fan, the leaks of the supply ducts included, which balanced-ventilation-of-a-dwelling calculates as q_m_sou_cond and flows-of-a-balanced-ventilation-unit as q_m_air_neuf. For a unit that can recirculate air it is q_m_air_neuf of fresh-air-of-an-air-handling-unit, and for the hour before that of results-of-an-air-handling-unit if it is of type 3 or 4. For a unit that only blows air in it is q_m_air_neuf of supply-fan. Which hour it belongs to depends on the run' }
   Aut_ch: { unit: '1', per: unit, from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Table 69 (p. 434) gives it for the day and p. 438 for the hour. A season changes only from one day to the next, so both are the same. Page 456 calls it isaison' }
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort. The Bbio has no ground duct (p. 456). See the reading duct-in-summer-comfort' }
   n_d: { unit: '1', meaning: 'number of pipes side by side, which share the air equally (Table 69, p. 434)' }
@@ -60,6 +60,7 @@ inputs:
 runs:
   flow-of-the-previous-hour: { page: '364, 409', meaning: 'q_m_air_neuf is the fresh air of the hour before, and everything else belongs to this hour. It is the first temperature for a balanced unit (Eq. 414) and the only one for a unit that just blows air in (Eq. 658). The names of the runs are ours' }
   flow-of-this-hour: { page: '376, 377', meaning: 'q_m_air_neuf is the fresh air of this hour. A balanced unit takes the temperature again, with Eq. 488, once its flow is known' }
+  flow-of-the-second-calculation: { page: 389, meaning: 'as flow-of-this-hour, but for each unit of type 3 or 4 that heats or cools the rooms in this hour q_m_air_neuf is that of its second calculation. Only these units take the result. The others keep that of flow-of-this-hour, because their rooms are calculated by then. Leave it out if there is none' }
 
 equations:
   I_climatique: { unit: '1', eq: 756 and 757, page: 458, is: "0 if calculation == 'Th-B' else 1", meaning: '1 if the calculation has the duct, for a unit that is connected to one. For a unit without a duct it is 0 and this component is not needed. See the reading duct-in-summer-comfort' }
@@ -100,6 +101,27 @@ equations:
 outputs: [theta_an, theta_air_out_PC, theta_air_out_actif, I_activation_PC, I_climatique, m_air_out_PC, omega_air_out_PC]
 
 readings:
+  stronger-ventilation-with-the-duct:
+    kind: contradiction
+    question: When does a unit with stronger ventilation in summer blow more air because of the duct?
+    where: Page 432, against p. 438, sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
+    options:
+      by-its-own-rule:
+        says: When the rule for stronger ventilation says so. The duct does not start it.
+      whenever-the-duct-is-used:
+        says: In every hour outside the heating season in which the air passes the duct (I_activation_PC is 1), besides the hours of its own rule. Your caller gives the larger flow.
+        effect: elsewhere
+        in: caller
+    chosen: by-its-own-rule
+    because: >
+      Reason A. Page 438 says that the control of the duct acts on the temperature of the air only, and that the ventilation system behind it steers any change of the flows. Equations 419 (p. 365), 775 (p. 468) and 779 (p. 469) agree: they take the larger flow and power only with the mark of Eq. 766, which does not look at the duct.
+      Against it, p. 432 says that some units have stronger ventilation in step with the duct. No input describes such a unit. The tables on pp. 347 and 402 have a choice for it with a water loop, so stronger-ventilation-with-the-pump of ground-water-loop chooses otherwise.
+    status: Page 438 and the equations say the chosen option, p. 432 speaks for the other. No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: whenever-the-duct-is-used
+      against: 'Page 432 has stronger ventilation in step with the duct, with the flows and the fan powers that belong to it.'
   seconds-or-hours:
     kind: error
     question: Does Eq. 726 multiply the volume flow by 3600?
@@ -307,10 +329,10 @@ readings:
     options:
       as-the-unit-asks:
         says: >
-          Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). The two
-          runs do this.
+          Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). The
+          first two runs do this. A unit that calculates the hour a second time takes the temperature once more, with its new flow (p. 389).
       this-hour:
-        says: That of this hour, always. Use only the run flow-of-this-hour.
+        says: That of this hour, always. Leave out the run flow-of-the-previous-hour.
         effect: elsewhere
         in: caller
     chosen: as-the-unit-asks
@@ -338,7 +360,7 @@ readings:
     chosen: one-temperature
     because: >
       Page 458 says that the temperature behind the duct is the same for all ventilation systems connected to it, and p. 460 repeats it. The duct has one flow, the sum over all units (Eq. 722, p. 437), so it has one outlet temperature. The sheets of the units differ in the hour of the flow: p. 376 calculates again with the new flows, and p. 409 takes those of the hour before. Followed apart, two units would draw air of different temperatures from one duct. The two passages about several units on one duct win.
-      Which of the two flows that common temperature takes is not said. We take that of this hour, by Eq. 722. The order stays: first the run flow-of-the-previous-hour, then the flows of all units, then the run flow-of-this-hour once with all of them. No flow of this hour needs the second run, so nothing goes in a circle.
+      Which of the two flows that common temperature takes is not said. We take that of this hour, by Eq. 722. The order stays: first the run flow-of-the-previous-hour, then the flows of all units, then the run flow-of-this-hour once with all of them. No flow of this hour needs the second run, so nothing goes in a circle. Only in an hour in which a unit calculates a second time (p. 389) can the units on one duct have two temperatures.
       With one unit, or with units of one kind, nothing changes. Two judges who saw only the pages chose this apart from each other, 66 and 84 % sure.
     in_2012: Page 476 also says that the temperature is the same for all.
     status: The pages, for the one temperature. No official answer known on the hour of its flow.
@@ -376,8 +398,10 @@ readings:
           I_climatique: "1 if calculation == 'Th-C' else 0"
     chosen: with-the-duct
     because: >
-      The equations number the calculations 0 to 3, with two for summer comfort: one for needs, without the duct, and one for consumption, with it. Table 74 allows 0 to 5. Table 1 (p. 28) has 0 for Th-B, 4 for Th-D and 5 for all together, and neither 4 nor 5 has an equation.
-      We take Th-D as the second one, as the reading system-in-th-d of extract-ventilation-of-a-dwelling does for the installed ventilation.
+      The equations number the calculations 0 to 3, with two for summer comfort: one for needs, without the duct, and one for consumption, with it. Table 74
+      allows 0 to 5. Table 1 (p. 28) has 0 for Th-B, 4 for Th-D and 5 for all together, and neither 4 nor 5 has an equation. We take Th-D as the second one,
+      as the reading system-in-th-d of extract-ventilation-of-a-dwelling does for the installed ventilation. Page 456 leaves the duct out for Th-B only.
+      Annexe II names a predefined ventilation system for Th-B alone (Table 2, page numbered 9).
     in_2012: Eqs. 850 and 851, p. 476, are the same, with the numbers 0 to 3 in the table of p. 473.
     status: No official answer known.
     doubt:
