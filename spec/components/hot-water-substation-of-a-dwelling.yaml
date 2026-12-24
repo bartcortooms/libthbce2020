@@ -12,8 +12,8 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each shared network, after hot-water-pipes-of-a-group. It replaces hot-water-pipes-between-groups for such a building. The text calls the box a module, and so do we. All modules of the network are alike and are calculated together. See the reading modules-that-differ.
-  Then run pipes-to-the-hot-water-substations, which adds the losses and the pump of the shared pipes. Only its result goes to generation-control.
-  This is the module for hot water alone. Sheet 16.8 (from p. 1481) has two kinds that heat the rooms as well, and they are not covered. They would replace this component and give the same results to the shared pipes: Q_totale, theta_in_prim, theta_out_prim, q_moyen, Mod_pertes and Mod_circ.
+  For modules that only make hot water, then run pipes-to-the-hot-water-substations, which adds the losses and the pump of the shared pipes. Only its result goes to generation-control.
+  This is the module for hot water alone. Sheet 16.8 (from p. 1481) has two kinds that heat the rooms as well: see heating-through-heat-modules and heat-modules-for-heating-and-hot-water. Their hot water exchanger has the equations of this component (Eqs. 2619 to 2640, pp. 1490 to 1492, and 2707 to 2728, pp. 1508 to 1510), so run it for them too. Take only theta_in_prim, theta_out_prim_ECS, q_prim_ECS and Temps_ECS from it. The losses, the heat, the return, the flow and the electricity then come from heat-modules-for-heating-and-hot-water.
   There, the heat for the rooms is Q_prim_CH of Eq. 2868, the flow of the heating joins q_moyen and the average return (Eqs. 2689 and 2690, p. 1499), and the hour is divided into more parts than two.
   The sheet is for blocks of flats and for houses (p. 1526). Pumps inside the modules are to be described in the group (p. 1537), and are not in C_aux_gene.
   For phi_recup see the reading where-the-recovered-heat-goes, and for C_aux_gene the reading electricity-of-the-modules.

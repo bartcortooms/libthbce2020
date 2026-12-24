@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 139 |
-| Contradictions | Two places in the text disagree | 549 |
-| Gaps | The text does not say what to do, or leaves something undefined | 720 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 342 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 146 |
+| Contradictions | Two places in the text disagree | 555 |
+| Gaps | The text does not say what to do, or leaves something undefined | 734 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 343 |
 
 ## Errors
 
@@ -717,6 +717,60 @@ In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under
 
 Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
 
+### How long are the modules at rest?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `hour-that-adds-up` · Eq. 2667, third line, p. 1497, and Eq. 2777, p. 1518
+
+- `as-printed`: The hour less the time for both, the whole time of the draws and the whole time of the heating.
+- `what-is-left` **(chosen)**: The hour less the time for both, that of draws alone and that of heating alone.
+
+Status: No official answer known. The chosen option departs from the print.
+
+### What is the first term of the heat that the modules need?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `temperature-added-to-energy` · Eq. 2688, p. 1499, and Eq. 2800, p. 1520
+
+- `as-printed`: A temperature, θprim_ECS. It cannot be added to energies, and the sheet does not define it. It is not calculated here.
+- `heat-of-the-draws` **(chosen)**: The heat Qprim_ECS of Eqs. 2639 and 2727 (Q_puisage here), as the formula in is has it.
+
+Status: No official answer known.
+
+### Which parts of the module are warm while it heats the rooms?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `warm-parts-while-heating` · Eqs. 2676 and 2683, p. 1498, and Eqs. 2786 and 2794, pp. 1518 and 1519
+
+- `as-printed`: Not the same above and below the line. With a draw, the pipes for heating count above and not below. Without one, the heating exchanger counts below and not above. With a draw it counts nowhere.
+- `the-same-above-and-below` **(chosen)**: The pipes for heating, and in an indirect module the heating exchanger, count both above and below.
+
+Status: No official answer known. The chosen option departs from the print.
+
+### Does the average temperature of the water that goes back take into account how long each flow lasts?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `average-return` · Eq. 2690 against Eq. 2689, p. 1499, and Eq. 2802, p. 1521, against Eq. 2801, p. 1520
+
+- `as-printed`: No. It weights with the flows alone, as if all ran all the time.
+- `flow-and-time` **(chosen)**: Yes. Each flow counts with the part of the hour in which it runs, as in Eqs. 2689 and 2801.
+
+Status: No official answer known. The chosen option departs from the print.
+
+### Is the loss from which the recovered heat of one module is taken that of one module or of all?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `recovered-heat-of-one-module` · Eqs. 2693 and 2694, p. 1500, and Eqs. 2805 and 2806, p. 1521, against Eq. 2676, p. 1498
+
+- `as-printed`: Of all. The losses are already multiplied by the number of modules, and Eq. 2693 does so once more.
+- `of-one` **(chosen)**: Of one. The loss of all modules is divided by their number.
+
+Status: No official answer known.
+
+### For which part of the hour are the shared pipes of indirect modules warm?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `more-than-the-whole-hour` · Eq. 2807, p. 1521, against Eq. 2695, p. 1500, and the table on p. 1503
+
+- `as-printed`: For more than the whole hour. The page prints a “greater than” sign, which gives no value. It is not calculated here.
+- `the-whole-hour` **(chosen)**: For the whole hour, 1.
+
+Status: No official answer known.
+
 ### Does the heat that a cascade gives to the rooms count as heating or as cooling?
 
 [Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `heat-under-the-name-of-cooling` · The updates after the call of the heater, p. 680, against p. 677
@@ -870,6 +924,15 @@ Status: Shown from the equations.
 In 2012: Eq. 1721, p. 1102, prints this condition without the misprint.
 
 Status: The sentence on the page settles it.
+
+### How is the temperature of the water that leaves the heating exchanger found?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `printed-iteration` · Eqs. 2737 to 2741, pp. 1512 and 1513, against Eq. 2734, p. 1512
+
+- `as-printed`: By the printed loop, which starts with ΔTs = 50 and replaces it by ΔTe minus the printed fraction until Idfin is 0.01 or less. It cannot be written as a formula here, and it does not lead to the solution.
+- `solve-the-equation` **(chosen)**: By solving Eq. 2734 for ΔTs, with any method.
+
+Status: No official answer known.
 
 ### What does Eq. 1689 define for collective housing?
 
@@ -3866,6 +3929,44 @@ In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the sam
 
 Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
 
+### Is the heat of the flow that keeps an exchanger warm added to the losses of the modules?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `heat-of-the-keep-warm-flow` · Eqs. 2649, 2688, 2750, 2755 and 2800, pp. 1494, 1499, 1514 and 1520, against Eq. 2850, p. 1534
+
+- `as-printed`: Yes, and multiplied by the number of modules twice.
+- `heat-of-the-flow`: Yes, for the number of modules once.
+- `in-the-losses` **(chosen)**: No. It is 0, because the losses of the modules stand for it.
+- `flow-in-place-of-the-losses`: The heat of the flow counts once, and the losses of the modules at rest do not. It is not calculated here.
+
+Status: No official answer known. The chosen option departs from the print.
+
+### How warm are the common pipes while no tap is open?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `common-pipes-without-a-draw` · Eq. 2682, p. 1498, and Eqs. 2793 and 2797, pp. 1519 and 1520, against Eq. 2789, p. 1519
+
+- `as-printed` **(chosen)**: While the module heats, as warm as the hot water side during a draw, or as the heating side if that is warmer. At rest, as warm as the warmer side, and a hot water side that nothing keeps warm counts as the departure less half the fixed fall.
+- `only-sides-with-warm-water`: As warm as the warmer of the sides through which water flows at that moment.
+
+Status: No official answer known.
+
+### How long does an alternate module heat if its networks need only a part of the hour?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `heating-that-waits` · Eq. 2664, p. 1496, and Eq. 2774, p. 1517, against Eq. 2744, p. 1513, and Eq. 856, p. 575
+
+- `as-printed`: As long as the networks run on average, less the time of the draws. If the draws last longer, not at all.
+- `after-the-draws` **(chosen)**: As long as the networks run, but at most for the time that the draws leave.
+
+Status: No official answer known. The chosen option departs from the print.
+
+### Does half of the electricity of the modules warm the rooms too?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `electronics-that-warm-the-rooms` · Eq. 2694, p. 1500, and Eq. 2806, p. 1521, against the sentence above Eq. 2693 and p. 1334
+
+- `as-printed` **(chosen)**: Yes, like the losses.
+- `losses-only`: No. Only the heat that the modules lose counts.
+
+Status: No official answer known.
+
 ### Which heater does not count during a restart, the last one or the first?
 
 [Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `highest-number-or-highest-priority` · §8.17.3.5.6, p. 670
@@ -4351,6 +4452,24 @@ Status: No official answer known. The equations are clear.
 In 2012: Eq. 1718, p. 1102, is the same.
 
 Status: No official answer known. The equation is clear.
+
+### Between which two temperatures is ΔTs the difference?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `cold-end-of-the-exchanger` · Eq. 2736, p. 1512, against Eq. 2742, p. 1513
+
+- `as-printed`: Between the water that enters from the shared pipes and the water that comes back from the emitters. ΔTs is then known, Eq. 2734 holds only by chance, and nothing depends on the exchanger.
+- `water-that-goes-back` **(chosen)**: Between the water that goes back to the shared pipes, θout_prim_CH, and the water that comes back from the emitters.
+
+Status: The next equations settle it. No official answer known.
+
+### How are the returns of several heating networks averaged for direct modules?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `return-of-several-networks` · Eq. 2643 against Eq. 2642, p. 1493
+
+- `as-printed`: By the flow in each network of the groups, q_eff.
+- `by-the-flow-that-goes-back` **(chosen)**: By the flow that each network takes from the shared pipes and gives back, the terms of Eq. 2642.
+
+Status: No official answer known. The chosen option departs from the print.
 
 ### Is the limit 392 or 500 litres per adult equivalent and per week?
 
@@ -8247,6 +8366,43 @@ Status: No official answer known.
 
 Status: No official answer known. No effect on a house without such a unit.
 
+### How warm is the water for the heating service in an hour in which these pipes only bring hot water?
+
+[Whether the heat for the modules in the flats counts as heating or as hot water](components/demand-of-the-heat-modules-by-service.yaml), `heating-at-rest` · Section 16.8.4.3.4, p. 1525, with Eq. 1010, pp. 671 and 672
+
+- `room-temperature` **(chosen)**: As warm as a shared heating network at rest, 20 °C.
+- `as-the-pipes`: As warm as the shared pipes.
+
+Status: No official answer known.
+
+### Do the heaters work at a higher temperature when a group is heated again after an absence?
+
+[Whether the heat for the modules in the flats counts as heating or as hot water](components/demand-of-the-heat-modules-by-service.yaml), `restart-after-an-absence` · Sheet 16.8, which does not mention it, with Eqs. 900 and 1010, pp. 597, 671 and 672
+
+- `constant-departure` **(chosen)**: No. The shared pipes have the same departure temperature in every hour.
+- `design-temperature`: Yes, at the average of departure and return under design conditions, as for shared heating pipes. The sheet gives no design return, so it is not calculated here.
+
+Status: No official answer known.
+
+### What is the share of a group in the demand of the modules?
+
+[Whether the heat for the modules in the flats counts as heating or as hot water](components/demand-of-the-heat-modules-by-service.yaml), `share-of-a-group` · Table of inputs, p. 1484, and Eq. 893, p. 594
+
+- `both-services-together` **(chosen)**: Its heating and hot water together, divided by those of all groups.
+- `by-service`: For heating its share in the heating, and for hot water its share in the hot water. It is calculated here for the heating, in an hour in which rooms are heated.
+- `by-floor-area`: Its share in the floor area, in every hour.
+
+Status: No official answer known.
+
+### To which use does the electricity of the modules belong?
+
+[Whether the heat for the modules in the flats counts as heating or as hot water](components/demand-of-the-heat-modules-by-service.yaml), `electricity-of-the-modules` · Eqs. 2691 and 2803, pp. 1500 and 1521
+
+- `as-the-heat` **(chosen)**: Heating in an hour in which rooms are heated, otherwise hot water.
+- `hot-water`: Always hot water, as for modules that make nothing else.
+
+Status: No official answer known.
+
 ### How does a machine count that heats, cools and makes hot water?
 
 [What one machine is asked to cool in one hour, and whether it still may heat](components/demand-on-a-machine-that-cools.yaml), `machine-for-three-services` · Table 110, p. 657, with the condition on pp. 676 and 679, and pp. 813 and 819
@@ -10382,6 +10538,62 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### What temperature has a heating exchanger that no flow keeps warm, while no room is heated?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `heating-exchanger-that-is-not-kept-warm` · Eq. 2753, p. 1514, with Eqs. 2748, 2789 and 2797, pp. 1514, 1519 and 1520
+
+- `as-printed` **(chosen)**: Water would come back from it at 0 °C, so it never decides how warm the common pipes are.
+- `as-for-hot-water`: As on the hot water side, the departure less the fixed fall.
+
+Status: No official answer known.
+
+### What is the number of groups by which the time of the heating is divided?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `number-of-groups` · Eqs. 2661, 2664, 2744, 2771 and 2774, pp. 1496, 1513 and 1517
+
+- `heating-networks` **(chosen)**: The number of heating networks in the sum, those at rest too.
+- `groups`: The number of groups in the building or on the network. It is not calculated here.
+- `networks-that-run`: The number of heating networks with a demand in this hour. It is not calculated here.
+
+Status: No official answer known.
+
+### Does water that only keeps the smallest flow going warm the average return?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `water-that-passes-by` · Eqs. 2690 and 2802, pp. 1499 and 1521, with Eq. 2689 and p. 1484
+
+- `not-counted` **(chosen)**: No. Only water that passes a module counts, as printed.
+- `comes-back-hot`: Yes. What is missing up to q_resid comes back as warm as it left.
+
+Status: No official answer known.
+
+### How warm does the water come back in an hour in which none passes a module?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `hour-without-any-flow` · Eq. 2690, p. 1499, and Eq. 2802, p. 1521, with the table on pp. 1486 and 1503
+
+- `as-printed`: The equation divides 0 by 0 and has no value.
+- `fixed-fall` **(chosen)**: Colder than it left by the fixed fall of the table, dT_reseau_mixte.
+- `no-fall`: As warm as it left.
+
+Status: No official answer known.
+
+### Can the pump use more than its power if the flow is above the design flow?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `more-than-the-design-flow` · Eqs. 2698, 2699, 2810 and 2811, pp. 1501 and 1522
+
+- `as-printed` **(chosen)**: Yes. Mod_circ can be above 1.
+- `full-power-at-most`: No. Mod_circ is 1 at most.
+
+Status: No official answer known.
+
+### Can a module take heat from the space in which it stands?
+
+[Heat modules in the flats that heat the rooms and make hot water](components/heat-modules-for-heating-and-hot-water.yaml), `surroundings-warmer-than-the-module` · Eqs. 2676, 2679, 2683, 2686, 2786, 2790, 2794 and 2798, pp. 1498 to 1520, against Eq. 2815, p. 1524
+
+- `as-printed` **(chosen)**: Yes. The loss is then negative.
+- `not-below-0`: No. Each loss is at least 0, as in the equations for the shared pipes.
+
+Status: No official answer known.
+
 ### What becomes of the demand on the heater that does not count during a restart?
 
 [Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `demand-in-a-restart` · §8.17.3.5.6, p. 670, with Eq. 1034, p. 681
@@ -10973,6 +11185,42 @@ Status: No official answer known.
 In 2012: Eq. 1715, p. 1101, is the same.
 
 Status: No official answer known. The equation is clear.
+
+### What if the coefficients describe an exchanger that cannot give the power that the rooms need?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `exchanger-too-small` · Eqs. 2733 to 2743 and the default coefficients, pp. 1511 to 1513
+
+- `no-result` **(chosen)**: The description is refused.
+- `as-printed`: Calculate on. An exchange coefficient of 0 or less has no logarithmic mean, and with one that is too small the water would leave the exchanger warmer than it came, with a negative flow. It is not calculated here.
+
+Status: No official answer known.
+
+### What if a heating network needs warmer water than the shared pipes bring?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `departure-warmer-than-the-shared-pipes` · Eqs. 2642 and 2735, pp. 1493 and 1512
+
+- `no-result` **(chosen)**: The description is refused.
+- `as-printed`: Calculate on. Eq. 2642 then gives a direct module more water from the shared pipes than runs through the emitters, and Eq. 2735 a negative difference. It is not calculated here.
+
+Status: No official answer known.
+
+### What do the equations give in an hour in which no room is heated?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `hour-without-heating` · Eqs. 2643, 2735 and 2742, pp. 1493, 1512 and 1513
+
+- `as-printed`: They divide 0 by 0, and the temperatures have no value.
+- `no-flow` **(chosen)**: The flow is 0, and the water has not cooled. The temperature counts nowhere.
+
+Status: No official answer known. The choice changes no other result.
+
+### How much water of the shared pipes does a direct module take if it mixes in no water of its own return?
+
+[Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `direct-modules-that-do-not-mix` · Eq. 2642 with the three arrangements above it, p. 1493
+
+- `one-equation-for-all` **(chosen)**: What Eq. 2642 gives, as for a module that mixes.
+- `flow-of-the-emitters`: All the water that runs through the emitters.
+
+Status: No official answer known.
 
 ### Which temperatures count in an hour in which heat is still owed but no water flows?
 
@@ -15464,6 +15712,15 @@ Status: The text itself settles it.
 In 2012: Eq. 1050, p. 648, has the same name.
 
 Status: The text itself settles it.
+
+### In an hour with heating and hot water, does the hot water count as heating?
+
+[Whether the heat for the modules in the flats counts as heating or as hot water](components/demand-of-the-heat-modules-by-service.yaml), `one-service-an-hour` · Section 16.8.4.3.4, p. 1525
+
+- `all-of-it-as-heating` **(chosen)**: Yes. If a room is heated, the whole demand goes to the heating of the generation.
+- `each-part-to-its-service`: No. The hot water stays hot water, with a share of the losses.
+
+Status: The text settles it.
 
 ### What becomes of the demand on a machine of a cascade that is not switched on?
 

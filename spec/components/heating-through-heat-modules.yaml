@@ -1,0 +1,256 @@
+id: heating-through-heat-modules
+title: Water that heat modules in the flats take from the shared pipes to heat the rooms
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.8.2.3.5 and 16.8.3.3.5
+  sheet: 16.8 C_Dist_Distribution_Intergroupe_Mixte_MTA
+summary: >
+  In some blocks of flats one pair of shared pipes brings warm water to a small box in each flat, the heat module. It makes hot water with a plate exchanger and also heats the rooms.
+  This component is about the rooms. It says how much water the modules take from the shared pipes while they heat, how warm that water goes back, and how much heat the rooms ask for.
+  The water of the shared pipes either runs through the radiators itself (direct), or a second exchanger keeps it apart from the water in the flat (indirect).
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each shared network with such modules, after losses-of-the-heating-pipes. Then run heat-modules-for-heating-and-hot-water, which joins heating and hot water. All modules of the network are alike and are calculated together.
+  Describe the heating pipes and the pump behind the modules as a heating network of the group, in temperatures-of-the-heating-pipes and losses-of-the-heating-pipes. A pump that sits in the module belongs there too (pp. 1500 and 1521).
+  The page lists six kinds of control of the heating part (p. 1483). None has an equation of its own here: they are the kinds of flow and of departure temperature of that network. See the reading direct-modules-that-do-not-mix. A valve that only opens and closes is a network with intermittent flow.
+  For modules that only make hot water do not run it.
+  With indirect modules the default coefficients of p. 1512 give no result for a flat that needs less than about 5.5 kW while its heating runs. Enter the tested values of the heating exchanger. See the reading exchanger-too-small.
+  Th-BCE 2012 has no sheet on heat modules, so no reading here has an in_2012.
+
+indexes:
+  ds: 'one heating network inside a group, printed ds, that the modules supply'
+
+constants:
+  rho_eau: { unit: kg/m**3, value: '1000', eq: '2731', page: '1488, 1506, 1511', meaning: density of water }
+  Cp_eau: { unit: Wh/(kg*K), value: '1.16', eq: '2731', page: '1488, 1506, 1511', meaning: 'specific heat of water. The tables print Wh/(m³ K), a slip: see the reading unit-of-the-specific-heat of hot-water-substation-of-a-dwelling. The sheets on heating pipes have 998 and 1.163, which makes a flow here carry 0.06 % less heat than there' }
+  theta_in_prim_min: { unit: degC, value: '50', section: '16.8.2.1, 16.8.3.1', page: '1485, 1502', meaning: 'what the departure must be above, printed >50. The name is ours' }
+
+inputs:
+  id_fonction: { unit: choice, one_of: [direct, indirect], meaning: 'kind of module (Eqs. 2614 and 2700, pp. 1489 and 1507): direct (2), the water of the shared pipes also runs through the heating of the flat, or indirect (3), an exchanger keeps the two apart' }
+  q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, meaning: 'flow in the heating network of the group. For an intermittent network it is the flow while its pump runs, not the average of the hour' }
+  theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, meaning: temperature of the water that leaves for the emitters. No effect without a flow }
+  theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, meaning: temperature of the water that comes back from them. No effect without a flow }
+  Q_sys_ch_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'heat that this network asks for in this hour, with its own losses (Eq. 880, p. 586), printed Qsys_ch with ds above' }
+  theta_in_prim_nom: { unit: degC, meaning: 'temperature at which the water leaves for the modules, the same as in hot-water-substation-of-a-dwelling. It is constant (pp. 1493 and 1511)' }
+  Nb_mod: { unit: '1', meaning: 'number of modules on the shared network. No effect with direct' }
+  a_CH: { unit: 1/(W*K), meaning: 'coefficient of the second order of the heating exchanger. Default −9.5502E-07 (p. 1512). For data that are justified but not certified the page asks for a penalty of 10 % without saying on what: apply it to a, b and c before entering them, as in hot-water-substation-of-a-dwelling. No effect with direct, like the next two. See the reading exchanger-too-small' }
+  b_CH: { unit: 1/K, meaning: 'coefficient of the first order. Default 0.07943663' }
+  c_CH: { unit: W/K, meaning: 'coefficient of order zero. Default −407.54714. An exchanger with the same exchange coefficient at every power has it here, and 0 for the two others' }
+
+functions:
+  ecart_log:
+    of: { x: K, y: K }
+    unit: K
+    eq: '2734'
+    page: 1512
+    is: 'x if x == y else (0 * x if y <= 0 or x <= 0 else (x - y) / log(x / y))'
+    meaning: 'logarithmic mean of two differences of temperature. The page gives the last part. If both are equal, the mean is that number, and if one goes to 0 the mean goes to 0. Neither limit is printed'
+
+equations:
+  theta_in_prim_CH: { unit: degC, eq: '2641, 2729', page: '1493, 1511', is: theta_in_prim_nom, meaning: temperature of the water that enters the heating part of the module }
+  Q_prim_CH: { unit: Wh, eq: '2644, 2730', page: '1493, 1511', is: 'sum_over(ds, Q_sys_ch_ds)', meaning: 'heat that the shared pipes must bring for the rooms, printed Qprim_ch and Qprim_CH' }
+  q_eff_tot: { unit: m**3/h, eq: '2643, 2735', page: '1493, 1512', is: 'sum_over(ds, q_eff_ds)', meaning: 'flow of all heating networks of the groups. The name is ours, and so are those of the next two' }
+  theta_dep_moy: { unit: degC, eq: '2735', page: 1512, is: 'sum_over(ds, q_eff_ds * theta_dep_ds) / q_eff_tot', meaning: average temperature of the water that leaves for the emitters }
+  theta_ret_moy: { unit: degC, eq: '2643, 2736, 2742', page: '1493, 1512, 1513', is: 'sum_over(ds, q_eff_ds * theta_ret_ds) / q_eff_tot', meaning: average temperature of the water that comes back from them }
+  P_CH: { unit: W, eq: '2731', page: 1511, is: 'rho_eau * Cp_eau * sum_over(ds, q_eff_ds * (theta_dep_ds - theta_ret_ds))', meaning: 'heat per hour that all modules give to the heating networks while the water runs. The page needs it for indirect modules only' }
+  P_CH_mod: { unit: W, eq: '2732', page: 1511, is: P_CH / Nb_mod, meaning: the same for one module }
+  UA_HX_CH_mod: { unit: W/K, eq: '2733', page: 1511, is: a_CH * P_CH_mod**2 + b_CH * P_CH_mod + c_CH, meaning: 'heat that one heating exchanger passes for each kelvin between its two sides. No use with direct' }
+  DTLM: { unit: K, eq: '2734, 2738', page: '1512, 1513', is: "P_CH_mod / UA_HX_CH_mod if id_fonction == 'indirect' else 0 * theta_in_prim_CH", meaning: 'mean difference of temperature that the exchanger needs. 0 stands for a direct module, which has none' }
+  dT_e: { unit: K, eq: '2735', page: 1512, is: theta_in_prim_CH - theta_dep_moy, meaning: 'difference at the warm end: water of the shared pipes and water that leaves for the emitters' }
+  DTLM_max: { unit: K, basis: 'Ours. The mean of Eq. 2734 for water that leaves the exchanger as warm as it came', is: 'ecart_log(dT_e, theta_in_prim_CH - theta_ret_moy)', meaning: 'limit that DTLM must stay below. See the reading exchanger-too-small' }
+  dT_s:
+    unit: K
+    eq: '2734'
+    page: 1512
+    zero: DTLM - ecart_log(dT_e, dT_s)
+    between: [0 * dT_e, theta_in_prim_CH - theta_ret_moy]
+    direction: falls
+    solvable: DTLM < DTLM_max or DTLM == 0
+    because: >
+      The logarithmic mean of dT_e and dT_s rises with dT_s, from 0 when dT_s is 0. So with dT_e and DTLM above 0 it passes DTLM at most once. `solvable` says that it has passed it before the water would leave the exchanger as warm as it came, or warmer. See the reading exchanger-too-small.
+      In an hour without heating and for a direct module DTLM is 0. Take 0 for dT_s, also where other values fit. Nothing uses it then.
+    meaning: 'difference at the cold end: water that goes back to the shared pipes and water that comes back from the emitters. See the readings printed-iteration and cold-end-of-the-exchanger'
+  q_prim_ds: { unit: m**3/h, per: ds, eq: '2642', page: 1493, is: q_eff_ds * (theta_dep_ds - theta_ret_ds) / (theta_in_prim_CH - theta_ret_ds), meaning: 'flow that this heating network takes from the shared pipes through a direct module. The rest of its flow is its own return, mixed in. The name is ours, for one term of the sum' }
+  theta_ret_direct: { unit: degC, eq: '2643', page: 1493, is: theta_ret_moy, meaning: 'temperature at which the water of direct modules goes back. The name is ours. See the reading return-of-several-networks' }
+  theta_out_prim_CH: { unit: degC, eq: '2643, 2742', page: '1493, 1513', is: "theta_ret_direct if id_fonction == 'direct' else dT_s + theta_ret_moy", meaning: 'temperature at which the water that heats the rooms leaves the modules, printed θout_prim_ch for direct modules' }
+  q_prim_CH:
+    unit: m**3/h
+    eq: '2642, 2743'
+    page: '1493, 1513'
+    is: "sum_over(ds, q_prim_ds) if id_fonction == 'direct' else P_CH / (rho_eau * Cp_eau * (theta_in_prim_CH - theta_out_prim_CH))"
+    meaning: 'flow from the shared pipes to the heating part of all modules while they heat, printed qprim_ch for direct modules. The sentence above Eq. 2743 speaks of each module, but P_CH is that of all'
+
+outputs: [theta_out_prim_CH, q_prim_CH, Q_prim_CH]
+
+readings:
+  printed-iteration:
+    kind: error
+    question: How is the temperature of the water that leaves the heating exchanger found?
+    where: Eqs. 2737 to 2741, pp. 1512 and 1513, against Eq. 2734, p. 1512
+    options:
+      as-printed:
+        says: By the printed loop, which starts with ΔTs = 50 and replaces it by ΔTe minus the printed fraction until Idfin is 0.01 or less. It cannot be written as a formula here, and it does not lead to the solution.
+        effect: not-calculated
+      solve-the-equation:
+        says: By solving Eq. 2734 for ΔTs, with any method.
+    chosen: solve-the-equation
+    because: >
+      Reason B: the loop does not calculate what the page announces, a ΔTs that solves Eq. 2734. At a solution the printed step returns ΔTe, so it stays there only if both differences are equal. The new value would have to start from ΔTs, and the derivative has − 1 where + 1 is right.
+      The loop is that of the hot water exchanger. The reading printed-iteration of hot-water-substation-of-a-dwelling works it out with numbers.
+    status: No official answer known.
+  cold-end-of-the-exchanger:
+    kind: contradiction
+    question: Between which two temperatures is ΔTs the difference?
+    where: Eq. 2736, p. 1512, against Eq. 2742, p. 1513
+    options:
+      as-printed:
+        says: Between the water that enters from the shared pipes and the water that comes back from the emitters. ΔTs is then known, Eq. 2734 holds only by chance, and nothing depends on the exchanger.
+        effect: not-calculated
+      water-that-goes-back:
+        says: Between the water that goes back to the shared pipes, θout_prim_CH, and the water that comes back from the emitters.
+    chosen: water-that-goes-back
+    because: >
+      Reasons A and B. Eq. 2742 adds ΔTs to the return of the emitters to find θout_prim_CH. With Eq. 2736 the result would be θin_prim_CH: the water would not cool, and Eq. 2743 would divide by 0. Page 1512 also announces that ΔTs is found by the loop, so it is not known before. The same difference for hot water has θout_prim_ECS (Eq. 2715, p. 1509).
+    status: The next equations settle it. No official answer known.
+  exchanger-too-small:
+    kind: gap
+    question: What if the coefficients describe an exchanger that cannot give the power that the rooms need?
+    where: Eqs. 2733 to 2743 and the default coefficients, pp. 1511 to 1513
+    options:
+      no-result:
+        says: The description is refused.
+      as-printed:
+        says: Calculate on. An exchange coefficient of 0 or less has no logarithmic mean, and with one that is too small the water would leave the exchanger warmer than it came, with a negative flow. It is not calculated here.
+        effect: not-calculated
+    chosen: no-result
+    because: >
+      No exchanger does either, and the page has no other formula for it. It is met easily. The default coefficients are the same three numbers as for hot water, and the table of points to fit is copied too: 720 l/h of cold water at 10 °C that becomes hot water (p. 1511). They describe powers from 25 to 38 kW.
+      A well insulated flat needs 1 to 5 kW. Below 5.5 kW the default curve gives a negative exchange coefficient. So the defaults have no result for the heating of an ordinary new flat, unless its heating runs at high power for a short time. The page does not say so and gives no other default.
+      Until there is an answer, a project has to enter coefficients that fit the heating exchanger at its own powers.
+    status: No official answer known.
+  departure-warmer-than-the-shared-pipes:
+    kind: gap
+    question: What if a heating network needs warmer water than the shared pipes bring?
+    where: Eqs. 2642 and 2735, pp. 1493 and 1512
+    options:
+      no-result:
+        says: The description is refused.
+      as-printed:
+        says: Calculate on. Eq. 2642 then gives a direct module more water from the shared pipes than runs through the emitters, and Eq. 2735 a negative difference. It is not calculated here.
+        effect: not-calculated
+    chosen: no-result
+    because: >
+      Mixing water of the shared pipes with colder water from the emitters cannot give warmer water, and an exchanger does not do it either. Page 1488 says that the departure is the highest temperature that the groups need, or the lowest setpoint of the generation, which would exclude the case, but the equations use the entered value. Check once that theta_in_prim_nom is above the design departure of every heating network.
+    status: No official answer known.
+  hour-without-heating:
+    kind: gap
+    question: What do the equations give in an hour in which no room is heated?
+    where: Eqs. 2643, 2735 and 2742, pp. 1493, 1512 and 1513
+    options:
+      as-printed:
+        says: They divide 0 by 0, and the temperatures have no value.
+        effect: as-printed
+      no-flow:
+        says: The flow is 0, and the water has not cooled. The temperature counts nowhere.
+        sets:
+          theta_dep_moy: 'sum_over(ds, q_eff_ds * theta_dep_ds) / q_eff_tot if q_eff_tot > 0 else sum_over(ds, theta_dep_ds) / count(ds)'
+          theta_ret_moy: 'sum_over(ds, q_eff_ds * theta_ret_ds) / q_eff_tot if q_eff_tot > 0 else sum_over(ds, theta_ret_ds) / count(ds)'
+          DTLM: "P_CH_mod / UA_HX_CH_mod if id_fonction == 'indirect' and P_CH > 0 else 0 * theta_in_prim_CH"
+          theta_out_prim_CH: "theta_in_prim_CH if q_eff_tot == 0 else (theta_ret_direct if id_fonction == 'direct' else dT_s + theta_ret_moy)"
+          q_prim_CH: "0 * q_eff_tot if q_eff_tot == 0 else (sum_over(ds, q_prim_ds) if id_fonction == 'direct' else P_CH / (rho_eau * Cp_eau * (theta_in_prim_CH - theta_out_prim_CH)))"
+    chosen: no-flow
+    because: >
+      Reason B. No water flows, so none is taken from the shared pipes. heat-modules-for-heating-and-hot-water gives the heating no time in such an hour (Eqs. 2662 and 2665, p. 1496), so theta_out_prim_CH has no effect there, and neither have the two averages.
+      For hot water the page takes 5 K below the departure (Eq. 2635, p. 1492). It has no such line for heating.
+    status: No official answer known. The choice changes no other result.
+  direct-modules-that-do-not-mix:
+    kind: gap
+    question: How much water of the shared pipes does a direct module take if it mixes in no water of its own return?
+    where: Eq. 2642 with the three arrangements above it, p. 1493
+    options:
+      one-equation-for-all:
+        says: What Eq. 2642 gives, as for a module that mixes.
+      flow-of-the-emitters:
+        says: All the water that runs through the emitters.
+        sets:
+          q_prim_ds: q_eff_ds
+    chosen: one-equation-for-all
+    because: >
+      Two of the three arrangements have the same flow in the module and in the emitters, constant or variable, and the page prints one equation after all three. Without mixing, the emitters receive the water of the shared pipes as it is. If their network is described so, with the same departure temperature, the equation gives the flow of the emitters by itself.
+      With a colder departure and the whole flow, the water would bring more heat than the network takes. So for such modules enter the departure of the shared pipes for the network of the group.
+    status: No official answer known.
+  return-of-several-networks:
+    kind: contradiction
+    question: How are the returns of several heating networks averaged for direct modules?
+    where: Eq. 2643 against Eq. 2642, p. 1493
+    options:
+      as-printed:
+        says: By the flow in each network of the groups, q_eff.
+        effect: as-printed
+      by-the-flow-that-goes-back:
+        says: By the flow that each network takes from the shared pipes and gives back, the terms of Eq. 2642.
+        sets:
+          theta_ret_direct: 'sum_over(ds, q_prim_ds * theta_ret_ds) / sum_over(ds, q_prim_ds) if q_eff_tot > 0 else theta_ret_moy'
+    chosen: by-the-flow-that-goes-back
+    because: >
+      Reason C. Eq. 2642 gives each network the flow from the shared pipes that brings its heat. Only with these same flows as weights is the heat of the water the heat that the networks take. With water from 70 °C, 0.5 m³/h of radiators at 40 and 30 °C and 0.2 m³/h at 60 and 45 °C, the shared pipes bring 0.245 m³/h. With the printed weights that water would give 9 % more heat than the networks take.
+      Against it, p. 1488 says that the return is the average of the returns of the networks, weighted by their effective flows, and the sheet on shared heating pipes keeps such an average (Eq. 918, p. 602). The heat asked does not depend on it, only the return. Two independent judges chose this option, one with 56 % and one with 70 % certainty.
+      If all networks have the same temperatures, or there is only one, both options are the same.
+    status: No official answer known. The chosen option departs from the print.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Page 1488 says the same as Eq. 2643 (p. 1493) in words: the return is the average of the returns of the networks of the groups, weighted by their effective flows.'
+
+domain:
+  - { require: count(ds) >= 1, because: 'a module is always connected to a heating network with water (pp. 1489 and 1507)' }
+  - { require: q_eff_ds >= 0, per: ds, because: a flow has one direction }
+  - { require: Q_sys_ch_ds >= 0, per: ds, because: heating does not take heat from the rooms }
+  - { require: q_eff_ds == 0 or theta_dep_ds > theta_ret_ds, per: ds, because: 'water flows only in an hour with demand, and then it gives heat to the emitters (Eqs. 854 to 858, p. 575)' }
+  - { require: q_eff_ds > 0 or Q_sys_ch_ds == 0, per: ds, because: a network without a flow asks for no heat }
+  - { require: q_eff_ds == 0 or theta_dep_ds <= theta_in_prim_nom, per: ds, because: 'See the reading departure-warmer-than-the-shared-pipes' }
+  - { require: theta_ret_ds < theta_in_prim_nom, per: ds, because: 'Eq. 2642 divides by the difference. Water that comes back from the rooms, or stands still at their temperature, is colder than the shared pipes' }
+  - { require: theta_in_prim_nom > theta_in_prim_min, because: 'the tables ask for more than 50 °C (pp. 1485 and 1502)' }
+  - { require: Nb_mod >= 1 and floor(Nb_mod) == Nb_mod, because: it is a number of boxes }
+  - { require: "id_fonction == 'direct' or q_eff_tot == 0 or UA_HX_CH_mod > 0", because: 'an exchanger passes heat to the colder side. See the reading exchanger-too-small' }
+  - { require: "id_fonction == 'direct' or q_eff_tot == 0 or dT_e > 0", because: 'without a difference of temperature an exchanger passes no heat. The logarithmic mean is then 0' }
+
+properties:
+  - name: the shared pipes bring what the networks ask for
+    zero: Q_prim_CH - sum_over(ds, Q_sys_ch_ds)
+  - name: the water of the shared pipes gives the heat that the water of an indirect module takes
+    when: id_fonction == 'indirect'
+    zero: q_prim_CH * (theta_in_prim_nom - theta_out_prim_CH) - sum_over(ds, q_eff_ds * (theta_dep_ds - theta_ret_ds))
+  - name: the water of a direct module does the same
+    when: id_fonction == 'direct'
+    zero: q_prim_CH * (theta_in_prim_nom - theta_out_prim_CH) - sum_over(ds, q_eff_ds * (theta_dep_ds - theta_ret_ds))
+  - name: a direct module never takes more water than runs through the emitters
+    when: id_fonction == 'direct'
+    true: q_prim_CH <= q_eff_tot
+  - name: along the exchanger the difference of temperature falls or grows exponentially
+    when: id_fonction == 'indirect' and q_eff_tot > 0
+    zero: (theta_out_prim_CH - theta_ret_moy) - (theta_in_prim_nom - theta_dep_moy) * exp((theta_out_prim_CH - theta_ret_moy - theta_in_prim_nom + theta_dep_moy) * UA_HX_CH_mod / P_CH_mod)
+  - name: the water goes back colder than it came
+    when: q_eff_tot > 0
+    true: theta_out_prim_CH < theta_in_prim_nom
+  - name: the water of an exchanger goes back warmer than the water that it heats
+    when: id_fonction == 'indirect' and q_eff_tot > 0
+    true: theta_out_prim_CH > theta_ret_moy
+  - name: without heating no water passes
+    when: q_eff_tot == 0
+    true: q_prim_CH == 0 and Q_prim_CH == 0
+  - name: at the limit the water of the shared pipes does not cool, and only the other side changes the difference along the exchanger
+    when: q_eff_tot > 0 and dT_e > 0
+    zero: DTLM_max * log((theta_in_prim_nom - theta_ret_moy) / (theta_in_prim_nom - theta_dep_moy)) - (theta_dep_moy - theta_ret_moy)
+  - name: twice the modules, the flows and the heat change no temperature
+    scale: { by: '2', of: [Nb_mod, q_eff_ds, Q_sys_ch_ds], grows: [q_prim_CH, Q_prim_CH] }
+
+accuracy:
+  absolute: '1e-6'
+  relative: 'yes'
+  basis: >
+    With an indirect module dT_s has to be found by a search, and nearly equal differences lose digits in the logarithmic mean. Find dT_s to 1e-10 K. A program that stops where the page does, at 0.01 K in the mean, does not meet this.
+    If the exchanger is only just large enough, the water hardly cools and q_prim_CH becomes very large and sensitive. No test case depends on that.

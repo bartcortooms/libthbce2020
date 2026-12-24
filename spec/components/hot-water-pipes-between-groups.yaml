@@ -27,7 +27,7 @@ how_to_use: >
   Solar tanks shared by a building, with a backup heater in each home (CESCAI): the loop leaves the tank as warm as the tank is (depart_ballon = 1). Eq. 2076 (p. 1205) then takes the two losses from the heat in the tank. It does so also if a heater in the loop
   makes up for them. The sheet of that system does not say whether that is meant: see the reading loop-with-a-heater of central-solar-tank.
   A tank with a loop needs the temperature of the water that comes back, theta_retour_prim_e, and the flow in the loop (Eq. 1951, p. 1159). This sheet calls the flow constant (p. 1080) and gives no value or formula for it.
-  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations. A loop heater that is a digital boiler has one too (p. 1675).
+  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a digital boiler has one too (p. 1675).
   A single pipe that neither goes round nor has a wire cannot be described. Type_reseau none ignores its losses.
 
 indexes:

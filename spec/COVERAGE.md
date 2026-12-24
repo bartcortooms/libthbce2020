@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,742 of 3,387 equation numbers are cited (about 51 %). 36 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,877 of 3,387 equation numbers are cited (about 55 %). 35 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -129,7 +129,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.5 | CO₂ heat pumps for hot water | 1437–1447 | 0 of 12 | – | 2571–2582 | Nothing written yet. |
 | 16.6 | Heat pumps on extracted air for heating and hot water (NIBE) | 1448–1472 | 0 of 21 | – | 2583–2603 | Nothing written yet. |
 | 16.7 | Heat source of the NIBE heat pumps | 1473–1480 | 0 of 10 | – | 2604–2613 | Nothing written yet. |
-| 16.8 | Shared pipes with a heat module in each home, for heating and hot water (*MTA mixte*) | 1481–1525 | 0 of 210 | – | 2614–2823 | Nothing written yet. |
+| 16.8 | Shared pipes with a heat module in each home, for heating and hot water (*MTA mixte*) | 1481–1525 | 135 of 210 | [demand-of-the-heat-modules-by-service](components/demand-of-the-heat-modules-by-service.yaml), [heat-modules-for-heating-and-hot-water](components/heat-modules-for-heating-and-hot-water.yaml), [heating-through-heat-modules](components/heating-through-heat-modules.yaml) | 2614–2638, 2640, 2648, 2659–2660, 2700–2702, 2705–2726, 2728, 2737, 2739–2741, 2749, 2754, 2769–2770, 2812–2823 | Networks that mix kinds of module. Most other numbers (2619–2640, 2707–2728, 2812–2823 and some more) repeat equations that hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations calculate, or are steps of an iteration. |
 | 16.9 | Shared pipes with a heat module in each home, hot water only (*MTA ECS*) | 1526–1541 | 60 of 68 | [hot-water-substation-of-a-dwelling](components/hot-water-substation-of-a-dwelling.yaml), [pipes-to-the-hot-water-substations](components/pipes-to-the-hot-water-substations.yaml) | 2824–2826, 2836, 2838–2840, 2886 | Parts of the module and the pipes. Modules that also heat rooms are not covered. |
 | 16.10 | Heat pumps on water or glycol, with unglazed solar collectors (Heliopac) | 1542–1576 | 0 of 34 | – | 2892–2925 | Nothing written yet. |
 | 16.11 | Heat pump for several uses, Acquarevia+ | 1577–1589 | 0 of 11 | – | 2926–2936 | Nothing written yet. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,742 are cited by at least one of the 189 components, about 51 %.
+- 1,877 are cited by at least one of the 192 components, about 55 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -185,6 +185,5 @@ The order is our estimate of how often houses and flats have it. It does not com
 2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water in blocks with a loop** (9.12), and the exchanger of 9.11.
 4. **Heaters that take turns** (8.17).
-5. **Heat modules in each home** that also heat the rooms (16.8).
-6. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
-7. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
+5. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
+6. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
