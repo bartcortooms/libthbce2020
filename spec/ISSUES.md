@@ -6,9 +6,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 247 |
-| Contradictions | Two places in the text disagree | 856 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1190 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 249 |
+| Contradictions | Two places in the text disagree | 860 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1193 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 524 |
 
 ## Errors
@@ -1327,6 +1327,24 @@ Status: Algebra, given Eq. 2179.
 - `flow-above-0` **(chosen)**: The formula of end-of-the-loop still holds. It gives the only solution with a flow above 0.
 
 Status: Algebra for the border. The choice is ours. No official answer known. It has no effect with the chosen option of cold-water-at-the-taps, where nothing flows below 40 °C.
+
+### What happens in an hour in which no group draws water?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `no-draw` · Eqs. 2203, 2218 and 2219, pp. 1263 and 1267
+
+- `as-printed`: Eq. 2203 divides 0 by 0 and has no value.
+- `nothing-flows` **(chosen)**: The efficiency is 0 as Eq. 2215 says, and both waters keep their temperature. The waste water gets the mean temperature of the groups, which changes no result but the temperatures of the waste water. The conditions of the domain hold in such an hour too.
+
+Status: No official answer known.
+
+### What does Eq. 2204 give if the shared drain has no length?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `no-drain` · Eq. 2204, p. 1263
+
+- `as-printed`: With both lengths 0 it divides 0 by 0 and has no value.
+- `no-loss` **(chosen)**: Any share will do, because F_am is 1 and nothing is lost.
+
+Status: Shown from the equations. No official answer known.
 
 ### Does Eq. 726 multiply the volume flow by 3600?
 
@@ -6654,6 +6672,42 @@ Status: Algebra, given Eq. 2157. No official answer known.
 - `five-minutes`: 5 minutes, which is 1/12 h and gives 40 litres.
 
 Status: No official answer known.
+
+### Where may the preheated water of an exchanger go that several groups share?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `position-of-a-shared-exchanger` · The remark in Figure 205, p. 1241, against p. 1242
+
+- `only-the-heater` **(chosen)**: Only to the water heater, T_position 1.
+- `all-three`: Also to the taps, or to both. The component calculates this if T_position says so.
+
+Status: No official answer known. Two judges, who saw only the pages, chose the same, with medium and high confidence.
+
+### Which water flows through the exchanger with the position taps, the cold water that the taps mix in or the hot water?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `cold-water-at-the-taps` · The loop on p. 1252, against the sentence above it
+
+- `as-printed`: The formula gives the share of the hot water in the mixture.
+- `cold-share` **(chosen)**: The other share, which is the cold water. At 40 °C or below no cold water can be mixed in, and nothing flows.
+
+Status: As in grey-water-recovery. A blind reader of this section took the printed formula, because it stands there twice, and named the sentence as the other possibility. No effect with only-the-heater.
+
+### What happens to the hot water that is used neither for a shower nor for a bath?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `water-of-the-other-taps` · Eqs. 2182, 2185 and 2188, pp. 1253 and 1254
+
+- `as-printed`: With the position taps-and-heater it gets preheated water as well. With the position taps it is left out.
+- `preheated-showers-only` **(chosen)**: These taps mix their water with cold water in every position. Only showers and baths get the preheated water.
+
+Status: As in grey-water-recovery. No effect with only-the-heater.
+
+### Is all the water that enters the tank as warm as the water behind the exchanger?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `water-for-the-tank` · Eq. 2191, p. 1257
+
+- `as-printed`: Yes, also the water that replaces what the washbasins and the kitchen take.
+- `showers-only` **(chosen)**: No. Only the water that replaces the hot water of the showers and baths is preheated. It mixes with cold water for the rest.
+
+Status: As in grey-water-recovery.
 
 ### Is h_i heat per m² of the inner face, or per metre of pipe?
 
@@ -17124,6 +17178,33 @@ Status: Algebra.
 - `one-kind-only`: The text covers one kind of unit per emitter. It is not calculated here if there are more.
 
 Status: No official answer known. The formula is ours.
+
+### Does the waste water also cool in the drain of its own group, before the shared drain?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `drains-of-the-groups` · Tables 301 and 302, pp. 1258 to 1262
+
+- `both` **(chosen)**: Yes. It loses heat in the drain of the group and again in the shared one.
+- `shared-only`: No. The drain of the group exists only for recovery inside one group. To calculate it, give grey-water-recovery the lengths 0.
+
+Status: No official answer known. Two judges, who saw only the pages, disagree.
+
+### Can the preheated water of one shared exchanger go to the taps in one group and to the heater in another?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `one-position` · The position of the exchanger, p. 1242, which has the index of the emitter
+
+- `the-same-for-all` **(chosen)**: No. All groups have the same position.
+- `one-for-each-group`: Yes. Each group has its own position.
+
+Status: No official answer known. No effect with only-the-heater.
+
+### With the position taps, is the loop between flow and temperature done for each group alone or for all together?
+
+[Heat that one exchanger takes from the drains of several groups](components/grey-water-recovery-of-several-groups.yaml), `loop-of-several-groups` · The loop on p. 1252, which has the indexes of one group, and Eq. 2202, p. 1263
+
+- `together` **(chosen)**: For all together. The temperature is that of the shared exchanger with the flows of all groups.
+- `each-alone`: Each group does the loop with its own flows only, from the temperature behind the shared drain. The flows are then added up.
+
+Status: Shown from the equations. Two judges chose differently, both with low confidence. No effect with only-the-heater.
 
 ### What does the duct give in an hour in which no unit takes air?
 

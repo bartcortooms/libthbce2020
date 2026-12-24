@@ -12,6 +12,8 @@ goes-to:
   demand-shares-of-a-generation > demand-of-a-group-on-the-generators: 'The sentence compares the two results. That component finds its own from the demand'
   ducts-for-extra-ventilation > extra-ventilation: 'extra-ventilation says in which hours the flow counts. The flow itself goes to the component of the system'
   gas-engine-heat-pump-power-tables > gas-engine-heat-pump-at-full-load: 'The tables are linked. Pabs_p goes to the other component of the sentence'
+  grey-water-recovery-of-several-groups > grey-water-recovery: 'It takes the place of a result of that component. The links are at the pipes and the tank that follow'
+  grey-water-recovery-of-several-groups > hot-water-needs: 'As for grey-water-recovery'
   grey-water-recovery > hot-water-needs: 'It takes the place of a result of that component. The link is at the pipes that follow'
   flows-of-a-balanced-ventilation-unit > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
   flows-of-a-balanced-ventilation-unit > ground-water-loop: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
@@ -153,7 +155,8 @@ untaken:
       glazed-buffer-space: [b_ecl, Q_v_surv_ouv, Q_v_et_ent]
       glazed-buffer-space-control: [Saison_et]
       grey-water-lift-pump: [debit_relevage, dt_effectif]
-      grey-water-recovery: [debit_eg_recup, debit_ef, theta_eg_ech, eps_fixe, theta_ep, V_ec_em]
+      grey-water-recovery: [eps_fixe, theta_ep, V_ec_em]
+      grey-water-recovery-of-several-groups: [theta_eg_ech, debit_eg_prim, debit_ef_prim, theta_ep, V_ec_em]
       ground-duct: [theta_air_out_PC, theta_air_out_actif, I_activation_PC, I_climatique]
       ground-duct-bypass-by-indoor-air: [theta_i_fin_PC]
       ground-temperature: [AH, VS]
@@ -290,6 +293,7 @@ untaken:
       heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc]
       grey-water-lift-pump: [Q_relevage_em]
       grey-water-recovery: [theta_eg_evac]
+      grey-water-recovery-of-several-groups: [theta_eg_evac]
       ground-duct: [m_air_out_PC, omega_air_out_PC]
       ground-water-loop: [Q_PH]
       heat-pump-hot-water-before-heating: [eta_eff]

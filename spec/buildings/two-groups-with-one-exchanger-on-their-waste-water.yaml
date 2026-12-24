@@ -1,0 +1,184 @@
+title: Two groups of flats that share a heat exchanger on their waste water
+about: 'A block of flats, calculated as two groups. One boiler room with a gas boiler and a tank serves both. The drains of all showers and baths come together in the cellar, and one heat exchanger there warms the cold water on its way to the tank. The hot water pipes have no loop.'
+
+things:
+  building:
+    is: 'the block as a whole, with the weather, the calendar and the shared pipes'
+    words: [not-in-the-homes, not-for-solar-air]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, hot-water-pipes-between-groups: all, season-day-totals: all, season-running-sums: all }
+  lower:
+    is: 'the first group, the flats on the lower floors'
+    part_of: building
+    with: [generation]
+    words: []
+    runs: { heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, hot-water], losses-of-the-heating-pipes: all, hot-water-needs: all, grey-water-recovery: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
+  upper:
+    is: 'the second group, the flats on the upper floors'
+    part_of: building
+    with: [generation]
+    words: []
+    runs: { heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, hot-water], losses-of-the-heating-pipes: all, hot-water-needs: all, grey-water-recovery: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
+  exchanger:
+    is: 'the heat exchanger in the cellar, on the drains of both groups'
+    part_of: [lower, upper]
+    with: [tank]
+    words: []
+    runs: { grey-water-recovery-of-several-groups: all }
+  generation:
+    is: 'the boiler room'
+    part_of: building
+    words: [heats-rooms, makes-hot-water, not-in-a-cascade]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
+  electricity:
+    is: 'the electricity that the boiler room uses, to be shared'
+    part_of: generation
+    words: [counts-electricity]
+    runs: { energy-of-a-generation-by-group: [heating, hot-water] }
+  gas:
+    is: 'the gas that the boiler room uses, to be shared'
+    part_of: generation
+    with: [boiler, tank]
+    words: [counts-the-fuel-of-this-heater]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { energy-of-a-generation-by-group: [heating, hot-water] }
+  tank:
+    is: 'the storage tank for hot water, without a backup'
+    part_of: generation
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { setpoint-of-a-tank: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-thermostat: all, tank-totals: all }
+  boiler:
+    is: 'the gas boiler: it heats the rooms at once, and the tank through an exchanger'
+    part_of: tank
+    words: [heats-rooms, makes-hot-water, main-heater]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-energy-of-a-generation: all }
+has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
+  - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
+  - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
+  - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
+
+expected:
+  - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: 677, because: 'Eq. 1028: the demand less what all heaters gave' }
+  - { input: pipes-between-groups@building.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@lower.Q_sys_ch_ds, losses-of-the-heating-pipes@upper.Q_sys_ch_ds], page: '586, 593', because: 'Eq. 889 adds up over the networks of the groups, each with the losses of its pipes (Eq. 880)' }
+  - { input: demand-shares-of-a-generation@lower/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 656, 668', because: 'one shared network; the list is over networks, not groups (Eq. 993); with the losses of the shared pipes (Eq. 928)' }
+  - { input: demand-shares-of-a-generation@lower/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '656, 668, 1081', because: 'one shared network (Eq. 995)' }
+  - { input: demand-shares-of-a-generation@upper/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 656, 668', because: 'one shared network; the list is over networks, not groups (Eq. 993); with the losses of the shared pipes (Eq. 928)' }
+  - { input: demand-shares-of-a-generation@upper/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '656, 668, 1081', because: 'one shared network (Eq. 995)' }
+  - { input: generation-control@generation/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668', because: 'Eq. 993' }
+  - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081', because: 'Eq. 995' }
+  - { input: generation-control@generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '673, 674, 1159', because: 'of the hour before; for hot water the tank is the generator that the generation calls, not the boiler that warms it (Eq. 1954)' }
+  - { input: temperature-of-a-generation@generation.Q_sys_ch, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668, 672' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: '688, 1163', because: 'the tank reports what its boiler used (Eq. 1960). The heater in the loop is no heater of the generation; Eq. 1057 adds it apart' }
+  - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163', because: 'Eq. 1962: the tank already reports the losses of its boiler, which are one figure for both services' }
+  - { input: generation-totals@generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163', because: 'Eq. 1058, 1961' }
+  - { input: energy-of-a-generation-by-group@gas/heating.Q_cef, from: [combustion-boiler@boiler.Q_cef_1_engen], zero: [tank-totals@tank.Q_cef_1_engen], page: '688, 708, 1156', because: 'the boiler heats the rooms at once' }
+  - { input: energy-of-a-generation-by-group@gas/hot-water.Q_cef, from: [tank-totals@tank.Q_cef_3_engen], page: '688, 1163', because: 'the tank reports the gas of its boiler (Eq. 1960)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: '1104, 1159', because: '0: no heat is given to the tank during the draws' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: combustion-boiler@boiler.Q_fou_ecs, page: '1097, 1151, 1156', because: 'the boiler as heater of the tank, in zone 1 (Eq. 1786, 1946, 1947)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_ap, from: nothing, page: '1155, 1161', because: '0: the tank has no backup' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: '1155, 1156', because: '0: the tank serves hot water only; the boiler heats the rooms directly' }
+  - { input: tank-totals@tank.phi_vc_base, from: combustion-boiler@boiler.phi_vc, page: '1151, 1163', because: 'the boiler reports its losses once, for both services together' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@generation/hot-water.Q_req, page: '678, 1152, 1159' }
+  - { input: tank-totals@tank.Q_cons, from: combustion-boiler@boiler.Q_cef_3_engen, page: '673, 708, 1163', because: 'only the gas for the tank: Q_cons of the boiler (Eq. 1111) also holds the gas for the rooms, which the tank would book as hot water' }
+  - { input: tank-totals@tank.W_aux_pro, from: combustion-boiler@boiler.Q_cef_3_50, page: '673, 708, 1163', because: 'only the electricity for the tank: W_aux_pro of the boiler (Eq. 1112) also holds the part for the rooms' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@generation/heating.Q_req, page: '680, 706, 1156' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: '942, 956' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: '942, 956', because: 'what this heater gave, so to the tank; not what the tank gave' }
+  - { input: demand-shares-of-a-generation@lower/heating.A_dess, from: [pipes-between-groups@building.A_dess_ch], page: '593, 656, 666', because: 'one shared network' }
+  - { input: demand-shares-of-a-generation@lower/hot-water.A_dess, from: [hot-water-pipes-between-groups@building.A_dess_e], page: '656, 667, 1079', because: 'one shared network' }
+  - { input: demand-shares-of-a-generation@upper/heating.A_dess, from: [pipes-between-groups@building.A_dess_ch], page: '593, 656, 666', because: 'one shared network' }
+  - { input: demand-shares-of-a-generation@upper/hot-water.A_dess, from: [hot-water-pipes-between-groups@building.A_dess_e], page: '656, 667, 1079', because: 'one shared network' }
+  - { input: generation-control@generation/heating.id_encl, from: without-effect, page: 680, because: 'for heating the season Aut_ch decides whether heaters work, not id_encl' }
+  - { input: generation-control@generation/hot-water.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 678, 1078', because: 'Eq. 1007 with one network; always 1 for flats (p. 62)' }
+  - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688', because: 'Eq. 1005 with one network' }
+  - { input: energy-of-a-generation-by-group@electricity/heating.Rat_bes, from: [demand-shares-of-a-generation@lower/heating.Rat_bes, demand-shares-of-a-generation@upper/heating.Rat_bes], page: '669, 948', because: 'an element for each group; the share of the group, not of the network' }
+  - { input: energy-of-a-generation-by-group@electricity/hot-water.Rat_bes, from: [demand-shares-of-a-generation@lower/hot-water.Rat_bes, demand-shares-of-a-generation@upper/hot-water.Rat_bes], page: '669, 949', because: 'an element for each group; the share of the group, not of the network' }
+  - { input: energy-of-a-generation-by-group@gas/heating.Rat_bes, from: [demand-shares-of-a-generation@lower/heating.Rat_bes, demand-shares-of-a-generation@upper/heating.Rat_bes], page: '669, 948', because: 'an element for each group; the share of the group, not of the network' }
+  - { input: energy-of-a-generation-by-group@gas/hot-water.Rat_bes, from: [demand-shares-of-a-generation@lower/hot-water.Rat_bes, demand-shares-of-a-generation@upper/hot-water.Rat_bes], page: '669, 949', because: 'an element for each group; the share of the group, not of the network' }
+  - { input: combustion-boiler@boiler.id_encl, from: [tank-thermostat@tank.en_service], page: '667, 674', because: 'the thermostat of the tank steers the heater, on every day: reading days-without-hot-water of tank-thermostat. Eq. 1007 gives the days with hot water for heaters without a tank; in a home they are the same' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1105, 1159, 1253', because: 'Without a loop this is the cold water. The preheated temperature does not belong here: the need is counted from the cold water (Eq. 2183)' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@building.theta_depart_prim_e, page: '1079, 1105, 1152' }
+  - { input: tank-zones@tank/heating.theta_entrant, from: without-effect, page: 1097, because: 'no water is drawn in the last step: Eq. 1786 holds only the heat given and the losses' }
+  - { input: tank-thermostat@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: '1110, 1156' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: '1156, 1162', because: 'a tank with one heater takes the setpoint of the base' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: exchanger-of-a-tank-heater@boiler/base.theta_aval, page: '671, 1149', because: 'for hot water it is the heater of a tank, which p. 671 excepts from the common temperature of the generation' }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: '672, 1156', because: 'for the rooms it is a direct generator (Eq. 1010)' }
+  - { input: exchanger-of-a-tank-heater@boiler/base.theta_injecte_base, from: without-effect, page: '1088, 1098', because: 'only for a heater joined to the tank by pipes high and low; this one works through an exchanger' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b1_drawn, from: tank-zones@tank/draw-4.theta_b1, page: 1097, because: 'after the last draw, before heat is given (Eq. 1785); there are no draws for heating' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b2_drawn, from: tank-zones@tank/draw-4.theta_b2, page: 1097, because: 'after the last draw, before heat is given (Eq. 1785); there are no draws for heating' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b3_drawn, from: tank-zones@tank/draw-4.theta_b3, page: 1097, because: 'after the last draw, before heat is given (Eq. 1785); there are no draws for heating' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.theta_b4_drawn, from: tank-zones@tank/draw-4.theta_b4, page: 1097, because: 'after the last draw, before heat is given (Eq. 1785); there are no draws for heating' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1091, 1105', because: 'without a backup the four zones are equal' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_1, from: nothing, page: '1104, 1159', because: '0: losses count only after the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: '1092, 1097', because: 'Eq. 1786' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: '1104, 1159', because: '0: losses count only after the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: '1092, 1097', because: 'Eq. 1786' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: '1104, 1159', because: '0: losses count only after the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: '1092, 1097', because: 'Eq. 1786' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1104, 1159', because: '0: losses count only after the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: '1092, 1097', because: 'Eq. 1786' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: heat-of-several-heaters@generation/heating.Q_fou_tot, page: '677, 688' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: heat-of-several-heaters@generation/heating.Q_cef_50_compte, page: '677, 688' }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@building.W_rechauffe, page: 688, because: 'Eq. 1057: the generation that supplies the loop' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: combustion-boiler@boiler.Q_fou_ch, page: '677, 688' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: combustion-boiler@boiler.Q_cef_1_50, page: '677, 688' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: combustion-boiler@boiler.Q_cef_1_engen, page: '670, 688', because: 'the fuel of the same heater' }
+  - { input: energy-of-a-generation-by-group@electricity/heating.Q_cef, from: generation-totals@generation.Q_cef_gen_1_50, page: '677, 688' }
+  - { input: energy-of-a-generation-by-group@electricity/hot-water.Q_cef, from: generation-totals@generation.Q_cef_gen_3_50, page: '677, 688' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: tank-thermostat@tank.Q_req_sto_base, page: '677, 688' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: tank-temperature-at-the-exchanger@boiler/base.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
+  - { input: losses-of-the-shared-heating-pipes@building.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@lower.Q_sys_ch_ds, losses-of-the-heating-pipes@upper.Q_sys_ch_ds], page: '586, 593, 608', because: 'the same two demands (Eqs. 880, 889 and 928)' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
+  - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: 'this heater does not cool' }
+  - { input: exchanger-of-a-tank-heater@boiler/base.P_max, from: nothing, page: '707, 1149', because: 'entered: the nominal power of the boiler. The link is for heat pumps, whose power changes every hour' }
+  - { input: hot-water-pipes-between-groups@building.Q_w_2nd_e, from: [hot-water-pipes-of-a-group@lower.Q_w_2nd_e, hot-water-pipes-of-a-group@upper.Q_w_2nd_e], page: '1081', because: 'The shared pipes add up what the pipes of both groups ask for, losses included (Eqs. 1739 and 1752)' }
+  - { input: hot-water-pipes-between-groups@building.A_gr_em, from: [hot-water-needs@lower.A_gr_em, hot-water-needs@upper.A_gr_em], page: '1079', because: 'The area served is the sum of the areas of the emitters of both groups (Eqs. 1674 and 1738)' }
+  - { input: season-day-totals@building.Q_sys_ch, from: [heating-and-cooling-need@lower.Q_sys_ch_brut, heating-and-cooling-need@upper.Q_sys_ch_brut], page: '81', because: 'Table 8 wants the need before the season is applied. The sheet has one season per group. Here the season runs once, for the block, so the needs of both groups are added up' }
+  - { input: season-day-totals@building.Q_sys_fr, from: [heating-and-cooling-need@lower.Q_sys_fr_brut, heating-and-cooling-need@upper.Q_sys_fr_brut], page: '81', because: 'The same for cooling, before the season is applied, for both groups' }
+  - { input: season-day-totals@building.Q_req_gen_ch, from: [demand-of-a-group-on-the-generators@lower.Q_req_gen_ch, demand-of-a-group-on-the-generators@upper.Q_req_gen_ch], page: '1389', because: 'What each group asks of all its generations (Eq. 2499), added up for the block. Q_req_gr of demand-shares-of-a-generation (Eq. 1002) has the same value because there is one generation' }
+  - { input: season-day-totals@building.Q_req_gen_fr, from: [demand-of-a-group-on-the-generators@lower.Q_req_gen_fr, demand-of-a-group-on-the-generators@upper.Q_req_gen_fr], page: '1389', because: 'The same for cooling (Eq. 2499). It is 0 because the block has no cooling' }
+  - { input: demand-shares-of-a-generation@lower/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch], page: '594', because: 'Share of this group in the heat asked of the shared heating pipes (Eq. 893), used in Eq. 999' }
+  - { input: demand-shares-of-a-generation@lower/hot-water.Rat_bes_dp_gr, from: [hot-water-pipes-between-groups@building.Rat_besoins_prim_e], no_link: true, page: '1079', because: 'Share of the group in the heat asked of the shared hot water pipes (Eq. 1739), used in Eq. 1001. A link can add up over one kind of element only, and here the networks are counted by their emitters: the text at the input names the source' }
+  - { input: demand-shares-of-a-generation@upper/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch], page: '594', because: 'Share of this group in the heat asked of the shared heating pipes (Eq. 893), used in Eq. 999' }
+  - { input: demand-shares-of-a-generation@upper/hot-water.Rat_bes_dp_gr, from: [hot-water-pipes-between-groups@building.Rat_besoins_prim_e], no_link: true, page: '1079', because: 'Share of the group in the heat asked of the shared hot water pipes (Eq. 1739), used in Eq. 1001. A link can add up over one kind of element only, and here the networks are counted by their emitters: the text at the input names the source' }
+  - { input: losses-of-the-heating-pipes@lower.Q_sys_ch_em, from: [heating-and-cooling-need@lower.Q_sys_ch_em], page: '586', because: 'The pipes of the group add their losses to what the emitter of this group asks for (Eq. 880)' }
+  - { input: losses-of-the-heating-pipes@upper.Q_sys_ch_em, from: [heating-and-cooling-need@upper.Q_sys_ch_em], page: '586', because: 'The pipes of the group add their losses to what the emitter of this group asks for (Eq. 880)' }
+  - { input: grey-water-recovery@lower.V_uw_em, from: [hot-water-needs@lower.V_uw_em], page: '1248', because: 'The water at 40 °C of the emitter comes from the sheet on hot water needs' }
+  - { input: grey-water-recovery@lower.V_uw_gr, from: [hot-water-needs@lower.V_uw_em], page: '1248', because: 'Sum over the emitters of this group alone (Eq. 2156), and each group has one emitter' }
+  - { input: grey-water-recovery@upper.V_uw_em, from: [hot-water-needs@upper.V_uw_em], page: '1248', because: 'The water at 40 °C of the emitter comes from the sheet on hot water needs' }
+  - { input: grey-water-recovery@upper.V_uw_gr, from: [hot-water-needs@upper.V_uw_em], page: '1248', because: 'Sum over the emitters of this group alone (Eq. 2156), and each group has one emitter' }
+  - { input: hot-water-pipes-of-a-group@lower.Q_w_em, from: [grey-water-recovery-of-several-groups@exchanger.Q_w_em], page: '1253', because: 'The heat needed for the draws of the group. Position 1 leaves it unchanged (Eq. 2183), so the results of the same name for the group alone are equal' }
+  - { input: hot-water-pipes-of-a-group@lower.A_gr_em, from: [hot-water-needs@lower.A_gr_em], page: '1071', because: 'The default length of the pipes follows from the area that the emitter serves (Eq. 1729)' }
+  - { input: hot-water-pipes-of-a-group@lower.Q_w_em_1, from: [hot-water-needs@lower.Q_w_em], page: '1073', because: 'The same heat in the hour before (Eq. 1731). Only whether it is 0 matters, so it is taken before any recovery' }
+  - { input: hot-water-pipes-of-a-group@upper.Q_w_em, from: [grey-water-recovery-of-several-groups@exchanger.Q_w_em], page: '1253', because: 'The heat needed for the draws of the group. Position 1 leaves it unchanged (Eq. 2183), so the results of the same name for the group alone are equal' }
+  - { input: hot-water-pipes-of-a-group@upper.A_gr_em, from: [hot-water-needs@upper.A_gr_em], page: '1071', because: 'The default length of the pipes follows from the area that the emitter serves (Eq. 1729)' }
+  - { input: hot-water-pipes-of-a-group@upper.Q_w_em_1, from: [hot-water-needs@upper.Q_w_em], page: '1073', because: 'The same heat in the hour before (Eq. 1731). Only whether it is 0 matters, so it is taken before any recovery' }
+  - { input: demand-of-a-group-on-the-generators@lower.Q_sys_gr, from: [losses-of-the-heating-pipes@lower.Q_sys_ch_ds], page: '594', because: 'Heat that the pipes of this group ask of the shared pipes: the numerator of Eq. 893' }
+  - { input: demand-of-a-group-on-the-generators@lower.Q_sys_ds_req, from: [pipes-between-groups@building.Q_sys_ds_req_ch], page: '593', because: 'Sum over the networks of both groups, without the losses of the shared pipes (Eq. 889)' }
+  - { input: demand-of-a-group-on-the-generators@lower.Q_sys_dp, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608', because: 'What the shared water pipes ask of the generation, with their own losses (Eq. 928). Q_sys_ch of pipes-between-groups is taken as the case without pipes (Eq. 919)' }
+  - { input: demand-of-a-group-on-the-generators@lower.Rat_surf_dess, from: [losses-of-the-shared-heating-pipes@building.Rat_surf_dess_ch], page: '593', because: 'Share of this group in the area that the shared heating pipes serve (Eq. 891)' }
+  - { input: demand-of-a-group-on-the-generators@upper.Q_sys_gr, from: [losses-of-the-heating-pipes@upper.Q_sys_ch_ds], page: '594', because: 'Heat that the pipes of this group ask of the shared pipes: the numerator of Eq. 893' }
+  - { input: demand-of-a-group-on-the-generators@upper.Q_sys_ds_req, from: [pipes-between-groups@building.Q_sys_ds_req_ch], page: '593', because: 'Sum over the networks of both groups, without the losses of the shared pipes (Eq. 889)' }
+  - { input: demand-of-a-group-on-the-generators@upper.Q_sys_dp, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608', because: 'What the shared water pipes ask of the generation, with their own losses (Eq. 928). Q_sys_ch of pipes-between-groups is taken as the case without pipes (Eq. 919)' }
+  - { input: demand-of-a-group-on-the-generators@upper.Rat_surf_dess, from: [losses-of-the-shared-heating-pipes@building.Rat_surf_dess_ch], page: '593', because: 'Share of this group in the area that the shared heating pipes serve (Eq. 891)' }
+  - { input: grey-water-recovery-of-several-groups@exchanger.V_uw_em, from: [hot-water-needs@lower.V_uw_em, hot-water-needs@upper.V_uw_em], page: '1248', because: 'The water at 40 °C that the emitter of each group draws, one value per group' }
+  - { input: grey-water-recovery-of-several-groups@exchanger.V_eg_recup, from: [grey-water-recovery@lower.V_eg_recup, grey-water-recovery@upper.V_eg_recup], page: '1249', because: 'The waste water that each group sends to the exchanger (Eq. 2164), one value per group' }
+  - { input: grey-water-recovery-of-several-groups@exchanger.debit_eg_recup, from: [grey-water-recovery@lower.debit_eg_recup, grey-water-recovery@upper.debit_eg_recup], page: '1263', because: 'The flows of waste water of the groups are added up (Eq. 2201)' }
+  - { input: grey-water-recovery-of-several-groups@exchanger.debit_ef_groupe, from: [grey-water-recovery@lower.debit_ef, grey-water-recovery@upper.debit_ef], page: '1263', because: 'The flows of cold water that the groups ask for are added up (Eq. 2202)' }
+  - { input: grey-water-recovery-of-several-groups@exchanger.theta_eg_groupe, from: [grey-water-recovery@lower.theta_eg_ech, grey-water-recovery@upper.theta_eg_ech], page: '1263', because: 'One temperature per group, at the end of its own drain (Eq. 2200). They combine as a mean weighted by the flows of waste water (Eq. 2203)' }
+  - { input: combustion-boiler@boiler.Aut_ch, from: [season-of-a-generation@generation.Aut_ch], page: '554', because: 'The heating season of the generation is on as long as one of its groups is in season (Eq. 839)' }
+  - { input: tank-zones@tank/draw-1.theta_entrant, from: [grey-water-recovery-of-several-groups@exchanger.theta_entrant], page: '1094', because: 'The preheated water of the shared exchanger enters zone 1 (Eqs. 1773 and 1774, and 2191 on p. 1257). It is one temperature for both groups' }
+  - { input: tank-zones@tank/draw-2.theta_entrant, from: [grey-water-recovery-of-several-groups@exchanger.theta_entrant], page: '1094', because: 'The preheated water of the shared exchanger enters zone 1 (Eqs. 1773 and 1774, and 2191 on p. 1257). It is one temperature for both groups' }
+  - { input: tank-zones@tank/draw-3.theta_entrant, from: [grey-water-recovery-of-several-groups@exchanger.theta_entrant], page: '1094', because: 'The preheated water of the shared exchanger enters zone 1 (Eqs. 1773 and 1774, and 2191 on p. 1257). It is one temperature for both groups' }
+  - { input: tank-zones@tank/draw-4.theta_entrant, from: [grey-water-recovery-of-several-groups@exchanger.theta_entrant], page: '1094', because: 'The preheated water of the shared exchanger enters zone 1 (Eqs. 1773 and 1774, and 2191 on p. 1257). It is one temperature for both groups' }

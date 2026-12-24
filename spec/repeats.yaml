@@ -397,17 +397,6 @@
   2157: { page: 1248, kind: repeats, of: 1696, compare: identical, in: grey-water-recovery.V_uw_em }
   2179: { page: 1251, kind: used, of: 1718, compare: identical, in: grey-water-recovery.debit_ef }
   2190: { page: 1257, kind: renames, of: 2192, compare: identical }
-  2201: { page: 1263, kind: missing, prints: 'debit_eg^prim(h) = SUM over gr of zone debit_eg^{2nd-e,gr}(h)', note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2202: { page: 1263, kind: missing, prints: 'debit_ef^prim(h) = SUM over gr of zone debit_ef^{2nd-e,gr}(h)', note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2203: { page: 1263, kind: missing, prints: 'theta_eg^prim(h) = SUM over gr of zone (debit_eg^{2nd-e,gr}(h) * theta_eg^{2nd-e,gr}(h)) / debit_eg^prim(h)', note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2204: { page: 1263, kind: missing, of: 2196, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2205: { page: 1263, kind: missing, of: 2197, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2206: { page: 1263, kind: missing, of: 2198, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2207: { page: 1263, kind: missing, of: 2199, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2208: { page: 1263, kind: missing, of: 2200, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2209: { page: 1266, kind: missing, of: 2212, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2210: { page: 1266, kind: missing, of: 2213, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
-  2211: { page: 1266, kind: missing, of: 2214, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
 
 '9.22':
   2235: { page: 1281, kind: renames, in: [heat-pump-water-heater-data.Val_COP_pivot, heat-pump-water-heater-data.Val_Pabs_pivot], prints: 'ValECS_pivot = COP_pivot; ValPabs_pivot = Pabs_pivot' }

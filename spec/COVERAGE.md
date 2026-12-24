@@ -1,7 +1,7 @@
 # What of Annexe III is covered
 
 <!-- summary: written by tools/coverage.py -->
-**2,712 of 3,387 equation numbers are cited (about 80 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,723 of 3,387 equation numbers are cited (about 80 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
 <!-- end -->
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026.
@@ -102,7 +102,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 9.18 | Control of a solar heating loop | 1214–1218 | 10 of 10 | [heating-from-a-solar-tank](components/heating-from-a-solar-tank.yaml) | – | – | – | – |
 | 9.19 | Solar heating and hot water, separate backup | 1219–1228 | 1 of 14 | – | 13 | – | – | The sheet puts components together: solar-loop, the tank components and heating-from-a-solar-tank. |
 | 9.20 | Solar heating and hot water, connected backup | 1229–1240 | 1 of 16 | – | 15 | – | – | The sheet puts components together: solar-loop, the tank components and heating-from-a-solar-tank. |
-| 9.21 | Heat from waste water (*eaux grises*) | 1241–1268 | 54 of 69 | [grey-water-lift-pump](components/grey-water-lift-pump.yaml), [grey-water-recovery](components/grey-water-recovery.yaml) | 4 | 2201–2211 | – | One exchanger for the waste water of several groups (2201–2211). |
+| 9.21 | Heat from waste water (*eaux grises*) | 1241–1268 | 65 of 69 | [grey-water-lift-pump](components/grey-water-lift-pump.yaml), [grey-water-recovery](components/grey-water-recovery.yaml), [grey-water-recovery-of-several-groups](components/grey-water-recovery-of-several-groups.yaml) | 4 | – | – |  |
 | 9.22 | Data of a heat pump water heater from its tests (*IdCET*) | 1269–1289 | 31 of 38 | [heat-pump-water-heater-data](components/heat-pump-water-heater-data.yaml), [water-heater-test-draws](components/water-heater-test-draws.yaml), [water-heater-test-hour](components/water-heater-test-hour.yaml), [water-heater-test-match](components/water-heater-test-match.yaml), [water-heater-test-setup](components/water-heater-test-setup.yaml) | 7 | – | – | – |
 | 9.23 | Data of a solar water heater from its tests (*IdCESI*) | 1290–1293 | 11 of 11 | [solar-water-heater-data](components/solar-water-heater-data.yaml) | – | – | – | – |
 | 9.24 | Buildings without hot water | 1294–1295 | none | [default-hot-water-of-a-building](components/default-hot-water-of-a-building.yaml) | – | – | – | A rule for some uses other than homes, which get a conventional water heater. No equation numbers. |
@@ -166,8 +166,8 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,712 are cited by at least one of the 319 components.
-- Of the others, 490 repeat another equation or need no calculation, 39 are missing, and nobody has sorted 169. A number on two sheets counts twice here.
+- 2,723 are cited by at least one of the 320 components.
+- Of the others, 490 repeat another equation or need no calculation, 28 are missing, and nobody has sorted 169. A number on two sheets counts twice here.
 <!-- end -->
 
 [tools/coverage.py](tools/coverage.py) writes the table and the counts from `eq` in the components that have a row in [STATUS.md](STATUS.md), and from [sheets.yaml](sheets.yaml), which has the numbers at the right margin of the PDF’s text, sheet by sheet.
