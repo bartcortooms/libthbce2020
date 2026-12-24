@@ -104,6 +104,21 @@ class Buildings(unittest.TestCase):
         cold = {'zero': ['energy-use-of-a-zone-or-building@building.W_elec_cons_fr']}       # copied from a home without cooling
         self.assertEqual(wrong(name, [cold])[1], ['Th-C summer energy-use-of-a-zone-or-building@building.W_elec_cons_fr'])
 
+    def test_a_house_with_more_than_ten_bridges(self):
+        data, kept = calculations(read('office-with-electric-radiators'))['Th-C'], join.read_json
+
+        def longer(path):
+            found = copy.deepcopy(kept(path))
+            if path == f'buildings/{data["house"]}':
+                found['bridges'] *= 3
+            return found
+        join.read_json = longer
+        try:
+            links = Joined(data).links('thermal-bridges', '', 'Drp_l', join.component('thermal-bridges')['inputs']['Drp_l'])
+        finally:
+            join.read_json = kept
+        self.assertEqual([tag for _, tag, _ in links], [f'l{n}' for n in range(12)])
+
     def test_what_is_wrong_is_noticed(self):
         data = read('boiler-with-one-tank-for-both-services')
 

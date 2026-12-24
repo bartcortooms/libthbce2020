@@ -19791,7 +19791,7 @@ In 2012: The table has no conventional value either, and does not use the word (
 
 Status: No official answer known.
 
-### Do two groups of a house that share a heater have one network between them and the heater, or one each?
+### Do two heating networks of a house that share a heater, of two groups or of one, have one shared network between them and the heater, or one each?
 
 [Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `one-shared-network-or-several` · §8.9.1, p. 588, and §8.10.1, p. 603, with the notes on pp. 595 and 607
 

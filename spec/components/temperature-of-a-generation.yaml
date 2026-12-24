@@ -110,7 +110,7 @@ readings:
     status: No official answer known.
   one-shared-network-or-several:
     kind: gap
-    question: Do two groups of a house that share a heater have one network between them and the heater, or one each?
+    question: Do two heating networks of a house that share a heater, of two groups or of one, have one shared network between them and the heater, or one each?
     where: §8.9.1, p. 588, and §8.10.1, p. 603, with the notes on pp. 595 and 607
     options:
       one:
@@ -125,7 +125,7 @@ readings:
       generation may have several shared networks. The notes speak of one component with a length of 0. In a house the water of a heated floor and of
       radiators comes back to the same heater, and mixes. Against it, Eq. 1012 weighs the air by demand, and with one network that has no effect: a group
       without demand then counts as much as one that is heated. If the pipes really are separate up to the heater, or each group has its own indoor unit,
-      one each is as good a description. With one group there is no difference. The lists of inputs decide, so no formula changes. For the option chosen: p.
+      one each is as good a description. With one heating network there is no difference. One group with a floor heating and radiators has two, and there it counts: an invented house of 108 m² with a heat pump has a Cep of 46.43 with one and 46.47 with one each. The lists of inputs decide, so no formula changes. For the option chosen: p.
       595 describes individual heating by one such component with a length of 0.
     in_2012: The same rules and notes (pp. 572, 579, 584 and 588).
     status: No official answer known.

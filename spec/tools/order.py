@@ -62,6 +62,11 @@ def surfaces(groups):
                 + [f'w{n}' for n in range(len(of['windows']))], 'window': [f'w{n}' for n in range(len(of['windows']))]} for g, of in groups.items()}
 
 
+def in_order(tag):
+    """To sort the elements of a list by their number: w10 comes after w9, not after w1."""
+    return [int(part) if part.isdigit() else part for part in re.split(r'(\d+)', tag)]
+
+
 class Order:
     def __init__(self, data=None):
         self.data = data or yaml.load((FOLDER / 'order.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader)
@@ -256,7 +261,7 @@ class Sources:
                 if not tags and (item.get('collect') or {}).get('sum') == 'run':        # every run of this thing
                     tags = [t for t in self.all[source] if t.startswith(f'{thing}/')]
                 if tags:
-                    found.append((source, output, sorted(tags)))
+                    found.append((source, output, sorted(tags, key=in_order)))
             if found and item.get('take') != 'all' and not every:
                 break
         return found

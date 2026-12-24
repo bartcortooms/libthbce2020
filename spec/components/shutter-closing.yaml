@@ -223,7 +223,7 @@ inputs:
   drive: { unit: choice, one_of: [by-hand, motor], meaning: 'type-GPM 2 (moved by hand) or 3 (by a motor that a person switches). No effect with automatic management' }
   presence_detector: { unit: choice, one_of: [absent, present], meaning: 'printed as detec_pres. No effect with manual management' }
   second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window also has an inside screen against glare. Printed as PM2' }
-  Saison_gr: { unit: '1', from: season-of-the-day, step: run, initial: { is: 3, because: 'the season of day 1, for the hours before 9 h' }, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180)' }
+  Saison_gr: { unit: '1', from: season-of-the-day, step: run, initial: { is: 3, because: 'the season of day 1, for the hours before 9 h' }, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180). In the hour that starts at 9 h legal time it is the new one: run season-of-the-day first' }
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
   i_occ_gpm: { unit: '1', from: occupancy-for-shutters, meaning: 'the same for movable protections: 1 occupied, 0 empty during the day, −1 empty at night or in holidays (Eq. 53, p. 62). No effect with automatic management. See the reading two-indicators-of-occupancy' }
   Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }

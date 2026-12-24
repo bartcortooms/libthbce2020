@@ -397,15 +397,50 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 
 ## A new building
 
-The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. That tests the way and the fit of the parts. It does not test a reading.
+The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: two storeys, a floor heating below and radiators above, and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values are a Cep of 46.43 and a DH of 481.00. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
 
-**1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. For one tank that serves two purposes `buffer` is the nearest.
+**1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. These are the nearest for some equipment:
+
+| The building has | Look at |
+| --- | --- |
+| One tank for the rooms and hot water | `buffer`, and the boiler in [`year/buildings`](year/buildings) |
+| One heat pump that heats the rooms directly and warms a tank for hot water | The reversible heat pump in `year/buildings`, without its cooling |
+| Several groups, or two heat pumps in turn | `flats` |
+| Several emitters in one group | `stove` |
+
+**Decide how many groups there are.** A group is a set of rooms that work in the same way (p. 161). Annexe II (page numbered 12) gives three reasons to divide a zone: the temperatures of the main rooms go very different ways, for example because some are cooled and others are not; you want to keep apart needs of rooms between which a system moves energy; and, in a block of flats, some flats can be aired from two sides and others not. Two storeys are not a reason. So a house of two storeys, heated in the same way and cooled nowhere or everywhere, is one group.
+
+**Go through every value that you keep.** Nothing asks for a new one. These belong to the size of the known home, 100 m² on one floor. Give each of them for your own building:
+
+| Where | Values |
+| --- | --- |
+| `given.json` | The trial power, 1000 W in `phi_sys_conv` of group-heat-balance and in `phi_sys_rad` of group-gains. It is 10 W/m² × `A_gr` (p. 319) |
+| `house.json`: areas and volume | `A_gr`, `A_z`, `SU_gr`, `SHAB_gr`, `V`, `Nb_lgt`, and the walls, bridges and windows |
+| `house.json`: heights | `h_zone`, `h_plancher`, `dz_ouv`. The last runs from the bottom of the lowest window to the top of the highest one in the home, so over both storeys |
+| `house.json`: air of the Bbio | The four `q_spec_…`, which depend on the number of main rooms, bathrooms and toilets |
+| `house-cep.json` and `house-dh.json`: air | The flows of the outlets, one for each, `M` and `M_prime` of the inlets, and the two powers of extract-fan |
+| `house-cep.json`: areas and heights | `h_sp`, the height of the ceiling, for each emitter. `A_l` of electricity-of-appliances, `A_gr` of pipes-between-groups, and in a home with a stove `S_A`, `S_B` and `S_SDB` |
+| `house-cep.json`: pipes | `L_vc`, `L_hvc`, `q_nom_ch`, `q_resid`, `q_resid_ds` and `P_aux_ch`. Those for cooling are in `house-cooled.json` |
+| `house-cep.json`: hot water | `Nb_lgt_e`, `App_ecs` (the largest bath or shower), and the volume and losses of the tank |
+| `house-cep.json`: machines | `P_ngen` and the powers in the performance tables |
+| `house-cep.json`: a result | `DH` of cooling-lump-sum. Calculate the summer year of your own building first |
+
+Values for each m² or m³ stay as they are, such as `Q_4Pa_mesure`.
 
 **2. List the things and their words.** A thing is a generation, a tank, a heater. `arrangements.yaml` says what each word means, and [FORMAT.md](FORMAT.md#buildings-on-paper) says of which thing it is asked. Some words count for one service only: a tank with one heater is `in-a-cascade` for the heating and `not-in-a-cascade` for the hot water.
 
 **3. List the calculations.** One line for each component, thing and run. Some run once for the heating and once for the hot water, such as generation-control. Others run once for both, such as generation-totals. `runs` and `how_to_use` say so.
 
-**4. Put them in order.** `how_to_use` gives the order inside a group of components, such as a tank. Between groups the links decide: a link without `step` needs a source higher up. For a tank with one heater, in every hour:
+A floor heating and radiators in one group are two emitters on two networks. temperatures-of-the-heating-pipes and losses-of-the-heating-pipes run once for each network, and each run gets the demand of its own emitter only. pipes-between-groups then runs once, with a list of two in the same order everywhere. Both elements take the restart and the temperature of the one group.
+
+**4. Put them in order.** `how_to_use` gives the order inside a group of components, such as a tank. Between groups the links decide: a link without `step` needs a source higher up.
+
+**The links do not give the whole order.** Two rules no program can find in them:
+
+- **The seasons come first in the hour that starts at 9 h,** before the shutters and windows. They take `Saison_gr` with `step: run`, so the season of the day before satisfies the link too. In the two-storey house this mistake changed one hour of shutters. The DH was 481.008 in place of 481.004, and no check noticed.
+- **A first value can be a result.** `omega_i_first` is `we` of hour 1. So outdoor-climate comes before the ventilation, which has no link to it.
+
+For a tank with one heater, in every hour:
 
 1. what the rooms and taps ask, with the losses of the pipes;
 2. generation-control for each service, temperature-of-a-generation, and the losses of the tank;
@@ -441,6 +476,16 @@ Do not take a value of the hour before because it is at hand. Nothing would stop
 | tank-draw reads the zones of the hour before | 80.37 | 272 kWh |
 | The rule for the restart is missing in tank-totals | 82.59 | 2904 kWh |
 | The rule for the restart is missing everywhere | 80.45 | **None** |
+
+Then compare the heat of the pipes: what is asked of the generation for the rooms is what the emitters ask plus the losses of the pipes. These mistakes in the two-storey house leave the tank in balance, and what is given is what is asked. The right Cep is 46.43:
+
+| Mistake | Cep | What notices it |
+| --- | --- | --- |
+| Three outlets that follow humidity, each with the flow of the assessment for all | 62.33 | The flow of the fan: three times that of the assessment |
+| Each network gets the demand of both emitters | 60.72 | The heat of the pipes: 5986 kWh asked in place of 3016 |
+| The generation with the tank is `without-priority` and not a cascade | 48.05 | **Nothing** |
+| `dz_ouv` of the known house, 2.0 m in place of 4.9 m | 46.77, and a DH of 511 | **Nothing** |
+| The trial power of the known house, 1000 W in place of 10 W/m² × 108 m² | 46.55 | Two programs agreed, because both had it. But `theta_i_mean` of `real-power` must equal the first number in `theta` of heating-and-cooling-need. Here it was 0.07 K off in a cold hour and 0.29 K in a restart |
 
 **What helps.** Three programs do a part of this. They need the building as data ([FORMAT.md](FORMAT.md#buildings-with-data)), but you can calculate with a program of your own.
 
