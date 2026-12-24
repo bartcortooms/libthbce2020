@@ -98,7 +98,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 - **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; shutters and hot water; area, rooms and altitude. Insulation and the other equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years.
 - **Automatic shutters give a range, never one figure.** They close by a light and a temperature that somebody sets, the method has no usual value for them, and a visitor rarely knows them. The house is calculated at both ends of what products offer: 10 000 lux and 24 °C, or 80 000 lux and 26 °C. The tabs, the list of choices and the answer to a trial give the lowest and the highest. The headline says so when the setting decides whether a ceiling is exceeded. The pictures and the accounts can only show one year: they show shutters that close often, and say it.
-- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 37 % too low to 13 % too high, and the DH from 10 % too low to 175 % too high.
+- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 12 % too low to 43 % too high, and the DH from 6 % too low to 137 % too high. All of them meet their Bbio ceiling, and the page put about half of them above it.
 - **An answer is not a trial.** It changes the house and the one it is compared with. While the house is described, a setting that is kept is an answer too. Beside the pictures it is tried as in any house.
 
 | Question | What it can be | What the calculation does with it |
@@ -112,8 +112,23 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
 | Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
-| Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. The door and the boxes are averaged into the U of the walls |
+| Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, reduced by the wall around it ([below](#the-windows-and-junctions-of-a-described-house)), an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. The door, the boxes and the window sills are averaged into the U of the walls |
 | Rooms | Two to seven main rooms, four sets of wet rooms | The air flow, the rooms around a stove |
+
+#### The windows and junctions of a described house
+
+A catalogue gives Sw and TLw of a window by itself. The example houses declare theirs as installed, so they need no correction. The form takes catalogue values, and [`own-glass.ts`](../examples/studio/own-glass.ts) reduces them for each size and orientation of window, as Annexe IV asks: Formulas 173 to 176 with Tables 28 to 30 and 39 for the sun, Formulas 210, 211 and 216 with Tables 43 to 45 and 52 for the light. The glazing is assumed 0.20 m behind the face of the wall. In winter a window of 1.3 × 1.2 m keeps 75 % of its Sw to the south and 65 % to the north, one of 3.2 × 2.1 m keeps 89 % and 81 %. Beside an inside corner the library puts the reveal in the hourly shade ([AMB-095](choices-envelope.md)). One limit: every size has the Sw and TLw of one catalogue window, because no source gives the share of the frame by size.
+
+The junctions have the values of Annexe IV §5.3.1 for unknown details, for masonry insulated inside. The form already assumes such walls. Medium inertia with light ceilings then takes a heavy floor on each level (Table 85).
+
+| Junction | ψ in W/(m·K) | From |
+| --- | ---: | --- |
+| Wall and light ceiling or roof | 0.07 | Row 31 A |
+| Wall and slab on the ground, insulated under the screed | 0.22 | Row 6 A |
+| Outside and inside corner | 0.02 and 0.18 | Rows 38 A and 37 A |
+| Window sill | 0.07 | Row 41 A. The sides and the lintel have 0 (row 42 A) |
+| Wall and floor between levels | 0.60 | Row 24 A has 0.80 for beams and blocks. [Article 22](https://aida.ineris.fr/reglementation/arrete-040821-relatif-exigences-performance-energetique-environnementale) allows 0.6 at most on average |
+| Ridge | 0.05 | Our assumption, the text has none |
 
 The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where one is assessed for these rooms. A stove heats 100 m² at most and a split 100 m² a floor. When an answer rules out the present equipment, the page takes other equipment and says why.
 

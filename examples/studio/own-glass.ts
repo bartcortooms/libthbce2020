@@ -1,0 +1,85 @@
+// What a wall takes from the sun and the light of a window. A catalogue gives a window by itself. In a house it stands back
+// in the thickness of the wall, and its frame of wall shades it. Annexe IV has yearly factors for that, by orientation and
+// size. The tables are for vertical windows with no projection beside or above them.
+
+/** From the outer face of the wall to the glazing: behind 20 cm of masonry, at the insulation inside. An assumption of the form. */
+export const setBackM = 0.2
+
+type Row = readonly number[]
+/** Between two entries a straight line, and beyond the ends the last value (Annexe IV §3.3.2.3.2). */
+function between(at: number, entries: Row, values: Row) {
+  const next = entries.findIndex(entry => at <= entry)
+  if (next === 0) return values[0]
+  if (next < 0) return values[values.length - 1]
+  const share = (at - entries[next - 1]) / (entries[next] - entries[next - 1])
+  return values[next - 1] + share * (values[next] - values[next - 1])
+}
+/** South, east or west, and north, in degrees from the south. */
+const sides = [0, 90, 180]
+const facing = (fromSouth: number, values: Row) => between(fromSouth, sides, values)
+
+/** Table 28: the share of the sun that comes straight from it. C is for heating and cooling, E for summer comfort. */
+const straight = { c: [0.55, 0.45, 0.05], e: [0.4, 0.45, 0.05] }
+const ks = [1.5, 4, 7, 10, 25]
+const eastWest = [0.5, 0.75, 0.9, 0.9, 1],
+  north = [0.05, 0.2, 0.35, 0.45, 1]
+/** Table 29, by Ks. A cooled house has another row for the south. */
+const direct = {
+  heated: [[0.65, 0.9, 0.95, 0.95, 1], eastWest, north],
+  cooled: [[0.5, 0.8, 0.9, 0.95, 1], eastWest, north],
+  summer: [[0.25, 0.7, 0.85, 0.9, 1], eastWest, north]
+}
+/** Table 30. */
+const sky = [0.55, 0.8, 0.9, 0.9, 1]
+/** Tables 43 to 45, for light, by K. */
+const light = {
+  straight: [0.5, 0.4, 0.05],
+  k: [1, 2, 5],
+  direct: [
+    [0.45, 0.7, 0.85],
+    [0.55, 0.75, 0.9],
+    [0.15, 0.3, 0.6]
+  ],
+  sky: [0.5, 0.7, 0.85]
+}
+
+export interface Placed {
+  widthM: number
+  heightM: number
+  /** Clockwise from the south, in degrees. */
+  towards: number
+  wallM: number
+  cooled: boolean
+  /** Beside an inside corner the library puts the frame of wall in the hourly shade, so that it is not in these factors. */
+  corner: boolean
+}
+/** What is left of Sw in winter and in summer, and of TLw (Formulas 173 to 176, 201, 210, 211 and 216, Tables 39 and 52). */
+export function inWall({ widthM, heightM, towards, wallM, cooled, corner }: Placed) {
+  const angle = Math.abs(((((towards + 180) % 360) + 360) % 360) - 180),
+    size = (widthM * heightM) / (widthM + heightM),
+    deep = size / setBackM,
+    thick = size / wallM,
+    south = angle < 30,
+    // Slanting rays pass the glass less well, except behind a deep and narrow frame.
+    slant = (steep: number) => (deep < 1.7 ? 1 : steep)
+  const sun = (share: Row, rows: readonly Row[], steep: number) => {
+    const part = facing(angle, share),
+      kept = corner
+        ? 1
+        : facing(
+            angle,
+            rows.map(row => between(deep, ks, row))
+          )
+    return part * kept * slant(steep) + (1 - part) * (corner ? 1 : between(deep, ks, sky)) * slant(0.95)
+  }
+  const day = facing(angle, light.straight),
+    lit = facing(
+      angle,
+      light.direct.map(row => between(thick, light.k, row))
+    )
+  return {
+    winter: sun(straight.c, cooled ? direct.cooled : direct.heated, south && !cooled ? 1 : 0.95),
+    summer: sun(straight.e, direct.summer, south ? 0.9 : 0.95),
+    light: 0.95 * (corner ? 1 : day * lit + (1 - day) * between(thick, light.k, light.sky))
+  }
+}

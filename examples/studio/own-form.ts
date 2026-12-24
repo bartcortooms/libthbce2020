@@ -28,6 +28,7 @@ import {
   write,
   zoneFor
 } from './own.ts'
+import { setBackM } from './own-glass.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -439,11 +440,27 @@ function waterQuestion(own: Own, inputs: Inputs) {
 }
 /** What the form counts and does not ask, in words. */
 const productWords = (inputs: Inputs) => {
-  const { solar, light } = typicalGlazing
-  return L(
-    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs.`,
-    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), an entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls.`
-  )
+  const { solar, light } = typicalGlazing,
+    { shutters } = inputs,
+    { storeys } = describedBy(inputs).answers,
+    floors = storeys !== 'one',
+    slopes = storeys === 'slopes'
+  return [
+    h(
+      'small',
+      L(
+        `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${shutters ? ', les coffres' : ''} et les appuis de fenêtre comptent avec les murs.`,
+        `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${shutters ? ', the boxes' : ''} and the window sills count with the walls.`
+      )
+    ),
+    h(
+      'small',
+      L(
+        `Les murs sont supposés en maçonnerie isolée par l’intérieur${floors ? ', avec un plancher d’étage lourd posé sur des rupteurs' : ''}. Là où murs, sols et toit se rejoignent, un peu de chaleur s’échappe : la page prend ${floors ? 'pour l’étage le maximum permis, et ailleurs ' : ''}les valeurs prévues par la méthode quand le détail n’est pas connu${slopes ? '. Pour le faîtage, la valeur est la nôtre' : ''}.`,
+        `The walls are assumed to be masonry insulated on the inside${floors ? ', with a heavy upper floor on thermal breaks' : ''}. Some heat escapes where walls, floors and roof meet: the page takes ${floors ? 'the most that is allowed for the upper floor, and elsewhere ' : ''}the values that the method gives when the details are not known${slopes ? '. The value for the ridge is ours' : ''}.`
+      )
+    )
+  ]
 }
 
 // ---- The form
@@ -498,8 +515,8 @@ const honest = () =>
   h(
     'p.honest',
     L(
-      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe : pour 34 bâtiments neufs réels décrits ainsi, le Bbio allait de 37\u00a0% trop bas à 13\u00a0% trop haut, et le DH de 10\u00a0% trop bas à 175\u00a0% trop haut. Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
-      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for 34 real new buildings described this way, the Bbio went from 37% too low to 13% too high, and the DH from 10% too low to 175% too high. An older house is judged here by the rules for new ones: this is not its DPE.'
+      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe : pour 34 bâtiments neufs réels décrits ainsi, le Bbio allait de 12\u00a0% trop bas à 43\u00a0% trop haut, et le DH de 6\u00a0% trop bas à 137\u00a0% trop haut. Tous respectent leur plafond de Bbio, et la page en plaçait environ la moitié au-dessus. Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
+      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for 34 real new buildings described this way, the Bbio went from 12% too low to 43% too high, and the DH from 6% too low to 137% too high. All of them meet their Bbio ceiling, and the page put about half of them above it. An older house is judged here by the rules for new ones: this is not its DPE.'
     )
   )
 /** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
@@ -578,7 +595,7 @@ export function ownForm() {
       more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(own, answers)),
       more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), [
         sideQuestions(own, answers),
-        h('small', productWords(inputs))
+        ...productWords(inputs)
       ]),
       more('daily', L('Volets et eau chaude', 'Shutters and hot water'), [
         shutterQuestion(own, inputs),
