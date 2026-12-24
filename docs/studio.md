@@ -296,7 +296,7 @@ The choices that are ours:
 - A door is taken for solid or glazed by its name, because the format has no field for it. This is asked, not said to be read.
 - A window higher than the ceiling is cut there, and goes on upstairs when there is a floor.
 
-It was tried on files that the program saved: the nine [demos in its source](https://sourceforge.net/p/sweethome3d/code/HEAD/tree/trunk/SweetHome3D/src/com/eteks/sweethome3d/io/resources/examples/) (CC-BY 3.0 or GPL, as the files say) and the eleven homes of its [gallery](https://www.sweethome3d.com/gallery/) (no licence stated for the files). None is kept here. Thirteen were read and seven refused with a reason. In the six demos with one level, the area of the rooms was within 1 % of the total area that their authors wrote in the file.
+It was tried on files that the program saved: the nine [demos in its source](https://sourceforge.net/p/sweethome3d/code/HEAD/tree/trunk/SweetHome3D/src/com/eteks/sweethome3d/io/resources/examples/) (CC-BY 3.0 or GPL, as the files say) and the eleven homes of its [gallery](https://www.sweethome3d.com/gallery/) (no licence stated for the files). None is kept here. Thirteen were read and seven refused with a reason. In the six demos with all their rooms on one floor, the area of the rooms was within 1 % of the total area that their authors wrote in the file.
 
 ### Try a change
 
