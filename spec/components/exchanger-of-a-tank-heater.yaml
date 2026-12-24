@@ -43,7 +43,7 @@ inputs:
   R_dim: { unit: '1', meaning: 'number of equal machines that warm this one tank together (2012, p. 989)' }
   origine_UA_hx: { unit: choice, one_of: [entered, unknown], meaning: 'whether the coefficient of the exchanger is entered. Enter unknown for a heat pump water heater whose data come from sheet 9.22. See the reading coefficient-that-is-not-known. The name and the words are ours' }
   UA_hx_saisi: { unit: W/K, meaning: 'coefficient of the exchanger that the user enters: heat that passes for each kelvin between the fluid of the heater and the tank, printed UAhx (Figure 197, p. 1150). No effect with unknown, for example 0. The name is ours' }
-  V_tot: { unit: L, from: heat-pump-water-heater-data, meaning: 'volume of the whole tank, as in tank-losses. It counts only with unknown, but it must always be above 0. See the reading volume-that-counts' }
+  V_tot: { unit: L, from: [tanks-in-homes-on-a-mixed-network, heat-pump-water-heater-data, solar-water-heater-data, default-hot-water-of-a-building], take: one, serves: {}, only_with: { default-hot-water-of-a-building: hot-water-only }, meaning: 'volume of the whole tank, as in tank-losses. It counts only with unknown, but it must always be above 0. See the reading volume-that-counts' }
 
 runs:
   base: { page: 1149, meaning: 'for the only or main heater of the tank. The names of the runs are ours' }

@@ -133,9 +133,9 @@ has_none:
   - { components: [light-of-common-parts], page: '502', because: 'the sheet is for the halls and stairs that several homes share. This is an office' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [ground-water-loop, coil-of-a-ground-water-loop], page: '364', because: 'the fresh air does not pass a water loop in the ground' }
-  - { components: [evaporative-cooler-of-an-air-unit], page: '346, 359', because: 'no water evaporates in either unit (Type_Humidification_Ete = 0)' }
+  - { components: [evaporative-cooler-of-an-air-unit], page: '355, 376, 385', because: 'no water evaporates in either unit (Type_Humidification_Ete = 0)' }
   - { components: [winter-treatment-of-an-air-unit, precooling-coil-of-an-air-unit], page: '359, 380, 383', because: 'the coils of both units follow the need of the rooms. No coil gives the air a fixed temperature, and nothing moistens it in winter' }
-  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, fans-of-the-emitters], page: '585, 608', because: 'the only emitter is the air of the two units. No pipes run to emitters in the rooms, and no emitter has a fan of its own. The pipes to the units and the fans of the units are described' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, fans-of-the-emitters], page: '525, 585, 607', because: 'the only emitter is the air of the two units. No pipes run to emitters in the rooms, and no emitter has a fan of its own. The pipes to the units and the fans of the units are described' }
   - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '971', because: 'nothing here is cooled by the ground without a machine' }
   - { components: [tank-totals-with-a-backup, cold-store-totals, two-part-store-totals, tank-totals], page: '688', because: 'neither the heating nor the cooling has a tank, and the hot water is left out' }
   - { components: [cogeneration-unit], page: '1392', because: 'the only heater is a boiler, which makes no electricity' }
@@ -162,26 +162,26 @@ expected:
   - { input: generation-totals@boiler-room.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: generation-totals@boiler-room.Q_cef_3_50, from: nothing, page: '688, 708', because: 'no hot water' }
   - { input: generation-totals@boiler-room.Q_rep_ecs, from: nothing, page: '688', because: '0: hot water is left out' }
-  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '678', because: '0: hot water is left out' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '675', because: '0: hot water is left out' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: nothing, page: '956', because: 'no hot water' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: 'the boiler does not cool' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef_gen_gr, energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef_gen_gr], page: '688, 948, 1389', because: 'Eq. 2497 adds up what the generation uses for each group, by kind of energy' }
-  - { input: air-for-the-balance-of-water@east.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle, page: '159, 386', because: 'the unit that serves these rooms' }
-  - { input: air-for-the-balance-of-water@east.omega_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle, page: '159, 386', because: 'the unit that serves these rooms' }
+  - { input: air-for-the-balance-of-water@east.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle, page: '155, 159', because: 'the unit that serves these rooms' }
+  - { input: air-for-the-balance-of-water@east.omega_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle, page: '159, 385', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@east.q_m_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_m_spec_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@east.omega_air_souffle, from: results-of-an-air-handling-unit@sides-unit.omega_air_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
   - { input: water-balance-with-drying@east.sum_Qma, from: air-for-the-balance-of-water@east.Q_ma_eau, page: '546', because: 'with the air of the second calculation' }
   - { input: water-balance-with-drying@east.sum_omega_Qma, from: air-for-the-balance-of-water@east.Q_omega_eau, page: '546', because: 'the same for its water' }
   - { input: water-balance-of-a-group@east.sum_Qma, from: air-entering-a-group@east.sum_Qma, page: '546', because: 'the first balance, with the air of the first calculation' }
-  - { input: air-for-the-balance-of-water@west.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle, page: '159, 386', because: 'the unit that serves these rooms' }
-  - { input: air-for-the-balance-of-water@west.omega_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle, page: '159, 386', because: 'the unit that serves these rooms' }
+  - { input: air-for-the-balance-of-water@west.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle, page: '155, 159', because: 'the unit that serves these rooms' }
+  - { input: air-for-the-balance-of-water@west.omega_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle, page: '159, 385', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@west.q_m_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_m_spec_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@west.omega_air_souffle, from: results-of-an-air-handling-unit@sides-unit.omega_air_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
   - { input: water-balance-with-drying@west.sum_Qma, from: air-for-the-balance-of-water@west.Q_ma_eau, page: '546', because: 'with the air of the second calculation' }
   - { input: water-balance-with-drying@west.sum_omega_Qma, from: air-for-the-balance-of-water@west.Q_omega_eau, page: '546', because: 'the same for its water' }
   - { input: water-balance-of-a-group@west.sum_Qma, from: air-entering-a-group@west.sum_Qma, page: '546', because: 'the first balance, with the air of the first calculation' }
-  - { input: air-for-the-balance-of-water@meeting-rooms.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.q_m_spec_souffle, page: '159, 386', because: 'the unit that serves these rooms' }
-  - { input: air-for-the-balance-of-water@meeting-rooms.omega_ZN, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.omega_air_souffle, page: '159, 386', because: 'the unit that serves these rooms' }
+  - { input: air-for-the-balance-of-water@meeting-rooms.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.q_m_spec_souffle, page: '155, 159', because: 'the unit that serves these rooms' }
+  - { input: air-for-the-balance-of-water@meeting-rooms.omega_ZN, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.omega_air_souffle, page: '159, 385', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@meeting-rooms.q_m_spec_souffle, from: results-of-an-air-handling-unit@meeting-unit.q_m_spec_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@meeting-rooms.omega_air_souffle, from: results-of-an-air-handling-unit@meeting-unit.omega_air_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
   - { input: water-balance-with-drying@meeting-rooms.sum_Qma, from: air-for-the-balance-of-water@meeting-rooms.Q_ma_eau, page: '546', because: 'with the air of the second calculation' }
@@ -193,6 +193,12 @@ expected:
   - { input: water-balance-with-drying@west.omega_i_fin, from: water-balance-with-drying@west.omega_i_end, page: '546, 550', because: 'the balance of the hour before that counted' }
   - { input: water-balance-of-a-group@meeting-rooms.omega_i_fin, from: water-balance-with-drying@meeting-rooms.omega_i_end, page: '546, 550', because: 'the balance of the hour before that counted' }
   - { input: water-balance-with-drying@meeting-rooms.omega_i_fin, from: water-balance-with-drying@meeting-rooms.omega_i_end, page: '546, 550', because: 'the balance of the hour before that counted' }
+  - { input: water-balance-with-drying@air-for-the-east.Q_m_recirc_eff, from: nothing, page: '394, 527', because: 'the coil that dries is in the unit (Eq. 610). No emitter in the rooms has one' }
+  - { input: water-balance-with-drying@air-for-the-east.omega_sat, from: nothing, page: '527, 528', because: 'no emitter has a coil. Without a flow over it the number has no effect' }
+  - { input: water-balance-with-drying@air-for-the-west.Q_m_recirc_eff, from: nothing, page: '394, 527', because: 'the coil that dries is in the unit (Eq. 610). No emitter in the rooms has one' }
+  - { input: water-balance-with-drying@air-for-the-west.omega_sat, from: nothing, page: '527, 528', because: 'no emitter has a coil. Without a flow over it the number has no effect' }
+  - { input: water-balance-with-drying@air-for-the-meeting-rooms.Q_m_recirc_eff, from: nothing, page: '394, 527', because: 'the coil that dries is in the unit (Eq. 610). No emitter in the rooms has one' }
+  - { input: water-balance-with-drying@air-for-the-meeting-rooms.omega_sat, from: nothing, page: '527, 528', because: 'no emitter has a coil. Without a flow over it the number has no effect' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.theta_i_moy, from: [group-heat-balance@east/real-power.theta_i_mean, group-heat-balance@west/real-power.theta_i_mean], page: '387, 528', because: 'mean of this hour, one value for each group' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.theta_i_fin, from: [group-heat-balance@east/real-power.theta_i_end, group-heat-balance@west/real-power.theta_i_end], page: '388', because: 'the end of the hour before' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.Aut_fr, from: cooling-season-of-an-air-unit@sides-unit.Aut_fr, page: '363' }
@@ -202,7 +208,7 @@ expected:
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.q_repCH_cond, from: [air-handling-unit-flows@east/extract.q_cond_CH, air-handling-unit-flows@west/extract.q_cond_CH], page: '341, 387' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.q_spec_souCH, from: [air-handling-unit-flows@east/supply.q_spec_CH, air-handling-unit-flows@west/supply.q_spec_CH], page: '341, 387' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.q_spec_repCH, from: [air-handling-unit-flows@east/extract.q_spec_CH, air-handling-unit-flows@west/extract.q_spec_CH], page: '341, 387' }
-  - { input: active-flows-of-an-air-handling-unit@sides-unit/active.q_souZN_cond, from: [air-handling-unit-flows@east/supply.q_cond_ZN, air-handling-unit-flows@west/supply.q_cond_ZN], page: '341, 387' }
+  - { input: active-flows-of-an-air-handling-unit@sides-unit/active.q_souZN_cond, from: [air-handling-unit-flows@east/supply.q_cond_ZN, air-handling-unit-flows@west/supply.q_cond_ZN], page: '341, 368' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.rho_air_souffle, from: supply-ducts-of-an-air-unit@sides-unit/neutral.rho_air_souffle, page: '385, 387', because: 'Eq. 564 of the first calculation of this hour' }
   - { input: active-flows-of-an-air-handling-unit@sides-unit/active.rho_air_souffle_1, from: supply-ducts-of-an-air-unit@sides-unit/neutral.rho_air_souffle, page: '387', because: 'the hour before. Only Eq. 564 gives a density' }
   - { input: active-supply-air-of-an-air-handling-unit@sides-unit/heating.q_m_sou_spec_ZN, from: flows-of-an-air-handling-unit@sides-unit/neutral.q_m_sou_spec_g, page: '367, 387' }
@@ -244,8 +250,8 @@ expected:
   - { input: active-coils-of-an-air-handling-unit@sides-unit/cooling.theta_souf2, from: supply-fan-of-an-air-unit@sides-unit/active.theta_souf2, page: '389' }
   - { input: active-coils-of-an-air-handling-unit@sides-unit/cooling.omega_souf2, from: supply-fan-of-an-air-unit@sides-unit/active.omega_souf2, page: '389' }
   - { input: results-of-an-air-handling-unit@sides-unit.q_m_sou_cond_g, from: active-flows-of-an-air-handling-unit@sides-unit/active.q_m_sou_cond_g, page: '387, 388' }
-  - { input: results-of-an-air-handling-unit@sides-unit.chauffe, from: active-flows-of-an-air-handling-unit@sides-unit/active.chauffe, page: '387, 388' }
-  - { input: results-of-an-air-handling-unit@sides-unit.refroidit, from: active-flows-of-an-air-handling-unit@sides-unit/active.refroidit, page: '387, 388' }
+  - { input: results-of-an-air-handling-unit@sides-unit.chauffe, from: active-flows-of-an-air-handling-unit@sides-unit/active.chauffe, page: '358, 390, 391' }
+  - { input: results-of-an-air-handling-unit@sides-unit.refroidit, from: active-flows-of-an-air-handling-unit@sides-unit/active.refroidit, page: '358, 390, 391' }
   - { input: results-of-an-air-handling-unit@sides-unit.Pvent_rep, from: active-flows-of-an-air-handling-unit@sides-unit/active.Pvent_rep, page: '387, 388' }
   - { input: results-of-an-air-handling-unit@sides-unit.Pvent_sou, from: active-flows-of-an-air-handling-unit@sides-unit/active.Pvent_sou, page: '387, 388' }
   - { input: results-of-an-air-handling-unit@sides-unit.q_m_air_extrait_ZN, from: fresh-air-of-an-air-handling-unit@sides-unit/neutral.q_m_air_extrait, page: '358, 368 to 380' }
@@ -262,7 +268,7 @@ expected:
   - { input: results-of-an-air-handling-unit@sides-unit.omega_ch, from: active-coils-of-an-air-handling-unit@sides-unit/heating.omega_air_souffle, page: '393, 395' }
   - { input: results-of-an-air-handling-unit@sides-unit.omega_fr, from: active-coils-of-an-air-handling-unit@sides-unit/cooling.omega_air_souffle, page: '394, 395' }
   - { input: results-of-an-air-handling-unit@sides-unit.W_vent_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.W_vent, page: '385' }
-  - { input: results-of-an-air-handling-unit@sides-unit.W_ech, from: exchanger-of-an-air-unit@sides-unit/neutral.W_ech, page: '378' }
+  - { input: results-of-an-air-handling-unit@sides-unit.W_ech, from: exchanger-of-an-air-unit@sides-unit/neutral.W_ech, page: '378, 395' }
   - { input: results-of-an-air-handling-unit@sides-unit.W_ech_rec, from: exchanger-of-an-air-unit@sides-unit/active.W_ech, page: '389' }
   - { input: results-of-an-air-handling-unit@sides-unit.W_aux_v_gr_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.W_aux_v_gr, page: '386' }
   - { input: results-of-an-air-handling-unit@sides-unit.q_spec_souffle_ZN, from: flows-of-an-air-handling-unit@sides-unit/neutral.q_spec_souffle, page: '365, 366' }
@@ -271,15 +277,15 @@ expected:
   - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.i_relance_gr, from: [restart-of-heating@east.i_relance, restart-of-heating@west.i_relance], page: '561, 615' }
   - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.Q_chaud_rec, from: active-coils-of-an-air-handling-unit@sides-unit/heating.Q_chaud_rec, page: '393, 615' }
   - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.Q_froid_rec, from: active-coils-of-an-air-handling-unit@sides-unit/cooling.Q_froid_rec, page: '394, 615' }
-  - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.theta_souf_mel, from: results-of-an-air-handling-unit@sides-unit.theta_souf_mel, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.theta_AN, from: results-of-an-air-handling-unit@sides-unit.theta_an, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.q_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_spec_souffle, page: '611, 616, 617' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.theta_souf_mel, from: results-of-an-air-handling-unit@sides-unit.theta_souf_mel, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.theta_AN, from: results-of-an-air-handling-unit@sides-unit.theta_an, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-sides.q_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_spec_souffle, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
   - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.i_relance_gr, from: [restart-of-heating@east.i_relance, restart-of-heating@west.i_relance], page: '561, 615' }
   - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.Q_chaud_rec, from: active-coils-of-an-air-handling-unit@sides-unit/heating.Q_chaud_rec, page: '393, 615' }
   - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.Q_froid_rec, from: active-coils-of-an-air-handling-unit@sides-unit/cooling.Q_froid_rec, page: '394, 615' }
-  - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.theta_souf_mel, from: results-of-an-air-handling-unit@sides-unit.theta_souf_mel, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.theta_AN, from: results-of-an-air-handling-unit@sides-unit.theta_an, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.q_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_spec_souffle, page: '611, 616, 617' }
+  - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.theta_souf_mel, from: results-of-an-air-handling-unit@sides-unit.theta_souf_mel, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.theta_AN, from: results-of-an-air-handling-unit@sides-unit.theta_an, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@cold-pipes-sides.q_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_spec_souffle, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.theta_i_moy, from: group-heat-balance@meeting-rooms/real-power.theta_i_mean, page: '387, 528', because: 'mean of this hour, one value for each group' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.theta_i_fin, from: group-heat-balance@meeting-rooms/real-power.theta_i_end, page: '388', because: 'the end of the hour before' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.Aut_fr, from: cooling-season-of-an-air-unit@meeting-unit.Aut_fr, page: '363' }
@@ -331,8 +337,8 @@ expected:
   - { input: active-coils-of-an-air-handling-unit@meeting-unit/cooling.theta_souf2, from: supply-fan-of-an-air-unit@meeting-unit/active.theta_souf2, page: '389' }
   - { input: active-coils-of-an-air-handling-unit@meeting-unit/cooling.omega_souf2, from: supply-fan-of-an-air-unit@meeting-unit/active.omega_souf2, page: '389' }
   - { input: results-of-an-air-handling-unit@meeting-unit.q_m_sou_cond_g, from: active-flows-of-an-air-handling-unit@meeting-unit/active.q_m_sou_cond_g, page: '387, 388' }
-  - { input: results-of-an-air-handling-unit@meeting-unit.chauffe, from: active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe, page: '387, 388' }
-  - { input: results-of-an-air-handling-unit@meeting-unit.refroidit, from: active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit, page: '387, 388' }
+  - { input: results-of-an-air-handling-unit@meeting-unit.chauffe, from: active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe, page: '358, 390, 391' }
+  - { input: results-of-an-air-handling-unit@meeting-unit.refroidit, from: active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit, page: '358, 390, 391' }
   - { input: results-of-an-air-handling-unit@meeting-unit.Pvent_rep, from: active-flows-of-an-air-handling-unit@meeting-unit/active.Pvent_rep, page: '387, 388' }
   - { input: results-of-an-air-handling-unit@meeting-unit.Pvent_sou, from: active-flows-of-an-air-handling-unit@meeting-unit/active.Pvent_sou, page: '387, 388' }
   - { input: results-of-an-air-handling-unit@meeting-unit.q_m_air_extrait_ZN, from: fresh-air-of-an-air-handling-unit@meeting-unit/neutral.q_m_air_extrait, page: '358, 368 to 380' }
@@ -349,7 +355,7 @@ expected:
   - { input: results-of-an-air-handling-unit@meeting-unit.omega_ch, from: active-coils-of-an-air-handling-unit@meeting-unit/heating.omega_air_souffle, page: '393, 395' }
   - { input: results-of-an-air-handling-unit@meeting-unit.omega_fr, from: active-coils-of-an-air-handling-unit@meeting-unit/cooling.omega_air_souffle, page: '394, 395' }
   - { input: results-of-an-air-handling-unit@meeting-unit.W_vent_ZN, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.W_vent, page: '385' }
-  - { input: results-of-an-air-handling-unit@meeting-unit.W_ech, from: exchanger-of-an-air-unit@meeting-unit/neutral.W_ech, page: '378' }
+  - { input: results-of-an-air-handling-unit@meeting-unit.W_ech, from: exchanger-of-an-air-unit@meeting-unit/neutral.W_ech, page: '378, 395' }
   - { input: results-of-an-air-handling-unit@meeting-unit.W_ech_rec, from: exchanger-of-an-air-unit@meeting-unit/active.W_ech, page: '389' }
   - { input: results-of-an-air-handling-unit@meeting-unit.W_aux_v_gr_ZN, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.W_aux_v_gr, page: '386' }
   - { input: results-of-an-air-handling-unit@meeting-unit.q_spec_souffle_ZN, from: flows-of-an-air-handling-unit@meeting-unit/neutral.q_spec_souffle, page: '365, 366' }
@@ -358,15 +364,15 @@ expected:
   - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.i_relance_gr, from: restart-of-heating@meeting-rooms.i_relance, page: '561, 615' }
   - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.Q_chaud_rec, from: active-coils-of-an-air-handling-unit@meeting-unit/heating.Q_chaud_rec, page: '393, 615' }
   - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.Q_froid_rec, from: active-coils-of-an-air-handling-unit@meeting-unit/cooling.Q_froid_rec, page: '394, 615' }
-  - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.theta_souf_mel, from: results-of-an-air-handling-unit@meeting-unit.theta_souf_mel, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.theta_AN, from: results-of-an-air-handling-unit@meeting-unit.theta_an, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.q_spec_souffle, from: results-of-an-air-handling-unit@meeting-unit.q_spec_souffle, page: '611, 616, 617' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.theta_souf_mel, from: results-of-an-air-handling-unit@meeting-unit.theta_souf_mel, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.theta_AN, from: results-of-an-air-handling-unit@meeting-unit.theta_an, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-meeting.q_spec_souffle, from: results-of-an-air-handling-unit@meeting-unit.q_spec_souffle, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
   - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.i_relance_gr, from: restart-of-heating@meeting-rooms.i_relance, page: '561, 615' }
   - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_chaud_rec, from: active-coils-of-an-air-handling-unit@meeting-unit/heating.Q_chaud_rec, page: '393, 615' }
   - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_froid_rec, from: active-coils-of-an-air-handling-unit@meeting-unit/cooling.Q_froid_rec, page: '394, 615' }
-  - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.theta_souf_mel, from: results-of-an-air-handling-unit@meeting-unit.theta_souf_mel, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.theta_AN, from: results-of-an-air-handling-unit@meeting-unit.theta_an, page: '611, 616, 617' }
-  - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.q_spec_souffle, from: results-of-an-air-handling-unit@meeting-unit.q_spec_souffle, page: '611, 616, 617' }
+  - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.theta_souf_mel, from: results-of-an-air-handling-unit@meeting-unit.theta_souf_mel, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.theta_AN, from: results-of-an-air-handling-unit@meeting-unit.theta_an, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
+  - { input: pipes-to-an-air-handling-unit@cold-pipes-meeting.q_spec_souffle, from: results-of-an-air-handling-unit@meeting-unit.q_spec_souffle, page: '611, 616, 617', because: 'the last calculation of the hour, by the reading values-for-the-pipes of results-of-an-air-handling-unit' }
   - { input: temperature-of-a-generation@boiler-room.theta_max_ch, from: [pipes-to-an-air-handling-unit@warm-pipes-sides.theta_max_ch, pipes-to-an-air-handling-unit@warm-pipes-meeting.theta_max_ch], page: '615 to 618' }
   - { input: temperature-of-a-generation@boiler-room.theta_i_aval_eq, from: [pipes-to-an-air-handling-unit@warm-pipes-sides.theta_i_aval_eq, pipes-to-an-air-handling-unit@warm-pipes-meeting.theta_i_aval_eq], page: '615 to 618' }
   - { input: temperature-of-a-generation@boiler-room.i_relance, from: [pipes-to-an-air-handling-unit@warm-pipes-sides.i_relance, pipes-to-an-air-handling-unit@warm-pipes-meeting.i_relance], page: '615 to 618' }

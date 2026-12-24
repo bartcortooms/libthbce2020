@@ -30,7 +30,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations print a power and give its unit as Wh' }
 
 inputs:
-  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses, the same as in hot-water-pipes-between-groups' }
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, only_with: taps-on-this-system, meaning: 'heat that the network of the group asks for in this hour, with its own losses, the same as in hot-water-pipes-between-groups' }
   phi_pertes_vc_prim_e: { unit: Wh, from: hot-water-pipes-between-groups, meaning: heat that the loop loses inside the heated volume }
   phi_pertes_hvc_prim_e: { unit: Wh, from: hot-water-pipes-between-groups, meaning: heat that the loop loses outside the heated volume }
   theta_depart_prim_e: { unit: degC, from: hot-water-pipes-between-groups, meaning: temperature of the water that leaves the generation }

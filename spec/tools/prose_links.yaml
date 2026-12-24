@@ -138,7 +138,7 @@ untaken:
       demand-on-one-of-several-heaters: [Q_dem, i_ecs_seule, i_ecs_fonction]
       demand-on-shared-solar-tanks: [Q_tot, Rat_surf]
       demand-shares-of-a-generation: [Q_req_tot_sr, Rat_bes_gen_dp]
-      district-network-substation: [Q_cons, Q_ss]
+      district-network-substation: [Q_ss]
       element-beside-a-backup-heat-pump: [Q_fou_RE, Q_cons_RE]
       emitter-cooled-by-the-ground: [phi_utile_eff]
       emitter-shares-of-linked-emitters: [configuration]
@@ -362,7 +362,6 @@ untaken:
     results:
       compact-unit-in-an-hour: [phi_rejet]
       extract-fan: [Cvent]
-      heat-from-cold-rooms: [Q_cef_ecs]
       heater-that-takes-turns: [i_ecs_seule]
       solar-water-heater-data: [V_ap, dtheta_reg]
       supply-fan: [Cvent]

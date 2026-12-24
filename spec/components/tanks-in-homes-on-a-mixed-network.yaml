@@ -60,7 +60,7 @@ constants:
 
 inputs:
   zone_climatique: { unit: choice, one_of: [H1a, H1b, H1c, H2a, H2b, H2c, H2d, H3], meaning: 'climate zone of the site (p. 1694)' }
-  V_uw_hebdo: { unit: L, per: emitter, from: hot-water-needs, collect: { each: emitter }, meaning: 'water at 40 °C per week, a × Nu of the page. It is the product of Eq. 1691 (p. 1056) in collective housing. See the readings correction-for-the-taps and whole-building-or-one-home' }
+  V_uw_hebdo: { unit: L, per: emitter, from: hot-water-needs, collect: { each: emitter }, only_with: taps-on-this-system, meaning: 'water at 40 °C per week, a × Nu of the page. It is the product of Eq. 1691 (p. 1056) in collective housing. See the readings correction-for-the-taps and whole-building-or-one-home' }
   Nb_LOGIX: { unit: '1', meaning: 'number of substations with a tank, one in each home (p. 1695)' }
   V_LOGIX: { unit: L, meaning: 'volume of the tank of one home (p. 1695), 80 or 120 litres (p. 1693). See the reading tanks-of-two-sizes' }
   UA_LOGIX: { unit: W/K, meaning: 'loss coefficient of the tank of one home (p. 1695)' }

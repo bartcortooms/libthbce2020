@@ -40,7 +40,7 @@ constants:
   one_hour: { unit: h, value: '1', eq: '2851', page: 1534, meaning: 'length of a time step, the printed 1. Eq. 2869 leaves it out' }
 
 inputs:
-  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 2830 and 2846 print Q2nd-e' }
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, only_with: taps-on-this-system, meaning: 'heat that the network of the group asks for in this hour, with its own losses. Eqs. 2830 and 2846 print Q2nd-e' }
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. See the reading temperature-of-the-pipes there' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air. No effect for modules inside the heated volume' }
