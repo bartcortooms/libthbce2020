@@ -85,6 +85,31 @@ describe('windows in the slopes of a heated gable', () => {
     expect(facingSouth.dh.value).toBeGreaterThan(facingNorth.dh.value)
   })
 
+  it('stand beside a neighbour against a gable, with the junctions of the shared wall', async () => {
+    const joined = windows => {
+      const described = shape(windows)
+      described.sides[1] = { id: 'east', beyond: 'HEATED_NEIGHBOUR' }
+      for (const level of described.levels) level.openings = level.openings.filter(({ sideId }) => sideId !== 'east')
+      return described
+    }
+    const plain = measureShape(joined()), glazed = measureShape(joined([north]))
+    // The gable is 6 m wide and 3.5 m high below two rakes of 3√2 m. The floor between the levels keeps 28 − 6 m.
+    expect(glazed.partyBridgesM).toEqual({ wallFloor: expect.closeTo(6, 9), wallRoof: expect.closeTo(6 * Math.SQRT2, 9), corners: expect.closeTo(7, 9), lowerWallRoof: 0 })
+    expect(glazed.bridgesM.intermediateFloor).toBeCloseTo(22, 9)
+    expect(glazed).toEqual({ ...plain, windowsM2: glazed.windowsM2, roofWindowsM2: glazed.roofWindowsM2 })
+    expect(glazed.roofWindowsM2).toBeCloseTo(0.96, 12)
+    const input = shaped(joined([north]))
+    const lost = () => declareShape(input, climate).building.envelope.linearThermalBridges.reduce((sum, { psiValue, length }) => sum + psiValue * length, 0)
+    const before = lost()
+    input.envelope.junctions.partyWallRoof = junction(0.08, 0)
+    expect(before - lost()).toBeCloseTo(6 * Math.SQRT2 * 0.1, 9)
+    const { windows, roofs } = declareShape(input, climate).building.envelope
+    expect(windows.find(({ name }) => name === 'r1')).toMatchObject({ inclination: 45, orientation: 'N' })
+    expect(roofs.find(({ orientation }) => orientation === 'N').area).toBeCloseTo(24 * Math.SQRT2 - 0.96, 9)
+    const report = await simulate(compileShape(input, climate))
+    for (const key of ['bbio', 'dh', 'cep']) expect(report[key].value).toBeGreaterThan(0)
+  })
+
   it('goes into an RSEE and comes back with its tilt and its U', () => {
     const { xml } = exportRsee(declareShape(shaped(shape([north])), climate))
     const { windows } = importRsee(xml).declaration.building.envelope

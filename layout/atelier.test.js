@@ -1242,9 +1242,25 @@ describe('The plan of the visitor’s house', () => {
           await page.keyboard.press('Enter')
         }
       await drawIt(page, size)
+      // Nothing is said yet: what is assumed is grey on the plan and in the small house alike, before any change.
+      const sure = () =>
+        page.evaluate(() =>
+          [
+            '.planSheet .planOpening',
+            '.planSheet .planWall',
+            '.planEditor .house3d .window',
+            '.planEditor .house3d .wall'
+          ].map(kind => [
+            document.querySelectorAll(kind).length > 0,
+            document.querySelectorAll(kind + ':not(.guess)').length
+          ])
+        )
+      const grey = Array(4).fill([true, 0])
+      expect(await sure()).toEqual(grey)
       await part('upstairs').click()
       await part('upper-two').click()
       await calculated(page)
+      expect(await sure()).toEqual(grey)
       const attic = await value(page)
       await front()
       await part('add-roof').click()

@@ -555,6 +555,14 @@ describe('The windows of a drawn roof', () => {
     expect(open.uValue).toBeCloseTo(1.55, 9)
     expect(shut.uValueWithPM).toBeCloseTo(1.25, 9)
   })
+  it('are calculated beside a joined house', async () => {
+    const own = { ...withRoof(0), rightBeside: 'joined' },
+      house = declare(describedInputs(own)),
+      { bbio, dh, cep } = await simulate(compileShape(house, teachingClimate(siteOf(house))))
+    expect(describedBy({ own: write(own) }).surfaces).toMatchObject({ roofWindowsM2: expect.closeTo(0.7644, 9) })
+    expect(measureShape(house.shape).partyBridgesM.wallRoof).toBeGreaterThan(0)
+    for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
+  })
   it('lose light in the thickness of the roof as Annexe IV has it', () => {
     // South at 45°: K = 0.98 × 0.78 / (0.35 × 1.76) = 1.2409. Direct 0.6 × 0.68614, sky 0.4 × 0.56023, then 0.95.
     const { sun, light } = inSlope({ widthM: 0.78, heightM: 0.98, towards: 0, pitch: 45 })
