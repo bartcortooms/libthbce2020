@@ -207,7 +207,13 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
             parts
               .filter(part => !fits(part))
               .map(([, colour, name, calc]) =>
-                h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc))
+                h(
+                  'li',
+                  { 'data-tone': colour },
+                  h('i', { style: { background: palette[colour] } }),
+                  name + ' ',
+                  h('b', calc)
+                )
               )
           )
     )

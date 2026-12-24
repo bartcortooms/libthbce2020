@@ -1,4 +1,5 @@
-// A row of the accounts lights its part of the sum over them, and leads to its part of the picture.
+// A row of the accounts lights its part of the sum over them, and leads to its part of the picture. So does a part of the
+// sum under the picture: both show the same energy.
 import { el } from './dom.ts'
 import { state } from './store.ts'
 import { toView } from './view.ts'
@@ -6,6 +7,7 @@ import { toView } from './view.ts'
 /** What a row stands for in the pictures. */
 const partOf = (row: HTMLElement) =>
   row.dataset.part ??
+  row.dataset.tone ??
   row.querySelector<HTMLElement>('[data-key^="part-path-"]')?.dataset.key!.slice(5) ??
   row.querySelector<HTMLElement>('.sw')?.dataset.tone
 /** The accounts of energy count by use, its picture by what each use becomes. */
@@ -42,6 +44,12 @@ const rowAt = (target: EventTarget | null) => (target as Element | null)?.closes
 /** Whether the picture of this moment has the part of a row. It stands behind the accounts, out of sight. */
 const drawn = (part: string | undefined) =>
   namesOf(part).some(name => el('image').querySelector(`svg [data-part="${CSS.escape(name)}"]`))
+/** A part of the sum under the picture, or its name where it is too thin to hold it. What the picture does not show lights nothing. */
+function sumPartAt(target: EventTarget | null) {
+  if (state.view !== 'image') return null
+  const part = (target as Element | null)?.closest?.<HTMLElement>('#sum-parts [data-tone], .sumKeys [data-tone]')
+  return part && drawn(part.dataset.tone) ? part : null
+}
 /** The rows that lead to their part of the picture. Tells whether there are any. */
 export function markRows() {
   let any = false
@@ -56,8 +64,8 @@ export function markRows() {
 export function bindLight() {
   let on: HTMLElement | null | undefined
   const show = (target: EventTarget | null) => {
-    const row = rowAt(target)
-    // Outside the accounts the picture lights what is pointed at in it.
+    const row = rowAt(target) ?? sumPartAt(target)
+    // Outside the accounts and the sum the picture lights what is pointed at in it.
     if (!row && !on) return
     on = row
     light((row && partOf(row)) ?? held)
