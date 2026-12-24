@@ -53,6 +53,8 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | Restart of a sole heat pump | With one heat pump, electricity consumed during heating restart remains in the total. See AMB-081 for the distinction from a backup cascade. |
 | Opening height | Ordinary studies use the general rule. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
 
+Six rules are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
+
 The [validation notes](validation.md#known-differences-from-the-regulatory-engine) list every known or suspected difference, where it lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
 
 For reproducible page references, the SHA-256 of the linked ministry PDF checked on 21 December 2026 is `13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5`.
