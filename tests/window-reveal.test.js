@@ -40,6 +40,11 @@ describe('the reveal of a window with near masks', () => {
    * The same reveal by its masks and by Fbati. For a window in a plain wall the text prints yearly factors (Annexe IV,
    * Tables 29 and 30). Here the hourly masks are weighted with a clear sky at 47° north. The two are different averages:
    * the tables are rounded to 0.05 and rest on other weather. They stay within 0.09 for the south, east and west and for the sky.
+   *
+   * Direct sun from the north is left out: at Ks = 4 the masks keep about 0.36 of it and Table 29 says 0.20. The masks are
+   * right for each position of the sun (the test below traces the rays). The average is what differs: a north wall only gets
+   * grazing sun, some 76° from the side on average, and the mean goes from 0.10 to 0.55 with the hours and the clarity
+   * of the sky that are counted. The text does not say how its tables were averaged, so the exact cause is not known.
    */
   it.each([
     [1.5, 0.65, 0.25, 0.5, 0.55], [4, 0.9, 0.7, 0.75, 0.8], [7, 0.95, 0.85, 0.9, 0.9], [10, 0.95, 0.9, 0.9, 0.9]
@@ -67,6 +72,18 @@ describe('the reveal of a window with near masks', () => {
     }
     const pairs = [[yearly(0, 274, 485), winter], [yearly(0, 152, 273), summer], [yearly(Math.PI / 2, 1, 365), east], [factors(mask, 0, 0.5).diffuse, sky]]
     for (const [masks, fbati] of pairs) expect(Math.abs(masks - fbati)).toBeLessThan(0.09)
+  })
+
+  it.each([[55, 5], [65, 15], [76, 10], [80, 25]])('agrees with traced rays for grazing sun, %s° from the side and %s° high', (aside, high) => {
+    const side = 1.4, depth = 0.175, n = 400
+    const across = depth * Math.tan(aside * radians), down = depth * Math.tan(high * radians) / Math.cos(aside * radians)
+    // From each point of the glazing towards the sun: does the ray leave through the opening in the face of the wall?
+    let lit = 0
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if ((i + 0.5) / n * side + across < side && (j + 0.5) / n * side + down < side) lit++
+    }
+    const mask = beside(1e-9, 50, { depth, width: side, height: side }, side)
+    expect(Math.abs(factors(mask, aside * radians, high * radians).direct - lit / n ** 2)).toBeLessThan(0.005)
   })
 
   it('refuses a separate reveal beside factors that have it in them', () => {
