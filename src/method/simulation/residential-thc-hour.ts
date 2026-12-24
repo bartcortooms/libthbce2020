@@ -1,7 +1,7 @@
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { captureHeatingOnlyRadiatorBackup, requireHeatingOnlyRadiatorBackup } from './heating-only-radiator-backup.js';
 import { captureRadiatorCoolingField, captureRadiatorIndependentMode, requireRadiatorCoolerOwners } from './heating-only-radiator-cooling.js';
-import { accountSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup, calculateSharedHpJouleHeatingBackupHour, type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
+import { prepareSharedHpJouleHeatingBackup, calculateSharedHpJouleHeatingBackupHour, type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import { validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan.js';
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
@@ -1549,17 +1549,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const backupHour = heatingBackup === undefined || waterGeneration === undefined ? undefined
         : calculateSharedHpJouleHeatingBackupHour(heatingBackup, { endHour: hour,
           heatPumpRemainder: waterGeneration.remainingEnergy, heatingAuthorized: effectiveHeating.authorized });
-      // REQ-093 §8.17.3.5.6 applies to this same two-member C cascade; both physical generators still run.
-      const heatingBackupAccounting = heatingBackup === undefined || backupHour === undefined ? undefined
-        : accountSharedHpJouleHeatingBackupHour(heatingBackup, backupHour, relaunch.active);
       const heatingCascade = backupHour === undefined || waterGeneration === undefined ? undefined : {
         generationId: waterGeneration.generationId, groupId: group.id, endHour: hour,
         requestedEnergy: waterGeneration.requestedEnergy,
         suppliedEnergy: wattHours(waterGeneration.suppliedEnergy + backupHour.suppliedEnergy),
         consumedEnergy: wattHours(waterGeneration.consumedEnergy + backupHour.consumedEnergy),
         remainingEnergy: backupHour.remainingEnergy };
-      const accountedHeatingElectricity = waterGeneration === undefined || heatingBackupAccounting === undefined ? undefined
-        : wattHours(waterGeneration.consumedEnergy + heatingBackupAccounting.consumedEnergy);
       const gasStep = gasPrepared === undefined || hydraulicDemand === undefined ? undefined : advanceGasRadiatorGeneration(gasPrepared.boiler, {
         generatorId: gasPrepared.boiler.generatorId, generationId: gasPrepared.boiler.generationId, groupId: group.id, endHour: hour,
         enabled: effectiveHeating.authorized, requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry,
@@ -1711,7 +1706,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ...(cooledClosing === undefined ? {} : { cooledGroup: cooledClosing.cooledGroup }),
         freshGenerationDemand: manualLogHeating !== undefined ? { ...fresh, heating: manualLogHeating.stove.freshDemand } : pelletHeating !== undefined ? { ...fresh, heating: pelletHeating.stove.freshDemand } : pairedJouleHeating === undefined ? fresh : { ...fresh, heating: pairedJouleHeating.ordinary.freshDemand },
         generation, injectedRecoveredWaterHeat,
-        ...(heatingCascade === undefined ? {} : { heatingCascade, heatingBackup: backupHour, heatingBackupAccounting }),
+        ...(heatingCascade === undefined ? {} : { heatingCascade, heatingBackup: backupHour }),
         ...(gasHour === undefined || hydraulicDemand === undefined ? {} : { gasHeatingHour: { generation: gasHour, demand: hydraulicDemand, injectedGenerationRecovery: gasRecovery!, injectedHydraulicRecovery: injectedHydraulicRecovery! } }),
         ...(standaloneGasStep === undefined ? {} : { standaloneGasHotWaterHour: { generation: standaloneGasStep.generation, injectedGenerationRecovery: gasRecovery! } }),
         ...(sharedGasStep === undefined || hydraulicDemand === undefined ? {} : { sharedGasHeatingHour: { generation: sharedGasStep.generation, demand: hydraulicDemand, injectedGenerationRecovery: gasRecovery!, injectedHydraulicRecovery: injectedHydraulicRecovery! } }),
@@ -1722,7 +1717,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ...(manualLogHeating === undefined ? {} : { manualLogHeating }),
         // REQ-087 §4.7 Eq93: household-appliance electricity = the same hour's equipment gain; balance only, never Cef.
         householdAppliances: wattHours(equipment),
-        electricity: { heating: accountedHeatingElectricity !== undefined ? accountedHeatingElectricity : manualLogHeating !== undefined ? manualLogHeating.consumedElectricity : pelletHeating !== undefined ? pelletHeating.consumedElectricity : pairedJouleHeating === undefined ? generation.heating.consumedEnergy : pairedJouleHeating.consumedElectricity,
+        electricity: { heating: heatingCascade !== undefined ? heatingCascade.consumedEnergy : manualLogHeating !== undefined ? manualLogHeating.consumedElectricity : pelletHeating !== undefined ? pelletHeating.consumedElectricity : pairedJouleHeating === undefined ? generation.heating.consumedEnergy : pairedJouleHeating.consumedElectricity,
           // REQ-095 / Eq1961: preserve the base ledger; add the separate Joule element once on ECS.
           ecs: thermodynamicWaterHeaterHour?.tank.integratedBackup === undefined ? generation.ecs.consumedEnergy
             : wattHours(generation.ecs.consumedEnergy + thermodynamicWaterHeaterHour.tank.integratedBackup.consumedEnergy),

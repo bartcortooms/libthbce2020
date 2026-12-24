@@ -8,8 +8,8 @@ import { prepareIndirectHpStorage,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint,
   resolveSharedHeatingEmitterTypology, type SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
-import { accountSharedHpJouleHeatingBackupHour, calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
-  type SharedHpJouleHeatingBackupAccounting, type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
+import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
+  type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
 
 /** Heating demand from the emitter and network before compressor dispatch. */
@@ -19,9 +19,7 @@ export interface SharedHpHeatingDemand {
   readonly endHour: number;
   readonly requiredHpEmitterTypology: 1 | 2 | 3;
   readonly heating: { readonly meanTemperatures: { readonly air: Kelvin } };
-  readonly network: { readonly generationFreshRequest: WattHours;
-    /** REQ-093: required when this hour is consumed by Th-C backup accounting; Th-D does not consume it. */
-    readonly relaunch?: boolean };
+  readonly network: { readonly generationFreshRequest: WattHours };
   readonly temperature: { readonly operatingWaterC: Celsius };
   readonly requestedHeatingIncludingCarry: WattHours;
   readonly distributionAuxiliaryElectricity: WattHours;
@@ -188,22 +186,12 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const heatingBackup = backup === undefined ? undefined : calculateSharedHpJouleHeatingBackupHour(backup, {
       endHour: input.endHour, heatPumpRemainder: machine.heating.remainingEnergy,
       heatingAuthorized: input.heatingAuthorized });
-    // REQ-093 §8.17.3.5.6: Th-C excludes the highest-index generator from reported heat/Cef during relaunch.
-    // This reporting rule leaves dispatch and Eq1035 carry intact. It applies only to Th-C.
-    let heatingBackupAccounting: SharedHpJouleHeatingBackupAccounting | undefined;
-    if (backup !== undefined && heatingBackup !== undefined && dispatch.kind === 'TH_C') {
-      const relaunchActive = input.heatingDemand.network.relaunch;
-      if (typeof relaunchActive !== 'boolean') throw new Error('Shared Th-C backup accounting requires the actual network relaunch flag.');
-      heatingBackupAccounting = accountSharedHpJouleHeatingBackupHour(backup, heatingBackup, relaunchActive);
-    }
     const heatingSupplied = heatingBackup === undefined ? machine.heating.suppliedEnergy
       : wattHours(machine.heating.suppliedEnergy + heatingBackup.suppliedEnergy);
     const heatingCarry = heatingBackup === undefined ? machine.heating.remainingEnergy : heatingBackup.remainingEnergy;
     // ✅ Eq1057 / Tableau 114: the generation's Q_cef(1;50) is the sum over its generators.
-    // 🔧 AMB-081: sole-HP Th-C relaunch electricity stays counted; literal cascade exclusion remains contrary.
-    const heatingElectricity = heatingBackupAccounting !== undefined
-      ? wattHours(machine.heating.consumedEnergy + heatingBackupAccounting.consumedEnergy)
-      : heatingBackup === undefined ? machine.heating.consumedEnergy
+    // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup.
+    const heatingElectricity = heatingBackup === undefined ? machine.heating.consumedEnergy
       : wattHours(machine.heating.consumedEnergy + heatingBackup.consumedEnergy);
     const tank = storage.finishHour(plan, machine.ecs.suppliedEnergy, machine.ecs.remainingEnergy);
     const previousRecovery = recovered(input.previous.tank.recoveredForNextHour,
@@ -214,7 +202,6 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
       generatorId: storage.generatorId, assemblyId: storage.assemblyId,
       ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }),
-      ...(heatingBackupAccounting === undefined ? {} : { heatingBackupAccounting }),
       tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
       electricity: Object.freeze({ heating: heatingElectricity,
         ecs: tank.integratedBackup === undefined ? machine.ecs.consumedEnergy

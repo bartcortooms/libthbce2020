@@ -61,6 +61,13 @@ export class NaturalGasCondensingBoilerInputError extends Error {
   }
 }
 function fail(path: string, message: string): never { throw new NaturalGasCondensingBoilerInputError(path, message); }
+/**
+ * Annexe III Eqs. 1078 and 1079: an efficiency at the temperature of the water, for the losses and for the power.
+ * @source 🔧 AMB-100. At most 100 % of the higher heating value: a boiler gives no more heat than its gas holds.
+ */
+export function correctedEfficiencyPercentPCS(entered: number, referenceWaterC: 33 | 70, waterC: number): number {
+  return Math.min(100, entered + .2 * (referenceWaterC - waterC));
+}
 function record(value: unknown, path: string): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value) ||
     (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null))
@@ -240,8 +247,8 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
     auxiliaryEnergy = wattHours(system.standbyAuxiliary);
     if (requestedEnergy > 0) {
       if (waterTemperatureC < 30) fail('request.waterTemperatureC', 'Active boiler water must satisfy the 30–100 Celsius operating range.');
-      nominalEfficiencyPercentPCS = positive(system.nominalEfficiencyPercentPCS + .2 * (70 - waterTemperatureC), 'boiler.hour.nominalEfficiency');
-      intermediateEfficiencyPercentPCS = positive(system.intermediateEfficiencyPercentPCS + .2 * (33 - waterTemperatureC), 'boiler.hour.intermediateEfficiency');
+      nominalEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 70, waterTemperatureC), 'boiler.hour.nominalEfficiency');
+      intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 33, waterTemperatureC), 'boiler.hour.intermediateEfficiency');
       maximumPower = watts(positive(d.nominalPower * nominalEfficiencyPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));
       intermediatePower = watts(positive(d.intermediatePower * intermediateEfficiencyPercentPCS / system.intermediateEfficiencyPercentPCS, 'boiler.hour.intermediatePower'));
       if (intermediatePower >= maximumPower) fail('boiler.hour.intermediatePower', 'Corrected intermediate capacity must remain below corrected nominal capacity.');
