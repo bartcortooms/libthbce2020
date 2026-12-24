@@ -2312,7 +2312,8 @@ describe('A described house', () => {
     expect(wall(front)).toBeCloseTo(wall(back), 9)
     // The left side runs from the back to the front.
     expect(of({ leftBeside: 'joined', leftShift: 2 }).shape.sides[3].neighbour).toMatchObject({ startM: 2, widthM: 10 })
-    expect([...shapeMassing(back.shape).joinedPart]).toEqual([[1, [0, 8]]])
+    expect([...shapeMassing(back.shape).joinedSpan]).toEqual([[1, [-2, 8]]])
+    expect([...shapeMassing(front.shape).joinedSpan]).toEqual([[1, [2, 12]]])
     expect(objection({ ...own, rightShift: 9.5 })).toMatch(/Au plus 9(,0)?\sm/)
     // Without the joined house the answer waits.
     expect(of({ rightBeside: 'open', rightShift: 9.5 }).shape.sides[1]).toEqual({ id: 'right', beyond: 'OUTSIDE' })

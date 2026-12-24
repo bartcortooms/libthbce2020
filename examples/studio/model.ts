@@ -228,8 +228,12 @@ export interface Massing {
   shutters?: boolean
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
-  /** Of these, the walls that a joined house covers only from one place to another, in metres along the wall. */
-  joinedPart?: Map<number, readonly [from: number, to: number]>
+  /**
+   * The setback: only for the joined edges where the other house is not in line with ours. It stands from `from` to `to`,
+   * in metres along that edge from its first corner. Below 0 or past the end of the edge the other house stands out
+   * beyond ours. What it does not cover of the edge is an outdoor wall of ours.
+   */
+  joinedSpan?: Map<number, readonly [from: number, to: number]>
   /** The number of its first edge, for a volume that stands on another one. */
   first?: number
   /** An upper floor smaller than the ground floor. Its edges and windows are counted on from those below. */
@@ -319,7 +323,7 @@ export function shapeMassing(shape: HouseShape): Massing {
       first,
       windows,
       joined: above.joined!.map(edge => edge + first),
-      joinedPart: new Map([...above.joinedPart!].map(([edge, part]) => [edge + first, part]))
+      joinedSpan: new Map([...above.joinedSpan!].map(([edge, part]) => [edge + first, part]))
     },
     lower: {},
     ...(shape.garage ? { garage: garageBox(shape) } : {})
@@ -379,15 +383,10 @@ function volume({
     schematic: false,
     floors,
     joined: sides.flatMap(({ beyond }, i) => (beyond === 'OUTSIDE' ? [] : [i])),
-    joinedPart: new Map(
-      sides.flatMap(({ neighbour }, i) => {
-        if (!neighbour) return []
-        const [a, b] = [footprint[i], footprint[(i + 1) % footprint.length]],
-          { startM, widthM } = neighbour
-        return [
-          [i, [Math.max(0, startM), Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), startM + widthM)] as const] as const
-        ]
-      })
+    joinedSpan: new Map(
+      sides.flatMap(({ neighbour }, i) =>
+        neighbour ? [[i, [neighbour.startM, neighbour.startM + neighbour.widthM]] as const] : []
+      )
     ),
     ...(pitch
       ? {

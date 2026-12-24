@@ -327,7 +327,9 @@ export function scene(
     gabled && (across ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
   for (const side of order(sides(footprint, 0, height))) {
     const { a, b, i, n } = side
-    const part = massing.joinedPart?.get(first + i)
+    const span = massing.joinedSpan?.get(first + i),
+      reach = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      part = span && ([Math.max(0, span[0]), Math.min(reach, span[1])] as const)
     if (massing.joined?.includes(first + i) && !part) {
       // A wall against a heated neighbour loses nothing: it stays neutral and is not selectable.
       const peak: Corner[] = gableEnd(a, b) ? [[lerp(a, b, 0.5), ridge!]] : []
