@@ -31,14 +31,14 @@ indexes:
   terminal: { meaning: 'an outlet that draws air out of the group (bouche de reprise). Outlets with the same data can be taken together, with the sum of their flows' }
 
 constants:
-  Crdbnr: { unit: '1', value: '1', eq: §6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
-  h_week: { unit: h, value: '168', eq: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
+  Crdbnr: { unit: '1', value: '1', section: 6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
+  h_week: { unit: h, value: '168', eq: '403', basis: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
   s_per_h: { unit: s/h, value: '3600', eq: 154 and 419, page: '155, 339', meaning: seconds in an hour }
-  rho_ref: { unit: kg/m**3, value: '1.2', eq: Table 21, page: 141, meaning: reference density of air at 19 °C }
-  theta_ref: { unit: degC, value: '19', eq: Table 21, page: 141, meaning: reference temperature }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
   T_0: { unit: K, value: '273', eq: '132', page: 142, meaning: the printed 273 that turns °C into kelvins }
-  M_a: { unit: g, value: '28.976', eq: Table 21, page: 141, meaning: mass of one mole of air }
-  M_w: { unit: g, value: '18', eq: Table 21, page: 141, meaning: mass of one mole of water }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
   Ratsurfcond: { unit: '1', value: '0.05', table: '60', page: 340, meaning: m² of duct per m² of living area in a house. See the reading area-of-the-ducts }
   Ratsurfcond_1774: { unit: '1', value: '0.1', section: Titre V, page: 1774, meaning: 'the same, as p. 1774 prints it. Only one option of that reading uses it. The name is ours' }
   dP_basse: { unit: Pa, value: '20', table: '60', page: 340, meaning: 'pressure in the ducts of a low-pressure system, the same for houses and collective housing. The name is ours' }
@@ -102,7 +102,7 @@ equations:
   q_spec_rep_conv_base:
     unit: m**3/h
     per: terminal
-    eq: without a number, for systems that follow humidity
+    basis: 'without a number, for systems that follow humidity'
     page: 332
     is: "(h_week * Qvarep_spec - Dugd * q_spec_rep_conv_pointe) / (h_week - Dugd) if debit_de_base == 'assessment' else q_base_hygiene"
     meaning: 'normal flow of the outlet. Page 332 takes Dugd from the section of Eq. 403, so both use the same hours. See the reading negative-normal-flow'
@@ -120,7 +120,8 @@ equations:
   q_rep_dep: { unit: m**3/h, basis: 'Sum over the outlets. Page 331 defines the flows for each outlet and for the group', is: 'sum_over(terminal, q_rep_dep_bouche)', meaning: flow of all outlets }
   A_cond_rep:
     unit: m**2
-    eq: 421 and 422 for a house, 424 for collective housing
+    eq: '421, 422, 424'
+    basis: '421 and 422 for a house, 424 for collective housing'
     page: '339, 340'
     is: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, abs(q_rep_max)) * Ratdebcond)"
     meaning: 'outer area of the ducts. The note on p. 340 divides it over the outlets of the group. Here the network is taken as a whole'

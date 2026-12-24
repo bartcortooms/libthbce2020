@@ -93,8 +93,8 @@ equations:
   Aw_int_occ: { unit: kg/s, table: '89', page: 544, basis: 'The conversion is not printed. See the reading moisture-per-hour-or-per-second', is: w_int_occ / s_per_h, meaning: 'moisture of the people, printed Aω_int_occ' }
   Aw_int_hors_occ: { unit: kg/s, table: '89', page: 544, basis: As above, is: w_int / s_per_h, meaning: 'other moisture, printed Aω_int_hors_occ' }
   A_int: { unit: kg/s, eq: '830', page: 546, is: Aw_int_occ + Aw_int_hors_occ, meaning: 'all moisture given off inside the group, printed Aω_int' }
-  vapeur: { unit: kg/s, eq: '831, the bracket above the line of A', page: 547, is: sum_omega_Qma + A_int, meaning: 'all vapour that comes into the air of the group. The name is ours' }
-  m_air: { unit: kg, eq: '831, the product below the line of B', page: 547, is: V * rho_int, meaning: 'air in the group. The name is ours. See the reading dry-or-moist-air' }
+  vapeur: { unit: kg/s, eq: '831', basis: 'the bracket above the line of A', page: 547, is: sum_omega_Qma + A_int, meaning: 'all vapour that comes into the air of the group. The name is ours' }
+  m_air: { unit: kg, eq: '831', basis: 'the product below the line of B', page: 547, is: V * rho_int, meaning: 'air in the group. The name is ours. See the reading dry-or-moist-air' }
   part_totale: { unit: '1', basis: 'Ours, for the domain and the reading group-without-cooling', is: 'sum_over(emitter, Rat_eff_fr)', meaning: 'sum of the shares: 1, or 0 if nothing cools the group' }
   Q_batt: { unit: kg/s, per: emitter, eq: '835', page: 549, is: Q_m_recirc_eff, meaning: 'air that the coil dries. The name is ours. See the reading emitter-without-rooms' }
   Q_temps: { unit: kg/s, per: emitter, eq: '835', page: 549, is: Q_m_recirc, meaning: 'the flow with which the page finds the time until the drying stops. The name is ours. See the reading cooled-air-or-all-air' }

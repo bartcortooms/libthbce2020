@@ -24,8 +24,8 @@ how_to_use: >
   The rest of sheet 6.2 describes installed systems. The Bbio does not use it.
 
 constants:
-  Crdbnr: { unit: '1', value: '1', eq: §6.2.3.2.1, page: 335, meaning: 'reduction of the flow by controls. 1 in the Bbio, whatever the use' }
-  Dugd: { unit: h, value: '14', eq: 'second Table 57, and note 1', page: '336, 337', meaning: hours per week at the high flow in the Bbio }
+  Crdbnr: { unit: '1', value: '1', section: 6.2.3.2.1, page: 335, meaning: 'reduction of the flow by controls. 1 in the Bbio, whatever the use' }
+  Dugd: { unit: h, value: '14', basis: 'second Table 57, and note 1', page: '336, 337', meaning: hours per week at the high flow in the Bbio }
   h_week: { unit: h, value: '168', eq: '403', page: 336, meaning: 'the printed 168, hours in a week. The name is ours' }
   Cdep: { unit: '1', value: '1', eq: '414', page: 338, meaning: 'excess of the flow over what is asked. 1 in the Bbio' }
   q_floor: { unit: m**3/h, value: '60', eq: 405 and 408, page: 334, meaning: 'the printed 60, lowest flow in empty hours. The name is ours' }
@@ -61,14 +61,15 @@ equations:
   occupied: { unit: '1', basis: 'p. 331. See the reading partly-occupied', is: 1 if I_vent == 1 else 0, meaning: 1 in an occupied hour }
   q_max_use: { unit: m**3/h, eq: 399 and 402, page: 334, is: 'T56_1_occupation[Usage_number] * SREF_gr', meaning: 'flow in occupied hours, other uses. The name is ours' }
   q_min_use: { unit: m**3/h, eq: 405 and 408, page: 334, is: 'max(q_floor, T56_1_inoccupation[Usage_number] * SREF_gr)', meaning: 'flow in empty hours, other uses. See the readings floor-of-60 and more-air-without-people' }
-  q_rep_max: { unit: m**3/h, eq: '387 for homes, 399 for other uses', page: '332, 334', is: -q_spec_rep_conv_pointe if home == 1 else -q_max_use, meaning: highest flow drawn out. Negative because it leaves the group }
-  q_souffle_max: { unit: m**3/h, eq: '388 for homes, 402 for other uses', page: '332, 334', is: q_spec_souffle_conv_pointe if home == 1 else q_max_use, meaning: highest flow blown in }
-  q_rep_min: { unit: m**3/h, eq: '389 for homes, 405 for other uses', page: '332, 334', is: -q_spec_rep_conv_base if home == 1 else -q_min_use, meaning: lowest flow drawn out }
-  q_souffle_min: { unit: m**3/h, eq: '390 for homes, 408 for other uses', page: '332, 334', is: q_spec_souffle_conv_base if home == 1 else q_min_use, meaning: lowest flow blown in }
+  q_rep_max: { unit: m**3/h, eq: '387, 399', basis: '387 for homes, 399 for other uses', page: '332, 334', is: -q_spec_rep_conv_pointe if home == 1 else -q_max_use, meaning: highest flow drawn out. Negative because it leaves the group }
+  q_souffle_max: { unit: m**3/h, eq: '388, 402', basis: '388 for homes, 402 for other uses', page: '332, 334', is: q_spec_souffle_conv_pointe if home == 1 else q_max_use, meaning: highest flow blown in }
+  q_rep_min: { unit: m**3/h, eq: '389, 405', basis: '389 for homes, 405 for other uses', page: '332, 334', is: -q_spec_rep_conv_base if home == 1 else -q_min_use, meaning: lowest flow drawn out }
+  q_souffle_min: { unit: m**3/h, eq: '390, 408', basis: '390 for homes, 408 for other uses', page: '332, 334', is: q_spec_souffle_conv_base if home == 1 else q_min_use, meaning: lowest flow blown in }
   heures: { unit: h, basis: 'Dugd, note 1 on p. 337. The name is ours', is: Dugd, meaning: 'hours per week at the high flow. See the reading hours-at-the-high-flow' }
   q_rep_regul:
     unit: m**3/h
-    eq: 403 for homes, 400 and 402 for other uses
+    eq: '403, 400, 402'
+    basis: '403 for homes, 400 and 402 for other uses'
     page: 336
     is: >
       Crdbnr * ((q_rep_max * heures + q_rep_min * (h_week - heures)) / h_week) if home == 1
@@ -76,7 +77,8 @@ equations:
     meaning: flow drawn out in this hour. See the reading formulas-for-homes
   q_souffle_regul:
     unit: m**3/h
-    eq: 403 for homes, 401 and 402 for other uses
+    eq: '403, 401, 402'
+    basis: '403 for homes, 401 and 402 for other uses'
     page: 336
     is: >
       Crdbnr * ((q_souffle_max * heures + q_souffle_min * (h_week - heures)) / h_week) if home == 1

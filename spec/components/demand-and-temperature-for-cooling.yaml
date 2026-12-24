@@ -1,6 +1,6 @@
 id: demand-and-temperature-for-cooling
 title: Cold that is asked of the coolers, and the temperature at which they work
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -353,7 +353,7 @@ readings:
     chosen: unmet-part
     because: >
       This departs from the print, because Table 110 (p. 657) names Qrep_fr(h−1) as the demand carried over to hour h, and the sentence above the equation speaks of energy carried over. As printed, cold that was given would be asked for again in the next hour, and no demand would use the result of Eq. 1028.
-      generation-control has the same choice for heating, with more reasons.
+      generation-control has the same choice for heating, with more reasons. One is that Eq. 1998 (p. 1182) prints the equation for heating again, with Qrep.
     in_2012: Eqs. 1061 to 1063, p. 652, print Qrep(h−1), under the same sentence.
     status: No official answer known. The 2012 text agrees.
   rest-of-a-group:

@@ -1,6 +1,6 @@
 id: heat-of-several-heaters
 title: Heat that several heaters gave together, and what is left
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -152,7 +152,7 @@ readings:
         effect: not-calculated
     chosen: heating
     because: >
-      The lines stand in the step for heating (Eq. 1033), and the consumption beside them goes to the cell of heating, Qcef(1;en). The same lines without priority (p. 677) print Qfou_ch. What is still missing would not change, because Eq. 1034 does not use the heat.
+      The lines stand in the step for heating (Eq. 1033), and the consumption beside them goes to the cell of heating, Qcef(1;en). The same lines without priority (p. 677) print Qfou_ch, and so do those for homes that share solar collectors (Eq. 2014, pp. 1188 and 1189). What is still missing would not change, because Eq. 1034 does not use the heat.
     in_2012: Page 661 prints Qfou_ch.
     status: No official answer known. The 2012 text agrees.
   one-rest-for-two-services:

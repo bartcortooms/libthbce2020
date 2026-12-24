@@ -1,6 +1,6 @@
 id: generation-control
 title: What a heater is asked for in one hour
-version: 0.2.10
+version: 0.2.11
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -85,7 +85,7 @@ readings:
     chosen: unmet-part
     because: >
       As printed, every demand is counted in its own hour and again in the next one, also when the heater has met it. A heater that is strong enough would then use twice the energy that is needed. With what was left over included, the demand would grow in every hour. The sentence above the equations speaks of
-      energy carried over. Table 110 lists Q_rep(h−1) among the inputs, as the demand carried over to hour h, and with Eqs. 1014 to 1016 as printed nothing would use it.
+      energy carried over. Table 110 lists Q_rep(h−1) among the inputs, as the demand carried over to hour h, and with Eqs. 1014 to 1016 as printed nothing would use it. Eq. 1998 (p. 1182) prints Eq. 1014 again for homes that share solar collectors, there with Q_rep(h−1).
     in_2012: Eqs. 1061 to 1063, p. 652, print Q_rep(h−1), under the same sentence.
     status: No official answer known. The 2012 text agrees.
   remainder-of-rounding:

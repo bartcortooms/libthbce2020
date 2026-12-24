@@ -1,6 +1,6 @@
 id: source-electricity-by-use
 title: Load of a heat pump for both services, and where its fans and pumps count
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -57,7 +57,7 @@ readings:
         effect: as-printed
     chosen: heating
     because: >
-      The line stands under “otherwise”, for a machine that has not cooled in this hour. The sentence above asks for a share by the load of each service, and the only other service with a load is heating. As printed, a house without cooling would use electricity for cooling. Without load the same equation uses the number 1.
+      The line stands under “otherwise”, for a machine that has not cooled in this hour. The sentence above asks for a share by the load of each service, and the only other service with a load is heating. As printed, a house without cooling would use electricity for cooling. Without load the same equation uses the number 1. Eq. 2018 (p. 1190) prints the equation again for the backup heaters of shared solar collectors, there with the number 1 in both places.
     in_2012: Eq. 1097, p. 670, prints the number 1.
     status: No official answer known. The 2012 text agrees.
   hot-water-in-an-hour-with-cooling:

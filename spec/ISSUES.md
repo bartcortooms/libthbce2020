@@ -7,7 +7,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 236 |
-| Contradictions | Two places in the text disagree | 818 |
+| Contradictions | Two places in the text disagree | 820 |
 | Gaps | The text does not say what to do, or leaves something undefined | 1135 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 504 |
 
@@ -2748,6 +2748,15 @@ Status: Read in the sheet and in the previous official text. No official answer 
 - `with-excess`: Yes, as for the normal flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
 
 Status: The equation and its sentence support the choice. No official answer known.
+
+### From which powers is the mean power of the supply fan made, its own or those of the extract fan?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `powers-of-the-supply-fan` · Eq. 391, p. 360, against the second line of Eq. 3185, p. 1717, for a unit with a heat pump
+
+- `its-own` **(chosen)**: Its own, at the usual and at the kitchen flow.
+- `of-the-extract-fan`: Those of the extract fan, as the sheet on units with a heat pump prints. For such a unit only.
+
+Status: No official answer known.
 
 ### Does the exchanger stop when it could freeze and has no coil to prevent that?
 
@@ -9290,6 +9299,15 @@ Status: The text supports it. No official answer known. It is small, 50 Wh for a
 - `from-the-networks`: As warm as the water that comes back from the networks. Pass theta_entrant_ch to tank-zones.
 
 Status: Conservation of energy, and the equation for this case. No official answer known.
+
+### Under which pass stands the heat that a pass leaves missing, its own or the next one?
+
+[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `pass-that-the-rest-belongs-to` · Eq. 1940, p. 1145, against Eq. 1862, p. 1123, with Eq. 1796, p. 1106
+
+- `its-own` **(chosen)**: Under its own. The next pass takes it from there.
+- `the-next`: Under the next one, as sheet 9.11 prints for the same coil. If Eq. 1796 then holds as well, each rest is taken one pass too late, and the second pass finds none.
+
+Status: The equations settle it together. No official answer known.
 
 ### By which flow is the heat divided to find how far the water of the tank cools?
 

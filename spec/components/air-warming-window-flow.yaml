@@ -66,10 +66,10 @@ inputs:
 equations:
   SMEA_4Pa: { unit: m**3/h, eq: '2554', page: 1411, is: SMEA_20Pa * (dP_4 / dP_20)**0.5, meaning: flow through all inlets in these windows at 4 Pa }
   SMEA_np4Pa: { unit: m**3/h, eq: '2555', page: 1411, is: SMEA_np20Pa * (dP_4 / dP_20)**0.5, meaning: the same through the other inlets }
-  Q_conv: { unit: m**3/h, per: network, eq: 'bracket of 2556 and 2557', page: 1412, is: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else 11/12 * Q_base + 1/12 * Q_pointe", meaning: 'mean flow that is asked. The name is ours' }
+  Q_conv: { unit: m**3/h, per: network, eq: '2556, 2557', basis: 'bracket of 2556 and 2557', page: 1412, is: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else 11/12 * Q_base + 1/12 * Q_pointe", meaning: 'mean flow that is asked. The name is ours' }
   Cd: { unit: '1', per: network, basis: 'Table 58, p. 338', is: "Cd_eval if composants == 'evaluation' else T58[composants]", meaning: excess of the real flow }
   dP: { unit: Pa, per: network, basis: 'p. 339, with Table 60 and the text below it, p. 340', is: "0 if Q_conv == 0 else (T60_dP[usage] if ventilation == 'extract' else dP_basse)", meaning: 'pressure in the ducts. 0 in a network that draws no air (p. 339). Hybrid ventilation has low pressure (p. 340). See the reading low-pressure-extraction' }
-  q_fuites: { unit: m**3/h, per: network, eq: 'numerator of 2558 and 2559', page: 1412, is: 's_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into the ducts, as in Eq. 419 (p. 339). The name is ours. See the reading leaks-of-the-ducts' }
+  q_fuites: { unit: m**3/h, per: network, eq: '2558, 2559', basis: 'numerator of 2558 and 2559', page: 1412, is: 's_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into the ducts, as in Eq. 419 (p. 339). The name is ours. See the reading leaks-of-the-ducts' }
   Cfr: { unit: '1', per: network, eq: '2558, 2559', page: 1412, is: '1 if Q_conv == 0 else 1 + q_fuites / (Cd * Q_conv)', meaning: 'factor for these leaks. A network that draws no air has none' }
   Q_extrait: { unit: m**3/h, eq: '2556, 2557', page: 1412, is: 'sum_over(network, Cd * Cfr * Q_conv)', meaning: 'air drawn out of the building. The page has one network. See the reading several-networks' }
   Q_def_etanch: { unit: m**3/h, eq: '2560', page: 1412, is: A_Tbat * Q_4Pa_surf, meaning: flow through the leaks of the building at 4 Pa }

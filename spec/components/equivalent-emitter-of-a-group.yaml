@@ -33,11 +33,11 @@ indexes:
   emitter: 'a heating emitter of the group (index em): a kind of appliance with the rooms that it serves. Leave out an emitter that only cools. See the reading emitters-that-only-cool'
 
 constants:
-  P_sd_ch: { unit: '1', value: '0.5', eq: '§8.1.3.1.7', page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
+  P_sd_ch: { unit: '1', value: '0.5', section: 8.1.3.1.7, page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
   delta_presence_ch: { unit: K, value: '-0.15', table: '81', page: 508, meaning: 'change of the heating setpoint if heating follows the presence of people, room by room' }
-  margin_tested: { unit: K, value: '0.5', eq: '§8.1.3.1.6', page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
-  limit_joule: { unit: K, value: '0.2', eq: '§8.1.3.1.6', page: 517, meaning: 'lowest certified variation in time of direct electric heating. The name is ours' }
-  limit_other: { unit: K, value: '0.4', eq: '§8.1.3.1.6', page: 517, meaning: 'the same for all other heating emitters. The name is ours' }
+  margin_tested: { unit: K, value: '0.5', section: 8.1.3.1.6, page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
+  limit_joule: { unit: K, value: '0.2', section: 8.1.3.1.6, page: 517, meaning: 'lowest certified variation in time of direct electric heating. The name is ours' }
+  limit_other: { unit: K, value: '0.4', section: 8.1.3.1.6, page: 517, meaning: 'the same for all other heating emitters. The name is ours' }
   h_4: { unit: m, value: '4', table: '82', page: 514, meaning: 'ceiling height where the second column begins. The names of the three heights are ours' }
   h_6: { unit: m, value: '6', table: '82', page: 514, meaning: ceiling height where the third column begins }
   h_8: { unit: m, value: '8', table: '82', page: 514, meaning: ceiling height where the last column begins }

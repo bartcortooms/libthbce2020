@@ -1,6 +1,6 @@
 id: generation-totals
 title: Energy and warnings of all heaters together
-version: 0.1.9
+version: 0.1.10
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -117,7 +117,7 @@ readings:
           insuffisant: 1 if (Q_rep_ch > 0 and id_relance_ch == 0) or Q_rep_ecs > 0 else 0
     chosen: back-to-zero
     because: >
-      The page prints “otherwise 0”, its brackets put the exception on both services, and the text says that the count is common to them. Against it, a restart says nothing about hot water. In a house where the heating restarts every day, the long warning can never come.
+      The page prints “otherwise 0”, its brackets put the exception on both services, and the text says that the count is common to them. Against it, a restart says nothing about hot water. In a house where the heating restarts every day, the long warning can never come. For homes that share solar collectors Eq. 2019 (p. 1192) counts the hours of a restart too: it has no such condition.
     in_2012: Eq. 1101, p. 671, has no exception for a restart.
     status: No official answer known.
   warning-that-stays:

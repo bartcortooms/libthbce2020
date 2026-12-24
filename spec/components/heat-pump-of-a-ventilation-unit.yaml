@@ -150,118 +150,136 @@ equations:
   COP_int_4:
     unit: '1'
     per: row
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: COP_sans_echangeur_7 * F_av_COP / F_av_COP_7
     meaning: 'COP of the machine at the downstream temperature of this row and the upstream temperature of the test at 7 °C. This column is filled first, up and down from the test that must be there'
   COP_2_4:
     unit: '1'
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: "sum_over(row, COP_int_4 if theta_an == '2' else 0 * COP_int_4)"
     meaning: the cell of this column in the row of 2 °C. The names of the cells are ours
   COP_2_2:
     unit: '1'
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: COP_sans_echangeur_2 if mesure_2 == 1 else COP_2_4 * F_am_COP_3 / F_am_COP_4
     meaning: 'the cell of the test at 2 °C. Without that test it follows from the cell on its right'
   COP_m7_2:
     unit: '1'
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: COP_2_2 * F_av_COP_m7 / F_av_COP_2
     meaning: the cell above it
   COP_m7_m7:
     unit: '1'
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: COP_sans_echangeur_m7 if mesure_m7 == 1 else COP_m7_2 * F_am_COP_2 / F_am_COP_3
     meaning: 'the cell of the test at −7 °C. Without that test it follows from the cell on its right'
   COP_int_3:
     unit: '1'
     per: row
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: "COP_int_4 * F_am_COP_3 / F_am_COP_4 if theta_an == '7' or theta_an == '20' else COP_2_2 * F_av_COP / F_av_COP_2"
     meaning: 'the same at the upstream temperature of 2 °C. Rows 7 and 20 start from column 4, the colder ones from the cell of the test at 2 °C'
   COP_int_2:
     unit: '1'
     per: row
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: "COP_int_4 * F_am_COP_2 / F_am_COP_4 if theta_an == '7' or theta_an == '20' else (COP_2_2 * F_am_COP_2 / F_am_COP_3 if theta_an == '2' else COP_m7_m7 * F_av_COP / F_av_COP_m7)"
     meaning: the same at that of −7 °C
   COP_int_1:
     unit: '1'
     per: row
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: "COP_int_4 * F_am_COP_1 / F_am_COP_4 if theta_an == '7' or theta_an == '20' else (COP_2_2 * F_am_COP_1 / F_am_COP_3 if theta_an == '2' else COP_int_2 * F_am_COP_1 / F_am_COP_2)"
     meaning: the same at that of −15 °C
   COP_int_5:
     unit: '1'
     per: row
-    eq: 3275, with the arrows of the table on p. 1733
+    eq: '3275'
+    basis: 'the arrows of the table on p. 1733'
     page: '1732, 1733'
     is: COP_int_4 * F_am_COP_5 / F_am_COP_4
     meaning: 'the same at that of 20 °C, in every row from column 4'
   Pabs_int_4:
     unit: kW
     per: row
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: Pabs_20_7 * F_av_Pabs / F_av_Pabs_7
     meaning: 'power absorbed of the machine at the downstream temperature of this row and the upstream temperature of the test at 7 °C. This column is filled first, up and down from the test that must be there'
   Pabs_2_4:
     unit: kW
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: "sum_over(row, Pabs_int_4 if theta_an == '2' else 0 * Pabs_int_4)"
     meaning: the cell of this column in the row of 2 °C. The names of the cells are ours
   Pabs_2_2:
     unit: kW
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: Pabs_20_2 if mesure_2 == 1 else Pabs_2_4 * F_am_Pabs_3 / F_am_Pabs_4
     meaning: 'the cell of the test at 2 °C. Without that test it follows from the cell on its right'
   Pabs_m7_2:
     unit: kW
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: Pabs_2_2 * F_av_Pabs_m7 / F_av_Pabs_2
     meaning: the cell above it
   Pabs_m7_m7:
     unit: kW
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: Pabs_20_m7 if mesure_m7 == 1 else Pabs_m7_2 * F_am_Pabs_2 / F_am_Pabs_3
     meaning: 'the cell of the test at −7 °C. Without that test it follows from the cell on its right'
   Pabs_int_3:
     unit: kW
     per: row
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: "Pabs_int_4 * F_am_Pabs_3 / F_am_Pabs_4 if theta_an == '7' or theta_an == '20' else Pabs_2_2 * F_av_Pabs / F_av_Pabs_2"
     meaning: 'the same at the upstream temperature of 2 °C. Rows 7 and 20 start from column 4, the colder ones from the cell of the test at 2 °C'
   Pabs_int_2:
     unit: kW
     per: row
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: "Pabs_int_4 * F_am_Pabs_2 / F_am_Pabs_4 if theta_an == '7' or theta_an == '20' else (Pabs_2_2 * F_am_Pabs_2 / F_am_Pabs_3 if theta_an == '2' else Pabs_m7_m7 * F_av_Pabs / F_av_Pabs_m7)"
     meaning: the same at that of −7 °C
   Pabs_int_1:
     unit: kW
     per: row
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: "Pabs_int_4 * F_am_Pabs_1 / F_am_Pabs_4 if theta_an == '7' or theta_an == '20' else (Pabs_2_2 * F_am_Pabs_1 / F_am_Pabs_3 if theta_an == '2' else Pabs_int_2 * F_am_Pabs_1 / F_am_Pabs_2)"
     meaning: the same at that of −15 °C
   Pabs_int_5:
     unit: kW
     per: row
-    eq: 3276, with the arrows of the table on p. 1733
+    eq: '3276'
+    basis: 'the arrows of the table on p. 1733'
     page: 1733
     is: Pabs_int_4 * F_am_Pabs_5 / F_am_Pabs_4
     meaning: 'the same at that of 20 °C, in every row from column 4'

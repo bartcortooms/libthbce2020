@@ -44,7 +44,7 @@ indexes:
   emitter: 'an emitter of the group (index em), in the same order as in equivalent-emitter-of-a-group'
 
 constants:
-  p_10: { unit: W/m**2, value: '10', eq: '§8.1.3.4', page: 522, meaning: 'trial power per square metre. Page 522 writes 10 × Agr' }
+  p_10: { unit: W/m**2, value: '10', section: 8.1.3.4, page: 522, meaning: 'trial power per square metre. Page 522 writes 10 × Agr' }
   ten_watts: { unit: W, value: '10', eq: '806, 825, 826', page: '522, 528', meaning: 'the 10 of the equations, taken as a power. See the reading trial-power' }
   rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far the shares of the emitters may be from 1 together, because shares such as 1/3 are rounded' }
   one_hour: { unit: h, value: '1', eq: '810', page: 524, meaning: length of a time step. The equation calls the result an energy in Wh }

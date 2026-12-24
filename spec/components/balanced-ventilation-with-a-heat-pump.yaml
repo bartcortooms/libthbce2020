@@ -1,6 +1,6 @@
 id: balanced-ventilation-with-a-heat-pump
 title: Air of a ventilation unit with a heat pump, after the demand of the hour is known
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -87,7 +87,8 @@ functions:
   rho_dry:
     of: { theta: degC }
     unit: kg/m**3
-    eq: '3233, and Figure 229'
+    eq: '3233'
+    basis: 'Figure 229'
     page: '1724, 1722'
     is: rho_ref * (T_0 + theta_ref) / (T_0 + theta)
     meaning: density of air without regard to its humidity
@@ -261,7 +262,7 @@ readings:
           q_sou_mode_cond: q_sou_mode_dep + sum_over(group, q_fuites_sou)
     chosen: air-blown-in
     because: >
-      The next equation gives the same flow for each group, and starts from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost if the two sides differ. With equal flows on both sides nothing changes.
+      The next equation gives the same flow for each group, and starts from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost if the two sides differ. With equal flows on both sides nothing changes. The two equations before them, for the total flow (3189 and 3194), have the same slip, and nothing uses their results. For a unit that recirculates air Eqs. 3205 and 3209 (p. 1720) start from the air blown in.
     status: Shown from the equations. No official correction known.
   flow-in-the-extract-duct:
     kind: contradiction

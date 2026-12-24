@@ -1,6 +1,6 @@
 id: demand-on-a-machine-that-cools
 title: What one machine is asked to cool in one hour, and whether it still may heat
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -184,7 +184,7 @@ readings:
         effect: not-calculated
     chosen: whole-demand
     because: >
-      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
+      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. For heating and hot water Eqs. 1048, 1050 (p. 685) and 2012 (p. 1188) print Qreq_tot_ar in the same step. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:

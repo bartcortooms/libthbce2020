@@ -1,6 +1,6 @@
 {
  "component": "heat-of-several-heaters",
- "version": "0.1.5",
+ "version": "0.1.6",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -7938,6 +7938,156 @@
    "intermediate": {
     "id_exclu": 5,
     "Q_fou_physique": 2023
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5
+    ],
+    "Q_req_tot_ar": 3088,
+    "Q_fou": [
+     3088
+    ],
+    "Q_cef_50": [
+     3093
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 3088
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 3088
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 943,
+    "Q_fou": [
+     498,
+     445
+    ],
+    "Q_cef_50": [
+     503,
+     450
+    ],
+    "Q_cef_engen": [
+     547.8,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1
+    ],
+    "Q_fou_compte": [
+     498,
+     0
+    ],
+    "Q_cef_50_compte": [
+     503,
+     0
+    ],
+    "Q_cef_engen_compte": [
+     547.8,
+     0
+    ],
+    "Q_fou_tot": 498,
+    "Q_rep": 445
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 943
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     4,
+     5
+    ],
+    "Q_req_tot_ar": 2136,
+    "Q_fou": [
+     0,
+     2136,
+     0
+    ],
+    "Q_cef_50": [
+     5,
+     2141,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     2136,
+     0
+    ],
+    "Q_cef_50_compte": [
+     5,
+     2141,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_tot": 2136,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 2136
    }
   }
  ]

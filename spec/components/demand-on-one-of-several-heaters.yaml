@@ -1,6 +1,6 @@
 id: demand-on-one-of-several-heaters
 title: What one of several heaters is asked for in one hour
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -131,7 +131,7 @@ readings:
         effect: not-calculated
     chosen: whole-demand
     because: >
-      Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over. With what was left over alone, nothing would ever be heated, because nothing is left over in the first hour. Figure 108 begins with Qreq_tot.
+      Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over. With what was left over alone, nothing would ever be heated, because nothing is left over in the first hour. Figure 108 begins with Qreq_tot, and Eq. 2012 (p. 1188), the same step for homes that share solar collectors, prints Qreq_tot_ar.
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:

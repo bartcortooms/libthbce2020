@@ -25,7 +25,7 @@ indexes:
   group: { meaning: one group of rooms of the zone }
 
 constants:
-  dP_ref_2: { unit: Pa, value: '4', eq: '150 and Table 21', page: '141, 151', meaning: pressure difference at which the permeability is measured. Eq. 150 prints the number 4 }
+  dP_ref_2: { unit: Pa, value: '4', eq: '150', basis: 'Table 21', page: '141, 151', meaning: pressure difference at which the permeability is measured. Eq. 150 prints the number 4 }
   id_ecrantage: { unit: '1', value: '1', section: 5.6.3.1.3, page: 145, meaning: 'shelter from the wind: 0 open, 1 normal, 2 sheltered. Always normal. Table 21 (p. 138) lists it as an input with this value as the convention' }
   Cp_v_24: { unit: '1', value: '0.05', table: '24', page: 145, meaning: windward facades of a zone that air cannot cross }
   Cp_s_24: { unit: '1', value: '-0.05', table: '24', page: 145, meaning: leeward facades of such a zone }
@@ -122,8 +122,8 @@ equations:
   Q_4Pa_surf: { unit: m**3/(h*m**2), per: group, basis: 'The rules on pp. 153–154', is: 'T30[Usage_number] if origine_Q_4Pa == ''default'' else Q_4Pa_ech + dQ_travaux * travaux_restants', meaning: 'permeability of the envelope at 4 Pa. The page fixes the order: first the factor, then the addition' }
   C_def_facade_zone: { unit: m**3/(h*Pa**(2/3)), eq: '150', page: 151, is: 'sum_over(group, A_f * Q_4Pa_surf / dP_ref_2**(2/3))', meaning: leakage coefficient of all facades of the zone }
   C_def_toit_zone: { unit: m**3/(h*Pa**(2/3)), eq: '150', page: 151, is: 'sum_over(group, A_t * Q_4Pa_surf / dP_ref_2**(2/3))', meaning: leakage coefficient of all roofs of the zone }
-  C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, eq: Table 29, page: 152, is: Rat_f * C_def_facade_zone, meaning: 'leakage coefficient of all facades of the group. Table 29 puts a quarter of it at each of four places, which zone-air-balance does. The labels of the four are mixed up there, but all four are equal. Table 21 (p. 140) gives no unit. By Eq. 150 the flow is per hour, and zone-air-balance divides it by 3600: see its reading hours-and-seconds' }
-  C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, eq: Table 29, page: 152, is: Rat_t * C_def_toit_zone, meaning: leakage coefficient of the roof of the group }
+  C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, basis: Table 29, page: 152, is: Rat_f * C_def_facade_zone, meaning: 'leakage coefficient of all facades of the group. Table 29 puts a quarter of it at each of four places, which zone-air-balance does. The labels of the four are mixed up there, but all four are equal. Table 21 (p. 140) gives no unit. By Eq. 150 the flow is per hour, and zone-air-balance divides it by 3600: see its reading hours-and-seconds' }
+  C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, basis: Table 29, page: 152, is: Rat_t * C_def_toit_zone, meaning: leakage coefficient of the roof of the group }
 
 outputs: [delta_trav_zone, h_moy, Cp_v, Cp_s, Cp_t, delta_permea_verticale, Q_4Pa_surf, C_def_facade, C_def_toit]
 

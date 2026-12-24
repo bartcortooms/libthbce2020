@@ -36,10 +36,10 @@ state:
   omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour. See the reading humidity-of-the-giving-group', initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance. } }
 
 equations:
-  q_into_hall: { unit: kg/s, per: group, eq: 'the last item of §5.6.3.8', page: 159, is: 'max(0, -q_m_hall)', meaning: 'air that the group gives to the hall, Qmaj in Eq. (1). The name is ours' }
-  q_hall: { unit: kg/s, eq: '(1)', page: 158, is: 'sum_over(group, q_into_hall)', meaning: 'all air that enters the hall, the sum below the line. The name is ours' }
-  theta_hall: { unit: degC, eq: '(1), and 130', page: '158, 133', is: 'sum_over(group, theta_i * q_into_hall) / q_hall', meaning: 'air temperature of the hall, printed θi,fin with hall' }
-  omega_hall: { unit: '1', eq: '(1), and 130', page: '158, 133', is: 'sum_over(group, omega_i_fin * q_into_hall) / q_hall', meaning: 'kg of water vapour per kg of dry air in the hall, printed ωi,fin with hall. Table 20 (p. 130) calls it relative humidity, but its unit is kg/kg. Eq. 130 has a stray e and an index v for ve' }
+  q_into_hall: { unit: kg/s, per: group, basis: 'the last item of §5.6.3.8', page: 159, is: 'max(0, -q_m_hall)', meaning: 'air that the group gives to the hall, Qmaj in Eq. (1). The name is ours' }
+  q_hall: { unit: kg/s, eq: '1', page: 158, is: 'sum_over(group, q_into_hall)', meaning: 'all air that enters the hall, the sum below the line. The name is ours' }
+  theta_hall: { unit: degC, eq: '1, 130', page: '158, 133', is: 'sum_over(group, theta_i * q_into_hall) / q_hall', meaning: 'air temperature of the hall, printed θi,fin with hall' }
+  omega_hall: { unit: '1', eq: '1, 130', page: '158, 133', is: 'sum_over(group, omega_i_fin * q_into_hall) / q_hall', meaning: 'kg of water vapour per kg of dry air in the hall, printed ωi,fin with hall. Table 20 (p. 130) calls it relative humidity, but its unit is kg/kg. Eq. 130 has a stray e and an index v for ve' }
 
 outputs: [theta_hall, omega_hall]
 

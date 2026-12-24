@@ -40,7 +40,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
-An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
+`eq` holds numbers only, as in `12, 14 to 16`. Words beside them go to `basis`, `table` or `section`. An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
 
 ### Doubt
 

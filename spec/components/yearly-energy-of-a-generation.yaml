@@ -1,6 +1,6 @@
 id: yearly-energy-of-a-generation
 title: Final and primary energy of a boiler room by use and by kind of energy
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -141,7 +141,7 @@ readings:
         sets:
           C_ep_ecs: "sum_over(amount, Q_cef * Coef_ep if poste == 'ch' else 0 * Q_cef)"
     chosen: the-same
-    because: The number 3 is hot water (Table 252, p. 948). Eq. 1508 prints Qcef(3;en) in the same place, and so do the first lines of Eqs. 1511 and 1513. No table has a Qcef_ch. With the energy for heating the uses would not add up to the kinds of energy.
+    because: The number 3 is hot water (Table 252, p. 948). Eq. 1508 prints Qcef(3;en) in the same place, and so do the first lines of Eqs. 1511 and 1513. Eqs. 2028, 2032, 2083 and 2085 (pp. 1193, 1194, 1210 and 1211) print the same sums for shared solar systems, all without the letters ch. No table has a Qcef_ch. With the energy for heating the uses would not add up to the kinds of energy.
     status: The text itself settles it.
 
 domain:

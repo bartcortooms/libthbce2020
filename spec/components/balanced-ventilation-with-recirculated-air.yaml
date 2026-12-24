@@ -97,7 +97,8 @@ functions:
   rho_dry:
     of: { theta: degC }
     unit: kg/m**3
-    eq: '3246 and 3261, and Figure 229'
+    eq: '3246, 3261'
+    basis: '3246 and 3261, and Figure 229'
     page: '1726, 1727, 1722'
     is: rho_ref * (T_0 + theta_ref) / (T_0 + theta)
     meaning: density of air without regard to its humidity

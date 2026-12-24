@@ -79,7 +79,7 @@ equations:
       else (1 if j <= 245
       else ((0 if MG_bfr <= Seuil_fin_fr and (calculation != 'Th-D' or is_confort_adaptatif == 0) else 1) if Aut_fr_pro_1 == 1 else Aut_fr_pro_1)))
     meaning: 1 if the group is in its cooling season
-  Saison_gr: { unit: '1', table: '11', eq: Table 11, page: 93, is: (4 if Aut_fr_pro == 1 else 3) if Aut_ch_pro == 1 else (1 if Aut_fr_pro == 1 else 2), meaning: '1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed. Printed Saison' }
+  Saison_gr: { unit: '1', table: '11', basis: Table 11, page: 93, is: (4 if Aut_fr_pro == 1 else 3) if Aut_ch_pro == 1 else (1 if Aut_fr_pro == 1 else 2), meaning: '1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed. Printed Saison' }
 
 outputs: [Aut_ch_pro, Aut_fr_pro, Saison_gr, Nb_redemarrage]
 

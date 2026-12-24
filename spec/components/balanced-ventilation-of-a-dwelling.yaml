@@ -1,6 +1,6 @@
 id: balanced-ventilation-of-a-dwelling
 title: Air that a heat-recovery unit blows into a dwelling
-version: 0.1.8
+version: 0.1.9
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -183,6 +183,22 @@ equations:
 outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, rho_air_souffle, W_vent, W_ech, W_aux_v_gr, T_air_extrait, omega_extr1, q_m_air_extrait, theta_souf2, delta_bypass, epsilon]
 
 readings:
+  powers-of-the-supply-fan:
+    kind: contradiction
+    question: From which powers is the mean power of the supply fan made, its own or those of the extract fan?
+    where: 'Eq. 391, p. 360, against the second line of Eq. 3185, p. 1717, for a unit with a heat pump'
+    options:
+      its-own:
+        says: Its own, at the usual and at the kitchen flow.
+      of-the-extract-fan:
+        says: 'Those of the extract fan, as the sheet on units with a heat pump prints. For such a unit only.'
+        sets:
+          Pvent_sou: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week
+    chosen: its-own
+    because: >
+      Both equations name the power of the supply fan on the left. Eq. 391 makes it from the powers of that fan, and so does Eq. 3221 (p. 1723) for the same unit when it heats or cools. Eq. 3185 has the same right side in both of its lines, for the extract fan and for the supply fan.
+      As printed there, nothing would use the two powers of the supply fan. Against it, that print is clear, can be calculated, and is the one for a unit with a heat pump. With 40 W for the supply fan and 30 W for the other, it gives 10 W less.
+    status: No official answer known.
   frost-without-a-coil:
     kind: contradiction
     question: Does the exchanger stop when it could freeze and has no coil to prevent that?

@@ -34,9 +34,9 @@ inputs:
   omega_o: { unit: '1', per: flow, from: [bbio-ventilation.omega_air_souffle, balanced-ventilation-of-a-dwelling.omega_air_souffle, supply-fan.omega_air_souffle, natural-and-hybrid-ventilation.omega_air_souffle, imaginary-hall.omega_hall], take: all, collect: { own: group }, meaning: 'kg of water vapour per kg of dry air where it comes from, for the entries system and hall. Not used for leaks, inlets and windows: give any number. For another group or a real hall, the value at the end of the previous hour. See the reading humidity-from-another-group' }
 
 equations:
-  q_entering: { unit: kg/s, per: flow, eq: '173, and the lists above it', page: 159, is: "max(0, -q_m if origin == 'group' else q_m)", meaning: 'mass flow into the group, printed Qmaj. See the reading dry-or-moist-air' }
-  theta_a: { unit: degC, per: flow, eq: the lists of §5.6.3.8, page: 159, is: "theta_ext if origin == 'leaks' or origin == 'inlets' or origin == 'windows' else theta_o", meaning: 'temperature of the flow, printed Tmaj. See the reading air-from-a-buffer-space' }
-  omega_a: { unit: '1', per: flow, eq: '174, and the same lists', page: '159, 160', is: "we if origin == 'leaks' or origin == 'inlets' or origin == 'windows' else omega_o", meaning: 'kg of water vapour per kg of dry air in the flow, printed ωmaj' }
+  q_entering: { unit: kg/s, per: flow, eq: '173', basis: 'the lists above it', page: 159, is: "max(0, -q_m if origin == 'group' else q_m)", meaning: 'mass flow into the group, printed Qmaj. See the reading dry-or-moist-air' }
+  theta_a: { unit: degC, per: flow, basis: 'the lists of §5.6.3.8', page: 159, is: "theta_ext if origin == 'leaks' or origin == 'inlets' or origin == 'windows' else theta_o", meaning: 'temperature of the flow, printed Tmaj. See the reading air-from-a-buffer-space' }
+  omega_a: { unit: '1', per: flow, eq: '174', basis: 'the same lists', page: '159, 160', is: "we if origin == 'leaks' or origin == 'inlets' or origin == 'windows' else omega_o", meaning: 'kg of water vapour per kg of dry air in the flow, printed ωmaj' }
   sum_Qma: { unit: kg/s, eq: '173', page: 159, is: 'sum_over(flow, q_entering)', meaning: all air that enters }
   sum_omega_Qma: { unit: kg/s, eq: '174', page: '159, 160', is: 'sum_over(flow, omega_a * q_entering)', meaning: 'water vapour that enters with it. The line for the hall prints the mark g on the fresh air of the hall. In 2012 Eq. 286 (p. 195) has the mark Hall there' }
 

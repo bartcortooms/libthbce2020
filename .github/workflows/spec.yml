@@ -23,6 +23,7 @@ jobs:
       - run: .venv/bin/python spec/tools/vectors.py --check
       - run: .venv/bin/python spec/tools/issues.py --check
       - run: .venv/bin/python spec/tools/doubts.py --check
+      - run: .venv/bin/python spec/tools/coverage.py --check
       - run: .venv/bin/python spec/tools/chain.py
       - run: .venv/bin/python spec/tools/follow.py
       - run: .venv/bin/python spec/tools/prose_links.py

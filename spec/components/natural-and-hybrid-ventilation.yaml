@@ -93,7 +93,8 @@ equations:
   grand_debit:
     unit: choice
     one_of: ['yes', 'no']
-    eq: 706 and 708, with Table 67
+    eq: '706, 708'
+    basis: '706 and 708, with Table 67'
     page: '425 to 427'
     is: "'yes' if Dugd > 0 and plage_horaire == 'yes' else 'no'"
     meaning: 'whether the kitchen has its high flow in this hour. The name is ours. See the reading no-high-flow'

@@ -1,6 +1,6 @@
 {
  "component": "balanced-ventilation-of-a-dwelling",
- "version": "0.1.8",
+ "version": "0.1.9",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

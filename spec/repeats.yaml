@@ -1,0 +1,502 @@
+# What the equation numbers are that no component cites, one line each. tools/repeats.py explains the fields and checks them.
+# The sheets that are not here have not been sorted. A number that a component comes to cite leaves this file.
+
+'8.17':
+  982: { page: 665, kind: missing, prints: 'theta_dist_ecs_max(gen) = max over the shared hot water networks (dp-e -> gen, id_fonction = 3) of theta_max_ecs(dp-e)', note: 'The highest temperature of the hot water networks. It only feeds the check of Eq. 985, and no equation or table gives its input θmax,ecs of a network.' }
+  983: { page: 665, kind: says, in: temperature-of-a-generation, prints: 'Heaters (id_fougen 1, 4 or 5), check: if id_gestion_ch = 1 and not on air: theta_max(gnr) >= theta_wm_ch(gen) and theta_dist_ch_max(gen) <= theta_wm_ch(gen). If id_gestion_ch = 2 and not on air: theta_max(gnr) >= theta_dist_ch_max(gen)' }
+  985: { page: 665, kind: says, in: temperature-of-a-generation, prints: 'Hot water generators (id_fougen 3 or 4), check: theta_max(gnr) >= theta_wm_ecs(gen) and theta_dist_ecs_max(gen) <= theta_wm_ecs(gen)' }
+  986: { page: 665, kind: says, prints: 'Heaters that serve a water loop (id_fougen 1, 4 or 5), check: theta_min(gnr) >= theta_boucle_max', note: 'A check of a heater on a water loop. It prints θmin where θmax is probably meant, as in Eq. 983. It changes no result.' }
+  987: { page: 665, kind: says, prints: 'Coolers that serve a water loop (id_fougen 2 or 5), check: theta_min(gnr) <= theta_boucle_min' }
+  1007: { page: 670, kind: used, in: hot-water-pipes-between-groups.id_encl, prints: 'id_encl(gen)(j) = max over the shared hot water networks (dp-e -> gen) of id_encl(dp-e)(j)' }
+  1008: { page: 671, kind: says, in: heat-pump-water-source.theta_amont, prints: 'theta_amont(SA)(h) = CalculTempAmont(phi_rejet(gnr)(h-1)). For each generator on that source: theta_amont(gnr)(h) = theta_amont(SA)(h)' }
+  1019: { page: 674, kind: setting, of: [1031, 1041], compare: identical, in: demand-on-one-of-several-heaters.id_fonction }
+  1021: { page: 675, kind: start, prints: 'Qrest = 0 (hot water, without priority)' }
+  1022: { page: 675, kind: setting, of: [1032, 1037], compare: identical, in: demand-on-a-machine-that-cools }
+  1024: { page: 676, kind: start, prints: 'Qrest = 0 (cooling, without priority)' }
+  1025: { page: 676, kind: setting, of: [1033, 1045], compare: identical, in: demand-on-one-of-several-heaters.id_fonction }
+  1027: { page: 677, kind: start, prints: 'Qrest = 0 (heating, without priority)' }
+  1031: { page: 678, kind: setting, of: 1019, compare: identical, in: demand-on-one-of-several-heaters.id_fonction }
+  1032: { page: 679, kind: setting, of: 1022, compare: identical, in: demand-on-a-machine-that-cools }
+  1033: { page: 680, kind: setting, of: 1025, compare: identical, in: demand-on-one-of-several-heaters.id_fonction }
+  1036: { page: 681, kind: repeats, of: 1030, compare: names }
+  1037: { page: 681, kind: setting, of: 1022, compare: identical, in: heater-that-takes-turns.id_fonction }
+  1040: { page: 682, kind: repeats, of: 1030, compare: names }
+  1041: { page: 682, kind: setting, of: 1019, compare: identical, in: heater-that-takes-turns.id_fonction }
+  1042: { page: 683, kind: repeats, of: [1034, 1038], compare: names }
+  1044: { page: 684, kind: repeats, of: 1030, compare: names }
+  1045: { page: 684, kind: setting, of: 1025, compare: identical, in: heater-that-takes-turns.id_fonction }
+  1046: { page: 685, kind: repeats, of: [1034, 1038], compare: names }
+  1048: { page: 685, kind: repeats, of: [1030, 1040], compare: differs, reading: heater-that-takes-turns.name-in-the-first-step }
+  1050: { page: 685, kind: repeats, of: [1030, 1044], compare: differs, reading: heater-that-takes-turns.name-in-the-first-step }
+  1051: { page: 685, kind: setting, of: [1019, 1025, 1041], compare: differs, in: heater-that-takes-turns.id_fonction, reading: heater-that-takes-turns.service-of-the-first-call }
+  1052: { page: 687, kind: repeats, of: 1034, compare: names }
+  1053: { page: 687, kind: says, in: heat-pump-source-pumps.W_aux_am_gnr, prints: 'For all generators 1 to N on source SA: [Waux,am(gnr)(h)] = CalculAuxAmont(SA)([tau_charge(gnr)(h)])' }
+  1054: { page: 687, kind: used, in: yearly-efficiency-of-a-heater.W_aux, prints: 'Waux(gnr,gr)(h) += Waux,am(gnr)(h)' }
+
+'8.29':
+  1515: { page: 954, kind: missing, of: 1517, compare: differs, note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it. The second line makes the primary energy of a month from the final energy of the year (no _m), so about 12 times too much. Eq. 1517 has it right.' }
+  1516: { page: 955, kind: missing, prints: 'Eef_prelec(gnr) = sum over 12 months of Eef_prelec_m(gnr) ; Eep_prelec(gnr) = Eef_prelec(gnr) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
+  1517: { page: 955, kind: missing, prints: 'Eef_prelec_m(gen) = sum over gnr of Eef_prelec_m(gnr) ; Eep_prelec_m(gen) = Eef_prelec_m(gen) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
+  1518: { page: 955, kind: missing, of: [1517, 1516], compare: differs, note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it. The year of the generation is printed as a sum of values of one month (_m), as in Eq. 1517, so about a twelfth. Eq. 1516 adds up the 12 months of one heater.' }
+  1519: { page: 955, kind: missing, prints: 'Eef_prelec(gen,gr) = sum over 8760 hours of Qef_prelec(gen,gr)(h) ; Eep_prelec(gen,gr) = Eef_prelec(gen,gr) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
+  1520: { page: 955, kind: missing, prints: 'Eep_sol_tot(gen,gr) = sum over the solar loops BS of the generation of Rat_bes(gen,gr)(h) . Qsol(BS)(h), with Rat_bes_ch if id_fou_sto = 1, Rat_bes_ecs if 3, Rat_bes_ch+ecs if 4 ; Eep_aux_tot(gen,gr) = Coef_ep(50) . (the same three sums with Pp(BS)(h))', note: 'Solar loops, for a result to show on the renewable share (p. 955). Homes can have them. Neither the Bbio, the Cep nor the DH uses it. The equation prints a yearly total without a sum over the hours.' }
+
+'8.30':
+  1569: { page: 967, kind: setting, in: exchanger-for-cooling-with-the-ground.Is_Echangeur_Intermediaire, prints: 'Is_Echangeur_Intermediaire = 1 if there is a geocooling exchanger' }
+  1570: { page: 967, kind: setting, in: exchanger-for-cooling-with-the-ground.Is_Echangeur_Intermediaire, prints: 'Is_Echangeur_Intermediaire = 0 otherwise' }
+  1575: { page: 968, kind: renames, of: 1583, compare: identical, in: exchanger-for-cooling-with-the-ground.q_v_min }
+  1583: { page: 969, kind: overwritten, of: 1575, compare: identical, in: exchanger-for-cooling-with-the-ground }
+  1584: { page: 969, kind: renames, in: exchanger-for-cooling-with-the-ground.P_direct, prints: 'If qv,amont(h) != qv,aval(h): qv,amont(h) = qv,aval(h) (without an exchanger)' }
+  1585: { page: 969, kind: renames, in: exchanger-for-cooling-with-the-ground.P_direct, prints: 'theta_d,aval(h) = theta_r,amont(h) (without an exchanger)' }
+  1586: { page: 969, kind: says, prints: 'theta_r,aval(h) = theta_d,amont(h) (without an exchanger)', note: 'The water that goes back into the ground. No equation uses it.' }
+
+'8.33':
+  1667: { page: 1015, kind: repeats, of: 1065, compare: identical }
+  1668: { page: 1015, kind: repeats, of: 1066, compare: identical }
+  1669: { page: 1015, kind: repeats, of: 1067, compare: identical }
+  1670: { page: 1015, kind: repeats, of: 1068, compare: identical }
+  1671: { page: 1015, kind: repeats, of: 1069, compare: identical }
+  1672: { page: 1015, kind: repeats, of: 1070, compare: identical }
+
+'9.6':
+  1695: { page: 1059, kind: repeats, of: 2156, compare: identical, in: grey-water-recovery.V_uw_gr }
+  1696: { page: 1060, kind: repeats, of: 2157, compare: identical, in: grey-water-recovery.V_uw_em }
+  1697: { page: 1060, kind: repeats, of: 2158, compare: identical }
+  1698: { page: 1060, kind: repeats, of: 2159, compare: identical }
+  1699: { page: 1060, kind: repeats, of: 2160, compare: identical }
+  1700: { page: 1060, kind: repeats, of: 2161, compare: identical }
+  1701: { page: 1060, kind: repeats, of: 2162, compare: identical }
+  1702: { page: 1060, kind: repeats, of: 2163, compare: identical }
+  1703: { page: 1060, kind: repeats, of: 2164, compare: identical }
+  1704: { page: 1061, kind: repeats, of: 2165, compare: identical }
+  1705: { page: 1061, kind: repeats, of: 2166, compare: identical }
+  1706: { page: 1061, kind: repeats, of: 2167, compare: identical }
+  1707: { page: 1061, kind: repeats, of: 2168, compare: identical }
+  1708: { page: 1061, kind: repeats, of: 2169, compare: identical }
+  1709: { page: 1062, kind: repeats, of: 2170, compare: identical }
+  1710: { page: 1062, kind: repeats, of: 2171, compare: identical }
+  1711: { page: 1062, kind: repeats, of: 2172, compare: identical }
+  1712: { page: 1062, kind: repeats, of: 2173, compare: identical }
+  1713: { page: 1062, kind: repeats, of: 2174, compare: identical }
+  1714: { page: 1062, kind: repeats, of: 2175, compare: identical }
+  1715: { page: 1062, kind: repeats, of: 2176, compare: identical }
+  1716: { page: 1062, kind: repeats, of: 2177, compare: identical }
+  1717: { page: 1063, kind: repeats, of: 2178, compare: identical }
+  1718: { page: 1063, kind: repeats, of: 2179, compare: identical, in: grey-water-recovery.debit_ef }
+  1719: { page: 1063, kind: repeats, of: 2180, compare: identical }
+  1720: { page: 1064, kind: repeats, of: 2181, compare: identical }
+  1721: { page: 1064, kind: repeats, of: 2182, compare: identical }
+  1722: { page: 1064, kind: repeats, of: 2183, compare: identical }
+  1723: { page: 1065, kind: repeats, of: 2184, compare: identical }
+  1724: { page: 1065, kind: repeats, of: 2185, compare: identical }
+  1725: { page: 1065, kind: repeats, of: 2186, compare: identical }
+  1726: { page: 1065, kind: repeats, of: 2187, compare: identical }
+  1727: { page: 1065, kind: repeats, of: 2188, compare: identical }
+  1728: { page: 1065, kind: repeats, of: 2189, compare: identical }
+
+'9.10':
+  1809: { page: 1108, kind: repeats, of: [1869, 1870], compare: differs, reading: flow-of-hot-water-draws.which-flow }
+  1816: { page: 1111, kind: repeats, of: 1811, compare: names }
+  1817: { page: 1111, kind: repeats, of: 1810, compare: names }
+  1818: { page: 1111, kind: repeats, of: 1811, compare: names }
+  1819: { page: 1111, kind: missing, prints: 'If hleg(h) = 0h: Iactive,base(h) = 1 (true) and Iactive,app(h) = 0 (false)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
+  1820: { page: 1112, kind: missing, prints: 'Qrequis(h) = rho_w . c_w . sum over z = 1 to Nzone of [Vz . (theta_c - theta_z(h-1))] (Wh)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
+  1821: { page: 1112, kind: missing, prints: 'P_PAC(h) = rho_w . c_w . sum over z = 1 to Nzone of [Vz . (theta_z(h-1) - theta_z(h-2))] * 1/1h (Wh)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
+  1822: { page: 1112, kind: missing, prints: 'Otherwise, if hleg(h) < 5h: Nh_restant(h) = 5h - hleg(h). Otherwise Nh_restant(h) = 0', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
+  1823: { page: 1112, kind: missing, prints: 'Qdisponible(h) = Nh_restant(h) . P_PAC(h) (Wh)', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep.' }
+  1824: { page: 1112, kind: missing, prints: 'If Vp(h) > 0: Iactive,app(h) = 1. If Qrequis(h) = 0: Icons_atteinte(h) = 1. If icons_atteinte(h) = 0: if [and] Qdisponible(h) < Qrequis(h) or Iactive,app(h-1) = 1 or [hleg = 4h and Qrequis(h) > 0]: Iactive,app(h) = 1, otherwise 0. Otherwise Iactive,app(h) = 0', note: 'Heat pump water heaters up to 400 L whose electric element has an optimised control at night, certified by EN 16147 (pp. 1110 and 1111). Homes have them, and it changes the Cep. The words and the formula contradict each other: after an hour with the element, the words switch it off and the formula keeps it on.' }
+
+'9.11':
+  1851: { page: 1121, kind: repeats, of: 1927, compare: differs, reading: coil-for-hot-water.position-of-the-coil }
+  1852: { page: 1122, kind: repeats, of: 1930, compare: identical }
+  1853: { page: 1122, kind: repeats, of: 1931, compare: identical }
+  1854: { page: 1122, kind: repeats, of: 1932, compare: identical }
+  1855: { page: 1122, kind: repeats, of: 1933, compare: names }
+  1856: { page: 1122, kind: repeats, of: 1934, compare: names }
+  1857: { page: 1122, kind: repeats, of: 1935, compare: identical }
+  1858: { page: 1123, kind: repeats, of: 1936, compare: names }
+  1859: { page: 1123, kind: repeats, of: 1937, compare: identical }
+  1860: { page: 1123, kind: repeats, of: 1938, compare: names }
+  1861: { page: 1123, kind: repeats, of: 1939, compare: identical }
+  1862: { page: 1123, kind: repeats, of: 1940, compare: differs, reading: tank-draw-through-a-coil.pass-that-the-rest-belongs-to }
+  1863: { page: 1123, kind: repeats, of: 1941, compare: names }
+  1864: { page: 1123, kind: repeats, of: 1939, compare: differs, note: 'Nothing is drawn only if the water is not warmer than the cold water. A heater behind the tank does the rest.' }
+  1865: { page: 1123, kind: repeats, of: [1943, 1942], compare: differs, reading: tank-draw-through-a-coil-with-a-separate-backup.balance-of-a-pass }
+
+'9.12':
+  1874: { page: 1132, kind: repeats, of: 1921, compare: identical }
+  1875: { page: 1132, kind: repeats, of: 1922, compare: identical }
+  1879: { page: 1134, kind: start, in: exchanger-for-hot-water.UA_ech, prints: 'UAech = 50 . PechECS (W/K), first value of the search' }
+  1884: { page: 1135, kind: repeats, of: 1928, compare: identical }
+  1885: { page: 1135, kind: repeats, of: 1929, compare: identical }
+  1893: { page: 1136, kind: repeats, of: 1830, compare: identical }
+  1900: { page: 1137, kind: repeats, of: 1837, compare: identical }
+  1901: { page: 1137, kind: repeats, of: 1838, compare: identical }
+  1905: { page: 1137, kind: says, in: tank-draw-through-an-exchanger, reading: tank-draw-through-an-exchanger.number-of-passes, prints: 'If ArretPuisage(i) = true or Qw,sto,unit,report_e(i) = 0 Wh or Vp(i) = 0 m³: the loop of draws ends' }
+
+'9.16':
+  1974: { page: 1177, kind: setting, in: demand-on-shared-solar-tanks, prints: 'Type_PCAD = 0 (backup inside the tank) or 2 (separate backup)' }
+  1975: { page: 1177, kind: setting, in: demand-on-shared-solar-tanks, prints: 'Id_fousto = 3; Id_fougen = 3 or 4' }
+  1976: { page: 1178, kind: renames, of: 2071, compare: identical, in: demand-on-shared-solar-tanks }
+  1977: { page: 1178, kind: repeats, of: 900, compare: names }
+  1978: { page: 1178, kind: repeats, of: 2074, compare: differs, in: air-around-the-generation.theta_amb, reading: air-around-the-generation.shared-solar-loop }
+  1979: { page: 1178, kind: setting, in: passes-of-a-tank.type_prod_stockage, prints: 'Type_PCAD = 0: Type_prod_stockage = 1. Type_PCAD = 2: Type_prod_stockage = 3' }
+  1980: { page: 1179, kind: setting, of: 2066, compare: names, in: shared-solar-loop.V_z_base }
+  1981: { page: 1179, kind: setting, in: [solar-loop.type_regul_BS, solar-loop.commande], prints: 'Type_regul_BS = 1' }
+  1982: { page: 1179, kind: setting, of: 1948, compare: names }
+  1986: { page: 1180, kind: renames, of: 2134, compare: identical, in: tank-zones.theta_entrant }
+  1991: { page: 1181, kind: setting, in: demand-on-shared-solar-tanks, prints: 'id_type_priorite = 2 (heaters in cascade)' }
+  1992: { page: 1181, kind: repeats, of: 1005, compare: names }
+  1993: { page: 1181, kind: setting, in: gas-water-heater.id_raccord_gnr, prints: 'id_raccord^gnr(h) = 1' }
+  1994: { page: 1181, kind: says, of: 1008, compare: identical, in: [heat-pump-air-source.theta_amont, heat-pump-water-source.theta_amont] }
+  1995: { page: 1182, kind: repeats, of: 1010, compare: names }
+  1996: { page: 1182, kind: repeats, of: 874, compare: names }
+  1997: { page: 1182, kind: repeats, of: 1012, compare: names }
+  1998: { page: 1182, kind: repeats, of: 1014, compare: differs, reading: generation-control.what-is-carried-over }
+  2011: { page: 1187, kind: start, in: tank-draw-with-a-separate-backup, prints: 'Q_w_sto_unit_report(h) = 0 (Type_PCAD = 2)' }
+  2012: { page: 1188, kind: repeats, of: [1029, 1030], compare: differs, reading: demand-on-one-of-several-heaters.name-in-the-first-step }
+  2013: { page: 1188, kind: setting, of: 1033, compare: identical, in: demand-on-one-of-several-heaters }
+  2014: { page: 1188, kind: repeats, of: 1033, compare: differs, in: [heat-of-several-heaters, demand-on-one-of-several-heaters], reading: heat-of-several-heaters.heat-under-the-name-of-cooling }
+  2015: { page: 1189, kind: repeats, of: 1034, compare: names }
+  2016: { page: 1190, kind: says, of: 1053, compare: identical, in: [heat-pump-source-pumps.W_aux_am_gnr, heat-pump-air-source-fans.W_aux_am_gnr] }
+  2017: { page: 1190, kind: repeats, of: 1054, compare: names, in: yearly-efficiency-of-a-heater.W_aux }
+  2018: { page: 1190, kind: repeats, of: 1055, compare: differs, reading: source-electricity-by-use.heating-booked-as-cooling }
+  2019: { page: 1192, kind: repeats, of: 1059, compare: differs, reading: generation-totals.hour-of-a-restart }
+  2020: { page: 1192, kind: repeats, of: 1060, compare: names }
+  2021: { page: 1192, kind: repeats, of: 1061, compare: names }
+  2022: { page: 1192, kind: repeats, of: 1056, compare: differs, note: 'The same sum, times the number of tanks, and with the pump of the solar loop.' }
+  2023: { page: 1192, kind: repeats, of: 1056, compare: differs, note: 'The same sum, times the number of tanks.' }
+  2024: { page: 1193, kind: repeats, of: 1486, compare: names }
+  2025: { page: 1193, kind: repeats, of: 1484, compare: differs, note: 'Without the terms for a water loop, which this system has not.' }
+  2026: { page: 1193, kind: repeats, of: 1497, compare: names }
+  2027: { page: 1193, kind: repeats, of: 1498, compare: names }
+  2028: { page: 1193, kind: repeats, of: 1511, compare: differs, reading: yearly-energy-of-a-generation.name-of-the-hot-water-cell }
+  2029: { page: 1193, kind: repeats, of: 1512, compare: names }
+  2030: { page: 1193, kind: repeats, of: 1499, compare: names }
+  2031: { page: 1194, kind: repeats, of: 1500, compare: names }
+  2032: { page: 1194, kind: repeats, of: 1513, compare: differs, reading: yearly-energy-of-a-generation.name-of-the-hot-water-cell }
+  2033: { page: 1194, kind: repeats, of: 1514, compare: names }
+  2034: { page: 1194, kind: repeats, of: 1541, compare: names }
+  2035: { page: 1194, kind: repeats, of: 1542, compare: names }
+  2036: { page: 1194, kind: repeats, of: 1543, compare: names }
+  2037: { page: 1194, kind: repeats, of: 1544, compare: names }
+  2038: { page: 1194, kind: repeats, of: 1545, compare: names }
+  2039: { page: 1194, kind: repeats, of: 1546, compare: names }
+  2040: { page: 1195, kind: repeats, of: 1547, compare: names }
+  2041: { page: 1195, kind: repeats, of: 1548, compare: names }
+  2042: { page: 1195, kind: repeats, of: 1549, compare: names }
+  2043: { page: 1195, kind: repeats, of: 1550, compare: names }
+  2044: { page: 1195, kind: repeats, of: 1551, compare: names }
+  2045: { page: 1195, kind: repeats, of: 1552, compare: names }
+  2046: { page: 1195, kind: repeats, of: 1553, compare: names }
+  2047: { page: 1195, kind: repeats, of: 1554, compare: names }
+  2048: { page: 1195, kind: repeats, of: 1555, compare: names }
+  2049: { page: 1195, kind: repeats, of: 1556, compare: names }
+  2050: { page: 1195, kind: repeats, of: 1557, compare: names }
+  2051: { page: 1195, kind: repeats, of: 1558, compare: names }
+  2052: { page: 1195, kind: repeats, of: 1559, compare: names }
+  2053: { page: 1195, kind: repeats, of: 1560, compare: names }
+  2054: { page: 1195, kind: repeats, of: 1561, compare: names }
+  2055: { page: 1195, kind: repeats, of: 1562, compare: names }
+  2056: { page: 1195, kind: repeats, of: 1563, compare: names }
+  2057: { page: 1195, kind: repeats, of: 1564, compare: names }
+  2058: { page: 1196, kind: setting, of: 2111, compare: identical, in: generation-control }
+  2059: { page: 1196, kind: renames, of: 2112, compare: identical, in: generation-totals.phi_vc_tot }
+  2060: { page: 1196, kind: repeats, of: 1961, compare: differs, note: 'The same loss without a second tank.' }
+  2061: { page: 1196, kind: repeats, of: 1962, compare: differs, note: 'The backup heaters of the tanks alone.' }
+  2062: { page: 1196, kind: used, of: 2362, compare: differs, in: recovered-losses.phi_pertes_gen_recup, note: 'Eq. 2362 has this product inside, with the share that is recovered.' }
+
+'9.17':
+  2063: { page: 1202, kind: setting, in: demand-on-shared-solar-tanks, prints: 'Type_PCAD = 1' }
+  2064: { page: 1202, kind: setting, of: 1975, compare: differs, in: demand-on-shared-solar-tanks, note: 'Eq. 1975 also allows 4, a heater that warms the rooms too.' }
+  2065: { page: 1202, kind: setting, in: [passes-of-a-tank.type_prod_stockage, central-solar-tank], prints: 'Nb_sto^centr = 1; Type_prod_stockage^centr = 0; Type_prod_stockage^dec = 1' }
+  2066: { page: 1202, kind: setting, of: 1980, compare: names, in: central-solar-tank }
+  2067: { page: 1203, kind: setting, of: 1948, compare: names }
+  2071: { page: 1204, kind: renames, of: 1976, compare: identical, in: demand-on-shared-solar-tanks }
+  2072: { page: 1204, kind: renames, of: 1986, compare: names, in: central-solar-tank.theta_cw }
+  2074: { page: 1204, kind: repeats, of: 1978, compare: differs, in: air-around-the-generation.theta_amb, reading: air-around-the-generation.shared-solar-loop }
+  2081: { page: 1210, kind: repeats, of: 2022, compare: names, in: generation-totals.Q_cef_gen_3_50 }
+  2082: { page: 1210, kind: repeats, of: 1486, compare: names }
+  2083: { page: 1210, kind: repeats, of: 1511, compare: differs, reading: yearly-energy-of-a-generation.name-of-the-hot-water-cell }
+  2084: { page: 1210, kind: repeats, of: 1512, compare: names }
+  2085: { page: 1211, kind: repeats, of: 1513, compare: differs, reading: yearly-energy-of-a-generation.name-of-the-hot-water-cell }
+  2086: { page: 1211, kind: repeats, of: 1514, compare: names }
+  2087: { page: 1211, kind: repeats, of: 1541, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2088: { page: 1211, kind: repeats, of: 1542, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2089: { page: 1211, kind: repeats, of: 1543, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2090: { page: 1211, kind: repeats, of: 1544, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2091: { page: 1211, kind: repeats, of: 1545, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2092: { page: 1211, kind: repeats, of: 1546, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2093: { page: 1211, kind: repeats, of: 1547, compare: names }
+  2094: { page: 1211, kind: repeats, of: 1548, compare: names }
+  2095: { page: 1212, kind: repeats, of: 1549, compare: names }
+  2096: { page: 1212, kind: repeats, of: 1550, compare: names }
+  2097: { page: 1212, kind: repeats, of: 1551, compare: names }
+  2098: { page: 1212, kind: repeats, of: 1552, compare: names }
+  2099: { page: 1212, kind: repeats, of: 1553, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2100: { page: 1212, kind: repeats, of: 1554, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2101: { page: 1212, kind: repeats, of: 1555, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2102: { page: 1212, kind: repeats, of: 1556, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2103: { page: 1212, kind: repeats, of: 1557, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2104: { page: 1212, kind: repeats, of: 1558, compare: differs, note: 'Only the use 3, hot water, the only one of this system. The same result.' }
+  2105: { page: 1212, kind: repeats, of: 1559, compare: names }
+  2106: { page: 1212, kind: repeats, of: 1560, compare: names }
+  2107: { page: 1212, kind: repeats, of: 1561, compare: names }
+  2108: { page: 1212, kind: repeats, of: 1562, compare: names }
+  2109: { page: 1212, kind: repeats, of: 1563, compare: names }
+  2110: { page: 1212, kind: repeats, of: 1564, compare: names }
+  2111: { page: 1213, kind: setting, of: 2058, compare: identical, in: generation-control }
+  2112: { page: 1213, kind: renames, of: 2059, compare: identical, in: generation-totals.phi_vc_tot }
+  2113: { page: 1213, kind: repeats, of: 1961, compare: differs, note: 'The same loss without a second tank.' }
+  2114: { page: 1213, kind: repeats, of: 1961, compare: differs, note: 'The same loss without a second tank. The place of the tank is left out, because p. 1204 puts it in the heated volume.' }
+  2115: { page: 1213, kind: repeats, of: 1962, compare: differs, note: 'The backup heaters of the tanks alone.' }
+
+'9.19':
+  2126: { page: 1222, kind: setting, in: heating-from-a-solar-tank.appoint_ch, prints: 'Type_prod_sto = 4' }
+  2127: { page: 1222, kind: setting, of: 2141, compare: differs, in: tank-thermostat-of-a-backup, note: 'Eq. 2141 has 4 for the backup, which warms the rooms there.' }
+  2128: { page: 1222, kind: setting, of: 2142, compare: identical, in: [solar-loop, tank-zones] }
+  2129: { page: 1223, kind: setting, of: 2143, compare: identical, in: heating-from-a-solar-tank.z_ech_ch }
+  2130: { page: 1223, kind: setting, of: 2144, compare: identical, in: tank-thermostat-of-a-backup.z_ap }
+  2131: { page: 1223, kind: setting, of: [1948, 2145], compare: differs, note: '55 °C also for a tank with heating. Eq. 1948 lets the user enter a higher value there.' }
+  2132: { page: 1223, kind: repeats, of: 1959, compare: names }
+  2133: { page: 1223, kind: renames, of: 1952, compare: differs, note: 'Without the division by the number of tanks, which is 1 here.' }
+  2134: { page: 1223, kind: renames, of: 2148, compare: identical, in: tank-zones.theta_entrant }
+  2136: { page: 1228, kind: setting, of: 2152, compare: names, in: generation-control }
+  2137: { page: 1228, kind: repeats, of: 1961, compare: differs, note: 'The same loss without a second tank.' }
+  2138: { page: 1228, kind: repeats, of: 1962, compare: differs, note: 'The backup alone. The solar loop has an equation of its own.' }
+  2139: { page: 1228, kind: renames, of: 2155, compare: identical, in: solar-loop.phi_vc }
+
+'9.20':
+  2140: { page: 1232, kind: setting, in: heating-from-a-solar-tank.appoint_ch, prints: 'Type_prod_stockage = 5' }
+  2141: { page: 1232, kind: setting, of: 2127, compare: differs, in: heating-from-a-solar-tank.appoint_ch, note: 'Eq. 2127 has 3 for the backup, which makes hot water only there.' }
+  2142: { page: 1232, kind: setting, of: 2128, compare: identical, in: [solar-loop, tank-zones] }
+  2143: { page: 1233, kind: setting, of: 2129, compare: identical, in: heating-from-a-solar-tank.z_ech_ch }
+  2144: { page: 1234, kind: setting, of: 2130, compare: identical, in: tank-thermostat-of-a-backup.z_ap }
+  2145: { page: 1234, kind: setting, of: [1948, 2131], compare: differs, note: '55 °C also for a tank with heating. Eq. 1948 lets the user enter a higher value there.' }
+  2146: { page: 1234, kind: repeats, of: 1959, compare: names }
+  2147: { page: 1234, kind: renames, of: 1952, compare: differs, note: 'Without the division by the number of tanks, which is 1 here.' }
+  2148: { page: 1234, kind: renames, of: 2134, compare: identical, in: tank-zones.theta_entrant }
+  2149: { page: 1237, kind: setting, of: 2152, compare: names, in: generation-control }
+  2150: { page: 1237, kind: used, in: [heating-from-a-solar-tank.Q_rest_ch, demand-on-one-of-several-heaters], prints: 'Q_req(h) = Q_rest_ch(h) (second call of the backup, for the rooms)' }
+  2152: { page: 1239, kind: setting, of: 2149, compare: names, in: generation-control }
+  2153: { page: 1239, kind: repeats, of: 1961, compare: differs, note: 'The same loss without a second tank.' }
+  2154: { page: 1239, kind: repeats, of: 1962, compare: differs, note: 'The backup alone. The solar loop has an equation of its own.' }
+  2155: { page: 1239, kind: renames, of: 2139, compare: identical, in: solar-loop.phi_vc }
+
+'9.21':
+  2156: { page: 1248, kind: repeats, of: 1695, compare: identical, in: grey-water-recovery.V_uw_gr }
+  2157: { page: 1248, kind: repeats, of: 1696, compare: identical, in: grey-water-recovery.V_uw_em }
+  2179: { page: 1251, kind: used, of: 1718, compare: identical, in: grey-water-recovery.debit_ef }
+  2190: { page: 1257, kind: renames, of: 2192, compare: identical }
+  2201: { page: 1263, kind: missing, prints: 'debit_eg^prim(h) = SUM over gr of zone debit_eg^{2nd-e,gr}(h)', note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2202: { page: 1263, kind: missing, prints: 'debit_ef^prim(h) = SUM over gr of zone debit_ef^{2nd-e,gr}(h)', note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2203: { page: 1263, kind: missing, prints: 'theta_eg^prim(h) = SUM over gr of zone (debit_eg^{2nd-e,gr}(h) * theta_eg^{2nd-e,gr}(h)) / debit_eg^prim(h)', note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2204: { page: 1263, kind: missing, of: 2196, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2205: { page: 1263, kind: missing, of: 2197, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2206: { page: 1263, kind: missing, of: 2198, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2207: { page: 1263, kind: missing, of: 2199, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2208: { page: 1263, kind: missing, of: 2200, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2209: { page: 1266, kind: missing, of: 2212, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2210: { page: 1266, kind: missing, of: 2213, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+  2211: { page: 1266, kind: missing, of: 2214, compare: names, note: 'One exchanger for the waste water of several groups of rooms (Type_recup = 0). A block of flats cut into groups can have it, a house cannot.' }
+
+'9.22':
+  2235: { page: 1281, kind: renames, in: [heat-pump-water-heater-data.Val_COP_pivot, heat-pump-water-heater-data.Val_Pabs_pivot], prints: 'ValECS_pivot = COP_pivot; ValPabs_pivot = Pabs_pivot' }
+  2236: { page: 1282, kind: start, in: water-heater-test-hour.etape, prints: 'id_etape_norme = 0' }
+  2237: { page: 1282, kind: start, in: water-heater-test-draws.theta_b1_prev, prints: 'For each zone z: theta_bz^init = 10 °C' }
+  2238: { page: 1283, kind: start, in: water-heater-test-hour.Nbh_1, prints: 'Nbh_fonct = 0' }
+  2240: { page: 1283, kind: start, in: water-heater-test-hour.t_es_1, prints: 't_es = 0; W_es = 0; nb_cycle_MA = 0; Duree_etapeB = 0' }
+  2246: { page: 1285, kind: says, in: water-heater-test-setup, prints: 'F: (UA_S_util, ValCOP_pivot, ValPabs_pivot) -> (t_h, P_ES, COP_DHW)' }
+  2247: { page: 1285, kind: says, in: water-heater-test-match, prints: 'F(UA_S_util, ValCOP_pivot, ValPabs_pivot) = (t_h, P_ES, COP_DHW) as measured' }
+
+'16.5':
+  2571: { page: 1443, kind: setting, in: [heat-pump-at-full-load.theta_aval, co2-heat-pump-performance-table], prints: 'θaval(h) = Teau(h), the temperature of the cold water that enters the exchanger of the machine' }
+  2574: { page: 1446, kind: repeats, of: 1277, compare: identical }
+  2575: { page: 1446, kind: repeats, of: 1278, compare: identical }
+  2576: { page: 1446, kind: repeats, of: 1327, compare: names }
+  2577: { page: 1446, kind: renames, of: 1327, compare: names }
+  2578: { page: 1446, kind: repeats, of: 1328, compare: names }
+  2579: { page: 1446, kind: repeats, of: 1329, compare: names }
+  2580: { page: 1446, kind: repeats, of: 1330, compare: names }
+  2581: { page: 1446, kind: repeats, of: 1331, compare: names }
+  2582: { page: 1447, kind: repeats, of: 1333, compare: identical }
+
+'16.6':
+  2583: { page: 1468, kind: repeats, of: 1306, compare: differs, note: 'With the heat at full load after the test of the limits. It differs only in an hour in which they stop the machine, and then nothing uses it.' }
+  2584: { page: 1468, kind: repeats, of: [1307, 1305], compare: names }
+  2585: { page: 1468, kind: repeats, of: 1308, compare: identical }
+  2586: { page: 1468, kind: repeats, of: 1309, compare: identical }
+  2587: { page: 1469, kind: repeats, of: 1310, compare: names }
+  2588: { page: 1469, kind: repeats, of: 1311, compare: identical }
+  2589: { page: 1469, kind: repeats, of: [1314, 1313], compare: identical }
+  2590: { page: 1469, kind: repeats, of: 1316, compare: identical }
+  2591: { page: 1470, kind: repeats, of: 1317, compare: differs, reading: extract-air-heat-pump-part-load-data.power-at-rest-while-it-cycles }
+  2592: { page: 1470, kind: repeats, of: 1318, compare: identical }
+  2593: { page: 1471, kind: repeats, of: 1327, compare: identical }
+  2594: { page: 1471, kind: repeats, of: 1328, compare: identical }
+  2595: { page: 1471, kind: repeats, of: 1329, compare: identical }
+  2596: { page: 1471, kind: repeats, of: 1330, compare: identical }
+  2597: { page: 1471, kind: repeats, of: 1331, compare: identical }
+  2598: { page: 1471, kind: repeats, of: 1332, compare: identical }
+  2599: { page: 1471, kind: repeats, of: 1333, compare: identical }
+  2600: { page: 1472, kind: repeats, of: 1335, compare: differs, note: 'Without the term for cooling, which this machine does not do.' }
+  2601: { page: 1472, kind: repeats, of: 1336, compare: differs, note: 'Without the term for cooling, which this machine does not do.' }
+  2602: { page: 1472, kind: repeats, of: 1337, compare: identical }
+  2603: { page: 1472, kind: repeats, of: 1338, compare: differs, in: heat-pump-in-an-hour, note: 'Without the term for cooling, which this machine does not do.' }
+
+'16.7':
+  2604: { page: 1478, kind: repeats, of: 1402, compare: identical }
+  2605: { page: 1478, kind: repeats, of: 1403, compare: identical }
+  2606: { page: 1478, kind: repeats, of: 1404, compare: identical }
+  2607: { page: 1478, kind: repeats, of: 1405, compare: identical }
+  2610: { page: 1479, kind: repeats, of: 1441, compare: identical }
+  2611: { page: 1479, kind: repeats, of: 1442, compare: identical }
+  2612: { page: 1479, kind: repeats, of: 1443, compare: identical }
+  2613: { page: 1480, kind: repeats, of: 1452, compare: identical }
+
+'16.8':
+  2614: { page: 1489, kind: setting, in: heat-modules-for-heating-and-hot-water.id_fonction, prints: 'idfonction = 2 (hot water and direct heating)' }
+  2615: { page: 1489, kind: setting, of: 2825, compare: identical, in: heat-modules-for-heating-and-hot-water.maintien_ECS }
+  2616: { page: 1489, kind: setting, of: 2826, compare: identical, in: heat-modules-for-heating-and-hot-water.maintien_ECS }
+  2617: { page: 1489, kind: setting, of: 2705, compare: identical, in: heat-modules-for-heating-and-hot-water.production }
+  2618: { page: 1489, kind: setting, of: 2706, compare: identical, in: heat-modules-for-heating-and-hot-water.production }
+  2619: { page: 1490, kind: repeats, of: 2827, compare: identical }
+  2620: { page: 1490, kind: repeats, of: 2828, compare: identical }
+  2621: { page: 1490, kind: repeats, of: 2829, compare: identical }
+  2622: { page: 1490, kind: repeats, of: 2830, compare: identical }
+  2623: { page: 1490, kind: repeats, of: 2831, compare: identical }
+  2624: { page: 1490, kind: repeats, of: 2832, compare: identical }
+  2625: { page: 1491, kind: repeats, of: 2833, compare: identical }
+  2626: { page: 1491, kind: repeats, of: 2834, compare: identical }
+  2627: { page: 1491, kind: repeats, of: 2835, compare: identical }
+  2628: { page: 1492, kind: repeats, of: 2836, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2629: { page: 1492, kind: repeats, of: 2837, compare: identical }
+  2630: { page: 1492, kind: repeats, of: 2838, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2631: { page: 1492, kind: repeats, of: 2839, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2632: { page: 1492, kind: repeats, of: 2840, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2633: { page: 1492, kind: repeats, of: 2841, compare: identical }
+  2634: { page: 1492, kind: repeats, of: 2843, compare: identical }
+  2635: { page: 1492, kind: repeats, of: 2842, compare: identical }
+  2636: { page: 1492, kind: setting, in: hot-water-substation-of-a-dwelling.UA_HX_ECS_mod, prints: 'UA_ECS_mod(h) = 0, if PECS(h) = 0' }
+  2637: { page: 1492, kind: setting, in: hot-water-substation-of-a-dwelling.dT_s, prints: 'ΔTs = 0, if PECS(h) = 0' }
+  2638: { page: 1492, kind: repeats, of: 2844, compare: identical }
+  2640: { page: 1492, kind: repeats, of: 2846, compare: identical }
+  2648: { page: 1494, kind: repeats, of: 2849, compare: identical }
+  2659: { page: 1496, kind: repeats, of: [2846, 2640], compare: names }
+  2660: { page: 1496, kind: used, in: hot-water-substation-of-a-dwelling.Temps_ECS, prints: 'TempsECS(h) = 0, if there is no demand for hot water' }
+  2700: { page: 1507, kind: setting, in: heat-modules-for-heating-and-hot-water.id_fonction, prints: 'idfonction = 3 (hot water and indirect heating)' }
+  2701: { page: 1507, kind: setting, of: 2825, compare: identical, in: heat-modules-for-heating-and-hot-water.maintien_ECS }
+  2702: { page: 1507, kind: setting, of: 2826, compare: identical, in: heat-modules-for-heating-and-hot-water.maintien_ECS }
+  2705: { page: 1507, kind: setting, of: 2617, compare: identical, in: heat-modules-for-heating-and-hot-water.production }
+  2706: { page: 1507, kind: setting, of: 2618, compare: identical, in: heat-modules-for-heating-and-hot-water.production }
+  2707: { page: 1508, kind: repeats, of: 2827, compare: identical }
+  2708: { page: 1508, kind: repeats, of: 2828, compare: identical }
+  2709: { page: 1508, kind: repeats, of: 2829, compare: identical }
+  2710: { page: 1508, kind: repeats, of: 2830, compare: identical }
+  2711: { page: 1508, kind: repeats, of: 2831, compare: identical }
+  2712: { page: 1508, kind: repeats, of: 2832, compare: names }
+  2713: { page: 1509, kind: repeats, of: 2833, compare: identical }
+  2714: { page: 1509, kind: repeats, of: 2834, compare: identical }
+  2715: { page: 1509, kind: repeats, of: 2835, compare: identical }
+  2716: { page: 1509, kind: repeats, of: 2836, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2717: { page: 1510, kind: repeats, of: 2837, compare: identical }
+  2718: { page: 1510, kind: repeats, of: 2838, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2719: { page: 1510, kind: repeats, of: 2839, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2720: { page: 1510, kind: repeats, of: 2840, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2721: { page: 1510, kind: repeats, of: 2841, compare: identical }
+  2722: { page: 1510, kind: repeats, of: 2843, compare: identical }
+  2723: { page: 1510, kind: repeats, of: 2842, compare: identical }
+  2724: { page: 1510, kind: repeats, of: 2636, compare: identical, in: hot-water-substation-of-a-dwelling.UA_HX_ECS_mod }
+  2725: { page: 1510, kind: repeats, of: 2637, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2726: { page: 1510, kind: repeats, of: 2844, compare: identical }
+  2728: { page: 1510, kind: repeats, of: 2846, compare: identical }
+  2737: { page: 1512, kind: start, of: 2836, compare: identical, in: heating-through-heat-modules.dT_s }
+  2739: { page: 1513, kind: used, of: 2838, compare: identical, in: heating-through-heat-modules.dT_s }
+  2740: { page: 1513, kind: used, of: 2839, compare: identical, in: heating-through-heat-modules.dT_s }
+  2741: { page: 1513, kind: used, of: 2840, compare: identical, in: heating-through-heat-modules.dT_s }
+  2749: { page: 1514, kind: repeats, of: 2849, compare: identical }
+  2754: { page: 1514, kind: renames, of: [2849, 2729], compare: names }
+  2769: { page: 1517, kind: repeats, of: [2846, 2659], compare: names }
+  2770: { page: 1517, kind: repeats, of: 2660, compare: identical, in: hot-water-substation-of-a-dwelling.Temps_ECS }
+  2812: { page: 1524, kind: repeats, of: 2880, compare: identical }
+  2813: { page: 1524, kind: repeats, of: 2881, compare: identical }
+  2814: { page: 1524, kind: repeats, of: 2882, compare: identical }
+  2815: { page: 1524, kind: repeats, of: 2883, compare: identical }
+  2816: { page: 1524, kind: repeats, of: 2884, compare: identical }
+  2817: { page: 1524, kind: repeats, of: 2885, compare: identical }
+  2818: { page: 1524, kind: repeats, of: 2886, compare: identical, in: pipes-to-the-hot-water-substations.phi_pertes_hvc_prim_e, reading: pipes-to-the-hot-water-substations.loss-outside-the-heated-volume }
+  2819: { page: 1525, kind: repeats, of: 2887, compare: identical }
+  2820: { page: 1525, kind: repeats, of: 2888, compare: identical }
+  2821: { page: 1525, kind: repeats, of: 2889, compare: identical }
+  2822: { page: 1525, kind: repeats, of: 2890, compare: identical }
+  2823: { page: 1525, kind: repeats, of: 2891, compare: identical }
+
+'16.9':
+  2824: { page: 1531, kind: setting, in: hot-water-substation-of-a-dwelling, prints: 'idfonction = 1 (hot water only)' }
+  2825: { page: 1531, kind: setting, of: 2615, compare: identical, in: hot-water-substation-of-a-dwelling.maintien_ECS }
+  2826: { page: 1531, kind: setting, of: 2616, compare: identical, in: hot-water-substation-of-a-dwelling.maintien_ECS }
+  2836: { page: 1533, kind: start, of: 2628, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2838: { page: 1533, kind: used, of: 2630, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2839: { page: 1533, kind: used, of: 2631, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2840: { page: 1533, kind: used, of: 2632, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
+  2886: { page: 1541, kind: says, of: [2818, 925], compare: differs, in: pipes-to-the-hot-water-substations.phi_pertes_hvc_prim_e, reading: pipes-to-the-hot-water-substations.loss-outside-the-heated-volume }
+
+'16.12':
+  2941: { page: 1598, kind: renames, in: [heat-pump-at-full-load.theta_amont, ground-temperature-of-the-month.theta_b], prints: 'θamont_considere(h) = θb(j)' }
+  2952: { page: 1601, kind: says, in: heat-pump-in-an-hour.regime, prints: 'Pfou_LR ≥ Pfou_LRcontmin: the compressor runs without stops (Fonc_compr = 1)' }
+  2953: { page: 1602, kind: repeats, of: 1299, compare: differs, note: 'With the heat at full load before the test of the limits (brut). It differs only in an hour in which the limits stop the machine, and then the heat is 0 either way.' }
+  2954: { page: 1602, kind: repeats, of: 1298, compare: identical }
+  2955: { page: 1602, kind: repeats, of: [1310, 2961], compare: names }
+  2956: { page: 1602, kind: repeats, of: 1306, compare: differs, note: 'With the heat at full load before the test of the limits (brut). It differs only in an hour in which the limits stop the machine, and then the heat is 0 either way.' }
+  2957: { page: 1602, kind: repeats, of: 1307, compare: names }
+  2958: { page: 1602, kind: repeats, of: 1305, compare: names }
+  2959: { page: 1602, kind: repeats, of: 1308, compare: differs, reading: water-heater-on-heating-water-part-load-data.cop-below-full-load }
+  2960: { page: 1602, kind: repeats, of: 1309, compare: identical }
+  2961: { page: 1602, kind: repeats, of: 1310, compare: names }
+  2962: { page: 1602, kind: repeats, of: 1311, compare: identical }
+  2963: { page: 1603, kind: says, in: heat-pump-in-an-hour.regime, prints: 'PfouLR < (Pfou_pc_brut · LRcontmin): the compressor goes on and off' }
+  2964: { page: 1603, kind: repeats, of: 1315, compare: differs, note: 'With the heat at full load before the test of the limits (brut). It differs only in an hour in which the limits stop the machine, and then the heat is 0 either way.' }
+  2965: { page: 1603, kind: repeats, of: 1298, compare: differs, reading: water-heater-on-heating-water-part-load-data.heat-asked-in-an-hour }
+  2966: { page: 1603, kind: repeats, of: 1314, compare: identical }
+  2967: { page: 1603, kind: repeats, of: 1313, compare: identical }
+  2968: { page: 1603, kind: repeats, of: 1316, compare: identical }
+  2969: { page: 1604, kind: repeats, of: 1317, compare: names }
+  2970: { page: 1604, kind: repeats, of: 1318, compare: identical }
+  2971: { page: 1604, kind: repeats, of: 1327, compare: names }
+  2972: { page: 1604, kind: repeats, of: 1328, compare: names }
+  2973: { page: 1604, kind: repeats, of: 1329, compare: names }
+  2974: { page: 1605, kind: repeats, of: 1330, compare: names }
+  2975: { page: 1605, kind: repeats, of: 1331, compare: names }
+  2976: { page: 1605, kind: repeats, of: 1333, compare: identical }
+
+'16.18':
+  3185: { page: 1717, kind: repeats, of: [393, 391], compare: differs, reading: balanced-ventilation-of-a-dwelling.powers-of-the-supply-fan }
+  3189: { page: 1718, kind: says, of: 3205, compare: differs, reading: balanced-ventilation-with-a-heat-pump.flow-of-the-supply-fan }
+  3194: { page: 1718, kind: says, of: 3209, compare: differs, reading: balanced-ventilation-with-a-heat-pump.flow-of-the-supply-fan }
+  3211: { page: 1721, kind: says, in: balanced-ventilation-with-a-heat-pump, prints: 'If qrep_modeCH,dep < Σ qrep,dep,occ: error message (the extracted flow for heating must be at least that for ventilation alone)' }
+  3212: { page: 1721, kind: says, in: balanced-ventilation-with-a-heat-pump, prints: 'If qsou_modeCH,sou < Σ qsou,dep,occ: error message, for the supplied flow' }
+  3213: { page: 1721, kind: says, of: 3211, compare: names, in: balanced-ventilation-with-a-heat-pump }
+  3214: { page: 1721, kind: says, of: 3212, compare: names, in: balanced-ventilation-with-a-heat-pump }
+  3234: { page: 1724, kind: says, of: 3236, compare: differs, note: 'For the whole unit and in kg/s, where Eq. 3236 is for a group. Nothing uses the total.' }
+
+'16.19':
+  3281: { page: 1745, kind: repeats, of: 1238, compare: differs, note: 'The pivot is another cell, (5,3) for (2,4), as p. 782 asks for hot water.' }
+  3282: { page: 1745, kind: repeats, of: 1256, compare: identical }
+  3283: { page: 1746, kind: repeats, of: 1257, compare: identical }
+  3284: { page: 1750, kind: repeats, of: 1238, compare: names }
+  3285: { page: 1750, kind: repeats, of: 1263, compare: identical }
+  3286: { page: 1751, kind: repeats, of: 1264, compare: identical }
+  3287: { page: 1754, kind: repeats, of: 1238, compare: identical }
+  3288: { page: 1755, kind: repeats, of: 1239, compare: identical }
+  3289: { page: 1756, kind: repeats, of: 1240, compare: identical }
+
+'16.21':
+  3316: { page: 1795, kind: used, of: 2912, compare: differs, in: cold-store-draw, note: 'One tank here, two there.' }
+  3318: { page: 1795, kind: start, in: [cold-store-losses.theta_b1_prev, cold-store-zones.theta_b1_before], prints: 'First hour: T1(h−1) = T1(h) = Tcons_ball_z1' }
+  3319: { page: 1795, kind: start, in: [cold-store-losses.theta_b2_prev, cold-store-zones.theta_b2_before], prints: 'First hour: T2(h−1) = T2(h) = (Tcons_ball_PAC_eau_eau + Tcons_ball_PAC_CO2) / 2' }
+  3320: { page: 1795, kind: start, in: [cold-store-losses.theta_b3_prev, cold-store-losses.theta_b4_prev], prints: 'First hour, zones 3 and 4: Tz(h−1) = Tz(h) = Tcons_ball_PAC_CO2' }
+  3323: { page: 1797, kind: used, in: heat-pump-performance-table.Cnnam_COP, prints: 'Cnnam_COP(X; 8,5) = 1 + 0,02 × (X − 8,5)' }
+  3324: { page: 1798, kind: used, in: heat-pump-performance-table.Cnnam_Pabs, reading: heat-pump-performance-table.power-with-a-warmer-source, prints: 'Cnnam_Pabs(X; 8,5) = 1 + 0,01 × (X − 8,5)' }
+  3325: { page: 1799, kind: repeats, of: 1277, compare: names }
+  3326: { page: 1801, kind: used, in: heat-pump-performance-table.Cnnav_COP, prints: 'Cnnav_COP(X; 15) = 1 + 0,02 × (15 − X)' }
+  3327: { page: 1802, kind: used, in: heat-pump-performance-table.Cnnav_Pabs, prints: 'Cnnav_Pabs(X; 15) = 1 + 0,01 × (15 − X)' }

@@ -27,11 +27,11 @@ constants:
   C_pa: { unit: J/(kg*K), value: '1006', table: '55', page: 322, meaning: specific heat of air }
   pel: { unit: '1', value: '0.8', table: '55', page: 322, meaning: share of the power of a fan that heats the air }
   c_v: { unit: W*h/(m**3*K), value: '0.34', eq: 377 and 379, page: '324, 325', meaning: 'the printed 0.34, heat that warms 1 m³ of air by 1 K. The name is ours' }
-  rho_ref: { unit: kg/m**3, value: '1.2', eq: Table 21, page: 141, meaning: reference density of air at 19 °C }
-  theta_ref: { unit: degC, value: '19', eq: Table 21, page: 141, meaning: reference temperature }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
   T_0: { unit: K, value: '273', eq: 132 and 133, page: 142, meaning: the printed 273 that turns °C into kelvins }
-  M_a: { unit: g, value: '28.976', eq: Table 21, page: 141, meaning: mass of one mole of air }
-  M_w: { unit: g, value: '18', eq: Table 21, page: 141, meaning: mass of one mole of water }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
   s_per_h: { unit: s/h, value: '3600', eq: 156 and 157, page: 155, meaning: seconds in an hour }
 
 inputs:

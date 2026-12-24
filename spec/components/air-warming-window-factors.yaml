@@ -161,13 +161,13 @@ equations:
   DSw3_ap: { unit: '1', eq: '2564', page: '1414, 1415', is: "polynome(Q_ouvrant, 0, T_Sw3_m2[type_baie, 'ap'], T_Sw3_m1[type_baie, 'ap'], 0)", meaning: 'the same with the protection in place. The polynomial holds from 0 here: the straight line of the table is for a bare window' }
   U_ap_vert: { unit: W/(m**2*K), eq: '2565', page: 1416, is: U_ap_vert_base - c_v * Q_ouvrant * ETA_ap / A_parieto, meaning: 'U-value of the window with its protection in place, less the heat that the air brings back. Printed with a prime, like the results below. See the reading below-zero' }
   U_sp_vert: { unit: W/(m**2*K), eq: '2566', page: 1416, is: U_sp_vert_base - c_v * Q_ouvrant * ETA_sp / A_parieto, meaning: the same without the protection }
-  Sw2_sp_c: { unit: '1', eq: 'without a number, Sw2′sp', page: 1416, is: Sw2_sp_c_base + DSw2_sp_c, meaning: 'second part of the solar factor of the bare window, for Th-B and Th-C. See the reading season-of-the-supplements' }
-  Sw3_sp_c: { unit: '1', eq: 'without a number, Sw3′sp', page: 1416, is: Sw3_sp_c_base + DSw3_sp, meaning: third part of the same }
-  Sw2_ap_c: { unit: '1', eq: 'without a number, Sw2′ap', page: 1416, is: Sw2_ap_c_base + DSw2_ap, meaning: second part with the protection in place }
-  Sw3_ap_c: { unit: '1', eq: 'without a number, Sw3′ap', page: 1416, is: Sw3_ap_c_base + DSw3_ap, meaning: third part of the same }
-  Sw1_sp_e: { unit: '1', eq: 'without a number, Sw1e′sp', page: 1416, is: Sw1_sp_c_base, meaning: 'first part of the solar factor of the bare window, for Th-D. See the reading first-part-in-summer' }
-  Sw2_sp_e: { unit: '1', eq: 'without a number, Sw2e′sp', page: 1416, is: Sw2_sp_e_base + DSw2_sp_e, meaning: second part of the same }
-  Sw3_sp_e: { unit: '1', eq: 'without a number, Sw3e′sp', page: 1416, is: Sw3_sp_e_base + DSw3_sp, meaning: third part of the same }
+  Sw2_sp_c: { unit: '1', basis: 'without a number, Sw2′sp', page: 1416, is: Sw2_sp_c_base + DSw2_sp_c, meaning: 'second part of the solar factor of the bare window, for Th-B and Th-C. See the reading season-of-the-supplements' }
+  Sw3_sp_c: { unit: '1', basis: 'without a number, Sw3′sp', page: 1416, is: Sw3_sp_c_base + DSw3_sp, meaning: third part of the same }
+  Sw2_ap_c: { unit: '1', basis: 'without a number, Sw2′ap', page: 1416, is: Sw2_ap_c_base + DSw2_ap, meaning: second part with the protection in place }
+  Sw3_ap_c: { unit: '1', basis: 'without a number, Sw3′ap', page: 1416, is: Sw3_ap_c_base + DSw3_ap, meaning: third part of the same }
+  Sw1_sp_e: { unit: '1', basis: 'without a number, Sw1e′sp', page: 1416, is: Sw1_sp_c_base, meaning: 'first part of the solar factor of the bare window, for Th-D. See the reading first-part-in-summer' }
+  Sw2_sp_e: { unit: '1', basis: 'without a number, Sw2e′sp', page: 1416, is: Sw2_sp_e_base + DSw2_sp_e, meaning: second part of the same }
+  Sw3_sp_e: { unit: '1', basis: 'without a number, Sw3e′sp', page: 1416, is: Sw3_sp_e_base + DSw3_sp, meaning: third part of the same }
   Sw2_ap_e: { unit: '1', basis: 'As in winter. Table 346, p. 1415, has the same supplement for both', is: Sw2_ap_e_base + DSw2_ap, meaning: 'second part with the protection in place, for Th-D. See the reading protection-in-summer' }
   Sw3_ap_e: { unit: '1', basis: 'As in winter. Table 347, p. 1415, likewise', is: Sw3_ap_e_base + DSw3_ap, meaning: third part of the same }
 

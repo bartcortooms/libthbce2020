@@ -1,6 +1,6 @@
 {
  "component": "generation-totals",
- "version": "0.1.9",
+ "version": "0.1.10",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

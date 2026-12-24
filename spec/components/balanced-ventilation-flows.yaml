@@ -29,8 +29,8 @@ indexes:
   terminal: { meaning: 'an outlet or an inlet of this side in the group, with its duct' }
 
 constants:
-  Crdbnr: { unit: '1', value: '1', eq: §6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
-  h_week: { unit: h, value: '168', eq: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
+  Crdbnr: { unit: '1', value: '1', section: 6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
+  h_week: { unit: h, value: '168', eq: '403', basis: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
   s_per_h: { unit: s/h, value: '3600', eq: 419 and 420, page: 339, meaning: seconds in an hour }
   Ratsurfcond: { unit: '1', value: '0.05', table: '60', page: 340, meaning: 'm² of duct per m² of living area in a house, on each side' }
   Ratdebcond: { unit: m**2/(m**3/h), value: '0.05', table: '60', page: 340, meaning: m² of duct per m³/h in collective housing }
@@ -93,7 +93,7 @@ equations:
   q_spec_conv_base:
     unit: m**3/h
     per: terminal
-    eq: without a number, for systems that follow humidity
+    basis: 'without a number, for systems that follow humidity'
     page: 332
     is: "(h_week * Qvarep_spec - Dugd * q_spec_conv_pointe) / (h_week - Dugd) if debit_de_base == 'assessment' else q_base_hygiene"
     meaning: normal flow of the terminal. The formula is printed for the air drawn out
@@ -105,7 +105,8 @@ equations:
   q_dep: { unit: m**3/h, basis: 'Sum over the terminals. Page 331 defines the flows for each of them and for the group', is: 'sum_over(terminal, q_dep_bouche)', meaning: flow of all terminals }
   A_cond:
     unit: m**2
-    eq: 421 to 423 for a house, 424 and 425 for collective housing
+    eq: '421 to 423, 424, 425'
+    basis: '421 to 423 for a house, 424 and 425 for collective housing'
     page: '339, 340'
     is: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, abs(q_max)) * Ratdebcond)"
     meaning: 'outer area of the ducts on this side, Acond,rep or Acond,soufflé. In a house each side has the whole default area (p. 339). For collective housing see the reading ducts-in-collective-housing'

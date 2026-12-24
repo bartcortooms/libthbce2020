@@ -27,9 +27,9 @@ how_to_use: >
   (§5.6.3.2.2, pp. 149–150). That is another calculation. It wants the same dP_1 and dP_2 in all groups of a zone.
 
 constants:
-  rho_ref: { unit: kg/m**3, value: '1.2', eq: Table 21, page: 141, meaning: reference density of air at 19 °C }
-  dP_ref_1: { unit: Pa, value: '20', eq: Table 21, page: 141, meaning: 'reference pressure difference for air inlets. The other reference in the table, 4 Pa, is for leakage.' }
-  C_d: { unit: '1', value: '0.68', eq: Table 21, page: 141, meaning: discharge coefficient }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  dP_ref_1: { unit: Pa, value: '20', table: '21', page: 141, meaning: 'reference pressure difference for air inlets. The other reference in the table, 4 Pa, is for leakage.' }
+  C_d: { unit: '1', value: '0.68', table: '21', page: 141, meaning: discharge coefficient }
   k_A: { unit: h/m, value: '0.0001', eq: '141', page: 147, meaning: 'the printed factor 10⁻⁴, which turns a module in m³/h into an area in m². The pages do not explain it. It is close to 1.000609 × 10⁻⁴, the value that would make the flow at 20 Pa equal to the module. Use the printed value. See the reading unit-of-the-module.' }
   dP_10: { unit: Pa, value: '10', eq: '141', page: 147, meaning: the printed 10. The text gives it no unit. It is divided by a pressure to give a pure number. }
 
