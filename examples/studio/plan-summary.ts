@@ -30,7 +30,7 @@ export function windowsLine(name: SideName, { shape, answers }: Described) {
     area = answers[`${name}Glass` as keyof Answers] as number
   const lying = inSlopesOf(shape).filter(({ sideId }) => sideId === name),
     above = lying.reduce((sum, { widthM, heightM }) => sum + widthM * heightM, 0),
-    roof = lying.length ? L(`${lying.length} de toit, `, `${lying.length} in the roof, `) + n(above, 1) + ' m²' : ''
+    roof = lying.length ? L(`${lying.length} de toit, `, `${lying.length} in the roof, `) + n(above, 1) + '\u00a0m²' : ''
   if (roof && !count) return roof
   return count
     ? L(`${count} fenêtre${count > 1 ? 's' : ''}, `, `${count} window${count > 1 ? 's' : ''}, `) +
