@@ -63,7 +63,6 @@ comes-from:
   light-of-common-parts.p_s_mob: 'Only a comparison. It is the input of zone-schedules too, from the same table'
   setpoint-of-a-tank.theta_max_ecs: 'The highest value of the year. A link carries no maximum over the hours'
   solar-air-heating-need.Cef_ch: 'The sum of a first calculation of the whole year, per square metre'
-  solar-heat-pump-in-an-hour.i_ecs_seule: 'The opposite of Aut_ch, while the machine warms a tank. A link takes a result as it is'
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
 
 untaken:
@@ -134,7 +133,7 @@ untaken:
       demand-and-temperature-for-cooling: [theta_dist_fr, Rat_bes_fr]
       demand-of-the-heat-modules-by-service: [Rat_surf_gr]
       demand-on-a-machine-that-cools: [Rat_pngen_fr]
-      demand-on-one-of-several-heaters: [Q_dem, i_ecs_fonction]
+      demand-on-one-of-several-heaters: [Q_dem, i_ecs_seule, i_ecs_fonction]
       demand-on-shared-solar-tanks: [Q_tot, Rat_surf]
       demand-shares-of-a-generation: [Q_req_tot_sr, Rat_bes_gen_dp]
       district-network-substation: [Q_cons, Q_ss]
@@ -359,6 +358,7 @@ untaken:
       compact-unit-in-an-hour: [phi_rejet]
       extract-fan: [Cvent]
       heat-from-cold-rooms: [Q_cef_ecs]
+      heater-that-takes-turns: [i_ecs_seule]
       solar-water-heater-data: [V_ap, dtheta_reg]
       supply-fan: [Cvent]
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]

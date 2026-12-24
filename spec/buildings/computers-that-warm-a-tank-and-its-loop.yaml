@@ -47,6 +47,7 @@ left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters, emitter-cooled-by-the-ground], page: '524, 586, 587, 608, 609, 971, 986', because: 'The file does not describe the heating of the rooms, and does not say whether they are cooled. The losses of the pipes, the electricity of pumps and fans, and any cold from ground water are missing here' }
 expected:
+  - { input: exchanger-of-a-tank-heater@computers/base.Pfou_source_amont_maxi, from: without-effect, page: '813, 1149', because: 'No source limits this heater, so source_limitee is unlimited and this number does not count' }
   - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: generation-totals@generation.Q_rep_ch, from: nothing, page: '677', because: 'this generation does not heat the rooms' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }

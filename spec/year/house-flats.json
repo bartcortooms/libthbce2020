@@ -4,9 +4,9 @@
   "about": "In place of the lists in house-cep.json. generation is for what both heat pumps give together, and second for the second heat pump.",
   "house": ["emitter-on-this-network", "taps-on-this-system", "networks-of-this-group", "networks-on-this-shared-network", "systems-of-this-group", "in-this-generation", "machine-on-this-source", "borders-this-space", "part-of-this-whole", "for-the-same-whole", "not-for-solar-air", "counts-electricity", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
   "generation": ["heats-rooms", "makes-hot-water"],
-  "heating": ["heats-rooms", "makes-hot-water", "main-heater", "heater-without-a-tank", "heat-pump-without-limits"],
-  "second": ["heats-rooms", "heater-without-a-tank", "heat-pump-without-limits", "heater-before-this-one"],
-  "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "run-of-the-main-heater", "four-equal-zones", "heat-pump-without-limits", "not-in-a-cascade"],
+  "heating": ["heats-rooms", "makes-hot-water", "main-heater", "heater-without-a-tank"],
+  "second": ["heats-rooms", "heater-without-a-tank", "heater-before-this-one"],
+  "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "run-of-the-main-heater", "four-equal-zones", "not-in-a-cascade"],
   "element": []
  },
  "replaced": {
@@ -275,7 +275,7 @@
    "COR_6": ["none", "none", "none", "none", "none", "none", "none"]
   },
   "tank-temperature-at-the-exchanger": {"z_ech": 1, "hrel_ech": 0.3},
-  "exchanger-of-a-tank-heater": {"Type_Raccordement_Base": "exchanger", "origine_UA_hx": "unknown", "R_dim": 1, "UA_hx_saisi": 0, "V_tot": 400},
+  "exchanger-of-a-tank-heater": {"Type_Raccordement_Base": "exchanger", "origine_UA_hx": "unknown", "R_dim": 1, "UA_hx_saisi": 0, "V_tot": 400, "source_limitee": "unlimited", "Pfou_source_amont_maxi": 0},
   "heat-pump-at-full-load": {
    "N_amont": 5,
    "Val_theta_aval": [5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0],

@@ -1,6 +1,6 @@
 id: zone-air-balance
 title: The pressure inside a zone and the air it drives through leaks and inlets
-version: 0.1.7
+version: 0.1.8
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -155,6 +155,7 @@ functions:
 equations:
   rho_ext: { unit: kg/m**3, eq: '131', page: 142, is: 'rho_moist(theta_ext, we)', meaning: density of the outdoor air }
   rho_int: { unit: kg/m**3, per: group, eq: '132', page: 142, is: 'rho_moist(theta_i_fin, omega_i_fin)', meaning: 'density of the air in the group, from the previous hour. Table 21 (p. 139) also lists it as an output' }
+  T_neuf_EA: { unit: degC, per: group, basis: 'The two lines on T_AN above Eq. 134, printed without a number', page: 142, is: T_AN, meaning: 'temperature of the air that comes in through the inlets, handed on to the heat balance of the group with q_m_neuf_EA. It is T_AN again. The name is ours. See the reading air-from-a-buffer-space of air-entering-a-group' }
   rho_AN: { unit: kg/m**3, per: group, eq: '134', page: 142, is: 'rho_moist(T_AN, we)', meaning: density of the air that enters through the inlets }
 
   rho_ext_m: { unit: kg/m**3, eq: '161', page: 156, is: rho_ext, meaning: 'density that turns a volume of outdoor air into a mass. The three names in _m are ours. See the reading dry-or-moist-air' }
@@ -307,7 +308,7 @@ equations:
     { unit: m**3/h, per: group, basis: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (min(q_v_EA_vb, 0) + min(q_v_EA_sb, 0) + min(q_v_EA_vh, 0) + min(q_v_EA_sh, 0))',
       meaning: 'volume that leaves through the inlets, negative' }
 
-outputs: [P_ib, q_m_def, q_m_EA, q_m_hall, q_m_neuf_EA, q_m_neuf_def, q_m_neuf, q_m_traversant, Q_v_def_entr, Q_v_def_sort, Q_v_EA_entr, Q_v_EA_sort, H_v_def, rho_int]
+outputs: [P_ib, q_m_def, q_m_EA, q_m_hall, q_m_neuf_EA, T_neuf_EA, q_m_neuf_def, q_m_neuf, q_m_traversant, Q_v_def_entr, Q_v_def_sort, Q_v_EA_entr, Q_v_EA_sort, H_v_def, rho_int]
 
 readings:
   density-by-direction:
@@ -670,7 +671,7 @@ properties:
     zero: rho_int * (M_w + omega_i_fin * M_a) * (T_0 + theta_i_fin) - (1 + omega_i_fin) * M_w * rho_ref * (T_0 + theta_ref)
   - name: the same for the air that reaches the inlets, which holds the water of the outdoor air
     per: group
-    zero: rho_AN * (T_0 + T_AN) - rho_ext * (T_0 + theta_ext)
+    zero: rho_AN * (T_0 + T_neuf_EA) - rho_ext * (T_0 + theta_ext)
   - name: between two heights the pressure difference changes with the weight of the air (hydrostatics)
     per: group
     zero: dP_vb - dP_vh - g_n * (z_h - z_b) * (rho_ext - rho_int)

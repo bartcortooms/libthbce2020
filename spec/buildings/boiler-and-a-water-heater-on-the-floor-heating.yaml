@@ -35,7 +35,7 @@ things:
   pump:
     is: 'the heat pump of sheet 16.12, the only heater of the tank'
     part_of: tank
-    words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade, on-the-return-of-the-heating]
+    words: [makes-hot-water, main-heater, not-in-a-cascade, on-the-return-of-the-heating]
     runs: { water-heater-on-heating-water-source: all, ground-temperature-of-the-month: all, water-heater-on-heating-water-performance-table: all, water-heater-on-heating-water-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], water-heater-on-heating-water-effect-on-the-rooms: all, electricity-of-one-machine: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
 
 has_none:

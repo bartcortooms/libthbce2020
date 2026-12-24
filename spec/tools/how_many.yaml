@@ -8,7 +8,7 @@ machine:
     compact-unit-in-an-hour: [Pabs_pc, Pfou_pc_brut, W_aux_0]
     demand-on-a-machine-that-cools: [P_ngen_fr]
     demand-on-one-of-several-heaters: [P_ngen]
-    exchanger-of-a-tank-heater: [P_max]
+    exchanger-of-a-tank-heater: [P_max, Pfou_source_amont_maxi]
     gas-absorption-heat-pump-in-an-hour: [Pgazcons_pc, Paux_pc, Pfou_pc_brut, Paux0, Pertes40]
     gas-engine-heat-pump-in-an-hour: [Pfou_pc, Paux_uext_pc, Paux_uint_pc, Paux0]
     gas-water-heater: [Q_P0prev_1, Q_po_30, Q_P0prev]

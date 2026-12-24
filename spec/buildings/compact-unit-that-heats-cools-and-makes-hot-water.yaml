@@ -33,7 +33,7 @@ things:
     is: 'the two heat pumps of the unit as one machine (sheet 16.19): it serves the rooms at once and is the main heater of the tank'
     part_of: tank
     with: [unit]
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits]
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { heat-pump-air-source: all, compact-unit-air-for-hot-water: all, heat-pump-at-full-load: [heating, cooling, hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], compact-unit-in-an-hour: all, demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating] }
   element:
@@ -65,6 +65,7 @@ left_out:
   - { components: [group-windows], page: '307', because: 'the windows with their blinds are not described. The sun through them would come on top' }
 
 expected:
+  - { input: exchanger-of-a-tank-heater@pump/base.Pfou_source_amont_maxi, from: without-effect, page: '813, 1149, 1743', because: 'The sheet of the unit adds outdoor air to the stale air and gives no limit for their heat (p. 1743), so source_limitee is unlimited and this number does not count' }
   - { input: balanced-ventilation-with-a-heat-pump@unit.Q_sys_fr, from: cooling-need-with-drying@group.Q_sys_fr_tot_em, page: '529, 1710', because: 'the cold of the rooms, with that which dries the air (Eq. 828), before the unit calculates it again' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap, tank-totals@tank.Q_cef_3_engen], page: '1389, 1390', because: 'one generation, one group, electricity only' }
   - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: balanced-ventilation-with-a-heat-pump@unit.W_aux_v_gr_recalcule, page: '1390, 1713, 1722, 1725', because: 'replaces the first pass, do not add both' }

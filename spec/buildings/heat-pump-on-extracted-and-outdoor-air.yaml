@@ -32,7 +32,7 @@ things:
     is: 'the heat pump: it serves the rooms at once and is the only heater of the tank'
     part_of: tank
     with: [ventilation]
-    words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
+    words: [heats-rooms, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { extract-air-heat-pump-performance-table: [heating, hot-water], extract-air-heat-pump-source: all, extract-air-heat-pump-at-full-load: [heating, hot-water], extract-air-heat-pump-part-load-data: all, heat-pump-hot-water-before-heating: all, demand-on-one-of-several-heaters: [heating], heat-pump-in-an-hour: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
 

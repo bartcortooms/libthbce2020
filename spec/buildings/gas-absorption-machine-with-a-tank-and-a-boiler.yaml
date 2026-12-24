@@ -26,7 +26,7 @@ things:
   machine:
     is: 'the gas absorption heat pump: the first heater for the rooms and the only heater of the tank'
     part_of: tank
-    words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
+    words: [heats-rooms, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { heat-pump-air-source: all, gas-absorption-heat-pump-at-full-load: [heating, hot-water], gas-absorption-heat-pump-in-an-hour: [heating, hot-water], demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   boiler:
@@ -55,6 +55,7 @@ left_out:
   - { components: [losses-of-the-shared-heating-pipes], page: '595, 608, 609', because: 'the block counts as one group and the file gives all pipes to that group. Shared pipes would add losses and a pump' }
 
 expected:
+  - { input: exchanger-of-a-tank-heater@machine/base.Pfou_source_amont_maxi, from: without-effect, page: '813, 1149', because: 'No source limits this heater, so source_limitee is unlimited and this number does not count' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals@tank.Q_cef_3_engen], zero: [generation-totals@generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_1_engen], page: '687-688, 948-949, 1389', because: 'Electricity per service comes from the totals of the generation (Eq. 1056-1057). Gas for heating is that of the machine and the boiler, gas for hot water is what the tank reports for the machine. Taking the gas of the machine itself as well would count it twice.' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], page: '1390-1394', because: 'Eq. 2517-2518 and 2535: each use apart, and no total beside them. Nothing cools, so that use is 0.' }
   - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: '1393', because: 'Empty list. Eq. 2525 needs the other buildings of the project, and there is only this one.' }
@@ -105,7 +106,7 @@ expected:
   - { input: gas-absorption-heat-pump-in-an-hour@machine/hot-water.en_service, from: [tank-thermostat@tank.en_service], page: '667, 1109, 1160', because: 'For the tank the heater is driven by the tank and not by the heating season.' }
   - { input: gas-absorption-heat-pump-in-an-hour@machine/heating.R_puis_dispo, from: [demand-on-one-of-several-heaters@machine/heating.R_pui_dispo], page: '667, 680', because: 'One less the time that the machine needed for the tank.' }
   - { input: gas-absorption-heat-pump-in-an-hour@machine/hot-water.R_puis_dispo, from: nothing, page: '667, 678', because: '1: hot water comes first and has the whole hour.' }
-  - { input: gas-absorption-heat-pump-in-an-hour@machine/heating|hot-water.i_ecs_seule, from: nothing, page: '678, 687', because: 'The pages set this mark to 1 while Aut_ch of the generation is 0, because the machine also heats the rooms (p. 678). Our links for it hold only for a heater without a tank, so here it is entered by hand: 1 less Aut_ch of season-of-a-generation, in every hour' }
+  - { input: gas-absorption-heat-pump-in-an-hour@machine/heating|hot-water.Aut_ch, from: season-of-a-generation@generation.Aut_ch, page: '675', because: 'The machine makes hot water all year and also heats the rooms. While its generation is outside the heating season it can make hot water only, and iecs_seule is 1 (p. 675). In the run heating it has no effect' }
   - { input: demand-on-one-of-several-heaters@machine/heating.R_fonctecs, from: [gas-absorption-heat-pump-in-an-hour@machine/hot-water.tau_charge], page: '667, 673, 886', because: 'Part of the hour at full power for the tank. With the whole hour free it is the load in the run for hot water (Eq. 1348).' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, zero: [combustion-boiler@boiler.R_fonctecs], page: '680, 704', because: '0: the boiler makes no hot water (note under Eq. 1084).' }
   - { input: source-electricity-by-use@machine.Aut_fr, from: nothing, page: '554, 687', because: 'Nothing cools, so it is 0 all year (Eq. 839)' }

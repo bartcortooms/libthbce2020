@@ -10,7 +10,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
 | Contradictions | Two places in the text disagree | 1022 |
-| Gaps | The text does not say what to do, or leaves something undefined | 809 |
+| Gaps | The text does not say what to do, or leaves something undefined | 811 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 920 |
 
 ## Errors
@@ -14760,12 +14760,23 @@ In 2012: The same order (p. 993), and no word on this question.
 
 Status: No official answer known.
 
-### Does P_max contain the limits of the machine, those of its temperatures and that of the extracted air?
+### Do several equal machines on one tank share one exchanger, or has each its own?
 
-[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `limits-of-the-machine` · Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `exchanger-of-several-machines` · UAhx beside Pmax and Rdim in Eq. 1496 of 2012, p. 990
 
-- `with-the-limits` **(chosen)**: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech. The machine of extract-air-heat-pump-at-full-load has no limit of the air.
-- `without-the-limits`: No. P_max is always Pfou_pc_brut.
+- `one-for-all` **(chosen)**: One for all, as the formula stands. All their heat passes through UA_hx.
+- `one-for-each`: Each its own, with the coefficient UA_hx. The rise is that of the heat of one machine.
+
+In 2012: The formula as we use it (Eq. 1496, p. 990).
+
+Status: No official answer known.
+
+### Do the limits of the machine count in the greatest power, that of its source and those of its temperatures?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `limits-of-the-machine` · Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814, and Pfousource_amont_maxi, p. 1634
+
+- `with-the-limits` **(chosen)**: Yes, that of the source. With extracted air or waste water the greatest power is the smaller of P_max and Pfou_source_amont_maxi.
+- `without-the-limits`: No. It is always P_max.
 
 Status: No official answer known.
 
@@ -16001,6 +16012,15 @@ Status: No official answer known.
 
 - `as-usual` **(chosen)**: No. They are calculated like any others, with solar-panels.
 - `more`: Yes. The sheet gives no formula for it.
+
+Status: No official answer known.
+
+### Does the heat still missing for the hot water include what the tank asks above the setpoint of the machine?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `demand-above-the-setpoint` · Qrest_act = Qreq_act in the two boxes for a machine that stands still, p. 1558, after the reduction to Tcons
+
+- `up-to-the-setpoint` **(chosen)**: No. It is the part up to the setpoint of the machine, less what was given.
+- `all-that-was-asked`: Yes. It is what was asked less what was given, as for the heating (p. 1559).
 
 Status: No official answer known.
 

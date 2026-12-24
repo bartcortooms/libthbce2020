@@ -1,6 +1,6 @@
 id: solar-heat-pump-in-an-hour
 title: Heat and electricity of a heat pump on solar collectors in one hour
-version: 0.1.1
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -25,8 +25,8 @@ inputs:
   service: { unit: choice, one_of: [hot-water, heating], meaning: 'what the run is for. It has the name of the run' }
   Fonct_systeme: { unit: choice, one_of: [one-use, both], meaning: 'whether the machine serves one use, or hot water and heating (printed 1). The sheet prints no number for the first. The words are ours' }
   Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, exchanger-of-a-tank-heater], take: one, serves: { demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank }, meaning: 'heat asked of all machines together in this hour. For hot water it is what the thermostat of the tank asks, up to 55 °C' }
-  en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, tank-thermostat], take: one, serves: { heater-that-takes-turns.appel: heating, demand-on-one-of-several-heaters.appel: heating, tank-thermostat: hot-water }, run: { heater-that-takes-turns: heating, demand-on-one-of-several-heaters: heating }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank }, meaning: '1 if the machine is in service for this use in this hour, and 0 outside the heating season for the rooms. For hot water it is 1 in every hour. See the reading heating-outside-the-season' }
-  i_ecs_seule: { unit: '1', meaning: '1 if the machine can only make hot water in this hour, because it is outside the heating season, printed idECS_seul. 0 in the season, also in an hour in which the rooms ask for nothing. No effect with one-use or in the run heating, for example 0. No result gives it, because this machine warms a tank: enter 1 while Aut_ch of season-of-a-generation is 0, and 0 otherwise (p. 675)' }
+  en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, tank-thermostat], take: one, serves: { heater-that-takes-turns.appel: heating, demand-on-one-of-several-heaters.appel: heating, tank-thermostat: hot-water }, run: { heater-that-takes-turns: heating, demand-on-one-of-several-heaters: heating }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank }, meaning: '1 if the machine is in service for this use in this hour, and 0 outside the heating season for the rooms. For hot water it is 1 in every hour, because the machine warms a tank: see the reading days-without-hot-water of tank-thermostat. See the reading heating-outside-the-season' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, otherwise 0. No effect with one-use or in the run heating' }
   R_puis_dispo: { unit: '1', from: solar-heat-pump-in-an-hour.R_puis_reste, run: hot-water, serves: { solar-heat-pump-in-an-hour.R_puis_reste: heating }, only_with: makes-hot-water, meaning: 'part of the hour that hot water leaves for the rooms, printed Rpuis_dispo. 1 for a machine that only heats rooms. No effect in the run hot-water, for example 1' }
   R_dim: { unit: '1', meaning: 'number of equal machines (Table 382, p. 1546)' }
   IMOIS: { unit: '1', from: legal-time, meaning: 'month of the calendar, 1 to 12. No effect for heating' }
@@ -51,6 +51,7 @@ runs:
   heating: { page: '1559, 1564', meaning: 'for the rooms, step 3. For a machine that also makes hot water it comes after the run hot-water, in every hour of the year' }
 
 equations:
+  i_ecs_seule: { unit: '1', basis: 'Lines printed without a number, before the call of the machine for hot water', page: '675, 678', is: 1 if Aut_ch == 0 else 0, meaning: '1 if a machine for both uses can only make hot water in this hour, printed idECS_seul on p. 1558. It is 0 in the season, also in an hour in which the rooms ask for nothing. With one-use it has no effect' }
   theta_cons: { unit: degC, page: 1557, basis: 'Table of setpoints without a number', is: Tcons_ete if IMOIS >= mois_ete_1 and IMOIS <= mois_ete_2 else Tcons_hiver, meaning: 'setpoint of the hot water in this month, printed Tcons(IMOIS)' }
   Q_req_Tcons:
     unit: Wh
@@ -79,7 +80,7 @@ equations:
   COP_LR: { unit: '1', page: '1558, 1559', basis: 'Flowcharts, steps 2 and 3', is: Pfou_LR / Pabs_LR if Pfou_LR > 0 else 0, meaning: COP of this hour }
   Q_cons: { unit: Wh, page: '1558, 1559', basis: 'Boxes of results', is: R_dim * Pabs_LR * one_hour, meaning: 'electricity of all machines for this use, without the two pumps. It is also printed as Qcef(3;50) for hot water and Qcef(1;50) for heating' }
   Q_fou: { unit: Wh, page: '1558, 1559', basis: 'Boxes of results', is: R_dim * Pfou_LR * one_hour, meaning: 'heat that all machines give. Page 1558 also calls it Pmax' }
-  Q_rest: { unit: Wh, page: 1559, basis: 'Box of results of step 3', is: Q_req - Q_fou, meaning: 'heat that is still missing: for the rooms it goes to the next heater. For hot water nothing uses it, because the tank keeps its own rest' }
+  Q_rest: { unit: Wh, page: '1558, 1559', basis: 'Box of results of step 3, and for hot water our reading demand-above-the-setpoint', is: Q_req_Tcons - Q_fou, meaning: 'heat that is still missing: for the rooms it goes to the next heater. For hot water it is that up to the setpoint of the machine, and nothing uses it, because the tank keeps its own rest' }
   tau_charge: { unit: '1', page: '1558, 1559', basis: 'Boxes of results', is: LR, meaning: 'load, printed Tcharge' }
   R_puis_reste: { unit: '1', page: 1558, basis: 'Box of results of step 2', is: 1 - LR, meaning: 'part of the hour that is left after this run, printed Rpuis_dispo. Use only that of the run hot-water' }
   phi_sout: { unit: W, page: '1558, 1559', basis: 'Boxes of results', is: 'R_dim * max(0, Pfou_LR - Pabs_LR)', meaning: 'heat that all machines take from the loop, printed Φrejet. Above 0, unlike phi_rejet of the other heat pumps' }
@@ -90,6 +91,23 @@ equations:
 outputs: [Q_cons, Q_fou, Q_rest, COP_LR, tau_charge, R_puis_reste, phi_sout, W_aux_pro, Q_elec, theta_sortie_PAC]
 
 readings:
+  demand-above-the-setpoint:
+    kind: gap
+    question: Does the heat still missing for the hot water include what the tank asks above the setpoint of the machine?
+    where: 'Qrest_act = Qreq_act in the two boxes for a machine that stands still, p. 1558, after the reduction to Tcons'
+    options:
+      up-to-the-setpoint:
+        says: 'No. It is the part up to the setpoint of the machine, less what was given.'
+      all-that-was-asked:
+        says: 'Yes. It is what was asked less what was given, as for the heating (p. 1559).'
+        sets:
+          Q_rest: Q_req - Q_fou
+    chosen: up-to-the-setpoint
+    because: >
+      For a machine that stands still the page prints it, and there Qreq_act is the demand after the reduction. For a machine that runs it prints nothing, and we go on in the same way, as Eq. 1296 (p. 814) does for other heat pumps. Two judges who saw only the pages chose this for both cases.
+      Against it, heat above the setpoint is missing too, and a backup has to give it (p. 1542). If 3000 Wh are asked, 1500 Wh of them up to the setpoint, and the source is too cold, 1500 Wh are missing here and 3000 Wh with the other option.
+      It changes this result only. The tank does not use it: it finds its own rest from its temperatures.
+    status: No official answer known.
   compressor-that-slows-down:
     kind: gap
     question: What changes for a machine whose compressor can slow down?
@@ -229,7 +247,7 @@ readings:
           Pcomp_pc: Pabs_pc - W_aux_0
     chosen: the-part-of-this-use
     because: >
-      Three flowcharts print it so. The machine at full load uses all of its power at rest, so taking off less leaves a compressor that is a little too strong, and that part is counted twice while it runs. The error is at most a quarter of the power at rest, and 0 if one use takes the whole hour. Page 1575 and the general sheet (Eq. 1300, p. 816) take off all of it.
+      Three flowcharts print it so. The machine at full load uses all of its power at rest, so taking off less leaves a compressor that is a little too strong, and that part is counted twice while it runs. The error is at most a quarter of the power at rest for each use, so at most half in an hour with both, and 0 if one use takes the whole hour. Page 1575 and the general sheet (Eq. 1300, p. 816) take off all of it.
     status: No official answer known.
     doubt:
       level: medium
@@ -295,7 +313,7 @@ readings:
 domain:
   - { require: Q_req >= 0, because: a machine that heats is asked for heat }
   - { require: en_service == 0 or en_service == 1, because: it is an indicator }
-  - { require: i_ecs_seule == 0 or i_ecs_seule == 1, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
   - { require: en_service == 1 or Q_req == 0, because: nothing is asked of a machine that is not in service }
   - { require: theta_min_am <= theta_max_am, because: 'between them lie the temperatures at which the machine may work' }
   - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1546)' }
@@ -309,8 +327,8 @@ domain:
   - { require: C_boucle > 0, because: 'liquid runs in the loop (Eq. 2892)' }
 
 properties:
-  - name: what is asked is given or still missing
-    true: Q_fou + Q_rest == Q_req and Q_rest >= 0
+  - name: what is asked, for hot water up to the setpoint, is given or still missing
+    true: Q_fou + Q_rest == Q_req_Tcons and Q_rest >= 0
   - name: no more is given than the machine can give in its part of the hour
     true: Q_fou <= part * Pfou_pc_brut * R_dim * one_hour
   - name: 'below the full setpoint hot water gets the part of the demand up to it, at most'

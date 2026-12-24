@@ -32,7 +32,7 @@ things:
   pump:
     is: 'the heat pump: the backup of the tank, with the electric element that helps it there, and the only heater of the rooms'
     part_of: tank
-    words: [heats-rooms, makes-hot-water, main-heater, backup-heater, heat-pump-without-limits]
+    words: [heats-rooms, makes-hot-water, main-heater, backup-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { heat-pump-air-source: all, heat-pump-at-full-load: [heating, hot-water], heat-pump-hot-water-before-heating: all, element-beside-a-backup-heat-pump: all, heat-pump-in-an-hour: [heating], demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [backup], tank-temperature-at-the-exchanger: [backup], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
 

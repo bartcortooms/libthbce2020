@@ -42,6 +42,7 @@ has_none:
   - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
 
 expected:
+  - { input: exchanger-of-a-tank-heater@boiler/base.Pfou_source_amont_maxi, from: without-effect, page: '813, 1149', because: 'No source limits this heater, so source_limitee is unlimited and this number does not count' }
   - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: '656, 668' }
   - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081' }
   - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '677, 680', because: 'without effect: the heating season decides for heating' }

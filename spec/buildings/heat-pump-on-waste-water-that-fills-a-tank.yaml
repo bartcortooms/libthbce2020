@@ -35,7 +35,7 @@ things:
   pump:
     is: 'the heat pumps on waste water, the only heaters of the tanks'
     part_of: tank
-    words: [makes-hot-water, main-heater, heat-pump-without-limits, in-a-cascade]
+    words: [makes-hot-water, main-heater, in-a-cascade]
     runs: { waste-water-heat-pump-performance-table: all, waste-water-heat-pump-limit: all, waste-water-heat-pump-pump: all, heat-pump-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], electricity-of-one-machine: all }
   waste:
     is: 'the tank of waste water in the cellar, whose level goes up and down too'

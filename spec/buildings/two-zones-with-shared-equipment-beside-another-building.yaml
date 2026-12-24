@@ -13,7 +13,7 @@ things:
     words: []
     runs: { energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, own-electricity-of-a-building: all }
   neighbour-group:
-    is: 'the rooms of the neighbour, which the machine for heat and electricity of the first boiler room also serves'
+    is: 'the rooms of the neighbour, which the machine for heat and electricity of the block also serves'
     part_of: neighbour
     words: []
     runs: { electricity-of-a-generation-by-group: all }
@@ -22,6 +22,12 @@ things:
     part_of: neighbour
     words: [heats-rooms, makes-hot-water, burns-wood]
     runs: { cogeneration-unit: all }
+  neighbour-electricity:
+    is: 'the part of the rooms of the neighbour, here all of it, in the electricity of that machine'
+    part_of: neighbour-group
+    with: [neighbour-machine]
+    words: []
+    runs: { electricity-of-a-generation-by-group: all }
   flats:
     is: 'the zone with the flats'
     part_of: building
@@ -223,7 +229,7 @@ things:
     runs: { yearly-production-of-a-generation: [group, generation] }
 
 expected:
-  - { input: energy-use-of-a-zone-or-building@flats.Q_cef_gen_gr, from: [generation-totals@first-boiler-room.Q_cef_gen_1_50, generation-totals@first-boiler-room.Q_cef_gen_3_50, wood-stove@stove.Q_cef_1_40], page: '743, 1389, 1390', because: 'A zone adds up what the generations of its own groups use, here the first boiler room with its stove. This file only tests lists. It leaves out the shares of the flats in the machine for heat and electricity (gas and auxiliaries, Eq. 1224) and in the heat pumps, which would come here too. Nothing here cools' }
+  - { input: energy-use-of-a-zone-or-building@flats.Q_cef_gen_gr, from: [generation-totals@first-boiler-room.Q_cef_gen_1_50, generation-totals@first-boiler-room.Q_cef_gen_3_50, wood-stove@stove.Q_cef_1_40], page: '743, 1389, 1390', because: 'A zone adds up what the generations of its own groups use, here the first boiler room with its stove. What is lost: the gas and the auxiliaries of the machine for heat and electricity (Eq. 1224) and the electricity of the heat pumps, of which the flats would bear a share, so what the flats use is too low. Each boiler room also counts for one zone only here, although its shared network reaches the other. This file only tests lists. Nothing here cools' }
   - { input: energy-use-of-a-zone-or-building@offices.Q_cef_gen_gr, from: [generation-totals@second-boiler-room.Q_cef_gen_1_50, generation-totals@second-boiler-room.Q_cef_gen_3_50, wood-stove@offices-stove.Q_cef_1_40], page: '1389, 1390' }
   - { input: energy-use-of-a-zone-or-building@flats.W_ecl, from: artificial-lighting@flats-group.C_ECL_GR, page: '1391, 1392' }
   - { input: energy-use-of-a-zone-or-building@offices.W_vent_loc_tot, from: fans-of-the-emitters@offices-group.W_vent_loc_tot, page: '1390, 1391', because: 'Eq. 2504 adds the local fans of the emitters to the electricity for ventilation of the group. Eq. 2511 adds the groups of the zone' }
@@ -248,7 +254,8 @@ expected:
     page: '1392, 1394'
     because: 'Eq. 2517 already adds the zones for each use of the building, so the uses of the zones are not items too. The plug loads come on top (Eq. 2519)'
   - { input: own-electricity-of-a-building@building.Q_ef_prelec, from: [electricity-of-a-generation-by-group@flats-group.Q_ef_prelec, electricity-of-a-generation-by-group@offices-group.Q_ef_prelec], page: '947, 1392', because: 'The electricity made for a building is the sum over its zones and their groups, here the group of the flats and the group of the offices (Eqs. 2520 to 2522). The part of the neighbour''s group belongs to the other building' }
-  - { input: own-electricity-of-a-building@neighbour.Q_ef_prelec, from: electricity-of-a-generation-by-group@neighbour-group.Q_ef_prelec, page: '947, 1392', because: 'The electricity made for a building is the sum over its own groups (Eqs. 2520 to 2522). This file, which tests lists, gives only the part of the group of the neighbour in the machine of the first boiler room. It leaves out the electricity of the machine that the neighbour has of its own, which Eq. 2520 would add' }
+  - { input: own-electricity-of-a-building@neighbour.Q_ef_prelec, from: [electricity-of-a-generation-by-group@neighbour-group.Q_ef_prelec, electricity-of-a-generation-by-group@neighbour-electricity.Q_ef_prelec], page: '947, 1392', because: 'Eq. 2520 adds the electricity of every generation that serves the group: its part in the machine of the block, and the machine that the neighbour has of its own. The building adds its groups (Eqs. 2521 and 2522), here one' }
+  - { input: electricity-of-a-generation-by-group@neighbour-electricity.Q_prelec, from: cogeneration-unit@neighbour-machine.Q_prelec, page: '688, 950', because: 'only the own machine of the neighbour (Eq. 1058). Its part in the machine of the block is a run of its own' }
   - { input: own-electricity-by-month@building.Cef_tot_comb, from: [cogeneration-unit@machine-for-both.Q_cef_1_engen, cogeneration-unit@machine-for-both.Q_cef_3_engen], page: 1395, because: 'the machines of this building' }
   - input: cep-of-a-building@building.Q_imp
     from: [own-electricity-of-a-building@building.W_elec_IMP, energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau]
