@@ -503,6 +503,40 @@ A quick way to the rules of step 6: leave `given` empty and run `join.py NAME --
 python3 -m unittest discover -s spec/tools -p test_joins.py
 ```
 
+### A block of flats with one boiler room
+
+[`block-of-flats-with-a-shared-boiler`](year/buildings/block-of-flats-with-a-shared-boiler.yaml) is one zone with two groups: flats that air can cross, and flats that it cannot. One gas boiler heats all rooms and one tank for hot water. The Bbio is 52.3, the DH 465 and 784, one for each group, and the Cep 108.6. All values are invented, the timetables too. Two programs, the second written without the results, agree to 1e-8: on all results of nine hours, on the results of the three years, and on the temperature, humidity and heating of both groups in every hour.
+
+**The groups meet at five places,** and there the order counts: the air of the zone and the hall, the shared heating pipes, the loop for hot water, the boiler room, and the shares of its energy. In between, each group is calculated by itself. In about half of the hours the first group gives air to the hall, in the others the second one does. The group that gives comes first, so the order changes from hour to hour.
+
+**Compare these sums over the year:**
+
+| One side | Other side | Difference |
+| --- | --- | --- |
+| Air through the leaks, inlets and outlets of a group, and from the hall | 0 | none |
+| Heat that both groups ask, with the losses of the shared pipes | Heat of the boiler for the rooms | none |
+| Hot water that both groups ask, with the losses of the loop | What the tank gives | none |
+| Heat of the boiler for the tank | What the tank gives and loses | 3 kWh |
+| Energy of the boiler room that counts | Shares of both groups | none |
+| Gas that the boiler burns | Gas that counts | 561 kWh |
+
+The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, in the 888 hours of a restart. In such an hour the boiler works for the hot water only, and nothing of its heating counts (p. 670). The heat is asked again later, this gas is not.
+
+**What changes the results without a warning:**
+
+| Mistake | Effect |
+| --- | --- |
+| The air of the hall is left out as a flow into the group that takes it, in the Bbio too | Bbio +2.6, DH −2 and +29, Cep +0.9 |
+| The first group always comes first, and the hall has the air of the hour before | Bbio +0.1, DH −0.2 and +0.9, Cep +0.1 |
+| 1000 W in the trial runs for both groups. They need 10 W/m² of their own area, here 3000 and 1800 W | Bbio +3.6, Cep +3.0 |
+| Each group gets the losses of the whole hot water loop, not its share by area | DH +10 and +30, Cep −0.6 |
+| The draws 2 to 4 start from the tank of the hour before | Cep +0.2, and hot water is missing in 8005 hours, not in 1 |
+| The boiler also gets the demand of the rooms in the hours of a restart | Cep the same, but the boiler burns 46704 kWh and not 34610 |
+| The people of the whole zone, which `N_adeq` already counts, are added up again over the two groups for the lift | Cep +0.3 |
+| The summer comfort with `weather.json` alone, without the hot spell | DH 14 and 74 |
+
+**People must move about in the timetables.** With `p_mob` 0 in every hour, as in `scenarios.json`, the light of the halls is 0 without a warning. Here it takes 5.3 kWh/m² of electricity. The lift refuses to calculate: its use in the year would be 0.
+
 ## What a builder still has to decide
 
 No field of the components says this. For the invented house this page or the data do.
