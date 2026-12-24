@@ -21,7 +21,7 @@ things:
     is: 'the generation of heat, cold and hot water'
     part_of: building
     with: [unit]
-    words: [heats-rooms, cools-rooms, makes-hot-water, not-in-a-cascade]
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, not-in-a-cascade]
     words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-and-temperature-for-cooling: all, heat-of-several-heaters: [heating] }
   tank:
@@ -33,7 +33,7 @@ things:
     is: 'the two heat pumps of the unit as one machine (sheet 16.19): it serves the rooms at once and is the main heater of the tank'
     part_of: tank
     with: [unit]
-    words: [heats-rooms, cools-rooms, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
     words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
     runs: { heat-pump-air-source: all, compact-unit-air-for-hot-water: all, heat-pump-at-full-load: [heating, cooling, hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], compact-unit-in-an-hour: all, demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating] }
   element:

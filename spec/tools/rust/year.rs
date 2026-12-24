@@ -131,7 +131,6 @@ impl Year {
         if run.shared() { w.members.insert("generator", PUMPS.to_vec()); }
         if run.stove() {
             w.members.extend([("dp", FIRES.to_vec()), ("field", vec![ROOF[1]])]);
-            w.beside.push([ROOF[0], HOT]);
         }
         w.own.extend([("theta_op_1", 9), ("theta_op_2", 9)]);
         w.first.extend([("theta_i_first", 19.0), ("theta_mq_first", 18.0), ("theta_op_first", 19.0)]);   // omega_i_first is we of hour 1, see below
@@ -151,7 +150,7 @@ impl Year {
         w.run("weekly-occupied-hours", "", vec![("p_s_occ", V(f.tables["p_s_occ"].concat()))])?;
         w.run("reference-area", "", vec![])?;
         if run != Run::Bbio {
-            if !w.chosen("heating-and-cooling-need", "emitter-in-summer-comfort", "as-in-bbio") { for g in &groups { let given = if run.stove() { shares(w)? } else { vec![] }; w.run("equivalent-emitter-of-a-group", g, given)?; } }
+            if !w.chosen("heating-and-cooling-need", "emitter-in-summer-comfort", "as-in-bbio") { for g in &groups { if run.stove() { w.run("emitter-shares-with-a-stove", "", vec![])?; } w.run("equivalent-emitter-of-a-group", g, vec![])?; } }
             for g in &groups { w.run("hot-water-taps", g, vec![])?; }
         }
         if run.stove() { for c in ["setpoint-of-a-backup", "passes-of-a-tank"] { w.run(c, HOT, vec![])?; } } else if run.systems() { w.run("setpoint-of-a-tank", HOT, vec![])?; }
@@ -512,36 +511,12 @@ fn last_zones(w: &mut World) -> Go<()> {
 }
 fn tidy(w: &mut World, k: &str) { let x = small(w.get(k)); w.set(k, x) }
 
-/// The shares of the emitters. The links offer the share of every part of the house once, and the text of the component says which goes with which emitter.
-fn shares(w: &mut World) -> Go<Vec<(&'static str, Val)>> {
-    w.run("emitter-shares-with-a-stove", "", vec![])?;
-    let (mut area, mut heat) = (vec![], vec![]);
-    for (room, s) in emitters(w) {
-        let share = |k: String| w.has(&k).then(|| w.get(&k));
-        area.push(share(format!("emitter-shares-with-a-stove.Rat_s_{room}")).unwrap());
-        // alone in its rooms it does everything
-        heat.push(share(format!("emitter-shares-with-a-stove.Rat_t_{}_{room}", if s == FIRES[0] { "poele" } else { "autre" })).unwrap_or(1.0));
-    }
-    Ok(vec![("Rat_s_ch", V(area)), ("Rat_t_ch", V(heat))])
-}
-/// The rooms and the generation of each emitter.
-fn emitters(w: &World) -> Vec<(&'static str, &'static str)> {
-    match (w.data("emitters.rooms"), w.data("emitters.generation")) { (Some(Ws(a)), Some(Ws(b))) => a.iter().copied().zip(b.iter().copied()).collect(), _ => vec![] }
-}
-
 /// Fan, stove, electric radiators, a tank with sun and an element, panels and the electricity of one hour. Nothing has pipes for heating.
 fn stove(w: &mut World) -> Go<()> {
-    let owners = emitters(w);
-    // the emitters of one network. The fields would add up all emitters of the group
-    let own = |w: &World, k: &str, s: &str| w.val(k).v().iter().zip(&owners).filter(|(_, o)| o.1 == s).map(|(x, _)| x).sum::<f64>();
-    let asked = FIRES.map(|s| own(w, "heating-and-cooling-need.Q_sys_ch_em", s));
     w.run("extract-fan", "", vec![])?;
     // Heating
-    for (s, q) in FIRES.into_iter().zip(asked) {
-        let given = vec![("Q_sys_ch_ds", N(q)), ("Rat_eff_ch_ds", N(own(w, "equivalent-emitter-of-a-group.Rat_eff_ch", s)))];
-        w.run("pipes-between-groups", s, given)?;
-    }
-    w.run("demand-of-a-group-on-the-generators", "", vec![("Q_sys_gr", V(asked.to_vec()))])?;
+    for s in FIRES { w.run("pipes-between-groups", s, vec![])?; }
+    w.run("demand-of-a-group-on-the-generators", "", vec![])?;
     for (s, run, heater) in [(FIRES[0], "stove/heating", "wood-stove"), (FIRES[1], "radiators/heating", "joule-generator")] {
         w.run("generation-control", run, vec![])?;
         w.run("temperature-of-a-generation", s, vec![])?;

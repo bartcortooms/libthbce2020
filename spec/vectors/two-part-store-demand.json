@@ -1,0 +1,3920 @@
+{
+ "component": "two-part-store-demand",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-S1-strat",
+   "origin": "independent-reading",
+   "why": "a full hour with draw-off, both tanks charged",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 290.028844807935,
+    "theta_1": 51.5918295357426,
+    "theta_2": 51.9118719701962,
+    "theta_3": 52.253559135475,
+    "theta_4": 53.3633741381097,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 3465.43846424419,
+    "theta_aval": 51.2959147678713
+   }
+  },
+  {
+   "id": "reader-S1-stock",
+   "origin": "independent-reading",
+   "why": "a full hour with draw-off, both tanks charged",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 290.028844807935,
+    "theta_1": 21.2979962851687,
+    "theta_2": 35.9228762907677,
+    "theta_3": 45.4395592513348,
+    "theta_4": 50.3460195299846,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 39082.0660357558,
+    "theta_aval": 26.1489981425843
+   }
+  },
+  {
+   "id": "reader-S2-strat",
+   "origin": "independent-reading",
+   "why": "MAX as printed",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 165,
+    "theta_1": 51.7388059701493,
+    "theta_2": 52.0149253731343,
+    "theta_3": 53,
+    "theta_4": 54.5,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 3006.6745,
+    "theta_aval": 51.3694029850746
+   }
+  },
+  {
+   "id": "reader-S2-stock",
+   "origin": "independent-reading",
+   "why": "MAX as printed",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 165,
+    "theta_1": 24.565,
+    "theta_2": 39.71,
+    "theta_3": 47.35,
+    "theta_4": 51.345,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 33288.2625,
+    "theta_aval": 27.7825
+   }
+  },
+  {
+   "id": "reader-S3-strat",
+   "origin": "independent-reading",
+   "why": "same small draw with MIN",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 51.3930481019164,
+    "theta_1": 51.2301181258295,
+    "theta_2": 52.6931758322274,
+    "theta_3": 54.0327904718008,
+    "theta_4": 54.8442634906003,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 2676.36228735632,
+    "theta_aval": 51.1150590629147
+   }
+  },
+  {
+   "id": "reader-S3-stock",
+   "origin": "independent-reading",
+   "why": "same small draw with MIN",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 51.3930481019164,
+    "theta_1": 28.9956711240253,
+    "theta_2": 42.6637807493502,
+    "theta_3": 48.4860695189808,
+    "theta_4": 52.1402486632866,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 27871.1422126437,
+    "theta_aval": 29.9978355620126
+   }
+  },
+  {
+   "id": "reader-S4-strat",
+   "origin": "independent-reading",
+   "why": "large draw with MAX: all in one round, Vp larger than the zones, meaningless temperatures",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 802.522212668386,
+    "theta_1": 50.571803083429,
+    "theta_2": 50.571803083429,
+    "theta_3": 50.571803083429,
+    "theta_4": 52.5681145070655,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 4860.27033333333,
+    "theta_aval": 50.7859015417145
+   }
+  },
+  {
+   "id": "reader-S4-stock",
+   "origin": "independent-reading",
+   "why": "large draw with MAX: all in one round, Vp larger than the zones, meaningless temperatures",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 802.522212668386,
+    "theta_1": -0.298366294067068,
+    "theta_2": 23.134422470622,
+    "theta_3": 40.9747778733161,
+    "theta_4": 46.8823445113213,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 63687.2341666667,
+    "theta_aval": 15.3508168529665
+   }
+  },
+  {
+   "id": "reader-S4b-strat",
+   "origin": "independent-reading",
+   "why": "the same large draw with MIN",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 835.996831519361,
+    "theta_1": 47.6934983337885,
+    "theta_2": 50.3453428149863,
+    "theta_3": 51.2071018681234,
+    "theta_4": 51.6842655451753,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 6117.59784445662,
+    "theta_aval": 49.3467491668943
+   }
+  },
+  {
+   "id": "reader-S4b-stock",
+   "origin": "independent-reading",
+   "why": "the same large draw with MIN",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 835.996831519361,
+    "theta_1": 14.0748402751562,
+    "theta_2": 22.190328700308,
+    "theta_3": 33.5054773407838,
+    "theta_4": 43.0847463655346,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 62429.9066555434,
+    "theta_aval": 22.5374201375781
+   }
+  },
+  {
+   "id": "reader-S5-strat",
+   "origin": "independent-reading",
+   "why": "losses of zone 4 never calculated: value of the start (50 C) kept",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 290.028844807935,
+    "theta_1": 51.5918295357426,
+    "theta_2": 51.9118719701962,
+    "theta_3": 52.253559135475,
+    "theta_4": 53.3633741381097,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 14.157,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 3463.29346424419,
+    "theta_aval": 51.2959147678713
+   }
+  },
+  {
+   "id": "reader-S5-stock",
+   "origin": "independent-reading",
+   "why": "losses of zone 4 never calculated: value of the start (50 C) kept",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 290.028844807935,
+    "theta_1": 21.2979962851687,
+    "theta_2": 35.9228762907677,
+    "theta_3": 45.4395592513348,
+    "theta_4": 50.3460195299846,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 38.115,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 39079.1785357558,
+    "theta_aval": 26.1489981425843
+   }
+  },
+  {
+   "id": "reader-S7-strat",
+   "origin": "independent-reading",
+   "why": "same with tanks mixed apart",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 297.74667473435,
+    "theta_1": 50.1476617997405,
+    "theta_2": 50.1476617997405,
+    "theta_3": 50.1476617997405,
+    "theta_4": 51.1954746985797,
+    "Pe_1": 27.001,
+    "Pe_2": 29.614,
+    "Pe_3": 15.015,
+    "Pe_4": 16.302,
+    "theta_1_prev": 48,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 5530.13127067901,
+    "theta_aval": 49.0738308998703
+   }
+  },
+  {
+   "id": "reader-S7-stock",
+   "origin": "independent-reading",
+   "why": "same with tanks mixed apart",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 297.74667473435,
+    "theta_1": 21.0963293891914,
+    "theta_2": 35.6891032222965,
+    "theta_3": 45.3216308100591,
+    "theta_4": 50.2843540688725,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 39439.708229321,
+    "theta_aval": 26.0481646945957
+   }
+  },
+  {
+   "id": "reader-S8-strat",
+   "origin": "independent-reading",
+   "why": "draw beyond both tanks: Nbiter + 1 rounds",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 2970,
+    "theta_1": 17.8232914499256,
+    "theta_2": 21.8070786648552,
+    "theta_3": 24.0994003501097,
+    "theta_4": 26.7282019642221,
+    "Pe_1": 33.098,
+    "Pe_2": 33.098,
+    "Pe_3": 16.302,
+    "Pe_4": 16.302,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 38870.0469053221,
+    "theta_aval": 36.4116457249628
+   }
+  },
+  {
+   "id": "reader-S8-stock",
+   "origin": "independent-reading",
+   "why": "draw beyond both tanks: Nbiter + 1 rounds",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 2970,
+    "theta_1": 11.5215729982514,
+    "theta_2": 11.7234576236782,
+    "theta_3": 12.6183790229585,
+    "theta_4": 15.1161447194572,
+    "Pe_1": 43.89,
+    "Pe_2": 43.89,
+    "Pe_3": 43.89,
+    "Pe_4": 43.89,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 98460.9491371332,
+    "theta_aval": 33.2607864991257
+   }
+  },
+  {
+   "id": "reader-S9-strat",
+   "origin": "independent-reading",
+   "why": "the same with Nbiter rounds",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 2970,
+    "theta_1": 19.4452926861081,
+    "theta_2": 24.0994003501097,
+    "theta_3": 26.7282019642221,
+    "theta_4": 29.6792112390783,
+    "Pe_1": 33.098,
+    "Pe_2": 33.098,
+    "Pe_3": 16.302,
+    "Pe_4": 16.302,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 36274.269312977,
+    "theta_aval": 37.222646343054
+   }
+  },
+  {
+   "id": "reader-S9-stock",
+   "origin": "independent-reading",
+   "why": "the same with Nbiter rounds",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 2970,
+    "theta_1": 11.5321985048528,
+    "theta_2": 11.817659876234,
+    "theta_3": 13.0127630803004,
+    "theta_4": 16.1521386611315,
+    "Pe_1": 43.89,
+    "Pe_2": 43.89,
+    "Pe_3": 43.89,
+    "Pe_4": 43.89,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 97568.2269887554,
+    "theta_aval": 33.2660992524264
+   }
+  },
+  {
+   "id": "reader-S10-strat",
+   "origin": "independent-reading",
+   "why": "T4 below Tecs_max: no draw, report grows",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 44,
+    "theta_2": 46,
+    "theta_3": 47,
+    "theta_4": 49.9,
+    "Pe_1": 23.517,
+    "Pe_2": 25.259,
+    "Pe_3": 12.87,
+    "Pe_4": 14.1141,
+    "theta_1_prev": 44,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 10381.6846,
+    "theta_aval": 44
+   }
+  },
+  {
+   "id": "reader-S10-stock",
+   "origin": "independent-reading",
+   "why": "T4 below Tecs_max: no draw, report grows",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 0,
+    "theta_1": 31,
+    "theta_2": 44,
+    "theta_3": 49,
+    "theta_4": 52.5,
+    "Pe_1": 16.17,
+    "Pe_2": 31.185,
+    "Pe_3": 36.96,
+    "Pe_4": 41.0025,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 25420.5675,
+    "theta_aval": 31
+   }
+  },
+  {
+   "id": "reader-S11-strat",
+   "origin": "independent-reading",
+   "why": "T4 = Tecs_max exactly: draw",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 165,
+    "theta_1": 46.4820359281437,
+    "theta_2": 46.4820359281437,
+    "theta_3": 46.4820359281437,
+    "theta_4": 47,
+    "Pe_1": 23.517,
+    "Pe_2": 25.259,
+    "Pe_3": 12.87,
+    "Pe_4": 14.157,
+    "theta_1_prev": 44,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 9882.8005,
+    "theta_aval": 45.2410179640719
+   }
+  },
+  {
+   "id": "reader-S12-strat",
+   "origin": "independent-reading",
+   "why": "no draw, Nbh_report kept",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 51,
+    "theta_2": 53,
+    "theta_3": 54.5,
+    "theta_4": 55,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 51
+   }
+  },
+  {
+   "id": "reader-S16-strat",
+   "origin": "independent-reading",
+   "why": "lower limit 50 exactly, rising: strat charged, stock not",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 50,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 28.743,
+    "Pe_2": 31.356,
+    "Pe_3": 15.873,
+    "Pe_4": 16.302,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 3011.404,
+    "theta_aval": 50
+   }
+  },
+  {
+   "id": "reader-S16-stock",
+   "origin": "independent-reading",
+   "why": "lower limit 50 exactly, rising: strat charged, stock not",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 0,
+    "theta_1": 50,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 38.115,
+    "Pe_2": 41.58,
+    "Pe_3": 42.735,
+    "Pe_4": 43.89,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 50
+   }
+  },
+  {
+   "id": "reader-S17-strat",
+   "origin": "independent-reading",
+   "why": "the same with <= for both",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 50,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 28.743,
+    "Pe_2": 31.356,
+    "Pe_3": 15.873,
+    "Pe_4": 16.302,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 30
+   },
+   "readings": {
+    "exactly-five-kelvin-below": "both-tanks"
+   },
+   "expect": {
+    "Q_req_sto": 3011.404,
+    "theta_aval": 50
+   }
+  },
+  {
+   "id": "reader-S17-stock",
+   "origin": "independent-reading",
+   "why": "the same with <= for both",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 0,
+    "theta_1": 50,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 38.115,
+    "Pe_2": 41.58,
+    "Pe_3": 42.735,
+    "Pe_4": 43.89,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 19
+   },
+   "readings": {
+    "exactly-five-kelvin-below": "both-tanks"
+   },
+   "expect": {
+    "Q_req_sto": 4818.32,
+    "theta_aval": 50
+   }
+  },
+  {
+   "id": "reader-S18-strat",
+   "origin": "independent-reading",
+   "why": "just below 50",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 49.99,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 28.73429,
+    "Pe_2": 31.356,
+    "Pe_3": 15.873,
+    "Pe_4": 16.302,
+    "theta_1_prev": 49.99,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 3015.29134,
+    "theta_aval": 49.99
+   }
+  },
+  {
+   "id": "reader-S18-stock",
+   "origin": "independent-reading",
+   "why": "just below 50",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 0,
+    "theta_1": 49.99,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 38.10345,
+    "Pe_2": 41.58,
+    "Pe_3": 42.735,
+    "Pe_4": 43.89,
+    "theta_1_prev": 49.99,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 4824.12345,
+    "theta_aval": 49.99
+   }
+  },
+  {
+   "id": "reader-S19-strat",
+   "origin": "independent-reading",
+   "why": "just above 50, rising",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 50.01,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 28.75171,
+    "Pe_2": 31.356,
+    "Pe_3": 15.873,
+    "Pe_4": 16.302,
+    "theta_1_prev": 50.01,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 3007.51666,
+    "theta_aval": 50.01
+   }
+  },
+  {
+   "id": "reader-S19-stock",
+   "origin": "independent-reading",
+   "why": "just above 50, rising",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 0,
+    "theta_1": 50.01,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 38.12655,
+    "Pe_2": 41.58,
+    "Pe_3": 42.735,
+    "Pe_4": 43.89,
+    "theta_1_prev": 50.01,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 4812.51655,
+    "theta_aval": 50.01
+   }
+  },
+  {
+   "id": "reader-S20-strat",
+   "origin": "independent-reading",
+   "why": "50,01 but falling: no charge",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 50.01,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 28.75171,
+    "Pe_2": 31.356,
+    "Pe_3": 15.873,
+    "Pe_4": 16.302,
+    "theta_1_prev": 50.01,
+    "theta_1_prev_2": 51,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 50.01
+   }
+  },
+  {
+   "id": "reader-S20-stock",
+   "origin": "independent-reading",
+   "why": "50,01 but falling: no charge",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 0,
+    "theta_1": 50.01,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 38.12655,
+    "Pe_2": 41.58,
+    "Pe_3": 42.735,
+    "Pe_4": 43.89,
+    "theta_1_prev": 50.01,
+    "theta_1_prev_2": 51,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 50.01
+   }
+  },
+  {
+   "id": "reader-S21-strat",
+   "origin": "independent-reading",
+   "why": "draw, but zone 1 above 55 + Pe1/(rho c V1)?: 55,01 with Pe1 strat 30 (limit 55,077) and stock 5 (limit 55,0086)",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 288.525403970149,
+    "theta_1": 55.01,
+    "theta_2": 55.01,
+    "theta_3": 55.01,
+    "theta_4": 55.01,
+    "Pe_1": 33.10671,
+    "Pe_2": 33.10671,
+    "Pe_3": 16.30629,
+    "Pe_4": 16.30629,
+    "theta_1_prev": 55.01,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 87.196,
+    "theta_aval": 55.01
+   }
+  },
+  {
+   "id": "reader-S21-stock",
+   "origin": "independent-reading",
+   "why": "draw, but zone 1 above 55 + Pe1/(rho c V1)?: 55,01 with Pe1 strat 30 (limit 55,077) and stock 5 (limit 55,0086)",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 288.525403970149,
+    "theta_1": 33.4497489621668,
+    "theta_2": 51.4627703843508,
+    "theta_3": 55.01,
+    "theta_4": 55.01,
+    "Pe_1": 43.90155,
+    "Pe_2": 43.90155,
+    "Pe_3": 43.90155,
+    "Pe_4": 43.90155,
+    "theta_1_prev": 55.01,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 5
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 44.2298744810834
+   }
+  },
+  {
+   "id": "reader-S23-strat",
+   "origin": "independent-reading",
+   "why": "need above the power of the hour: strat first, stock gets nothing",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 2010,
+    "V_haut": 990,
+    "V_p_h": 321.890777608748,
+    "theta_1": 25,
+    "theta_2": 29.1992766726151,
+    "theta_3": 36.748578003952,
+    "theta_4": 47.0860069041496,
+    "Pe_1": 6.968,
+    "Pe_2": 11.323,
+    "Pe_3": 9.867,
+    "Pe_4": 14.3715,
+    "theta_1_prev": 25,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 160610.048346154,
+    "theta_aval": 25
+   }
+  },
+  {
+   "id": "reader-S23-stock",
+   "origin": "independent-reading",
+   "why": "need above the power of the hour: strat first, stock gets nothing",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 500,
+    "V_haut": 500,
+    "V_p_h": 321.890777608748,
+    "theta_1": 12.7467645567388,
+    "theta_2": 16.7810922239125,
+    "theta_3": 20.712436889565,
+    "theta_4": 23.0686553343475,
+    "Pe_1": -2.31,
+    "Pe_2": 3.465,
+    "Pe_3": 5.775,
+    "Pe_4": 9.24,
+    "theta_1_prev": 15,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 85317.0161538462,
+    "theta_aval": 13.8733822783694
+   }
+  },
+  {
+   "id": "reader-S24-strat",
+   "origin": "independent-reading",
+   "why": "stock gets the time left",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 290.028844807935,
+    "theta_1": 33.0234228412733,
+    "theta_2": 46.8566847720139,
+    "theta_3": 52.253559135475,
+    "theta_4": 53.3633741381097,
+    "Pe_1": 29.614,
+    "Pe_2": 31.356,
+    "Pe_3": 16.0875,
+    "Pe_4": 16.302,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 12669.3087627907,
+    "theta_aval": 42.0117114206366
+   }
+  },
+  {
+   "id": "reader-S24-stock",
+   "origin": "independent-reading",
+   "why": "stock gets the time left",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 750,
+    "V_haut": 750,
+    "V_p_h": 290.028844807935,
+    "theta_1": 13.7748950048991,
+    "theta_2": 18.1214870596626,
+    "theta_3": 21.1165643637479,
+    "theta_4": 23.8765597485786,
+    "Pe_1": -2.31,
+    "Pe_2": 3.465,
+    "Pe_3": 5.775,
+    "Pe_4": 9.24,
+    "theta_1_prev": 15,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 124844.298237209,
+    "theta_aval": 14.3874475024496
+   }
+  },
+  {
+   "id": "reader-S27-strat",
+   "origin": "independent-reading",
+   "why": "backup limited by its power, zone 3 cold",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 165,
+    "theta_1": 36.4520958083832,
+    "theta_2": 36.4520958083832,
+    "theta_3": 36.4520958083832,
+    "theta_4": 41,
+    "Pe_1": 11.323,
+    "Pe_2": 15.678,
+    "Pe_3": 10.296,
+    "Pe_4": 14.586,
+    "theta_1_prev": 30,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 20750.3755,
+    "theta_aval": 33.2260479041916
+   }
+  },
+  {
+   "id": "reader-S28-strat",
+   "origin": "independent-reading",
+   "why": "small stock tank: smallest zone is in the stock tank; other UA status",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 670,
+    "V_haut": 330,
+    "V_p_h": 289.611549873056,
+    "theta_1": 50.4492553312242,
+    "theta_2": 52.2856297441729,
+    "theta_3": 53.3100454917412,
+    "theta_4": 54.3528697919469,
+    "Pe_1": 32.5754,
+    "Pe_2": 34.4916,
+    "Pe_3": 17.69625,
+    "Pe_4": 17.9322,
+    "theta_1_prev": 51,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 30
+   },
+   "expect": {
+    "Q_req_sto": 6660.69539367318,
+    "theta_aval": 50.7246276656121
+   }
+  },
+  {
+   "id": "reader-S28-stock",
+   "origin": "independent-reading",
+   "why": "small stock tank: smallest zone is in the stock tank; other UA status",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 125,
+    "V_haut": 125,
+    "V_p_h": 289.611549873056,
+    "theta_1": 11.5,
+    "theta_2": 11.5,
+    "theta_3": 24.8205982198033,
+    "theta_4": 39.8803988132022,
+    "Pe_1": 14.7,
+    "Pe_2": 28.35,
+    "Pe_3": 33.6,
+    "Pe_4": 37.275,
+    "theta_1_prev": 31,
+    "theta_1_prev_2": 33,
+    "Pe_1_prev": 19
+   },
+   "expect": {
+    "Q_req_sto": 19346.8925563268,
+    "theta_aval": 21.25
+   }
+  },
+  {
+   "id": "cools-slowly",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 52
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 53.16,
+    "Q_manque": 2262.92
+   }
+  },
+  {
+   "id": "after-a-draw",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 100,
+    "theta_1": 40,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 6938.18,
+    "theta_aval": 46
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 49.14,
+    "Q_manque": 6938.18
+   }
+  },
+  {
+   "id": "too-cool",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 49.9,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 49.9,
+    "theta_1_prev_2": 50.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 3081.0905,
+    "theta_aval": 49.9
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 52.4565,
+    "Q_manque": 3081.0905
+   }
+  },
+  {
+   "id": "exactly-fifty-and-rising",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 2262.92,
+    "theta_aval": 51
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 53.16,
+    "Q_manque": 2262.92
+   }
+  },
+  {
+   "id": "exactly-fifty-and-rising-in-the-stock",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 335,
+    "V_haut": 335,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 51
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 53.5,
+    "Q_manque": 2460.63
+   }
+  },
+  {
+   "id": "exactly-fifty-and-cooling",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 51,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 51
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 53.16,
+    "Q_manque": 2262.92
+   }
+  },
+  {
+   "id": "being-heated",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 50,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 2262.92,
+    "theta_aval": 52
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 53.16,
+    "Q_manque": 2262.92
+   }
+  },
+  {
+   "id": "being-heated-in-the-stock",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 335,
+    "V_haut": 335,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 50,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 2460.63,
+    "theta_aval": 52
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 53.5,
+    "Q_manque": 2460.63
+   }
+  },
+  {
+   "id": "same-temperature-as-an-hour-ago",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 52
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 53.16,
+    "Q_manque": 2262.92
+   }
+  },
+  {
+   "id": "at-the-setpoint-after-a-draw",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 100,
+    "theta_1": 45,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 55,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 4990.155,
+    "theta_aval": 50
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 50.815,
+    "Q_manque": 4990.155
+   }
+  },
+  {
+   "id": "at-the-setpoint-without-losses-after-a-draw",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 100,
+    "theta_1": 45,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 0
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 50
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 50.815,
+    "Q_manque": 4990.155
+   }
+  },
+  {
+   "id": "above-the-setpoint-after-a-draw",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 100,
+    "theta_1": 45,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 55.2,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 50.1
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 50.815,
+    "Q_manque": 4990.155
+   }
+  },
+  {
+   "id": "full-tank-with-losses-alone",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 1,
+    "theta_1": 55,
+    "theta_2": 55,
+    "theta_3": 55,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 123,
+    "theta_aval": 53.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 55,
+    "Q_manque": 123
+   }
+  },
+  {
+   "id": "tank-that-is-already-too-warm",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 1,
+    "theta_1": 58,
+    "theta_2": 58,
+    "theta_3": 58,
+    "theta_4": 58,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 55
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 58,
+    "Q_manque": -3366
+   }
+  },
+  {
+   "id": "stock-after-a-draw",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 335,
+    "V_haut": 335,
+    "V_p_h": 300,
+    "theta_1": 12,
+    "theta_2": 25,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": {
+    "Q_req_sto": 28953.77,
+    "theta_aval": 32
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 36.5,
+    "Q_manque": 28953.77
+   }
+  },
+  {
+   "id": "refused-zone-without-water",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 0,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-upper-zone-without-water",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 0,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-stock-with-unequal-zones",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": 0,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-draw",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 335,
+    "V_haut": 165,
+    "V_p_h": -1,
+    "theta_1": 52,
+    "theta_2": 53,
+    "theta_3": 54,
+    "theta_4": 55,
+    "Pe_1": 40,
+    "Pe_2": 42,
+    "Pe_3": 20,
+    "Pe_4": 21,
+    "theta_1_prev": 52,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 41
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 639,
+    "V_haut": 319.5,
+    "V_p_h": 0,
+    "theta_1": 17.5,
+    "theta_2": 18.1,
+    "theta_3": 53.4,
+    "theta_4": 53.6,
+    "Pe_1": 25,
+    "Pe_2": 32,
+    "Pe_3": 47,
+    "Pe_4": 7,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 36.8,
+    "Pe_1_prev": 21
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 36.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 29.7,
+    "Q_manque": 56516.6163
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 201,
+    "V_haut": 100.5,
+    "V_p_h": 0,
+    "theta_1": 21.2,
+    "theta_2": 35.4,
+    "theta_3": 43.9,
+    "theta_4": 53.9,
+    "Pe_1": 74,
+    "Pe_2": 14,
+    "Pe_3": 30,
+    "Pe_4": 26,
+    "theta_1_prev": 30.2,
+    "theta_1_prev_2": 35.2,
+    "Pe_1_prev": 28
+   },
+   "expect": {
+    "Q_req_sto": 14052.8985,
+    "theta_aval": 25.7
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 35.166666666666664,
+    "Q_manque": 14052.8985
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 832,
+    "V_haut": 832,
+    "V_p_h": 60,
+    "theta_1": 15.5,
+    "theta_2": 18.7,
+    "theta_3": 46.6,
+    "theta_4": 49.7,
+    "Pe_1": 53,
+    "Pe_2": 37,
+    "Pe_3": 42,
+    "Pe_4": 77,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 55.4,
+    "Pe_1_prev": 25
+   },
+   "expect": {
+    "Q_req_sto": 86810.632,
+    "theta_aval": 35.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 32.625,
+    "Q_manque": 86810.632
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 793,
+    "V_haut": 396.5,
+    "V_p_h": 400,
+    "theta_1": 16.6,
+    "theta_2": 21.9,
+    "theta_3": 25.3,
+    "theta_4": 38.9,
+    "Pe_1": 67,
+    "Pe_2": 65,
+    "Pe_3": 17,
+    "Pe_4": 39,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 53.1,
+    "Pe_1_prev": 24
+   },
+   "expect": {
+    "Q_req_sto": 87249.2496,
+    "theta_aval": 33.3
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 23.533333333333335,
+    "Q_manque": 87249.2496
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 511,
+    "V_haut": 255.5,
+    "V_p_h": 0,
+    "theta_1": 27.1,
+    "theta_2": 31.9,
+    "theta_3": 42.9,
+    "theta_4": 48.4,
+    "Pe_1": 53,
+    "Pe_2": 60,
+    "Pe_3": 3,
+    "Pe_4": 79,
+    "theta_1_prev": 34.8,
+    "theta_1_prev_2": 32.9,
+    "Pe_1_prev": 59
+   },
+   "expect": {
+    "Q_req_sto": 36060.58255,
+    "theta_aval": 30.95
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 34.88333333333333,
+    "Q_manque": 36060.58255
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 734,
+    "V_haut": 367,
+    "V_p_h": 60,
+    "theta_1": 29.1,
+    "theta_2": 33.1,
+    "theta_3": 34.8,
+    "theta_4": 47.4,
+    "Pe_1": 26,
+    "Pe_2": 49,
+    "Pe_3": 57,
+    "Pe_4": 4,
+    "theta_1_prev": 32.5,
+    "theta_1_prev_2": 42.5,
+    "Pe_1_prev": 10
+   },
+   "expect": {
+    "Q_req_sto": 52805.7114,
+    "theta_aval": 30.8
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 34.43333333333333,
+    "Q_manque": 52805.7114
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 606,
+    "V_haut": 303,
+    "V_p_h": 400,
+    "theta_1": 18,
+    "theta_2": 36,
+    "theta_3": 41.8,
+    "theta_4": 49.9,
+    "Pe_1": 15,
+    "Pe_2": 10,
+    "Pe_3": 64,
+    "Pe_4": 48,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 37.2,
+    "Pe_1_prev": 2
+   },
+   "expect": {
+    "Q_req_sto": 46053.2867,
+    "theta_aval": 36.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.28333333333333,
+    "Q_manque": 46053.2867
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 825,
+    "V_haut": 825,
+    "V_p_h": 400,
+    "theta_1": 20.2,
+    "theta_2": 25,
+    "theta_3": 40.8,
+    "theta_4": 51.6,
+    "Pe_1": 71,
+    "Pe_2": 47,
+    "Pe_3": 65,
+    "Pe_4": 79,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 54,
+    "Pe_1_prev": 17
+   },
+   "expect": {
+    "Q_req_sto": 79322.74,
+    "theta_aval": 35.1
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 34.4,
+    "Q_manque": 79322.74
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 627,
+    "V_haut": 627,
+    "V_p_h": 0,
+    "theta_1": 20.8,
+    "theta_2": 27.3,
+    "theta_3": 37.4,
+    "theta_4": 51.1,
+    "Pe_1": 3,
+    "Pe_2": 22,
+    "Pe_3": 29,
+    "Pe_4": 0,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 44.9,
+    "Pe_1_prev": 23
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 35.4
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 34.15,
+    "Q_manque": 60869.3634
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 411,
+    "V_haut": 411,
+    "V_p_h": 0,
+    "theta_1": 19.3,
+    "theta_2": 26.4,
+    "theta_3": 29.1,
+    "theta_4": 42.3,
+    "Pe_1": 0,
+    "Pe_2": 46,
+    "Pe_3": 5,
+    "Pe_4": 13,
+    "theta_1_prev": 36.2,
+    "theta_1_prev_2": 54.4,
+    "Pe_1_prev": 17
+   },
+   "expect": {
+    "Q_req_sto": 49249.4797,
+    "theta_aval": 27.75
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 29.275,
+    "Q_manque": 49249.4797
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 188,
+    "V_haut": 188,
+    "V_p_h": 0,
+    "theta_1": 34.7,
+    "theta_2": 46.8,
+    "theta_3": 48.9,
+    "theta_4": 55.6,
+    "Pe_1": 27,
+    "Pe_2": 11,
+    "Pe_3": 29,
+    "Pe_4": 80,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 54.1,
+    "Pe_1_prev": 18
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 44.85
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 46.5,
+    "Q_manque": 7580.896
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 434,
+    "V_haut": 217,
+    "V_p_h": 400,
+    "theta_1": 24.1,
+    "theta_2": 32.9,
+    "theta_3": 37.1,
+    "theta_4": 50.2,
+    "Pe_1": 36,
+    "Pe_2": 32,
+    "Pe_3": 25,
+    "Pe_4": 66,
+    "theta_1_prev": 34.4,
+    "theta_1_prev_2": 39.3,
+    "Pe_1_prev": 77
+   },
+   "expect": {
+    "Q_req_sto": 32639.1477,
+    "theta_aval": 29.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.55,
+    "Q_manque": 32639.1477
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 661,
+    "V_haut": 330.5,
+    "V_p_h": 0,
+    "theta_1": 18.5,
+    "theta_2": 22.3,
+    "theta_3": 38.3,
+    "theta_4": 42.8,
+    "Pe_1": 6,
+    "Pe_2": 29,
+    "Pe_3": -2,
+    "Pe_4": 48,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 46.9,
+    "Pe_1_prev": 34
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 36.75
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 27.116666666666667,
+    "Q_manque": 64386.35195
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 511,
+    "V_haut": 255.5,
+    "V_p_h": 400,
+    "theta_1": 15,
+    "theta_2": 25.2,
+    "theta_3": 26.6,
+    "theta_4": 29.2,
+    "Pe_1": 6,
+    "Pe_2": 70,
+    "Pe_3": 62,
+    "Pe_4": 10,
+    "theta_1_prev": 48.1,
+    "theta_1_prev_2": 46.8,
+    "Pe_1_prev": 20
+   },
+   "expect": {
+    "Q_req_sto": 57734.9917,
+    "theta_aval": 31.55
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 22.7,
+    "Q_manque": 57734.9917
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 939,
+    "V_haut": 939,
+    "V_p_h": 60,
+    "theta_1": 16.9,
+    "theta_2": 23,
+    "theta_3": 31.5,
+    "theta_4": 34.2,
+    "Pe_1": 58,
+    "Pe_2": 38,
+    "Pe_3": 17,
+    "Pe_4": 11,
+    "theta_1_prev": 56.4,
+    "theta_1_prev_2": 46.5,
+    "Pe_1_prev": 43
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 36.65
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 26.4,
+    "Q_manque": 125055.3208
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 631,
+    "V_haut": 315.5,
+    "V_p_h": 0,
+    "theta_1": 16.6,
+    "theta_2": 21.9,
+    "theta_3": 46.9,
+    "theta_4": 49.5,
+    "Pe_1": 48,
+    "Pe_2": 43,
+    "Pe_3": 4,
+    "Pe_4": 24,
+    "theta_1_prev": 44.1,
+    "theta_1_prev_2": 44.9,
+    "Pe_1_prev": -2
+   },
+   "expect": {
+    "Q_req_sto": 57579.6899,
+    "theta_aval": 30.35
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 28.9,
+    "Q_manque": 57579.6899
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 530,
+    "V_haut": 530,
+    "V_p_h": 400,
+    "theta_1": 16.9,
+    "theta_2": 24,
+    "theta_3": 41.2,
+    "theta_4": 52.8,
+    "Pe_1": 75,
+    "Pe_2": 2,
+    "Pe_3": 18,
+    "Pe_4": 30,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 31.6,
+    "Pe_1_prev": 32
+   },
+   "expect": {
+    "Q_req_sto": 52579.789,
+    "theta_aval": 33.45
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.725,
+    "Q_manque": 52579.789
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 180,
+    "V_haut": 180,
+    "V_p_h": 0,
+    "theta_1": 22.2,
+    "theta_2": 32.3,
+    "theta_3": 41.4,
+    "theta_4": 51.3,
+    "Pe_1": 24,
+    "Pe_2": 33,
+    "Pe_3": 40,
+    "Pe_4": 73,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 52.2,
+    "Pe_1_prev": 7
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 38.6
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 36.8,
+    "Q_manque": 15409.952
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 610,
+    "V_haut": 305,
+    "V_p_h": 60,
+    "theta_1": 39.3,
+    "theta_2": 44,
+    "theta_3": 47.5,
+    "theta_4": 54.9,
+    "Pe_1": 8,
+    "Pe_2": 73,
+    "Pe_3": 26,
+    "Pe_4": 48,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 44.7,
+    "Pe_1_prev": 39
+   },
+   "expect": {
+    "Q_req_sto": 21792.615,
+    "theta_aval": 44.65
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 44.833333333333336,
+    "Q_manque": 21792.615
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 690,
+    "V_haut": 690,
+    "V_p_h": 60,
+    "theta_1": 21.1,
+    "theta_2": 22.6,
+    "theta_3": 32.7,
+    "theta_4": 44.7,
+    "Pe_1": 3,
+    "Pe_2": 0,
+    "Pe_3": 75,
+    "Pe_4": 78,
+    "theta_1_prev": 50.5,
+    "theta_1_prev_2": 44.7,
+    "Pe_1_prev": 76
+   },
+   "expect": {
+    "Q_req_sto": 79520.283,
+    "theta_aval": 35.8
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 30.275,
+    "Q_manque": 79520.283
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 681,
+    "V_haut": 681,
+    "V_p_h": 400,
+    "theta_1": 24.8,
+    "theta_2": 27.6,
+    "theta_3": 36.3,
+    "theta_4": 44.3,
+    "Pe_1": -2,
+    "Pe_2": -1,
+    "Pe_3": 35,
+    "Pe_4": 70,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 53.3,
+    "Pe_1_prev": 73
+   },
+   "expect": {
+    "Q_req_sto": 69006.261,
+    "theta_aval": 37.4
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.25,
+    "Q_manque": 69006.261
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 638,
+    "V_haut": 319,
+    "V_p_h": 0,
+    "theta_1": 15.8,
+    "theta_2": 25,
+    "theta_3": 36.9,
+    "theta_4": 47.9,
+    "Pe_1": 66,
+    "Pe_2": 22,
+    "Pe_3": 43,
+    "Pe_4": 35,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 55.8,
+    "Pe_1_prev": 79
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 35.4
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 27.733333333333334,
+    "Q_manque": 60861.1092
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 732,
+    "V_haut": 732,
+    "V_p_h": 400,
+    "theta_1": 35.5,
+    "theta_2": 43.2,
+    "theta_3": 44.2,
+    "theta_4": 45.8,
+    "Pe_1": 45,
+    "Pe_2": 52,
+    "Pe_3": 32,
+    "Pe_4": 24,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 52.1,
+    "Pe_1_prev": 22
+   },
+   "expect": {
+    "Q_req_sto": 43825.5108,
+    "theta_aval": 45.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 42.175,
+    "Q_manque": 43825.5108
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 725,
+    "V_haut": 362.5,
+    "V_p_h": 0,
+    "theta_1": 15.2,
+    "theta_2": 17.4,
+    "theta_3": 22.6,
+    "theta_4": 44.6,
+    "Pe_1": 49,
+    "Pe_2": 38,
+    "Pe_3": 59,
+    "Pe_4": 25,
+    "theta_1_prev": 50.4,
+    "theta_1_prev_2": 34,
+    "Pe_1_prev": 37
+   },
+   "expect": {
+    "Q_req_sto": 83476.69,
+    "theta_aval": 32.8
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 22.066666666666666,
+    "Q_manque": 83476.69
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 567,
+    "V_haut": 567,
+    "V_p_h": 400,
+    "theta_1": 19.7,
+    "theta_2": 35.1,
+    "theta_3": 46.8,
+    "theta_4": 51.5,
+    "Pe_1": 33,
+    "Pe_2": 27,
+    "Pe_3": 67,
+    "Pe_4": 79,
+    "theta_1_prev": 41.9,
+    "theta_1_prev_2": 50.7,
+    "Pe_1_prev": 16
+   },
+   "expect": {
+    "Q_req_sto": 44321.2649,
+    "theta_aval": 30.8
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 38.275,
+    "Q_manque": 44321.2649
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 98,
+    "V_haut": 98,
+    "V_p_h": 60,
+    "theta_1": 18.7,
+    "theta_2": 31.9,
+    "theta_3": 31.9,
+    "theta_4": 53.5,
+    "Pe_1": 19,
+    "Pe_2": 8,
+    "Pe_3": 36,
+    "Pe_4": 14,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 39.4,
+    "Pe_1_prev": 69
+   },
+   "expect": {
+    "Q_req_sto": 9650.816,
+    "theta_aval": 36.85
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 34,
+    "Q_manque": 9650.816
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 325,
+    "V_haut": 162.5,
+    "V_p_h": 0,
+    "theta_1": 17,
+    "theta_2": 33.2,
+    "theta_3": 49.2,
+    "theta_4": 54.3,
+    "Pe_1": 13,
+    "Pe_2": 68,
+    "Pe_3": 39,
+    "Pe_4": 74,
+    "theta_1_prev": 46.4,
+    "theta_1_prev_2": 44.1,
+    "Pe_1_prev": 46
+   },
+   "expect": {
+    "Q_req_sto": 24025.32375,
+    "theta_aval": 31.7
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.983333333333334,
+    "Q_manque": 24025.32375
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 892,
+    "V_haut": 892,
+    "V_p_h": 60,
+    "theta_1": 31,
+    "theta_2": 34.2,
+    "theta_3": 36.3,
+    "theta_4": 36.6,
+    "Pe_1": 2,
+    "Pe_2": 16,
+    "Pe_3": 73,
+    "Pe_4": 37,
+    "theta_1_prev": 54,
+    "theta_1_prev_2": 50,
+    "Pe_1_prev": 49
+   },
+   "expect": {
+    "Q_req_sto": 85090.7324,
+    "theta_aval": 42.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 34.525,
+    "Q_manque": 85090.7324
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 190,
+    "V_haut": 190,
+    "V_p_h": 400,
+    "theta_1": 34.2,
+    "theta_2": 34.3,
+    "theta_3": 45.5,
+    "theta_4": 48.4,
+    "Pe_1": 78,
+    "Pe_2": 72,
+    "Pe_3": 39,
+    "Pe_4": 56,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 51.8,
+    "Pe_1_prev": 71
+   },
+   "expect": {
+    "Q_req_sto": 12972.872,
+    "theta_aval": 44.6
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 40.6,
+    "Q_manque": 12972.872
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 880,
+    "V_haut": 440,
+    "V_p_h": 0,
+    "theta_1": 26.4,
+    "theta_2": 35.1,
+    "theta_3": 36.4,
+    "theta_4": 48.8,
+    "Pe_1": 18,
+    "Pe_2": 47,
+    "Pe_3": 79,
+    "Pe_4": 1,
+    "theta_1_prev": 41.1,
+    "theta_1_prev_2": 36.2,
+    "Pe_1_prev": 69
+   },
+   "expect": {
+    "Q_req_sto": 62472.496,
+    "theta_aval": 33.75
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 34.7,
+    "Q_manque": 62472.496
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 787,
+    "V_haut": 393.5,
+    "V_p_h": 60,
+    "theta_1": 15.5,
+    "theta_2": 19.1,
+    "theta_3": 23,
+    "theta_4": 24.6,
+    "Pe_1": 67,
+    "Pe_2": 75,
+    "Pe_3": 15,
+    "Pe_4": 43,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 53.5,
+    "Pe_1_prev": 5
+   },
+   "expect": {
+    "Q_req_sto": 97768.9546,
+    "theta_aval": 35.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 19.466666666666665,
+    "Q_manque": 97768.9546
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 285,
+    "V_haut": 285,
+    "V_p_h": 60,
+    "theta_1": 18.4,
+    "theta_2": 33.3,
+    "theta_3": 38.9,
+    "theta_4": 51.2,
+    "Pe_1": 21,
+    "Pe_2": 53,
+    "Pe_3": 39,
+    "Pe_4": 33,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 31.4,
+    "Pe_1_prev": 14
+   },
+   "expect": {
+    "Q_req_sto": 26065.781,
+    "theta_aval": 36.7
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 35.45,
+    "Q_manque": 26065.781
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 611,
+    "V_haut": 305.5,
+    "V_p_h": 400,
+    "theta_1": 16.8,
+    "theta_2": 31.3,
+    "theta_3": 31.4,
+    "theta_4": 48,
+    "Pe_1": 62,
+    "Pe_2": 47,
+    "Pe_3": 63,
+    "Pe_4": 66,
+    "theta_1_prev": 56.9,
+    "theta_1_prev_2": 37.2,
+    "Pe_1_prev": 7
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 36.85
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 29.266666666666666,
+    "Q_manque": 55095.7796
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 991,
+    "V_haut": 495.5,
+    "V_p_h": 0,
+    "theta_1": 22.6,
+    "theta_2": 32.3,
+    "theta_3": 32.3,
+    "theta_4": 47.7,
+    "Pe_1": 67,
+    "Pe_2": 79,
+    "Pe_3": 66,
+    "Pe_4": 31,
+    "theta_1_prev": 47.3,
+    "theta_1_prev_2": 32.9,
+    "Pe_1_prev": 74
+   },
+   "expect": {
+    "Q_req_sto": 81035.5633,
+    "theta_aval": 34.95
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 31.633333333333333,
+    "Q_manque": 81035.5633
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 71,
+    "V_haut": 71,
+    "V_p_h": 0,
+    "theta_1": 27.7,
+    "theta_2": 32.4,
+    "theta_3": 48.8,
+    "theta_4": 49.7,
+    "Pe_1": 39,
+    "Pe_2": 26,
+    "Pe_3": 4,
+    "Pe_4": 47,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 38.6,
+    "Pe_1_prev": 8
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 38.85
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 39.65,
+    "Q_manque": 5185.9822
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 71,
+    "V_haut": 35.5,
+    "V_p_h": 400,
+    "theta_1": 19,
+    "theta_2": 20.9,
+    "theta_3": 26,
+    "theta_4": 46.6,
+    "Pe_1": 15,
+    "Pe_2": 55,
+    "Pe_3": 63,
+    "Pe_4": 28,
+    "theta_1_prev": 38.3,
+    "theta_1_prev_2": 48,
+    "Pe_1_prev": 18
+   },
+   "expect": {
+    "Q_req_sto": 7493.4824,
+    "theta_aval": 28.65
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 25.4,
+    "Q_manque": 7493.4824
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 831,
+    "V_haut": 415.5,
+    "V_p_h": 0,
+    "theta_1": 16.2,
+    "theta_2": 22.3,
+    "theta_3": 38.2,
+    "theta_4": 54.7,
+    "Pe_1": 6,
+    "Pe_2": 63,
+    "Pe_3": 58,
+    "Pe_4": 14,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 49.8,
+    "Pe_1_prev": 71
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 35.6
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 28.316666666666666,
+    "Q_manque": 77505.56265
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 109,
+    "V_haut": 54.5,
+    "V_p_h": 0,
+    "theta_1": 29.6,
+    "theta_2": 37.7,
+    "theta_3": 41.3,
+    "theta_4": 48.9,
+    "Pe_1": 66,
+    "Pe_2": 75,
+    "Pe_3": 31,
+    "Pe_4": 71,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 39.4,
+    "Pe_1_prev": 77
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 42.3
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 37.46666666666667,
+    "Q_manque": 6910.9442
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 671,
+    "V_haut": 671,
+    "V_p_h": 60,
+    "theta_1": 21.3,
+    "theta_2": 37,
+    "theta_3": 45.5,
+    "theta_4": 50.1,
+    "Pe_1": 69,
+    "Pe_2": 40,
+    "Pe_3": 56,
+    "Pe_4": 45,
+    "theta_1_prev": 32.7,
+    "theta_1_prev_2": 32.2,
+    "Pe_1_prev": 27
+   },
+   "expect": {
+    "Q_req_sto": 51792.6553,
+    "theta_aval": 27
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 38.475,
+    "Q_manque": 51792.6553
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 153,
+    "V_haut": 153,
+    "V_p_h": 0,
+    "theta_1": 26.6,
+    "theta_2": 32,
+    "theta_3": 34.4,
+    "theta_4": 37.6,
+    "Pe_1": 37,
+    "Pe_2": 38,
+    "Pe_3": 21,
+    "Pe_4": 61,
+    "theta_1_prev": 50.9,
+    "theta_1_prev_2": 35.1,
+    "Pe_1_prev": 44
+   },
+   "expect": {
+    "Q_req_sto": 16064.7466,
+    "theta_aval": 38.75
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 32.65,
+    "Q_manque": 16064.7466
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 811,
+    "V_haut": 405.5,
+    "V_p_h": 60,
+    "theta_1": 31.2,
+    "theta_2": 36.6,
+    "theta_3": 39.2,
+    "theta_4": 46.3,
+    "Pe_1": 39,
+    "Pe_2": -2,
+    "Pe_3": 44,
+    "Pe_4": 22,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 40.7,
+    "Pe_1_prev": 1
+   },
+   "expect": {
+    "Q_req_sto": 51459.85885,
+    "theta_aval": 43.1
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 36.85,
+    "Q_manque": 51459.85885
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 281,
+    "V_haut": 281,
+    "V_p_h": 400,
+    "theta_1": 27.8,
+    "theta_2": 31.2,
+    "theta_3": 36.8,
+    "theta_4": 45.3,
+    "Pe_1": 60,
+    "Pe_2": 55,
+    "Pe_3": 14,
+    "Pe_4": 18,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 45.5,
+    "Pe_1_prev": 66
+   },
+   "expect": {
+    "Q_req_sto": 25931.7567,
+    "theta_aval": 38.9
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 35.275,
+    "Q_manque": 25931.7567
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 676,
+    "V_haut": 338,
+    "V_p_h": 60,
+    "theta_1": 20.2,
+    "theta_2": 23.8,
+    "theta_3": 25.4,
+    "theta_4": 42.5,
+    "Pe_1": 46,
+    "Pe_2": 70,
+    "Pe_3": 48,
+    "Pe_4": 77,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 47.8,
+    "Pe_1_prev": 77
+   },
+   "expect": {
+    "Q_req_sto": 68678.6654,
+    "theta_aval": 37.6
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 25.983333333333334,
+    "Q_manque": 68678.6654
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 965,
+    "V_haut": 482.5,
+    "V_p_h": 400,
+    "theta_1": 24.5,
+    "theta_2": 27.7,
+    "theta_3": 39.7,
+    "theta_4": 45,
+    "Pe_1": 48,
+    "Pe_2": 22,
+    "Pe_3": 21,
+    "Pe_4": 14,
+    "theta_1_prev": 56.7,
+    "theta_1_prev_2": 32.8,
+    "Pe_1_prev": 35
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 40.6
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 31.516666666666666,
+    "Q_manque": 79170.68275
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 701,
+    "V_haut": 350.5,
+    "V_p_h": 60,
+    "theta_1": 17.1,
+    "theta_2": 23,
+    "theta_3": 46.5,
+    "theta_4": 50.4,
+    "Pe_1": 1,
+    "Pe_2": 15,
+    "Pe_3": 22,
+    "Pe_4": 54,
+    "theta_1_prev": 31.4,
+    "theta_1_prev_2": 45.6,
+    "Pe_1_prev": 13
+   },
+   "expect": {
+    "Q_req_sto": 62418.85635,
+    "theta_aval": 24.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 29.516666666666666,
+    "Q_manque": 62418.85635
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 191,
+    "V_haut": 191,
+    "V_p_h": 400,
+    "theta_1": 35.3,
+    "theta_2": 36.3,
+    "theta_3": 49.1,
+    "theta_4": 52.6,
+    "Pe_1": 53,
+    "Pe_2": 68,
+    "Pe_3": 24,
+    "Pe_4": 71,
+    "theta_1_prev": 38,
+    "theta_1_prev_2": 42.3,
+    "Pe_1_prev": 3
+   },
+   "expect": {
+    "Q_req_sto": 10589.6111,
+    "theta_aval": 36.65
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 43.325,
+    "Q_manque": 10589.6111
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 132,
+    "V_haut": 66,
+    "V_p_h": 0,
+    "theta_1": 24.7,
+    "theta_2": 40.2,
+    "theta_3": 48.2,
+    "theta_4": 55.9,
+    "Pe_1": 31,
+    "Pe_2": 72,
+    "Pe_3": 73,
+    "Pe_4": 71,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 51.4,
+    "Pe_1_prev": 61
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 39.85
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 38.983333333333334,
+    "Q_manque": 7623.4438
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 991,
+    "V_haut": 991,
+    "V_p_h": 0,
+    "theta_1": 25.5,
+    "theta_2": 32.3,
+    "theta_3": 55.2,
+    "theta_4": 55.6,
+    "Pe_1": 20,
+    "Pe_2": 39,
+    "Pe_3": 44,
+    "Pe_4": -3,
+    "theta_1_prev": 43.3,
+    "theta_1_prev_2": 56.9,
+    "Pe_1_prev": 31
+   },
+   "expect": {
+    "Q_req_sto": 59340.1962,
+    "theta_aval": 34.4
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 42.15,
+    "Q_manque": 59340.1962
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 155,
+    "V_haut": 155,
+    "V_p_h": 400,
+    "theta_1": 23.6,
+    "theta_2": 25.2,
+    "theta_3": 37,
+    "theta_4": 50.6,
+    "Pe_1": 29,
+    "Pe_2": 64,
+    "Pe_3": 19,
+    "Pe_4": 14,
+    "theta_1_prev": 40.1,
+    "theta_1_prev_2": 48.9,
+    "Pe_1_prev": 20
+   },
+   "expect": {
+    "Q_req_sto": 15196.154,
+    "theta_aval": 31.85
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 34.1,
+    "Q_manque": 15196.154
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 257,
+    "V_haut": 257,
+    "V_p_h": 0,
+    "theta_1": 40.8,
+    "theta_2": 53,
+    "theta_3": 54.5,
+    "theta_4": 55,
+    "Pe_1": 58,
+    "Pe_2": 32,
+    "Pe_3": -4,
+    "Pe_4": 75,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 50.1,
+    "Pe_1_prev": 71
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 47.9
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 50.825,
+    "Q_manque": 5152.4797
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 844,
+    "V_haut": 422,
+    "V_p_h": 400,
+    "theta_1": 17.7,
+    "theta_2": 17.7,
+    "theta_3": 35.3,
+    "theta_4": 47.1,
+    "Pe_1": 62,
+    "Pe_2": 8,
+    "Pe_3": 30,
+    "Pe_4": 33,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 33.4,
+    "Pe_1_prev": 52
+   },
+   "expect": {
+    "Q_req_sto": 86903.9648,
+    "theta_aval": 33.85
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 25.533333333333335,
+    "Q_manque": 86903.9648
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 815,
+    "V_haut": 407.5,
+    "V_p_h": 0,
+    "theta_1": 21.6,
+    "theta_2": 22.7,
+    "theta_3": 23.4,
+    "theta_4": 43.3,
+    "Pe_1": 12,
+    "Pe_2": 18,
+    "Pe_3": 29,
+    "Pe_4": 29,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 54.5,
+    "Pe_1_prev": 0
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 38.3
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 25.883333333333333,
+    "Q_manque": 82882.26075
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 895,
+    "V_haut": 895,
+    "V_p_h": 0,
+    "theta_1": 19.1,
+    "theta_2": 20.7,
+    "theta_3": 32.8,
+    "theta_4": 55.3,
+    "Pe_1": 76,
+    "Pe_2": 1,
+    "Pe_3": 35,
+    "Pe_4": 50,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 45.9,
+    "Pe_1_prev": 13
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 34.55
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 31.975,
+    "Q_manque": 96027.5085
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 245,
+    "V_haut": 122.5,
+    "V_p_h": 0,
+    "theta_1": 20.9,
+    "theta_2": 25.6,
+    "theta_3": 42,
+    "theta_4": 46.8,
+    "Pe_1": 3,
+    "Pe_2": 43,
+    "Pe_3": 18,
+    "Pe_4": 7,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 35.9,
+    "Pe_1_prev": 44
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 37.95
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 30.3,
+    "Q_manque": 21184.6835
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 267,
+    "V_haut": 133.5,
+    "V_p_h": 0,
+    "theta_1": 23.8,
+    "theta_2": 44.3,
+    "theta_3": 51.4,
+    "theta_4": 55.9,
+    "Pe_1": 32,
+    "Pe_2": 20,
+    "Pe_3": 76,
+    "Pe_4": 22,
+    "theta_1_prev": 55.2,
+    "theta_1_prev_2": 43.4,
+    "Pe_1_prev": 0
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 39.5
+   },
+   "intermediate": {
+    "assez_froid": 0,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 40.583333333333336,
+    "Q_manque": 13580.03325
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 667,
+    "V_haut": 667,
+    "V_p_h": 60,
+    "theta_1": 25,
+    "theta_2": 28,
+    "theta_3": 29.1,
+    "theta_4": 40.5,
+    "Pe_1": 25,
+    "Pe_2": 20,
+    "Pe_3": 73,
+    "Pe_4": 10,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 34.9,
+    "Pe_1_prev": 43
+   },
+   "expect": {
+    "Q_req_sto": 75683.2254,
+    "theta_aval": 37.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 30.65,
+    "Q_manque": 75683.2254
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 377,
+    "V_haut": 188.5,
+    "V_p_h": 0,
+    "theta_1": 26.9,
+    "theta_2": 28.8,
+    "theta_3": 35.6,
+    "theta_4": 52.6,
+    "Pe_1": 24,
+    "Pe_2": 19,
+    "Pe_3": 78,
+    "Pe_4": 60,
+    "theta_1_prev": 33.3,
+    "theta_1_prev_2": 37.7,
+    "Pe_1_prev": 61
+   },
+   "expect": {
+    "Q_req_sto": 28768.0052,
+    "theta_aval": 30.1
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.266666666666666,
+    "Q_manque": 28768.0052
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 595,
+    "V_haut": 595,
+    "V_p_h": 0,
+    "theta_1": 46.6,
+    "theta_2": 48,
+    "theta_3": 50.3,
+    "theta_4": 55.5,
+    "Pe_1": 7,
+    "Pe_2": 21,
+    "Pe_3": 27,
+    "Pe_4": 64,
+    "theta_1_prev": 53.9,
+    "theta_1_prev_2": 30.1,
+    "Pe_1_prev": 35
+   },
+   "expect": {
+    "Q_req_sto": 13681.906,
+    "theta_aval": 50.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 50.1,
+    "Q_manque": 13681.906
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 738,
+    "V_haut": 369,
+    "V_p_h": 0,
+    "theta_1": 15.8,
+    "theta_2": 21.4,
+    "theta_3": 37.3,
+    "theta_4": 53,
+    "Pe_1": 0,
+    "Pe_2": 38,
+    "Pe_3": 42,
+    "Pe_4": 24,
+    "theta_1_prev": 46.2,
+    "theta_1_prev_2": 33.2,
+    "Pe_1_prev": 43
+   },
+   "expect": {
+    "Q_req_sto": 71041.9991,
+    "theta_aval": 31
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 27.45,
+    "Q_manque": 71041.9991
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 168,
+    "V_haut": 168,
+    "V_p_h": 60,
+    "theta_1": 31.7,
+    "theta_2": 39.5,
+    "theta_3": 42.8,
+    "theta_4": 52.8,
+    "Pe_1": 18,
+    "Pe_2": 9,
+    "Pe_3": 25,
+    "Pe_4": 40,
+    "theta_1_prev": 33.7,
+    "theta_1_prev_2": 46,
+    "Pe_1_prev": 49
+   },
+   "expect": {
+    "Q_req_sto": 10486.4288,
+    "theta_aval": 32.7
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 41.7,
+    "Q_manque": 10486.4288
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 683,
+    "V_haut": 341.5,
+    "V_p_h": 0,
+    "theta_1": 26,
+    "theta_2": 39.1,
+    "theta_3": 41.5,
+    "theta_4": 46.5,
+    "Pe_1": -1,
+    "Pe_2": 78,
+    "Pe_3": 52,
+    "Pe_4": 50,
+    "theta_1_prev": 45,
+    "theta_1_prev_2": 41.2,
+    "Pe_1_prev": 51
+   },
+   "expect": {
+    "Q_req_sto": 44581.9911,
+    "theta_aval": 35.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 36.36666666666667,
+    "Q_manque": 44581.9911
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 117,
+    "V_haut": 58.5,
+    "V_p_h": 0,
+    "theta_1": 38,
+    "theta_2": 45.9,
+    "theta_3": 49.1,
+    "theta_4": 54.8,
+    "Pe_1": 77,
+    "Pe_2": 51,
+    "Pe_3": 74,
+    "Pe_4": 8,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 49.1,
+    "Pe_1_prev": 12
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 46.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 45.28333333333333,
+    "Q_manque": 4176.46965
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 999,
+    "V_haut": 499.5,
+    "V_p_h": 60,
+    "theta_1": 22.2,
+    "theta_2": 24.3,
+    "theta_3": 29.6,
+    "theta_4": 50.5,
+    "Pe_1": 21,
+    "Pe_2": 53,
+    "Pe_3": -1,
+    "Pe_4": 28,
+    "theta_1_prev": 30.8,
+    "theta_1_prev_2": 34.1,
+    "Pe_1_prev": -5
+   },
+   "expect": {
+    "Q_req_sto": 91247.11265,
+    "theta_aval": 26.5
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 28.85,
+    "Q_manque": 91247.11265
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 759,
+    "V_haut": 759,
+    "V_p_h": 60,
+    "theta_1": 34.8,
+    "theta_2": 35.3,
+    "theta_3": 37.4,
+    "theta_4": 50.1,
+    "Pe_1": 27,
+    "Pe_2": 77,
+    "Pe_3": 74,
+    "Pe_4": 10,
+    "theta_1_prev": 45,
+    "theta_1_prev_2": 35,
+    "Pe_1_prev": 61
+   },
+   "expect": {
+    "Q_req_sto": 55269.5408,
+    "theta_aval": 39.9
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 39.4,
+    "Q_manque": 55269.5408
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 965,
+    "V_haut": 965,
+    "V_p_h": 0,
+    "theta_1": 23.2,
+    "theta_2": 44.4,
+    "theta_3": 46.8,
+    "theta_4": 50.7,
+    "Pe_1": 8,
+    "Pe_2": -5,
+    "Pe_3": 12,
+    "Pe_4": 25,
+    "theta_1_prev": 49.3,
+    "theta_1_prev_2": 46.3,
+    "Pe_1_prev": 58
+   },
+   "expect": {
+    "Q_req_sto": 61653.9955,
+    "theta_aval": 36.25
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 41.275,
+    "Q_manque": 61653.9955
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 876,
+    "V_haut": 438,
+    "V_p_h": 0,
+    "theta_1": 15.2,
+    "theta_2": 22.1,
+    "theta_3": 34.1,
+    "theta_4": 38.1,
+    "Pe_1": 26,
+    "Pe_2": 20,
+    "Pe_3": 7,
+    "Pe_4": 7,
+    "theta_1_prev": 52.9,
+    "theta_1_prev_2": 30.6,
+    "Pe_1_prev": 31
+   },
+   "expect": {
+    "Q_req_sto": 93380.9808,
+    "theta_aval": 34.05
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 24.466666666666665,
+    "Q_manque": 93380.9808
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 686,
+    "V_haut": 343,
+    "V_p_h": 60,
+    "theta_1": 35.6,
+    "theta_2": 35.6,
+    "theta_3": 43.8,
+    "theta_4": 50.5,
+    "Pe_1": 29,
+    "Pe_2": 17,
+    "Pe_3": 28,
+    "Pe_4": 1,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 40.5,
+    "Pe_1_prev": 12
+   },
+   "expect": {
+    "Q_req_sto": 37293.2097,
+    "theta_aval": 42.8
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 39.45,
+    "Q_manque": 37293.2097
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 745,
+    "V_haut": 372.5,
+    "V_p_h": 400,
+    "theta_1": 31.7,
+    "theta_2": 34.4,
+    "theta_3": 39,
+    "theta_4": 50.7,
+    "Pe_1": 49,
+    "Pe_2": 66,
+    "Pe_3": 20,
+    "Pe_4": 8,
+    "theta_1_prev": 30.3,
+    "theta_1_prev_2": 36.7,
+    "Pe_1_prev": 79
+   },
+   "expect": {
+    "Q_req_sto": 46973.81175,
+    "theta_aval": 31
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 36.983333333333334,
+    "Q_manque": 46973.81175
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 473,
+    "V_haut": 236.5,
+    "V_p_h": 400,
+    "theta_1": 18.5,
+    "theta_2": 37.3,
+    "theta_3": 41.5,
+    "theta_4": 47,
+    "Pe_1": 59,
+    "Pe_2": 19,
+    "Pe_3": 64,
+    "Pe_4": 79,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 43.5,
+    "Pe_1_prev": 2
+   },
+   "expect": {
+    "Q_req_sto": 35949.93005,
+    "theta_aval": 36.75
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 1,
+    "theta_moy": 33.35,
+    "Q_manque": 35949.93005
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "stock-tank",
+    "V_bas": 211,
+    "V_haut": 211,
+    "V_p_h": 0,
+    "theta_1": 22.1,
+    "theta_2": 27.3,
+    "theta_3": 28,
+    "theta_4": 54,
+    "Pe_1": 36,
+    "Pe_2": 60,
+    "Pe_3": 12,
+    "Pe_4": 78,
+    "theta_1_prev": 55,
+    "theta_1_prev_2": 34.1,
+    "Pe_1_prev": 36
+   },
+   "expect": {
+    "Q_req_sto": 0,
+    "theta_aval": 38.55
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 0,
+    "marche": 0,
+    "theta_moy": 32.85,
+    "Q_manque": 21927.8198
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "ballon": "strategic-tank",
+    "V_bas": 270,
+    "V_haut": 135,
+    "V_p_h": 0,
+    "theta_1": 28.8,
+    "theta_2": 34.9,
+    "theta_3": 35.7,
+    "theta_4": 54.5,
+    "Pe_1": 14,
+    "Pe_2": 39,
+    "Pe_3": 38,
+    "Pe_4": 0,
+    "theta_1_prev": 50,
+    "theta_1_prev_2": 37.9,
+    "Pe_1_prev": 27
+   },
+   "expect": {
+    "Q_req_sto": 17738.362,
+    "theta_aval": 39.4
+   },
+   "intermediate": {
+    "assez_froid": 1,
+    "remonte": 1,
+    "marche": 1,
+    "theta_moy": 36.266666666666666,
+    "Q_manque": 17738.362
+   }
+  }
+ ]
+}

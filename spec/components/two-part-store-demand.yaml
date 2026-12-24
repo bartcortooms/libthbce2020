@@ -1,0 +1,150 @@
+id: two-part-store-demand
+title: Heat that a store in two parts asks of the heat pump
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.4.4, steps 3 and 3 bis (pp. 1572 and 1573)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  Each of the two tanks of the store has a thermostat at its bottom. It calls the heat pump when hot water was drawn or when the bottom has become too cool. This component decides that for one tank and one hour, and says how much heat would bring the whole tank to 55 °C.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each tank, after the last draw. two-part-store-draw describes the order of the whole hour. Q_req_sto goes to two-part-store-heat-pump, and theta_aval to heat-pump-at-full-load, each in the run for the same tank.
+  The backup has two-part-store-demand-of-the-backup.
+  Steps 5 and 6 take theta_aval as it is, without the difference over an exchanger that p. 1161 adds for an ordinary tank.
+  The thermostat reads the temperature at the start of the hour, and the heat follows from the temperatures after the draws.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '383', page: 1552, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '383', page: 1552, meaning: specific heat of water }
+  theta_cons: { unit: degC, value: '55', table: '383', page: 1552, meaning: 'temperature that the thermostat aims at, printed Tcons_ball' }
+  dtheta_hyst: { unit: K, value: '5', table: '383', page: 1552, meaning: 'how far the water may cool before the thermostat reacts, printed ΔThyst' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The losses are powers here' }
+
+inputs:
+  ballon: { unit: choice, one_of: [strategic-tank, stock-tank], meaning: 'the tank. It has the name of the run' }
+  V_bas: { unit: L, from: [two-part-store-losses.V_strat_1, two-part-store-losses.V_stock], take: one, serves: { two-part-store-losses.V_strat_1: strategic-tank, two-part-store-losses.V_stock: stock-tank }, meaning: 'volume of zone 1 of this tank, and of zone 2. The name is ours' }
+  V_haut: { unit: L, from: [two-part-store-losses.V_strat_3, two-part-store-losses.V_stock], take: one, serves: { two-part-store-losses.V_strat_3: strategic-tank, two-part-store-losses.V_stock: stock-tank }, meaning: 'volume of zone 3, and of zone 4. For the stock it is that of zone 1. The name is ours' }
+  V_p_h: { unit: L, from: two-part-store-draw, run: draw-next, meaning: 'water drawn in this hour, printed Vp, after the last draw. The page prints Vp_stock for the stock. See the reading draw-from-the-stock' }
+  theta_1: { unit: degC, from: [two-part-store-zones.theta_strat_1, two-part-store-zones.theta_stock_1], take: one, run: draw-next, serves: { two-part-store-zones.theta_strat_1: strategic-tank, two-part-store-zones.theta_stock_1: stock-tank }, meaning: 'temperature of zone 1 of this tank after the last draw of the hour, printed T1(i)' }
+  theta_2: { unit: degC, from: [two-part-store-zones.theta_strat_2, two-part-store-zones.theta_stock_2], take: one, run: draw-next, serves: { two-part-store-zones.theta_strat_2: strategic-tank, two-part-store-zones.theta_stock_2: stock-tank }, meaning: 'the same for zone 2' }
+  theta_3: { unit: degC, from: [two-part-store-zones.theta_strat_3, two-part-store-zones.theta_stock_3], take: one, run: draw-next, serves: { two-part-store-zones.theta_strat_3: strategic-tank, two-part-store-zones.theta_stock_3: stock-tank }, meaning: 'the same for zone 3' }
+  theta_4: { unit: degC, from: [two-part-store-zones.theta_strat_4, two-part-store-zones.theta_stock_4], take: one, run: draw-next, serves: { two-part-store-zones.theta_strat_4: strategic-tank, two-part-store-zones.theta_stock_4: stock-tank }, meaning: 'the same for zone 4' }
+  Pe_1: { unit: W, from: [two-part-store-losses.Pe_strat_1, two-part-store-losses.Pe_stock_1], take: one, serves: { two-part-store-losses.Pe_strat_1: strategic-tank, two-part-store-losses.Pe_stock_1: stock-tank }, meaning: 'heat that zone 1 of this tank loses in this hour' }
+  Pe_2: { unit: W, from: [two-part-store-losses.Pe_strat_2, two-part-store-losses.Pe_stock_2], take: one, serves: { two-part-store-losses.Pe_strat_2: strategic-tank, two-part-store-losses.Pe_stock_2: stock-tank }, meaning: 'the same for zone 2' }
+  Pe_3: { unit: W, from: [two-part-store-losses.Pe_strat_3, two-part-store-losses.Pe_stock_3], take: one, serves: { two-part-store-losses.Pe_strat_3: strategic-tank, two-part-store-losses.Pe_stock_3: stock-tank }, meaning: 'the same for zone 3' }
+  Pe_4: { unit: W, from: [two-part-store-losses.Pe_strat_4, two-part-store-losses.Pe_stock_4], take: one, serves: { two-part-store-losses.Pe_strat_4: strategic-tank, two-part-store-losses.Pe_stock_4: stock-tank }, meaning: 'the same for zone 4' }
+
+runs:
+  strategic-tank: { page: 1572, meaning: 'step 3. The names of the runs are ours' }
+  stock-tank: { page: 1573, meaning: step 3 bis }
+
+state:
+  theta_1_prev: { unit: degC, from: [two-part-store-zones.theta_strat_1, two-part-store-zones.theta_stock_1], take: one, run: backup, serves: { two-part-store-zones.theta_strat_1: strategic-tank, two-part-store-zones.theta_stock_1: stock-tank }, meaning: 'temperature of zone 1 of this tank at the end of the hour before, printed T1(h−1)', initial: { is: 55, because: 'Eqs. 2919 and 2920, p. 1567' } }
+  theta_1_prev_2: { unit: degC, from: [two-part-store-zones.theta_strat_1, two-part-store-zones.theta_stock_1], take: one, run: backup, step: 2 hours, serves: { two-part-store-zones.theta_strat_1: strategic-tank, two-part-store-zones.theta_stock_1: stock-tank }, meaning: 'the same one hour earlier, printed T1(h−2)', initial: { is: 55, because: 'Eqs. 2919 and 2920, p. 1567' } }
+  Pe_1_prev: { unit: W, from: [two-part-store-losses.Pe_strat_1, two-part-store-losses.Pe_stock_1], take: one, serves: { two-part-store-losses.Pe_strat_1: strategic-tank, two-part-store-losses.Pe_stock_1: stock-tank }, meaning: 'heat that zone 1 lost in the hour before, printed Pe1(h−1)', initial: { is: Pe_first, because: 'Pe_1 of the first hour. See the reading loss-before-the-first-hour. The name is ours' } }
+
+equations:
+  assez_froid: { unit: '1', page: '1572, 1573', basis: 'First test of steps 3 and 3 bis. The name is ours', is: 1 if theta_1_prev < theta_cons + Pe_1_prev * one_hour / (rho_w * c_w * V_bas) else 0, meaning: '1 if the bottom is below the setpoint plus what it loses in an hour' }
+  remonte: { unit: '1', page: '1572, 1573', basis: 'Last line of the second test. The name is ours', is: "1 if (theta_cons - dtheta_hyst <= theta_1_prev if ballon == 'strategic-tank' else theta_cons - dtheta_hyst < theta_1_prev) and theta_1_prev < theta_cons and theta_1_prev_2 < theta_1_prev else 0", meaning: '1 if the bottom is being heated and has not reached the setpoint. At exactly 50 °C the page counts the strategic tank (≤) and not the stock (<)' }
+  marche: { unit: '1', page: '1572, 1573', basis: 'Both tests of steps 3 and 3 bis. The name is ours', is: 1 if assez_froid == 1 and (V_p_h > 0 or theta_1_prev < theta_cons - dtheta_hyst or remonte == 1) else 0, meaning: '1 if the thermostat calls the heat pump' }
+  theta_moy: { unit: degC, page: '1572, 1573', basis: 'The fraction in the formula for Qreq. The name is ours', is: (V_bas * (theta_1 + theta_2) + V_haut * (theta_3 + theta_4)) / (2 * V_bas + 2 * V_haut), meaning: 'mean temperature of the tank after the draws' }
+  Q_manque: { unit: Wh, page: '1572, 1573', basis: 'What stands before the 0 in the formula for Qreq. The name is ours', is: rho_w * c_w * (2 * V_bas + 2 * V_haut) * (theta_cons - theta_moy) + (Pe_1 + Pe_2 + Pe_3 + Pe_4) * one_hour, meaning: 'heat that brings the whole tank to the setpoint, with the losses of the hour' }
+  Q_req_sto: { unit: Wh, page: '1572, 1573', basis: 'Flowcharts, steps 3 and 3 bis', is: 'max(Q_manque, 0 * Q_manque) if marche == 1 else 0 * Q_manque', meaning: 'heat asked of the heat pump, printed Qreq_strat_PAC or Qreq_stock_PAC' }
+  theta_aval: { unit: degC, page: '1575, 1576', basis: 'First boxes of steps 5 and 6', is: (theta_1 + theta_1_prev) / 2, meaning: 'temperature of the water that the heat pump warms: the mean of zone 1 at the start of the hour and after the draws' }
+
+outputs: [Q_req_sto, theta_aval]
+
+readings:
+  exactly-five-kelvin-below:
+    kind: wording
+    question: Does a stock whose bottom is at exactly 50 °C and rising go on being heated?
+    where: 'Second test of step 3 bis, p. 1573, against step 3, p. 1572, step 8, p. 1574, and Eq. 1813, p. 1110'
+    options:
+      not-the-stock:
+        says: 'No. The page prints < for the stock and ≤ for the strategic tank.'
+      both-tanks:
+        says: 'Yes, as the strategic tank and an ordinary tank.'
+        sets:
+          remonte: 1 if theta_cons - dtheta_hyst <= theta_1_prev and theta_1_prev < theta_cons and theta_1_prev_2 < theta_1_prev else 0
+    chosen: not-the-stock
+    because: 'Each page is clear and can be calculated. The other three places print ≤, so the sign is probably a slip. It matters only when the water is at exactly 50 °C.'
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: both-tanks
+      against: 'The same test for the strategic tank (p. 1572), for the backup (p. 1574) and for an ordinary tank (p. 1110) has ≤.'
+  draw-from-the-stock:
+    kind: gap
+    question: Which water counts as drawn from the stock?
+    where: 'Vp_stock in step 3 bis, p. 1573'
+    options:
+      the-same:
+        says: 'The hot water drawn from the store. As much runs through both tanks.'
+      its-own:
+        says: 'A volume of its own. The sheet gives no formula for it.'
+        effect: not-calculated
+    chosen: the-same
+    because: 'No table lists Vp_stock and nothing calculates it. Step 1 moves the same volume Vp(i) through all eight zones, and has one sum of the draws. We found the name nowhere else in the text.'
+    status: Follows from step 1. No official answer known.
+  loss-before-the-first-hour:
+    kind: gap
+    question: Which heat did the zone lose in the hour before the first one?
+    where: 'Pe1(h−1) in steps 3 and 3 bis, pp. 1572 and 1573, with Eqs. 2915 to 2918, p. 1566'
+    options:
+      as-in-the-first-hour:
+        says: 'As much as in the first hour, for water of 50 °C.'
+      none:
+        says: 'Nothing. Pass 0. The heater then stays off in the first hour.'
+        effect: elsewhere
+        in: caller
+    chosen: as-in-the-first-hour
+    because: 'The test needs the loss of the hour before, and the text gives losses for the first step only. All other values from before the first hour repeat those of the first step (Eqs. 2919 and 2920). The tanks start at exactly 55 °C, so the heater starts in the first hour only if the zone loses heat and water is drawn. It concerns one hour.'
+    status: No official answer known.
+
+domain:
+  - { require: V_bas > 0 and V_haut > 0, because: a zone holds water }
+  - { require: ballon == 'strategic-tank' or V_haut == V_bas, because: 'the zones of the stock are equal (Eq. 2908, p. 1565)' }
+  - { require: V_p_h >= 0, because: it is a volume }
+
+properties:
+  - name: the tank asks for heat or for nothing
+    true: Q_req_sto >= 0
+  - name: what it asks brings its water to 55 °C after the losses
+    when: Q_req_sto > 0
+    zero: rho_w * c_w * (V_bas * (theta_1 - theta_cons + theta_2 - theta_cons) + V_haut * (theta_3 - theta_cons + theta_4 - theta_cons)) + Q_req_sto - (Pe_1 + Pe_2 + Pe_3 + Pe_4) * one_hour
+  - name: a bottom below 50 °C always calls the heat pump
+    when: theta_1_prev < theta_cons - dtheta_hyst and Pe_1_prev >= 0 and Q_manque > 0
+    true: Q_req_sto > 0
+  - name: a bottom that cools slowly without a draw waits
+    when: theta_1_prev >= theta_cons - dtheta_hyst and theta_1_prev_2 >= theta_1_prev and V_p_h == 0
+    zero: Q_req_sto
+  - name: a bottom that is being heated goes on
+    when: theta_1_prev > theta_cons - dtheta_hyst and theta_1_prev < theta_cons and theta_1_prev_2 < theta_1_prev and Pe_1_prev >= 0 and Q_manque > 0
+    true: Q_req_sto > 0
+  - name: at exactly 50 °C only the strategic tank goes on
+    when: theta_1_prev == theta_cons - dtheta_hyst and theta_1_prev_2 < theta_cons - dtheta_hyst and V_p_h == 0 and Pe_1_prev >= 0 and Q_manque > 0
+    true: (Q_req_sto > 0) == (ballon == 'strategic-tank')
+  - name: a bottom warmer than what it loses allows asks for nothing
+    when: rho_w * c_w * V_bas * (theta_1_prev - theta_cons) >= Pe_1_prev * one_hour
+    zero: Q_req_sto
+  - name: without a draw a bottom at 55 °C or above asks for nothing
+    when: V_p_h == 0 and theta_1_prev >= theta_cons
+    zero: Q_req_sto
+  - name: after a draw a bottom below 55 °C always calls the heat pump if heat is missing
+    when: V_p_h > 0 and theta_1_prev < theta_cons and Pe_1_prev >= 0 and Q_manque > 0
+    true: Q_req_sto > 0
+  - name: after a draw a bottom at exactly 55 °C calls the heat pump if it lost heat in the hour before
+    when: V_p_h > 0 and theta_1_prev == theta_cons and Pe_1_prev > 0 and Q_manque > 0
+    true: Q_req_sto > 0
+  - name: the temperature for the heat pump lies between the two of the bottom
+    true: theta_aval >= min(theta_1, theta_1_prev) and theta_aval <= max(theta_1, theta_1_prev)
+  - name: it is as far from the one as from the other
+    zero: theta_aval - theta_1 - (theta_1_prev - theta_aval)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -1,0 +1,151 @@
+id: two-part-store-totals
+title: Energy use of a hot water store in two parts
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 'Table 383 (pp. 1549 to 1551), with step 1 (p. 1571) and Eqs. 1960 and 1961 (p. 1163)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  At the end of each hour this component adds up what the heat pump, its pumps and the backup heater of the store used, what the store gave and what it lost inside the house.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, as the last step. two-part-store-draw describes the hour. The results go to generation-totals and generation-control, in place of those of tank-totals. All energy counts for hot water.
+  The store is one. For several equal ones, calculate one with its share of the demand, and multiply its results, as Eqs. 1952, 1960 and 1961 do for tanks (pp. 1159 and 1163). The sheet has no number for it.
+  Q_cef_3_engen_ap is for a backup that burns a fuel, and 0 for an electric one. What such a backup loses inside the house goes straight from its own component to generation-totals.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+  limite_report: { unit: '1', value: '24', page: 1571, basis: 'The test after Nbhreport, step 1', meaning: 'number of hours above which the calculation must stop. The name is ours' }
+
+inputs:
+  Q_req_ecs: { unit: Wh, from: generation-control.Q_req_tot_sr, run: hot-water, meaning: 'heat asked for hot water in this hour alone, the same as in two-part-store-draw' }
+  Q_w_sto_unit_report: { unit: Wh, from: two-part-store-draw, run: draw-next, meaning: heat that is still missing after the last draw of this hour }
+  Q_cons_strat: { unit: Wh, from: two-part-store-heat-pump.Q_cons, run: strategic-tank, meaning: 'electricity of the heat pump for the strategic tank, with its power at rest' }
+  Q_cons_stock: { unit: Wh, from: two-part-store-heat-pump.Q_cons, run: stock-tank, meaning: the same for the stock }
+  W_aux_pro_strat: { unit: Wh, from: two-part-store-heat-pump.W_aux_pro, run: strategic-tank, meaning: 'electricity of the pump between the machine and the tanks, for the strategic tank' }
+  W_aux_pro_stock: { unit: Wh, from: two-part-store-heat-pump.W_aux_pro, run: stock-tank, meaning: the same for the stock }
+  tau_charge_strat: { unit: '1', from: two-part-store-heat-pump.tau_charge, run: strategic-tank, meaning: 'load of the heat pump for the strategic tank' }
+  tau_charge_stock: { unit: '1', from: two-part-store-heat-pump.tau_charge, run: stock-tank, meaning: the same for the stock }
+  P_circu_prim: { unit: W, meaning: 'power of the pump between the machines and the collectors (Table 381, p. 1545), one for all machines' }
+  id_engen_ap: { unit: choice, one_of: [electricity, other], meaning: 'main energy of the backup, printed IdEn_Gen_app (p. 1550): electricity, or another one such as gas' }
+  Q_cons_ap: { unit: Wh, from: [joule-generator.Q_cons, combustion-boiler.Q_cef_3_engen, cogeneration-unit.Q_cef_3_engen], take: one, only_with: { joule-generator.Q_cons: backup-heater, combustion-boiler.Q_cef_3_engen: backup-heater, cogeneration-unit.Q_cef_3_engen: backup-heater }, meaning: 'energy of its main kind that the backup used, printed Qcons_app_strat' }
+  W_aux_pro_ap: { unit: Wh, from: [combustion-boiler.Q_cef_3_50, cogeneration-unit.Q_cef_3_50], take: one, only_with: backup-heater, meaning: 'electricity of the auxiliaries of the backup, printed Waux_pro_app. 0 for an electric element, whose electricity is all in Q_cons_ap' }
+  Pe_strat: { unit: W, from: two-part-store-losses, meaning: heat that the strategic tank loses in this hour }
+  Pe_stock: { unit: W, from: two-part-store-losses, meaning: the same for the stock }
+  Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the store, is in the heated volume, 0 if not (p. 1153). The sheet does not name it. ΦVC is the name of the losses to the heated volume, and for other tanks Eq. 1961 (p. 1163) multiplies them by this indicator. Page 1804 has no indicator for a like store' }
+
+state:
+  Q_report_hour_1: { unit: Wh, from: two-part-store-draw.Q_w_sto_unit_report, run: draw-next, meaning: 'heat that was missing at the end of the hour before', initial: { is: 0, because: 'Ours. Nothing was asked before the calculation starts' } }
+  nbh_report_1: { unit: '1', from: two-part-store-totals.nbh_report, meaning: nbh_report of the hour before, initial: { is: 0, because: 'Ours. The sheet gives none' } }
+
+equations:
+  tau_charge: { unit: '1', page: 1549, basis: 'Tcharge in Table 383, without a formula', is: tau_charge_strat + tau_charge_stock, meaning: 'load of the heat pump in the whole hour, for both tanks' }
+  W_aux_pro: { unit: Wh, page: 1550, basis: 'Waux_pro in Table 383, without a formula', is: W_aux_pro_strat + W_aux_pro_stock + P_circu_prim * tau_charge * one_hour + W_aux_pro_ap, meaning: 'electricity of all auxiliaries of the store. See the reading pump-of-the-collectors' }
+  Q_cef_3_50: { unit: Wh, page: 1549, basis: 'Qcef in Table 383, without a formula. See the reading sums-that-are-not-printed', is: "Q_cons_strat + Q_cons_stock + W_aux_pro + (Q_cons_ap if id_engen_ap == 'electricity' else 0 * Q_cons_ap)", meaning: 'electricity used for hot water, printed Qcef(3;50)' }
+  Q_cef_3_engen_ap: { unit: Wh, page: 1549, basis: The same, is: "Q_cons_ap if id_engen_ap == 'other' else 0 * Q_cons_ap", meaning: 'fuel that the backup used for hot water, printed Qcef(3;IdEn_Gen_app)' }
+  Q_fou_ECS: { unit: Wh, page: 1571, basis: 'Ours, from what step 1 leaves over', is: Q_req_ecs + Q_report_hour_1 - Q_w_sto_unit_report, meaning: 'heat that the hot water got in this hour, with what was given of earlier hours. See the reading heat-that-counts-as-given' }
+  phi_vc_sto: { unit: Wh, page: 1551, basis: 'Φvc in Table 383, without a formula, and Eq. 1961, p. 1163', is: Id_pos_gen * (Pe_strat + Pe_stock) * one_hour, meaning: 'heat that the store gives to the heated volume. Below 0 if it takes heat from it' }
+  nbh_report: { unit: '1', page: 1571, basis: 'Flowchart, step 1', is: nbh_report_1 + 1 if Q_w_sto_unit_report > 0 else nbh_report_1, meaning: 'number of hours so far in which hot water was missing, printed Nbhreport. Nothing sets it back, as in Eq. 1780 (p. 1095) for other tanks' }
+  alerte_report: { unit: '1', page: 1571, basis: 'Flowchart, step 1', is: 1 if nbh_report > limite_report else 0, meaning: '1 if the calculation must stop with a message, because the heaters or the store are too small. Here it is a sign and no more. The name is ours' }
+
+outputs: [tau_charge, W_aux_pro, Q_cef_3_50, Q_cef_3_engen_ap, Q_fou_ECS, phi_vc_sto, nbh_report, alerte_report]
+
+readings:
+  count-that-never-falls:
+    kind: wording
+    question: Does the count of hours with missing hot water start again after an hour in which nothing was missing?
+    where: 'Step 1, p. 1571, with Nbhreport in Table 383, p. 1550'
+    options:
+      never:
+        says: 'No. After 25 such hours in the year, wherever they fall, the calculation must stop.'
+      hours-in-a-row:
+        says: 'Yes. Only 25 hours one after the other stop it.'
+        sets:
+          nbh_report: nbh_report_1 + 1 if Q_w_sto_unit_report > 0 else 0 * nbh_report_1
+    chosen: never
+    because: 'The flowchart only adds one or skips the box, and nothing sets the count back. Eq. 1780 (p. 1095) counts the same way for other tanks, only for a warning. Against it, Eq. 1059 (p. 688) sets the count of the generation back to 0 and speaks of hours in a row. The energy does not depend on it.'
+    status: No official answer known.
+  sums-that-are-not-printed:
+    kind: gap
+    question: How are the results of the store added up?
+    where: 'Qcons, Qcef, Tcharge, Waux_pro and Φvc in Table 383, pp. 1549 to 1551, which no formula of the sheet gives'
+    options:
+      as-other-tanks:
+        says: 'As for an ordinary tank with a backup: the electricity of the machine, of the auxiliaries and of an electric backup together, and a fuel apart.'
+      not-calculated:
+        says: Nothing is printed, so nothing can be calculated.
+        effect: not-calculated
+    chosen: as-other-tanks
+    because: 'Page 1543 says that the steps are adapted from those of an ordinary tank with a separate backup. Eq. 1960 (p. 1163) adds its two heaters and their auxiliaries, and Eq. 1961 its losses. Page 1804 prints the sums for a like store with other heat pumps, and there too the pumps are added to the electricity of the machines. The order of 28 August 2017 on the same systems prints exactly these sums (Bulletin officiel MTES–MCT n° 2017/14, p. 23).'
+    status: No official answer known.
+  pump-of-the-collectors:
+    kind: gap
+    question: Does the electricity of the pump between the collectors and the heat pump count?
+    where: 'Pcircu_prim in Table 381, p. 1545, and the results of steps 5 and 6, pp. 1575 and 1576, which have only Pcircu_second'
+    options:
+      with-the-load:
+        says: 'Yes, for the part of the hour in which the machine runs.'
+      not-counted:
+        says: 'No. No formula for the store names it.'
+        sets:
+          W_aux_pro: W_aux_pro_strat + W_aux_pro_stock + W_aux_pro_ap
+      whole-hour:
+        says: 'Yes, for the whole hour, because the formulas let the liquid run in every hour.'
+        sets:
+          W_aux_pro: W_aux_pro_strat + W_aux_pro_stock + P_circu_prim * one_hour + W_aux_pro_ap
+    chosen: with-the-load
+    because: >
+      The user enters its power for every system with collectors, and without a store in two parts the page counts both pumps with the load of the machine (pp. 1558, 1559 and 1564). Step 5 and step 6 leave it out, and the sum of the store is not printed. The order of 28 August 2017 prints that sum, with this pump times the load for both tanks (Bulletin officiel MTES–MCT n° 2017/14, p. 23).
+    status: No official answer known.
+  heat-that-counts-as-given:
+    kind: gap
+    question: Which heat does the generation count as given?
+    where: 'Qfou and Qrest in Table 383, p. 1549, with Eq. 1028, p. 677'
+    options:
+      heat-that-the-hot-water-got:
+        says: 'What the hot water got: what was asked less what is still missing.'
+      heat-of-the-heaters:
+        says: 'What the heaters put into the store, as the table describes Qfou. In an hour in which the store is refilled that is more than was asked. It is not written out.'
+        effect: not-calculated
+    chosen: heat-that-the-hot-water-got
+    because: 'The generation takes the heat given off the heat asked to find what is still missing (Eq. 1028, p. 677). The heat that enters a store is not that, and the difference could be below 0. The store keeps its rest itself (p. 1571). For an ordinary tank Eqs. 1953 and 1954 (p. 1159) have the same rule. Two places speak against it: the description in Table 383, energy that the heaters give, and the box of results on p. 1804 for a like store with other heat pumps, which adds up the heat of the heaters.'
+    status: Shown from the equations. No official answer known.
+
+domain:
+  - { require: Q_req_ecs >= 0 and Q_report_hour_1 >= 0, because: a demand is not negative }
+  - { require: Q_w_sto_unit_report >= 0 and Q_w_sto_unit_report <= Q_req_ecs + Q_report_hour_1, because: no more can be missing than was asked }
+  - { require: Q_cons_strat >= 0 and Q_cons_stock >= 0 and W_aux_pro_strat >= 0 and W_aux_pro_stock >= 0 and Q_cons_ap >= 0 and W_aux_pro_ap >= 0 and P_circu_prim >= 0, because: no machine makes electricity here }
+  - { require: tau_charge_strat >= 0 and tau_charge_stock >= 0 and tau_charge_strat + tau_charge_stock <= 1 + 1e-9, because: 'the machine has one hour for both tanks (p. 1576). The small margin is for rounding' }
+  - { require: Id_pos_gen == 0 or Id_pos_gen == 1, because: it is an indicator }
+  - { require: nbh_report_1 >= 0 and nbh_report_1 == floor(nbh_report_1), because: it counts hours }
+
+properties:
+  - name: all energy is counted, and once
+    zero: Q_cef_3_50 + Q_cef_3_engen_ap - Q_cons_strat - Q_cons_stock - Q_cons_ap - W_aux_pro_ap - W_aux_pro_strat - W_aux_pro_stock - P_circu_prim * (tau_charge_strat + tau_charge_stock) * one_hour
+  - name: an electric backup uses no fuel
+    when: id_engen_ap == 'electricity'
+    zero: Q_cef_3_engen_ap
+  - name: a fuel is not counted as electricity
+    when: id_engen_ap == 'other'
+    shift: { by: '100', of: [Q_cons_ap], outputs: [Q_cef_3_engen_ap] }
+  - name: what was asked is given or still missing
+    zero: Q_req_ecs + Q_report_hour_1 - Q_fou_ECS - Q_w_sto_unit_report
+  - name: a store in the heated volume gives it all that both tanks lose
+    when: Id_pos_gen == 1
+    zero: phi_vc_sto - Pe_strat * one_hour - Pe_stock * one_hour
+  - name: a store outside the heated volume warms no room
+    when: Id_pos_gen == 0
+    zero: phi_vc_sto
+  - name: the warning comes after 24 hours and not before
+    true: (alerte_report == 1) == (nbh_report >= 25)
+  - name: the count rises by one at most, and never falls
+    true: nbh_report >= nbh_report_1 and nbh_report <= nbh_report_1 + 1
+  - name: an hour in which nothing is missing is not counted
+    when: Q_w_sto_unit_report == 0
+    zero: nbh_report - nbh_report_1
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -19,7 +19,7 @@ how_to_use: >
   The order of the hour: (1) the draws of hot water, tank-draw with tank-zones, runs draw-1 to draw-4. (2) This component. (3) tank-zones, run coil: Q_i_ech leaves zone z_ech_ch, without losses. (4) tank-temperature-at-the-exchanger, run base, with the temperatures after the run coil (notes on pp. 1225 and 1236), and then solar-loop.
   (5) tank-zones, run base: the heat of the sun and the losses. (6) tank-thermostat-of-a-backup, with 55 °C, and zone 3 for the backup and its sensor (Eqs. 2130, 2131, 2144 and 2145). (7) The backup heater, and exchanger-of-a-tank-heater before it if it has one. (8) tank-zones, run heating. (9) Any other heater for the rooms. Then tank-totals, for the hot water alone.
   tank-draw and tank-zones have four draws, which is right for a backup that warms half the tank (f_aux 0.5). Eq. 1950 (p. 1157) gives the number for a backup in the tank as type 1, and does not name these two installations. We take it for them too. The installation has one tank (nb_assembl 1, pp. 1223 and 1234).
-  Q_rest_ch goes to the heater that helps out. With independent this is another heating system of the house, which the installation does not contain (p. 1219). With connected it is the backup heater of the tank itself, called a second time for the rooms, at the temperature of the heaters for heating (Eq. 2150, p. 1237). In both cases demand-on-one-of-several-heaters takes Q_rest_ch as what the heater before it left, and takes off the time that the heater needed for hot water. What its second call uses counts for heating, and its losses in both calls count.
+  Q_rest_ch goes to the heater that helps out. With independent this is another heating system of the house, which the installation does not contain (p. 1219). With connected it is the backup heater of the tank itself, called a second time for the rooms, at the temperature of the heaters for heating (Eq. 2150, p. 1237). See the reading temperature-of-the-second-call. In both cases demand-on-one-of-several-heaters takes Q_rest_ch as what the heater before it left, and takes off the time that the heater needed for hot water. What its second call uses counts for heating, and its losses in both calls count.
   For the generation, the tank is the first heater of a cascade and has given Q_puise_ch_SSC to the heating: heat-of-several-heaters takes it. solar-loop shares the electricity of its pump between the two uses.
   The coil gives heat only to a network with water. The component does not contain the pipes, pumps and emitters (p. 1217). A buffer tank without a solar loop follows other rules (tank-draw). Table 296 also allows the types 0 to 3, but the sheet has no control for them.
 
@@ -270,6 +270,31 @@ readings:
     because: A time step is one hour (p. 28), so the numbers are the same and only the units need it.
     in_2012: Eq. 1715, p. 1101, is the same.
     status: Units. It changes no result.
+  temperature-of-the-second-call:
+    kind: contradiction
+    question: At which temperature does the backup heater of the tank work when it is called a second time, for the rooms?
+    where: Step 9, p. 1237, and p. 1230, against Eqs. 1010 and 1012, pp. 671 and 672, and Table 110, p. 658
+    options:
+      of-the-hour:
+        says: At theta_aval_ch of temperature-of-a-generation, the temperature calculated for this hour. The exchanger of the tank adds nothing.
+      entered-constant:
+        says: Always at θwm_ch, the constant temperature that the user enters. If the generation follows the pipes there is no such value, and it cannot be calculated.
+        effect: elsewhere
+        in: caller
+      with-the-exchanger:
+        says: At the temperature of this hour, raised by the exchanger of the tank as in the first call.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-hour
+    because: >
+      The words ask for the temperature that the generation calculates for heaters that work without a tank (« instantanés »), and that is θaval_ch. The symbol beside them, θwm_ch, is an input and exists only if the generation works at a constant temperature (p. 658). Then the two are the same, and otherwise there is no such value.
+      The exchanger raises the temperature for heat that goes into the tank (p. 1149). This heat does not: the heater works like one behind the tank (p. 1229). Against it, step 9 has the title of a heater for a tank, and the figure on p. 1238 draws both calls in the box with the exchanger. The caller decides, so no formula changes.
+    status: No official answer known. It counts only with connected.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: entered-constant
+      against: 'Pages 1230, 1237 and 1238 print θwm_ch, which p. 658 defines as the entered temperature of a generation that works at a constant temperature.'
 
 domain:
   - { require: Q_req_ch >= 0, because: 'the installation heats the rooms and does not cool them' }

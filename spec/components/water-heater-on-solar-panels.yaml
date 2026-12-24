@@ -1,0 +1,327 @@
+id: water-heater-on-solar-panels
+title: Water heater that solar panels feed without the grid
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.22, Eqs. 3328 to 3337
+  sheet: 16.22 C_GEN_TWIDO production ECS photovoltaïque
+summary: >
+  This water heater has three or four small tanks in a row, with a heating film. Solar panels feed the film directly, and the grid adds what is missing.
+  In one hour all the electricity of the panels becomes heat in the water, until the water has reached its highest temperature. The backup then has less to do.
+how_often: { is: hour, page: 1824 }
+how_to_use: >
+  Run it once per hour for each water heater, after the hot water has been drawn and before the backup works.
+  The panels are calculated by solar-panels. Sheet 16.22 prints the formulas of sheet 12.3 again (Eqs. 3328 to 3335 are Eqs. 2367 to 2373 and the unnumbered ones of p. 1351), with the same tables and constants. So give solar-panels the panels of this water heater alone, and run nothing of the sheet 12.4 for them: there is no inverter.
+  Table 418 (pp. 1819 and 1820) numbers what solar-panels calls by words. The way of the values: 0 defaut, 1 declare, 2 justifie, 3 certifie. The back of the panels: 0 libre, 1 confine, 2 autre. The table gives one number for the three values of a panel, so the three ways are always the same here.
+  The tanks are one tank of the general sheets, for hot water only, with a backup inside it (Type_prod_stockage 1, p. 1155). Q_fou_ecs is its base heater: it goes into the lowest zone, as Q_inj_1 of tank-zones in the run base. After that tank-thermostat-of-a-backup asks the backup, a joule-generator, for what is missing. The setpoint is 55 °C (Eq. 1948, p. 1156, and p. 1818). Its volume is that of all tanks together: 51, 102 or 136 L. The project gives the highest temperature and the power of the backup: they have no default. The losses and the part that the backup warms have the defaults of the general sheets. See the readings highest-temperature-of-this-tank, kind-of-tank-for-the-losses and part-that-the-backup-warms.
+  The film has no losses, no auxiliaries and no charge ratio of its own: the sheet gives none. Nothing from it goes to generation-totals. The mixing valve at the outlet (p. 1818) has no formula either.
+  The electricity of the panels is not counted as used, made or sold. Only the backup uses electricity that counts. See the reading electricity-of-these-panels.
+  If a building has several of these water heaters, with equal panels and equal use, calculate one, and let tank-totals count them. N in solar-panels is then the number of panels of one water heater.
+  At the end of the year limits-of-a-water-heater-on-solar-panels says whether the sheet may be used.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 3336 leaves it out. See the reading power-over-one-hour' }
+
+inputs:
+  P_PV: { unit: W, from: solar-panels, meaning: 'power of all the panels of this water heater in this hour (Eq. 3332, p. 1823). The words of p. 1823 and of Table 418 speak of one panel, but the equation multiplies by their number N' }
+
+equations:
+  E_PV: { unit: Wh, basis: 'P_PV during one hour. The name is ours', is: P_PV * one_hour, meaning: 'electricity that the panels make in this hour' }
+  Q_fou_ecs: { unit: Wh, eq: '3336', page: 1824, is: E_PV, meaning: 'heat for the tank, printed Qfou,ecs. It may be more than the tank can take: tank-zones cuts the water off at its highest temperature (Eq. 1779, p. 1095), and the rest is lost' }
+
+outputs: [E_PV, Q_fou_ecs]
+
+readings:
+  tank-at-its-highest-temperature:
+    kind: gap
+    question: What happens when the panels give more than the tank can take?
+    where: The sentence above Eq. 3336 and Eq. 3336, p. 1824
+    options:
+      tank-limits:
+        says: All the power goes to the tank, as Eq. 3336 prints. The tank does not pass its highest temperature, and the rest of the electricity is lost.
+      panels-stop:
+        says: As for a solar loop, the panels give nothing in an hour in which the tank has reached its highest temperature before they start.
+        effect: elsewhere
+        in: caller
+      up-to-the-setpoint:
+        says: The panels give no more than a thermostat at 55 °C asks, as other base generators (Eqs. 1810 to 1815, pp. 1109 and 1110). The rest is lost.
+        effect: elsewhere
+        in: tank-thermostat
+      used-in-the-house:
+        says: The house uses the rest, or it goes to the grid. Not calculated.
+        effect: not-calculated
+    chosen: tank-limits
+    because: >
+      Page 1824 says that the energy PPV goes directly to the tank, within its highest temperature, and Eq. 3336 gives all of it without a condition. Eq. 1779 (p. 1095) keeps every zone at or below that temperature, so both hold together.
+      Page 1818 covers only panels that feed the hot water without the grid, so there is no way to the house. The same page 1824 compares this heater with a solar loop, and pp. 1186 and 1208 let a loop work only as long as the tank is below its highest temperature. Our solar-loop therefore stops its pump. There it saves electricity. Here nothing is saved by stopping: a tank at its limit takes just what it loses. Stopping would change only that loss.
+      Pages 1109 and 1110 give every base generator a thermostat, except a thermal solar loop, and Eq. 1948 (p. 1156) sets it at 55 °C. That speaks for the option up-to-the-setpoint. But p. 1824 says that the panels feed the tank as soon as they make electricity, as solar loops do, and it names the highest temperature of the tank as the limit and not the setpoint. In a tank of 51 L with 90 °C as its limit the difference is 2.1 kWh of stored sun.
+      Two judges who saw only the pages chose this apart from each other, 66 and 64 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  zone-that-the-panels-warm:
+    kind: contradiction
+    question: Which part of the water do the panels warm first?
+    where: The third paragraph of p. 1818, against p. 1824 and Eq. 1947, p. 1156
+    options:
+      lowest-zone:
+        says: The lowest zone, where the cold water enters, as every main heater of a tank. The heat rises only if it makes that zone warmer than the one above.
+      outlet-first:
+        says: The last tank before the taps, then the ones before it. The backup, which keeps that same water at 55 °C, then has less to do in the same hour.
+        effect: elsewhere
+        in: tank-zones
+    chosen: lowest-zone
+    because: >
+      Page 1818 describes the appliance: the panels feed the last tank first and then the ones before it. The model is on p. 1824: a base generator for a tank, which feeds it as is done for solar loops. The base generator stands in the lowest zone (Eq. 1947, p. 1156), and Q_sol of a loop enters there. The sheet prints no zone and no temperature of its own.
+      Both keep the energy, and the difference is small. On an invented winter day with four panels and 136 L the backup used 3 % less with the outlet first, and in summer nothing changed. In our tank a zone that becomes warmer than the one above mixes with it, so strong sun warms all the water.
+      Against it, p. 1818 says clearly where the heat goes, and then the panels take the place of the backup at once.
+      Two judges who saw only the pages chose this apart from each other, both only 63 % sure, and both named that sentence as the strongest point against it.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+    doubt: { level: high, sign: conflict, would_choose: outlet-first, against: 'Page 1818 is about this appliance, and Eq. 1947 is a general convention for exchangers.' }
+  what-the-backup-must-give:
+    kind: gap
+    question: Is the heat of the panels taken off what is asked of the backup, or does the backup look at the tank after the panels have warmed it?
+    where: Eq. 3337, p. 1824, against step 4 on p. 1161
+    options:
+      from-the-tank:
+        says: The backup looks at the tank after the panels have warmed it. This takes the place of Eq. 3337, which this component does not calculate.
+      subtracted:
+        says: The demand of the backup is calculated as if there were no sun, and the heat of the panels is subtracted.
+        effect: elsewhere
+        in: tank-thermostat-of-a-backup
+      both:
+        says: The panels warm the tank, and their heat is subtracted from the demand of the backup too.
+        effect: elsewhere
+        in: tank-thermostat-of-a-backup
+    chosen: from-the-tank
+    because: >
+      Page 1824 says that the energy goes directly to the tank and so lowers what is left for the backup. Page 1161 has that order for every tank: the backup works only if the base could not warm the water around its sensor. The demand then already counts the heat of the panels, and to subtract it again would count it twice.
+      The sheet does not say what Qreq is. If it were the demand before the panels, Qrest could fall below 0, because Eq. 3337 has no limit.
+      The result is not that of Eq. 3337 in each hour: heat in the lowest zone lowers the demand only when it reaches the zones of the backup, often some hours later. As long as the tank stays below its highest temperature the energy is the same in the end, but for the losses. When the tank is full, Eq. 3337 would also subtract heat that never came into the water.
+      Two judges who saw only the pages chose this apart from each other, 77 and 74 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  electricity-of-these-panels:
+    kind: gap
+    question: Does the electricity of these panels count as electricity made and used by the building?
+    where: 16.22, against Eqs. 2518 and 2523 to 2527, pp. 1392 to 1394
+    options:
+      neither:
+        says: No. It is only heat for the tank. The building buys less electricity for the backup.
+      made-and-used:
+        says: 'Yes. It is added to the solar electricity and to the use for hot water. In an hour in which the panels make more than the building uses, a part would count as exported.'
+        effect: elsewhere
+        in: own-electricity-of-a-building
+    chosen: neither
+    because: >
+      Page 1818 covers only panels that feed the hot water without passing the grid, and p. 1824 treats their power as heat for the tank, like that of a solar loop. Eq. 2524 adds Pond, the power behind an inverter, which this water heater does not have. The sheet gives no use of energy.
+      If it were counted on both sides, the electricity bought would be the same in most hours, but the rates of self-use would change.
+      Two judges who saw only the pages chose this apart from each other, 85 and 82 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  one-tank-for-the-row:
+    kind: gap
+    question: How are three or four tanks in a row calculated?
+    where: The second paragraph of p. 1818, against pp. 1091 and 1155
+    options:
+      one-tank:
+        says: As one tank with their volume together and the four zones of the general sheet.
+      tank-by-tank:
+        says: One after the other, each with its zones.
+        effect: elsewhere
+        in: tank-zones
+    chosen: one-tank
+    because: >
+      Page 1824 speaks of the tank in the singular, and Table 291 (p. 1155) has at most two tanks in a row. The four zones follow each other as the tanks do. If the backup warms half of the volume, the default, each zone of the version of 136 L is just one tank of 34 L.
+      Against it, p. 1818 keeps the last tank apart from those before it, and three tanks do not match four zones. But the sheet has no equation between tanks.
+      Two judges who saw only the pages chose this apart from each other, 88 and 86 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  losses-of-the-row:
+    kind: gap
+    question: If the losses of the tanks are not known, for which volume does the default of the general sheet hold?
+    where: 16.22, which says nothing on losses, and Table 282, p. 1091
+    options:
+      whole-volume:
+        says: For the volume of all tanks together.
+      each-tank:
+        says: For each small tank, and the results are added. Three tanks of 17 L then lose about 1.6 times as much as one of 51 L, and four of 34 L about 1.8 times as much as one of 136 L.
+        effect: elsewhere
+        in: tank-losses
+    chosen: whole-volume
+    because: >
+      The model has one tank, see one-tank-for-the-row, and Table 282 gives the loss of a tank from its volume.
+      Two judges who saw only the pages chose this apart from each other, both 62 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  kind-of-tank-for-the-losses:
+    kind: gap
+    question: Which row of the general sheet gives the default losses of these tanks?
+    where: 16.22, which says nothing on losses, and Tables 282 and 283, pp. 1091 and 1092
+    options:
+      electric-upright:
+        says: That of an upright tank for hot water with an electric element. For 51 L it gives 1.05 W/K, and for 136 L 1.83 W/K.
+      electric-lying:
+        says: That of a lying tank with an electric element, 1.36 and 2.18 W/K, if the tanks lie.
+        effect: elsewhere
+        in: tank-losses
+      solar-tank:
+        says: That of a solar tank, 1.14 and 1.87 W/K.
+        effect: elsewhere
+        in: tank-losses
+      other-tank:
+        says: That of every other tank, 1.52 and 2.61 W/K.
+        effect: elsewhere
+        in: tank-losses
+    chosen: electric-upright
+    because: >
+      An electric film warms the water, whoever feeds it. A solar tank in the text is one with a solar loop. Against it, p. 1824 treats this water heater as a solar loop. The sheet does not say whether the tanks stand or lie: enter the way they do, and upright if it is not known, which is our choice. A certified or tested value goes before any default.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  part-that-the-backup-warms:
+    kind: gap
+    question: Which part of the water does the electricity of the grid warm?
+    where: The second paragraph of p. 1818, against p. 1091
+    options:
+      general-default:
+        says: 'What the project enters, and otherwise the upper half: f_aux is 0.5 by default (p. 1091).'
+      whole-tank:
+        says: All of it, if every small tank has the film. The general sheet cannot calculate that, because Eq. 1950 (p. 1157) divides by the smaller of f_aux and 1 − f_aux, which is then 0.
+        effect: not-calculated
+    chosen: general-default
+    because: >
+      The sheet gives no part and no zone, so the general sheet holds. Against it, p. 1818 joins the tanks with a film that the grid also feeds, so the grid may be able to warm them all. But the page asks only that the water at the outlet stays above 55 °C.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  highest-temperature-of-this-tank:
+    kind: gap
+    question: What is the highest temperature of the tank?
+    where: p. 1824, which names it without a value, and Table 281, p. 1088
+    options:
+      entered:
+        says: The value of the project, from 0 to 100 °C (Table 281). The lower bound of 55 °C, the setpoint, is ours.
+      ninety:
+        says: 90 °C, as p. 1280 fixes it for the data of heat pump water heaters.
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: >
+      Table 281 asks the user for it and prints no conventional value. Page 1280 speaks of another appliance. Page 1294 describes an electric water heater with a highest temperature « par défaut », but no page says which. The value decides how much sun the tank can keep, so a result should always say which one was used.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  limits-of-the-film:
+    kind: gap
+    question: Does all the electricity of the panels reach the water?
+    where: Eq. 3336, p. 1824
+    options:
+      all-of-it:
+        says: Yes. There is no inverter, no loss on the way and no highest power of the film.
+      with-a-limit:
+        says: No. The film takes at most its own power, or a part is lost on the way. No page gives a number.
+        effect: not-calculated
+    chosen: all-of-it
+    because: >
+      Equation 3336 sets the heat equal to the power of the panels. That power already counts the losses of the wiring between the panels (Fm). Table 327 (p. 1348) calls the same quantity the power taken in by the inverter, but this sheet has none.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  place-of-the-backup:
+    kind: gap
+    question: Where does the electricity of the grid warm the water?
+    where: The second paragraph of p. 1818, and p. 1824
+    options:
+      inside:
+        says: Inside the tank. It is a tank with a base heater and a backup (Type_prod_stockage 1).
+      behind:
+        says: Behind the tank, as the water flows (Type_prod_stockage 3).
+        effect: elsewhere
+        in: caller
+    chosen: inside
+    because: >
+      Page 1818 says that the film in the tanks is fed by the panels and topped up by the grid. So the backup is the same film. The sheet does not say in which zone it works: that is an input of the general sheet (Table 284, p. 1102).
+      Two judges who saw only the pages chose this apart from each other, 94 and 91 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: Settled by p. 1818.
+  efficiency-of-the-panels:
+    kind: gap
+    question: What is the efficiency ηSTC in Eq. 3334?
+    where: Eq. 3334, p. 1823, and Table 418, p. 1820
+    options:
+      general-sheet:
+        says: That of Eq. 2366 (p. 1350), Pc divided by the area of a panel and 1000 W/m².
+      to-be-entered:
+        says: A value of the project. Not calculated here.
+        effect: not-calculated
+    chosen: general-sheet
+    because: >
+      Sheet 16.22 uses ηSTC and gives no formula and no conventional value. Table 418 lists it among the internal variables, so it is calculated, and it asks for the area of a panel, which nothing else uses. Eq. 2366 of the general sheet needs just that area.
+      Two judges who saw only the pages chose this apart from each other, 96 and 95 % sure.
+    in_2012: Page 1137 prints the formula in the general sheet on panels.
+    status: Settled by Table 418 and Eq. 2366.
+  other-panels-than-monocrystalline:
+    kind: contradiction
+    question: Does the sheet hold only for monocrystalline panels?
+    where: Table 418, pp. 1819 and 1821, against Tables 419 and 420, pp. 1822 and 1823
+    options:
+      six-technologies:
+        says: No. It holds for the six technologies, each with its own value for weak light.
+      monocrystalline:
+        says: Yes, and the value for weak light is always 0.07.
+        effect: elsewhere
+        in: caller
+    chosen: six-technologies
+    because: >
+      Table 418 writes monocrystalline beside the way of the values and beside Γ, and gives Γ only the value 0.07. But the same table asks for one of six technologies, Table 419 lists them for the user, and Table 420 has a value for each. For monocrystalline panels both are the same.
+      Two judges who saw only the pages chose this apart from each other, 92 and 85 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: Settled by Tables 419 and 420.
+  limit-of-the-peak-power:
+    kind: error
+    question: May the peak power of a panel be more than 0?
+    where: Pc in Table 418, p. 1819
+    options:
+      no-limit:
+        says: Yes. The table should print no highest value.
+      as-printed:
+        says: The table prints 0 as the lowest and as the highest value. The panels then never give power.
+        sets:
+          E_PV: 0 * P_PV * one_hour
+    chosen: no-limit
+    because: >
+      With at most 0 W nothing in the sheet could be calculated for a real panel. Table 327 (p. 1347) lists the same quantity with a dash in the column of the highest value.
+      Two judges who saw only the pages chose this apart from each other, 97 and 98 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: Settled by Table 327.
+  power-over-one-hour:
+    kind: wording
+    question: How can a heat be equal to a power in Eq. 3336?
+    where: Eq. 3336, p. 1824, and the unit of PPV in Table 418, p. 1820
+    options:
+      one-hour:
+        says: The power holds during the time step of one hour.
+      another-time:
+        says: The power holds for another time. No page gives one.
+        effect: not-calculated
+    chosen: one-hour
+    because: The method works in steps of one hour (p. 28). Page 1824 calls PPV an energy.
+    in_2012: The 2012 text does not have this water heater.
+    status: Settled by p. 28.
+
+domain:
+  - { require: P_PV >= 0, because: 'the panels do not take electricity. See the reading very-hot-panels of solar-panels' }
+
+properties:
+  - name: all the electricity becomes heat for the tank
+    zero: Q_fou_ecs - E_PV
+  - name: a panel of 1 W for an hour gives 1 Wh
+    zero: 3600 * Q_fou_ecs / one_hour - 3600 * P_PV
+  - name: twice the power gives twice the heat
+    scale: { by: '2', of: [P_PV], grows: [E_PV, Q_fou_ecs] }
+  - name: no sun, no heat
+    when: P_PV == 0
+    zero: Q_fou_ecs
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. There is one product and no limit that a result jumps at.

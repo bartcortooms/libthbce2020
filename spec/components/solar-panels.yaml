@@ -1,10 +1,10 @@
 id: solar-panels
 title: Power of a set of solar panels before the inverter
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 12.1 to 12.3, Eqs. 2366 to 2373
+  section: 12.1 to 12.3, Eqs. 2366 to 2373, and 16.22, Eqs. 3328 to 3335
   sheet: 12.1 S1_PV_installation, 12.2 S2_PV_global and 12.3 C_PV_capteur
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -17,6 +17,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each set of equal panels that share one inverter, one slope and one direction (§12.2, p. 1343). Then give P_PV, N and Pc to solar-inverter.
+  Sheet 16.22 (pp. 1818 to 1824) prints the same formulas for the panels of a water heater, with other numbers. Those panels have no inverter: run this component for them alone, and give P_PV to water-heater-on-solar-panels and to nothing else.
   First run sun-and-sky-on-a-surface with the slope and the direction of the panels, beta and alpha in degrees, and an albedo of 0.2 (Table 326, p. 1344).
   Then run shading-by-horizon and shading-by-masks for the distant masks. Fins and overhangs do not apply to collectors (p. 34), so give them a depth of 0.
   Without a mask the irradiances are those of sun-and-sky-on-a-surface.
@@ -28,7 +29,7 @@ how_to_use: >
 constants:
   tau_alpha: { unit: '1', value: '0.9', table: '327', page: 1348, meaning: share of the sunlight that the panel absorbs }
   Fm: { unit: '1', value: '0.97', table: '327', page: 1348, meaning: factor for the losses in the connections and between unequal panels }
-  U2: { unit: W/(m**2*K), value: '5', eq: '2368', page: 1350, meaning: exchange coefficient between the panel and the sky }
+  U2: { unit: W/(m**2*K), value: '5', eq: '2368, 3329', page: '1350, 1823', meaning: exchange coefficient between the panel and the sky }
   dT_cr: { unit: K, value: '-13', table: '327', page: 1347, meaning: 'temperature of the sky less that of the air in the test of the NOCT, printed ΔTc,r. The table calls it a difference between the air and the sky. Eq. 2367 gives the direction: the sky is colder' }
   NOCT_util_min: { unit: degC, value: '40', section: 12.3.3.1, page: 1350, meaning: lowest NOCT for a value that is only declared }
   G_STC: { unit: W/m**2, value: '1000', eq: '2366, 2372', page: 1350, meaning: irradiance at which the peak power is measured }
@@ -95,12 +96,12 @@ equations:
     is: "NOCT_saisie if voie_NOCT == 'certifie' else 1.10 * NOCT_saisie if voie_NOCT == 'justifie' else max(1.20 * NOCT_saisie, NOCT_util_min) if voie_NOCT == 'declare' else 1.20 * NOCT_util_min"
     meaning: 'temperature of the panel in the test for the calculation. An entry is at least 40 °C, so a declared one is never better than the default of 48 °C'
   eta_STC: { unit: '1', eq: '2366', page: 1350, is: Pc / (S * G_STC), meaning: 'share of the sunlight that the panel turns into electricity in the test. See the reading peak-power-in-the-efficiency' }
-  Fr: { unit: '1', eq: '2369', page: 1350, is: (1 + cos(30 * pi() / 180)) / 2, meaning: 'part of the sky seen by a panel with a slope of 30°, that of the test' }
-  F: { unit: '1', eq: '2370', page: 1350, is: (1 + cos(beta * pi() / 180)) / 2, meaning: part of the sky that these panels see }
+  Fr: { unit: '1', eq: '2369, 3330', page: '1350, 1823', is: (1 + cos(30 * pi() / 180)) / 2, meaning: 'part of the sky seen by a panel with a slope of 30°, that of the test' }
+  F: { unit: '1', eq: '2370, 3331', page: '1350, 1823', is: (1 + cos(beta * pi() / 180)) / 2, meaning: part of the sky that these panels see }
   U1:
     unit: W/(m**2*K)
-    eq: '2367'
-    page: 1350
+    eq: '2367, 3328'
+    page: '1350, 1823'
     is: 1 / C_T[face_arriere] * (tau_alpha * G_NOCT / (NOCT - T_NOCT) - Fr * U2 * (NOCT - dT_cr - T_NOCT) / (NOCT - T_NOCT))
     meaning: exchange coefficient between the panel and the air
   theta_deg: { unit: '1', basis: 'Conversion to the unit of Table 327', is: theta * 180 / pi(), meaning: 'angle of the direct sunlight in degrees' }
@@ -109,17 +110,17 @@ equations:
   Fopt_dir: { unit: '1', basis: 'Printed without a number in §12.3.3.2, p. 1351, as Fopt(x)', is: '1 - 0.05 * (1 / (cos(min(87, theta_deg) * pi() / 180) - 1))', meaning: 'share of the direct sunlight that the glass does not reflect. See the reading reflection-at-the-glass' }
   Fopt_dif: { unit: '1', basis: 'The same formula for θ1', is: '1 - 0.05 * (1 / (cos(min(87, theta_1) * pi() / 180) - 1))', meaning: the same for the diffuse sunlight }
   Fopt_ref: { unit: '1', basis: 'The same formula for θ2', is: '1 - 0.05 * (1 / (cos(min(87, theta_2) * pi() / 180) - 1))', meaning: the same for the sunlight from the ground }
-  G: { unit: W/m**2, basis: 'Printed without a number in §12.3.3.2, p. 1351', is: Fopt_dir * Drp_ev + Fopt_dif * Dfp_ev + Fopt_ref * Rrp_ev, meaning: 'sunlight that enters the panel. Table 327 prints no unit and p. 1350 prints W. Page 1351 has W/m²' }
+  G: { unit: W/m**2, eq: '3335', page: '1351, 1824', is: Fopt_dir * Drp_ev + Fopt_dif * Dfp_ev + Fopt_ref * Rrp_ev, meaning: 'sunlight that enters the panel. Table 327 prints no unit and p. 1350 prints W. Page 1351 has W/m², and prints the formula without a number' }
   T_m:
     unit: degC
-    eq: '2373'
-    page: 1351
+    eq: '2373, 3334'
+    page: '1351, 1823'
     is: U1 * T_e / (U1 + F * U2) + F * U2 * T_eciel / (U1 + F * U2) + G * (tau_alpha - eta_STC) / (U1 + F * U2)
     meaning: temperature of the panel
   G_plancher: { unit: W/m**2, eq: '2372', page: 1350, is: G_min, meaning: 'the least irradiance of the logarithm, named once so that an option can change it. The name is ours' }
-  f_lum: { unit: '1', eq: '2372', page: 1350, is: 'max(0, 1 + Gamma[techno] * log(max(G_plancher, G) / G_STC))', meaning: 'the factor Max(…) of the equation: what is left of the power in weak light. The name is ours. See the reading zero-comma-one' }
-  P_mpp: { unit: W, eq: '2372', page: 1350, is: Pc * (G / G_STC) * f_lum * (1 - mu * (T_m - T_STC)), meaning: 'power of one panel. See the reading very-hot-panels' }
-  P_PV: { unit: W, eq: '2371', page: 1350, is: P_mpp * N * Fm, meaning: 'power that all the panels give to the inverter, during the whole hour' }
+  f_lum: { unit: '1', eq: '2372, 3333', page: '1350, 1823', is: 'max(0, 1 + Gamma[techno] * log(max(G_plancher, G) / G_STC))', meaning: 'the factor Max(…) of the equation: what is left of the power in weak light. The name is ours. See the reading zero-comma-one' }
+  P_mpp: { unit: W, eq: '2372, 3333', page: '1350, 1823', is: Pc * (G / G_STC) * f_lum * (1 - mu * (T_m - T_STC)), meaning: 'power of one panel. See the reading very-hot-panels' }
+  P_PV: { unit: W, eq: '2371, 3332', page: '1350, 1823', is: P_mpp * N * Fm, meaning: 'power that all the panels give to the inverter, or to a water heater without one, during the whole hour' }
 
 outputs: [Pc, mu, NOCT, U1, G, T_m, P_PV]
 

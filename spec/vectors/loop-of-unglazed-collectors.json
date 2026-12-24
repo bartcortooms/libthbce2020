@@ -1,0 +1,3313 @@
+{
+ "component": "loop-of-unglazed-collectors",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-A1",
+   "origin": "independent-reading",
+   "why": "solar loop by day, two machines, 15 % masked",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.5410520681182421,
+    "I_sr": 420,
+    "V_vent": 2.5,
+    "theta_e": 9.2,
+    "T_eciel": -3.8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.52529959643683,
+    "theta_sortie_capteur": 10.7176906944325,
+    "theta_boucle": 10.7429902908694
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A2",
+   "origin": "independent-reading",
+   "why": "same, second pipe half from the collector outlet",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.5410520681182421,
+    "I_sr": 420,
+    "V_vent": 2.5,
+    "theta_e": 9.2,
+    "T_eciel": -3.8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "readings": {
+    "second-half-of-the-pipes": "leaving-the-collectors"
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.52529959643683,
+    "theta_sortie_capteur": 10.7176906944325,
+    "theta_boucle": 10.7095211280315
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A3",
+   "origin": "independent-reading",
+   "why": "same, wind x 0,9 (general sheet p.41)",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.5410520681182421,
+    "I_sr": 420,
+    "V_vent": 2.25,
+    "theta_e": 9.2,
+    "T_eciel": -3.8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.52529959643683,
+    "theta_sortie_capteur": 10.7548965760458,
+    "theta_boucle": 10.7801961724826
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A4",
+   "origin": "independent-reading",
+   "why": "night, tilt 60: sky radiation",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 60,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": -0.3490658503988659,
+    "I_sr": 0,
+    "V_vent": 2.5,
+    "theta_e": 2.5,
+    "T_eciel": -12,
+    "theta_sortie_PAC_1": -3.1
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -3.06985579999016,
+    "theta_sortie_capteur": -1.63544376714444,
+    "theta_boucle": -1.60529956713459
+   },
+   "intermediate": {
+    "Q_er": -39.875,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A6",
+   "origin": "independent-reading",
+   "why": "limit of day and night: Hs = 0.009 (dusk with some irradiance)",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.00015707963267948965,
+    "I_sr": 6,
+    "V_vent": 2.5,
+    "theta_e": 5,
+    "T_eciel": -8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.50269144642945,
+    "theta_sortie_capteur": 3.8927262902913,
+    "theta_boucle": 3.89541773672075
+   },
+   "intermediate": {
+    "Q_er": -61.9208163705874,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A7",
+   "origin": "independent-reading",
+   "why": "limit of day and night: Hs = 0.01 (dusk with some irradiance)",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.000174532925199432,
+    "I_sr": 6,
+    "V_vent": 2.5,
+    "theta_e": 5,
+    "T_eciel": -8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.50269144642945,
+    "theta_sortie_capteur": 3.8927262902913,
+    "theta_boucle": 3.89541773672075
+   },
+   "intermediate": {
+    "Q_er": -61.9208163705874,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A8",
+   "origin": "independent-reading",
+   "why": "limit of day and night: Hs = 0.011 (dusk with some irradiance)",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.00019198621771937625,
+    "I_sr": 6,
+    "V_vent": 2.5,
+    "theta_e": 5,
+    "T_eciel": -8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.50269144642945,
+    "theta_sortie_capteur": 4.7444224578547,
+    "theta_boucle": 4.74711390428415
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A9",
+   "origin": "independent-reading",
+   "why": "vertical collectors at night: cos(90)=0",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 90,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": -0.3490658503988659,
+    "I_sr": 0,
+    "V_vent": 2.5,
+    "theta_e": 2.5,
+    "T_eciel": -12,
+    "theta_sortie_PAC_1": -3.1
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -3.06985579999016,
+    "theta_sortie_capteur": -1.08697902342503,
+    "theta_boucle": -1.05683482341519
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A10",
+   "origin": "independent-reading",
+   "why": "strong wind: 1 - bu V below zero",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.5410520681182421,
+    "I_sr": 420,
+    "V_vent": 26,
+    "theta_e": 9.2,
+    "T_eciel": -3.8,
+    "theta_sortie_PAC_1": 4.5
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 4.52529959643683,
+    "theta_sortie_capteur": 8.55738763915762,
+    "theta_boucle": 8.58268723559446
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "reader-A12",
+   "origin": "independent-reading",
+   "why": "first hour: Tsortie_pac(h-1) = Te, pipe losses zero",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 64,
+    "Rat_capt_masq": 15,
+    "beta": 30,
+    "U_e": 35,
+    "K_theta": 0.96,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 14,
+    "b_2": 3.2,
+    "gamma": 0.5410520681182421,
+    "I_sr": 420,
+    "V_vent": 2.5,
+    "theta_e": 9.2,
+    "T_eciel": -3.8,
+    "theta_sortie_PAC_1": 9.2
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 9.2,
+    "theta_sortie_capteur": 13.7281909462357,
+    "theta_boucle": 13.7281909462357
+   },
+   "intermediate": {
+    "Q_er": 0,
+    "Dv_boucle": 3000
+   }
+  },
+  {
+   "id": "collectors-that-lose-nothing-and-take-nothing",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 0,
+    "eta_0": 0,
+    "b_u": 0,
+    "b_1": 0,
+    "b_2": 0,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 0,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 6.018455632659087,
+    "theta_boucle": 6.036911265318175
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 0,
+    "H_capteur": 0
+   }
+  },
+  {
+   "id": "highest-optical-efficiency",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 2,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 22.029911042448536,
+    "theta_boucle": 22.048366675107623
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 37600,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "a-day-with-sun",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 13.84745978896664,
+    "theta_boucle": 13.865915421625727
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 16920,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "a-clear-night",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": -0.3,
+    "I_sr": 0,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 6.2481043089436445,
+    "theta_boucle": 6.266559941602733
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -57.15767664977295,
+    "P_rayonnement": -2286.307065990918,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "a-night-with-upright-collectors",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": -0.3,
+    "I_sr": 0,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 7.152726945208727,
+    "theta_boucle": 7.171182577867815
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -3.7685792081020705e-60,
+    "P_rayonnement": -1.507431683240828e-58,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "a-night-with-flat-collectors",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": -0.3,
+    "I_sr": 0,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 6.108158700083379,
+    "theta_boucle": 6.1266143327424665
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -66,
+    "P_rayonnement": -2640,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "sun-just-below-one-hundredth-of-a-degree",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.00017,
+    "I_sr": 0,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 6.2481043089436445,
+    "theta_boucle": 6.266559941602733
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -57.15767664977295,
+    "P_rayonnement": -2286.307065990918,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "sun-just-above-one-hundredth-of-a-degree",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.00018,
+    "I_sr": 0,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 7.152726945208727,
+    "theta_boucle": 7.171182577867815
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 0,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "half-of-the-collectors-hidden",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 50,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 10.500093367087684,
+    "theta_boucle": 10.518548999746772
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 8460,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "all-collectors-hidden",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 100,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 7.152726945208727,
+    "theta_boucle": 7.171182577867815
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 0,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "no-collectors",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 0,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 6.018455632659087,
+    "theta_boucle": 6.036911265318175
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 0,
+    "H_capteur": 0
+   }
+  },
+  {
+   "id": "pipes-without-loss",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 0,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6,
+    "theta_sortie_capteur": 13.834261838440112,
+    "theta_boucle": 13.834261838440112
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 16920,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "three-machines",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 6.009227816329544,
+    "theta_sortie_capteur": 10.225316522842974,
+    "theta_boucle": 10.234544339172517
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 16920,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "liquid-warmer-than-the-air",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 25
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 24.930791377528422,
+    "theta_sortie_capteur": 27.372006799225186,
+    "theta_boucle": 27.30279817675361
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 16920,
+    "H_capteur": 720
+   }
+  },
+  {
+   "id": "wind-that-takes-more-than-the-sun-gives",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 40,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.018455632659087,
+    "theta_sortie_capteur": 9.642597419327865,
+    "theta_boucle": 9.661053051986954
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": -3600,
+    "H_capteur": 5280
+   }
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 0,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1.5,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-collectors-that-look-down",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 91,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-hidden-than-there-is",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 101,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-angle-factor-above-1",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1.1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-optical-efficiency-above-2",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 2.1,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": -1,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": 500,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-sunlight",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 20,
+    "K_theta": 1,
+    "eta_0": 0.9,
+    "b_u": 0.03,
+    "b_1": 12,
+    "b_2": 3,
+    "gamma": 0.6,
+    "I_sr": -1,
+    "V_vent": 2,
+    "theta_e": 10,
+    "T_eciel": -2,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 43,
+    "Rat_capt_masq": 20,
+    "beta": 90,
+    "U_e": 16.4,
+    "K_theta": 0.83,
+    "eta_0": 0.7,
+    "b_u": 0.038,
+    "b_1": 8.9,
+    "b_2": 0.3,
+    "gamma": 0.94,
+    "I_sr": 82,
+    "V_vent": 4.5,
+    "theta_e": 21.5,
+    "T_eciel": 2.9,
+    "theta_sortie_PAC_1": 19.2
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 19.205801220532507,
+    "theta_sortie_capteur": 19.88846336586814,
+    "theta_boucle": 19.894264586400645
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 1358.6354992,
+    "H_capteur": 440.75
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 16,
+    "Rat_capt_masq": 20,
+    "beta": 90,
+    "U_e": 29.3,
+    "K_theta": 0.86,
+    "eta_0": 0.87,
+    "b_u": 0.01,
+    "b_1": 12.1,
+    "b_2": 2.6,
+    "gamma": -0.39,
+    "I_sr": 0,
+    "V_vent": 6.5,
+    "theta_e": 19.7,
+    "T_eciel": 15.4,
+    "theta_sortie_PAC_1": 17.1
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 17.117574376199617,
+    "theta_sortie_capteur": 17.61697650403511,
+    "theta_boucle": 17.63455088023473
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -1.3504075495699086e-60,
+    "P_rayonnement": -1.728521663449483e-59,
+    "H_capteur": 464
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 13,
+    "Rat_capt_masq": 50,
+    "beta": 60,
+    "U_e": 37,
+    "K_theta": 0.95,
+    "eta_0": 0.88,
+    "b_u": 0.02,
+    "b_1": 15.3,
+    "b_2": 3.2,
+    "gamma": 0.61,
+    "I_sr": 438,
+    "V_vent": 1.5,
+    "theta_e": 18.3,
+    "T_eciel": 9.5,
+    "theta_sortie_PAC_1": 16.5
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 16.51536431418869,
+    "theta_sortie_capteur": 17.722937190156372,
+    "theta_boucle": 17.738301504345063
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 2308.68924,
+    "H_capteur": 261.3
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 20,
+    "Rat_capt_masq": 50,
+    "beta": 60,
+    "U_e": 28.4,
+    "K_theta": 0.97,
+    "eta_0": 1.09,
+    "b_u": 0.057,
+    "b_1": 12.3,
+    "b_2": 1.3,
+    "gamma": 0.22,
+    "I_sr": 763,
+    "V_vent": 8.4,
+    "theta_e": 12.7,
+    "T_eciel": 1.7,
+    "theta_sortie_PAC_1": 6.4
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.441276022442049,
+    "theta_sortie_capteur": 9.404809142671555,
+    "theta_boucle": 9.446085165113605
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 4204.6241188,
+    "H_capteur": 464.4
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 99,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 28.7,
+    "K_theta": 0.98,
+    "eta_0": 0.75,
+    "b_u": 0.057,
+    "b_1": 10.6,
+    "b_2": 2.3,
+    "gamma": 1.01,
+    "I_sr": 172,
+    "V_vent": 3.6,
+    "theta_e": -6.3,
+    "T_eciel": -23.7,
+    "theta_sortie_PAC_1": -9
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -8.988082275210393,
+    "theta_sortie_capteur": -5.411120471349239,
+    "theta_boucle": -5.399202746559633
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 9947.382984,
+    "H_capteur": 1869.12
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 48,
+    "Rat_capt_masq": 0,
+    "beta": 60,
+    "U_e": 31.8,
+    "K_theta": 0.86,
+    "eta_0": 0.74,
+    "b_u": 0.006,
+    "b_1": 10.6,
+    "b_2": 0.7,
+    "gamma": -0.42,
+    "I_sr": 0,
+    "V_vent": 3.6,
+    "theta_e": 31.2,
+    "T_eciel": 19.1,
+    "theta_sortie_PAC_1": 40
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 39.93544219695851,
+    "theta_sortie_capteur": 37.075754141832256,
+    "theta_boucle": 37.01119633879077
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -33.275,
+    "P_rayonnement": -1597.2,
+    "H_capteur": 629.76
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 48,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 10.9,
+    "K_theta": 0.84,
+    "eta_0": 0.76,
+    "b_u": 0.043,
+    "b_1": 13.8,
+    "b_2": 0.7,
+    "gamma": 0.38,
+    "I_sr": 189,
+    "V_vent": 6.4,
+    "theta_e": 17.1,
+    "T_eciel": 9.6,
+    "theta_sortie_PAC_1": 25.1
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 25.079883360401595,
+    "theta_sortie_capteur": 24.003883126828267,
+    "theta_boucle": 23.98376648722986
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 4197.72616704,
+    "H_capteur": 877.44
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 111,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 32.7,
+    "K_theta": 0.8,
+    "eta_0": 0.63,
+    "b_u": 0.033,
+    "b_1": 9.3,
+    "b_2": 1.4,
+    "gamma": 0.25,
+    "I_sr": 17,
+    "V_vent": 3.4,
+    "theta_e": -5,
+    "T_eciel": -24.3,
+    "theta_sortie_PAC_1": 0.7
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 0.6570006828584084,
+    "theta_sortie_capteur": -2.0516675527124297,
+    "theta_boucle": -2.0946668698540214
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 844.3404144,
+    "H_capteur": 1560.66
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 24,
+    "Rat_capt_masq": 20,
+    "beta": 0,
+    "U_e": 27.8,
+    "K_theta": 0.83,
+    "eta_0": 1.04,
+    "b_u": 0.039,
+    "b_1": 15.1,
+    "b_2": 2,
+    "gamma": -0.08,
+    "I_sr": 0,
+    "V_vent": 6,
+    "theta_e": 2.1,
+    "T_eciel": -10.2,
+    "theta_sortie_PAC_1": 3.5
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 3.495510667355677,
+    "theta_sortie_capteur": 3.022000362876602,
+    "theta_boucle": 3.0175110302322787
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": -67.65,
+    "P_rayonnement": -1298.88,
+    "H_capteur": 650.4
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 31,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 16.1,
+    "K_theta": 0.88,
+    "eta_0": 0.92,
+    "b_u": 0.007,
+    "b_1": 19.5,
+    "b_2": 0.4,
+    "gamma": 0.35,
+    "I_sr": 607,
+    "V_vent": 5.4,
+    "theta_e": 20.2,
+    "T_eciel": 7.2,
+    "theta_sortie_PAC_1": 23.1
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 23.08922883138934,
+    "theta_sortie_capteur": 28.17030350945338,
+    "theta_boucle": 28.15953234084272
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 14658.38880704,
+    "H_capteur": 671.46
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 22,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 28.9,
+    "K_theta": 1,
+    "eta_0": 1.07,
+    "b_u": 0.004,
+    "b_1": 17.9,
+    "b_2": 2.9,
+    "gamma": 0.96,
+    "I_sr": 831,
+    "V_vent": 8.8,
+    "theta_e": 25.4,
+    "T_eciel": 5.9,
+    "theta_sortie_PAC_1": 36.2
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 36.151996899453714,
+    "theta_sortie_capteur": 38.4591070231351,
+    "theta_boucle": 38.411103922588815
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 18873.166752,
+    "H_capteur": 955.24
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 13,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 25.3,
+    "K_theta": 0.84,
+    "eta_0": 0.76,
+    "b_u": 0.046,
+    "b_1": 19.1,
+    "b_2": 2.7,
+    "gamma": 0.71,
+    "I_sr": 409,
+    "V_vent": 3.8,
+    "theta_e": -4.8,
+    "T_eciel": -6.9,
+    "theta_sortie_PAC_1": 2.4
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 2.3789882622176286,
+    "theta_sortie_capteur": 2.392458461405525,
+    "theta_boucle": 2.371446723623154
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 2801.03643456,
+    "H_capteur": 381.68
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 95,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 6,
+    "K_theta": 0.9,
+    "eta_0": 0.95,
+    "b_u": 0.044,
+    "b_1": 17.3,
+    "b_2": 1.9,
+    "gamma": 0.09,
+    "I_sr": 826,
+    "V_vent": 1.7,
+    "theta_e": 6.8,
+    "T_eciel": -6.9,
+    "theta_sortie_PAC_1": 11.5
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 11.493494389487672,
+    "theta_sortie_capteur": 28.33321863677934,
+    "theta_boucle": 28.32671302626701
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 62073.37962,
+    "H_capteur": 1950.35
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 14,
+    "Rat_capt_masq": 20,
+    "beta": 15,
+    "U_e": 7.3,
+    "K_theta": 0.89,
+    "eta_0": 0.71,
+    "b_u": 0.058,
+    "b_1": 12.1,
+    "b_2": 5,
+    "gamma": 1.06,
+    "I_sr": 278,
+    "V_vent": 6.2,
+    "theta_e": 28.7,
+    "T_eciel": 22.1,
+    "theta_sortie_PAC_1": 21.5
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 21.50606267532851,
+    "theta_sortie_capteur": 22.714063338090465,
+    "theta_boucle": 22.720126013418973
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 1259.976651136,
+    "H_capteur": 603.4
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 32,
+    "Rat_capt_masq": 20,
+    "beta": 0,
+    "U_e": 25.5,
+    "K_theta": 0.89,
+    "eta_0": 0.9,
+    "b_u": 0.01,
+    "b_1": 16.5,
+    "b_2": 1.5,
+    "gamma": -0.29,
+    "I_sr": 0,
+    "V_vent": 8.6,
+    "theta_e": -4.7,
+    "T_eciel": -6.8,
+    "theta_sortie_PAC_1": 3.8
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 3.766664513509523,
+    "theta_sortie_capteur": 1.5467931802864268,
+    "theta_boucle": 1.5134576937959499
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": -11.55,
+    "P_rayonnement": -295.68,
+    "H_capteur": 940.8
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 12,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 9.2,
+    "K_theta": 0.94,
+    "eta_0": 1,
+    "b_u": 0.023,
+    "b_1": 10.6,
+    "b_2": 2.3,
+    "gamma": -0.62,
+    "I_sr": 0,
+    "V_vent": 6.6,
+    "theta_e": 9.4,
+    "T_eciel": 1.2,
+    "theta_sortie_PAC_1": 11.4
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 11.39575520448841,
+    "theta_sortie_capteur": 11.129865370523218,
+    "theta_boucle": 11.125620575011627
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -2.575195792203081e-60,
+    "P_rayonnement": -3.090234950643698e-59,
+    "H_capteur": 309.36
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 31,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 38.4,
+    "K_theta": 0.97,
+    "eta_0": 0.81,
+    "b_u": 0.015,
+    "b_1": 18.8,
+    "b_2": 4.3,
+    "gamma": 0.57,
+    "I_sr": 606,
+    "V_vent": 2.2,
+    "theta_e": 14.7,
+    "T_eciel": -1.4,
+    "theta_sortie_PAC_1": 19.8
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 19.777410305625278,
+    "theta_sortie_capteur": 21.835963307784183,
+    "theta_boucle": 21.81337361340946
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 14273.0749134,
+    "H_capteur": 876.06
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 38,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 8.3,
+    "K_theta": 0.87,
+    "eta_0": 0.65,
+    "b_u": 0.013,
+    "b_1": 6.5,
+    "b_2": 4.3,
+    "gamma": 0.56,
+    "I_sr": 566,
+    "V_vent": 7.9,
+    "theta_e": 29.7,
+    "T_eciel": 26.3,
+    "theta_sortie_PAC_1": 25.7
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 25.70765908755352,
+    "theta_sortie_capteur": 31.515436420792042,
+    "theta_boucle": 31.523095508345566
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 10913.6571102,
+    "H_capteur": 1537.86
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 98,
+    "Rat_capt_masq": 50,
+    "beta": 90,
+    "U_e": 22.5,
+    "K_theta": 0.87,
+    "eta_0": 0.89,
+    "b_u": 0.027,
+    "b_1": 17.2,
+    "b_2": 3.1,
+    "gamma": 1.03,
+    "I_sr": 466,
+    "V_vent": 6.4,
+    "theta_e": 22.6,
+    "T_eciel": 18.8,
+    "theta_sortie_PAC_1": 29.1
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 29.066260796545105,
+    "theta_sortie_capteur": 26.844739052949663,
+    "theta_boucle": 26.810999849494767
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 14625.19892064,
+    "H_capteur": 3629.92
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 47,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 26.1,
+    "K_theta": 0.85,
+    "eta_0": 0.89,
+    "b_u": 0.02,
+    "b_1": 12.8,
+    "b_2": 4.9,
+    "gamma": -0.33,
+    "I_sr": 0,
+    "V_vent": 0.7,
+    "theta_e": 28.5,
+    "T_eciel": 12.4,
+    "theta_sortie_PAC_1": 26.4
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 26.41264441532556,
+    "theta_sortie_capteur": 25.623237736720526,
+    "theta_boucle": 25.635882152046083
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -76.68654950511204,
+    "P_rayonnement": -3604.267826740266,
+    "H_capteur": 762.81
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 87,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 21.9,
+    "K_theta": 1,
+    "eta_0": 1.1,
+    "b_u": 0.016,
+    "b_1": 8.1,
+    "b_2": 1,
+    "gamma": -0.77,
+    "I_sr": 0,
+    "V_vent": 8.5,
+    "theta_e": 10.7,
+    "T_eciel": 3.3,
+    "theta_sortie_PAC_1": 6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.023745478369999,
+    "theta_sortie_capteur": 7.870833439490086,
+    "theta_boucle": 7.894578917860085
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -20.35,
+    "P_rayonnement": -1416.36,
+    "H_capteur": 1444.2
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 87,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 11.7,
+    "K_theta": 0.89,
+    "eta_0": 0.82,
+    "b_u": 0.032,
+    "b_1": 10.7,
+    "b_2": 3.4,
+    "gamma": 0.6,
+    "I_sr": 267,
+    "V_vent": 7.4,
+    "theta_e": 25.5,
+    "T_eciel": 14,
+    "theta_sortie_PAC_1": 25.8
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 25.799460172744723,
+    "theta_sortie_capteur": 27.756718373187372,
+    "theta_boucle": 27.75617854593209
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 10350.533175552,
+    "H_capteur": 3119.82
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 52,
+    "Rat_capt_masq": 50,
+    "beta": 30,
+    "U_e": 28.2,
+    "K_theta": 0.87,
+    "eta_0": 0.61,
+    "b_u": 0.055,
+    "b_1": 19.9,
+    "b_2": 3,
+    "gamma": -0.23,
+    "I_sr": 0,
+    "V_vent": 1.5,
+    "theta_e": -0.5,
+    "T_eciel": -7.2,
+    "theta_sortie_PAC_1": 6.9
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.85185848220877,
+    "theta_sortie_capteur": 3.2263598736226107,
+    "theta_boucle": 3.1782183558313806
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -31.913036129456565,
+    "P_rayonnement": -829.7389393658707,
+    "H_capteur": 1268.8
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 113,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 25,
+    "K_theta": 0.84,
+    "eta_0": 0.68,
+    "b_u": 0.049,
+    "b_1": 11.9,
+    "b_2": 0.5,
+    "gamma": 1.09,
+    "I_sr": 441,
+    "V_vent": 8,
+    "theta_e": 28.9,
+    "T_eciel": 10.6,
+    "theta_sortie_PAC_1": 22.3
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 22.338064742359368,
+    "theta_sortie_capteur": 31.828953219809264,
+    "theta_boucle": 31.86701796216863
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 17306.4826368,
+    "H_capteur": 1796.7
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 5,
+    "Rat_capt_masq": 20,
+    "beta": 0,
+    "U_e": 35.6,
+    "K_theta": 0.92,
+    "eta_0": 0.68,
+    "b_u": 0.009,
+    "b_1": 7.1,
+    "b_2": 1.4,
+    "gamma": 0.1,
+    "I_sr": 141,
+    "V_vent": 4.7,
+    "theta_e": 13.9,
+    "T_eciel": 2.2,
+    "theta_sortie_PAC_1": 9.9
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 9.932851026133175,
+    "theta_sortie_capteur": 10.20959402904588,
+    "theta_boucle": 10.242445055179054
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 337.91333568,
+    "H_capteur": 68.4
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 111,
+    "Rat_capt_masq": 50,
+    "beta": 90,
+    "U_e": 15.3,
+    "K_theta": 0.92,
+    "eta_0": 1.09,
+    "b_u": 0.058,
+    "b_1": 15.1,
+    "b_2": 3.5,
+    "gamma": -0.09,
+    "I_sr": 0,
+    "V_vent": 3.6,
+    "theta_e": 24.3,
+    "T_eciel": 14.3,
+    "theta_sortie_PAC_1": 31.2
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 31.187822742876126,
+    "theta_sortie_capteur": 27.58126005075542,
+    "theta_boucle": 27.569082793631548
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": -3.140482673418392e-60,
+    "P_rayonnement": -1.7429678837472074e-58,
+    "H_capteur": 3074.7
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 96,
+    "Rat_capt_masq": 20,
+    "beta": 30,
+    "U_e": 30.1,
+    "K_theta": 0.93,
+    "eta_0": 0.61,
+    "b_u": 0.025,
+    "b_1": 17,
+    "b_2": 4.3,
+    "gamma": -0.32,
+    "I_sr": 0,
+    "V_vent": 2.3,
+    "theta_e": -1.7,
+    "T_eciel": -14.6,
+    "theta_sortie_PAC_1": 8.8
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 8.763544358113096,
+    "theta_sortie_capteur": 3.1231056134081974,
+    "theta_boucle": 3.0866499715212936
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": -61.444502398505925,
+    "P_rayonnement": -4718.9377842052545,
+    "H_capteur": 2581.44
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 92,
+    "Rat_capt_masq": 20,
+    "beta": 90,
+    "U_e": 36.8,
+    "K_theta": 0.95,
+    "eta_0": 0.95,
+    "b_u": 0.017,
+    "b_1": 8.2,
+    "b_2": 3.3,
+    "gamma": 0.93,
+    "I_sr": 603,
+    "V_vent": 5.3,
+    "theta_e": 21.4,
+    "T_eciel": 16.5,
+    "theta_sortie_PAC_1": 16
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 16.045843791525172,
+    "theta_sortie_capteur": 30.706283094145604,
+    "theta_boucle": 30.752126885670776
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 36444.8361528,
+    "H_capteur": 2363.48
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 70,
+    "Rat_capt_masq": 20,
+    "beta": 0,
+    "U_e": 22.5,
+    "K_theta": 0.9,
+    "eta_0": 0.66,
+    "b_u": 0.02,
+    "b_1": 5,
+    "b_2": 5,
+    "gamma": 0.12,
+    "I_sr": 848,
+    "V_vent": 1.5,
+    "theta_e": 6.7,
+    "T_eciel": 1.9,
+    "theta_sortie_PAC_1": -2
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -1.9698942492248634,
+    "theta_sortie_capteur": 7.504801242235648,
+    "theta_boucle": 7.534906993010785
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 27361.63584,
+    "H_capteur": 875
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 107,
+    "Rat_capt_masq": 0,
+    "beta": 15,
+    "U_e": 36.6,
+    "K_theta": 0.95,
+    "eta_0": 1.01,
+    "b_u": 0.005,
+    "b_1": 17.3,
+    "b_2": 0.6,
+    "gamma": 0.25,
+    "I_sr": 55,
+    "V_vent": 6.1,
+    "theta_e": -3.4,
+    "T_eciel": -8.7,
+    "theta_sortie_PAC_1": 0.3
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 0.2843796139081648,
+    "theta_sortie_capteur": -0.22671945382070272,
+    "theta_boucle": -0.24233983991253794
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 5474.43444625,
+    "H_capteur": 2242.72
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 83,
+    "Rat_capt_masq": 0,
+    "beta": 60,
+    "U_e": 8.6,
+    "K_theta": 0.89,
+    "eta_0": 0.87,
+    "b_u": 0.018,
+    "b_1": 13.2,
+    "b_2": 3.6,
+    "gamma": 0.13,
+    "I_sr": 535,
+    "V_vent": 1.7,
+    "theta_e": 26,
+    "T_eciel": 17.1,
+    "theta_sortie_PAC_1": 23
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 23.005951941532555,
+    "theta_sortie_capteur": 35.84866524731674,
+    "theta_boucle": 35.854617188849296
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 33330.6780801,
+    "H_capteur": 1603.56
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 88,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 25,
+    "K_theta": 0.94,
+    "eta_0": 0.99,
+    "b_u": 0.019,
+    "b_1": 17.1,
+    "b_2": 0.1,
+    "gamma": 0.33,
+    "I_sr": 556,
+    "V_vent": 4.1,
+    "theta_e": 31.4,
+    "T_eciel": 25,
+    "theta_sortie_PAC_1": 39.6
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 39.57635372065555,
+    "theta_sortie_capteur": 45.33261663272809,
+    "theta_boucle": 45.308970353383636
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 41985.42308928,
+    "H_capteur": 1540.88
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 82,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 38.5,
+    "K_theta": 0.99,
+    "eta_0": 0.83,
+    "b_u": 0.053,
+    "b_1": 18.6,
+    "b_2": 1.5,
+    "gamma": 0.22,
+    "I_sr": 300,
+    "V_vent": 7.7,
+    "theta_e": 6.9,
+    "T_eciel": -10.9,
+    "theta_sortie_PAC_1": -0.8
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -0.7544068974851125,
+    "theta_sortie_capteur": 5.596034741726163,
+    "theta_boucle": 5.641627844241051
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 9571.6480464,
+    "H_capteur": 2472.3
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 106,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 37.2,
+    "K_theta": 0.82,
+    "eta_0": 0.99,
+    "b_u": 0.026,
+    "b_1": 11.2,
+    "b_2": 2.5,
+    "gamma": 0.32,
+    "I_sr": 781,
+    "V_vent": 6.5,
+    "theta_e": -1.6,
+    "T_eciel": -17.4,
+    "theta_sortie_PAC_1": -2.6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": -2.5914181308135245,
+    "theta_sortie_capteur": 13.623170502652815,
+    "theta_boucle": 13.631752371839292
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 55847.9157588,
+    "H_capteur": 2909.7
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 111,
+    "Rat_capt_masq": 0,
+    "beta": 15,
+    "U_e": 15.8,
+    "K_theta": 0.92,
+    "eta_0": 1,
+    "b_u": 0.04,
+    "b_1": 18.2,
+    "b_2": 3.8,
+    "gamma": 0.65,
+    "I_sr": 824,
+    "V_vent": 0.3,
+    "theta_e": 28.4,
+    "T_eciel": 17.8,
+    "theta_sortie_PAC_1": 36.7
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 36.66974660416359,
+    "theta_sortie_capteur": 56.84548528494781,
+    "theta_boucle": 56.8152318891114
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 83137.11744,
+    "H_capteur": 2146.74
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 91,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 12.5,
+    "K_theta": 0.94,
+    "eta_0": 0.84,
+    "b_u": 0.052,
+    "b_1": 18.8,
+    "b_2": 2,
+    "gamma": 0.1,
+    "I_sr": 729,
+    "V_vent": 6.6,
+    "theta_e": 11.5,
+    "T_eciel": -3.6,
+    "theta_sortie_PAC_1": 12.2
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 12.197981415177912,
+    "theta_sortie_capteur": 21.132092059696237,
+    "theta_boucle": 21.13007347487415
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 34404.02102592,
+    "H_capteur": 2912
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 102,
+    "Rat_capt_masq": 50,
+    "beta": 15,
+    "U_e": 3.7,
+    "K_theta": 0.99,
+    "eta_0": 1.03,
+    "b_u": 0.031,
+    "b_1": 7.1,
+    "b_2": 4.1,
+    "gamma": 0.77,
+    "I_sr": 274,
+    "V_vent": 3.6,
+    "theta_e": 31.2,
+    "T_eciel": 27,
+    "theta_sortie_PAC_1": 25.3
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 25.305036080761848,
+    "theta_sortie_capteur": 33.16654025523025,
+    "theta_boucle": 33.1715763359921
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 12659.06728152,
+    "H_capteur": 2229.72
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 35,
+    "Rat_capt_masq": 20,
+    "beta": 15,
+    "U_e": 2.6,
+    "K_theta": 0.88,
+    "eta_0": 0.96,
+    "b_u": 0.041,
+    "b_1": 9.6,
+    "b_2": 1.1,
+    "gamma": 0.52,
+    "I_sr": 947,
+    "V_vent": 6.7,
+    "theta_e": 29,
+    "T_eciel": 9.9,
+    "theta_sortie_PAC_1": 21.8
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 21.802159309021114,
+    "theta_sortie_capteur": 26.233020445915255,
+    "theta_boucle": 26.235179754936368
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 16247.23989504,
+    "H_capteur": 593.95
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 48,
+    "Rat_capt_masq": 50,
+    "beta": 30,
+    "U_e": 4,
+    "K_theta": 1,
+    "eta_0": 0.8,
+    "b_u": 0.059,
+    "b_1": 5.2,
+    "b_2": 1.8,
+    "gamma": 0.93,
+    "I_sr": 598,
+    "V_vent": 8.7,
+    "theta_e": 18.3,
+    "T_eciel": -0.8,
+    "theta_sortie_PAC_1": 21.5
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 21.498523549387272,
+    "theta_sortie_capteur": 21.991863664801535,
+    "theta_boucle": 21.99038721418881
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 5588.09472,
+    "H_capteur": 1001.28
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 57,
+    "Rat_capt_masq": 20,
+    "beta": 0,
+    "U_e": 33.8,
+    "K_theta": 0.8,
+    "eta_0": 0.63,
+    "b_u": 0.052,
+    "b_1": 18.9,
+    "b_2": 4.9,
+    "gamma": 0.4,
+    "I_sr": 532,
+    "V_vent": 4.1,
+    "theta_e": 5.1,
+    "T_eciel": 1.1,
+    "theta_sortie_PAC_1": 9
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 8.979726487523992,
+    "theta_sortie_capteur": 9.20839200491627,
+    "theta_boucle": 9.188118492440264
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 9619.91783424,
+    "H_capteur": 2222.43
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 95,
+    "Rat_capt_masq": 20,
+    "beta": 15,
+    "U_e": 22.7,
+    "K_theta": 0.83,
+    "eta_0": 0.66,
+    "b_u": 0.044,
+    "b_1": 6.8,
+    "b_2": 1.2,
+    "gamma": 0.98,
+    "I_sr": 546,
+    "V_vent": 3.2,
+    "theta_e": 28.5,
+    "T_eciel": 21.6,
+    "theta_sortie_PAC_1": 33.9
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 33.87172135685811,
+    "theta_sortie_capteur": 39.14760711294838,
+    "theta_boucle": 39.11932846980649
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 19530.91236096,
+    "H_capteur": 1010.8
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 60,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 8.5,
+    "K_theta": 0.89,
+    "eta_0": 1.1,
+    "b_u": 0.011,
+    "b_1": 14.6,
+    "b_2": 1.7,
+    "gamma": -0.44,
+    "I_sr": 0,
+    "V_vent": 3.8,
+    "theta_e": 19.1,
+    "T_eciel": 8.4,
+    "theta_sortie_PAC_1": 16.2
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 16.20568664181308,
+    "theta_sortie_capteur": 16.25079101576991,
+    "theta_boucle": 16.256477657582987
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -58.85,
+    "P_rayonnement": -3531,
+    "H_capteur": 1263.6
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 48,
+    "Rat_capt_masq": 0,
+    "beta": 15,
+    "U_e": 24.7,
+    "K_theta": 0.83,
+    "eta_0": 0.64,
+    "b_u": 0.05,
+    "b_1": 13.7,
+    "b_2": 3.8,
+    "gamma": 1.06,
+    "I_sr": 73,
+    "V_vent": 1.8,
+    "theta_e": -2.7,
+    "T_eciel": -17.9,
+    "theta_sortie_PAC_1": -10
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": -9.958403310940499,
+    "theta_sortie_capteur": -6.631731872796796,
+    "theta_boucle": -6.590135183737295
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 1693.805568,
+    "H_capteur": 985.92
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 106,
+    "Rat_capt_masq": 50,
+    "beta": 0,
+    "U_e": 11.2,
+    "K_theta": 0.86,
+    "eta_0": 0.91,
+    "b_u": 0.018,
+    "b_1": 7.3,
+    "b_2": 1.2,
+    "gamma": 0.66,
+    "I_sr": 621,
+    "V_vent": 2.5,
+    "theta_e": 11,
+    "T_eciel": 8.3,
+    "theta_sortie_PAC_1": 20.5
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 20.475454008563414,
+    "theta_sortie_capteur": 25.728660849209156,
+    "theta_boucle": 25.70411485777257
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 24598.616679,
+    "H_capteur": 1091.8
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 13,
+    "Rat_capt_masq": 50,
+    "beta": 0,
+    "U_e": 10.3,
+    "K_theta": 0.81,
+    "eta_0": 0.7,
+    "b_u": 0.044,
+    "b_1": 16.7,
+    "b_2": 4.8,
+    "gamma": 0.87,
+    "I_sr": 865,
+    "V_vent": 8.9,
+    "theta_e": 29.2,
+    "T_eciel": 11,
+    "theta_sortie_PAC_1": 37.6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 37.5800402332792,
+    "theta_sortie_capteur": 35.80462110350549,
+    "theta_boucle": 35.78466133678468
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 1939.553343,
+    "H_capteur": 772.46
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 76,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 13.9,
+    "K_theta": 0.85,
+    "eta_0": 0.98,
+    "b_u": 0.002,
+    "b_1": 13.4,
+    "b_2": 1.7,
+    "gamma": 0.39,
+    "I_sr": 359,
+    "V_vent": 4.3,
+    "theta_e": 13.2,
+    "T_eciel": 1.4,
+    "theta_sortie_PAC_1": 23.9
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 23.87712578128845,
+    "theta_sortie_capteur": 25.29533222555649,
+    "theta_boucle": 25.27245800684494
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 22532.1148808,
+    "H_capteur": 1573.96
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 40,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 16.3,
+    "K_theta": 0.98,
+    "eta_0": 0.76,
+    "b_u": 0.004,
+    "b_1": 8.4,
+    "b_2": 4.3,
+    "gamma": -0.05,
+    "I_sr": 0,
+    "V_vent": 1.9,
+    "theta_e": 31.1,
+    "T_eciel": 15.1,
+    "theta_sortie_PAC_1": 24.9
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 24.915542718637727,
+    "theta_sortie_capteur": 25.077180676590107,
+    "theta_boucle": 25.092723395227832
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": -88,
+    "P_rayonnement": -3520,
+    "H_capteur": 662.8
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 108,
+    "Rat_capt_masq": 0,
+    "beta": 60,
+    "U_e": 15,
+    "K_theta": 0.94,
+    "eta_0": 0.69,
+    "b_u": 0.038,
+    "b_1": 14.2,
+    "b_2": 3.8,
+    "gamma": -0.09,
+    "I_sr": 0,
+    "V_vent": 7.2,
+    "theta_e": 16.5,
+    "T_eciel": 10.2,
+    "theta_sortie_PAC_1": 18.4
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 18.3934251808652,
+    "theta_sortie_capteur": 16.04287185422411,
+    "theta_boucle": 16.03629703508931
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -17.325,
+    "P_rayonnement": -1871.1,
+    "H_capteur": 4488.48
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 100,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 4.9,
+    "K_theta": 0.95,
+    "eta_0": 0.93,
+    "b_u": 0.015,
+    "b_1": 11.5,
+    "b_2": 2.4,
+    "gamma": 0.19,
+    "I_sr": 790,
+    "V_vent": 8,
+    "theta_e": 15.6,
+    "T_eciel": -3.8,
+    "theta_sortie_PAC_1": 21.6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 21.593217554997786,
+    "theta_sortie_capteur": 33.21330369091023,
+    "theta_boucle": 33.206521245908014
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 61420.92,
+    "H_capteur": 3070
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 108,
+    "Rat_capt_masq": 50,
+    "beta": 30,
+    "U_e": 12.7,
+    "K_theta": 0.8,
+    "eta_0": 0.66,
+    "b_u": 0.019,
+    "b_1": 15.8,
+    "b_2": 0.4,
+    "gamma": 0.96,
+    "I_sr": 526,
+    "V_vent": 4.3,
+    "theta_e": 11.8,
+    "T_eciel": -7.4,
+    "theta_sortie_PAC_1": 3.9
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 3.9231456703085783,
+    "theta_sortie_capteur": 13.133633201164775,
+    "theta_boucle": 13.156778871473355
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 13772.0316096,
+    "H_capteur": 1892.16
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 27,
+    "Rat_capt_masq": 50,
+    "beta": 30,
+    "U_e": 23.8,
+    "K_theta": 0.88,
+    "eta_0": 0.92,
+    "b_u": 0.056,
+    "b_1": 14.4,
+    "b_2": 2.8,
+    "gamma": 0.66,
+    "I_sr": 844,
+    "V_vent": 3.8,
+    "theta_e": 31,
+    "T_eciel": 13.9,
+    "theta_sortie_PAC_1": 29.3
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 29.309333936217335,
+    "theta_sortie_capteur": 32.66393470961966,
+    "theta_boucle": 32.67326864583699
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 7261.59126528,
+    "H_capteur": 676.08
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 89,
+    "Rat_capt_masq": 50,
+    "beta": 60,
+    "U_e": 20.5,
+    "K_theta": 0.91,
+    "eta_0": 1.07,
+    "b_u": 0.022,
+    "b_1": 7.4,
+    "b_2": 2.8,
+    "gamma": 0.2,
+    "I_sr": 795,
+    "V_vent": 1.1,
+    "theta_e": 30.6,
+    "T_eciel": 28.2,
+    "theta_sortie_PAC_1": 29.6
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 29.60472925586889,
+    "theta_sortie_capteur": 42.71992811608029,
+    "theta_boucle": 42.724657371949185
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 33613.45261365,
+    "H_capteur": 932.72
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 78,
+    "Rat_capt_masq": 20,
+    "beta": 90,
+    "U_e": 2.5,
+    "K_theta": 0.87,
+    "eta_0": 0.92,
+    "b_u": 0.045,
+    "b_1": 11.5,
+    "b_2": 1.1,
+    "gamma": -0.87,
+    "I_sr": 0,
+    "V_vent": 7.9,
+    "theta_e": 12.7,
+    "T_eciel": 5.9,
+    "theta_sortie_PAC_1": 23.7
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 23.69365587627344,
+    "theta_sortie_capteur": 17.834306706262595,
+    "theta_boucle": 17.827962582536035
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": -2.1355282179245065e-60,
+    "P_rayonnement": -1.332569607984892e-58,
+    "H_capteur": 1574.82
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 23,
+    "Rat_capt_masq": 20,
+    "beta": 30,
+    "U_e": 26.9,
+    "K_theta": 0.85,
+    "eta_0": 0.67,
+    "b_u": 0.045,
+    "b_1": 13.8,
+    "b_2": 2,
+    "gamma": 0.61,
+    "I_sr": 229,
+    "V_vent": 2.6,
+    "theta_e": 2.7,
+    "T_eciel": -2.1,
+    "theta_sortie_PAC_1": 6.2
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 6.178280027314337,
+    "theta_sortie_capteur": 6.429291545032742,
+    "theta_boucle": 6.407571572347078
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 2118.8867116,
+    "H_capteur": 437
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 103,
+    "Rat_capt_masq": 0,
+    "beta": 90,
+    "U_e": 8.7,
+    "K_theta": 0.87,
+    "eta_0": 0.88,
+    "b_u": 0.035,
+    "b_1": 15.8,
+    "b_2": 2.4,
+    "gamma": 1.09,
+    "I_sr": 136,
+    "V_vent": 3.1,
+    "theta_e": -4.2,
+    "T_eciel": -20.1,
+    "theta_sortie_PAC_1": -9.4
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -9.393042226487523,
+    "theta_sortie_capteur": -4.448775741722193,
+    "theta_boucle": -4.441817968209717
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 9560.9138592,
+    "H_capteur": 2393.72
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 26,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 3.6,
+    "K_theta": 0.85,
+    "eta_0": 0.98,
+    "b_u": 0.042,
+    "b_1": 17.1,
+    "b_2": 0.3,
+    "gamma": 0.16,
+    "I_sr": 82,
+    "V_vent": 4.6,
+    "theta_e": -0.1,
+    "T_eciel": -7.3,
+    "theta_sortie_PAC_1": -1.5
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": -1.4994186475712388,
+    "theta_sortie_capteur": -1.1018926118408654,
+    "theta_boucle": -1.1013112594121042
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 1146.27304064,
+    "H_capteur": 480.48
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 36,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 5.1,
+    "K_theta": 0.99,
+    "eta_0": 0.96,
+    "b_u": 0.05,
+    "b_1": 14.8,
+    "b_2": 3.2,
+    "gamma": -0.5,
+    "I_sr": 0,
+    "V_vent": 1.9,
+    "theta_e": 27.2,
+    "T_eciel": 7.2,
+    "theta_sortie_PAC_1": 19.1
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 19.10476501365717,
+    "theta_sortie_capteur": 20.06028330331576,
+    "theta_boucle": 20.06504831697293
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": -55,
+    "P_rayonnement": -1584,
+    "H_capteur": 751.68
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 73,
+    "Rat_capt_masq": 50,
+    "beta": 0,
+    "U_e": 20.1,
+    "K_theta": 0.84,
+    "eta_0": 0.99,
+    "b_u": 0.019,
+    "b_1": 18.2,
+    "b_2": 0.1,
+    "gamma": 0.71,
+    "I_sr": 12,
+    "V_vent": 2.7,
+    "theta_e": 24.5,
+    "T_eciel": 13.8,
+    "theta_sortie_PAC_1": 25.9
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 25.893508231212166,
+    "theta_sortie_capteur": 25.353892626062915,
+    "theta_boucle": 25.34740085727508
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 345.55524696,
+    "H_capteur": 1348.31
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 61,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 31.6,
+    "K_theta": 1,
+    "eta_0": 0.69,
+    "b_u": 0.059,
+    "b_1": 14.2,
+    "b_2": 2.1,
+    "gamma": -0.71,
+    "I_sr": 0,
+    "V_vent": 5.4,
+    "theta_e": 24.9,
+    "T_eciel": 5.1,
+    "theta_sortie_PAC_1": 28.8
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 28.781046065259115,
+    "theta_sortie_capteur": 26.62134995857209,
+    "theta_boucle": 26.602396023831208
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": -54.45,
+    "P_rayonnement": -2657.16,
+    "H_capteur": 1557.94
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 30,
+    "Rat_capt_masq": 20,
+    "beta": 0,
+    "U_e": 28.6,
+    "K_theta": 0.98,
+    "eta_0": 0.76,
+    "b_u": 0.026,
+    "b_1": 8.9,
+    "b_2": 1.9,
+    "gamma": 0.44,
+    "I_sr": 227,
+    "V_vent": 6.8,
+    "theta_e": 1.7,
+    "T_eciel": -12.4,
+    "theta_sortie_PAC_1": -4.7
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": -4.678886756238004,
+    "theta_sortie_capteur": -3.066732895054783,
+    "theta_boucle": -3.045619651292787
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 3340.27427328,
+    "H_capteur": 654.6
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 3,
+    "S_capteur": 26,
+    "Rat_capt_masq": 20,
+    "beta": 60,
+    "U_e": 30.5,
+    "K_theta": 0.85,
+    "eta_0": 0.84,
+    "b_u": 0.005,
+    "b_1": 11.6,
+    "b_2": 2.5,
+    "gamma": 1,
+    "I_sr": 356,
+    "V_vent": 0.4,
+    "theta_e": 9.2,
+    "T_eciel": 0.6,
+    "theta_sortie_PAC_1": 10.8
+   },
+   "expect": {
+    "C_boucle": 4334.72,
+    "theta_entree_capteur": 10.794371032038978,
+    "theta_sortie_capteur": 11.851193541554114,
+    "theta_boucle": 11.845564573593093
+   },
+   "intermediate": {
+    "Dv_boucle": 4000,
+    "Q_er": 0,
+    "P_rayonnement": 5276.4531456,
+    "H_capteur": 327.6
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 24,
+    "Rat_capt_masq": 0,
+    "beta": 0,
+    "U_e": 0.3,
+    "K_theta": 0.9,
+    "eta_0": 1.02,
+    "b_u": 0.045,
+    "b_1": 14.9,
+    "b_2": 1.5,
+    "gamma": 0.78,
+    "I_sr": 529,
+    "V_vent": 7.7,
+    "theta_e": -1,
+    "T_eciel": -13.8,
+    "theta_sortie_PAC_1": 2
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 1.9997923741325854,
+    "theta_sortie_capteur": 4.298697398722741,
+    "theta_boucle": 4.298489772855326
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 7616.495448,
+    "H_capteur": 634.8
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 92,
+    "Rat_capt_masq": 0,
+    "beta": 60,
+    "U_e": 34.4,
+    "K_theta": 0.95,
+    "eta_0": 0.8,
+    "b_u": 0.038,
+    "b_1": 9,
+    "b_2": 3.8,
+    "gamma": 0.09,
+    "I_sr": 670,
+    "V_vent": 4.2,
+    "theta_e": 29.8,
+    "T_eciel": 10.9,
+    "theta_sortie_PAC_1": 26.8
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 26.823807766130223,
+    "theta_sortie_capteur": 40.75948129863187,
+    "theta_boucle": 40.78328906476209
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 39369.71456,
+    "H_capteur": 2296.32
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 13,
+    "Rat_capt_masq": 20,
+    "beta": 15,
+    "U_e": 33.6,
+    "K_theta": 0.88,
+    "eta_0": 0.75,
+    "b_u": 0.004,
+    "b_1": 11.2,
+    "b_2": 4.1,
+    "gamma": -0.44,
+    "I_sr": 0,
+    "V_vent": 5.7,
+    "theta_e": 12.5,
+    "T_eciel": 9.6,
+    "theta_sortie_PAC_1": 13.8
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 13.793282149712093,
+    "theta_sortie_capteur": 13.579963362814048,
+    "theta_boucle": 13.57324551252614
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": -15.406516929310639,
+    "P_rayonnement": -160.22777606483064,
+    "H_capteur": 449.41
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 1,
+    "S_capteur": 56,
+    "Rat_capt_masq": 0,
+    "beta": 30,
+    "U_e": 35.3,
+    "K_theta": 0.94,
+    "eta_0": 0.61,
+    "b_u": 0.04,
+    "b_1": 15.2,
+    "b_2": 2.9,
+    "gamma": 0.29,
+    "I_sr": 719,
+    "V_vent": 2,
+    "theta_e": 19.5,
+    "T_eciel": 14.8,
+    "theta_sortie_PAC_1": 19.8
+   },
+   "expect": {
+    "C_boucle": 2167.36,
+    "theta_entree_capteur": 19.797556935626755,
+    "theta_sortie_capteur": 27.37931047625409,
+    "theta_boucle": 27.376867411880845
+   },
+   "intermediate": {
+    "Dv_boucle": 2000,
+    "Q_er": 0,
+    "P_rayonnement": 21240.387392,
+    "H_capteur": 1176
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 43,
+    "Rat_capt_masq": 20,
+    "beta": 15,
+    "U_e": 21.5,
+    "K_theta": 0.86,
+    "eta_0": 1.03,
+    "b_u": 0.025,
+    "b_1": 14.2,
+    "b_2": 0.9,
+    "gamma": -0.16,
+    "I_sr": 0,
+    "V_vent": 3.3,
+    "theta_e": -8,
+    "T_eciel": -24,
+    "theta_sortie_PAC_1": -12.8
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": -12.784128155913185,
+    "theta_sortie_capteur": -12.61614853121065,
+    "theta_boucle": -12.600276687123834
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": -85.001472713438,
+    "P_rayonnement": -2924.0506613422676,
+    "H_capteur": 738.31
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "R_dim": 2,
+    "S_capteur": 91,
+    "Rat_capt_masq": 20,
+    "beta": 90,
+    "U_e": 4.6,
+    "K_theta": 0.88,
+    "eta_0": 0.6,
+    "b_u": 0.01,
+    "b_1": 6.8,
+    "b_2": 0.5,
+    "gamma": 1.09,
+    "I_sr": 74,
+    "V_vent": 5.9,
+    "theta_e": 16.2,
+    "T_eciel": 8.4,
+    "theta_sortie_PAC_1": 25
+   },
+   "expect": {
+    "C_boucle": 3251.04,
+    "theta_entree_capteur": 24.993774299916335,
+    "theta_sortie_capteur": 23.6064613224202,
+    "theta_boucle": 23.60023562233653
+   },
+   "intermediate": {
+    "Dv_boucle": 3000,
+    "Q_er": 0,
+    "P_rayonnement": 2676.6195456,
+    "H_capteur": 887.25
+   }
+  }
+ ]
+}

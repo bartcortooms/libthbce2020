@@ -3,9 +3,11 @@ First the written cases of every component, with their own tolerances. Then the 
 expected-homes.json, the DH that the energy use takes against six more summer years, and what the program gives itself in all fourteen against given.json.
 Last a smaller tank, from which a draw takes more than one zone."""
 import json
+import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -38,7 +40,7 @@ def far(found, v):
 cases = 0
 for path in sorted((spec / 'components').glob('*.yaml')):
     name = path.stem
-    accuracy = yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader)['accuracy']
+    accuracy = yaml.load(path.read_text(encoding='utf8'), Loader=getattr(yaml, 'CBaseLoader', yaml.BaseLoader))['accuracy']
     written = json.loads((spec / 'vectors' / f'{name}.json').read_text())['cases']
     line = lambda c: ' '.join([f'{k}={",".join(map(str, flat(v)))}' for k, v in c['given'].items()] + [f'@{r}={o}' for r, o in (c.get('readings') or {}).items()])
     answers = subprocess.run([program, 'case', name], input='\n'.join(map(line, written)) + '\n', capture_output=True, text=True).stdout.splitlines()
@@ -107,14 +109,21 @@ def compare_given(run, lines):
 
 
 untaken = {}
+pool = ThreadPoolExecutor(int(os.environ.get('JOBS', 3)))
+started = {}        # the years that the program calculates side by side. They are compared one after the other, in the order below
+
+
+def start(run, columns=None):
+    data.write(spec, folder / run, run)
+    of = {**OF, **({'Q_inj_1': 'joule-generator@hot-water.Q_fou'} if run == 'element' else {})}
+    rows = ['rows=' + ','.join(of.get(c, c) for c in columns)] if columns else []
+    started[run] = pool.submit(subprocess.run, [program, 'year', run, folder / run, 'given', *rows], capture_output=True, text=True)
 
 
 def year(run, whole, common):
     """`whole` is what the file says of this run, `common` what it says of all its runs."""
-    data.write(spec, folder / run, run)
     columns, limits, worst = common['columns'], common['tolerance'], 0
-    of = {**OF, **({'Q_inj_1': 'joule-generator@hot-water.Q_fou'} if run == 'element' else {})}
-    done = subprocess.run([program, 'year', run, folder / run, 'given', 'rows=' + ','.join(of.get(c, c) for c in columns)], capture_output=True, text=True)
+    done = started[run].result()
     if done.returncode:
         return fail(f'{run}: {done.stderr[-300:]}')
     (folder / f'{run}.txt').write_text(' '.join(columns) + '\n' + done.stdout)      # kept: 8760 hours, then the results of the year
@@ -170,6 +179,11 @@ def without_groups(names):
 
 
 bbio, cep, dh, homes = expected.values()
+SUMMERS = (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer'), ('dh-flats', 'flats'), ('dh-stove', 'stove'))
+for run, common in (('bbio', bbio), ('element', cep), ('heat-pump', cep), ('dh', dh), *((run, {**homes, **whole}) for run, whole in homes['runs'].items())):
+    start(run, common['columns'])
+for run, _ in SUMMERS:
+    start(run)
 year('bbio', bbio, bbio)
 for run in ('element', 'heat-pump'):
     year(run, cep['runs'][run], cep)
@@ -181,10 +195,9 @@ for run, whole in homes['runs'].items():
     if found != set(house['given_by_a_link']):
         fail(f'{run}: the values of house-cep.json that a link gives here are not those of given_by_a_link: {sorted(found ^ set(house["given_by_a_link"]))}')
 # the lump sum for cooling in the energy use takes the discomfort of that same house, which a summer year of its own gives
-for run, file in (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer'), ('dh-flats', 'flats'), ('dh-stove', 'stove')):
+for run, file in SUMMERS:
     given = json.loads((spec / 'year' / f'house-{file}.json').read_text())['house']['cooling-lump-sum']['DH']
-    data.write(spec, folder / run, run)
-    done = subprocess.run([program, 'year', run, folder / run, 'given'], capture_output=True, text=True)
+    done = started[run].result()
     if done.returncode == 0:
         compare_given(run, done.stdout.splitlines())
     (folder / f'{run}.txt').write_text(done.stdout)

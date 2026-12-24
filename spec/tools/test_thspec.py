@@ -2,22 +2,25 @@
 import random
 import subprocess
 import sys
+import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
+import mpmath
 import yaml
 
 import samples
 import vectors
 from chain import broken_links
-from check import arranged, arrangement_faults, broken_properties, cut_texts, circles, how_often, joins, notation, options, serving, times
+from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, flat, how_often, joins, notation, options, serving, times
 from compare import at_a_limit
 from doubts import Effects, doubt_faults, question_faults, render
 from mutate import Replayed, comparisons, mutants, notices
 from fast import root
-from thspec import Component, Scope, SpecError, SpecFault, unit_of, parse_unit, evaluate, find_root, serves
+from thspec import ROOT, Component, Scope, SpecError, SpecFault, divided, evaluate, extreme, find_root, parse_unit, read_yaml, real, same, serves, unit_of
 
 TEXT = """
 id: toy
@@ -460,6 +463,67 @@ class Replay(unittest.TestCase):
         one, three = (subprocess.run([sys.executable, tool, 'tank-draw', '--jobs', n], capture_output=True, text=True, check=True).stdout for n in '13')
         self.assertIn('total', one)
         self.assertEqual(one, three)
+
+
+class Faster(unittest.TestCase):
+    """What saves time must not change a digit."""
+
+    def test_both_loaders_read_the_same(self):
+        def kinds(value):
+            return [(k, kinds(v)) for k, v in value.items()] if isinstance(value, dict) else [kinds(v) for v in value] if isinstance(value, list) else value
+        for name in ('tank-draw', 'noise-class-of-a-window', 'solar-loop'):
+            path = ROOT / 'components' / f'{name}.yaml'
+            self.assertEqual(kinds(yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader)), kinds(read_yaml(path)))
+
+    def test_a_component_beside_is_read_again_when_its_file_changes(self):
+        with tempfile.TemporaryDirectory() as folder, patch('thspec.ROOT', Path(folder)):
+            path = Path(folder) / 'components' / 'toy.yaml'
+            path.parent.mkdir()
+            path.write_text(TEXT)
+            first = Component.beside('toy')
+            self.assertIs(first, Component.beside('toy'))
+            path.write_text(TEXT.replace('version: 0.0.0', 'version: 0.0.10'))
+            self.assertEqual(Component.beside('toy').data['version'], '0.0.10')
+
+    def test_a_moved_run_is_that_of_a_whole_calculation(self):
+        for name in ('tank-draw', 'zone-air-balance', 'group-windows', 'heat-pump-at-full-load', 'window-opening'):
+            component, rng, done = Component.load(name), random.Random(name), 0
+            while done < 3:
+                given = samples.of(name).draw(rng)
+                try:
+                    env = component.run(given)
+                except SpecError:
+                    continue
+                done += 1
+                for one in given:
+                    if isinstance(flat(env[one] or [''])[0], str):
+                        continue
+                    other = {**{n: env[n] for n in given}, one: change(env[one], lambda v: v * Fraction(11, 10) + 1)}
+                    try:
+                        whole = component.run(other)
+                    except (SpecError, SpecFault) as error:
+                        with self.assertRaises(type(error)):
+                            component.moved(other, None, env, [one])
+                        continue
+                    found = component.moved(other, None, env, [one])
+                    self.assertEqual(whole.keys(), found.keys())
+                    self.assertTrue(all(same(whole[n], found[n]) for n in whole), f'{name}: {one}')
+
+    def test_the_decimal_of_a_fraction_and_the_largest_value(self):
+        rng = random.Random(1)
+        for _ in range(2000):
+            a, b = rng.choice([1, -1]) * rng.getrandbits(rng.choice([3, 60, 210, 900])), 1 + rng.getrandbits(rng.choice([3, 60, 210, 900]))
+            self.assertEqual(divided(a, b)._mpf_, (mpmath.mpf(a) / b)._mpf_)
+            values = [rng.choice([Fraction(rng.randint(-9, 9), 7), Fraction(1, 3) + Fraction(rng.randint(-2, 2), 2 ** rng.choice([90, 198, 230])), mpmath.mpf(1) / 3]) for _ in range(4)]
+            self.assertIs(extreme(values, True), max(values, key=real))
+            self.assertIs(extreme(values, False), min(values, key=real))
+
+    def test_several_processes_check_as_one_does(self):
+        for tool in ('check.py', 'vectors.py'):
+            command = [sys.executable, str(Path(__file__).with_name(tool)), 'tank-losses', 'lifts', 'reference-area', *(['--check'] if tool == 'vectors.py' else [])]
+            one, three = (subprocess.run([*command, *more], capture_output=True, text=True, check=True).stdout for more in ([], ['--jobs', '3']))
+            self.assertIn('lifts: ok', one)
+            self.assertEqual(one, three)
 
 
 class AtALimit(unittest.TestCase):

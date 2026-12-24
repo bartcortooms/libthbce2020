@@ -1,0 +1,139 @@
+id: two-part-store-heat-pump
+title: Heat pump that fills a hot water store in two parts, in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.4.4, steps 5 and 6 (pp. 1575 and 1576)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  A heat pump on solar collectors keeps a hot water store warm. The store has a strategic tank, from which the hot water leaves, and a stock tank before it. The strategic tank comes first, and the stock gets the rest of the hour. This component says what the machine gives and uses for one of the two, and how cold it leaves the liquid of the loop.
+how_often: { is: hour }
+how_to_use: >
+  Run it twice per hour, each time after two-part-store-demand and heat-pump-at-full-load for the same tank: first strategic-tank and then stock-tank. two-part-store-draw has the order of the whole hour. heat-pump-at-full-load has the same temperature of the source for both, and its own temperature of the water for each.
+  The power at rest counts in the run strategic-tank for the whole hour, whatever the machine does. The pump of the collectors is not in the results: two-part-store-totals adds it.
+  Only for collectors as the source. For ground water, a borehole or another source the sheet announces other steps (p. 1543) and does not print them, see the reading other-sources.
+  Some readings of solar-heat-pump-in-an-hour hold here too: compressor-that-slows-down, power-at-rest-and-the-source and pumps-of-several-machines.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The flowcharts compare energies in Wh with powers in W' }
+
+inputs:
+  ballon: { unit: choice, one_of: [strategic-tank, stock-tank], meaning: 'the tank that this run fills. It has the name of the run' }
+  Q_req_sto: { unit: Wh, from: two-part-store-demand.Q_req_sto, run: same, meaning: 'heat that this tank asks in this hour, printed Qreq_strat_PAC or Qreq_stock_PAC' }
+  R_dim: { unit: '1', meaning: 'number of equal machines (Table 382, p. 1546)' }
+  theta_amont: { unit: degC, from: loop-of-unglazed-collectors.theta_boucle, meaning: 'temperature at which the liquid of the loop reaches the machine, printed θamont and Tentree_PAC. It is the same in both runs' }
+  theta_min_am: { unit: degC, meaning: 'temperature of the source below which the machine stands still. See the reading limits-of-the-source of solar-heat-pump-in-an-hour' }
+  theta_max_am: { unit: degC, meaning: the same above which it stands still }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electric power that one machine absorbs at full load at the temperature of this tank' }
+  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives then, printed COPpc × Pabs_pc' }
+  W_aux_0: { unit: W, from: heat-pump-part-load-data, meaning: 'power that one machine uses at rest, printed Paux (Eq. 2925)' }
+  D_eq: { unit: '1', from: heat-pump-part-load-data, meaning: 'lost time of each start, as a number of minutes' }
+  D_fou0: { unit: '1', from: heat-pump-part-load-data, meaning: 'time that the machine runs when the load comes close to 0, as a number of minutes: that of hot water. See the reading time-of-a-start-for-hot-water of solar-heat-pump-in-an-hour' }
+  P_circu_second: { unit: W, meaning: 'power of the pump between the machines and the tanks (Table 382, p. 1546)' }
+  C_boucle: { unit: W/K, from: loop-of-unglazed-collectors, meaning: heat that warms the flow of the loop by one degree }
+  R_puis_dispo: { unit: '1', from: two-part-store-heat-pump.R_puis_reste, run: strategic-tank, serves: { two-part-store-heat-pump.R_puis_reste: stock-tank }, meaning: 'part of the hour that the strategic tank leaves, printed Rpuis_dispo. No effect in the run strategic-tank, for example 1' }
+  phi_sout_strat: { unit: W, from: two-part-store-heat-pump.phi_sout, run: strategic-tank, serves: { two-part-store-heat-pump.phi_sout: stock-tank }, meaning: 'heat that the machines took from the loop for the strategic tank. Pass 0 in the run strategic-tank' }
+
+runs:
+  strategic-tank: { page: 1575, meaning: 'step 5, with priority over the stock (p. 1543). The names of the runs are ours' }
+  stock-tank: { page: 1576, meaning: step 6. What it leaves is the end of the hour for the loop }
+
+equations:
+  part: { unit: '1', page: 1576, basis: 'Rpuis_dispo in step 6. The name is ours', is: "R_puis_dispo if ballon == 'stock-tank' else 1", meaning: 'part of the hour in which the machine is free for this tank' }
+  Q_req_act: { unit: Wh, page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: Q_req_sto / R_dim, meaning: heat asked of one machine }
+  arret: { unit: '1', page: '1575, 1576', basis: 'The tests of steps 5 and 6. The name is ours', is: 1 if Q_req_act == 0 or theta_amont < theta_min_am or theta_amont > theta_max_am or part == 0 else 0, meaning: '1 if the machine stands still for this tank' }
+  Pfou_LR: { unit: W, page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: '0 * Pfou_pc_brut if arret == 1 else min(Q_req_act / one_hour, part * Pfou_pc_brut)', meaning: 'heat that one machine gives, averaged over the hour' }
+  LR: { unit: '1', page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: Pfou_LR / Pfou_pc_brut, meaning: 'load: that heat divided by the heat of a whole hour at full load' }
+  Pcomp_pc: { unit: W, page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: Pabs_pc - W_aux_0, meaning: power of the compressor at full load }
+  Pcomp_LR: { unit: W, page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: LR * Pcomp_pc, meaning: 'the same, averaged over the hour' }
+  Pcompma_LR: { unit: W, page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: Pcomp_pc * D_eq * LR * (1 - LR) / D_fou0, meaning: what the starts and stops cost }
+  Pabs_LR: { unit: W, page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: "Pcomp_LR + W_aux_0 + Pcompma_LR if ballon == 'strategic-tank' else Pcomp_LR + Pcompma_LR", meaning: 'electric power of one machine for this tank, averaged over the hour. A machine that stands still uses its power at rest in step 5 and nothing in step 6. The box for the stock leaves out the power at rest, because step 5 has it already' }
+  COP_LR: { unit: '1', page: '1575, 1576', basis: 'Flowcharts, steps 5 and 6', is: Pfou_LR / Pabs_LR if Pfou_LR > 0 else 0, meaning: 'COP of this hour for this tank' }
+  Q_cons: { unit: Wh, page: '1575, 1576', basis: 'Boxes of results', is: R_dim * Pabs_LR * one_hour, meaning: 'electricity of all machines for this tank, without the pumps' }
+  Q_fou: { unit: Wh, page: '1575, 1576', basis: 'Boxes of results', is: R_dim * Pfou_LR * one_hour, meaning: heat that all machines give to this tank }
+  tau_charge: { unit: '1', page: '1575, 1576', basis: 'Boxes of results', is: LR, meaning: 'load, printed Tcharge' }
+  R_puis_reste: { unit: '1', page: 1575, basis: 'Box of results of step 5', is: 1 - LR, meaning: 'part of the hour that is left after this run, printed Rpuis_dispo. Use only that of the run strategic-tank' }
+  phi_sout: { unit: W, page: '1575, 1576', basis: 'Boxes of results', is: 'R_dim * max(0, Pfou_LR - Pabs_LR)', meaning: 'heat that all machines take from the loop for this tank, printed Φsout' }
+  W_aux_pro: { unit: Wh, page: '1575, 1576', basis: 'Boxes of results', is: LR * P_circu_second * one_hour, meaning: 'electricity of the pump between the machines and the tanks' }
+  theta_sortie_PAC: { unit: degC, page: 1576, basis: 'Box of results of step 6', is: theta_amont - (phi_sout_strat + phi_sout) / C_boucle, meaning: 'temperature at which the liquid leaves the machine. That of the run stock-tank goes to the loop' }
+
+outputs: [Q_cons, Q_fou, COP_LR, tau_charge, R_puis_reste, phi_sout, W_aux_pro, theta_sortie_PAC]
+
+readings:
+  starts-of-two-tanks:
+    kind: wording
+    question: Does the machine pay for a start when it goes from one tank to the other?
+    where: 'Pcompma_LR in steps 5 and 6, pp. 1575 and 1576'
+    options:
+      each-tank-apart:
+        says: 'Yes. Each step counts its starts with its own part of the hour, as printed.'
+      load-of-the-free-part:
+        says: 'Not if it fills the stock for all the time that is left. The load of the stock is then that of the free part, as in the general sheet.'
+        sets:
+          Pcompma_LR: part * Pcomp_pc * D_eq * (LR / part) * (1 - LR / part) / D_fou0 if part > 0 else 0 * Pcomp_pc
+    chosen: each-tank-apart
+    because: 'Both steps print LR(1 − LR), with the heat of a whole hour at full load in LR. The general sheet has the free part in its Pfou_pc (Eqs. 1293 and 1302, pp. 813 and 816), so its load is another quantity. A machine that works for the whole hour, half of it for each tank, pays for two starts. The difference is at most 0.5 % of the power of the compressor.'
+    status: The steps themselves settle it. No official answer known.
+  other-sources:
+    kind: gap
+    question: How is the hour calculated if the machine takes its heat from ground water or the soil?
+    where: 'Page 1543, which names steps G4 to G6 for such a system, and Type_système in Table 383, p. 1549'
+    options:
+      not-here:
+        says: This specification does not calculate it.
+      with-the-general-sheets:
+        says: 'As the order of 28 August 2017 prints it: the general sheet on heat pumps is called for each of the two tanks, and the second result is cut to the time that is left (Bulletin officiel MTES–MCT n° 2017/14, p. 24).'
+        effect: not-calculated
+    chosen: not-here
+    because: 'The sheet announces the steps and lists three of their quantities (Ccor, Pmax_Geopac and Paux_Geopac, p. 1551), but prints no formula for them. The order of 2017 prints them for the method of 2012, with the sheets of that method.'
+    status: No official answer known.
+
+domain:
+  - { require: Q_req_sto >= 0, because: 'the thermostat asks for heat or for nothing (p. 1572)' }
+  - { require: theta_min_am <= theta_max_am, because: 'between them lie the temperatures at which the machine may work' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1546)' }
+  - { require: R_puis_dispo >= 0 and R_puis_dispo <= 1, because: it is a part of the hour }
+  - { require: Pfou_pc_brut > 0, because: 'the COP and the power absorbed at full load are both above 0' }
+  - { require: W_aux_0 >= 0 and Pabs_pc > W_aux_0, because: the compressor uses power }
+  - { require: D_eq >= 0 and D_fou0 > 0, because: they are times }
+  - { require: P_circu_second >= 0, because: 'it is a power (p. 1546)' }
+  - { require: C_boucle > 0, because: 'liquid runs in the loop (Eq. 2892)' }
+  - { require: phi_sout_strat >= 0 and (ballon == 'stock-tank' or phi_sout_strat == 0), because: the strategic tank comes first }
+
+properties:
+  - name: a tank never gets more than it asks
+    true: Q_fou >= 0 and Q_fou <= Q_req_sto
+  - name: no more is given than the machine can give in its part of the hour
+    true: Q_fou <= part * Pfou_pc_brut * R_dim * one_hour
+  - name: a tank that gets less than it asks has the machine for all the time that is left
+    when: Q_fou < 0.999 * Q_req_sto and theta_amont >= theta_min_am and theta_amont <= theta_max_am
+    zero: tau_charge - part
+  - name: what the machine gives comes from the loop and the electricity, or from the electricity alone
+    zero: Q_fou - phi_sout * one_hour - min(Q_fou, Q_cons)
+  - name: the liquid gives up what the machine takes for both tanks
+    zero: C_boucle * (theta_amont - theta_sortie_PAC) - phi_sout - phi_sout_strat
+  - name: a source that is too cold or too warm stops the machine
+    when: theta_amont < theta_min_am or theta_amont > theta_max_am
+    zero: Q_fou
+  - name: at rest the machine uses its power at rest, and pays it with the strategic tank
+    when: Q_fou == 0
+    zero: "Q_cons - (R_dim * W_aux_0 * one_hour if ballon == 'strategic-tank' else 0 * Q_cons)"
+  - name: at full load for the strategic tank the machine absorbs its full power
+    when: LR == 1 and ballon == 'strategic-tank'
+    zero: Q_cons - R_dim * Pabs_pc * one_hour
+  - name: a whole hour for the stock leaves out the power at rest
+    when: LR == 1 and ballon == 'stock-tank'
+    zero: Q_cons - R_dim * (Pabs_pc - W_aux_0) * one_hour
+  - name: the pump runs as long as the machine
+    when: P_circu_second > 0
+    zero: W_aux_pro / P_circu_second - tau_charge * one_hour
+  - name: twice the machines, loop and pump for twice the demand
+    scale: { by: '2', of: [Q_req_sto, R_dim, P_circu_second, C_boucle, phi_sout_strat], grows: [Q_cons, Q_fou, phi_sout, W_aux_pro] }
+  - name: more demand never lowers the heat or the load
+    rises: { by: '300', of: [Q_req_sto], outputs: [Q_fou, tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

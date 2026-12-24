@@ -28,7 +28,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'heat that the emitter asks of its pipes in this hour. Pass the same emitters as to temperatures-of-the-heating-pipes. An empty list counts as no demand' }
+  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, only_with: emitter-on-this-network, meaning: 'heat that the emitter asks of its pipes in this hour. Pass the same emitters as to temperatures-of-the-heating-pipes. An empty list counts as no demand' }
   theta_dep: { unit: degC, from: temperatures-of-the-heating-pipes, meaning: temperature of the water that leaves for the emitters }
   theta_ret: { unit: degC, from: temperatures-of-the-heating-pipes, meaning: temperature of the water that comes back }
   Mod_pertes: { unit: '1', from: temperatures-of-the-heating-pipes, meaning: part of the hour in which the pipes are warm and lose heat }

@@ -16,7 +16,7 @@ from functools import cache
 
 import yaml
 
-from thspec import ROOT, Component, runs_of, serves
+from thspec import ROOT, Component, read_yaml, runs_of, serves
 
 SERVICES = {'heating': 'heats-rooms', 'cooling': 'cools-rooms', 'hot-water': 'makes-hot-water'}
 # How a name says its service: Q_sys_ch, Q_fou_ECS, Q_cef_3_50
@@ -29,6 +29,8 @@ OF_THE_TANK = {'rooms-only', 'hot-water-only', 'backup-in-the-tank', 'four-equal
 ADDRESS = re.compile(r'(?P<component>[\w-]+)@(?P<thing>[\w-]+)(/(?P<run>[\w|-]+))?\.(?P<name>\w+)')
 # and these of the generation
 OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
+# These hold for a pair, such as an emitter and its network, or a loop of collectors and its tank. `with` says which belong together. Of taps and of the networks of a group a building has no things
+OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank', 'taps-on-this-system', 'networks-of-this-group'}
 # In these the run is a step of the tank or a place for a heater, and no service
 OF_ONE_TANK = {'tank-zones', 'tank-losses', 'exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger', 'tank-warmed-through-pipes'}
 
@@ -44,7 +46,7 @@ def component_of(name):
 
 @cache
 def known_words():
-    return set(yaml.load((ROOT / 'arrangements.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader))
+    return set(read_yaml(ROOT / 'arrangements.yaml'))
 
 
 def service_of(*names):
@@ -70,6 +72,7 @@ class Building:
     def __init__(self, name, data):
         self.name, self.data, self.things, self.unclear = name, data, data['things'], []
         self.expected = data.get('expected') or []
+        self.emitters = [thing for thing, item in self.things.items() if item.get('element') == 'emitter']
         # component -> [(thing, its runs)]. A component without runs has the run None, or the services if it is calculated once for each
         self.places = {}
         for thing, item in self.things.items():
@@ -79,15 +82,18 @@ class Building:
 
     @classmethod
     def load(cls, path):
-        return cls(path.stem, yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader))
+        return cls(path.stem, read_yaml(path))
 
     def faults(self):
         """What is wrong with the file itself."""
         found = []
         for thing, item in self.things.items():
             found += [f'{thing}: {other} is no thing of this building' for key in ('part_of', 'with', 'after') for other in listed(item.get(key)) if other not in self.things]
+            if item.get('element', 'emitter') != 'emitter':
+                found.append(f'{thing}: element: only emitter is known')
             words = listed(item.get('words')) + [w for service, more in (item.get('words_for') or {}).items() for w in listed(more)]
             found += [f'{thing}: {word} is not in arrangements.yaml' for word in words if word not in known_words()]
+            found += [f'{thing}: {word} holds for a pair: `with` says it' for word in words if word in OF_A_PAIR]
             found += [f'{thing}: words_for: {service} is no service' for service in item.get('words_for') or {} if service not in SERVICES]
             for component, runs in (item.get('runs') or {}).items():
                 known = component_of(component).data.get('runs') or SERVICES
@@ -97,7 +103,7 @@ class Building:
             label = item.get('input', '?')
             for one in [*spread(label), *(a for a in [*listed(item.get('from')), *listed(item.get('zero'))] if a not in ('nothing', 'without-effect'))]:
                 at = ADDRESS.fullmatch(one)
-                if not at or (at['thing'], at['run']) not in {(thing, run) for thing, runs in self.places.get(at['component'], []) for run in runs}:
+                if not at or (at['thing'], at['run']) not in {(one, run) for thing, runs in self.places.get(at['component'], []) for one in self.each(thing, at['component'], at['name']) for run in runs}:
                     found.append(f'{label}: {one} is no calculation of this building')
                     continue
                 data = component_of(at['component']).data
@@ -108,6 +114,22 @@ class Building:
             if not item.get('page'):
                 found.append(f'{label}: no page')
         return found
+
+    def each(self, thing, component, name):
+        """The things that a value calculated for `thing` belongs to: the emitters of the building if it has one for each of them, or else `thing`."""
+        data = component_of(component).data
+        item = next((data[section][name] for section in ('inputs', 'state', 'equations') if name in (data.get(section) or {})), {})
+        mine = [e for e in self.emitters if thing in self.above(e)] if item.get('per') == 'emitter' and 'hot water' not in str(data['indexes']['emitter']) else []
+        return mine or [thing]
+
+    def pair(self, word, thing, other):
+        """Whether an emitter is on a network, or a loop of collectors warms a tank. Without emitters a building has one network for all."""
+        if word == 'loop-of-this-tank':
+            return bool(set(self.tanks_of(thing)) & set(self.tanks_of(other)))
+        if word != 'emitter-on-this-network':
+            return True
+        networks = listed(self.things[other].get('with')) if other in self.emitters else []
+        return not networks or thing in networks or not any(thing in listed(self.things[e].get('with')) for e in self.emitters)
 
     def above(self, thing):
         """The things that this one is part of, and those that they are part of. The nearest first."""
@@ -156,6 +178,10 @@ class Building:
         """Whether the words hold for a link of `thing` to a result of `other`."""
         tank_asks = thing in self.above(other) and other != thing
         for word in words:
+            if word in OF_A_PAIR:
+                if not self.pair(word, thing, other):
+                    return False
+                continue
             if word == 'run-of-the-main-heater':        # the run says it
                 if run != ('base' if 'backup-in-the-tank' in self.says(thing, service) else 'heating'):
                     return False
@@ -199,9 +225,11 @@ class Building:
                         continue
                     # In a list the words are asked of each element
                     asked = other if item.get('per') and thing in self.above(other) else thing
-                    if not self.true([*words, *more], asked, other, service, run, label):
-                        continue
-                    found.append((position, address(source, other, theirs, output), other, self.serving(other, service)))
+                    for one in self.each(other, source, output):
+                        if one in self.emitters and one != thing and thing in self.emitters:
+                            continue
+                        if self.true([*words, *more], asked, one, service, run, label):
+                            found.append((position, address(source, one, theirs, output), one, self.serving(one, service)))
         return found
 
     def running(self, component):
@@ -238,7 +266,8 @@ class Building:
                     for section in ('inputs', 'state'):
                         for key, item in (component.data.get(section) or {}).items():
                             if item.get('from'):
-                                yield address(name, thing, run, key), item, self.follow(component, thing, run, key, item)
+                                for one in self.each(thing, name, key):
+                                    yield address(name, one, run, key), item, self.follow(component, one, run, key, item)
 
     def choice(self, item):
         """Whether an input leaves a choice in this building: more than one of its calculations could be meant, or a word decides."""
@@ -292,7 +321,7 @@ class Building:
                     # an input that is handed over has a meaning too
                     declared = {**component.data['inputs'], **(component.data.get('state') or {}), **component.data['equations']}[output]
                     if declared.get('unit') == unit:
-                        where = ', '.join(f'@{thing}' + (f'/{"|".join(runs)}' if runs != [None] else '') for thing, runs in places)
+                        where = ', '.join(f'@{thing}' + (f'/{"|".join(runs)}' if runs != [None] else '') for at, runs in places for thing in self.each(at, name, output))
                         lines.append(f'- `{name}.{output}` {where}: {plain(declared.get("meaning", ""))}')
             lines.append('')
         return '\n'.join(lines)

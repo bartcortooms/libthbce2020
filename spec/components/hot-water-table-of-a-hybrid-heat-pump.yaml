@@ -1,0 +1,219 @@
+id: hot-water-table-of-a-hybrid-heat-pump
+title: Where a hybrid heat pump leaves the hot water to its boiler
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.4.3.3 and 16.4.4
+  sheet: 16.4 FA_PAC_hybrides electriques gaz
+summary: >
+  A hybrid heat pump is one product with a small electric heat pump and a gas or oil boiler. In some of these products the heat pump warms the hot water tank first, and the boiler adds what is missing.
+  The heat pump is the better of the two only while it gives at least 2.3 units of heat for each unit of electricity. The method has a trick for this: in the table of the powers that the heat pump absorbs, it replaces the power by almost nothing wherever the COP is lower. There the heat pump gives almost no heat, and the boiler does the work.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for a hybrid product whose heat pump warms a tank for hot water (kind 3 on p. 1431), after heat-pump-performance-table for its hot water with dhw-outdoor. The other two kinds make no hot water with the heat pump and do not need it: see limits-of-a-hybrid-heat-pump, which describes all three.
+  Give the results to heat-pump-at-full-load for hot water in place of the powers of heat-pump-performance-table. The table of the COP stays as it is (p. 1435), and so does the power at the pivot from which heat-pump-part-load-data makes the power at rest: that is the one for heating.
+  Enter the pivot in heat-pump-performance-table with its proof, as for any heat pump. A declared or a default COP is reduced there, by the same rule as on p. 1433. The page then changes the number of the proof of a declared or default value to that of a certified one, only to keep it from being reduced a second time. Here nothing is reduced again, so keep the word not-measured. The power is never reduced (p. 758). For entered cells beside the pivot see the readings proof-of-other-cells and entered-cells-beside-the-pivot.
+  A declared COP below 2.875 and the default (2.7 × 0.8 = 2.16) lie below 2.3 after their reduction. Then the pivot loses its power too, with about half of the table. The page makes no exception.
+  The hour then follows heat-pump-at-full-load, heat-pump-hot-water-before-heating and the tank with a backup inside. Between two cells the power is interpolated, also between a cell with its own power and one with almost none.
+  The values come from tests, except a declared or a default COP (p. 1433). Since 1 October 2023 the tests are those of the standard EN 13203-5 for hybrid products, with the tool IdPACHybride (p. 1432), or of EN 16147 with the tool IdCET. For the older way, with tests of the parts, p. 1432 takes the loss of the tank from NF EN 15332.
+
+indexes:
+  row: 'rows of the table, one for each downstream temperature: 5, 15, 25, 35, 45, 55 and 65 °C, in the same order as in heat-pump-performance-table'
+
+constants:
+  COP_bascule: { unit: '1', value: '2.3', section: 16.4.3.3, page: 1432, meaning: 'COP from which the heat pump needs no more primary energy than the boiler. The page takes the factor of electricity, 2.3, divided by that of gas, 1 (Table 333, p. 1371). It is the same number for a boiler on oil. The efficiency of the boiler has no part in it, although the control of the product measures it (p. 1430)' }
+  Pabs_arret: { unit: kW, value: '0.001', section: 16.4.3.3.3, page: 1434, meaning: 'power that replaces that of a cell with a lower COP: 1 W. The page prints no unit, but the table of the powers is in kW (p. 750). The name is ours' }
+  f_justifie: { unit: '1', value: '0.9', eq: '1238', page: 763, meaning: 'factor that heat-pump-performance-table has put on a COP that was tested and not certified. The name is ours' }
+
+inputs:
+  COR_pivot: { unit: choice, one_of: [certified, justified, not-measured], meaning: 'proof of the COP at the pivot, printed {COR}: certified (1), justified (2), or not-measured for a declared or a default value, which the page gives the number 1 as well (p. 1433). It holds for the whole table. Take the word entered for the cell of the pivot in heat-pump-performance-table (COR_3), and not-measured if there is none' }
+  COP_util_1: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at −7 °C outdoors, after the correction for its proof. Take the table calculated for hot water in all these inputs, never that for heating' }
+  COP_util_2: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 2 °C outdoors, after the correction for its proof' }
+  COP_util_3: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 7 °C outdoors, after the correction for its proof' }
+  COP_util_4: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 20 °C outdoors, after the correction for its proof' }
+  COP_util_5: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 35 °C outdoors, after the correction for its proof' }
+  Pabs_util_1: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_2: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_3: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_4: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_5: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
+
+equations:
+  f_statut: { unit: '1', basis: 'Eq. 1238, p. 763, with p. 1433. The name is ours', is: "f_justifie if COR_pivot == 'justified' else 1", meaning: 'factor that is in the COP already' }
+  Performance_1: { unit: '1', per: row, basis: 'Step 2 on p. 1433, printed without a number', is: COP_util_1 / f_statut, meaning: 'COP of the cell before the correction for its proof, printed {Performance(i,j)}ecs. See the reading cop-that-is-compared' }
+  Performance_2: { unit: '1', per: row, basis: 'Step 2 on p. 1433, printed without a number', is: COP_util_2 / f_statut, meaning: 'the same for column 2' }
+  Performance_3: { unit: '1', per: row, basis: 'Step 2 on p. 1433, printed without a number', is: COP_util_3 / f_statut, meaning: 'the same for column 3' }
+  Performance_4: { unit: '1', per: row, basis: 'Step 2 on p. 1433, printed without a number', is: COP_util_4 / f_statut, meaning: 'the same for column 4' }
+  Performance_5: { unit: '1', per: row, basis: 'Step 2 on p. 1433, printed without a number', is: COP_util_5 / f_statut, meaning: 'the same for column 5' }
+  Pabs_hybride_1: { unit: kW, per: row, basis: 'Step 3 on p. 1434, printed without a number', is: Pabs_arret if Performance_1 < COP_bascule else Pabs_util_1, meaning: 'power that the calculation of the hour uses in this cell, printed {Pabs(i,j)}ecs. With a COP of exactly 2.3 the cell keeps its own. The name is ours, to tell it from the power before' }
+  Pabs_hybride_2: { unit: kW, per: row, basis: 'Step 3 on p. 1434, printed without a number', is: Pabs_arret if Performance_2 < COP_bascule else Pabs_util_2, meaning: 'the same for column 2' }
+  Pabs_hybride_3: { unit: kW, per: row, basis: 'Step 3 on p. 1434, printed without a number', is: Pabs_arret if Performance_3 < COP_bascule else Pabs_util_3, meaning: 'the same for column 3' }
+  Pabs_hybride_4: { unit: kW, per: row, basis: 'Step 3 on p. 1434, printed without a number', is: Pabs_arret if Performance_4 < COP_bascule else Pabs_util_4, meaning: 'the same for column 4' }
+  Pabs_hybride_5: { unit: kW, per: row, basis: 'Step 3 on p. 1434, printed without a number', is: Pabs_arret if Performance_5 < COP_bascule else Pabs_util_5, meaning: 'the same for column 5' }
+
+outputs: [Pabs_hybride_1, Pabs_hybride_2, Pabs_hybride_3, Pabs_hybride_4, Pabs_hybride_5]
+
+readings:
+  cop-that-is-compared:
+    kind: wording
+    question: Is the COP compared with 2.3 before or after a tested value without a certificate loses its tenth?
+    where: '{Performance(i,j)}ecs in step 3, p. 1434, with the lists on pp. 750 and 1436'
+    options:
+      before:
+        says: Before. The table that is entered decides.
+      after:
+        says: After. The COP that the calculation uses decides.
+        sets:
+          Performance_1: COP_util_1
+          Performance_2: COP_util_2
+          Performance_3: COP_util_3
+          Performance_4: COP_util_4
+          Performance_5: COP_util_5
+    chosen: before
+    because: >
+      Step 3 compares {Performance(i,j)}ecs, and both lists define this name as the COP before its treatment. The page prepares the data that are entered in the general sheet, and that sheet makes the correction later (Eq. 1238, p. 763). The number of the proof stays 2 for these values (p. 1433), so the correction is still to come.
+      Against it, the purpose is to use the machine that needs less primary energy, and the calculation then lets the heat pump work with a COP between 2.07 and 2.3. For a declared value the page compares after the reduction, because that one is made first.
+      There is no difference for certified, declared and default values.
+    status: The definition of the name settles it. For the limit of the heating we take the COP after the correction, see the reading corrected-or-entered-cop of limits-of-a-hybrid-heat-pump. No official answer known.
+  tenth-counted-once-or-twice:
+    kind: wording
+    question: Does a tested COP without a certificate lose its tenth once or twice?
+    where: 'Step 2, p. 1433: the table is calculated by 8.23.3.4.1, and the number 2 of its proof is kept'
+    options:
+      once:
+        says: Once.
+      twice:
+        says: Twice, first when the table is filled with Eqs. 1238, 1256 and 1257 and again when the general sheet reads it with the number 2.
+        effect: not-calculated
+    chosen: once
+    because: >
+      The name of the table is that of the COP before its treatment (pp. 750 and 1436). For a declared value p. 1433 changes the number of the proof so that the value is not reduced a second time, so one reduction is meant.
+    status: The text itself settles it. No official answer known.
+  proof-of-other-cells:
+    kind: contradiction
+    question: If a cell beside the pivot was tested too, with another kind of proof, which proof counts for it?
+    where: '{COR(i,j)}ecs, pp. 1433 and 1436, against p. 757'
+    options:
+      that-of-the-pivot:
+        says: That of the pivot, for the whole table. Enter that word for every tested cell in heat-pump-performance-table.
+      its-own:
+        says: Its own. This component gets only the proof of the pivot, so it cannot compare such a cell before its correction.
+        effect: not-calculated
+    chosen: that-of-the-pivot
+    because: >
+      Both tables of this sheet give the whole matrix the value of the pivot. The general sheet has one for each cell. Here all cells are entered, and nothing else tells which proof a calculated cell has. The page does not mention a second tested cell with another proof.
+    status: No official answer known. It matters only with two kinds of proof in one table.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: its-own
+      against: 'The general sheet has a proof for every entered cell (p. 757).'
+  entered-cells-beside-the-pivot:
+    kind: gap
+    question: Does a second tested cell keep its value, or is the whole table calculated from the pivot?
+    where: 'Aims 1 and 2 and the last kind of test, p. 1432, with step 2, p. 1433'
+    options:
+      kept:
+        says: It keeps its value, as in the general sheet. If its COP is below 2.3, it loses its power like any other cell.
+      from-the-pivot:
+        says: Every cell but the pivot is calculated. Enter only the pivot in heat-pump-performance-table.
+        effect: elsewhere
+        in: caller
+    chosen: kept
+    because: >
+      Step 2 fills the table by the rules of 8.23.3.4.1, and those fill only the cells that were not entered (Eqs. 1256 and 1257, p. 783). Page 1432 asks for a second test at the highest water temperature, which would otherwise have no use. That test alone, for example at 55 °C, does not fit the general sheet, which takes rows only in the order 45, 35, 25, 55 °C (p. 782). Page 1433 always enters all seven rows and all five columns, and does not say what stands in the cells between that were not tested. That way of testing ended on 1 October 2023. Step 3 names every cell, whether tested or calculated. Against the choice, aim 2 speaks of filling from the pivot values with the default coefficients.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: from-the-pivot
+      against: 'Aim 2 on p. 1432 fills the table from the pivot, and the loops of step 2 on p. 1433 name every cell.'
+  almost-nothing-or-nothing:
+    kind: contradiction
+    question: Does the power of these cells become 0 or 1 W?
+    where: 'Aim 3, p. 1432, and the title of step 3, pp. 1433 and 1434, against its formula and Tableau 356, pp. 1434 and 1435'
+    options:
+      one-watt:
+        says: 1 W, the printed 0.001 in kW (p. 750).
+      nothing:
+        says: 0. The general sheet does not accept a table with such a cell (p. 762, which p. 782 applies to hot water). The heat pump would then make no hot water in that hour and be free for the rooms.
+        effect: not-calculated
+    chosen: one-watt
+    because: The formula, its explanation and the table of the example all give 0.001. The page says that a true 0 would make the calculation fail. The notes under Eqs. 1299 (p. 816) and 1320 (p. 818) have an answer for a power of 0, but only after the table was accepted.
+    status: The text itself settles it. No official answer known.
+  hour-of-a-heat-pump-that-is-left-out:
+    kind: gap
+    question: While the heat pump warms the tank with almost no power, can it heat the rooms in the same hour?
+    where: 'Step 3, p. 1434, with Eqs. 1293, 1319 and 1320, pp. 813 and 818'
+    options:
+      busy:
+        says: No. The tank asks for more than the few watt-hours that it can give, so its hot water takes the whole hour. The boiler heats the rooms.
+      free:
+        says: Yes. The heat pump is out of use for hot water and has the whole hour for the rooms.
+        effect: elsewhere
+        in: heat-pump-hot-water-before-heating
+    chosen: busy
+    because: >
+      The sheet changes only the table, and the general sheet then calculates with it: the time for hot water is the heat asked divided by the full power (Eq. 1320), at most the whole hour. A heater without time left is not called for the rooms (p. 677). No passage makes an exception.
+      The result is odd. With a pivot COP of 3, as in the example on p. 1435, at 2 °C outdoors and a tank at 55 °C the heat pump may heat the rooms well, but it stands almost still for the tank, and the boiler heats the house as long as the tank asks for more. The aim is that the heat pump is out of use for hot water (p. 1432), page 818 wants to leave the heating as much time as possible, and with a true 0 Eq. 1320 would give no time at all. The page uses 0.001 only to keep the calculation from failing.
+    status: No official answer known. Two judges who saw only the pages chose this apart from each other, 85 and 78 % sure.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: free
+      against: 'Page 1432 wants the absorbed power brought to nothing (« annuler »), so the heat pump out of use for hot water. Then nothing would keep it from heating the rooms.'
+
+domain:
+  - { require: count(row) == 7, because: 'the table for hot water has seven rows, and the sheet fills all of them (p. 1433)' }
+  - { require: COP_util_1 > 0 and Pabs_util_1 > 0, per: row, because: 'a completed table has no empty cell' }
+  - { require: COP_util_2 > 0 and Pabs_util_2 > 0, per: row, because: 'the same for column 2' }
+  - { require: COP_util_3 > 0 and Pabs_util_3 > 0, per: row, because: 'the same for column 3' }
+  - { require: COP_util_4 > 0 and Pabs_util_4 > 0, per: row, because: 'the same for column 4' }
+  - { require: COP_util_5 > 0 and Pabs_util_5 > 0, per: row, because: 'the same for column 5' }
+
+properties:
+  - name: in column 1 a cell keeps its power or gets one watt, by its COP
+    per: row
+    true: "(Pabs_hybride_1 == Pabs_util_1 or Pabs_hybride_1 == Pabs_arret) and (COP_util_1 < COP_bascule or Pabs_hybride_1 == Pabs_util_1) and (COR_pivot == 'justified' or COP_util_1 >= COP_bascule or Pabs_hybride_1 == Pabs_arret)"
+  - name: a justified COP below 2.07 is never good enough in column 1
+    per: row
+    when: 1000 * COP_util_1 < 2069
+    true: Pabs_hybride_1 == Pabs_arret
+  - name: in column 2 a cell keeps its power or gets one watt, by its COP
+    per: row
+    true: "(Pabs_hybride_2 == Pabs_util_2 or Pabs_hybride_2 == Pabs_arret) and (COP_util_2 < COP_bascule or Pabs_hybride_2 == Pabs_util_2) and (COR_pivot == 'justified' or COP_util_2 >= COP_bascule or Pabs_hybride_2 == Pabs_arret)"
+  - name: a justified COP below 2.07 is never good enough in column 2
+    per: row
+    when: 1000 * COP_util_2 < 2069
+    true: Pabs_hybride_2 == Pabs_arret
+  - name: in column 3 a cell keeps its power or gets one watt, by its COP
+    per: row
+    true: "(Pabs_hybride_3 == Pabs_util_3 or Pabs_hybride_3 == Pabs_arret) and (COP_util_3 < COP_bascule or Pabs_hybride_3 == Pabs_util_3) and (COR_pivot == 'justified' or COP_util_3 >= COP_bascule or Pabs_hybride_3 == Pabs_arret)"
+  - name: a justified COP below 2.07 is never good enough in column 3
+    per: row
+    when: 1000 * COP_util_3 < 2069
+    true: Pabs_hybride_3 == Pabs_arret
+  - name: in column 4 a cell keeps its power or gets one watt, by its COP
+    per: row
+    true: "(Pabs_hybride_4 == Pabs_util_4 or Pabs_hybride_4 == Pabs_arret) and (COP_util_4 < COP_bascule or Pabs_hybride_4 == Pabs_util_4) and (COR_pivot == 'justified' or COP_util_4 >= COP_bascule or Pabs_hybride_4 == Pabs_arret)"
+  - name: a justified COP below 2.07 is never good enough in column 4
+    per: row
+    when: 1000 * COP_util_4 < 2069
+    true: Pabs_hybride_4 == Pabs_arret
+  - name: in column 5 a cell keeps its power or gets one watt, by its COP
+    per: row
+    true: "(Pabs_hybride_5 == Pabs_util_5 or Pabs_hybride_5 == Pabs_arret) and (COP_util_5 < COP_bascule or Pabs_hybride_5 == Pabs_util_5) and (COR_pivot == 'justified' or COP_util_5 >= COP_bascule or Pabs_hybride_5 == Pabs_arret)"
+  - name: a justified COP below 2.07 is never good enough in column 5
+    per: row
+    when: 1000 * COP_util_5 < 2069
+    true: Pabs_hybride_5 == Pabs_arret
+  - name: a machine of twice the size absorbs twice as much where it works
+    when: min_over(row, COP_util_1) >= COP_bascule and min_over(row, COP_util_2) >= COP_bascule and min_over(row, COP_util_3) >= COP_bascule and min_over(row, COP_util_4) >= COP_bascule and min_over(row, COP_util_5) >= COP_bascule
+    scale: { by: '2', of: [Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5], grows: [Pabs_hybride_1, Pabs_hybride_2, Pabs_hybride_3, Pabs_hybride_4, Pabs_hybride_5] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed. Each cell jumps where its COP passes 2.3. A COP that is meant to be exactly there, such as 2.07 with justified, can fall on either side after a division by 0.9.

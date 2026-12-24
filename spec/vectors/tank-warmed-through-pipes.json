@@ -1,9 +1,2439 @@
 {
  "component": "tank-warmed-through-pipes",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
+  {
+   "id": "pipes-S-no-heat",
+   "origin": "independent-reading",
+   "why": "No heat, losses only",
+   "given": {
+    "Q_fou_sto_base": 0.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 0.0,
+    "Q_inj_3": 0.0,
+    "Q_inj_4": 0.0,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 0.0
+   }
+  },
+  {
+   "id": "pipes-S-no-heat-bottom-as-warm-bottom-not-colder-no-volume",
+   "origin": "independent-reading",
+   "why": "No heat and a bottom zone at exactly the temperature sent in: Eq. 1787 is 0/0",
+   "given": {
+    "Q_fou_sto_base": 0.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 55.0,
+    "theta_b2_drawn": 55.0,
+    "theta_b3_drawn": 55.0,
+    "theta_b4_drawn": 55.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 0.0,
+    "Q_inj_3": 0.0,
+    "Q_inj_4": 0.0,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 55.0,
+    "theta_p2": 55.0,
+    "theta_p3": 55.0,
+    "theta_p4": 55.0,
+    "v_inj": 0.0
+   }
+  },
+  {
+   "id": "pipes-S-part-zone",
+   "origin": "independent-reading",
+   "why": "Less than one zone",
+   "given": {
+    "Q_fou_sto_base": 900.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 233.898563642999,
+    "Q_inj_2": 271.57646312792,
+    "Q_inj_3": 174.950795350535,
+    "Q_inj_4": 219.574177878547,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 26.9204769112043
+   }
+  },
+  {
+   "id": "pipes-S-part-zone-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Less than one zone",
+   "given": {
+    "Q_fou_sto_base": 900.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": -3149.335
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 96913.7168803355
+   }
+  },
+  {
+   "id": "pipes-S-part-zone-small",
+   "origin": "independent-reading",
+   "why": "Small heat, large tank",
+   "given": {
+    "Q_fou_sto_base": 1250.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 187.5,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 396.178482571984,
+    "Q_inj_2": 459.68149676756,
+    "Q_inj_3": 295.951326682542,
+    "Q_inj_4": 98.1886939779137,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.3610203496704,
+    "theta_p2": 38.8532244196045,
+    "theta_p3": 47.5463456577816,
+    "theta_p4": 53.1431355689309,
+    "v_inj": 45.4675519300066
+   }
+  },
+  {
+   "id": "pipes-S-part-zone-small-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Small heat, large tank",
+   "given": {
+    "Q_fou_sto_base": 1250.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 187.5,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 5154.775,
+    "Q_inj_2": 3521.00625,
+    "Q_inj_3": 1625.3625,
+    "Q_inj_4": 404.9125,
+    "Q_sans_place": -9456.05625
+   },
+   "intermediate": {
+    "theta_p1": 31.3610203496704,
+    "theta_p2": 38.8532244196045,
+    "theta_p3": 47.5463456577816,
+    "theta_p4": 53.1431355689309,
+    "v_inj": 163683.186948024
+   }
+  },
+  {
+   "id": "pipes-S-one-zone",
+   "origin": "independent-reading",
+   "why": "Exactly one zone (no losses, so that the volume is exact)",
+   "given": {
+    "Q_fou_sto_base": 1663.09,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 436.125,
+    "Q_inj_2": 505.905,
+    "Q_inj_3": 325.64,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 50.0
+   }
+  },
+  {
+   "id": "pipes-S-one-zone-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Exactly one zone (no losses, so that the volume is exact)",
+   "given": {
+    "Q_fou_sto_base": 1663.09,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1663.09,
+    "Q_inj_2": 1226.965,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": -2343.445
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 180000.0
+   }
+  },
+  {
+   "id": "pipes-S-one-and-a-part",
+   "origin": "independent-reading",
+   "why": "One zone and a part",
+   "given": {
+    "Q_fou_sto_base": 2300.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 624.048739104685,
+    "Q_inj_2": 626.561477006922,
+    "Q_inj_3": 478.254010134064,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 163.31577375433
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 68.7967743286332
+   }
+  },
+  {
+   "id": "pipes-S-one-and-a-part-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "One zone and a part",
+   "given": {
+    "Q_fou_sto_base": 2300.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": -1749.335
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 247668.38758308
+   }
+  },
+  {
+   "id": "pipes-S-one-and-a-part-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "One zone and a part",
+   "given": {
+    "Q_fou_sto_base": 2300.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 690.634273661961,
+    "Q_inj_2": 669.45618185529,
+    "Q_inj_3": 532.089544482749,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 68.7967743286332
+   }
+  },
+  {
+   "id": "pipes-S-two-zones",
+   "origin": "independent-reading",
+   "why": "Exactly two zones",
+   "given": {
+    "Q_fou_sto_base": 3326.18,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 942.03,
+    "Q_inj_2": 831.545,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": 436.125
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 100.0
+   }
+  },
+  {
+   "id": "pipes-S-two-zones-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Exactly two zones",
+   "given": {
+    "Q_fou_sto_base": 3326.18,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1663.09,
+    "Q_inj_2": 1226.965,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": -680.355
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 360000.0
+   }
+  },
+  {
+   "id": "pipes-S-two-zones-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Exactly two zones",
+   "given": {
+    "Q_fou_sto_base": 3326.18,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 1138.98967741935,
+    "Q_inj_2": 1070.71032258065,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 100.0
+   }
+  },
+  {
+   "id": "pipes-S-two-and-a-part",
+   "origin": "independent-reading",
+   "why": "Two zones and a part",
+   "given": {
+    "Q_fou_sto_base": 4100.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1085.94806770799,
+    "Q_inj_2": 1013.98736589116,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 859.484566400852
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 122.637728151042
+   }
+  },
+  {
+   "id": "pipes-S-two-and-a-part-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Two zones and a part",
+   "given": {
+    "Q_fou_sto_base": 4100.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 50.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 441495.821343751
+   }
+  },
+  {
+   "id": "pipes-S-two-and-a-part-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Two zones and a part",
+   "given": {
+    "Q_fou_sto_base": 4100.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 50.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 122.637728151042
+   }
+  },
+  {
+   "id": "pipes-S-three-and-a-part",
+   "origin": "independent-reading",
+   "why": "Three zones and a part",
+   "given": {
+    "Q_fou_sto_base": 6000.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1504.13785252365,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 2118.11714747636
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 179.469846074695
+   }
+  },
+  {
+   "id": "pipes-S-three-and-a-part-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Three zones and a part",
+   "given": {
+    "Q_fou_sto_base": 6000.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 1950.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 646091.445868903
+   }
+  },
+  {
+   "id": "pipes-S-three-and-a-part-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Three zones and a part",
+   "given": {
+    "Q_fou_sto_base": 6000.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 1950.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 179.469846074695
+   }
+  },
+  {
+   "id": "pipes-S-whole-tank",
+   "origin": "independent-reading",
+   "why": "Exactly the whole tank, stratified: much of the heat goes missing",
+   "given": {
+    "Q_fou_sto_base": 6652.36,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1663.09,
+    "Q_inj_2": 1226.965,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": 2645.825
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 200.0
+   }
+  },
+  {
+   "id": "pipes-S-whole-tank-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Exactly the whole tank, stratified: much of the heat goes missing",
+   "given": {
+    "Q_fou_sto_base": 6652.36,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1663.09,
+    "Q_inj_2": 1226.965,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": 2645.825
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 720000.0
+   }
+  },
+  {
+   "id": "pipes-S-whole-tank-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Exactly the whole tank, stratified: much of the heat goes missing",
+   "given": {
+    "Q_fou_sto_base": 6652.36,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 1663.09,
+    "Q_inj_2": 1226.965,
+    "Q_inj_3": 721.06,
+    "Q_inj_4": 395.42,
+    "Q_sans_place": 2645.825
+   },
+   "intermediate": {
+    "theta_p1": 31.4,
+    "theta_p2": 38.9,
+    "theta_p3": 47.6,
+    "theta_p4": 53.2,
+    "v_inj": 200.0
+   }
+  },
+  {
+   "id": "pipes-S-whole-tank-equal",
+   "origin": "independent-reading",
+   "why": "Exactly the whole tank, equal zones: no heat missing",
+   "given": {
+    "Q_fou_sto_base": 4652.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 40.0,
+    "theta_b2_drawn": 40.0,
+    "theta_b3_drawn": 40.0,
+    "theta_b4_drawn": 40.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1163.0,
+    "Q_inj_2": 1163.0,
+    "Q_inj_3": 1163.0,
+    "Q_inj_4": 1163.0,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 40.0,
+    "theta_p2": 40.0,
+    "theta_p3": 40.0,
+    "theta_p4": 40.0,
+    "v_inj": 200.0
+   }
+  },
+  {
+   "id": "pipes-S-whole-tank-equal-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Exactly the whole tank, equal zones: no heat missing",
+   "given": {
+    "Q_fou_sto_base": 4652.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 40.0,
+    "theta_b2_drawn": 40.0,
+    "theta_b3_drawn": 40.0,
+    "theta_b4_drawn": 40.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1163.0,
+    "Q_inj_2": 1163.0,
+    "Q_inj_3": 1163.0,
+    "Q_inj_4": 1163.0,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 40.0,
+    "theta_p2": 40.0,
+    "theta_p3": 40.0,
+    "theta_p4": 40.0,
+    "v_inj": 720000.0
+   }
+  },
+  {
+   "id": "pipes-S-more-than-tank",
+   "origin": "independent-reading",
+   "why": "More than the whole tank, stratified",
+   "given": {
+    "Q_fou_sto_base": 9500.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 5450.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 284.160589618268
+   }
+  },
+  {
+   "id": "pipes-S-more-than-tank-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "More than the whole tank, stratified",
+   "given": {
+    "Q_fou_sto_base": 9500.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 5450.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 1022978.12262576
+   }
+  },
+  {
+   "id": "pipes-S-more-than-tank-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "More than the whole tank, stratified",
+   "given": {
+    "Q_fou_sto_base": 9500.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 1671.59,
+    "Q_inj_2": 1237.165,
+    "Q_inj_3": 732.76,
+    "Q_inj_4": 407.82,
+    "Q_sans_place": 5450.665
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 284.160589618268
+   }
+  },
+  {
+   "id": "pipes-S-more-than-tank-equal",
+   "origin": "independent-reading",
+   "why": "More than the whole tank, equal zones and losses",
+   "given": {
+    "Q_fou_sto_base": 9000.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 75.0,
+    "phi_pertes_1": 9.0,
+    "phi_pertes_2": 9.0,
+    "phi_pertes_3": 9.0,
+    "phi_pertes_4": 9.0,
+    "theta_b1_drawn": 42.5,
+    "theta_b2_drawn": 42.5,
+    "theta_b3_drawn": 42.5,
+    "theta_b4_drawn": 42.5
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1535.4375,
+    "Q_inj_2": 1535.4375,
+    "Q_inj_3": 1535.4375,
+    "Q_inj_4": 1535.4375,
+    "Q_sans_place": 2858.25
+   },
+   "intermediate": {
+    "theta_p1": 42.3968185726569,
+    "theta_p2": 42.3968185726569,
+    "theta_p3": 42.3968185726569,
+    "theta_p4": 42.3968185726569,
+    "v_inj": 439.614116497741
+   }
+  },
+  {
+   "id": "pipes-S-more-than-tank-equal-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "More than the whole tank, equal zones and losses",
+   "given": {
+    "Q_fou_sto_base": 9000.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 75.0,
+    "phi_pertes_1": 9.0,
+    "phi_pertes_2": 9.0,
+    "phi_pertes_3": 9.0,
+    "phi_pertes_4": 9.0,
+    "theta_b1_drawn": 42.5,
+    "theta_b2_drawn": 42.5,
+    "theta_b3_drawn": 42.5,
+    "theta_b4_drawn": 42.5
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1535.4375,
+    "Q_inj_2": 1535.4375,
+    "Q_inj_3": 1535.4375,
+    "Q_inj_4": 1535.4375,
+    "Q_sans_place": 2858.25
+   },
+   "intermediate": {
+    "theta_p1": 42.3968185726569,
+    "theta_p2": 42.3968185726569,
+    "theta_p3": 42.3968185726569,
+    "theta_p4": 42.3968185726569,
+    "v_inj": 1582610.81939187
+   }
+  },
+  {
+   "id": "pipes-S-equal-part",
+   "origin": "independent-reading",
+   "why": "Equal zones, less than one zone",
+   "given": {
+    "Q_fou_sto_base": 700.0,
+    "theta_injecte_base": 58.0,
+    "V_z": 62.5,
+    "phi_pertes_1": 9.3,
+    "phi_pertes_2": 9.3,
+    "phi_pertes_3": 9.3,
+    "phi_pertes_4": 9.3,
+    "theta_b1_drawn": 45.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 45.0,
+    "theta_b4_drawn": 45.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 0.0,
+    "Q_inj_3": 0.0,
+    "Q_inj_4": 700.0,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 44.8720550300946,
+    "theta_p2": 44.8720550300946,
+    "theta_p3": 44.8720550300946,
+    "theta_p4": 44.8720550300946,
+    "v_inj": 45.8481248116952
+   }
+  },
+  {
+   "id": "pipes-S-equal-part-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Equal zones, less than one zone",
+   "given": {
+    "Q_fou_sto_base": 700.0,
+    "theta_injecte_base": 58.0,
+    "V_z": 62.5,
+    "phi_pertes_1": 9.3,
+    "phi_pertes_2": 9.3,
+    "phi_pertes_3": 9.3,
+    "phi_pertes_4": 9.3,
+    "theta_b1_drawn": 45.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 45.0,
+    "theta_b4_drawn": 45.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 954.2375,
+    "Q_inj_2": 954.2375,
+    "Q_inj_3": 954.2375,
+    "Q_inj_4": 954.2375,
+    "Q_sans_place": -3116.95
+   },
+   "intermediate": {
+    "theta_p1": 44.8720550300946,
+    "theta_p2": 44.8720550300946,
+    "theta_p3": 44.8720550300946,
+    "theta_p4": 44.8720550300946,
+    "v_inj": 165053.249322103
+   }
+  },
+  {
+   "id": "pipes-S-equal-several",
+   "origin": "independent-reading",
+   "why": "Equal zones, several zones",
+   "given": {
+    "Q_fou_sto_base": 2600.0,
+    "theta_injecte_base": 58.0,
+    "V_z": 62.5,
+    "phi_pertes_1": 9.3,
+    "phi_pertes_2": 9.3,
+    "phi_pertes_3": 9.3,
+    "phi_pertes_4": 9.3,
+    "theta_b1_drawn": 45.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 45.0,
+    "theta_b4_drawn": 45.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 691.525,
+    "Q_inj_3": 954.2375,
+    "Q_inj_4": 954.2375,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 44.8720550300946,
+    "theta_p2": 44.8720550300946,
+    "theta_p3": 44.8720550300946,
+    "theta_p4": 44.8720550300946,
+    "v_inj": 170.293035014868
+   }
+  },
+  {
+   "id": "pipes-S-equal-several-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Equal zones, several zones",
+   "given": {
+    "Q_fou_sto_base": 2600.0,
+    "theta_injecte_base": 58.0,
+    "V_z": 62.5,
+    "phi_pertes_1": 9.3,
+    "phi_pertes_2": 9.3,
+    "phi_pertes_3": 9.3,
+    "phi_pertes_4": 9.3,
+    "theta_b1_drawn": 45.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 45.0,
+    "theta_b4_drawn": 45.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 954.2375,
+    "Q_inj_2": 954.2375,
+    "Q_inj_3": 954.2375,
+    "Q_inj_4": 954.2375,
+    "Q_sans_place": -1216.95
+   },
+   "intermediate": {
+    "theta_p1": 44.8720550300946,
+    "theta_p2": 44.8720550300946,
+    "theta_p3": 44.8720550300946,
+    "theta_p4": 44.8720550300946,
+    "v_inj": 613054.926053524
+   }
+  },
+  {
+   "id": "pipes-S-bottom-as-warm-bottom-not-colder-no-volume",
+   "origin": "independent-reading",
+   "why": "Bottom zone exactly as warm as the water sent in, with heat",
+   "given": {
+    "Q_fou_sto_base": 800.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 0.0,
+    "phi_pertes_2": 0.0,
+    "phi_pertes_3": 0.0,
+    "phi_pertes_4": 0.0,
+    "theta_b1_drawn": 55.0,
+    "theta_b2_drawn": 56.0,
+    "theta_b3_drawn": 57.0,
+    "theta_b4_drawn": 58.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 0.0,
+    "Q_inj_3": 0.0,
+    "Q_inj_4": 0.0,
+    "Q_sans_place": 800.0
+   },
+   "intermediate": {
+    "theta_p1": 55.0,
+    "theta_p2": 56.0,
+    "theta_p3": 57.0,
+    "theta_p4": 58.0,
+    "v_inj": 0.0
+   }
+  },
+  {
+   "id": "pipes-S-bottom-warmer-bottom-not-colder-no-volume",
+   "origin": "independent-reading",
+   "why": "Bottom zone warmer than the water sent in",
+   "given": {
+    "Q_fou_sto_base": 800.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 57.0,
+    "theta_b2_drawn": 58.5,
+    "theta_b3_drawn": 60.0,
+    "theta_b4_drawn": 61.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 0.0,
+    "Q_inj_3": 0.0,
+    "Q_inj_4": 0.0,
+    "Q_sans_place": 800.0
+   },
+   "intermediate": {
+    "theta_p1": 56.853826311264,
+    "theta_p2": 58.3245915735168,
+    "theta_p3": 59.798796216681,
+    "theta_p4": 60.786758383491,
+    "v_inj": 0.0
+   }
+  },
+  {
+   "id": "pipes-S-bottom-warmer-much-heat-bottom-not-colder-no-volume",
+   "origin": "independent-reading",
+   "why": "Bottom zone slightly warmer, much heat: a large negative volume",
+   "given": {
+    "Q_fou_sto_base": 3000.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 57.0,
+    "theta_b2_drawn": 58.5,
+    "theta_b3_drawn": 60.0,
+    "theta_b4_drawn": 61.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 0.0,
+    "Q_inj_2": 0.0,
+    "Q_inj_3": 0.0,
+    "Q_inj_4": 0.0,
+    "Q_sans_place": 3000.0
+   },
+   "intermediate": {
+    "theta_p1": 56.853826311264,
+    "theta_p2": 58.3245915735168,
+    "theta_p3": 59.798796216681,
+    "theta_p4": 60.786758383491,
+    "v_inj": 0.0
+   }
+  },
+  {
+   "id": "pipes-S-bottom-between",
+   "origin": "independent-reading",
+   "why": "Bottom zone colder than the water sent in only after its loss",
+   "given": {
+    "Q_fou_sto_base": 20.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 55.0,
+    "theta_b2_drawn": 56.0,
+    "theta_b3_drawn": 57.0,
+    "theta_b4_drawn": 58.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 56.45,
+    "Q_inj_2": 56.65,
+    "Q_inj_3": 57.45,
+    "Q_inj_4": -162.05,
+    "Q_sans_place": 11.5
+   },
+   "intermediate": {
+    "theta_p1": 54.853826311264,
+    "theta_p2": 55.8245915735168,
+    "theta_p3": 56.798796216681,
+    "theta_p4": 57.786758383491,
+    "v_inj": 117.647058823529
+   }
+  },
+  {
+   "id": "pipes-S-bottom-between-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Bottom zone colder than the water sent in only after its loss",
+   "given": {
+    "Q_fou_sto_base": 20.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 55.0,
+    "theta_b2_drawn": 56.0,
+    "theta_b3_drawn": 57.0,
+    "theta_b4_drawn": 58.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 56.45,
+    "Q_inj_2": 56.65,
+    "Q_inj_3": 57.45,
+    "Q_inj_4": -162.05,
+    "Q_sans_place": 11.5
+   },
+   "intermediate": {
+    "theta_p1": 54.853826311264,
+    "theta_p2": 55.8245915735168,
+    "theta_p3": 56.798796216681,
+    "theta_p4": 57.786758383491,
+    "v_inj": 423529.411764706
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-part",
+   "origin": "independent-reading",
+   "why": "Top zone warmer than the water sent in, less than one zone: mixing",
+   "given": {
+    "Q_fou_sto_base": 800.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 35.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 58.0,
+    "theta_b4_drawn": 68.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 317.209779449479,
+    "Q_inj_2": 412.76115575312,
+    "Q_inj_3": 317.756881518208,
+    "Q_inj_4": -247.727816720807,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 34.853826311264,
+    "theta_p2": 44.8245915735168,
+    "theta_p3": 57.798796216681,
+    "theta_p4": 67.786758383491,
+    "v_inj": 27.3551034364849
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-part-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Top zone warmer than the water sent in, less than one zone: mixing",
+   "given": {
+    "Q_fou_sto_base": 800.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 35.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 58.0,
+    "theta_b4_drawn": 68.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1915.05,
+    "Q_inj_2": 882.45,
+    "Q_inj_3": 128.0,
+    "Q_inj_4": -452.8,
+    "Q_sans_place": -1672.7
+   },
+   "intermediate": {
+    "theta_p1": 34.853826311264,
+    "theta_p2": 44.8245915735168,
+    "theta_p3": 57.798796216681,
+    "theta_p4": 67.786758383491,
+    "v_inj": 98478.3723713455
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-several",
+   "origin": "independent-reading",
+   "why": "Top zones warmer, the hot water reaches the bottom and the loop stops early",
+   "given": {
+    "Q_fou_sto_base": 4200.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 40.0,
+    "theta_b2_drawn": 50.0,
+    "theta_b3_drawn": 64.0,
+    "theta_b4_drawn": 70.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1392.4,
+    "Q_inj_2": 1160.8,
+    "Q_inj_3": -220.9,
+    "Q_inj_4": -569.1,
+    "Q_sans_place": 2436.8
+   },
+   "intermediate": {
+    "theta_p1": 39.853826311264,
+    "theta_p2": 49.8245915735168,
+    "theta_p3": 63.798796216681,
+    "theta_p4": 69.786758383491,
+    "v_inj": 179.257362355954
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-several-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Top zones warmer, the hot water reaches the bottom and the loop stops early",
+   "given": {
+    "Q_fou_sto_base": 4200.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 40.0,
+    "theta_b2_drawn": 50.0,
+    "theta_b3_drawn": 64.0,
+    "theta_b4_drawn": 70.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1392.4,
+    "Q_inj_2": 1160.8,
+    "Q_inj_3": -220.9,
+    "Q_inj_4": -569.1,
+    "Q_sans_place": 2436.8
+   },
+   "intermediate": {
+    "theta_p1": 39.853826311264,
+    "theta_p2": 49.8245915735168,
+    "theta_p3": 63.798796216681,
+    "theta_p4": 69.786758383491,
+    "v_inj": 645326.504481434
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-several-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Top zones warmer, the hot water reaches the bottom and the loop stops early",
+   "given": {
+    "Q_fou_sto_base": 4200.0,
+    "theta_injecte_base": 60.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 40.0,
+    "theta_b2_drawn": 50.0,
+    "theta_b3_drawn": 64.0,
+    "theta_b4_drawn": 70.0
+   },
+   "expect": {
+    "Q_inj_1": 1392.4,
+    "Q_inj_2": 1160.8,
+    "Q_inj_3": -220.9,
+    "Q_inj_4": -569.1,
+    "Q_sans_place": 2436.8
+   },
+   "intermediate": {
+    "theta_p1": 39.853826311264,
+    "theta_p2": 49.8245915735168,
+    "theta_p3": 63.798796216681,
+    "theta_p4": 69.786758383491,
+    "v_inj": 179.257362355954
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-one",
+   "origin": "independent-reading",
+   "why": "Top zone warmer, one zone and a part, water sent in lies between",
+   "given": {
+    "Q_fou_sto_base": 2000.0,
+    "theta_injecte_base": 50.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 35.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 58.0,
+    "theta_b4_drawn": 68.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1334.25,
+    "Q_inj_2": 1335.25,
+    "Q_inj_3": -453.5,
+    "Q_inj_4": -1034.3,
+    "Q_sans_place": 818.3
+   },
+   "intermediate": {
+    "theta_p1": 34.853826311264,
+    "theta_p2": 44.8245915735168,
+    "theta_p3": 57.798796216681,
+    "theta_p4": 67.786758383491,
+    "v_inj": 113.539596934431
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-one-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Top zone warmer, one zone and a part, water sent in lies between",
+   "given": {
+    "Q_fou_sto_base": 2000.0,
+    "theta_injecte_base": 50.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 35.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 58.0,
+    "theta_b4_drawn": 68.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1334.25,
+    "Q_inj_2": 1335.25,
+    "Q_inj_3": -453.5,
+    "Q_inj_4": -1034.3,
+    "Q_sans_place": 818.3
+   },
+   "intermediate": {
+    "theta_p1": 34.853826311264,
+    "theta_p2": 44.8245915735168,
+    "theta_p3": 57.798796216681,
+    "theta_p4": 67.786758383491,
+    "v_inj": 408742.548963951
+   }
+  },
+  {
+   "id": "pipes-S-top-warmer-one-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Top zone warmer, one zone and a part, water sent in lies between",
+   "given": {
+    "Q_fou_sto_base": 2000.0,
+    "theta_injecte_base": 50.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 35.0,
+    "theta_b2_drawn": 45.0,
+    "theta_b3_drawn": 58.0,
+    "theta_b4_drawn": 68.0
+   },
+   "expect": {
+    "Q_inj_1": 1334.25,
+    "Q_inj_2": 1335.25,
+    "Q_inj_3": -453.5,
+    "Q_inj_4": -1034.3,
+    "Q_sans_place": 818.3
+   },
+   "intermediate": {
+    "theta_p1": 34.853826311264,
+    "theta_p2": 44.8245915735168,
+    "theta_p3": 57.798796216681,
+    "theta_p4": 67.786758383491,
+    "v_inj": 113.539596934431
+   }
+  },
+  {
+   "id": "pipes-S-negative-losses",
+   "origin": "independent-reading",
+   "why": "Negative losses (surroundings warmer than the tank)",
+   "given": {
+    "Q_fou_sto_base": 2700.0,
+    "theta_injecte_base": 45.0,
+    "V_z": 50.0,
+    "phi_pertes_1": -3.1,
+    "phi_pertes_2": -2.6,
+    "phi_pertes_3": -1.9,
+    "phi_pertes_4": -1.2,
+    "theta_b1_drawn": 18.0,
+    "theta_b2_drawn": 19.5,
+    "theta_b3_drawn": 22.0,
+    "theta_b4_drawn": 24.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 191.338426561154,
+    "Q_inj_2": 228.264508280417,
+    "Q_inj_3": 997.736856632311,
+    "Q_inj_4": 1219.95,
+    "Q_sans_place": 62.7102085261176
+   },
+   "intermediate": {
+    "theta_p1": 18.0533104041273,
+    "theta_p2": 19.5447119518487,
+    "theta_p3": 22.0326741186586,
+    "theta_p4": 24.0206362854686,
+    "v_inj": 86.1546316091771
+   }
+  },
+  {
+   "id": "pipes-S-negative-losses-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Negative losses (surroundings warmer than the tank)",
+   "given": {
+    "Q_fou_sto_base": 2700.0,
+    "theta_injecte_base": 45.0,
+    "V_z": 50.0,
+    "phi_pertes_1": -3.1,
+    "phi_pertes_2": -2.6,
+    "phi_pertes_3": -1.9,
+    "phi_pertes_4": -1.2,
+    "theta_b1_drawn": 18.0,
+    "theta_b2_drawn": 19.5,
+    "theta_b3_drawn": 22.0,
+    "theta_b4_drawn": 24.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1566.95,
+    "Q_inj_2": 1480.225,
+    "Q_inj_3": 1335.55,
+    "Q_inj_4": 1219.95,
+    "Q_sans_place": -2902.675
+   },
+   "intermediate": {
+    "theta_p1": 18.0533104041273,
+    "theta_p2": 19.5447119518487,
+    "theta_p3": 22.0326741186586,
+    "theta_p4": 24.0206362854686,
+    "v_inj": 310156.673793037
+   }
+  },
+  {
+   "id": "pipes-S-negative-losses-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Negative losses (surroundings warmer than the tank)",
+   "given": {
+    "Q_fou_sto_base": 2700.0,
+    "theta_injecte_base": 45.0,
+    "V_z": 50.0,
+    "phi_pertes_1": -3.1,
+    "phi_pertes_2": -2.6,
+    "phi_pertes_3": -1.9,
+    "phi_pertes_4": -1.2,
+    "theta_b1_drawn": 18.0,
+    "theta_b2_drawn": 19.5,
+    "theta_b3_drawn": 22.0,
+    "theta_b4_drawn": 24.0
+   },
+   "expect": {
+    "Q_inj_1": 197.467629498894,
+    "Q_inj_2": 233.161939485551,
+    "Q_inj_3": 1049.42043101556,
+    "Q_inj_4": 1219.95,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 18.0533104041273,
+    "theta_p2": 19.5447119518487,
+    "theta_p3": 22.0326741186586,
+    "theta_p4": 24.0206362854686,
+    "v_inj": 86.1546316091771
+   }
+  },
+  {
+   "id": "pipes-S-inverted-by-losses",
+   "origin": "independent-reading",
+   "why": "Losses that turn the order of the zones round: heat is created",
+   "given": {
+    "Q_fou_sto_base": 700.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 20.0,
+    "phi_pertes_1": -40.0,
+    "phi_pertes_2": 25.0,
+    "phi_pertes_3": 12.0,
+    "phi_pertes_4": 14.0,
+    "theta_b1_drawn": 30.0,
+    "theta_b2_drawn": 30.0,
+    "theta_b3_drawn": 41.0,
+    "theta_b4_drawn": 44.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 13.6967867036011,
+    "Q_inj_2": 288.699575253924,
+    "Q_inj_3": 146.769492151431,
+    "Q_inj_4": 269.86,
+    "Q_sans_place": -19.0258541089566
+   },
+   "intermediate": {
+    "theta_p1": 31.719690455718,
+    "theta_p2": 28.9251934651763,
+    "theta_p3": 40.4840928632846,
+    "theta_p4": 43.3981083404987,
+    "v_inj": 25.854108956602
+   }
+  },
+  {
+   "id": "pipes-S-inverted-by-losses-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Losses that turn the order of the zones round: heat is created",
+   "given": {
+    "Q_fou_sto_base": 700.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 20.0,
+    "phi_pertes_1": -40.0,
+    "phi_pertes_2": 25.0,
+    "phi_pertes_3": 12.0,
+    "phi_pertes_4": 14.0,
+    "theta_b1_drawn": 30.0,
+    "theta_b2_drawn": 30.0,
+    "theta_b3_drawn": 41.0,
+    "theta_b4_drawn": 44.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 541.5,
+    "Q_inj_2": 606.5,
+    "Q_inj_3": 337.64,
+    "Q_inj_4": 269.86,
+    "Q_sans_place": -1055.5
+   },
+   "intermediate": {
+    "theta_p1": 31.719690455718,
+    "theta_p2": 28.9251934651763,
+    "theta_p3": 40.4840928632846,
+    "theta_p4": 43.3981083404987,
+    "v_inj": 93074.7922437673
+   }
+  },
+  {
+   "id": "pipes-S-inverted-by-losses-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Losses that turn the order of the zones round: heat is created",
+   "given": {
+    "Q_fou_sto_base": 700.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 20.0,
+    "phi_pertes_1": -40.0,
+    "phi_pertes_2": 25.0,
+    "phi_pertes_3": 12.0,
+    "phi_pertes_4": 14.0,
+    "theta_b1_drawn": 30.0,
+    "theta_b2_drawn": 30.0,
+    "theta_b3_drawn": 41.0,
+    "theta_b4_drawn": 44.0
+   },
+   "expect": {
+    "Q_inj_1": 5.26267106347898,
+    "Q_inj_2": 286.573322341303,
+    "Q_inj_3": 138.304006595218,
+    "Q_inj_4": 269.86,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.719690455718,
+    "theta_p2": 28.9251934651763,
+    "theta_p3": 40.4840928632846,
+    "theta_p4": 43.3981083404987,
+    "v_inj": 25.854108956602
+   }
+  },
+  {
+   "id": "pipes-S-inverted-more",
+   "origin": "independent-reading",
+   "why": "Order turned round, more than one zone",
+   "given": {
+    "Q_fou_sto_base": 1300.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 20.0,
+    "phi_pertes_1": -60.0,
+    "phi_pertes_2": 25.0,
+    "phi_pertes_3": 32.0,
+    "phi_pertes_4": 14.0,
+    "theta_b1_drawn": 30.0,
+    "theta_b2_drawn": 30.0,
+    "theta_b3_drawn": 30.0,
+    "theta_b4_drawn": 44.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 77.3489549376798,
+    "Q_inj_2": 469.629491850431,
+    "Q_inj_3": 613.5,
+    "Q_inj_4": 269.86,
+    "Q_sans_place": -130.338446788111
+   },
+   "intermediate": {
+    "theta_p1": 32.579535683577,
+    "theta_p2": 28.9251934651763,
+    "theta_p3": 28.6242476354256,
+    "theta_p4": 43.3981083404987,
+    "v_inj": 49.856184084372
+   }
+  },
+  {
+   "id": "pipes-S-inverted-more-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Order turned round, more than one zone",
+   "given": {
+    "Q_fou_sto_base": 1300.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 20.0,
+    "phi_pertes_1": -60.0,
+    "phi_pertes_2": 25.0,
+    "phi_pertes_3": 32.0,
+    "phi_pertes_4": 14.0,
+    "theta_b1_drawn": 30.0,
+    "theta_b2_drawn": 30.0,
+    "theta_b3_drawn": 30.0,
+    "theta_b4_drawn": 44.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 521.5,
+    "Q_inj_2": 606.5,
+    "Q_inj_3": 613.5,
+    "Q_inj_4": 269.86,
+    "Q_sans_place": -711.36
+   },
+   "intermediate": {
+    "theta_p1": 32.579535683577,
+    "theta_p2": 28.9251934651763,
+    "theta_p3": 28.6242476354256,
+    "theta_p4": 43.3981083404987,
+    "v_inj": 179482.262703739
+   }
+  },
+  {
+   "id": "pipes-S-inverted-more-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Order turned round, more than one zone",
+   "given": {
+    "Q_fou_sto_base": 1300.0,
+    "theta_injecte_base": 55.0,
+    "V_z": 20.0,
+    "phi_pertes_1": -60.0,
+    "phi_pertes_2": 25.0,
+    "phi_pertes_3": 32.0,
+    "phi_pertes_4": 14.0,
+    "theta_b1_drawn": 30.0,
+    "theta_b2_drawn": 30.0,
+    "theta_b3_drawn": 30.0,
+    "theta_b4_drawn": 44.0
+   },
+   "expect": {
+    "Q_inj_1": 4.34242868785656,
+    "Q_inj_2": 412.297571312143,
+    "Q_inj_3": 613.5,
+    "Q_inj_4": 269.86,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 32.579535683577,
+    "theta_p2": 28.9251934651763,
+    "theta_p3": 28.6242476354256,
+    "theta_p4": 43.3981083404987,
+    "v_inj": 49.856184084372
+   }
+  },
+  {
+   "id": "pipes-S-maximum",
+   "origin": "independent-reading",
+   "why": "The maximum cuts the temperatures",
+   "given": {
+    "Q_fou_sto_base": 2600.0,
+    "theta_injecte_base": 85.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 50.0,
+    "theta_b2_drawn": 58.0,
+    "theta_b3_drawn": 66.0,
+    "theta_b4_drawn": 72.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 589.705810397553,
+    "Q_inj_2": 558.47003058104,
+    "Q_inj_3": 557.322782874618,
+    "Q_inj_4": 768.35,
+    "Q_sans_place": 126.151376146789
+   },
+   "intermediate": {
+    "theta_p1": 49.853826311264,
+    "theta_p2": 57.8245915735168,
+    "theta_p3": 65.798796216681,
+    "theta_p4": 71.786758383491,
+    "v_inj": 63.6085626911315
+   }
+  },
+  {
+   "id": "pipes-S-maximum-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "The maximum cuts the temperatures",
+   "given": {
+    "Q_fou_sto_base": 2600.0,
+    "theta_injecte_base": 85.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 50.0,
+    "theta_b2_drawn": 58.0,
+    "theta_b3_drawn": 66.0,
+    "theta_b4_drawn": 72.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 2043.75,
+    "Q_inj_2": 1580.25,
+    "Q_inj_3": 1116.55,
+    "Q_inj_4": 768.35,
+    "Q_sans_place": -2908.9
+   },
+   "intermediate": {
+    "theta_p1": 49.853826311264,
+    "theta_p2": 57.8245915735168,
+    "theta_p3": 65.798796216681,
+    "theta_p4": 71.786758383491,
+    "v_inj": 228990.825688073
+   }
+  },
+  {
+   "id": "pipes-S-maximum-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "The maximum cuts the temperatures",
+   "given": {
+    "Q_fou_sto_base": 2600.0,
+    "theta_injecte_base": 85.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 50.0,
+    "theta_b2_drawn": 58.0,
+    "theta_b3_drawn": 66.0,
+    "theta_b4_drawn": 72.0
+   },
+   "expect": {
+    "Q_inj_1": 626.722986869166,
+    "Q_inj_2": 586.266840689764,
+    "Q_inj_3": 618.660172441069,
+    "Q_inj_4": 768.35,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 49.853826311264,
+    "theta_p2": 57.8245915735168,
+    "theta_p3": 65.798796216681,
+    "theta_p4": 71.786758383491,
+    "v_inj": 63.6085626911315
+   }
+  },
+  {
+   "id": "pipes-S-maximum-below-injected",
+   "origin": "independent-reading",
+   "why": "Maximum below the water sent in and mixing",
+   "given": {
+    "Q_fou_sto_base": 1500.0,
+    "theta_injecte_base": 78.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 50.0,
+    "theta_b2_drawn": 58.0,
+    "theta_b3_drawn": 66.0,
+    "theta_b4_drawn": 79.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 424.787682531924,
+    "Q_inj_2": 424.970978187817,
+    "Q_inj_3": 692.170220565773,
+    "Q_inj_4": -41.9288812855135,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 49.853826311264,
+    "theta_p2": 57.8245915735168,
+    "theta_p3": 65.798796216681,
+    "theta_p4": 78.786758383491,
+    "v_inj": 45.8239139732388
+   }
+  },
+  {
+   "id": "pipes-S-maximum-below-injected-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Maximum below the water sent in and mixing",
+   "given": {
+    "Q_fou_sto_base": 1500.0,
+    "theta_injecte_base": 78.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 50.0,
+    "theta_b2_drawn": 58.0,
+    "theta_b3_drawn": 66.0,
+    "theta_b4_drawn": 79.0
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1682.45,
+    "Q_inj_2": 1173.2,
+    "Q_inj_3": 709.5,
+    "Q_inj_4": -45.75,
+    "Q_sans_place": -2019.4
+   },
+   "intermediate": {
+    "theta_p1": 49.853826311264,
+    "theta_p2": 57.8245915735168,
+    "theta_p3": 65.798796216681,
+    "theta_p4": 78.786758383491,
+    "v_inj": 164966.09030366
+   }
+  },
+  {
+   "id": "pipes-S-injected-setpoint-demand",
+   "origin": "independent-reading",
+   "why": "Heat asked by Eq. 1815 for a setpoint of 55, water sent in at 55",
+   "given": {
+    "Q_fou_sto_base": 2886.335,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 968.163880608905,
+    "Q_inj_2": 839.913466187248,
+    "Q_inj_3": 442.01,
+    "Q_inj_4": 117.07,
+    "Q_sans_place": 519.177653203847
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 104.513738014542
+   }
+  },
+  {
+   "id": "pipes-S-injected-setpoint-demand-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Heat asked by Eq. 1815 for a setpoint of 55, water sent in at 55",
+   "given": {
+    "Q_fou_sto_base": 2886.335,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 1380.84,
+    "Q_inj_2": 946.415,
+    "Q_inj_3": 442.01,
+    "Q_inj_4": 117.07,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 376249.456852351
+   }
+  },
+  {
+   "id": "pipes-S-injected-setpoint-demand-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Heat asked by Eq. 1815 for a setpoint of 55, water sent in at 55",
+   "given": {
+    "Q_fou_sto_base": 2886.335,
+    "theta_injecte_base": 55.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 1380.84,
+    "Q_inj_2": 946.415,
+    "Q_inj_3": 442.01,
+    "Q_inj_4": 117.07,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 104.513738014542
+   }
+  },
+  {
+   "id": "pipes-S-high-injected",
+   "origin": "independent-reading",
+   "why": "Water sent in much warmer than the setpoint",
+   "given": {
+    "Q_fou_sto_base": 3000.0,
+    "theta_injecte_base": 75.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 524.874629221964,
+    "Q_inj_2": 562.673063400214,
+    "Q_inj_3": 554.481453550538,
+    "Q_inj_4": 1280.07,
+    "Q_sans_place": 77.9008538272847
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 58.9659727026857
+   }
+  },
+  {
+   "id": "pipes-S-high-injected-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Water sent in much warmer than the setpoint",
+   "given": {
+    "Q_fou_sto_base": 3000.0,
+    "theta_injecte_base": 75.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 2543.84,
+    "Q_inj_2": 2109.415,
+    "Q_inj_3": 1605.01,
+    "Q_inj_4": 1280.07,
+    "Q_sans_place": -4538.335
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 212277.501729669
+   }
+  },
+  {
+   "id": "pipes-S-high-injected-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Water sent in much warmer than the setpoint",
+   "given": {
+    "Q_fou_sto_base": 3000.0,
+    "theta_injecte_base": 75.0,
+    "V_z": 50.0,
+    "phi_pertes_1": 8.5,
+    "phi_pertes_2": 10.2,
+    "phi_pertes_3": 11.7,
+    "phi_pertes_4": 12.4,
+    "theta_b1_drawn": 31.4,
+    "theta_b2_drawn": 38.9,
+    "theta_b3_drawn": 47.6,
+    "theta_b4_drawn": 53.2
+   },
+   "expect": {
+    "Q_inj_1": 543.502343623706,
+    "Q_inj_2": 574.673121920058,
+    "Q_inj_3": 601.754534456236,
+    "Q_inj_4": 1280.07,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 31.253826311264,
+    "theta_p2": 38.7245915735168,
+    "theta_p3": 47.398796216681,
+    "theta_p4": 52.986758383491,
+    "v_inj": 58.9659727026857
+   }
+  },
+  {
+   "id": "pipes-S-large-tank",
+   "origin": "independent-reading",
+   "why": "Large buffer, two zones and a part",
+   "given": {
+    "Q_fou_sto_base": 13000.0,
+    "theta_injecte_base": 45.0,
+    "V_z": 250.0,
+    "phi_pertes_1": 14.0,
+    "phi_pertes_2": 16.0,
+    "phi_pertes_3": 18.5,
+    "phi_pertes_4": 21.0,
+    "theta_b1_drawn": 28.0,
+    "theta_b2_drawn": 30.5,
+    "theta_b3_drawn": 33.0,
+    "theta_b4_drawn": 36.5
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 2081.35436525949,
+    "Q_inj_2": 3291.46760730317,
+    "Q_inj_3": 3507.5,
+    "Q_inj_4": 2492.375,
+    "Q_sans_place": 1627.30302743733
+   },
+   "intermediate": {
+    "theta_p1": 27.9518486672399,
+    "theta_p2": 30.444969905417,
+    "theta_p3": 32.9363714531384,
+    "theta_p4": 36.4277730008598,
+    "v_inj": 655.671558985222
+   }
+  },
+  {
+   "id": "pipes-S-large-tank-factor-3600-printed",
+   "origin": "independent-reading",
+   "why": "Large buffer, two zones and a part",
+   "given": {
+    "Q_fou_sto_base": 13000.0,
+    "theta_injecte_base": 45.0,
+    "V_z": 250.0,
+    "phi_pertes_1": 14.0,
+    "phi_pertes_2": 16.0,
+    "phi_pertes_3": 18.5,
+    "phi_pertes_4": 21.0,
+    "theta_b1_drawn": 28.0,
+    "theta_b2_drawn": 30.5,
+    "theta_b3_drawn": 33.0,
+    "theta_b4_drawn": 36.5
+   },
+   "readings": {
+    "volume-after-a-whole-zone": "as-printed",
+    "factor-3600": "as-printed"
+   },
+   "expect": {
+    "Q_inj_1": 4956.75,
+    "Q_inj_2": 4231.875,
+    "Q_inj_3": 3507.5,
+    "Q_inj_4": 2492.375,
+    "Q_sans_place": -2188.5
+   },
+   "intermediate": {
+    "theta_p1": 27.9518486672399,
+    "theta_p2": 30.444969905417,
+    "theta_p3": 32.9363714531384,
+    "theta_p4": 36.4277730008598,
+    "v_inj": 2360417.6123468
+   }
+  },
+  {
+   "id": "pipes-S-large-tank-volume-from-Q-disponible",
+   "origin": "independent-reading",
+   "why": "Large buffer, two zones and a part",
+   "given": {
+    "Q_fou_sto_base": 13000.0,
+    "theta_injecte_base": 45.0,
+    "V_z": 250.0,
+    "phi_pertes_1": 14.0,
+    "phi_pertes_2": 16.0,
+    "phi_pertes_3": 18.5,
+    "phi_pertes_4": 21.0,
+    "theta_b1_drawn": 28.0,
+    "theta_b2_drawn": 30.5,
+    "theta_b3_drawn": 33.0,
+    "theta_b4_drawn": 36.5
+   },
+   "expect": {
+    "Q_inj_1": 2768.25,
+    "Q_inj_2": 4231.875,
+    "Q_inj_3": 3507.5,
+    "Q_inj_4": 2492.375,
+    "Q_sans_place": 0.0
+   },
+   "intermediate": {
+    "theta_p1": 27.9518486672399,
+    "theta_p2": 30.444969905417,
+    "theta_p3": 32.9363714531384,
+    "theta_p4": 36.4277730008598,
+    "v_inj": 655.671558985222
+   }
+  },
   {
    "id": "less-than-one-zone",
    "origin": "evaluator",
@@ -4790,2436 +7220,6 @@
     "theta_s2_4": 28.347972201381662,
     "theta_s3_4": 53.782497312711236,
     "theta_s4_4": 64.4
-   }
-  },
-  {
-   "id": "pipes-S-no-heat",
-   "origin": "independent-reading",
-   "why": "No heat, losses only",
-   "given": {
-    "Q_fou_sto_base": 0.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 0.0,
-    "Q_inj_3": 0.0,
-    "Q_inj_4": 0.0,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 0.0
-   }
-  },
-  {
-   "id": "pipes-S-no-heat-bottom-as-warm-bottom-not-colder-no-volume",
-   "origin": "independent-reading",
-   "why": "No heat and a bottom zone at exactly the temperature sent in: Eq. 1787 is 0/0",
-   "given": {
-    "Q_fou_sto_base": 0.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 55.0,
-    "theta_b2_drawn": 55.0,
-    "theta_b3_drawn": 55.0,
-    "theta_b4_drawn": 55.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 0.0,
-    "Q_inj_3": 0.0,
-    "Q_inj_4": 0.0,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 55.0,
-    "theta_p2": 55.0,
-    "theta_p3": 55.0,
-    "theta_p4": 55.0,
-    "v_inj": 0.0
-   }
-  },
-  {
-   "id": "pipes-S-part-zone",
-   "origin": "independent-reading",
-   "why": "Less than one zone",
-   "given": {
-    "Q_fou_sto_base": 900.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 233.898563642999,
-    "Q_inj_2": 271.57646312792,
-    "Q_inj_3": 174.950795350535,
-    "Q_inj_4": 219.574177878547,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 26.9204769112043
-   }
-  },
-  {
-   "id": "pipes-S-part-zone-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Less than one zone",
-   "given": {
-    "Q_fou_sto_base": 900.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": -3149.335
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 96913.7168803355
-   }
-  },
-  {
-   "id": "pipes-S-part-zone-small",
-   "origin": "independent-reading",
-   "why": "Small heat, large tank",
-   "given": {
-    "Q_fou_sto_base": 1250.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 187.5,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 396.178482571984,
-    "Q_inj_2": 459.68149676756,
-    "Q_inj_3": 295.951326682542,
-    "Q_inj_4": 98.1886939779137,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.3610203496704,
-    "theta_p2": 38.8532244196045,
-    "theta_p3": 47.5463456577816,
-    "theta_p4": 53.1431355689309,
-    "v_inj": 45.4675519300066
-   }
-  },
-  {
-   "id": "pipes-S-part-zone-small-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Small heat, large tank",
-   "given": {
-    "Q_fou_sto_base": 1250.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 187.5,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 5154.775,
-    "Q_inj_2": 3521.00625,
-    "Q_inj_3": 1625.3625,
-    "Q_inj_4": 404.9125,
-    "Q_sans_place": -9456.05625
-   },
-   "intermediate": {
-    "theta_p1": 31.3610203496704,
-    "theta_p2": 38.8532244196045,
-    "theta_p3": 47.5463456577816,
-    "theta_p4": 53.1431355689309,
-    "v_inj": 163683.186948024
-   }
-  },
-  {
-   "id": "pipes-S-one-zone",
-   "origin": "independent-reading",
-   "why": "Exactly one zone (no losses, so that the volume is exact)",
-   "given": {
-    "Q_fou_sto_base": 1663.09,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 436.125,
-    "Q_inj_2": 505.905,
-    "Q_inj_3": 325.64,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 50.0
-   }
-  },
-  {
-   "id": "pipes-S-one-zone-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Exactly one zone (no losses, so that the volume is exact)",
-   "given": {
-    "Q_fou_sto_base": 1663.09,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1663.09,
-    "Q_inj_2": 1226.965,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": -2343.445
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 180000.0
-   }
-  },
-  {
-   "id": "pipes-S-one-and-a-part",
-   "origin": "independent-reading",
-   "why": "One zone and a part",
-   "given": {
-    "Q_fou_sto_base": 2300.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 624.048739104685,
-    "Q_inj_2": 626.561477006922,
-    "Q_inj_3": 478.254010134064,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 163.31577375433
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 68.7967743286332
-   }
-  },
-  {
-   "id": "pipes-S-one-and-a-part-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "One zone and a part",
-   "given": {
-    "Q_fou_sto_base": 2300.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": -1749.335
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 247668.38758308
-   }
-  },
-  {
-   "id": "pipes-S-one-and-a-part-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "One zone and a part",
-   "given": {
-    "Q_fou_sto_base": 2300.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 690.634273661961,
-    "Q_inj_2": 669.45618185529,
-    "Q_inj_3": 532.089544482749,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 68.7967743286332
-   }
-  },
-  {
-   "id": "pipes-S-two-zones",
-   "origin": "independent-reading",
-   "why": "Exactly two zones",
-   "given": {
-    "Q_fou_sto_base": 3326.18,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 942.03,
-    "Q_inj_2": 831.545,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": 436.125
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 100.0
-   }
-  },
-  {
-   "id": "pipes-S-two-zones-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Exactly two zones",
-   "given": {
-    "Q_fou_sto_base": 3326.18,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1663.09,
-    "Q_inj_2": 1226.965,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": -680.355
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 360000.0
-   }
-  },
-  {
-   "id": "pipes-S-two-zones-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Exactly two zones",
-   "given": {
-    "Q_fou_sto_base": 3326.18,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 1138.98967741935,
-    "Q_inj_2": 1070.71032258065,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 100.0
-   }
-  },
-  {
-   "id": "pipes-S-two-and-a-part",
-   "origin": "independent-reading",
-   "why": "Two zones and a part",
-   "given": {
-    "Q_fou_sto_base": 4100.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1085.94806770799,
-    "Q_inj_2": 1013.98736589116,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 859.484566400852
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 122.637728151042
-   }
-  },
-  {
-   "id": "pipes-S-two-and-a-part-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Two zones and a part",
-   "given": {
-    "Q_fou_sto_base": 4100.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 50.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 441495.821343751
-   }
-  },
-  {
-   "id": "pipes-S-two-and-a-part-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Two zones and a part",
-   "given": {
-    "Q_fou_sto_base": 4100.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 50.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 122.637728151042
-   }
-  },
-  {
-   "id": "pipes-S-three-and-a-part",
-   "origin": "independent-reading",
-   "why": "Three zones and a part",
-   "given": {
-    "Q_fou_sto_base": 6000.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1504.13785252365,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 2118.11714747636
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 179.469846074695
-   }
-  },
-  {
-   "id": "pipes-S-three-and-a-part-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Three zones and a part",
-   "given": {
-    "Q_fou_sto_base": 6000.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 1950.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 646091.445868903
-   }
-  },
-  {
-   "id": "pipes-S-three-and-a-part-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Three zones and a part",
-   "given": {
-    "Q_fou_sto_base": 6000.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 1950.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 179.469846074695
-   }
-  },
-  {
-   "id": "pipes-S-whole-tank",
-   "origin": "independent-reading",
-   "why": "Exactly the whole tank, stratified: much of the heat goes missing",
-   "given": {
-    "Q_fou_sto_base": 6652.36,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1663.09,
-    "Q_inj_2": 1226.965,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": 2645.825
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 200.0
-   }
-  },
-  {
-   "id": "pipes-S-whole-tank-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Exactly the whole tank, stratified: much of the heat goes missing",
-   "given": {
-    "Q_fou_sto_base": 6652.36,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1663.09,
-    "Q_inj_2": 1226.965,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": 2645.825
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 720000.0
-   }
-  },
-  {
-   "id": "pipes-S-whole-tank-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Exactly the whole tank, stratified: much of the heat goes missing",
-   "given": {
-    "Q_fou_sto_base": 6652.36,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 1663.09,
-    "Q_inj_2": 1226.965,
-    "Q_inj_3": 721.06,
-    "Q_inj_4": 395.42,
-    "Q_sans_place": 2645.825
-   },
-   "intermediate": {
-    "theta_p1": 31.4,
-    "theta_p2": 38.9,
-    "theta_p3": 47.6,
-    "theta_p4": 53.2,
-    "v_inj": 200.0
-   }
-  },
-  {
-   "id": "pipes-S-whole-tank-equal",
-   "origin": "independent-reading",
-   "why": "Exactly the whole tank, equal zones: no heat missing",
-   "given": {
-    "Q_fou_sto_base": 4652.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 40.0,
-    "theta_b2_drawn": 40.0,
-    "theta_b3_drawn": 40.0,
-    "theta_b4_drawn": 40.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1163.0,
-    "Q_inj_2": 1163.0,
-    "Q_inj_3": 1163.0,
-    "Q_inj_4": 1163.0,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 40.0,
-    "theta_p2": 40.0,
-    "theta_p3": 40.0,
-    "theta_p4": 40.0,
-    "v_inj": 200.0
-   }
-  },
-  {
-   "id": "pipes-S-whole-tank-equal-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Exactly the whole tank, equal zones: no heat missing",
-   "given": {
-    "Q_fou_sto_base": 4652.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 40.0,
-    "theta_b2_drawn": 40.0,
-    "theta_b3_drawn": 40.0,
-    "theta_b4_drawn": 40.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1163.0,
-    "Q_inj_2": 1163.0,
-    "Q_inj_3": 1163.0,
-    "Q_inj_4": 1163.0,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 40.0,
-    "theta_p2": 40.0,
-    "theta_p3": 40.0,
-    "theta_p4": 40.0,
-    "v_inj": 720000.0
-   }
-  },
-  {
-   "id": "pipes-S-more-than-tank",
-   "origin": "independent-reading",
-   "why": "More than the whole tank, stratified",
-   "given": {
-    "Q_fou_sto_base": 9500.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 5450.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 284.160589618268
-   }
-  },
-  {
-   "id": "pipes-S-more-than-tank-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "More than the whole tank, stratified",
-   "given": {
-    "Q_fou_sto_base": 9500.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 5450.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 1022978.12262576
-   }
-  },
-  {
-   "id": "pipes-S-more-than-tank-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "More than the whole tank, stratified",
-   "given": {
-    "Q_fou_sto_base": 9500.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 1671.59,
-    "Q_inj_2": 1237.165,
-    "Q_inj_3": 732.76,
-    "Q_inj_4": 407.82,
-    "Q_sans_place": 5450.665
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 284.160589618268
-   }
-  },
-  {
-   "id": "pipes-S-more-than-tank-equal",
-   "origin": "independent-reading",
-   "why": "More than the whole tank, equal zones and losses",
-   "given": {
-    "Q_fou_sto_base": 9000.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 75.0,
-    "phi_pertes_1": 9.0,
-    "phi_pertes_2": 9.0,
-    "phi_pertes_3": 9.0,
-    "phi_pertes_4": 9.0,
-    "theta_b1_drawn": 42.5,
-    "theta_b2_drawn": 42.5,
-    "theta_b3_drawn": 42.5,
-    "theta_b4_drawn": 42.5
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1535.4375,
-    "Q_inj_2": 1535.4375,
-    "Q_inj_3": 1535.4375,
-    "Q_inj_4": 1535.4375,
-    "Q_sans_place": 2858.25
-   },
-   "intermediate": {
-    "theta_p1": 42.3968185726569,
-    "theta_p2": 42.3968185726569,
-    "theta_p3": 42.3968185726569,
-    "theta_p4": 42.3968185726569,
-    "v_inj": 439.614116497741
-   }
-  },
-  {
-   "id": "pipes-S-more-than-tank-equal-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "More than the whole tank, equal zones and losses",
-   "given": {
-    "Q_fou_sto_base": 9000.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 75.0,
-    "phi_pertes_1": 9.0,
-    "phi_pertes_2": 9.0,
-    "phi_pertes_3": 9.0,
-    "phi_pertes_4": 9.0,
-    "theta_b1_drawn": 42.5,
-    "theta_b2_drawn": 42.5,
-    "theta_b3_drawn": 42.5,
-    "theta_b4_drawn": 42.5
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1535.4375,
-    "Q_inj_2": 1535.4375,
-    "Q_inj_3": 1535.4375,
-    "Q_inj_4": 1535.4375,
-    "Q_sans_place": 2858.25
-   },
-   "intermediate": {
-    "theta_p1": 42.3968185726569,
-    "theta_p2": 42.3968185726569,
-    "theta_p3": 42.3968185726569,
-    "theta_p4": 42.3968185726569,
-    "v_inj": 1582610.81939187
-   }
-  },
-  {
-   "id": "pipes-S-equal-part",
-   "origin": "independent-reading",
-   "why": "Equal zones, less than one zone",
-   "given": {
-    "Q_fou_sto_base": 700.0,
-    "theta_injecte_base": 58.0,
-    "V_z": 62.5,
-    "phi_pertes_1": 9.3,
-    "phi_pertes_2": 9.3,
-    "phi_pertes_3": 9.3,
-    "phi_pertes_4": 9.3,
-    "theta_b1_drawn": 45.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 45.0,
-    "theta_b4_drawn": 45.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 0.0,
-    "Q_inj_3": 0.0,
-    "Q_inj_4": 700.0,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 44.8720550300946,
-    "theta_p2": 44.8720550300946,
-    "theta_p3": 44.8720550300946,
-    "theta_p4": 44.8720550300946,
-    "v_inj": 45.8481248116952
-   }
-  },
-  {
-   "id": "pipes-S-equal-part-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Equal zones, less than one zone",
-   "given": {
-    "Q_fou_sto_base": 700.0,
-    "theta_injecte_base": 58.0,
-    "V_z": 62.5,
-    "phi_pertes_1": 9.3,
-    "phi_pertes_2": 9.3,
-    "phi_pertes_3": 9.3,
-    "phi_pertes_4": 9.3,
-    "theta_b1_drawn": 45.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 45.0,
-    "theta_b4_drawn": 45.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 954.2375,
-    "Q_inj_2": 954.2375,
-    "Q_inj_3": 954.2375,
-    "Q_inj_4": 954.2375,
-    "Q_sans_place": -3116.95
-   },
-   "intermediate": {
-    "theta_p1": 44.8720550300946,
-    "theta_p2": 44.8720550300946,
-    "theta_p3": 44.8720550300946,
-    "theta_p4": 44.8720550300946,
-    "v_inj": 165053.249322103
-   }
-  },
-  {
-   "id": "pipes-S-equal-several",
-   "origin": "independent-reading",
-   "why": "Equal zones, several zones",
-   "given": {
-    "Q_fou_sto_base": 2600.0,
-    "theta_injecte_base": 58.0,
-    "V_z": 62.5,
-    "phi_pertes_1": 9.3,
-    "phi_pertes_2": 9.3,
-    "phi_pertes_3": 9.3,
-    "phi_pertes_4": 9.3,
-    "theta_b1_drawn": 45.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 45.0,
-    "theta_b4_drawn": 45.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 691.525,
-    "Q_inj_3": 954.2375,
-    "Q_inj_4": 954.2375,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 44.8720550300946,
-    "theta_p2": 44.8720550300946,
-    "theta_p3": 44.8720550300946,
-    "theta_p4": 44.8720550300946,
-    "v_inj": 170.293035014868
-   }
-  },
-  {
-   "id": "pipes-S-equal-several-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Equal zones, several zones",
-   "given": {
-    "Q_fou_sto_base": 2600.0,
-    "theta_injecte_base": 58.0,
-    "V_z": 62.5,
-    "phi_pertes_1": 9.3,
-    "phi_pertes_2": 9.3,
-    "phi_pertes_3": 9.3,
-    "phi_pertes_4": 9.3,
-    "theta_b1_drawn": 45.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 45.0,
-    "theta_b4_drawn": 45.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 954.2375,
-    "Q_inj_2": 954.2375,
-    "Q_inj_3": 954.2375,
-    "Q_inj_4": 954.2375,
-    "Q_sans_place": -1216.95
-   },
-   "intermediate": {
-    "theta_p1": 44.8720550300946,
-    "theta_p2": 44.8720550300946,
-    "theta_p3": 44.8720550300946,
-    "theta_p4": 44.8720550300946,
-    "v_inj": 613054.926053524
-   }
-  },
-  {
-   "id": "pipes-S-bottom-as-warm-bottom-not-colder-no-volume",
-   "origin": "independent-reading",
-   "why": "Bottom zone exactly as warm as the water sent in, with heat",
-   "given": {
-    "Q_fou_sto_base": 800.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 0.0,
-    "phi_pertes_2": 0.0,
-    "phi_pertes_3": 0.0,
-    "phi_pertes_4": 0.0,
-    "theta_b1_drawn": 55.0,
-    "theta_b2_drawn": 56.0,
-    "theta_b3_drawn": 57.0,
-    "theta_b4_drawn": 58.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 0.0,
-    "Q_inj_3": 0.0,
-    "Q_inj_4": 0.0,
-    "Q_sans_place": 800.0
-   },
-   "intermediate": {
-    "theta_p1": 55.0,
-    "theta_p2": 56.0,
-    "theta_p3": 57.0,
-    "theta_p4": 58.0,
-    "v_inj": 0.0
-   }
-  },
-  {
-   "id": "pipes-S-bottom-warmer-bottom-not-colder-no-volume",
-   "origin": "independent-reading",
-   "why": "Bottom zone warmer than the water sent in",
-   "given": {
-    "Q_fou_sto_base": 800.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 57.0,
-    "theta_b2_drawn": 58.5,
-    "theta_b3_drawn": 60.0,
-    "theta_b4_drawn": 61.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 0.0,
-    "Q_inj_3": 0.0,
-    "Q_inj_4": 0.0,
-    "Q_sans_place": 800.0
-   },
-   "intermediate": {
-    "theta_p1": 56.853826311264,
-    "theta_p2": 58.3245915735168,
-    "theta_p3": 59.798796216681,
-    "theta_p4": 60.786758383491,
-    "v_inj": 0.0
-   }
-  },
-  {
-   "id": "pipes-S-bottom-warmer-much-heat-bottom-not-colder-no-volume",
-   "origin": "independent-reading",
-   "why": "Bottom zone slightly warmer, much heat: a large negative volume",
-   "given": {
-    "Q_fou_sto_base": 3000.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 57.0,
-    "theta_b2_drawn": 58.5,
-    "theta_b3_drawn": 60.0,
-    "theta_b4_drawn": 61.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 0.0,
-    "Q_inj_2": 0.0,
-    "Q_inj_3": 0.0,
-    "Q_inj_4": 0.0,
-    "Q_sans_place": 3000.0
-   },
-   "intermediate": {
-    "theta_p1": 56.853826311264,
-    "theta_p2": 58.3245915735168,
-    "theta_p3": 59.798796216681,
-    "theta_p4": 60.786758383491,
-    "v_inj": 0.0
-   }
-  },
-  {
-   "id": "pipes-S-bottom-between",
-   "origin": "independent-reading",
-   "why": "Bottom zone colder than the water sent in only after its loss",
-   "given": {
-    "Q_fou_sto_base": 20.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 55.0,
-    "theta_b2_drawn": 56.0,
-    "theta_b3_drawn": 57.0,
-    "theta_b4_drawn": 58.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 56.45,
-    "Q_inj_2": 56.65,
-    "Q_inj_3": 57.45,
-    "Q_inj_4": -162.05,
-    "Q_sans_place": 11.5
-   },
-   "intermediate": {
-    "theta_p1": 54.853826311264,
-    "theta_p2": 55.8245915735168,
-    "theta_p3": 56.798796216681,
-    "theta_p4": 57.786758383491,
-    "v_inj": 117.647058823529
-   }
-  },
-  {
-   "id": "pipes-S-bottom-between-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Bottom zone colder than the water sent in only after its loss",
-   "given": {
-    "Q_fou_sto_base": 20.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 55.0,
-    "theta_b2_drawn": 56.0,
-    "theta_b3_drawn": 57.0,
-    "theta_b4_drawn": 58.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 56.45,
-    "Q_inj_2": 56.65,
-    "Q_inj_3": 57.45,
-    "Q_inj_4": -162.05,
-    "Q_sans_place": 11.5
-   },
-   "intermediate": {
-    "theta_p1": 54.853826311264,
-    "theta_p2": 55.8245915735168,
-    "theta_p3": 56.798796216681,
-    "theta_p4": 57.786758383491,
-    "v_inj": 423529.411764706
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-part",
-   "origin": "independent-reading",
-   "why": "Top zone warmer than the water sent in, less than one zone: mixing",
-   "given": {
-    "Q_fou_sto_base": 800.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 35.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 58.0,
-    "theta_b4_drawn": 68.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 317.209779449479,
-    "Q_inj_2": 412.76115575312,
-    "Q_inj_3": 317.756881518208,
-    "Q_inj_4": -247.727816720807,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 34.853826311264,
-    "theta_p2": 44.8245915735168,
-    "theta_p3": 57.798796216681,
-    "theta_p4": 67.786758383491,
-    "v_inj": 27.3551034364849
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-part-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Top zone warmer than the water sent in, less than one zone: mixing",
-   "given": {
-    "Q_fou_sto_base": 800.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 35.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 58.0,
-    "theta_b4_drawn": 68.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1915.05,
-    "Q_inj_2": 882.45,
-    "Q_inj_3": 128.0,
-    "Q_inj_4": -452.8,
-    "Q_sans_place": -1672.7
-   },
-   "intermediate": {
-    "theta_p1": 34.853826311264,
-    "theta_p2": 44.8245915735168,
-    "theta_p3": 57.798796216681,
-    "theta_p4": 67.786758383491,
-    "v_inj": 98478.3723713455
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-several",
-   "origin": "independent-reading",
-   "why": "Top zones warmer, the hot water reaches the bottom and the loop stops early",
-   "given": {
-    "Q_fou_sto_base": 4200.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 40.0,
-    "theta_b2_drawn": 50.0,
-    "theta_b3_drawn": 64.0,
-    "theta_b4_drawn": 70.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1392.4,
-    "Q_inj_2": 1160.8,
-    "Q_inj_3": -220.9,
-    "Q_inj_4": -569.1,
-    "Q_sans_place": 2436.8
-   },
-   "intermediate": {
-    "theta_p1": 39.853826311264,
-    "theta_p2": 49.8245915735168,
-    "theta_p3": 63.798796216681,
-    "theta_p4": 69.786758383491,
-    "v_inj": 179.257362355954
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-several-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Top zones warmer, the hot water reaches the bottom and the loop stops early",
-   "given": {
-    "Q_fou_sto_base": 4200.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 40.0,
-    "theta_b2_drawn": 50.0,
-    "theta_b3_drawn": 64.0,
-    "theta_b4_drawn": 70.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1392.4,
-    "Q_inj_2": 1160.8,
-    "Q_inj_3": -220.9,
-    "Q_inj_4": -569.1,
-    "Q_sans_place": 2436.8
-   },
-   "intermediate": {
-    "theta_p1": 39.853826311264,
-    "theta_p2": 49.8245915735168,
-    "theta_p3": 63.798796216681,
-    "theta_p4": 69.786758383491,
-    "v_inj": 645326.504481434
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-several-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Top zones warmer, the hot water reaches the bottom and the loop stops early",
-   "given": {
-    "Q_fou_sto_base": 4200.0,
-    "theta_injecte_base": 60.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 40.0,
-    "theta_b2_drawn": 50.0,
-    "theta_b3_drawn": 64.0,
-    "theta_b4_drawn": 70.0
-   },
-   "expect": {
-    "Q_inj_1": 1392.4,
-    "Q_inj_2": 1160.8,
-    "Q_inj_3": -220.9,
-    "Q_inj_4": -569.1,
-    "Q_sans_place": 2436.8
-   },
-   "intermediate": {
-    "theta_p1": 39.853826311264,
-    "theta_p2": 49.8245915735168,
-    "theta_p3": 63.798796216681,
-    "theta_p4": 69.786758383491,
-    "v_inj": 179.257362355954
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-one",
-   "origin": "independent-reading",
-   "why": "Top zone warmer, one zone and a part, water sent in lies between",
-   "given": {
-    "Q_fou_sto_base": 2000.0,
-    "theta_injecte_base": 50.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 35.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 58.0,
-    "theta_b4_drawn": 68.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1334.25,
-    "Q_inj_2": 1335.25,
-    "Q_inj_3": -453.5,
-    "Q_inj_4": -1034.3,
-    "Q_sans_place": 818.3
-   },
-   "intermediate": {
-    "theta_p1": 34.853826311264,
-    "theta_p2": 44.8245915735168,
-    "theta_p3": 57.798796216681,
-    "theta_p4": 67.786758383491,
-    "v_inj": 113.539596934431
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-one-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Top zone warmer, one zone and a part, water sent in lies between",
-   "given": {
-    "Q_fou_sto_base": 2000.0,
-    "theta_injecte_base": 50.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 35.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 58.0,
-    "theta_b4_drawn": 68.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1334.25,
-    "Q_inj_2": 1335.25,
-    "Q_inj_3": -453.5,
-    "Q_inj_4": -1034.3,
-    "Q_sans_place": 818.3
-   },
-   "intermediate": {
-    "theta_p1": 34.853826311264,
-    "theta_p2": 44.8245915735168,
-    "theta_p3": 57.798796216681,
-    "theta_p4": 67.786758383491,
-    "v_inj": 408742.548963951
-   }
-  },
-  {
-   "id": "pipes-S-top-warmer-one-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Top zone warmer, one zone and a part, water sent in lies between",
-   "given": {
-    "Q_fou_sto_base": 2000.0,
-    "theta_injecte_base": 50.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 35.0,
-    "theta_b2_drawn": 45.0,
-    "theta_b3_drawn": 58.0,
-    "theta_b4_drawn": 68.0
-   },
-   "expect": {
-    "Q_inj_1": 1334.25,
-    "Q_inj_2": 1335.25,
-    "Q_inj_3": -453.5,
-    "Q_inj_4": -1034.3,
-    "Q_sans_place": 818.3
-   },
-   "intermediate": {
-    "theta_p1": 34.853826311264,
-    "theta_p2": 44.8245915735168,
-    "theta_p3": 57.798796216681,
-    "theta_p4": 67.786758383491,
-    "v_inj": 113.539596934431
-   }
-  },
-  {
-   "id": "pipes-S-negative-losses",
-   "origin": "independent-reading",
-   "why": "Negative losses (surroundings warmer than the tank)",
-   "given": {
-    "Q_fou_sto_base": 2700.0,
-    "theta_injecte_base": 45.0,
-    "V_z": 50.0,
-    "phi_pertes_1": -3.1,
-    "phi_pertes_2": -2.6,
-    "phi_pertes_3": -1.9,
-    "phi_pertes_4": -1.2,
-    "theta_b1_drawn": 18.0,
-    "theta_b2_drawn": 19.5,
-    "theta_b3_drawn": 22.0,
-    "theta_b4_drawn": 24.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 191.338426561154,
-    "Q_inj_2": 228.264508280417,
-    "Q_inj_3": 997.736856632311,
-    "Q_inj_4": 1219.95,
-    "Q_sans_place": 62.7102085261176
-   },
-   "intermediate": {
-    "theta_p1": 18.0533104041273,
-    "theta_p2": 19.5447119518487,
-    "theta_p3": 22.0326741186586,
-    "theta_p4": 24.0206362854686,
-    "v_inj": 86.1546316091771
-   }
-  },
-  {
-   "id": "pipes-S-negative-losses-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Negative losses (surroundings warmer than the tank)",
-   "given": {
-    "Q_fou_sto_base": 2700.0,
-    "theta_injecte_base": 45.0,
-    "V_z": 50.0,
-    "phi_pertes_1": -3.1,
-    "phi_pertes_2": -2.6,
-    "phi_pertes_3": -1.9,
-    "phi_pertes_4": -1.2,
-    "theta_b1_drawn": 18.0,
-    "theta_b2_drawn": 19.5,
-    "theta_b3_drawn": 22.0,
-    "theta_b4_drawn": 24.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1566.95,
-    "Q_inj_2": 1480.225,
-    "Q_inj_3": 1335.55,
-    "Q_inj_4": 1219.95,
-    "Q_sans_place": -2902.675
-   },
-   "intermediate": {
-    "theta_p1": 18.0533104041273,
-    "theta_p2": 19.5447119518487,
-    "theta_p3": 22.0326741186586,
-    "theta_p4": 24.0206362854686,
-    "v_inj": 310156.673793037
-   }
-  },
-  {
-   "id": "pipes-S-negative-losses-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Negative losses (surroundings warmer than the tank)",
-   "given": {
-    "Q_fou_sto_base": 2700.0,
-    "theta_injecte_base": 45.0,
-    "V_z": 50.0,
-    "phi_pertes_1": -3.1,
-    "phi_pertes_2": -2.6,
-    "phi_pertes_3": -1.9,
-    "phi_pertes_4": -1.2,
-    "theta_b1_drawn": 18.0,
-    "theta_b2_drawn": 19.5,
-    "theta_b3_drawn": 22.0,
-    "theta_b4_drawn": 24.0
-   },
-   "expect": {
-    "Q_inj_1": 197.467629498894,
-    "Q_inj_2": 233.161939485551,
-    "Q_inj_3": 1049.42043101556,
-    "Q_inj_4": 1219.95,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 18.0533104041273,
-    "theta_p2": 19.5447119518487,
-    "theta_p3": 22.0326741186586,
-    "theta_p4": 24.0206362854686,
-    "v_inj": 86.1546316091771
-   }
-  },
-  {
-   "id": "pipes-S-inverted-by-losses",
-   "origin": "independent-reading",
-   "why": "Losses that turn the order of the zones round: heat is created",
-   "given": {
-    "Q_fou_sto_base": 700.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 20.0,
-    "phi_pertes_1": -40.0,
-    "phi_pertes_2": 25.0,
-    "phi_pertes_3": 12.0,
-    "phi_pertes_4": 14.0,
-    "theta_b1_drawn": 30.0,
-    "theta_b2_drawn": 30.0,
-    "theta_b3_drawn": 41.0,
-    "theta_b4_drawn": 44.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 13.6967867036011,
-    "Q_inj_2": 288.699575253924,
-    "Q_inj_3": 146.769492151431,
-    "Q_inj_4": 269.86,
-    "Q_sans_place": -19.0258541089566
-   },
-   "intermediate": {
-    "theta_p1": 31.719690455718,
-    "theta_p2": 28.9251934651763,
-    "theta_p3": 40.4840928632846,
-    "theta_p4": 43.3981083404987,
-    "v_inj": 25.854108956602
-   }
-  },
-  {
-   "id": "pipes-S-inverted-by-losses-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Losses that turn the order of the zones round: heat is created",
-   "given": {
-    "Q_fou_sto_base": 700.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 20.0,
-    "phi_pertes_1": -40.0,
-    "phi_pertes_2": 25.0,
-    "phi_pertes_3": 12.0,
-    "phi_pertes_4": 14.0,
-    "theta_b1_drawn": 30.0,
-    "theta_b2_drawn": 30.0,
-    "theta_b3_drawn": 41.0,
-    "theta_b4_drawn": 44.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 541.5,
-    "Q_inj_2": 606.5,
-    "Q_inj_3": 337.64,
-    "Q_inj_4": 269.86,
-    "Q_sans_place": -1055.5
-   },
-   "intermediate": {
-    "theta_p1": 31.719690455718,
-    "theta_p2": 28.9251934651763,
-    "theta_p3": 40.4840928632846,
-    "theta_p4": 43.3981083404987,
-    "v_inj": 93074.7922437673
-   }
-  },
-  {
-   "id": "pipes-S-inverted-by-losses-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Losses that turn the order of the zones round: heat is created",
-   "given": {
-    "Q_fou_sto_base": 700.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 20.0,
-    "phi_pertes_1": -40.0,
-    "phi_pertes_2": 25.0,
-    "phi_pertes_3": 12.0,
-    "phi_pertes_4": 14.0,
-    "theta_b1_drawn": 30.0,
-    "theta_b2_drawn": 30.0,
-    "theta_b3_drawn": 41.0,
-    "theta_b4_drawn": 44.0
-   },
-   "expect": {
-    "Q_inj_1": 5.26267106347898,
-    "Q_inj_2": 286.573322341303,
-    "Q_inj_3": 138.304006595218,
-    "Q_inj_4": 269.86,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.719690455718,
-    "theta_p2": 28.9251934651763,
-    "theta_p3": 40.4840928632846,
-    "theta_p4": 43.3981083404987,
-    "v_inj": 25.854108956602
-   }
-  },
-  {
-   "id": "pipes-S-inverted-more",
-   "origin": "independent-reading",
-   "why": "Order turned round, more than one zone",
-   "given": {
-    "Q_fou_sto_base": 1300.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 20.0,
-    "phi_pertes_1": -60.0,
-    "phi_pertes_2": 25.0,
-    "phi_pertes_3": 32.0,
-    "phi_pertes_4": 14.0,
-    "theta_b1_drawn": 30.0,
-    "theta_b2_drawn": 30.0,
-    "theta_b3_drawn": 30.0,
-    "theta_b4_drawn": 44.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 77.3489549376798,
-    "Q_inj_2": 469.629491850431,
-    "Q_inj_3": 613.5,
-    "Q_inj_4": 269.86,
-    "Q_sans_place": -130.338446788111
-   },
-   "intermediate": {
-    "theta_p1": 32.579535683577,
-    "theta_p2": 28.9251934651763,
-    "theta_p3": 28.6242476354256,
-    "theta_p4": 43.3981083404987,
-    "v_inj": 49.856184084372
-   }
-  },
-  {
-   "id": "pipes-S-inverted-more-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Order turned round, more than one zone",
-   "given": {
-    "Q_fou_sto_base": 1300.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 20.0,
-    "phi_pertes_1": -60.0,
-    "phi_pertes_2": 25.0,
-    "phi_pertes_3": 32.0,
-    "phi_pertes_4": 14.0,
-    "theta_b1_drawn": 30.0,
-    "theta_b2_drawn": 30.0,
-    "theta_b3_drawn": 30.0,
-    "theta_b4_drawn": 44.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 521.5,
-    "Q_inj_2": 606.5,
-    "Q_inj_3": 613.5,
-    "Q_inj_4": 269.86,
-    "Q_sans_place": -711.36
-   },
-   "intermediate": {
-    "theta_p1": 32.579535683577,
-    "theta_p2": 28.9251934651763,
-    "theta_p3": 28.6242476354256,
-    "theta_p4": 43.3981083404987,
-    "v_inj": 179482.262703739
-   }
-  },
-  {
-   "id": "pipes-S-inverted-more-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Order turned round, more than one zone",
-   "given": {
-    "Q_fou_sto_base": 1300.0,
-    "theta_injecte_base": 55.0,
-    "V_z": 20.0,
-    "phi_pertes_1": -60.0,
-    "phi_pertes_2": 25.0,
-    "phi_pertes_3": 32.0,
-    "phi_pertes_4": 14.0,
-    "theta_b1_drawn": 30.0,
-    "theta_b2_drawn": 30.0,
-    "theta_b3_drawn": 30.0,
-    "theta_b4_drawn": 44.0
-   },
-   "expect": {
-    "Q_inj_1": 4.34242868785656,
-    "Q_inj_2": 412.297571312143,
-    "Q_inj_3": 613.5,
-    "Q_inj_4": 269.86,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 32.579535683577,
-    "theta_p2": 28.9251934651763,
-    "theta_p3": 28.6242476354256,
-    "theta_p4": 43.3981083404987,
-    "v_inj": 49.856184084372
-   }
-  },
-  {
-   "id": "pipes-S-maximum",
-   "origin": "independent-reading",
-   "why": "The maximum cuts the temperatures",
-   "given": {
-    "Q_fou_sto_base": 2600.0,
-    "theta_injecte_base": 85.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 50.0,
-    "theta_b2_drawn": 58.0,
-    "theta_b3_drawn": 66.0,
-    "theta_b4_drawn": 72.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 589.705810397553,
-    "Q_inj_2": 558.47003058104,
-    "Q_inj_3": 557.322782874618,
-    "Q_inj_4": 768.35,
-    "Q_sans_place": 126.151376146789
-   },
-   "intermediate": {
-    "theta_p1": 49.853826311264,
-    "theta_p2": 57.8245915735168,
-    "theta_p3": 65.798796216681,
-    "theta_p4": 71.786758383491,
-    "v_inj": 63.6085626911315
-   }
-  },
-  {
-   "id": "pipes-S-maximum-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "The maximum cuts the temperatures",
-   "given": {
-    "Q_fou_sto_base": 2600.0,
-    "theta_injecte_base": 85.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 50.0,
-    "theta_b2_drawn": 58.0,
-    "theta_b3_drawn": 66.0,
-    "theta_b4_drawn": 72.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 2043.75,
-    "Q_inj_2": 1580.25,
-    "Q_inj_3": 1116.55,
-    "Q_inj_4": 768.35,
-    "Q_sans_place": -2908.9
-   },
-   "intermediate": {
-    "theta_p1": 49.853826311264,
-    "theta_p2": 57.8245915735168,
-    "theta_p3": 65.798796216681,
-    "theta_p4": 71.786758383491,
-    "v_inj": 228990.825688073
-   }
-  },
-  {
-   "id": "pipes-S-maximum-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "The maximum cuts the temperatures",
-   "given": {
-    "Q_fou_sto_base": 2600.0,
-    "theta_injecte_base": 85.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 50.0,
-    "theta_b2_drawn": 58.0,
-    "theta_b3_drawn": 66.0,
-    "theta_b4_drawn": 72.0
-   },
-   "expect": {
-    "Q_inj_1": 626.722986869166,
-    "Q_inj_2": 586.266840689764,
-    "Q_inj_3": 618.660172441069,
-    "Q_inj_4": 768.35,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 49.853826311264,
-    "theta_p2": 57.8245915735168,
-    "theta_p3": 65.798796216681,
-    "theta_p4": 71.786758383491,
-    "v_inj": 63.6085626911315
-   }
-  },
-  {
-   "id": "pipes-S-maximum-below-injected",
-   "origin": "independent-reading",
-   "why": "Maximum below the water sent in and mixing",
-   "given": {
-    "Q_fou_sto_base": 1500.0,
-    "theta_injecte_base": 78.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 50.0,
-    "theta_b2_drawn": 58.0,
-    "theta_b3_drawn": 66.0,
-    "theta_b4_drawn": 79.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 424.787682531924,
-    "Q_inj_2": 424.970978187817,
-    "Q_inj_3": 692.170220565773,
-    "Q_inj_4": -41.9288812855135,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 49.853826311264,
-    "theta_p2": 57.8245915735168,
-    "theta_p3": 65.798796216681,
-    "theta_p4": 78.786758383491,
-    "v_inj": 45.8239139732388
-   }
-  },
-  {
-   "id": "pipes-S-maximum-below-injected-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Maximum below the water sent in and mixing",
-   "given": {
-    "Q_fou_sto_base": 1500.0,
-    "theta_injecte_base": 78.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 50.0,
-    "theta_b2_drawn": 58.0,
-    "theta_b3_drawn": 66.0,
-    "theta_b4_drawn": 79.0
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1682.45,
-    "Q_inj_2": 1173.2,
-    "Q_inj_3": 709.5,
-    "Q_inj_4": -45.75,
-    "Q_sans_place": -2019.4
-   },
-   "intermediate": {
-    "theta_p1": 49.853826311264,
-    "theta_p2": 57.8245915735168,
-    "theta_p3": 65.798796216681,
-    "theta_p4": 78.786758383491,
-    "v_inj": 164966.09030366
-   }
-  },
-  {
-   "id": "pipes-S-injected-setpoint-demand",
-   "origin": "independent-reading",
-   "why": "Heat asked by Eq. 1815 for a setpoint of 55, water sent in at 55",
-   "given": {
-    "Q_fou_sto_base": 2886.335,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 968.163880608905,
-    "Q_inj_2": 839.913466187248,
-    "Q_inj_3": 442.01,
-    "Q_inj_4": 117.07,
-    "Q_sans_place": 519.177653203847
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 104.513738014542
-   }
-  },
-  {
-   "id": "pipes-S-injected-setpoint-demand-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Heat asked by Eq. 1815 for a setpoint of 55, water sent in at 55",
-   "given": {
-    "Q_fou_sto_base": 2886.335,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 1380.84,
-    "Q_inj_2": 946.415,
-    "Q_inj_3": 442.01,
-    "Q_inj_4": 117.07,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 376249.456852351
-   }
-  },
-  {
-   "id": "pipes-S-injected-setpoint-demand-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Heat asked by Eq. 1815 for a setpoint of 55, water sent in at 55",
-   "given": {
-    "Q_fou_sto_base": 2886.335,
-    "theta_injecte_base": 55.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 1380.84,
-    "Q_inj_2": 946.415,
-    "Q_inj_3": 442.01,
-    "Q_inj_4": 117.07,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 104.513738014542
-   }
-  },
-  {
-   "id": "pipes-S-high-injected",
-   "origin": "independent-reading",
-   "why": "Water sent in much warmer than the setpoint",
-   "given": {
-    "Q_fou_sto_base": 3000.0,
-    "theta_injecte_base": 75.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 524.874629221964,
-    "Q_inj_2": 562.673063400214,
-    "Q_inj_3": 554.481453550538,
-    "Q_inj_4": 1280.07,
-    "Q_sans_place": 77.9008538272847
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 58.9659727026857
-   }
-  },
-  {
-   "id": "pipes-S-high-injected-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Water sent in much warmer than the setpoint",
-   "given": {
-    "Q_fou_sto_base": 3000.0,
-    "theta_injecte_base": 75.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 2543.84,
-    "Q_inj_2": 2109.415,
-    "Q_inj_3": 1605.01,
-    "Q_inj_4": 1280.07,
-    "Q_sans_place": -4538.335
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 212277.501729669
-   }
-  },
-  {
-   "id": "pipes-S-high-injected-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Water sent in much warmer than the setpoint",
-   "given": {
-    "Q_fou_sto_base": 3000.0,
-    "theta_injecte_base": 75.0,
-    "V_z": 50.0,
-    "phi_pertes_1": 8.5,
-    "phi_pertes_2": 10.2,
-    "phi_pertes_3": 11.7,
-    "phi_pertes_4": 12.4,
-    "theta_b1_drawn": 31.4,
-    "theta_b2_drawn": 38.9,
-    "theta_b3_drawn": 47.6,
-    "theta_b4_drawn": 53.2
-   },
-   "expect": {
-    "Q_inj_1": 543.502343623706,
-    "Q_inj_2": 574.673121920058,
-    "Q_inj_3": 601.754534456236,
-    "Q_inj_4": 1280.07,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 31.253826311264,
-    "theta_p2": 38.7245915735168,
-    "theta_p3": 47.398796216681,
-    "theta_p4": 52.986758383491,
-    "v_inj": 58.9659727026857
-   }
-  },
-  {
-   "id": "pipes-S-large-tank",
-   "origin": "independent-reading",
-   "why": "Large buffer, two zones and a part",
-   "given": {
-    "Q_fou_sto_base": 13000.0,
-    "theta_injecte_base": 45.0,
-    "V_z": 250.0,
-    "phi_pertes_1": 14.0,
-    "phi_pertes_2": 16.0,
-    "phi_pertes_3": 18.5,
-    "phi_pertes_4": 21.0,
-    "theta_b1_drawn": 28.0,
-    "theta_b2_drawn": 30.5,
-    "theta_b3_drawn": 33.0,
-    "theta_b4_drawn": 36.5
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 2081.35436525949,
-    "Q_inj_2": 3291.46760730317,
-    "Q_inj_3": 3507.5,
-    "Q_inj_4": 2492.375,
-    "Q_sans_place": 1627.30302743733
-   },
-   "intermediate": {
-    "theta_p1": 27.9518486672399,
-    "theta_p2": 30.444969905417,
-    "theta_p3": 32.9363714531384,
-    "theta_p4": 36.4277730008598,
-    "v_inj": 655.671558985222
-   }
-  },
-  {
-   "id": "pipes-S-large-tank-factor-3600-printed",
-   "origin": "independent-reading",
-   "why": "Large buffer, two zones and a part",
-   "given": {
-    "Q_fou_sto_base": 13000.0,
-    "theta_injecte_base": 45.0,
-    "V_z": 250.0,
-    "phi_pertes_1": 14.0,
-    "phi_pertes_2": 16.0,
-    "phi_pertes_3": 18.5,
-    "phi_pertes_4": 21.0,
-    "theta_b1_drawn": 28.0,
-    "theta_b2_drawn": 30.5,
-    "theta_b3_drawn": 33.0,
-    "theta_b4_drawn": 36.5
-   },
-   "readings": {
-    "volume-after-a-whole-zone": "as-printed",
-    "factor-3600": "as-printed"
-   },
-   "expect": {
-    "Q_inj_1": 4956.75,
-    "Q_inj_2": 4231.875,
-    "Q_inj_3": 3507.5,
-    "Q_inj_4": 2492.375,
-    "Q_sans_place": -2188.5
-   },
-   "intermediate": {
-    "theta_p1": 27.9518486672399,
-    "theta_p2": 30.444969905417,
-    "theta_p3": 32.9363714531384,
-    "theta_p4": 36.4277730008598,
-    "v_inj": 2360417.6123468
-   }
-  },
-  {
-   "id": "pipes-S-large-tank-volume-from-Q-disponible",
-   "origin": "independent-reading",
-   "why": "Large buffer, two zones and a part",
-   "given": {
-    "Q_fou_sto_base": 13000.0,
-    "theta_injecte_base": 45.0,
-    "V_z": 250.0,
-    "phi_pertes_1": 14.0,
-    "phi_pertes_2": 16.0,
-    "phi_pertes_3": 18.5,
-    "phi_pertes_4": 21.0,
-    "theta_b1_drawn": 28.0,
-    "theta_b2_drawn": 30.5,
-    "theta_b3_drawn": 33.0,
-    "theta_b4_drawn": 36.5
-   },
-   "expect": {
-    "Q_inj_1": 2768.25,
-    "Q_inj_2": 4231.875,
-    "Q_inj_3": 3507.5,
-    "Q_inj_4": 2492.375,
-    "Q_sans_place": 0.0
-   },
-   "intermediate": {
-    "theta_p1": 27.9518486672399,
-    "theta_p2": 30.444969905417,
-    "theta_p3": 32.9363714531384,
-    "theta_p4": 36.4277730008598,
-    "v_inj": 655.671558985222
    }
   }
  ]

@@ -27,19 +27,7 @@ from fractions import Fraction
 
 import samples
 from check import broken_properties, close, flat
-from thspec import GIVEN, ROOT, Component, SpecError, SpecFault, names_in, parse, parse_unit, real, words_in
-
-
-def same(a, b):
-    """Whether two exact values are equal and of one kind: a fraction and a decimal are calculated with differently."""
-    if isinstance(a, list) and isinstance(b, list):
-        return len(a) == len(b) and all(map(same, a, b))
-    return type(a) is type(b) and a == b
-
-
-def formulas(item):
-    """Every formula of an equation or rule."""
-    return [*(item[field] for field in ('require', 'is', 'zero', 'solvable') if field in item), *item.get('between', [])]
+from thspec import GIVEN, ROOT, Component, SpecError, SpecFault, formulas, names_in, parse, parse_unit, real, same, words_in
 
 
 class Replayed(Component):
@@ -65,6 +53,10 @@ class Replayed(Component):
         env = super().run(given, options)
         self.now['end'] = env
         return env
+
+    def moved(self, given, options, env, names):
+        """This class finds itself what an error can reach."""
+        return self.run(given, options)
 
     def record(self, given, options):
         """What the original gave for these inputs, up to a refusal if there was one: for each label its formulas and its value."""

@@ -45,7 +45,7 @@ for house in houses:
 
 runs, missed, unknown, without = [], [], [], []
 for component in sorted({k[0] for k in reached}):
-    for reading, r in (yaml.load((spec / 'components' / f'{component}.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader).get('readings') or {}).items():
+    for reading, r in (yaml.load((spec / 'components' / f'{component}.yaml').read_text(encoding='utf8'), Loader=getattr(yaml, 'CBaseLoader', yaml.BaseLoader)).get('readings') or {}).items():
         for option, x in r['options'].items():
             key = component, reading, option
             if option == r['chosen']:

@@ -35,7 +35,7 @@ constants:
 inputs:
   Q_sys_fr_ds: { unit: Wh, per: ds, from: losses-of-the-cooling-pipes, meaning: 'cold that the network of the group asks for in this hour, with its own losses, zero or negative (Eq. 887, p. 587)' }
   A_gr: { unit: m**2, per: ds, meaning: 'useful floor area of the group of this network, as in cooling-pipes-between-groups' }
-  Rat_eff_fr_ds: { unit: '1', per: ds, from: equivalent-cooling-emitter-of-a-group.Rat_eff_fr, collect: { sum: emitter }, meaning: 'share of the cooling of that group that the emitters on this network provide, as in cooling-pipes-between-groups' }
+  Rat_eff_fr_ds: { unit: '1', per: ds, from: equivalent-cooling-emitter-of-a-group.Rat_eff_fr, collect: { sum: emitter }, only_with: emitter-on-this-network, meaning: 'share of the cooling of that group that the emitters on this network provide, as in cooling-pipes-between-groups' }
   Mod_pertes_ds: { unit: '1', per: ds, from: temperatures-of-the-cooling-pipes.Mod_pertes, meaning: 'part of the hour in which the pipes of the group are cold. 0 at rest, and below 1 only for an intermittent network (Eqs. 864 to 867, pp. 578 and 579)' }
   q_nom_fr_ds: { unit: m**3/h, per: ds, meaning: 'design flow of the network, q_nom_fr of temperatures-of-the-cooling-pipes. It counts only for a shared pump of variable speed' }
   delta_fonct: { unit: '1', from: cooling-pipes-between-groups, meaning: '1 if water flows in at least one network, otherwise 0 (Eq. 915, p. 601)' }

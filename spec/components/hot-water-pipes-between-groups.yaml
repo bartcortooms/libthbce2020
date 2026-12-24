@@ -304,6 +304,26 @@ readings:
       FAQ RE2020 048 of the ministry (last changed on 19 June 2024) says the same of hot water between groups: « l’aller si la distribution est tracée, l’aller et le retour si la distribution est bouclée ».
     in_2012: The same note and equation (p. 962).
     status: The text itself settles it, and FAQ RE2020 048 of the ministry (last changed on 19 June 2024) confirms it.
+  air-around-pipes-behind-a-central-tank:
+    kind: contradiction
+    question: Which temperature surrounds the shared pipes between a central solar tank and the tanks in the flats?
+    where: Eq. 2074 and the sentence above it, p. 1204, against Eqs. 1744 and 1745, p. 1080, with p. 1079
+    options:
+      of-each-part:
+        says: That of this component. 20 °C around the part in the heated volume, and around the other part a value between that and the outdoor air, by b_therm.
+      as-the-installation:
+        says: One temperature for all pipes, 20 °C if the installation stands in the heated volume and the outdoor air if not. This is not calculated here.
+        effect: not-calculated
+    chosen: of-each-part
+    because: >
+      Page 1079 names this installation, changes only the temperature at which the water leaves, and says that the rest of the calculation is the same. Sheet 9.17 takes the losses inside and outside the heated volume from here as two numbers (Eqs. 2076 and 2080), and its figure (p. 1209) lists the coefficient b of the pipes, which would have no use.
+      With one temperature, pipes that run through rooms at 20 °C could lose heat to freezing air. Against our choice, the sentence on p. 1204 names the shared pipes. It also names the tanks, and those in the flats always stand in the heated volume (same page).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-the-installation
+      against: 'Page 1204 says that its single temperature also serves for the losses of the shared pipes.'
 
 domain:
   - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1078)' }

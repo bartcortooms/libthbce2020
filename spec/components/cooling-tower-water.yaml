@@ -65,10 +65,10 @@ state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
-    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet]
-    take: one
+    from: [heat-pump-in-an-hour.phi_rejet, heat-moved-between-rooms.phi_rejet_ecart, gas-absorption-heat-pump-in-an-hour.phi_rejet]
+    take: all
     collect: { sum: run }
-    meaning: 'heat that the machine gave to the water in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Positive when it cools rooms. With such machines only, it has no effect: see the reading difference-after-an-hour-of-rest'
+    meaning: 'heat that the machine gave to the water in the hour before, for all its services together, with phi_rejet_ecart if heat-moved-between-rooms runs for it (Eq. 1338, p. 821, in Wh for the hour, the same number). Positive when it cools rooms. With such machines only, it has no effect: see the reading difference-after-an-hour-of-rest'
     initial: { is: 0, because: 'A machine at rest gives 0. The note on p. 922 says the same for the first hour of a season, for ground water. Table 243 (pp. 914 and 917) describes this heat for captured water only, but Eq. 1452 needs it for a tower too' }
 
 equations:

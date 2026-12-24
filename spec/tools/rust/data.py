@@ -101,12 +101,13 @@ def write(spec, folder, run, house='base'):
     parts += [('*', {'arrangements': words.get('house', [])}), *((part, {'arrangements': words.get(part, [])}) for part in ('generation', 'heating', 'second', 'hot-water/base', *own)),
               ('hot-water', {'arrangements': words.get('hot-water', []) + words.get(heater, [])})]
     if own:      # the plane of the collectors and that of the panels are surfaces, like a wall
-        parts += [('emitters', {k: other['emitters'][k] for k in ('rooms', 'generation')})] + [(p, other[p].pop('plane')) for p in own if 'plane' in other[p]]
+        parts += [('emitters', {'generation': other['emitters']['generation']})] + [(f'emitter{n}', {'arrangements': of}) for n, of in enumerate(other['emitters']['arrangements'])]
+        parts += [(p, other[p].pop('plane')) for p in own if 'plane' in other[p]] + [(p, {'part_of': other[p].pop('part_of')}) for p in own if 'part_of' in other[p]]
     for file in files:
         for part, use in [('house', ''), ('heating', '#heating'), *([('heating', '#second'), ('second', '#second')] if groups else []), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water'), *((p, f'#{p}') for p in own)]:
             for d in (file.get(part, {}), file['not_there'].get(part, {})):
                 parts += [(component + use, values) for component, values in d.items() if component != 'about']
-    text = lambda x: repr(x) if isinstance(x, float) else str(x).replace(' ', '~')
+    text = lambda x: 'NaN' if x is None else repr(x) if isinstance(x, float) else str(x).replace(' ', '~')
     (out / 'house.txt').write_text(''.join(
         f'{scope} {k} {"L" if isinstance(v, list) else "S"} ' + ','.join(map(text, v if isinstance(v, list) else [v])) + '\n'
         for scope, d in parts for k, v in d.items() if k not in ('about', 'name')))

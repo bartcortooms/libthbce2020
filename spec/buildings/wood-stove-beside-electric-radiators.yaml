@@ -9,9 +9,9 @@ things:
   group:
     is: 'the rooms and the taps'
     part_of: building
-    with: [stove-generation, radiator-generation, water-generation]
+    with: [stove-generation, radiator-generation, water-generation, stove-network, radiator-network]
     words: []
-    runs: { emitter-shares-with-a-stove: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all }
+    runs: { emitter-shares-with-a-stove: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, demand-of-a-group-on-the-generators: all }
   stove-generation:
     is: 'the generation that is the stove'
     part_of: building
@@ -32,6 +32,50 @@ things:
     part_of: radiator-generation
     words: [heats-rooms, heater-without-a-tank]
     runs: { joule-generator: [heating] }
+  stove-network:
+    is: 'the fictitious network of the stove'
+    part_of: stove-generation
+    runs: { pipes-between-groups: all }
+  radiator-network:
+    is: 'the fictitious network of the electric radiators'
+    part_of: radiator-generation
+    runs: { pipes-between-groups: all }
+  stove-in-the-day-rooms:
+    is: 'the stove as the emitter of the day rooms, where it stands'
+    element: emitter
+    part_of: group
+    with: [stove-network]
+    words: [emitter-in-the-first-part, first-emitter-in-these-rooms]
+  stove-for-the-night-rooms:
+    is: 'the stove as the emitter of the night rooms, which its heat reaches'
+    element: emitter
+    part_of: group
+    with: [stove-network]
+    words: [emitter-in-the-second-part, first-emitter-in-these-rooms]
+  radiators-in-the-day-rooms:
+    is: 'the electric radiators in the day rooms'
+    element: emitter
+    part_of: group
+    with: [radiator-network]
+    words: [emitter-in-the-first-part, second-emitter-in-these-rooms]
+  radiators-in-the-night-rooms:
+    is: 'the electric radiators in the night rooms'
+    element: emitter
+    part_of: group
+    with: [radiator-network]
+    words: [emitter-in-the-second-part, second-emitter-in-these-rooms]
+  radiators-in-the-bathroom:
+    is: 'the electric radiator in the bathroom, alone there'
+    element: emitter
+    part_of: group
+    with: [radiator-network]
+    words: [emitter-in-the-bathrooms]
+  radiators-out-of-reach:
+    is: 'the electric radiators in the other rooms, which the heat of the stove does not reach, alone there'
+    element: emitter
+    part_of: group
+    with: [radiator-network]
+    words: [emitter-in-the-remaining-rooms]
   water-generation:
     is: 'the generation for hot water'
     part_of: building
@@ -85,11 +129,9 @@ expected:
   - { input: joule-generator@radiators/heating.Q_req, from: generation-control@radiator-generation/heating.Q_req, page: '677, 690' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@stove-generation.Q_cef_gen_1_50, generation-totals@radiator-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50, wood-stove@stove.Q_cef_1_40], zero: [generation-totals@stove-generation.Q_cef_gen_2_50, generation-totals@stove-generation.Q_cef_gen_3_50, generation-totals@radiator-generation.Q_cef_gen_2_50, generation-totals@radiator-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
   - { input: energy-by-use-and-kind@building/used.Q, from: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau, energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1375, 1376' }
-  - { input: generation-control@stove-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: '668, 588', because: 'stove and radiators each have a fictive network of their own; the file lists one result for both, take that of this generation' }
   - { input: generation-control@stove-generation/heating.Aut_ch, from: season-of-a-generation@stove-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@stove-generation.Aut_ch, from: season-of-a-generation@stove-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@stove-generation.Aut_fr, from: season-of-a-generation@stove-generation.Aut_fr, page: 554, because: '0, the group is not cooled' }
-  - { input: generation-control@radiator-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: '668, 588', because: 'stove and radiators each have a fictive network of their own; the file lists one result for both, take that of this generation' }
   - { input: generation-control@radiator-generation/heating.Aut_ch, from: season-of-a-generation@radiator-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@radiator-generation.Aut_ch, from: season-of-a-generation@radiator-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@radiator-generation.Aut_fr, from: season-of-a-generation@radiator-generation.Aut_fr, page: 554, because: '0, the group is not cooled' }
@@ -103,8 +145,6 @@ expected:
   - { input: generation-totals@stove-generation.Q_cef_3_50, from: nothing, page: 747, because: 'the stove makes no hot water' }
   - { input: generation-totals@stove-generation.phi_vc, from: [wood-stove@stove.phi_vc], page: 746, because: '0 by Eq. 1235' }
   - { input: generation-totals@stove-generation.id_relance_ch, from: temperature-of-a-generation@stove-generation.id_relance_ch, page: '670, 688' }
-  - { input: equivalent-emitter-of-a-group@group.Rat_s_ch, from: [emitter-shares-with-a-stove@group.Rat_s_A, emitter-shares-with-a-stove@group.Rat_s_B, emitter-shares-with-a-stove@group.Rat_s_SDB, emitter-shares-with-a-stove@group.Rat_s_hors], page: 534, because: 'the shares of parts A and B serve twice, for the stove and for the radiators' }
-  - { input: equivalent-emitter-of-a-group@group.Rat_t_ch, from: [emitter-shares-with-a-stove@group.Rat_t_poele_A, emitter-shares-with-a-stove@group.Rat_t_poele_B, emitter-shares-with-a-stove@group.Rat_t_autre_A, emitter-shares-with-a-stove@group.Rat_t_autre_B], page: 534, because: 'in the bathrooms and the other rooms the radiators give all the heat, 1 by convention' }
   - { input: generation-totals@water-generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: '688, 1163' }
   - { input: heat-of-several-heaters@stove-generation/heating.Q_fou, from: [wood-stove@stove.Q_fou], page: '673, 677' }
   - { input: heat-of-several-heaters@stove-generation/heating.Q_cef_50, from: [wood-stove@stove.Q_cef_1_50], page: 747 }
@@ -163,3 +203,42 @@ expected:
   - { input: heat-of-several-heaters@radiator-generation/heating.id_relance_ch, from: temperature-of-a-generation@radiator-generation.id_relance_ch, page: 670 }
   - { input: heat-of-several-heaters@radiator-generation/heating.Q_req_tot_ar, from: generation-control@radiator-generation/heating.Q_req_tot_ar, page: 677 }
   - { input: heat-of-several-heaters@radiator-generation/heating.Q_cef_engen, from: nothing, page: '670, 688', because: 'the fuel of the same heater' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_gr, from: [heating-and-cooling-need@stove-in-the-day-rooms.Q_sys_ch_em, heating-and-cooling-need@stove-for-the-night-rooms.Q_sys_ch_em, heating-and-cooling-need@radiators-in-the-day-rooms.Q_sys_ch_em, heating-and-cooling-need@radiators-in-the-night-rooms.Q_sys_ch_em, heating-and-cooling-need@radiators-in-the-bathroom.Q_sys_ch_em, heating-and-cooling-need@radiators-out-of-reach.Q_sys_ch_em], page: '585, 594', because: 'one element for each shared network: the sum over the emitters of the stove, then that over the radiators (Eqs. 872 and 893)' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: [pipes-between-groups@stove-network.Q_sys_ds_req_ch, pipes-between-groups@radiator-network.Q_sys_ds_req_ch], page: '593, 594' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: [pipes-between-groups@stove-network.Q_sys_ch, pipes-between-groups@radiator-network.Q_sys_ch], page: '607, 668' }
+  - { input: pipes-between-groups@stove-network.Q_sys_ch_ds, from: [heating-and-cooling-need@stove-in-the-day-rooms.Q_sys_ch_em, heating-and-cooling-need@stove-for-the-night-rooms.Q_sys_ch_em], page: '585, 593', because: 'a fictitious network passes on the heat of its own emitters (Eq. 872)' }
+  - { input: pipes-between-groups@stove-network.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@stove-in-the-day-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@stove-for-the-night-rooms.Rat_eff_ch], page: '520, 593', because: 'the sum over the emitters of this network' }
+  - { input: generation-control@stove-generation/heating.Q_sys, from: pipes-between-groups@stove-network.Q_sys_ch, page: '607, 656, 668', because: 'the only shared network of this generation' }
+  - { input: temperature-of-a-generation@stove-generation.Q_sys_ch, from: pipes-between-groups@stove-network.Q_sys_ch, page: '607, 672' }
+  - { input: temperature-of-a-generation@stove-generation.A_dess_ch, from: pipes-between-groups@stove-network.A_dess_ch, page: '593, 666' }
+  - { input: temperature-of-a-generation@stove-generation.i_relance, from: pipes-between-groups@stove-network.i_relance, page: '593, 670' }
+  - { input: temperature-of-a-generation@stove-generation.theta_i_aval_eq, from: pipes-between-groups@stove-network.theta_i_aval_eq, page: '595, 672' }
+  - { input: temperature-of-a-generation@stove-generation.theta_max_ch, from: nothing, zero: [pipes-between-groups@stove-network.theta_max_ch], page: '595, 664', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@stove-generation.theta_moy, from: nothing, zero: [pipes-between-groups@stove-network.theta_moy], page: '607, 672', because: 'exactly 0 for a fictitious network' }
+  - { input: pipes-between-groups@radiator-network.Q_sys_ch_ds, from: [heating-and-cooling-need@radiators-in-the-day-rooms.Q_sys_ch_em, heating-and-cooling-need@radiators-in-the-night-rooms.Q_sys_ch_em, heating-and-cooling-need@radiators-in-the-bathroom.Q_sys_ch_em, heating-and-cooling-need@radiators-out-of-reach.Q_sys_ch_em], page: '585, 593', because: 'a fictitious network passes on the heat of its own emitters (Eq. 872)' }
+  - { input: pipes-between-groups@radiator-network.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@radiators-in-the-day-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@radiators-in-the-night-rooms.Rat_eff_ch, equivalent-emitter-of-a-group@radiators-in-the-bathroom.Rat_eff_ch, equivalent-emitter-of-a-group@radiators-out-of-reach.Rat_eff_ch], page: '520, 593', because: 'the sum over the emitters of this network' }
+  - { input: generation-control@radiator-generation/heating.Q_sys, from: pipes-between-groups@radiator-network.Q_sys_ch, page: '607, 656, 668', because: 'the only shared network of this generation' }
+  - { input: temperature-of-a-generation@radiator-generation.Q_sys_ch, from: pipes-between-groups@radiator-network.Q_sys_ch, page: '607, 672' }
+  - { input: temperature-of-a-generation@radiator-generation.A_dess_ch, from: pipes-between-groups@radiator-network.A_dess_ch, page: '593, 666' }
+  - { input: temperature-of-a-generation@radiator-generation.i_relance, from: pipes-between-groups@radiator-network.i_relance, page: '593, 670' }
+  - { input: temperature-of-a-generation@radiator-generation.theta_i_aval_eq, from: pipes-between-groups@radiator-network.theta_i_aval_eq, page: '595, 672' }
+  - { input: temperature-of-a-generation@radiator-generation.theta_max_ch, from: nothing, zero: [pipes-between-groups@radiator-network.theta_max_ch], page: '595, 664', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@radiator-generation.theta_moy, from: nothing, zero: [pipes-between-groups@radiator-network.theta_moy], page: '607, 672', because: 'exactly 0 for a fictitious network' }
+  - { input: temperature-of-a-generation@water-generation.Q_sys_ch, from: nothing, page: 668, because: 'this generation has no network for heating' }
+  - { input: temperature-of-a-generation@water-generation.A_dess_ch, from: nothing, page: 666, because: 'this generation has no network for heating' }
+  - { input: temperature-of-a-generation@water-generation.i_relance, from: nothing, page: 670, because: 'this generation has no network for heating' }
+  - { input: temperature-of-a-generation@water-generation.theta_i_aval_eq, from: nothing, page: 672, because: 'this generation has no network for heating' }
+  - { input: temperature-of-a-generation@water-generation.theta_max_ch, from: nothing, page: 664, because: 'this generation has no network for heating' }
+  - { input: temperature-of-a-generation@water-generation.theta_moy, from: nothing, page: 672, because: 'this generation has no network for heating' }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_A, page: 534 }
+  - { input: equivalent-emitter-of-a-group@stove-in-the-day-rooms.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_poele_A, page: 534 }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_B, page: 534 }
+  - { input: equivalent-emitter-of-a-group@stove-for-the-night-rooms.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_poele_B, page: 534 }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-day-rooms.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_A, page: 534 }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-day-rooms.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_autre_A, page: 534 }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-night-rooms.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_B, page: 534 }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-night-rooms.Rat_t_ch, from: emitter-shares-with-a-stove@group.Rat_t_autre_B, page: 534 }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-bathroom.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_SDB, page: 534 }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-bathroom.Rat_t_ch, from: nothing, page: 534, because: '1, for it is alone in its rooms' }
+  - { input: equivalent-emitter-of-a-group@radiators-out-of-reach.Rat_s_ch, from: emitter-shares-with-a-stove@group.Rat_s_hors, page: '518, 534' }
+  - { input: equivalent-emitter-of-a-group@radiators-out-of-reach.Rat_t_ch, from: nothing, page: '518, 536', because: '1, for it is alone in its rooms' }

@@ -70,5 +70,10 @@ NAMED = {
     'refused-limit-of-the-water-too-low': {**WINTER, 'theta_max_av': '-51'},
     'refused-limit-of-the-water-too-high': {**WINTER, 'theta_max_av': '101'},
     'refused-negative-power-at-rest': {**WINTER, 'W_aux_0': '-1'},
-    'refused-no-power-for-the-compressor': {**WINTER, 'Pabs_pc': '40'},
+    'refused-no-power': {**WINTER, 'Pabs_pc': '0'},
+    'no-power-for-the-compressor': {**WINTER, 'Pabs_pc': '40'},
+    'hybrid-that-is-left-out': {**WINTER, 'Pabs_pc': '1', 'Pfou_pc_brut': '1.65'},
+    'hybrid-that-is-left-out-in-summer': {**SUMMER, 'Pabs_pc': '1', 'Pfou_pc_brut': '1.65'},
+    'hybrid-that-is-left-out-with-little-to-do': {**SUMMER, 'Pabs_pc': '1', 'Pfou_pc_brut': '1.65', 'Q_req': '1'},
+    'hybrid-between-two-cells': {**WINTER, 'Pabs_pc': '30', 'Pfou_pc_brut': '70'},
 }

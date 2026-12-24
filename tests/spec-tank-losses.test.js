@@ -10,6 +10,7 @@ const kelvin = value => celsiusToKelvin(celsius(value))
 const near = (got, wanted, name) => expect(Math.abs(got - wanted), name).toBeLessThanOrEqual(absolute * Math.max(1, Math.abs(wanted)))
 
 const OWNER = { tankId: 'tank', groupId: 'group', generationId: 'generation' }
+const OTHER_TANKS = ['solar-tank', 'other-tank']
 const STATUS = { certified: 'CERTIFIED', justified: 'JUSTIFIED' }
 
 function lossesOf (g) {
@@ -37,8 +38,8 @@ function lossesOf (g) {
 
 describe('the losses of an electric hot water tank', () => {
   // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
-  // It has no default for a tank without an electric element.
-  it.each(cases.filter(item => item.expect !== 'refused' && !item.readings && (item.given.position !== 'other-tank' || item.given.Statut_UA !== 'default')))('$id', ({ given, expect: wanted }) => {
+  // This part of it is for electric tanks. It has no default for a tank that the sun warms or for another tank without an electric element.
+  it.each(cases.filter(item => item.expect !== 'refused' && !item.readings && (!OTHER_TANKS.includes(item.given.position) || item.given.Statut_UA !== 'default')))('$id', ({ given, expect: wanted }) => {
     const { tank, plan } = lossesOf(given)
     const found = {
       V_z: tank.zoneVolume, UA_S_util: tank.effectiveLossCoefficient, phi_pertes: plan.standingLoss,
@@ -48,7 +49,7 @@ describe('the losses of an electric hot water tank', () => {
     for (const [name, value] of Object.entries(found)) if (name in wanted) near(value, wanted[name], name)
   })
 
-  it.each(cases.filter(item => item.expect === 'refused' && item.given.position !== 'other-tank'))('$id', ({ given }) => {
+  it.each(cases.filter(item => item.expect === 'refused' && !OTHER_TANKS.includes(item.given.position)))('$id', ({ given }) => {
     expect(() => lossesOf(given)).toThrow()
   })
 })

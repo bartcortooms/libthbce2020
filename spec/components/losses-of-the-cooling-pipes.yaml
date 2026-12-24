@@ -29,7 +29,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_sys_fr_em: { unit: Wh, per: emitter, from: cooling-need-with-drying.Q_sys_fr_tot_em, meaning: 'cold that the emitter asks of its pipes in this hour, zero or negative, with the cold that dries the air (Eq. 828, p. 529). Pass the same emitters as to temperatures-of-the-cooling-pipes. An empty list counts as no demand' }
+  Q_sys_fr_em: { unit: Wh, per: emitter, from: cooling-need-with-drying.Q_sys_fr_tot_em, only_with: emitter-on-this-network, meaning: 'cold that the emitter asks of its pipes in this hour, zero or negative, with the cold that dries the air (Eq. 828, p. 529). Pass the same emitters as to temperatures-of-the-cooling-pipes. An empty list counts as no demand' }
   theta_dep: { unit: degC, from: temperatures-of-the-cooling-pipes, meaning: temperature of the water that leaves for the emitters }
   theta_ret: { unit: degC, from: temperatures-of-the-cooling-pipes, meaning: temperature of the water that comes back }
   Mod_pertes: { unit: '1', from: temperatures-of-the-cooling-pipes, meaning: part of the hour in which the pipes are cold and take up heat }

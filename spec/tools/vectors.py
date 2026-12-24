@@ -1,6 +1,6 @@
 """Write the test cases of a component: python3 spec/tools/vectors.py component [count]
 Check that all test cases still follow from the components, in exact arithmetic and in ordinary floating-point numbers:
-python3 spec/tools/vectors.py --check [component ...]
+python3 spec/tools/vectors.py --check [component ...] [--jobs N]
 
 Cases from other origins are kept as they are, and so are calculated cases that follow an option that is not chosen.
 """
@@ -12,7 +12,7 @@ from fractions import Fraction
 import fast
 import samples
 from check import flat
-from thspec import ROOT, Component, SpecError, real
+from thspec import ROOT, Component, SpecError, jobs_in, real, side_by_side
 
 
 def number(value):
@@ -141,13 +141,17 @@ def on_file(component):
     return json.loads(path.read_text(encoding='utf8')) if path.exists() else {'cases': []}
 
 
+def differences(item):
+    component = Component.load(item)
+    return stale(component) + in_floats(component, on_file(component))
+
+
 if __name__ == '__main__':
     if '--check' in sys.argv:
-        bad = 0
-        wanted = [ROOT / 'components' / f'{name}.yaml' for name in sys.argv[1:] if name != '--check']
-        for item in wanted or sorted((ROOT / 'components').glob('*.yaml')):
-            component = Component.load(item)
-            found = stale(component) + in_floats(component, on_file(component))
+        words, bad = sys.argv[1:], 0
+        jobs = jobs_in(words)
+        wanted = [ROOT / 'components' / f'{name}.yaml' for name in words if name != '--check'] or sorted((ROOT / 'components').glob('*.yaml'))
+        for item, found in zip(wanted, side_by_side(differences, wanted, jobs)):
             bad += bool(found)
             print(f'{item.stem}: ' + ('ok' if not found else '; '.join(found[:10])))
         sys.exit(bool(bad))

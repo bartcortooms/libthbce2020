@@ -530,7 +530,7 @@ def main():
     spec, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     names = sorted(p.stem for p in (spec / 'components').glob('*.yaml'))
-    parts = {n: yaml.load((spec / 'components' / f'{n}.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader) for n in names}
+    parts = {n: yaml.load((spec / 'components' / f'{n}.yaml').read_text(encoding='utf8'), Loader=getattr(yaml, 'CBaseLoader', yaml.BaseLoader)) for n in names}
 
     def per(link):
         of, item = link.split('.')

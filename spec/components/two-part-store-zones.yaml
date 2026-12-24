@@ -1,0 +1,173 @@
+id: two-part-store-zones
+title: Temperatures of a hot water store in two parts
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.4.4, steps 1, 7 and 10 (pp. 1571, 1573 and 1574), with Eqs. 2919 and 2920 (p. 1567)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  A hot water store has a stock tank and, behind it, a strategic tank. Each has four zones, one above the other, each at one temperature. A draw moves the water up through both. The heat pump warms the bottom of both tanks, and a backup the third zone of the strategic one. Where a zone is then warmer than the one above it, the water mixes. This component does one step for both tanks.
+how_often: { is: hour }
+how_to_use: >
+  In each hour run it after every draw, then once in the run heat-pump and once in the run backup, both also if the heaters give nothing. two-part-store-draw describes the order of the whole hour.
+  What a run does not use is 0: V_p in the runs heat-pump and backup, the heat and the losses in the draws, and everything but Q_fou_app in the run backup.
+  Water never mixes from one tank to the other: they are joined only by what is drawn.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '383', page: 1552, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '383', page: 1552, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The losses are powers here' }
+
+inputs:
+  V_stock: { unit: L, from: two-part-store-losses, meaning: volume of each zone of the stock }
+  V_strat_1: { unit: L, from: two-part-store-losses, meaning: 'volume of zone 1 of the strategic tank, and of zone 2' }
+  V_strat_3: { unit: L, from: two-part-store-losses, meaning: 'volume of zone 3, and of zone 4' }
+  V_p: { unit: L, from: two-part-store-draw, run: same, serves: { two-part-store-draw: [draw-1, draw-next] }, meaning: water drawn in this run }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water from the mains, printed Teau. No effect without a draw' }
+  Q_fou_strat: { unit: Wh, from: two-part-store-heat-pump.Q_fou, run: strategic-tank, serves: { two-part-store-heat-pump.Q_fou: heat-pump }, meaning: 'heat of the heat pump for the strategic tank, printed Qfou_PAC_strat' }
+  Q_fou_stock: { unit: Wh, from: two-part-store-heat-pump.Q_fou, run: stock-tank, serves: { two-part-store-heat-pump.Q_fou: heat-pump }, meaning: 'the same for the stock, printed Qfou_PAC_stock' }
+  Q_fou_app: { unit: Wh, from: [joule-generator.Q_fou, combustion-boiler.Q_fou_ecs, cogeneration-unit.Q_fou_ecs], take: one, serves: { joule-generator.Q_fou: backup, combustion-boiler.Q_fou_ecs: backup, cogeneration-unit.Q_fou_ecs: backup }, only_with: { joule-generator.Q_fou: backup-heater, combustion-boiler.Q_fou_ecs: backup-heater, cogeneration-unit.Q_fou_ecs: backup-heater }, meaning: 'heat of the backup heater of the store, printed Qfou_app_strat' }
+  Pe_strat_1: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'heat lost by zone 1 of the strategic tank in this hour. It counts in the run heat-pump only. Pass 0 in all other runs' }
+  Pe_strat_2: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'the same for zone 2' }
+  Pe_strat_3: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'the same for zone 3' }
+  Pe_strat_4: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'the same for zone 4' }
+  Pe_stock_1: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'heat lost by zone 1 of the stock tank in this hour. It counts in the run heat-pump only. Pass 0 in all other runs' }
+  Pe_stock_2: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'the same for zone 2' }
+  Pe_stock_3: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'the same for zone 3' }
+  Pe_stock_4: { unit: W, from: two-part-store-losses, serves: { two-part-store-losses: heat-pump }, meaning: 'the same for zone 4' }
+
+runs:
+  draw-1: { page: 1571, meaning: 'the first draw, from the end of the hour before. The names of the runs are ours' }
+  draw-next: { page: 1571, meaning: 'every later draw, each from the results of the draw before' }
+  heat-pump: { page: 1573, meaning: 'step 7: the heat of the heat pump for both tanks, and all losses of the hour. It starts from the last draw' }
+  backup: { page: 1574, meaning: 'step 10, the last of the hour: the heat of the backup. It starts from the run heat-pump' }
+
+state:
+  theta_strat_1_before: { unit: degC, from: two-part-store-zones.theta_strat_1, run: backup, step: run, meaning: 'temperature of zone 1 of the strategic tank before this run. The link holds for the first draw of the hour. The other runs start from the run before, as runs says. The same holds for the next seven', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  theta_strat_2_before: { unit: degC, from: two-part-store-zones.theta_strat_2, run: backup, step: run, meaning: 'the same for zone 2', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  theta_strat_3_before: { unit: degC, from: two-part-store-zones.theta_strat_3, run: backup, step: run, meaning: 'the same for zone 3', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  theta_strat_4_before: { unit: degC, from: two-part-store-zones.theta_strat_4, run: backup, step: run, meaning: 'the same for zone 4', initial: { is: 55, because: 'Eq. 2920, p. 1567' } }
+  theta_stock_1_before: { unit: degC, from: two-part-store-zones.theta_stock_1, run: backup, step: run, meaning: 'the same for zone 1 of the stock tank', initial: { is: 55, because: 'Eq. 2919, p. 1567' } }
+  theta_stock_2_before: { unit: degC, from: two-part-store-zones.theta_stock_2, run: backup, step: run, meaning: 'the same for zone 2', initial: { is: 55, because: 'Eq. 2919, p. 1567' } }
+  theta_stock_3_before: { unit: degC, from: two-part-store-zones.theta_stock_3, run: backup, step: run, meaning: 'the same for zone 3', initial: { is: 55, because: 'Eq. 2919, p. 1567' } }
+  theta_stock_4_before: { unit: degC, from: two-part-store-zones.theta_stock_4, run: backup, step: run, meaning: 'the same for zone 4', initial: { is: 55, because: 'Eq. 2919, p. 1567' } }
+
+functions:
+  pushed_up:
+    of: { theta: degC, theta_below: degC, drawn: L, zone: L }
+    unit: degC
+    page: 1571
+    basis: 'The four formulas of step 1, written once'
+    is: (theta * (zone - drawn) + theta_below * drawn) / zone
+    meaning: 'temperature of a zone after a draw. The water drawn is replaced by as much from below, at its temperature before the draw. The name is ours'
+  melange_1:
+    of: { a: degC, b: degC, c: degC, d: degC, V: L, W: L }
+    unit: degC
+    basis: 'Eq. 1778, pp. 1094 and 1095, in closed form'
+    is: min(a, (a + b) / 2, (V * (a + b) + W * c) / (2 * V + W), (V * (a + b) + W * (c + d)) / (2 * V + 2 * W))
+    meaning: >
+      zone 1 after the mixing of a tank with the zones a, b, c and d from bottom to top, of which a and b have the volume V, and c and d the volume W. Wherever a zone is warmer than the one above it, the two mix, and with the next one too if the mixture is still warmer. That loop always ends at the nearest set of temperatures that rises from bottom to top and keeps the heat, whatever the order, and this is its known closed form. You may write the loop instead
+  melange_2: { of: { a: degC, b: degC, c: degC, d: degC, V: L, W: L }, unit: degC, basis: The same, is: 'max(min((a + b) / 2, (V * (a + b) + W * c) / (2 * V + W), (V * (a + b) + W * (c + d)) / (2 * V + 2 * W)), min(b, (V * b + W * c) / (V + W), (V * b + W * (c + d)) / (V + 2 * W)))', meaning: the same for zone 2 }
+  melange_3: { of: { a: degC, b: degC, c: degC, d: degC, V: L, W: L }, unit: degC, basis: The same, is: 'max(min((V * (a + b) + W * c) / (2 * V + W), (V * (a + b) + W * (c + d)) / (2 * V + 2 * W)), min((V * b + W * c) / (V + W), (V * b + W * (c + d)) / (V + 2 * W)), min(c, (c + d) / 2))', meaning: the same for zone 3 }
+  melange_4: { of: { a: degC, b: degC, c: degC, d: degC, V: L, W: L }, unit: degC, basis: The same, is: 'max((V * (a + b) + W * (c + d)) / (2 * V + 2 * W), (V * b + W * (c + d)) / (V + 2 * W), (c + d) / 2, d)', meaning: the same for zone 4 }
+
+equations:
+  theta_d_strat_1: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_strat_1_before, theta_stock_4_before, V_p, V_strat_1)', meaning: 'zone 1 of the strategic tank after the draw. Water from the top of the stock enters here' }
+  theta_d_strat_2: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_strat_2_before, theta_strat_1_before, V_p, V_strat_1)', meaning: 'zone 2 of the strategic tank after the draw' }
+  theta_d_strat_3: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_strat_3_before, theta_strat_2_before, V_p, V_strat_3)', meaning: 'zone 3 of the strategic tank after the draw' }
+  theta_d_strat_4: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_strat_4_before, theta_strat_3_before, V_p, V_strat_3)', meaning: 'zone 4 of the strategic tank after the draw' }
+  theta_d_stock_1: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_stock_1_before, theta_cw, V_p, V_stock)', meaning: 'zone 1 of the stock tank after the draw. Cold water enters here' }
+  theta_d_stock_2: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_stock_2_before, theta_stock_1_before, V_p, V_stock)', meaning: 'zone 2 of the stock tank after the draw' }
+  theta_d_stock_3: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_stock_3_before, theta_stock_2_before, V_p, V_stock)', meaning: 'zone 3 of the stock tank after the draw' }
+  theta_d_stock_4: { unit: degC, page: 1571, basis: 'Flowchart, step 1', is: 'pushed_up(theta_stock_4_before, theta_stock_3_before, V_p, V_stock)', meaning: 'zone 4 of the stock tank after the draw' }
+  theta_h_strat_1: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_strat_1 + (Q_fou_strat - Pe_strat_1 * one_hour) / (rho_w * c_w * V_strat_1), meaning: 'zone 1 of the strategic tank after the heat and the losses. The heat pump gives its heat here' }
+  theta_h_strat_2: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_strat_2 - Pe_strat_2 * one_hour / (rho_w * c_w * V_strat_1), meaning: 'zone 2 of the strategic tank after the heat and the losses' }
+  theta_h_strat_3: { unit: degC, page: '1573, 1574', basis: 'Flowcharts, steps 7 and 10', is: theta_d_strat_3 + (Q_fou_app - Pe_strat_3 * one_hour) / (rho_w * c_w * V_strat_3), meaning: 'zone 3 of the strategic tank after the heat and the losses. The backup gives its heat here, in a run of its own' }
+  theta_h_strat_4: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_strat_4 - Pe_strat_4 * one_hour / (rho_w * c_w * V_strat_3), meaning: 'zone 4 of the strategic tank after the heat and the losses' }
+  theta_h_stock_1: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_stock_1 + (Q_fou_stock - Pe_stock_1 * one_hour) / (rho_w * c_w * V_stock), meaning: 'zone 1 of the stock tank after the heat and the losses. The heat pump gives its heat here' }
+  theta_h_stock_2: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_stock_2 - Pe_stock_2 * one_hour / (rho_w * c_w * V_stock), meaning: 'zone 2 of the stock tank after the heat and the losses' }
+  theta_h_stock_3: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_stock_3 - Pe_stock_3 * one_hour / (rho_w * c_w * V_stock), meaning: 'zone 3 of the stock tank after the heat and the losses' }
+  theta_h_stock_4: { unit: degC, page: 1573, basis: 'Flowchart, step 7', is: theta_d_stock_4 - Pe_stock_4 * one_hour / (rho_w * c_w * V_stock), meaning: 'zone 4 of the stock tank after the heat and the losses' }
+  theta_strat_1: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_1(theta_h_strat_1, theta_h_strat_2, theta_h_strat_3, theta_h_strat_4, V_strat_1, V_strat_3)', meaning: 'zone 1 of the strategic tank at the end of this run, after the mixing' }
+  theta_strat_2: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_2(theta_h_strat_1, theta_h_strat_2, theta_h_strat_3, theta_h_strat_4, V_strat_1, V_strat_3)', meaning: 'zone 2 of the strategic tank at the end of this run, after the mixing' }
+  theta_strat_3: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_3(theta_h_strat_1, theta_h_strat_2, theta_h_strat_3, theta_h_strat_4, V_strat_1, V_strat_3)', meaning: 'zone 3 of the strategic tank at the end of this run, after the mixing' }
+  theta_strat_4: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_4(theta_h_strat_1, theta_h_strat_2, theta_h_strat_3, theta_h_strat_4, V_strat_1, V_strat_3)', meaning: 'zone 4 of the strategic tank at the end of this run, after the mixing' }
+  theta_stock_1: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_1(theta_h_stock_1, theta_h_stock_2, theta_h_stock_3, theta_h_stock_4, V_stock, V_stock)', meaning: 'zone 1 of the stock tank at the end of this run, after the mixing' }
+  theta_stock_2: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_2(theta_h_stock_1, theta_h_stock_2, theta_h_stock_3, theta_h_stock_4, V_stock, V_stock)', meaning: 'zone 2 of the stock tank at the end of this run, after the mixing' }
+  theta_stock_3: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_3(theta_h_stock_1, theta_h_stock_2, theta_h_stock_3, theta_h_stock_4, V_stock, V_stock)', meaning: 'zone 3 of the stock tank at the end of this run, after the mixing' }
+  theta_stock_4: { unit: degC, basis: 'The procedure Calcul_melange_zones of steps 1, 7 and 10, which the sheet does not describe. See the reading mixing', page: '1571, 1573, 1574', is: 'melange_4(theta_h_stock_1, theta_h_stock_2, theta_h_stock_3, theta_h_stock_4, V_stock, V_stock)', meaning: 'zone 4 of the stock tank at the end of this run, after the mixing' }
+
+outputs: [theta_strat_1, theta_strat_2, theta_strat_3, theta_strat_4, theta_stock_1, theta_stock_2, theta_stock_3, theta_stock_4]
+
+readings:
+  mixing:
+    kind: gap
+    question: What does the procedure that mixes the zones do?
+    where: 'Calcul_melange_zones in steps 1, 7 and 10, pp. 1571, 1573 and 1574'
+    options:
+      as-an-ordinary-tank:
+        says: 'What Eq. 1778 does for an ordinary tank, in each of the two tanks apart, with the volumes of their zones.'
+      over-both-tanks:
+        says: 'The same over all eight zones. A stock warmer than the bottom of the strategic tank would then mix with it.'
+        effect: not-calculated
+    chosen: as-an-ordinary-tank
+    because: >
+      The sheet calls the procedure and never describes it. Sheet 9.9 has it for a tank, weighted by the volumes (Eq. 1778, pp. 1094 and 1095), and p. 1543 says that the steps follow those for an ordinary tank with a backup. The two tanks have their own connections, and step 1 joins them only by the water drawn. Step 10 gives back the temperatures of the strategic tank alone.
+    status: No official answer known.
+  no-highest-temperature:
+    kind: gap
+    question: Is there a highest temperature for the water in the store?
+    where: 'Steps 1, 7 and 10, against Eq. 1779, p. 1095'
+    options:
+      none:
+        says: 'No. The sheet has none.'
+      as-an-ordinary-tank:
+        says: 'Yes, a value of the project, as Eq. 1779 has for an ordinary tank.'
+        effect: not-calculated
+    chosen: none
+    because: 'No table of the sheet lists such a temperature. The heat pump and the backup never give more than what brings the tank to 55 °C, so only in a room warmer than that could it matter.'
+    status: No official answer known.
+
+domain:
+  - { require: V_stock > 0 and V_strat_1 > 0 and V_strat_3 > 0, because: a zone holds water }
+  - { require: V_p >= 0 and V_p <= V_stock and V_p <= V_strat_1 and V_p <= V_strat_3, because: 'a draw takes at most the smallest zone (Table 383, p. 1551)' }
+  - { require: Q_fou_strat >= 0 and Q_fou_stock >= 0 and Q_fou_app >= 0, because: the heaters only give heat }
+  - { require: V_p == 0 or (Q_fou_strat == 0 and Q_fou_stock == 0 and Q_fou_app == 0), because: a run is a draw or the heating. Never both }
+  - { require: Q_fou_app == 0 or (Q_fou_strat == 0 and Q_fou_stock == 0), because: 'the backup works after the heat pump, in a run of its own (p. 1574)' }
+
+properties:
+  - name: the strategic tank keeps the heat that enters and does not leave
+    zero: >
+      rho_w * c_w * (V_strat_1 * (theta_strat_1 + theta_strat_2 - theta_strat_1_before - theta_strat_2_before) + V_strat_3 * (theta_strat_3 + theta_strat_4 - theta_strat_3_before - theta_strat_4_before) - V_p * (theta_stock_4_before - theta_strat_4_before))
+      - Q_fou_strat - Q_fou_app + (Pe_strat_1 + Pe_strat_2 + Pe_strat_3 + Pe_strat_4) * one_hour
+  - name: and so does the stock
+    zero: >
+      rho_w * c_w * (V_stock * (theta_stock_1 + theta_stock_2 + theta_stock_3 + theta_stock_4 - theta_stock_1_before - theta_stock_2_before - theta_stock_3_before - theta_stock_4_before) - V_p * (theta_cw - theta_stock_4_before))
+      - Q_fou_stock + (Pe_stock_1 + Pe_stock_2 + Pe_stock_3 + Pe_stock_4) * one_hour
+  - name: at the end no zone is warmer than the one above it
+    true: theta_strat_1 <= theta_strat_2 and theta_strat_2 <= theta_strat_3 and theta_strat_3 <= theta_strat_4 and theta_stock_1 <= theta_stock_2 and theta_stock_2 <= theta_stock_3 and theta_stock_3 <= theta_stock_4
+  - name: mixing moves heat only upwards
+    true: theta_strat_4 >= theta_h_strat_4 and theta_strat_3 + theta_strat_4 >= theta_h_strat_3 + theta_h_strat_4 and theta_strat_1 <= theta_h_strat_1 and theta_stock_4 >= theta_h_stock_4 and theta_stock_3 + theta_stock_4 >= theta_h_stock_3 + theta_h_stock_4 and theta_stock_1 <= theta_h_stock_1
+  - name: where heat moves up in the strategic tank, the two zones end at the same temperature
+    true: (theta_strat_1 == theta_h_strat_1 or theta_strat_1 == theta_strat_2) and (theta_strat_3 + theta_strat_4 == theta_h_strat_3 + theta_h_strat_4 or theta_strat_2 == theta_strat_3) and (theta_strat_4 == theta_h_strat_4 or theta_strat_3 == theta_strat_4)
+  - name: and in the stock
+    true: (theta_stock_1 == theta_h_stock_1 or theta_stock_1 == theta_stock_2) and (theta_stock_3 + theta_stock_4 == theta_h_stock_3 + theta_h_stock_4 or theta_stock_2 == theta_stock_3) and (theta_stock_4 == theta_h_stock_4 or theta_stock_3 == theta_stock_4)
+  - name: a draw of a whole small zone brings the zone below to the top
+    when: V_p == V_strat_3
+    true: theta_d_strat_4 == theta_strat_3_before
+  - name: a draw gives no zone a temperature that no water had
+    when: V_p > 0 and Pe_strat_1 == 0 and Pe_strat_2 == 0 and Pe_strat_3 == 0 and Pe_strat_4 == 0
+    true: theta_strat_1 >= min(theta_stock_4_before, theta_strat_1_before, theta_strat_2_before, theta_strat_3_before, theta_strat_4_before) and theta_strat_4 <= max(theta_stock_4_before, theta_strat_1_before, theta_strat_2_before, theta_strat_3_before, theta_strat_4_before)
+  - name: only differences of temperature matter
+    shift: { by: '5', of: [theta_strat_1_before, theta_strat_2_before, theta_strat_3_before, theta_strat_4_before, theta_stock_1_before, theta_stock_2_before, theta_stock_3_before, theta_stock_4_before, theta_cw] }
+  - name: twice the store with twice the draw, heat and losses has the same temperatures
+    scale: { by: '2', of: [V_stock, V_strat_1, V_strat_3, V_p, Q_fou_strat, Q_fou_stock, Q_fou_app, Pe_strat_1, Pe_strat_2, Pe_strat_3, Pe_strat_4, Pe_stock_1, Pe_stock_2, Pe_stock_3, Pe_stock_4] }
+  - name: more heat never cools a zone
+    when: V_p == 0 and Q_fou_app == 0
+    rises: { by: '500', of: [Q_fou_strat, Q_fou_stock] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed
