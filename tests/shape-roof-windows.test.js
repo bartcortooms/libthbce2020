@@ -85,6 +85,19 @@ describe('windows in the slopes of a heated gable', () => {
     expect(facingSouth.dh.value).toBeGreaterThan(facingNorth.dh.value)
   })
 
+  it('have exactly the tilt of their slope in a house of any size and pitch, so that Cep is calculated', async () => {
+    const outlineOf = (w, d) => [[0, 0], [w, 0], [w, d], [0, d]].map(([xM, yM]) => ({ xM, yM }))
+    for (const [w, d] of [[12, 9], [10, 8], [8.7, 6.7], [11.3, 7.9]]) for (const pitchDegrees of [33, 40, 45, 52.5]) {
+      const described = shape([{ ...north, upM: 0.5 }], { outline: outlineOf(w, d) })
+      described.roof.pitchDegrees = pitchDegrees
+      Object.assign(described.levels[1], { openings: [], habitableM2: 1 })
+      const { roofs, windows } = declared(described)
+      expect([...roofs.map(({ inclination }) => inclination), windows.find(({ name }) => name === 'r1').inclination]).toEqual([pitchDegrees, pitchDegrees, pitchDegrees])
+    }
+    const { cep } = await simulate(compileShape(shaped(shape([north], { outline: outlineOf(12, 9) })), climate))
+    expect(cep.value).toBeGreaterThan(0)
+  })
+
   it('stand beside a neighbour against a gable, with the junctions of the shared wall', async () => {
     const joined = windows => {
       const described = shape(windows)

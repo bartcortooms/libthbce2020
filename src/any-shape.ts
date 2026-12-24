@@ -994,9 +994,12 @@ const bearings = { S: 0, W: 90, N: 180, E: 270 }
 
 /** The slopes turn with the house. Each is net of its windows, like a wall. */
 function placeSlopes({ building }: StudyDeclaration, { rotationClockwiseDegrees }: HouseShape, { bays }: Dimensions) {
+  const pitch = bays.find(({ pitchDegrees }) => pitchDegrees !== undefined)?.pitchDegrees
   for (const [i, roof] of building.envelope.roofs.entries()) {
     const bearing = bearings[roof.orientation as keyof typeof bearings] + rotationClockwiseDegrees
     roof.orientation = annexAzimuthToOrientation(bearing % 360) as typeof roof.orientation
+    // The compact route finds the pitch back from the height of the ridge, to the last bit or nearly. A window has the declared one.
+    if (pitch !== undefined) roof.inclination = pitch as typeof roof.inclination
     const windowsM2 = sum(bays.filter(bay => bay.pitchDegrees !== undefined && bay.orientation === roof.orientation).map(bay => bay.areaM2))
     if (!windowsM2) continue
     const area = roof.area - windowsM2
