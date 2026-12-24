@@ -239,6 +239,8 @@ python3 spec/tools/join.py boiler-with-one-tank-for-both-services --sources    #
 
 A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, whenever that was. An input with `step: run` takes it from an earlier run too. It has an `initial` if there can be none.
 
+**With `step: day` the result of the day before counts,** the one made on UTC day j − 1. If the source has already run today, its new result is not meant. [`joins.json`](year/joins.json) has a small case where that matters.
+
 **With `step: run` the last run counts, whatever its name.** `run` beside it names only one such run, mostly the one that closes the hour before. So tank-zones starts its run draw-2 from draw-1, and draw-1 from `heating` of the hour before, although every link there says `run: heating`. It must be a run for the same thing: the same tank. If `heating` of the hour before is taken for every run, the water drawn is lost, and nothing stops.
 
 `initial: { is: 50, because: note on p. 1092 }` gives the value in the first step. `is` is a number, a word of `one_of`, or a name such as `theta_i_first`, which your caller supplies. The same name in two components is the same value. `[]` is an empty list.

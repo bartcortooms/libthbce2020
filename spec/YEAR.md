@@ -404,9 +404,9 @@ A summer year of a house with pipes and a tank, as for the `DH` above, adds the 
 
 A name can stand in several places: in a link, in the file of a home and in `house.json`. **Ours:** the first of these places that has a value counts, for every input and state, in every year. No file has a rule of its own.
 
-1. **[`given.json`](year/given.json),** if an entry names this component, this input, this run and this year.
+1. **[`given.json`](year/given.json),** if an entry names this component, this input, this run and this year. Its last list, `in_place_of_a_component`, is easy to miss. It has the results of components that do not run, such as the season before 9 h on day 1.
 2. **A link that holds:** its source is calculated in this home, `serves` names the run and the words of `only_with` are true ([FORMAT.md](FORMAT.md#links)). **What belongs comes first:** sources, and elements of a list or sum, whose word is not true are taken away, and only then does `take` choose among the rest. In the first step a state has no earlier result, and the next places count.
-3. **A value under the name of this component,** in the files with equipment. The part for the thing (`heating`, `hot-water`, `second`, `cooling`) comes before that of the group in `flats`, and that before `house`. `second` and `cooling` fall back on `heating`. Within a part the file of the home comes before `house-cep.json`. `not_there` is no place of its own: `not_there: house` belongs to `house`.
+3. **A value under the name of this component,** in the files with equipment. The part for the thing (`heating`, `hot-water`, `second`, `cooling`) comes before that of the group in `flats`, and that before `house`. `second` and `cooling` fall back on `heating`. The part of the heater, `heat-pump` in the years with a heat pump on the tank and `element` in all others, belongs to the thing `hot-water` and comes before the part `hot-water`. Within a part the file of the home comes before `house-cep.json`. `not_there` is no place of its own: `not_there: house` belongs to `house`.
 4. **A value of the wall, thermal bridge or window itself,** then of `every_wall`, `every_bridge` or `every_window`. Likewise the `plane` of collectors or panels, and in `flats` the `house` of the group.
 5. **The timetables and the weather** of the hour.
 6. **`initial`,** in the first step of a state.
@@ -444,7 +444,7 @@ python3 spec/tools/order.py                                      # against the l
 python3 spec/tools/order.py --year buffer --hour 2 --sources     # one hour written out, and where each link goes. Hour 0 is before the year, 8761 its end
 ```
 
-`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew. Three buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
+`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew: [A new building](#a-new-building) says how. Three buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
 
 ## Comparing the years of energy use and summer comfort
 
@@ -477,6 +477,69 @@ Not shown: one invented house in one invented year. No published Cep or DH has b
 | `cooling-season-in-summer-comfort` of season-of-the-day: `never` | DH +9 |
 | `same-as-the-comfort-indicators` of summer-comfort-limit: `sheet-4-5` | DH −282 |
 
+## A new building
+
+The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. That tests the way and the fit of the parts. It does not test a reading.
+
+**1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. For one tank that serves two purposes `buffer` is the nearest.
+
+**2. List the things and their words.** A thing is a generation, a tank, a heater. `arrangements.yaml` says what each word means, and [FORMAT.md](FORMAT.md#buildings-on-paper) says of which thing it is asked. Some words count for one service only: a tank with one heater is `in-a-cascade` for the heating and `not-in-a-cascade` for the hot water.
+
+**3. List the calculations.** One line for each component, thing and run. Some run once for the heating and once for the hot water, such as generation-control. Others run once for both, such as generation-totals. `runs` and `how_to_use` say so.
+
+**4. Put them in order.** `how_to_use` gives the order inside a group of components, such as a tank. Between groups the links decide: a link without `step` needs a source higher up. For a tank with one heater, in every hour:
+
+1. what the rooms and taps ask, with the losses of the pipes;
+2. generation-control for each service, temperature-of-a-generation, and the losses of the tank;
+3. each draw: tank-draw, then tank-zones, and only then the next draw. First those for hot water, then those for the rooms;
+4. the thermostat, the exchanger and the heater;
+5. tank-zones with the run `heating`, then tank-totals;
+6. generation-totals, recovered-losses, and the energy of the building.
+
+At the end of the year come the yearly sums and the Cep.
+
+**5. Resolve what comes too late.** Sometimes two components need each other. Then one of these holds, and the text says which:
+
+- The input has a `step`. It takes an earlier result, and there is no problem.
+- A component runs twice in the hour. In the first pass the missing input has a given value. With one tank for both services heat-of-several-heaters does this: `Q_fou`, `Q_cef_50` and `Q_cef_engen` are 0 at first.
+
+Do not take a value of the hour before because it is at hand. Nothing would stop.
+
+**6. List the source of every input,** before you calculate an hour. Each has a link that holds, a value in the data, or a rule. What is left needs a rule in `given`. For the boiler these were:
+
+- 0 for what was drawn before the first draw, for hot water and for the rooms;
+- the temperatures of the tank before a later draw, which are those after the draw before it;
+- the values of a first pass, as above;
+- lists in the order of their words, such as the fuels of `Q_cef_gen_gr`;
+- sums over the year, for the Cep.
+
+**7. Read `how_to_use` of each component once more, for rules that no input shows.** In an hour in which a restart does not count, the boiler's tank gets a `Q_req_CH` of 0. This belongs in tank-draw and in tank-totals. No list of sources shows that this rule is missing.
+
+**8. Calculate the year and compare the heat.** For each tank, what goes in is what goes out plus the losses. What is given is what is asked, or the text says why not. These planted mistakes in the boiler show what that finds. The right Cep is 82.90:
+
+| Mistake | Cep | Heat that the balance of the tank misses |
+| --- | --- | --- |
+| tank-zones starts every draw from the hour before | 26.72 | 5935 kWh |
+| tank-draw reads the zones of the hour before | 80.37 | 272 kWh |
+| The rule for the restart is missing in tank-totals | 82.59 | 2904 kWh |
+| The rule for the restart is missing everywhere | 80.45 | **None** |
+
+**What helps.** Three programs do a part of this. They need the building as data ([FORMAT.md](FORMAT.md#buildings-with-data)), but you can calculate with a program of your own.
+
+```sh
+python3 spec/tools/follow.py NAME            # steps 2 and 3, from buildings/NAME.yaml alone: a source that is missing or there twice
+python3 spec/tools/join.py NAME --sources    # steps 4 to 6, with year/buildings/NAME.yaml: no value, a source that comes too late, a list without names
+python3 spec/tools/join.py NAME --write      # step 8: calculates the year and writes it
+```
+
+A quick way to the rules of step 6: leave `given` empty and run `join.py NAME --sources`. For the boiler it then names 30 inputs. It does not name the 0 before the first draw, because the start value of the state stands in, and it does not name the restart. `order.py` checks the known years only.
+
+**Three small cases test the joining itself:** [`joins.json`](year/joins.json). They need no year. Each shows from which earlier result an input comes, and what a wrong guess gives: a second draw in one hour, the hours after the end of the year, and a permission of the day before.
+
+```sh
+python3 -m unittest discover -s spec/tools -p test_joins.py
+```
+
 ## What a builder still has to decide
 
 No field of the components says this. For the invented house this page or the data do.
@@ -484,7 +547,7 @@ No field of the components says this. For the invented house this page or the da
 - **The order** of the components within an hour, and that all states are replaced together at its end. For the known years [`order.yaml`](year/order.yaml) has it.
 - **Which components a project has,** which words of `arrangements.yaml` are true of it, and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.
 - **Inputs that no source serves in this run,** what each element of a list stands for, lists that count, and first values that have only a name. [`given.json`](year/given.json) has every one of them for this house. `tools/rust/run.sh` checks that the Rust program gives these and no others.
-- **The end of the year** for what looks ahead.
+- **The end of the year** for what looks ahead. Here hour 1 follows hour 8760. [`joins.json`](year/joins.json) has a case for it.
 - **Which DH belongs to the Cep:** that of the same house.
 
 ### Rounding
@@ -495,7 +558,7 @@ In exact arithmetic none of these rules would be needed. The limit of 1e-9 is **
 | --- | --- | --- |
 | The sums `MG_dh_ch`, `MG_dh_fr`, `MG_bch` and `MG_bfr` of season-running-sums | Between −1e-9 and 0 they become 0, also for the next day. A lower one is an error, not rounding | At 9 h, before season-of-the-day |
 | `Q_w_sto_unit_report` of tank-draw | Within 1e-9 Wh of 0, on either side, it becomes 0 | After every draw, also those for the rooms, so also before the next hour |
-| `Q_fou_ECS` of tank-totals, and `Q_rep_ch`, which is `Q_req_tot_ar` less `Q_fou` | The same | At the end of the hour |
+| `Q_fou_ECS` and `Q_fou_CH` of tank-totals, `Q_fou_tot` and `Q_rep` of heat-of-several-heaters, and `Q_rep_ch`, which is `Q_req_tot_ar` less `Q_fou` | The same | At the end of the hour |
 | `theta_b1` to `theta_b4` of tank-zones | Within 1e-9 °C of the setpoint of the tank (`theta_c_base`, or `theta_c_ap` if the sun is the main heater. 55 °C in the known homes) they take its value | After the run `heating`, all four zones. Not after a draw |
 
 The last one matters. A tank that was heated completely stands exactly at the limit of the thermostat, and floating-point numbers can put it a trace below. Without the rule the heater starts an hour earlier or later: an earlier version of these years then had a Cep 0.016 lower in run `element` and 0.012 lower in run `heat-pump`.

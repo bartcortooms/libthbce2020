@@ -321,4 +321,4 @@ exceptions:
 optional:
   - components: running-season-of-a-group
     years: [bbio]
-    because: 'It gives the season of the group itself (Aut_ch_eff is Aut_ch_pro), because the Bbio has no generation'
+    because: 'It gives the season of the group itself (Aut_ch_eff is Aut_ch_pro), because the Bbio has no generation. If you leave it out, take Aut_ch_pro where a link asks for Aut_ch_eff, as season-running-sums does'
