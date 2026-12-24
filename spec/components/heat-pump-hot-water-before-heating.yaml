@@ -120,7 +120,10 @@ readings:
         effect: not-calculated
     chosen: compressor-alone
     because: >
-      Eq. 1300 (p. 816) gives the power of the compressor at full load, and Eq. 1301 multiplies it by the load. Page 817 says that partial load has no effect here, so there is no cost of starts. The other ways of working leave the power at rest out of Eq. 1333 too. The difference is small: with 40 W at rest, at most 40 W for each machine.
+      Eq. 1300 (p. 816) gives the power of the compressor at full load, and Eq. 1301 multiplies it by the load. Page 817 says that partial load has no
+      effect here, so there is no cost of starts. The other ways of working leave the power at rest out of Eq. 1333 too. The difference is small: with 40 W
+      at rest, at most 40 W for each machine. Page 809 says outright that hot water is calculated without the corrections for part load, and that Deq and
+      Dfou0 are not defined for it. So Eq. 1302 cannot be applied.
     status: No official answer known.
   full-power-below-the-power-at-rest:
     kind: error
@@ -153,7 +156,7 @@ readings:
       is open only for the heat from the source (Eq. 1333, p. 820).
     status: Shown from the equation. No official answer known.
   time-that-hot-water-takes:
-    kind: gap
+    kind: wording
     question: Which part of the hour is gone for the heating?
     where: R_fonct,ecs and Rat_Fonct_ECS on pp. 753 and 813, which have no equation, with R_puis_dispo on p. 749
     options:
@@ -163,8 +166,11 @@ readings:
         says: The text does not say. The heating of this hour cannot be calculated.
         effect: not-calculated
     chosen: the-load
-    because: Hot water is made at full power (p. 817), so the load is the time. Figure 139 (p. 818) draws the time of the hot water in the hour, with the heating after it, and p. 811 describes the load for hot water in the same way.
-    status: No official answer known. The figure agrees with the choice.
+    because: >
+      Hot water is made at full power (p. 817), so the load is the time. Figure 139 (p. 818) draws the time of the hot water in the hour, with the heating
+      after it, and p. 811 describes the load for hot water in the same way. Page 1747 prints Rfonct_ECS = LR, and p. 1558 Rpuis_dispo = 1 − LR. Both stand
+      in the sheet of one product, and the quantities are those of sheet 8.23.
+    status: 'Pages 1558 and 1747 settle it.'
   second-result:
     kind: contradiction
     question: Does W_aux_pro hold the power at rest of the whole hour, and is it added to the electricity?

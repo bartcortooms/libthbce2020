@@ -306,7 +306,9 @@ readings:
         says: Halfway between the humidity at the start and at the end of the hour. Not calculated here.
         effect: not-calculated
     chosen: not-given
-    because: No equation of the sheet gives or uses it. The mean of Eq. 835 is another one. It counts only the time of the drying, and is 0 without drying.
+    because: >
+      No equation of the sheet gives or uses it. The mean of Eq. 835 is another one. It counts only the time of the drying, and is 0 without drying. Sheet
+      6.3 does ask for it (p. 388). A caller of that part of the sheet needs one of the other two options.
     status: No official answer known. No result here depends on it.
   which-share:
     kind: wording

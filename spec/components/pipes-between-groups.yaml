@@ -213,7 +213,7 @@ readings:
     in_2012: The same equations (Eqs. 965 and 967, p. 580, and Eq. 976, p. 583).
     status: 'Eqs. 903 and 907 and p. 602 settle it.'
   restart-of-cooling:
-    kind: gap
+    kind: wording
     question: Does a restart of cooling count as a restart for a heating network?
     where: Eq. 888, p. 593, with Eq. 848, p. 561, and Eq. 1005, p. 670
     options:
@@ -228,7 +228,7 @@ readings:
       Eq. 848 gives one mark for heating and cooling, and the sheets pass it on unchanged. Eq. 1005 chooses the heating networks but not the kind of restart. In an hour in which cooling restarts, a heating network rarely asks for heat, and without demand the
       temperature has no use. The input decides, so no formula changes.
     in_2012: The same equations (Eq. 951, p. 577, and Eq. 1052, p. 649).
-    status: No official answer known.
+    status: 'Eqs. 848 and 888 settle it: a group has one mark for both.'
 
 domain:
   - { require: Q_sys_ch_ds >= 0, per: ds, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }

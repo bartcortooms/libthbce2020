@@ -153,7 +153,7 @@ readings:
     in_2012: Table 39, p. 250, also counts the hour from 1 to 24, and p. 41 has the same sentence as p. 31.
     status: No official answer known. No effect unless the day ends at 24.
   a-day-past-midnight:
-    kind: gap
+    kind: wording
     question: What if the day ends before it starts, for example from 7 to 1 h?
     where: Eq. 182, p. 191
     options:
@@ -167,7 +167,7 @@ readings:
     because: >
       The condition is printed without an exception. The result is hardly what such a project wants, and no page forbids these times. A program should warn of them.
     in_2012: Page 262 prints the same condition.
-    status: No official answer known.
+    status: 'Eq. 182 settles it as printed.'
   own-table:
     kind: contradiction
     question: Is the table of the automatic control conventional, or does the project give it?
@@ -317,10 +317,10 @@ readings:
         in: caller
     chosen: cool
     because: >
-      The pages are silent. If the year starts in season 3, both columns of Figures 44 and 45 are equal, so the choice has an effect only if the
-      temperature stays between the limits from the first hour until the season changes. If it starts in season 4, heating with cooling allowed, the row between seasons applies, and
-      the choice has an effect from the first bright hour until the temperature passes a limit. Both options are a matter for the caller and
-      change no formula here.
+      The pages are silent. If the year starts in season 3, both columns of Figures 44 and 45 are equal, so the choice has an effect only if the temperature
+      stays between the limits from the first hour until the season changes. If it starts in season 4, heating with cooling allowed, the row between seasons
+      applies, and the choice has an effect from the first bright hour until the temperature passes a limit. Both options are a matter for the caller and
+      change no formula here. For another state of the shutters p. 187 takes a value of 0 on the first day of the year.
     in_2012: Page 264 says nothing either.
     status: No official answer known.
 

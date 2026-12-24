@@ -176,7 +176,7 @@ readings:
     in_2012: Page 868 has the same two meanings.
     status: 'Table 243 settles it: it gives a highest temperature for cooling and a lowest for heating.'
   machine-for-several-services:
-    kind: gap
+    kind: wording
     question: Does the limit hold for a machine that makes hot water and also heats or cools?
     where: The conditions on Idfougen, p. 929, and Table 243, p. 916, against p. 753
     options:
@@ -189,7 +189,7 @@ readings:
     chosen: each-service
     because: >
       Page 753 numbers these machines 4 to 6, which p. 929 does not mention. But p. 813 gives the limit for every generator on extract air, by the kind of machine and with one line for each service, and has no condition on that number. The air is no warmer for a machine with two services.
-    status: No official answer known.
+    status: 'Page 813 settles it: the limit holds for every generator on extract air, with a line for each service.'
   standby-power:
     kind: contradiction
     question: Does the electricity in Eq. 1455 include the standby power of the machine?

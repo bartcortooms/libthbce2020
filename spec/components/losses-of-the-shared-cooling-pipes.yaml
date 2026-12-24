@@ -309,7 +309,10 @@ readings:
             else Mod_pertes * (0.5 * min(1, q_eff / q_nom_fr) + 0.5 * min(1, q_eff / q_nom_fr) ** 2) ** (2 / 3)))
     chosen: as-printed
     because: >
-      The equation prints no limit, and the text does not speak of this case. It arises only if a group network with variable flow needs more than its design flow, or if a lowest flow is above it. The same choice as for the pump of a group, see more-than-the-design-flow of temperatures-of-the-cooling-pipes.
+      The equation prints no limit, and the text does not speak of this case. It arises only if a group network with variable flow needs more than its
+      design flow, or if a lowest flow is above it. The same choice as for the pump of a group, see more-than-the-design-flow of
+      temperatures-of-the-cooling-pipes. Against it, Eq. 1908 (p. 1138) limits the same kind of ratio to 1 for the pump of a tank, and calls the relation
+      similar to that of a heating pump.
     in_2012: The same equation (Eq. 975, p. 583).
     status: No official answer known.
   networks-that-take-turns:

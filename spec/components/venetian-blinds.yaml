@@ -184,7 +184,7 @@ readings:
       would_choose: after-a-hot-day
       against: 'Page 216 says twice, without an exception for these blinds, that the new values hold when the day before was above the temperature limit.'
   outside-the-cooling-season:
-    kind: gap
+    kind: wording
     question: Does Table 34 also hold when the group is not in its cooling season?
     where: §5.9.3.6, pp. 216 and 217
     options:
@@ -197,9 +197,9 @@ readings:
     chosen: any-season
     because: Eqs. 202 and 205 name the period and no season of the group. Page 216 calls the period itself a season.
     in_2012: The rule on p. 287 names no season either.
-    status: No official answer known.
+    status: 'Eqs. 202 and 205 settle it as printed.'
   little-light-in-table-34:
-    kind: gap
+    kind: wording
     question: In the adaptive comfort period, how far are these blinds lowered in little light?
     where: Table 34, p. 218
     options:
@@ -212,7 +212,7 @@ readings:
     chosen: ordinary
     because: Both rows print the condition Etp** ≥ Eclim_manu_sv. No page says what holds below it, but p. 216 says that the calculation is much the same as in the other calculations.
     in_2012: The method has no such table. Its rule on p. 287 does not look at the light on the window.
-    status: No official answer known.
+    status: 'Table 34 with p. 216 settles it.'
   same-values-as-which-section:
     kind: wording
     question: Which values hold in the summer comfort calculation outside the adaptive comfort period?
@@ -361,7 +361,7 @@ readings:
       would_choose: own
       against: 'Page 194 says that the user defines the table of the automatic control, p. 185 calls such tables input data, and the figure for it on p. 212 is empty.'
   automatic-control-in-th-d:
-    kind: gap
+    kind: wording
     question: Does the automatic control follow another table in the summer comfort calculation?
     where: Eqs. 202 and 205, pp. 216 and 217, and Table 34, p. 218
     options:
@@ -373,7 +373,7 @@ readings:
     chosen: same-table
     because: Eq. 205 points to Table 34 without excluding an automatic control, but both rows for these blinds carry the names of manual ratios.
     in_2012: Page 287 has one rule for both kinds of management.
-    status: No official answer known.
+    status: 'Table 34 settles it: all its rows are for blinds moved by hand.'
   wind-in-an-empty-zone:
     kind: gap
     question: Is a manual blind on the outside raised in strong wind when the zone is empty?
@@ -392,7 +392,7 @@ readings:
     in_2012: Eqs. 374 and 375, p. 284, have the same difference.
     status: No official answer known.
   wind-in-th-d:
-    kind: gap
+    kind: wording
     question: Does strong wind still raise the blinds when Table 34 applies?
     where: §5.9.3.6, pp. 216 to 218
     options:
@@ -405,9 +405,9 @@ readings:
     chosen: raised
     because: The section says that much the same principle holds as in the other calculations, and names what differs. The wind is not among it. Neither Eq. 205 nor Table 34 mentions it.
     in_2012: Page 287 does not mention the wind for summer comfort either.
-    status: No official answer known.
+    status: 'Page 216 settles it: only the values without wind change.'
   day-of-an-overruled-window:
-    kind: gap
+    kind: contradiction
     question: Who decides between day and night where someone overrules the automatic control?
     where: Eq. 194, pp. 212 and 213, with §5.9.3.2.7.2, pp. 192 and 193
     options:
@@ -420,12 +420,14 @@ readings:
           counts_34: 1 if table_34 == 1 and bright_manu == 1 and (Jour if management == 'manual' else Jour_manu) == 1 else 0
     chosen: the-clock
     because: >
-      Pages 192 and 193 choose the rule by type-GPM-sv, and an overruled window has type-GPM-sv 1 or 3. But p. 212 says that it is operated by hand, for which Eq. 185 is made. Without a clock
-      (type_horl_sv 0), Jour is always 1, and the night values of the tables would never serve for these windows.
+      Pages 192 and 193 choose the rule by type-GPM-sv, and an overruled window has type-GPM-sv 1 or 3. But p. 212 says that it is operated by hand, for
+      which Eq. 185 is made. Without a clock (type_horl_sv 0), Jour is always 1, and the night values of the tables would never serve for these windows.
+      Page 182 has the clock « pour la distinction jour/nuit si gestion automatique ». Figure 33 (p. 194) gives an overruled window the values of manual
+      management by day and by night, and does not say who decides which of the two it is.
     in_2012: Pages 263 and 283 are the same.
-    status: No official answer known.
+    status: 'Pages 182 and 192 say the chosen option, pp. 194 and 212 speak for the other. No official answer known.'
   two-indicators-of-occupancy:
-    kind: gap
+    kind: wording
     question: What if the two indicators of occupancy disagree?
     where: Eq. 185, p. 193, and Eqs. 194 to 197, pp. 212 to 214, with Table 33, p. 180
     options:
@@ -438,7 +440,7 @@ readings:
     chosen: each-as-printed
     because: Each equation names its indicator. Table 33 describes both as following the conventional scenarios, so they should agree.
     in_2012: Pages 263, 283 and 284 use the two in the same places.
-    status: No official answer known. No effect with the components zone-schedules and occupancy-for-shutters, which always agree.
+    status: 'Eqs. 49 to 53 (p. 62) settle it: the two always agree.'
   the-list-on-page-206:
     kind: wording
     question: Do the second protection, the day before or the room temperature change these ratios outside the summer comfort calculation?

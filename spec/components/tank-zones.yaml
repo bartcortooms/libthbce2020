@@ -144,7 +144,7 @@ readings:
       Pages 1132 and 1142 say it for just these tanks, whether the hot water is made by an exchanger beside the tank or a coil inside it, and name that part. Page 1091 is the general rule. The number of passes in one hour still follows from the part (Eq. 1950, p. 1157), which was made for zones of other sizes. Two judges who saw only the pages read it so apart from each other, 65 and 68 % sure.
     status: The text for these tanks settles it. No effect without a backup heater, or if it warms half of the tank.
   zones-outside-the-draw:
-    kind: gap
+    kind: wording
     question: What happens to a zone below the one where the water of the heating comes back, or above the one where it leaves?
     where: Eqs. 1773 and 1776, pp. 1093 and 1094
     options:
@@ -157,7 +157,7 @@ readings:
     because: >
       Eq. 1773 is for the zone where water enters, and Eq. 1776 for the zones above it up to the one from which it is drawn. The page gives no equation for the others and does not name them. The same water leaves as enters, so only the zones between the two move. Anything else would make or destroy heat.
     in_2012: Water always enters at the bottom and all zones move (Eq. 1467, p. 972).
-    status: Conservation of mass. No official answer known.
+    status: 'Eqs. 1773 and 1776 settle it as printed.'
   heat-taken-by-a-coil:
     kind: error
     question: Which equation cools the tank when a coil inside it takes heat for the rooms or for hot water?
@@ -236,7 +236,7 @@ readings:
     in_2012: This sheet leaves it to the same other sheet (p. 972).
     status: The other sheet settles it. No official answer known.
   zones-above-the-top:
-    kind: gap
+    kind: wording
     question: What does the mixing loop compare when it has moved up and there are no longer three zones above?
     where: Eq. 1778, p. 1094
     options:
@@ -251,7 +251,7 @@ readings:
       have this limit. The loop moves up one zone only when that zone is not warmer than the next, and after every mixing it starts again at the bottom. So the zones below
       are always in order, and both options stop at the same temperatures.
     in_2012: The same condition (Eq. 1468, p. 973).
-    status: Algebra. It changes no result.
+    status: 'Eq. 1778 settles it: its tests go no further than the last zone.'
   losses-and-heat-in-the-draws:
     kind: wording
     question: Do the losses and the heat of the heater already count in the draws?
@@ -270,7 +270,7 @@ readings:
     in_2012: The same list (p. 971) and the same note (p. 976).
     status: Other sheets settle it. No official answer known.
   losses-with-a-backup:
-    kind: gap
+    kind: wording
     question: In which of the two heating passes of a tank with a backup do the losses count?
     where: The note under Eq. 1786, p. 1097, with §9.14.3.2.2, pp. 1160–1161, and step 6 of sheet 9.16, p. 1188
     options:
@@ -282,9 +282,9 @@ readings:
     chosen: with-the-base
     because: >
       The note warns against counting them twice and leaves the choice to the sheet that assembles the tank. Sheet 9.16 counts them with the sun and says that they are 0 in the pass of the backup, because they were counted before. Sheets 9.19 and 9.20 say the same (steps 5 and 8, pp. 1225, 1226, 1236 and 1237). Sheet 9.14, for a single house, does not say it, so there it is an inference from the other sheets.
-    status: No official answer known for sheet 9.14.
+    status: 'Pages 1187 and 1188 settle it for solar tanks, and we do the same for the others.'
   hour-without-heating:
-    kind: gap
+    kind: wording
     question: Does the tank lose heat in an hour in which the heater does not run?
     where: §9.9.3.2.5, p. 1097, and §9.14.3.2.2, pp. 1160–1161
     options:
@@ -300,7 +300,7 @@ readings:
       after heat was injected. A tank that keeps its heat whenever its heater is off would contradict the losses of Eq. 1771,
       which are counted in every hour. The caller decides, so no formula changes.
     in_2012: The paragraph has no such sentence. It speaks only of what comes after the draws (p. 976).
-    status: No official answer known.
+    status: 'Page 1097 settles it: this step concludes every hour.'
   zone-of-the-heater:
     kind: wording
     question: Which zones does the only or main heater warm?
@@ -352,13 +352,16 @@ readings:
         effect: not-calculated
     chosen: that-of-the-product
     because: >
-      The table gives limits and no conventional value. The setpoint of a tank for hot water only is 55 °C, and Eq. 1815 asks for just the heat that brings the whole tank to it. So a tank that starts at 50 °C, in air
-      below 55 °C, never passes 55 °C, and every maximum from 55 to 100 °C gives the same results. For a tank that serves the heating the same holds with its own setpoint, and for a tank with pipes if the water sent in is at the setpoint. A value below 55 °C is allowed by the table and is not refused here, but it destroys heat again and again. A program should warn the user.
-      The setpoint of a tank for heating may go up to 110 °C (Table 284, p. 1102), and its maximum only to 100 °C. With a setpoint above 100 °C heat is always destroyed.
+      The table gives limits and no conventional value. The setpoint of a tank for hot water only is 55 °C, and Eq. 1815 asks for just the heat that brings
+      the whole tank to it. So a tank that starts at 50 °C, in air below 55 °C, never passes 55 °C, and every maximum from 55 to 100 °C gives the same
+      results. For a tank that serves the heating the same holds with its own setpoint, and for a tank with pipes if the water sent in is at the setpoint. A
+      value below 55 °C is allowed by the table and is not refused here, but it destroys heat again and again. A program should warn the user. The setpoint
+      of a tank for heating may go up to 110 °C (Table 284, p. 1102), and its maximum only to 100 °C. With a setpoint above 100 °C heat is always destroyed.
+      For a heat pump water heater in its test p. 1280 takes 90 °C.
     in_2012: The same limits and no conventional value (p. 968).
     status: The choice of 100 °C is ours. No official answer known.
   water-from-a-loop:
-    kind: gap
+    kind: wording
     question: Which temperature enters the tank if the hot water circulates in a loop, and in an hour in which nothing flows?
     where: Eq. 1951, p. 1159
     options:
@@ -371,7 +374,7 @@ readings:
     chosen: mixture
     because: >
       Eq. 1951 prints the mixture for a loop. If neither water flows, nothing is drawn, and with V_p = 0 this temperature has no effect. A home with its own water heater and no loop takes the cold water. The input decides, so no formula changes. hot-water-pipes-between-groups gives the mixture.
-    status: No official answer known.
+    status: 'Eq. 1951 settles it for a loop. Without any flow the value has no effect.'
   preheated-water:
     kind: contradiction
     question: If waste water warms the cold water before it enters the tank, which sheet uses the warmer temperature?

@@ -207,7 +207,7 @@ readings:
     because: Reason B. A unit can stand still while nobody is there. stale-air-of-an-air-unit takes the same mean for the bypass.
     status: No official answer known.
   hour-without-air:
-    kind: gap
+    kind: wording
     question: What does the unit do in an hour in which it blows in no air?
     where: Eq. 441, p. 369, which divides by the flow
     options:
@@ -220,8 +220,10 @@ readings:
         sets:
           Taux_AN: 1 if q_m_sou_cond == 0 else q_m_air_neuf / q_m_sou_cond
     chosen: goes-on
-    because: 'Reason B: a division by zero in ordinary use. The neutral flow of an empty hour can be 0 (Table 56, p. 328). flows-of-a-balanced-ventilation-unit makes the same choice.'
-    status: No official answer known.
+    because: >
+      Reason B: a division by zero in ordinary use. The neutral flow of an empty hour can be 0 (Table 56, p. 328). flows-of-a-balanced-ventilation-unit
+      makes the same choice. Without recirculated air all air is fresh air (Eq. 433, p. 368).
+    status: 'Page 380 settles it: it says what the fan does without air, so such an hour is calculated.'
   sign-of-the-extracted-air:
     kind: error
     question: Is the flow of the extracted air negative where the exchanger and a heat pump take it?

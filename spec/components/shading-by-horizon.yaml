@@ -103,7 +103,7 @@ readings:
     in_2012: Page 55 is silent too. It has 18 sectors of 10°, and its Figure 4 is an example with 4 of them in front of the wall.
     status: No official answer known.
   horizontal-surface:
-    kind: gap
+    kind: wording
     question: From which direction are the sectors of a horizontal surface counted?
     where: Figure 10, p. 49, with Table 2, p. 35
     options:
@@ -115,12 +115,13 @@ readings:
         in: caller
     chosen: from-alpha
     because: >
-      The figure counts from the projection of the line at right angles to the surface. A horizontal surface has none, although page 49
-      admits every slope and only the caption of Figure 10 says « non-verticale ». Two directions give the same result if they are a multiple of 10°
-      apart and the heights are described from each. Otherwise the sectors cut the horizon at other places. Table 2 already
-      makes alpha the direction of a distant vertical plane beside a flat surface, so one value must serve both masks.
+      The figure counts from the projection of the line at right angles to the surface. A horizontal surface has none, although page 49 admits every slope
+      and only the caption of Figure 10 says « non-verticale ». Two directions give the same result if they are a multiple of 10° apart and the heights are
+      described from each. Otherwise the sectors cut the horizon at other places. Table 2 already makes alpha the direction of a distant vertical plane
+      beside a flat surface, so one value must serve both masks. Page 233 gives a horizontal surface a direction for this very purpose, « afin de leur
+      associer les masques lointains correspondants ».
     in_2012: Page 55 also admits every slope, and Table 2, p. 44, has the same words on alpha.
-    status: No official answer known.
+    status: 'Note 2 on p. 233 settles it.'
   heights-of-the-trees:
     kind: contradiction
     question: Do the trees have their own heights, or those of the horizon?

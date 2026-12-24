@@ -206,7 +206,7 @@ readings:
       would_choose: none
       against: 'Page 491 says that Ratio_ecl_nat is the share with effective access. It gives that access to the part near the window on the condition that its lamps are controlled on their own, and p. 492 repeats the condition.'
   office-without-fixed-lamps:
-    kind: gap
+    kind: wording
     question: What does an office without fixed lamps get, if nobody gives their efficiency?
     where: Ecl_immo_projet, §7.1.3.2.3, p. 481
     options:
@@ -221,7 +221,7 @@ readings:
           complement: '1 if bureau == 1 and P_ecl_tot_projet < P_limite_bureau and P_ecl_tot_projet < Ei_proj * Eff_ecl_immo_projet else 0'
     chosen: no-light-from-no-lamps
     because: Page 481 says that the added lamps supply what the fixed ones do not. With any efficiency above 0 the formula gives 0 lux for a power of 0, so the result does not depend on the missing number.
-    status: No official answer known.
+    status: 'Page 481 settles it: added lamps supply what the fixed ones do not.'
   service-room-of-a-university:
     kind: gap
     question: Which values has the service room of a university (use 7)?
@@ -233,7 +233,10 @@ readings:
       as-in-other-uses:
         says: Those of the service rooms in all other uses.
     chosen: as-in-other-uses
-    because: Page 24 gives use 7 such a room, with 0.15 of the area, and the shares add up to 1 only with it. Table 78 has 15 service rooms in other uses, all with the same five numbers. Without them the default rooms of a university cannot be calculated.
+    because: >
+      Page 24 gives use 7 such a room, with 0.15 of the area, and the shares add up to 1 only with it. Table 78 has 15 service rooms in other uses, all with
+      the same five numbers. Without them the default rooms of a university cannot be calculated. For the list of rooms p. 69 likewise takes the nearest
+      room if one is missing.
     status: No official answer known.
   damaged-numbers:
     kind: error
@@ -313,7 +316,7 @@ readings:
       would_choose: as-declared
       against: 'Page 486 says that Pecl_aux covers all control systems, and names clocks first.'
   area-of-a-hall:
-    kind: error
+    kind: contradiction
     question: Which area divides the light of a hall without evenly spread roof windows?
     where: Einat(0), pp. 483 and 484, against the two areas on p. 482 and the remark on p. 485
     options:
@@ -325,7 +328,9 @@ readings:
         says: Aeclnat0, which p. 482 defines for this hall. A group has only one of the two, so here they have one name.
     chosen: area-of-its-own
     because: As printed, the light of such a hall is divided by an area of 0, which cannot be calculated. Page 482 gives the area for exactly this case, and p. 485 uses it beside the other. The words “type 1 (GVU) et/ou 0 (GV)” in the first definition can also be read as both kinds of hall, and Table 77 (p. 478) gives that area for windows of type 0 or 1. The number is the same.
-    status: No official answer known.
+    status: >
+      Page 478 gives Aeclnat01 for windows of type 0 or 1, and pp. 482 and 485 give this hall an area of its own. The number is the same. No official answer
+      known.
 domain:
   - { require: conventionnel == 1 or bureau == 0 or P_ecl_tot_projet == 0 or P_ecl_tot_projet >= P_limite_bureau or Eff_ecl_immo_projet > 0, per: local, because: 'below 10 W/m² the light of the fixed lamps of an office is their power divided by this (p. 481)' }
   - { require: 'sum_over(local, Ratio_local) <= 1 + 1 / 10 ** 9', because: 'the rooms are parts of the group. The billionth leaves room for rounding' }

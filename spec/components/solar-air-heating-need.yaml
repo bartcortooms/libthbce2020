@@ -131,7 +131,7 @@ readings:
       would_choose: taken-off
       against: 'Page 1770 calls the number the consumption of heating by the regulation, and Annexe II takes the electricity that the house makes and uses itself off every consumption in Cep.'
   need-above-14:
-    kind: gap
+    kind: contradiction
     question: What is the need of an hour above 14 °C?
     where: Eq. 3290, p. 1769, and the two modes on pp. 1776 and 1777
     options:
@@ -144,7 +144,7 @@ readings:
     chosen: zero
     because: >
       Eq. 3290 gives a negative need above 14 °C. Page 1776 has rules for a need above 0 and p. 1777 for a need of exactly 0, and no page has any for less. The mode that cools the panels, which is for warm weather, would never run. A need of heat below 0 has no meaning.
-    status: 'No official answer known. The condition on p. 1777 fits the chosen option only.'
+    status: 'Pages 1775 and 1777 have hours without a need, a need of 0, against Eq. 3290 as printed. No official correction known.'
   need-outside-the-season:
     kind: gap
     question: Does the house need heat in a cold hour outside the heating season?

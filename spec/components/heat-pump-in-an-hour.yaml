@@ -448,7 +448,9 @@ readings:
         effect: not-calculated
     chosen: as-on-off
     because: >
-      Page 751 gives a machine that switches on and off the value 1. A machine without any range below full load is one. heat-pump-part-load-data gives 1 in both cases, so this component does not ask for the kind of compressor again.
+      Page 751 gives a machine that switches on and off the value 1. A machine without any range below full load is one. heat-pump-part-load-data gives 1 in
+      both cases, so this component does not ask for the kind of compressor again. Page 1469 has the same: LRcontmin = 1 for « régulation de compresseur
+      tout ou rien ».
     in_2012: Page 787 also gives such a machine the value 1.
     status: No official answer known. It matters only if someone enters 1 for a compressor that can slow down.
   rest-hours-of-a-tank:

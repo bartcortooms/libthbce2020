@@ -168,7 +168,7 @@ readings:
     in_2012: Eq. 1516, p. 1008, adds the two in the same way.
     status: No official answer known.
   machines-and-tanks:
-    kind: gap
+    kind: wording
     question: If there are several equal tanks and several equal machines, which number multiplies the electricity?
     where: nb_assembl in Eq. 1960, p. 1163, and Rdim in Eqs. 1295 and 1327, pp. 814 and 820
     options:
@@ -180,11 +180,13 @@ readings:
         in: caller
     chosen: each-its-own
     because: >
-      Eq. 1952 (p. 1159) divides the demand by the number of tanks, so everything up to Eq. 1960 is for one tank with its heater. The heat asked of the machine is what the thermostat of one tank asks, and Eq. 1295 divides it by Rdim. No page says how the two numbers go together. With one machine for each tank Rdim is 1.
+      Eq. 1952 (p. 1159) divides the demand by the number of tanks, so everything up to Eq. 1960 is for one tank with its heater. The heat asked of the
+      machine is what the thermostat of one tank asks, and Eq. 1295 divides it by Rdim. No page says how the two numbers go together. With one machine for
+      each tank Rdim is 1. Page 1190 multiplies by « Rdim*nbsto_b ».
     in_2012: Eq. 1516, p. 1008, has the same factor for the tanks.
-    status: No official answer known. No effect with one tank and one machine.
+    status: 'Pages 1163 and 1190 settle it.'
   pumps-and-fans-at-the-source:
-    kind: gap
+    kind: wording
     question: Does the electricity of the fans or pumps at the source of a heat pump count if the machine warms a tank?
     where: Eq. 1960, p. 1163, and its first note, against §8.17.3.8, p. 687
     options:
@@ -199,7 +201,7 @@ readings:
       Page 687 adds it for every machine with such a source, after all heaters have been calculated, and makes no exception for a tank. Page 667 lets a tank steer its heater, but keeps both in the generation. So it is added once, after Eq. 1960. Against it, the step of p. 687 needs the load of the machine, which the sheet of the tank does not list among its results (pp. 1153 and 1154).
       heat-pump-in-an-hour gives that load. All equal tanks have the same one, so give the fans and pumps of all of them to the component of the source. How they are divided over heating and hot water is the question of tank-for-both-services in source-electricity-by-use.
     in_2012: Page 670 has the same step for every machine with a source, and Eq. 1516 (p. 1008) does not name this electricity either.
-    status: No official answer known.
+    status: 'Page 687 settles it: this electricity is added for every generator with such a source.'
   from-or-after-a-week:
     kind: contradiction
     question: Does the message come after 168 hours or after 169?

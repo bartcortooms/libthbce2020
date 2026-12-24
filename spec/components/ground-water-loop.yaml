@@ -238,9 +238,17 @@ readings:
         says: In every hour outside the heating season in which the pump runs, besides the hours of its own rule. Your caller gives the larger flow.
     chosen: whenever-the-pump-runs
     because: >
-      Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The input decides, so no formula changes.
-      Only the flows and the fan powers follow the pump, as p. 440 says. In an hour in which the mark of Eq. 766 is 0 the bypass, the coil for cold, the evaporative cooling and the share of fresh air keep their own rules (Eqs. 776 to 778, p. 469, and pp. 363, 368 and 383 look at the mark). So the components of the flows and the fans get 1 as i_rafnoc_active in such an hour: balanced-ventilation-flows, flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit and fans-of-an-air-handling-unit. fresh-air-of-an-air-handling-unit, exchanger-of-an-air-unit, cooling-season-of-an-air-unit and precooling-coil-of-an-air-unit get 0. Two judges who saw only the pages chose this apart from each other, 66 and 70 % sure, least for the coil: the words on p. 383 let it rest during any stronger ventilation.
-      Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq. 766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure.
+      Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it
+      beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot
+      day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The input decides, so no formula changes. Only the flows and
+      the fan powers follow the pump, as p. 440 says. In an hour in which the mark of Eq. 766 is 0 the bypass, the coil for cold, the evaporative cooling
+      and the share of fresh air keep their own rules (Eqs. 776 to 778, p. 469, and pp. 363, 368 and 383 look at the mark). So the components of the flows
+      and the fans get 1 as i_rafnoc_active in such an hour: balanced-ventilation-flows, flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit
+      and fans-of-an-air-handling-unit. fresh-air-of-an-air-handling-unit, exchanger-of-an-air-unit, cooling-season-of-an-air-unit and
+      precooling-coil-of-an-air-unit get 0. Two judges who saw only the pages chose this apart from each other, 66 and 70 % sure, least for the coil: the
+      words on p. 383 let it rest during any stronger ventilation. Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq.
+      766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure. Page 452 also speaks against it: the bypass
+      acts on the temperatures only, and the ventilation system steers any change of the flows.
     status: >
       Pages 347, 402 and 440 say the chosen option, and Eqs. 419, 775 and 779 have no such rule. No official answer known. No effect without stronger
       ventilation.

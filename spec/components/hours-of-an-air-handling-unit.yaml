@@ -105,7 +105,7 @@ readings:
       would_choose: also-energy-still-missing
       against: 'Page 355 gives a unit of type 3 the active flow also « lorsque la puissance fournie par l’UAT au pas de temps précédent a été insuffisante pour couvrir les besoins en énergie ».'
   weights-of-the-mean:
-    kind: gap
+    kind: wording
     question: How is the mean temperature of the groups formed that steers the flow?
     where: 'θi,moy(h−1) in the text of p. 366, and θi,fin with the mark s in Eqs. 427 and 449, pp. 366 to 371'
     options:
@@ -125,7 +125,7 @@ readings:
       Page 366 names the mean temperature, and the equations carry the mark s of the system, not that of a group. Page 369 describes the mean as weighted by the extracted flows, Table 61 (p. 348) has a weighted mean of the groups without naming the weights, and p. 363 speaks of the mean temperature of the groups that one unit serves. Against it, the symbol θi,moy has the mark g of a group on pp. 348, 363, 366 and 369. The flows of this hour depend on the mean, so they would run in a circle: those of the hour before are the last that are known. Without any flow the division has no value.
       Two judges who saw only the pages chose one mean (90 and 92 % sure) with these weights (60 and 70 %).
     in_2012: Equation 659, p. 413, weights a mean of the groups by the extracted flows for the bypass.
-    status: Read in the same sheet, but for the hour of the flows.
+    status: 'Pages 348 and 369 settle it: a mean weighted by the extracted flows. The hour of those flows is ours.'
 
 domain:
   - { require: count(group) > 0, because: a unit serves at least one group }

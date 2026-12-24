@@ -419,7 +419,8 @@ readings:
     chosen: nothing
     because: >
       Nothing was asked before the calculation starts. The state decides, so no formula changes. The same choice as for heating, and the year starts in
-      winter. Another sheet sets its counters of hours to 0 in the first step (p. 956).
+      winter. Another sheet sets its counters of hours to 0 in the first step (p. 956). Another sheet says it of its own remainders: they are 0 in the first
+      step (p. 956).
     in_2012: The table of names has no first value either (p. 634).
     status: No official answer known.
   last-machine-in-a-restart:

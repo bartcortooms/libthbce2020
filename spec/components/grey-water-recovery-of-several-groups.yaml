@@ -129,7 +129,7 @@ readings:
       Eq. 2203 mixes the temperatures with the index 2nd-e, which Table 301 (p. 1259) describes as those after the losses in the drain of the group. In Figure 205 (p. 1241) the waste water runs through the drain of the group before the ways of the two types part.
       Against it, the introduction on p. 1258, both lengths in Table 301 and the texts above Eqs. 2193 and 2195 speak only of recovery inside a group (Type_recup 1), so for a shared exchanger no length is defined.
       If the drains of the groups are short, it matters little: 0.16 % of the difference with the air per metre in the heated volume, 0.30 % outside it.
-    status: 'Figure 205 and the temperature in Table 301 (p. 1259) say the chosen option. The introduction and both lengths of that table (p. 1258) speak against it. No official answer known.'
+    status: 'Figure 205 and Table 301 say the chosen option, and the introduction on p. 1258 speaks against it. No official answer known.'
     doubt:
       level: high
       sign: second-reader

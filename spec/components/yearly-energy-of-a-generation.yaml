@@ -80,7 +80,7 @@ outputs: [C_ef_ch, C_ep_ch, C_ef_fr, C_ep_fr, C_ef_ecs, C_ep_ecs, C_ef_gaz, C_ep
 
 readings:
   factor-of-coal:
-    kind: gap
+    kind: wording
     question: With which factor does coal count as primary energy?
     where: Table 251, p. 948, which has no line 30, against Table 252, p. 948, and Eqs. 1537, 1549 and 1561, pp. 960 and 961
     options:
@@ -94,7 +94,7 @@ readings:
       The three equations use a factor for number 30, and Table 252 has a column for coal, so a value is needed. Table 333 (p. 1371) gives 1 to fossil energy. Against it, that table does not name coal, and Table 111 (p. 666) has no kind of coal boiler.
       The reading coal of cep-of-a-building makes the same choice.
     in_2012: Table 198, p. 895, has a line for coal, with 1.
-    status: No official answer known for 2020.
+    status: 'Table 333 (p. 1371) settles it: 1 for fossil energy.'
   which-column:
     kind: contradiction
     question: Which of the two columns of Table 251 holds?

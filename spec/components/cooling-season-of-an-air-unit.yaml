@@ -94,7 +94,7 @@ readings:
     because: >
       Page 1399 says it of a cooled group in this calculation: « le groupe est passé en non climatisé (on Isclimatisé=0) et le système de climatisation est désactivé ». Eq. 389 allows a cold coil only beside a cooled group, and then none is left. Eq. 411 gives such a unit a season for passive cooling, which needs no machine.
       The check of Eq. 389 itself belongs to the project, before the calculation. Page 342 has these units in the summer comfort calculation too (« Th-DC »), but no page says what their season and their cold coil do there.
-    status: 'Page 1399 settles it for the groups. For the season and the cold coil of the unit it follows from Eqs. 389 and 411.'
+    status: 'Page 1399 settles it.'
   mean-of-the-groups:
     kind: contradiction
     question: Which mean temperature of the groups counts, and at what time?
@@ -119,7 +119,7 @@ readings:
       The text above the condition says that « la température moyenne des groupes reliés à la centrale » decides, « au pas de temps précédent ». Table 61 calls this symbol "Température moyenne barycentrique des groupes connectés", without its weights, and p. 369 explains the same symbol as the mean of the temperatures of the extracted flows. Against it, the condition prints the index g, and a note on p. 357 lets the unit cool all groups « lorsqu’un de ces groupes est dans des conditions thermiques telles que l’activation du rafraichissement adiabatique est autorisée ». That note stands under the units with a variable flow, and it speaks for the option one-group. But it only tells that all groups then get the air together, and the text on p. 363 gives the condition.
       In a unit whose flows depend on this answer (type 4, pp. 366 to 371), the flows of this hour would run in a circle. No page says which flows count there. Page 366 takes the mean temperature itself from the hour before, so we take the flows of that hour too.
       With one group all four are the same. Two judges who saw only the pages chose this apart from each other, 85 and 83 % sure.
-    status: 'Page 363 says the mean in words, and pp. 348 and 369 that it is weighted. The index of the condition and the note on p. 357 speak against it. No official answer known.'
+    status: 'Page 363 says the chosen option in words. The index of the condition and the note on p. 357 speak against it. No official answer known.'
   season-of-the-water:
     kind: contradiction
     question: May water evaporate only in the cooling season, or whenever the unit does not heat?

@@ -110,7 +110,9 @@ readings:
         says: Fixed values by climate zone and altitude. Only the previous method prints them. This component does not have them.
         effect: not-calculated
     chosen: weather-of-the-calculation
-    because: The 2020 sheet prints no other source, and the discomfort of Th-D is counted over a year too (see summer-degree-hours).
+    because: >
+      The 2020 sheet prints no other source, and the discomfort of Th-D is counted over a year too (see summer-degree-hours). Annexe II gives Th-D a weather
+      file of its own, with a heat wave (Table 2, page numbered 8).
     in_2012: Page 464 says that summer comfort is calculated on a hot sequence of a few days, from which no monthly means can be taken, and prints a table instead. The 2020 sheet has neither.
     status: No official answer known.
   months-of-the-calendar:
@@ -125,7 +127,9 @@ readings:
         effect: elsewhere
         in: caller
     chosen: calendar
-    because: The page speaks of the weather. The months of the scenarios (p. 56) serve to look up what people do.
+    because: >
+      The page speaks of the weather. The months of the scenarios (p. 56) serve to look up what people do. Table 1 (p. 28) lists the number of the month
+      beside the day of the month, from 1 to 31.
     in_2012: Page 464 does not say either.
     status: No official answer known.
 

@@ -224,7 +224,7 @@ readings:
       would_choose: in-turn
       against: 'Page 425 gives fixed hours for the high flow and says that the fan imposes the normal flow outside them. Page 427 gives the fan a power of its own in the hours of high flow, which does not fit one mean flow.'
   flow-of-identical-ducts:
-    kind: gap
+    kind: wording
     question: Do the flows that the fan must reach count for one duct or for all identical ones?
     where: Eq. 706, p. 426, which multiplies the leaks by Nid and not the flow of the vents
     options:
@@ -236,9 +236,10 @@ readings:
           q_rep_dep: "-N_id * Cdep * Crdbnr * ((q_spec_rep_conv_pointe * Dugd + q_spec_rep_conv_base * (h_week - Dugd)) / h_week) if assistance == 'yes' else q_rep_dep_nat"
     chosen: all
     because: >
-      The two lines of the equation stand together, and only that of the leaks has Nid. Against it, the other data of the vents and the ducts in Table 65 describe one set. No effect with one duct.
+      The two lines of the equation stand together, and only that of the leaks has Nid. Against it, the other data of the vents and the ducts in Table 65
+      describe one set. No effect with one duct. Page 424 calls q_rep,dep the flows « pour l’ensemble des conduits identiques ».
     in_2012: Eq. 820, p. 454, is the same.
-    status: No official answer known.
+    status: 'Eqs. 702 and 706 settle it together.'
   air-that-comes-down:
     kind: contradiction
     question: Where does the air that comes down the ducts enter the balance of the group?
@@ -309,7 +310,9 @@ readings:
           q_conduit: "-(q_rep_dep + q_rep_fuites) / N_id if assistance == 'yes' else q_v_cond"
     chosen: flow-of-the-fan
     because: >
-      Page 426 applies the natural balance only when the fan does not run, so in the other hours qv,cond has no value. In sheet 6.4 the same formula takes the flow of the fan with all leaks (Eq. 622, p. 399). We found no equation that uses the result in a home without a machine that works on this air.
+      Page 426 applies the natural balance only when the fan does not run, so in the other hours qv,cond has no value. In sheet 6.4 the same formula takes
+      the flow of the fan with all leaks (Eq. 622, p. 399). We found no equation that uses the result in a home without a machine that works on this air.
+      Page 415 describes qv,cond as the total flow with the leaks.
     in_2012: Eq. 823, p. 456, is the same.
     status: No official answer known.
   duct-without-air:
@@ -325,7 +328,9 @@ readings:
         sets:
           T_extr1: theta_i_fin - (theta_i_fin - theta_et) * (1 - (exp(-(H_cond_rep_ext / (c_air * abs(q_conduit)))) if q_conduit != 0 else 1 if H_cond_rep_ext == 0 else 0))
     chosen: surroundings
-    because: No air carries this temperature, so nothing depends on it. A value lets the hour be calculated.
+    because: >
+      No air carries this temperature, so nothing depends on it. A value lets the hour be calculated. For the losses of pressure p. 419 gives the air in the
+      duct the temperature of the group, always.
     in_2012: Eq. 823, p. 456, is the same.
     status: Algebra.
   hour-of-the-room-temperature:
@@ -370,7 +375,9 @@ readings:
           Cvent: "0 if assistance == 'no' else N_id * (P_vent_pointe if grand_debit == 'yes' else P_vent_kl)"
     chosen: all
     because: >
-      The equation has no factor, and Table 65 describes the result as that of the fan or fans of the group. Against it, p. 417 gives each duct its own cowl, so one could also expect a fan for each. No effect with one duct.
+      The equation has no factor, and Table 65 describes the result as that of the fan or fans of the group. Against it, p. 417 gives each duct its own
+      cowl, so one could also expect a fan for each. No effect with one duct. Page 426 speaks of the power « consommée par les ventilateurs d’assistance »,
+      in the plural.
     in_2012: Eq. 822, p. 455, is the same.
     status: No official answer known.
   power-or-energy:

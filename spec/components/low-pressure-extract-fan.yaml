@@ -183,9 +183,11 @@ readings:
         effect: elsewhere
         in: caller
     chosen: elsewhere-or-nowhere
-    because: Table 63 lists the flows as inputs and as an output, and no equation of the sheet calculates them. Nothing on p. 399 gives a humidity, and Table 63 has none among its outputs.
+    because: >
+      Table 63 lists the flows as inputs and as an output, and no equation of the sheet calculates them. Nothing on p. 399 gives a humidity, and Table 63
+      has none among its outputs. Table 56 (p. 329) lists these flows as results of sheet 6.2.
     in_2012: Page 430 has the same first sentence and no humidity.
-    status: Read in the sheet. No official answer known.
+    status: 'Settled in part: the flows are those of Eqs. 428 and 430, p. 341. No official answer known for the humidity.'
   flow-of-the-fan-power:
     kind: gap
     question: At which flow is the power of the fan entered, that of the outlets or that of the fan with excess and leaks?

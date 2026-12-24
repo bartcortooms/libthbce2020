@@ -61,7 +61,7 @@ readings:
       Whether people are in (Ivent, in Table 68 without a use on p. 431) acts through that flow too. For the Bbio, p. 338 has a factor CdepBbio of 1. That concerns the imaginary system of the Bbio, not this one.
     status: 'Sheet 6.2 settles it.'
   humidity-after-a-buffer-space:
-    kind: gap
+    kind: wording
     question: Does the air keep the humidity of outdoors when it has passed a buffer space?
     where: Eq. 718, p. 431, which has no condition, beside Eqs. 715 and 716, which have one
     options:
@@ -73,7 +73,7 @@ readings:
     chosen: outdoors
     because: Equation 718 prints it for every case. A buffer space without sources of water changes the temperature and not the kg of water per kg of dry air.
     in_2012: Eq. 832, p. 459, is the same.
-    status: Read in the equation.
+    status: 'The remark under Eq. 335 (p. 315) settles it: the air keeps the humidity of outdoors.'
   calculations-that-use-it:
     kind: contradiction
     question: Which calculations use this sheet?

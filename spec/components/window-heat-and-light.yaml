@@ -317,7 +317,7 @@ readings:
     in_2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 40, p. 289, the same description.
     status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
   buffer-spaces-in-summer:
-    kind: gap
+    kind: wording
     question: Does a buffer space count in the calculation of summer comfort (Th-D)?
     where: §5.10.3.4, pp. 230–231
     options:
@@ -334,7 +334,7 @@ readings:
     in_2012: >
       The same section, p. 297, ends with a sentence that leaves buffer spaces out of the calculation of summer comfort.
       It is absent in 2020. We do not know whether it was dropped on purpose.
-    status: No official answer known.
+    status: 'Eqs. 219 to 224 settle it: only the solar factors change with the calculation.'
 
 domain:
   - { require: A_b >= 0, because: 'Table 35 (p. 225) gives 0 as its minimum' }

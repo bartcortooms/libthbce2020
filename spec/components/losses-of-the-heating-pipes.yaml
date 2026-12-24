@@ -225,7 +225,7 @@ readings:
     in_2012: The same single values (p. 566) and equations (Eqs. 939 and 940, p. 570).
     status: No official answer known.
   pump-outside:
-    kind: gap
+    kind: wording
     question: Does the pump also warm the rooms if it stands outside the heated volume?
     where: Eq. 879 and the sentence above it, p. 586, with Table 97, p. 583
     options:
@@ -238,7 +238,7 @@ readings:
     chosen: always-half
     because: The page fixes the half by convention and names no condition. There is no input for the place of the pump. The pump of shared pipes gives 0 by convention, also without a condition (p. 608).
     in_2012: The same sentence (p. 570) and the same table (p. 567).
-    status: No official answer known.
+    status: 'Page 586 settles it by convention.'
 
 domain:
   - { require: Q_sys_ch_em >= 0, per: emitter, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }

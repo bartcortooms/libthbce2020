@@ -214,7 +214,8 @@ readings:
     chosen: as-entered
     because: >
       The page describes the certificate and ends without a rule. The factors come closer to 1 with better proof, 0.8 and 0.9, and only a declared value is
-      held against the tables. The boiler sheet uses a certified value as it is (p. 700). Annexe II says for the data that can have a certificate that a certified value is used « sans
+      held against the tables. The boiler sheet uses a certified value as it is (p. 700). Annexe II says for the data that can have a certificate that a
+      certified value is used « sans modification » (§ 2.4.1, page numbered 40). Annexe II says for all data that a certified value is used « sans
       modification » (§ 2.4.1, page numbered 40).
     status: 'Annexe II settles it.'
   kilowatts-or-watts:

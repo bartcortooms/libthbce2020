@@ -325,7 +325,7 @@ readings:
     in_2012: Eqs. 271 and 272, p. 191, print ΔP ≤ 0 and ΔP > 0 with these densities. The comparisons were lost in 2020.
     status: No official answer known for 2020. The previous official text prints it.
   hours-and-seconds:
-    kind: gap
+    kind: wording
     question: Where are flows per hour converted to flows per second?
     where: Eqs. 150, 151 and 161, pp. 151, 153 and 156, against Table 21, pp. 138–141, and §5.6.3.10, p. 160
     options:
@@ -341,7 +341,7 @@ readings:
       while p. 160 wants the volumes in m³/h. Table 21 gives
       them in m³/h on p. 139 and in kg/m³, the unit of a density, on p. 141. Page 136 says that the program converts flows that a user enters.
     in_2012: Eqs. 260, p. 186, 261, p. 189, and 272, p. 191, print no conversion either.
-    status: Units. No official answer known. The previous official text prints the same.
+    status: 'Page 136 settles it: flows are entered in m³/h, and the calculation converts them to m³/s.'
   origin-of-the-altitudes:
     kind: contradiction
     question: From where are the altitudes in Eqs. 136 and 137 measured?

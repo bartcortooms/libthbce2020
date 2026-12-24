@@ -49,7 +49,7 @@ outputs: [V_z_bas, V_z_haut, V_z_min, Nb_iter_vp]
 
 readings:
   zones-of-the-second-tank:
-    kind: gap
+    kind: contradiction
     question: Are the four zones of the second tank equal, although its heater is a backup?
     where: The list on p. 1091, with p. 1161
     options:
@@ -60,9 +60,13 @@ readings:
         effect: not-calculated
     chosen: equal
     because: >
-      The first item of the list is for a tank into which only one heater gives its heat, and that is so for both tanks here. Table 290 (p. 1153) describes f_aux only for a tank with the main heater and the backup together. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same.
+      The first item of the list is for a tank into which only one heater gives its heat, and that is so for both tanks here. Table 290 (p. 1153) describes
+      f_aux only for a tank with the main heater and the backup together. Against it, the second item says only “a backup heating system”. With the default
+      f_aux of 0.5 both are the same. Page 1161 puts only the backup heater in the second tank.
     in_2012: Page 1040 says it. Each of the two tanks has one source of heat, and so four zones of equal volume, also the second, although it is called a backup.
-    status: 'No official answer known for 2020. The previous official text has our answer.'
+    status: >
+      The first item on p. 1091 gives equal zones to a tank with one heater, the second speaks of any backup heater. No official answer known for 2020. The
+      previous official text has our answer.
   passes-for-each-service:
     kind: wording
     question: Is the number of passes that of each service, or of hot water and heating together?

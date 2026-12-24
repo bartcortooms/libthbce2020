@@ -169,8 +169,10 @@ readings:
       Between columns with one temperature the interpolation divides 0 by 0 (reason B). With one column there is nothing between which to interpolate, and
       sheet 8.23 keeps the value at the edge outside the table. This happens in a unit that mixes room air into the supply air and has no exchanger and no
       outdoor air in its stale air. In every hour its machine then takes its heat to air near the temperature of the rooms, close to the column of the test.
-      The page does not mention the case. Page 1735 says that the procedure is that for heating, and p. 1733 sends that to the calculation of § 8.23.3.7. Eq. 1283 there (p. 811) holds the value of the first column below the table and of the last one above it.
-    status: 'Pages 811, 1733 and 1735 settle it.'
+      The page does not mention the case. Page 1735 says that the procedure is that for heating, and p. 1733 sends that to the calculation of § 8.23.3.7.
+      Eq. 1283 there (p. 811) holds the value of the first column below the table and of the last one above it. Page 1733 sends these steps to the
+      calculation of § 8.23.3.7, and Eq. 1283 there (p. 811) holds the value of the last column.
+    status: 'Pages 811 and 1733 settle it.'
   power-of-the-fans-in-the-test:
     kind: wording
     question: Is the power that pushes the air through the machine part of the power of the fans here, or of that of the test?

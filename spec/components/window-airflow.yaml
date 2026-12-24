@@ -345,7 +345,7 @@ readings:
       would_choose: previous-hour
       against: 'Table 41 (p. 258) describes the opening that enters this calculation as an output of the previous time step.'
   two-shares-of-a-window:
-    kind: gap
+    kind: wording
     question: Which closing ratio counts if the shutter stands differently in the two shares of a window?
     where: Eq. 239, pp. 253 and 254, against Eq. 209, p. 232
     options:
@@ -360,7 +360,7 @@ readings:
       Sheet 5.12 has one Rprot for each window (Table 39, p. 252), and Eq. 209 is where the text makes one ratio out of two. The choice matters because of the minimum in Eq. 248. With one share shut
       and the other bare, the average lets people make up in one share for what is lost in the other.
     in_2012: Eq. 416, p. 316, takes no account of a protection.
-    status: No official answer known.
+    status: 'Eqs. 209 and 239 settle it together: one ratio for each window.'
 
 domain:
   - { require: "tall != 'houses' or Usage_number == '1'", because: 'the first exception on p. 266 is for houses only' }
