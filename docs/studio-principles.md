@@ -26,7 +26,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 
 12. **In layers.** First the picture and a plain sentence, then the reasoning, then formulas and hourly values. Nothing is removed to make it simple: it moves one step away.
 13. **Say it once, briefly, where it is needed.** A long explanation usually means that the thing itself is unclear. Improve the thing.
-14. **Keep things still.** One quantity keeps its colour, its scale and its place, so that a difference on the screen is a difference in the house. When a scale has to change, the page says so.
+14. **Keep things still.** One quantity keeps its colour, its scale and its place, so that a difference on the screen is a difference in the house. When a scale has to change, the page says so. The same goes for controls: an arrow down opens over the page, an arrow to the right goes to a panel of its own, + unfolds in place, and a cross at the top right closes. They are made once, in `examples/studio/controls.ts`.
 15. **Keep choices in sight** when seeing them tells the visitor what there is to discover. A tidier screen is not worth a hidden possibility.
 16. **Do not overload.** Everything on the screen asks for attention. Show what helps someone understand at that moment, and leave out what explains nothing, decoration included. This is about how much there is to take in, and prescribes no style.
 
