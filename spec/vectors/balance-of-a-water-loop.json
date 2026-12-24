@@ -1,0 +1,7682 @@
+{
+ "component": "balance-of-a-water-loop",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-h1",
+   "why": "heating only, two groups of two kinds of machine",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2454.54545454545,
+     -2181.81818181818,
+     -1630.58823529412,
+     -1537.25490196078
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 7804.20677361854,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 7804.20677361854,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 38.0070112893642
+   }
+  },
+  {
+   "id": "reader-01-a-h1",
+   "why": "heating only, two groups of two kinds of machine",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2454.54545454545,
+     -2181.81818181818,
+     -1630.58823529412,
+     -1537.25490196078
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -6243.36541889483,
+    "Q_sys_BE_ch": -1560.84135472371,
+    "Q_sys_BE_fr": 6243.36541889483,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": -1560.84135472371,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 22.3985977421272
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign",
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-02-h1",
+   "why": "cooling only, two groups, dry tower with room to spare",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2625,
+     3750,
+     5228.57142857143,
+     2240.81632653061
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 13844.387755102,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 13844.387755102,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-02-a-h1",
+   "why": "cooling only, two groups, dry tower with room to spare",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2625,
+     3750,
+     5228.57142857143,
+     2240.81632653061
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 13844.387755102,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 13844.387755102,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-03-h1",
+   "why": "both at once, more cooling than heating",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -1636.36363636364,
+     -1454.54545454545,
+     6000,
+     2571.42857142857
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 2472.72727272727,
+    "Q_sys_BE_ch": 618.181818181818,
+    "Q_sys_BE_fr": 6098.7012987013,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 618.181818181818,
+    "Q_req_froid": 6098.7012987013,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26.030303030303
+   }
+  },
+  {
+   "id": "reader-03-a-h1",
+   "why": "both at once, more cooling than heating",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -1636.36363636364,
+     -1454.54545454545,
+     6000,
+     2571.42857142857
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -2472.72727272727,
+    "Q_sys_BE_ch": -618.181818181818,
+    "Q_sys_BE_fr": 11044.1558441558,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -618.181818181818,
+    "Q_req_froid": 11044.1558441558,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 23.969696969697
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-04-h1",
+   "why": "both at once, more heating than cooling",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -3681.81818181818,
+     -3272.72727272727,
+     2142.85714285714,
+     918.367346938776
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 2448.97959183673,
+    "Q_sys_BE_ch": 4505.56586270872,
+    "Q_sys_BE_fr": 612.244897959184,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 4505.56586270872,
+    "Q_req_froid": 612.244897959184,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 32.5092764378479
+   }
+  },
+  {
+   "id": "reader-04-a-h1",
+   "why": "both at once, more heating than cooling",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -3681.81818181818,
+     -3272.72727272727,
+     2142.85714285714,
+     918.367346938776
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -5563.63636363636,
+    "Q_sys_BE_ch": -1390.90909090909,
+    "Q_sys_BE_fr": 8624.86085343228,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -1390.90909090909,
+    "Q_req_froid": 8624.86085343228,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 22.6818181818182
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-05-h1",
+   "why": "both at once, exactly equal: both terms of MIN are 5000 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -5000,
+     5000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4000,
+    "Q_sys_BE_ch": 1000,
+    "Q_sys_BE_fr": 1000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1000,
+    "Q_req_froid": 1000,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26.6666666666667
+   }
+  },
+  {
+   "id": "reader-05-a-h1",
+   "why": "both at once, exactly equal: both terms of MIN are 5000 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -5000,
+     5000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -4000,
+    "Q_sys_BE_ch": -1000,
+    "Q_sys_BE_fr": 9000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -1000,
+    "Q_req_froid": 9000,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 23.3333333333333
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-06-h1",
+   "why": "full mid-season: neither season allowed, demands and remainders present",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 700,
+    "Q_attente_froid_1": 400
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26.1666666666667
+   },
+   "readings": {
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-06-d-h1",
+   "why": "full mid-season: neither season allowed, demands and remainders present",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 700,
+    "Q_attente_froid_1": 400
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 700,
+    "Q_attente_froid": 400,
+    "theta_aval_chaud": 26.1666666666667
+   }
+  },
+  {
+   "id": "reader-07-h1",
+   "why": "both seasons allowed, group A with a cooling demand: both headings are true",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2625,
+     3750,
+     -1164.70588235294,
+     -1098.03921568627
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1810.19607843137,
+    "Q_sys_BE_ch": 452.549019607843,
+    "Q_sys_BE_fr": 4564.80392156863,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 452.549019607843,
+    "Q_req_froid": 4564.80392156863,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.7542483660131
+   }
+  },
+  {
+   "id": "reader-08-h1",
+   "why": "both demands in the same group in the same hour",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2362.5,
+     3375,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1206.79738562092,
+    "Q_sys_BE_ch": 301.699346405229,
+    "Q_sys_BE_fr": 4530.70261437909,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 301.699346405229,
+    "Q_req_froid": 4530.70261437909,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.5028322440087
+   }
+  },
+  {
+   "id": "reader-09-h1",
+   "why": "heating demand while only cooling is allowed: headings \"Aut_ch != 1\" and \"Q_req_ch > 0\" are both true",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     3428.57142857143,
+     1469.38775510204
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 4897.95918367347,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 4897.95918367347,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-10-h1",
+   "why": "cooling demand while only heating is allowed: brackets of the cooling heading",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     -1552.94117647059,
+     -1464.0522875817
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 3016.99346405229,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 3016.99346405229,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 30.0283224400871
+   }
+  },
+  {
+   "id": "reader-11-h1",
+   "why": "no demand at all, both seasons: heating mode at zero load, auxiliaries only",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-12-h1",
+   "why": "no demand, only cooling season: cooling mode at zero load; tower load 0",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-13-h1",
+   "why": "remainder of cooling waits, no demand, both seasons: heating mode is chosen",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     -582.352941176471,
+     -549.019607843137
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 1131.37254901961,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1131.37254901961,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26.8856209150327
+   }
+  },
+  {
+   "id": "reader-13-h2",
+   "why": "remainder of cooling waits, no demand, both seasons: heating mode is chosen",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1942.5,
+     2775,
+     -582.352941176471,
+     -549.019607843137
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 905.098039215686,
+    "Q_sys_BE_ch": 226.274509803922,
+    "Q_sys_BE_fr": 3812.40196078431,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 226.274509803922,
+    "Q_req_froid": 3812.40196078431,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.3771241830065
+   }
+  },
+  {
+   "id": "reader-14-h1",
+   "why": "heating beyond the heat pumps, four hours: the remainder of the group and Eq. 964",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     -1164.70588235294,
+     -1098.03921568627
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 6112.74509803922,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 6112.74509803922,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 35.187908496732
+   }
+  },
+  {
+   "id": "reader-14-h2",
+   "why": "heating beyond the heat pumps, four hours: the remainder of the group and Eq. 964",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 5358.49673202614,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 5358.49673202614,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 33.9308278867102
+   }
+  },
+  {
+   "id": "reader-14-h3",
+   "why": "heating beyond the heat pumps, four hours: the remainder of the group and Eq. 964",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     -388.235294117647,
+     -366.013071895425
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 4604.24836601307,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 4604.24836601307,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 32.6737472766885
+   }
+  },
+  {
+   "id": "reader-14-h4",
+   "why": "heating beyond the heat pumps, four hours: the remainder of the group and Eq. 964",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -225,
+     -160,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 385,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 385,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.6416666666667
+   }
+  },
+  {
+   "id": "reader-15-h1",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2666.66666666667,
+     3750,
+     2571.42857142857,
+     1102.04081632653
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 10090.1360544218,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 10090.1360544218,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-15-h2",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2666.66666666667,
+     3750,
+     1714.28571428571,
+     734.69387755102
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 8865.6462585034,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 8865.6462585034,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-15-h3",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1600,
+     2250,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 3850,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 3850,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-15-h4",
+   "why": "cooling beyond the heat pumps, four hours",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     428.571428571429,
+     183.673469387755
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 612.244897959184,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 612.244897959184,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-16-h1",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2454.54545454545,
+     -2181.81818181818,
+     -1164.70588235294,
+     -1098.03921568627
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 6899.10873440285,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 6899.10873440285,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-16-h2",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2045.45454545455,
+     -1818.18181818182,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 2899.10873440285,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0.0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 5372.13309566251,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 8271.24183006536,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-16-h3",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -818.181818181818,
+     -727.272727272727,
+     -194.117647058824,
+     -183.006535947712
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 4271.24183006536,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0.0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 1922.57872846108,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 6193.82055852644,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-16-h4",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     -310.588235294118,
+     -292.81045751634
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 2193.82055852644,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0.0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 603.398692810458,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 2797.2192513369,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 37.4826203208556
+   }
+  },
+  {
+   "id": "reader-16-h5",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 20
+   }
+  },
+  {
+   "id": "reader-16-a-h1",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2454.54545454545,
+     -2181.81818181818,
+     -1164.70588235294,
+     -1098.03921568627
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -5519.28698752228,
+    "Q_sys_BE_ch": -1379.82174688057,
+    "Q_sys_BE_fr": 5519.28698752228,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": -1379.82174688057,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 11.3761140819964
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign",
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-16-a-h2",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2045.45454545455,
+     -1818.18181818182,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -4297.70647653001,
+    "Q_sys_BE_ch": -1074.4266191325,
+    "Q_sys_BE_fr": 4297.70647653001,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": -1074.4266191325,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 13.2848336304219
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign",
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-16-a-h3",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -818.181818181818,
+     -727.272727272727,
+     -194.117647058824,
+     -183.006535947712
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -1538.06298276887,
+    "Q_sys_BE_ch": -384.515745692216,
+    "Q_sys_BE_fr": 1538.06298276887,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": -384.515745692216,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 17.5967765894236
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign",
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-16-a-h4",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     -310.588235294118,
+     -292.81045751634
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -482.718954248366,
+    "Q_sys_BE_ch": -120.679738562092,
+    "Q_sys_BE_fr": 482.718954248366,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": -120.679738562092,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 19.2457516339869
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign",
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-16-a-h5",
+   "why": "heater of the loop too small, five hours in a row, catching up later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 4000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 20
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-17-h1",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     3150,
+     4500,
+     2571.42857142857,
+     1102.04081632653
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 11323.4693877551,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 11323.4693877551,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-17-h2",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2100,
+     3000,
+     3000,
+     1285.71428571429
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 8536.80272108844,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 9385.71428571429,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 17922.5170068027,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-17-h3",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     525,
+     750,
+     428.571428571429,
+     183.673469387755
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 14439.1836734694,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 1887.24489795918,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 16326.4285714286,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-17-h4",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -613.636363636364,
+     -545.454545454545,
+     514.285714285714,
+     220.408163265306
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 11449.7619047619,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 587.755102040816,
+    "Q_sys_BE_ch": 571.335807050093,
+    "Q_sys_BE_fr": 146.938775510204,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 571.335807050093,
+    "Q_req_froid": 11596.7006802721,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.9522263450835
+   }
+  },
+  {
+   "id": "reader-17-h5",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 6720.03401360544,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 6720.03401360544,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-17-a-h1",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     3150,
+     4500,
+     2571.42857142857,
+     1102.04081632653
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 11323.4693877551,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 11323.4693877551,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-17-a-h2",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2100,
+     3000,
+     3000,
+     1285.71428571429
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 8536.80272108844,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 9385.71428571429,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 17922.5170068027,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-17-a-h3",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     525,
+     750,
+     428.571428571429,
+     183.673469387755
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 14439.1836734694,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 1887.24489795918,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 16326.4285714286,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-17-a-h4",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -613.636363636364,
+     -545.454545454545,
+     514.285714285714,
+     220.408163265306
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 11449.7619047619,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": -927.272727272727,
+    "Q_sys_BE_ch": -231.818181818182,
+    "Q_sys_BE_fr": 1661.96660482375,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -231.818181818182,
+    "Q_req_froid": 13111.7285095857,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 24.6136363636364
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-17-a-h5",
+   "why": "tower too small, five hours in a row, both seasons later",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 8235.06184291899,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 8235.06184291899,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-18-h1",
+   "why": "loop exactly at the leaving temperature of the tower: P_max = 0, 0/0 or x/0",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2625,
+     3750,
+     857.142857142857,
+     367.34693877551
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 7599.48979591837,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 7599.48979591837,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-19-h1",
+   "why": "loop colder than the leaving water of the tower, and nothing to cool: 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 16,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 16,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 16
+   }
+  },
+  {
+   "id": "reader-20-h1",
+   "why": "load exactly equal to P_max of the tower: tau = 1, remainder 0",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     6966.66666666667
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 6966.66666666667,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 6966.66666666667,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-21-h1",
+   "why": "tower held at its set point; wet tower (wet-bulb temperature is an input)",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1575,
+     2250,
+     3428.57142857143,
+     1469.38775510204
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 24,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 24,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 8722.95918367347,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 8722.95918367347,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 24
+   }
+  },
+  {
+   "id": "reader-22-h1",
+   "why": "loop exactly at the highest temperature of the heater, then above it",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -1636.36363636364,
+     -1454.54545454545,
+     -1164.70588235294,
+     -1098.03921568627
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 45,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 45,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 5353.65418894831,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 5353.65418894831,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-23-h1",
+   "why": "heater load exactly P_ngen, then above it: temperature exactly at the maximum",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -12000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 15,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 15,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 12000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 12000,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-23-h2",
+   "why": "heater load exactly P_ngen, then above it: temperature exactly at the maximum",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -12800
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 15,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 15,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 12800,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 12800,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-24-h1",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     7000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 7000,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 7000,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 19
+   }
+  },
+  {
+   "id": "reader-24-h2",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     14000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 14000,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 14000,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 12
+   }
+  },
+  {
+   "id": "reader-24-h3",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     16250
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 16250,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 16250,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 12
+   }
+  },
+  {
+   "id": "reader-24-h4",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1250
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 2250,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 1250,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 3500,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 22.5
+   }
+  },
+  {
+   "id": "reader-24-a-h1",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     7000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 7000,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 7000,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 12
+   },
+   "readings": {
+    "temperature-of-the-cooler": "lower"
+   }
+  },
+  {
+   "id": "reader-24-a-h2",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     14000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 14000,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 14000,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 12
+   },
+   "readings": {
+    "temperature-of-the-cooler": "lower"
+   }
+  },
+  {
+   "id": "reader-24-a-h3",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     16250
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 16250,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 16250,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 9.75
+   },
+   "readings": {
+    "temperature-of-the-cooler": "lower"
+   }
+  },
+  {
+   "id": "reader-24-a-h4",
+   "why": "other cooler below, at and above its nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1250
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 2250,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 1250,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 3500,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26,
+    "theta_aval_froid": 12
+   },
+   "readings": {
+    "temperature-of-the-cooler": "lower"
+   }
+  },
+  {
+   "id": "reader-25-h1",
+   "why": "other cooler, loop exactly at its lowest temperature, then below",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2100,
+     3000,
+     2571.42857142857,
+     1102.04081632653
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 12,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 8773.4693877551,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 8773.4693877551,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 12,
+    "theta_aval_froid": 12
+   }
+  },
+  {
+   "id": "reader-25-a-h1",
+   "why": "other cooler, loop exactly at its lowest temperature, then below",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2100,
+     3000,
+     2571.42857142857,
+     1102.04081632653
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 12,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 8773.4693877551,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 8773.4693877551,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 12,
+    "theta_aval_froid": 12
+   },
+   "readings": {
+    "temperature-of-the-cooler": "lower"
+   }
+  },
+  {
+   "id": "reader-28-h1",
+   "why": "generation outside its heating season while group B still heats (groups and generation have different seasons), then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1575,
+     2250,
+     -1552.94117647059,
+     -1464.0522875817
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 900,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 2413.59477124183,
+    "Q_sys_BE_ch": 603.398692810458,
+    "Q_sys_BE_fr": 1411.40522875817,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 1411.40522875817,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 27.5056644880174
+   },
+   "readings": {
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-28-h2",
+   "why": "generation outside its heating season while group B still heats (groups and generation have different seasons), then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1575,
+     2250,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1206.79738562092,
+    "Q_sys_BE_ch": 301.699346405229,
+    "Q_sys_BE_fr": 2618.20261437908,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 301.699346405229,
+    "Q_req_froid": 2618.20261437908,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.5028322440087
+   }
+  },
+  {
+   "id": "reader-28-b-h1",
+   "why": "generation outside its heating season while group B still heats (groups and generation have different seasons), then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1575,
+     2250,
+     -1552.94117647059,
+     -1464.0522875817
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 900,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 2413.59477124183,
+    "Q_sys_BE_ch": 603.398692810458,
+    "Q_sys_BE_fr": 1411.40522875817,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 1411.40522875817,
+    "Q_attente_chaud": 1503.39869281046,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 27.5056644880174
+   }
+  },
+  {
+   "id": "reader-28-b-h2",
+   "why": "generation outside its heating season while group B still heats (groups and generation have different seasons), then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1575,
+     2250,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 1503.39869281046,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1206.79738562092,
+    "Q_sys_BE_ch": 301.699346405229,
+    "Q_sys_BE_fr": 2618.20261437908,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1805.09803921569,
+    "Q_req_froid": 2618.20261437908,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 28.0084967320261
+   }
+  },
+  {
+   "id": "reader-29-h1",
+   "why": "tower out of season while group A still cools, then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2100,
+     3000,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 600
+   },
+   "expect": {
+    "Q_transfert_BE": 1206.79738562092,
+    "Q_sys_BE_ch": 301.699346405229,
+    "Q_sys_BE_fr": 3893.20261437908,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 301.699346405229,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.5028322440087
+   },
+   "readings": {
+    "demand-outside-the-season": "it-is-dropped"
+   }
+  },
+  {
+   "id": "reader-29-h2",
+   "why": "tower out of season while group A still cools, then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1050,
+     1500,
+     -388.235294117647,
+     -366.013071895425
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 603.398692810458,
+    "Q_sys_BE_ch": 150.849673202614,
+    "Q_sys_BE_fr": 1946.60130718954,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 150.849673202614,
+    "Q_req_froid": 1946.60130718954,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.2514161220044
+   }
+  },
+  {
+   "id": "reader-29-b-h1",
+   "why": "tower out of season while group A still cools, then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2100,
+     3000,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 600
+   },
+   "expect": {
+    "Q_transfert_BE": 1206.79738562092,
+    "Q_sys_BE_ch": 301.699346405229,
+    "Q_sys_BE_fr": 3893.20261437908,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 301.699346405229,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 4493.20261437909,
+    "theta_aval_chaud": 25.5028322440087
+   }
+  },
+  {
+   "id": "reader-29-b-h2",
+   "why": "tower out of season while group A still cools, then in season",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1050,
+     1500,
+     -388.235294117647,
+     -366.013071895425
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 4493.20261437909
+   },
+   "expect": {
+    "Q_transfert_BE": 603.398692810458,
+    "Q_sys_BE_ch": 150.849673202614,
+    "Q_sys_BE_fr": 1946.60130718954,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 150.849673202614,
+    "Q_req_froid": 6439.80392156863,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25.2514161220044
+   }
+  },
+  {
+   "id": "reader-30-h1",
+   "why": "machines that only heat: the printed 964 divides by P_ngen_tot_fr = 0",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2454.54545454545,
+     -2181.81818181818,
+     -776.470588235294,
+     -732.02614379085
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 6144.86036838978,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 6144.86036838978,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 35.2414339473163
+   }
+  },
+  {
+   "id": "reader-31-h1",
+   "why": "several identical machines: load on the lot or on one",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2700,
+     1714.28571428571,
+     734.69387755102
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1959.18367346939,
+    "Q_sys_BE_ch": 740.816326530612,
+    "Q_sys_BE_fr": 489.795918367347,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 740.816326530612,
+    "Q_req_froid": 489.795918367347,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 26.234693877551
+   }
+  },
+  {
+   "id": "reader-31-h2",
+   "why": "several identical machines: load on the lot or on one",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 12000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 25,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 25
+   }
+  },
+  {
+   "id": "reader-32-h1",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     -1164.70588235294,
+     -1098.03921568627,
+     -1142.85714285714
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 7255.60224089636,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 7255.60224089636,
+    "Q_req_froid": 0,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-32-h2",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     2142.85714285714,
+     918.367346938776,
+     -1676.19047619048
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 4255.60224089636,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0.0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 2448.97959183673,
+    "Q_sys_BE_ch": 3077.21088435374,
+    "Q_sys_BE_fr": 612.244897959184,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 7332.8131252501,
+    "Q_req_froid": 612.244897959184,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-32-h3",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2666.66666666667,
+     3750,
+     5142.85714285714,
+     2204.08163265306,
+     -990.47619047619
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 4332.8131252501,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0.0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 792.380952380952,
+    "Q_sys_BE_ch": 198.095238095238,
+    "Q_sys_BE_fr": 12971.2244897959,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 4530.90836334534,
+    "Q_req_froid": 12971.2244897959,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 45
+   }
+  },
+  {
+   "id": "reader-32-h4",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1706.66666666667,
+     2400,
+     4285.71428571429,
+     1836.73469387755,
+     2300
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 1530.90836334534,
+    "Q_rest_froid_1": 10184.5578231293,
+    "Q_attente_chaud_1": 0.0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 12529.1156462585,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1530.90836334534,
+    "Q_req_froid": 22713.6734693878,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 33.7369641189809
+   }
+  },
+  {
+   "id": "reader-32-h5",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -1215,
+     -864,
+     857.142857142857,
+     367.34693877551,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 20623.6734693878,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 979.591836734694,
+    "Q_sys_BE_ch": 1099.40816326531,
+    "Q_sys_BE_fr": 244.897959183673,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1099.40816326531,
+    "Q_req_froid": 20868.5714285714,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 30.4287959183673
+   }
+  },
+  {
+   "id": "reader-32-h6",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -135,
+     -96,
+     -970.588235294118,
+     -915.032679738562,
+     -533.333333333333
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 18081.9047619048,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 2649.95424836601,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 2649.95424836601,
+    "Q_req_froid": 18081.9047619048,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 42.3163159041394
+   }
+  },
+  {
+   "id": "reader-32-a-h1",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     -1164.70588235294,
+     -1098.03921568627,
+     -1142.85714285714
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": -5804.48179271709,
+    "Q_sys_BE_ch": -1451.12044817927,
+    "Q_sys_BE_fr": 5804.48179271709,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -1451.12044817927,
+    "Q_req_froid": 5804.48179271709,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 10.8747432306256
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-32-a-h2",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -2250,
+     -1600,
+     2142.85714285714,
+     918.367346938776,
+     -1676.19047619048
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 3017.81512605042,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": -4420.95238095238,
+    "Q_sys_BE_ch": -1105.2380952381,
+    "Q_sys_BE_fr": 7482.1768707483,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -1105.2380952381,
+    "Q_req_froid": 10499.9919967987,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 13.5265079365079
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-32-a-h3",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     2666.66666666667,
+     3750,
+     5142.85714285714,
+     2204.08163265306,
+     -990.47619047619
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 7713.32533013205,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": -792.380952380952,
+    "Q_sys_BE_ch": -198.095238095238,
+    "Q_sys_BE_fr": 14555.9863945578,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -198.095238095238,
+    "Q_req_froid": 22269.3117246899,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 20.4812698412698
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-32-a-h4",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     1706.66666666667,
+     2400,
+     4285.71428571429,
+     1836.73469387755,
+     2300
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 19482.6450580232,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 12529.1156462585,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 32011.7607042817,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 22
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-32-a-h5",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -1215,
+     -864,
+     857.142857142857,
+     367.34693877551,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 29921.7607042817,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": -1663.2,
+    "Q_sys_BE_ch": -415.8,
+    "Q_sys_BE_fr": 2887.68979591837,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -415.8,
+    "Q_req_froid": 32809.4505002001,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 18.8122
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "reader-32-a-h6",
+   "why": "three groups, six hours, heating to cooling and back, small heater and tower, everything carried",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": [
+     -135,
+     -96,
+     -970.588235294118,
+     -915.032679738562,
+     -533.333333333333
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22,
+    "P_ngen_chaud": 3000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 22,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 30022.7838335334,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0.0
+   },
+   "expect": {
+    "Q_transfert_BE": -2119.96339869281,
+    "Q_sys_BE_ch": -529.990849673203,
+    "Q_sys_BE_fr": 2119.96339869281,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": -529.990849673203,
+    "Q_req_froid": 32142.7472322262,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0,
+    "theta_aval_chaud": 17.9367368191721
+   },
+   "readings": {
+    "sign-of-the-heat-taken": "with-the-sign"
+   }
+  },
+  {
+   "id": "more-heat-taken-than-given",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000,
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 5200,
+    "Q_sys_BE_fr": 1200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 5200,
+    "Q_req_froid": 1200,
+    "theta_aval_chaud": 23.25,
+    "theta_aval_froid": 19.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 5200,
+    "Q_tot_froid": 1200,
+    "charge_chaud": 0.13,
+    "charge_froid": 0.04
+   }
+  },
+  {
+   "id": "more-heat-given-than-taken",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -6000,
+     10000,
+     2000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 1200,
+    "Q_sys_BE_fr": 7200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1200,
+    "Q_req_froid": 7200,
+    "theta_aval_chaud": 20.75,
+    "theta_aval_froid": 17.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -6000,
+    "phi_rejet_totBE_fr": 12000,
+    "phi_pris": 6000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 1200,
+    "Q_tot_froid": 7200,
+    "charge_chaud": 0.03,
+    "charge_froid": 0.24
+   }
+  },
+  {
+   "id": "all-machines-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -8000,
+     -4000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 12000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 12000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 27.5,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -12000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 12000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 12000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.3,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "all-machines-cool",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     8000,
+     4000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 12000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 12000,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 16,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 12000,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 12000,
+    "charge_chaud": 0,
+    "charge_froid": 0.4
+   }
+  },
+  {
+   "id": "as-much-taken-as-given",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -6000,
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 1200,
+    "Q_sys_BE_fr": 1200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1200,
+    "Q_req_froid": 1200,
+    "theta_aval_chaud": 20.75,
+    "theta_aval_froid": 19.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -6000,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 6000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 1200,
+    "Q_tot_froid": 1200,
+    "charge_chaud": 0.03,
+    "charge_froid": 0.04
+   }
+  },
+  {
+   "id": "all-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "heat-left-over",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000,
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 3000,
+    "Q_rest_froid_1": 700,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 5200,
+    "Q_sys_BE_fr": 1200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 8200,
+    "Q_req_froid": 1900,
+    "theta_aval_chaud": 25.125,
+    "theta_aval_froid": 19.366666666666667,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 10000,
+    "Q_rep_ch": 3000,
+    "Q_rep_fr": 700,
+    "Q_tot_chaud": 8200,
+    "Q_tot_froid": 1900,
+    "charge_chaud": 0.205,
+    "charge_froid": 0.06333333333333334
+   }
+  },
+  {
+   "id": "heater-off",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000,
+     6000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 3000,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 200,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 5200,
+    "Q_sys_BE_fr": 1200,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 1200,
+    "theta_aval_chaud": 25.25,
+    "theta_aval_froid": 19.6,
+    "Q_attente_chaud": 8400,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 10000,
+    "Q_rep_ch": 3200,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 8400,
+    "Q_tot_froid": 1200,
+    "charge_chaud": 0.21,
+    "charge_froid": 0.04
+   }
+  },
+  {
+   "id": "cooler-off",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -6000,
+     10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 700,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 200
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 1200,
+    "Q_sys_BE_fr": 5200,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 1200,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 20.75,
+    "theta_aval_froid": 17.966666666666665,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 6100
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -6000,
+    "phi_rejet_totBE_fr": 10000,
+    "phi_pris": 6000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 900,
+    "Q_tot_chaud": 1200,
+    "Q_tot_froid": 6100,
+    "charge_chaud": 0.03,
+    "charge_froid": 0.20333333333333334
+   }
+  },
+  {
+   "id": "more-than-the-heater-can-give",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -60000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 60000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 60000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 45,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -60000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 60000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 60000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 1.5,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "more-than-the-cooler-can-take",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     60000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 60000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 60000,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 10,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 60000,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 60000,
+    "charge_chaud": 0,
+    "charge_froid": 2
+   }
+  },
+  {
+   "id": "exactly-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -40000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 40000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 40000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 45,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -40000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 40000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 40000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 1,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "loop-without-a-heater",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000,
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 5200,
+    "Q_sys_BE_fr": 1200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 5200,
+    "Q_req_froid": 1200,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 19.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 5200,
+    "Q_tot_froid": 1200,
+    "charge_chaud": 0,
+    "charge_froid": 0.04
+   }
+  },
+  {
+   "id": "loop-with-a-tower",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -6000,
+     10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 1200,
+    "Q_sys_BE_fr": 5200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1200,
+    "Q_req_froid": 5200,
+    "theta_aval_chaud": 20.75,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -6000,
+    "phi_rejet_totBE_fr": 10000,
+    "phi_pris": 6000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 1200,
+    "Q_tot_froid": 5200,
+    "charge_chaud": 0.03,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "temperatures-that-touch",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000,
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 20,
+    "theta_min_fr_BE": 20,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 4800,
+    "Q_sys_BE_ch": 5200,
+    "Q_sys_BE_fr": 1200,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 5200,
+    "Q_req_froid": 1200,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 5200,
+    "Q_tot_froid": 1200,
+    "charge_chaud": 0.13,
+    "charge_froid": 0.04
+   }
+  },
+  {
+   "id": "rest-just-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": -1e-07,
+    "Q_rest_froid_1": -1e-07,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 6000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 6000,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 18,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 6000,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 6000,
+    "charge_chaud": 0,
+    "charge_froid": 0.2
+   }
+  },
+  {
+   "id": "refused-no-machines",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 0.5,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0.5,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heater",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": -1,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cooler",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": -1,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heater-colder-than-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 19,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cooler-warmer-than-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 21,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "heater-off-and-loop-warmer-than-its-highest",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     10000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 26,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 24,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 10000,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 10000,
+    "theta_aval_chaud": 24,
+    "theta_aval_froid": 21.333333333333332,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 10000,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 10000,
+    "charge_chaud": 0,
+    "charge_froid": 0.3333333333333333
+   }
+  },
+  {
+   "id": "cooler-off-and-loop-colder-than-its-lowest",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 15,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 18,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 10000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 10000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 22.5,
+    "theta_aval_froid": 18,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 10000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.25,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "no-heater-and-no-limits",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 0,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 10000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 10000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 20,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 10000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "lowest-limit-of-the-heater",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 15,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 20,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 10000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 10000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 16.25,
+    "theta_aval_froid": 15,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 10000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.25,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "highest-limit-of-the-heater",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 100,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 10000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 10000,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 40,
+    "theta_aval_froid": 20,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 10000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 10000,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.25,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "refused-heater-below-the-table",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 15,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 19.5,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heater-above-the-table",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 100.5,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": -5,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest-of-the-cooler",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": -5,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-wait",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": -5,
+    "Q_attente_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-wait-of-the-cooler",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 30000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": -5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -9900,
+     -11600,
+     16100
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 24,
+    "P_ngen_chaud": 16000,
+    "P_ngen_froid": 23000,
+    "theta_max_rech_BE": 37,
+    "theta_min_fr_BE": 11,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 1581,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 12880,
+    "Q_sys_BE_ch": 8620,
+    "Q_sys_BE_fr": 3220,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 3220,
+    "theta_aval_chaud": 32.2883125,
+    "theta_aval_froid": 22.18,
+    "Q_attente_chaud": 10201,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -21500,
+    "phi_rejet_totBE_fr": 16100,
+    "phi_pris": 21500,
+    "Q_rep_ch": 1581,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 10201,
+    "Q_tot_froid": 3220,
+    "charge_chaud": 0.6375625,
+    "charge_froid": 0.14
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -9200,
+     -13400
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 18.1,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 64,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 266,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 22600,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 22866,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 18.1,
+    "theta_aval_froid": 18.1,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -22600,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 22600,
+    "Q_rep_ch": 266,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 22866,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     13500,
+     -13200,
+     -15900
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 23.8,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 43,
+    "theta_min_fr_BE": 11,
+    "Q_rest_chaud_1": 3191,
+    "Q_rest_froid_1": 1097,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3811
+   },
+   "expect": {
+    "Q_transfert_BE": 10800,
+    "Q_sys_BE_ch": 18300,
+    "Q_sys_BE_fr": 2700,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 21491,
+    "Q_req_froid": 7608,
+    "theta_aval_chaud": 23.8,
+    "theta_aval_froid": 16.844114285714287,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -29100,
+    "phi_rejet_totBE_fr": 13500,
+    "phi_pris": 29100,
+    "Q_rep_ch": 3191,
+    "Q_rep_fr": 4908,
+    "Q_tot_chaud": 21491,
+    "Q_tot_froid": 7608,
+    "charge_chaud": 0,
+    "charge_froid": 0.5434285714285715
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     4000,
+     4300
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 18.5,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 11000,
+    "theta_max_rech_BE": 52,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 884,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 8300,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 18.5,
+    "theta_aval_froid": 12.086363636363636,
+    "Q_attente_chaud": 884,
+    "Q_attente_froid": 8300
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 8300,
+    "phi_pris": 0,
+    "Q_rep_ch": 884,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 884,
+    "Q_tot_froid": 8300,
+    "charge_chaud": 0,
+    "charge_froid": 0.7545454545454545
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     -1400,
+     15900
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 19,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 67,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1120,
+    "Q_sys_BE_ch": 280,
+    "Q_sys_BE_fr": 14780,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 280,
+    "Q_req_froid": 14780,
+    "theta_aval_chaud": 19,
+    "theta_aval_froid": 19,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -1400,
+    "phi_rejet_totBE_fr": 15900,
+    "phi_pris": 1400,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 280,
+    "Q_tot_froid": 14780,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     1400
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 17.9,
+    "P_ngen_chaud": 19000,
+    "P_ngen_froid": 7000,
+    "theta_max_rech_BE": 34,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 1400,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 1400,
+    "theta_aval_chaud": 17.9,
+    "theta_aval_froid": 16.72,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 1400,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 1400,
+    "charge_chaud": 0,
+    "charge_froid": 0.2
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 17.8,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 49,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 230,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 230,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 17.8,
+    "theta_aval_froid": 17.8,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 0,
+    "Q_rep_ch": 230,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 230,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     7300
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 21.2,
+    "P_ngen_chaud": 46000,
+    "P_ngen_froid": 60000,
+    "theta_max_rech_BE": 31,
+    "theta_min_fr_BE": 4,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3270
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 7300,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 21.2,
+    "theta_aval_froid": 18.169933333333333,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 10570
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 7300,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 3270,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 10570,
+    "charge_chaud": 0,
+    "charge_froid": 0.17616666666666667
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     12900,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 17,
+    "P_ngen_chaud": 54000,
+    "P_ngen_froid": 42000,
+    "theta_max_rech_BE": 51,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 4821,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 12900,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 12900,
+    "theta_aval_chaud": 20.035444444444444,
+    "theta_aval_froid": 15.771428571428572,
+    "Q_attente_chaud": 4821,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 12900,
+    "phi_pris": 0,
+    "Q_rep_ch": 4821,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 4821,
+    "Q_tot_froid": 12900,
+    "charge_chaud": 0.08927777777777778,
+    "charge_froid": 0.30714285714285716
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -19000
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 22.7,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 34,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 4755,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 702,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 19000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 24457,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 22.7,
+    "theta_aval_froid": 22.7,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -19000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 19000,
+    "Q_rep_ch": 5457,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 24457,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     14800,
+     11400
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 25.6,
+    "P_ngen_chaud": 7000,
+    "P_ngen_froid": 39000,
+    "theta_max_rech_BE": 58,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 2773,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 26200,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 26200,
+    "theta_aval_chaud": 38.435028571428575,
+    "theta_aval_froid": 14.448205128205128,
+    "Q_attente_chaud": 2773,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 26200,
+    "phi_pris": 0,
+    "Q_rep_ch": 2773,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 2773,
+    "Q_tot_froid": 26200,
+    "charge_chaud": 0.39614285714285713,
+    "charge_froid": 0.6717948717948717
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     14900,
+     1600
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 14.9,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 53000,
+    "theta_max_rech_BE": 68,
+    "theta_min_fr_BE": 11,
+    "Q_rest_chaud_1": 1540,
+    "Q_rest_froid_1": 3717,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3443
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 16500,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1540,
+    "Q_req_froid": 23660,
+    "theta_aval_chaud": 14.9,
+    "theta_aval_froid": 13.158981132075471,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 16500,
+    "phi_pris": 0,
+    "Q_rep_ch": 1540,
+    "Q_rep_fr": 7160,
+    "Q_tot_chaud": 1540,
+    "Q_tot_froid": 23660,
+    "charge_chaud": 0,
+    "charge_froid": 0.4464150943396226
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     8300,
+     200,
+     18600,
+     -11500
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 23,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 24000,
+    "theta_max_rech_BE": 52,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 1280,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 9200,
+    "Q_sys_BE_ch": 2300,
+    "Q_sys_BE_fr": 17900,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 17900,
+    "theta_aval_chaud": 23,
+    "theta_aval_froid": 15.541666666666666,
+    "Q_attente_chaud": 3580,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -11500,
+    "phi_rejet_totBE_fr": 27100,
+    "phi_pris": 11500,
+    "Q_rep_ch": 1280,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 3580,
+    "Q_tot_froid": 17900,
+    "charge_chaud": 0,
+    "charge_froid": 0.7458333333333333
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -1500,
+     -14300,
+     18100,
+     19100
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 22.7,
+    "P_ngen_chaud": 21000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 59,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 4147,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 4285
+   },
+   "expect": {
+    "Q_transfert_BE": 12640,
+    "Q_sys_BE_ch": 3160,
+    "Q_sys_BE_fr": 24560,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 7307,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 35.33067142857143,
+    "theta_aval_froid": 22.7,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 28845
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -15800,
+    "phi_rejet_totBE_fr": 37200,
+    "phi_pris": 15800,
+    "Q_rep_ch": 4147,
+    "Q_rep_fr": 4285,
+    "Q_tot_chaud": 7307,
+    "Q_tot_froid": 28845,
+    "charge_chaud": 0.34795238095238096,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -1400,
+     -7300,
+     18800,
+     1500
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 27.2,
+    "P_ngen_chaud": 56000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 36,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 3875,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 1855
+   },
+   "expect": {
+    "Q_transfert_BE": 6960,
+    "Q_sys_BE_ch": 1740,
+    "Q_sys_BE_fr": 13340,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1740,
+    "Q_req_froid": 19070,
+    "theta_aval_chaud": 27.47342857142857,
+    "theta_aval_froid": 27.2,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -8700,
+    "phi_rejet_totBE_fr": 20300,
+    "phi_pris": 8700,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 5730,
+    "Q_tot_chaud": 1740,
+    "Q_tot_froid": 19070,
+    "charge_chaud": 0.031071428571428573,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     3900,
+     0,
+     5500
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 19.7,
+    "P_ngen_chaud": 59000,
+    "P_ngen_froid": 7000,
+    "theta_max_rech_BE": 38,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 9400,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 9400,
+    "theta_aval_chaud": 19.7,
+    "theta_aval_froid": 5,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 9400,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 9400,
+    "charge_chaud": 0,
+    "charge_froid": 1.3428571428571427
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -7700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 24.3,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 22000,
+    "theta_max_rech_BE": 42,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 3525,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 7700,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 11225,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 24.3,
+    "theta_aval_froid": 24.3,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -7700,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 7700,
+    "Q_rep_ch": 3525,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 11225,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     -8800
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 27.6,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 54,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 4194,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 8800,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 12994,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 27.6,
+    "theta_aval_froid": 27.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -8800,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 8800,
+    "Q_rep_ch": 4194,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 12994,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -900,
+     8000,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 14.9,
+    "P_ngen_chaud": 47000,
+    "P_ngen_froid": 15000,
+    "theta_max_rech_BE": 40,
+    "theta_min_fr_BE": 4,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 720,
+    "Q_sys_BE_ch": 180,
+    "Q_sys_BE_fr": 7280,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 14.996127659574467,
+    "theta_aval_froid": 9.609866666666667,
+    "Q_attente_chaud": 180,
+    "Q_attente_froid": 7280
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -900,
+    "phi_rejet_totBE_fr": 8000,
+    "phi_pris": 900,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 180,
+    "Q_tot_froid": 7280,
+    "charge_chaud": 0.003829787234042553,
+    "charge_froid": 0.48533333333333334
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     18700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 18,
+    "P_ngen_chaud": 37000,
+    "P_ngen_froid": 23000,
+    "theta_max_rech_BE": 31,
+    "theta_min_fr_BE": 7,
+    "Q_rest_chaud_1": 4093,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 2173
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 18700,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 4093,
+    "Q_req_froid": 20873,
+    "theta_aval_chaud": 19.43808108108108,
+    "theta_aval_froid": 8.017260869565217,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 18700,
+    "phi_pris": 0,
+    "Q_rep_ch": 4093,
+    "Q_rep_fr": 2173,
+    "Q_tot_chaud": 4093,
+    "Q_tot_froid": 20873,
+    "charge_chaud": 0.11062162162162162,
+    "charge_froid": 0.9075217391304348
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     400,
+     -14900,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 22.6,
+    "P_ngen_chaud": 45000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 57,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 1982
+   },
+   "expect": {
+    "Q_transfert_BE": 320,
+    "Q_sys_BE_ch": 14580,
+    "Q_sys_BE_fr": 80,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 14580,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 33.7456,
+    "theta_aval_froid": 22.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 2062
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -14900,
+    "phi_rejet_totBE_fr": 400,
+    "phi_pris": 14900,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 1982,
+    "Q_tot_chaud": 14580,
+    "Q_tot_froid": 2062,
+    "charge_chaud": 0.324,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -7400,
+     -18000,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20.5,
+    "P_ngen_chaud": 21000,
+    "P_ngen_froid": 25000,
+    "theta_max_rech_BE": 34,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 25400,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 25400,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 34,
+    "theta_aval_froid": 20.5,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -25400,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 25400,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 25400,
+    "Q_tot_froid": 0,
+    "charge_chaud": 1.2095238095238094,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -17000,
+     8200
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25,
+    "P_ngen_chaud": 59000,
+    "P_ngen_froid": 38000,
+    "theta_max_rech_BE": 48,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 1150,
+    "Q_attente_chaud_1": 1626,
+    "Q_attente_froid_1": 4469
+   },
+   "expect": {
+    "Q_transfert_BE": 6560,
+    "Q_sys_BE_ch": 10440,
+    "Q_sys_BE_fr": 1640,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 12066,
+    "Q_req_froid": 7259,
+    "theta_aval_chaud": 29.703694915254236,
+    "theta_aval_froid": 22.134605263157894,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -17000,
+    "phi_rejet_totBE_fr": 8200,
+    "phi_pris": 17000,
+    "Q_rep_ch": 1626,
+    "Q_rep_fr": 5619,
+    "Q_tot_chaud": 12066,
+    "Q_tot_froid": 7259,
+    "charge_chaud": 0.2045084745762712,
+    "charge_froid": 0.19102631578947368
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 22.8,
+    "P_ngen_chaud": 46000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 3033,
+    "Q_rest_froid_1": 4870,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 4870,
+    "theta_aval_chaud": 24.263752173913044,
+    "theta_aval_froid": 22.8,
+    "Q_attente_chaud": 3033,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 0,
+    "Q_rep_ch": 3033,
+    "Q_rep_fr": 4870,
+    "Q_tot_chaud": 3033,
+    "Q_tot_froid": 4870,
+    "charge_chaud": 0.06593478260869565,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     16300,
+     -7500,
+     -4900,
+     -19600
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 16.9,
+    "P_ngen_chaud": 5000,
+    "P_ngen_froid": 40000,
+    "theta_max_rech_BE": 53,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 225,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 1209,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 13040,
+    "Q_sys_BE_ch": 18960,
+    "Q_sys_BE_fr": 3260,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 20394,
+    "Q_req_froid": 3260,
+    "theta_aval_chaud": 53,
+    "theta_aval_froid": 16.50065,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -32000,
+    "phi_rejet_totBE_fr": 16300,
+    "phi_pris": 32000,
+    "Q_rep_ch": 1434,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 20394,
+    "Q_tot_froid": 3260,
+    "charge_chaud": 4.0788,
+    "charge_froid": 0.0815
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -1000
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 16.6,
+    "P_ngen_chaud": 39000,
+    "P_ngen_froid": 46000,
+    "theta_max_rech_BE": 31,
+    "theta_min_fr_BE": 4,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 4029
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 1000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 16.96923076923077,
+    "theta_aval_froid": 15.496404347826086,
+    "Q_attente_chaud": 1000,
+    "Q_attente_froid": 4029
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -1000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 1000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 4029,
+    "Q_tot_chaud": 1000,
+    "Q_tot_froid": 4029,
+    "charge_chaud": 0.02564102564102564,
+    "charge_froid": 0.08758695652173913
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -17200
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 16.2,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 47000,
+    "theta_max_rech_BE": 69,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 3037,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 17200,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 20237,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 16.2,
+    "theta_aval_froid": 16.2,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -17200,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 17200,
+    "Q_rep_ch": 3037,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 20237,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     13300,
+     -4900,
+     5500
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 18.2,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 49,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 2716,
+    "Q_attente_froid_1": 4643
+   },
+   "expect": {
+    "Q_transfert_BE": 3920,
+    "Q_sys_BE_ch": 980,
+    "Q_sys_BE_fr": 14880,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 19523,
+    "theta_aval_chaud": 18.2,
+    "theta_aval_froid": 18.2,
+    "Q_attente_chaud": 3696,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -4900,
+    "phi_rejet_totBE_fr": 18800,
+    "phi_pris": 4900,
+    "Q_rep_ch": 2716,
+    "Q_rep_fr": 4643,
+    "Q_tot_chaud": 3696,
+    "Q_tot_froid": 19523,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     16500,
+     16100,
+     2400
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 18.7,
+    "P_ngen_chaud": 44000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 54,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 4106,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 35000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 4106,
+    "Q_req_froid": 35000,
+    "theta_aval_chaud": 21.994131818181817,
+    "theta_aval_froid": 18.7,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 35000,
+    "phi_pris": 0,
+    "Q_rep_ch": 4106,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 4106,
+    "Q_tot_froid": 35000,
+    "charge_chaud": 0.09331818181818181,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -15200,
+     10500,
+     0,
+     -9400
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25.3,
+    "P_ngen_chaud": 59000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 56,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 8400,
+    "Q_sys_BE_ch": 16200,
+    "Q_sys_BE_fr": 2100,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 16200,
+    "Q_req_froid": 2100,
+    "theta_aval_chaud": 33.729491525423725,
+    "theta_aval_froid": 25.3,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -24600,
+    "phi_rejet_totBE_fr": 10500,
+    "phi_pris": 24600,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 16200,
+    "Q_tot_froid": 2100,
+    "charge_chaud": 0.2745762711864407,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -2300,
+     13900
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 23.8,
+    "P_ngen_chaud": 53000,
+    "P_ngen_froid": 21000,
+    "theta_max_rech_BE": 62,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3807
+   },
+   "expect": {
+    "Q_transfert_BE": 1840,
+    "Q_sys_BE_ch": 460,
+    "Q_sys_BE_fr": 12060,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 460,
+    "Q_req_froid": 15867,
+    "theta_aval_chaud": 24.13154716981132,
+    "theta_aval_froid": 15.639828571428572,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -2300,
+    "phi_rejet_totBE_fr": 13900,
+    "phi_pris": 2300,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 3807,
+    "Q_tot_chaud": 460,
+    "Q_tot_froid": 15867,
+    "charge_chaud": 0.008679245283018867,
+    "charge_froid": 0.7555714285714286
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     17900,
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20.5,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 36,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 2880
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 17900,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 20780,
+    "theta_aval_chaud": 20.5,
+    "theta_aval_froid": 20.5,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 17900,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 2880,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 20780,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     11000,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 17.5,
+    "P_ngen_chaud": 59000,
+    "P_ngen_froid": 10000,
+    "theta_max_rech_BE": 42,
+    "theta_min_fr_BE": 7,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 11000,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 11000,
+    "theta_aval_chaud": 17.5,
+    "theta_aval_froid": 7,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 11000,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 11000,
+    "charge_chaud": 0,
+    "charge_froid": 1.1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 25.8,
+    "P_ngen_chaud": 25000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 56,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 3192,
+    "Q_attente_froid_1": 949
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 3192,
+    "Q_req_froid": 949,
+    "theta_aval_chaud": 29.655936,
+    "theta_aval_froid": 25.8,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 0,
+    "Q_rep_ch": 3192,
+    "Q_rep_fr": 949,
+    "Q_tot_chaud": 3192,
+    "Q_tot_froid": 949,
+    "charge_chaud": 0.12768,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -800,
+     17500,
+     -2100,
+     -16700
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 22.8,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 42000,
+    "theta_max_rech_BE": 45,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 3105,
+    "Q_rest_froid_1": 686,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 4702
+   },
+   "expect": {
+    "Q_transfert_BE": 14000,
+    "Q_sys_BE_ch": 5600,
+    "Q_sys_BE_fr": 3500,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 22.8,
+    "theta_aval_froid": 20.726133333333333,
+    "Q_attente_chaud": 8705,
+    "Q_attente_froid": 8888
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -19600,
+    "phi_rejet_totBE_fr": 17500,
+    "phi_pris": 19600,
+    "Q_rep_ch": 3105,
+    "Q_rep_fr": 5388,
+    "Q_tot_chaud": 8705,
+    "Q_tot_froid": 8888,
+    "charge_chaud": 0,
+    "charge_froid": 0.21161904761904762
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     19100,
+     -8800,
+     -5800
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 20.4,
+    "P_ngen_chaud": 37000,
+    "P_ngen_froid": 6000,
+    "theta_max_rech_BE": 46,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 130
+   },
+   "expect": {
+    "Q_transfert_BE": 11680,
+    "Q_sys_BE_ch": 2920,
+    "Q_sys_BE_fr": 7420,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 7550,
+    "theta_aval_chaud": 22.420324324324323,
+    "theta_aval_froid": 13,
+    "Q_attente_chaud": 2920,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -14600,
+    "phi_rejet_totBE_fr": 19100,
+    "phi_pris": 14600,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 130,
+    "Q_tot_chaud": 2920,
+    "Q_tot_froid": 7550,
+    "charge_chaud": 0.07891891891891892,
+    "charge_froid": 1.2583333333333333
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     19600
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 27.8,
+    "P_ngen_chaud": 48000,
+    "P_ngen_froid": 45000,
+    "theta_max_rech_BE": 60,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 2117,
+    "Q_rest_froid_1": 2940,
+    "Q_attente_chaud_1": 2989,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 19600,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 5106,
+    "Q_req_froid": 22540,
+    "theta_aval_chaud": 31.225275,
+    "theta_aval_froid": 18.383288888888888,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 19600,
+    "phi_pris": 0,
+    "Q_rep_ch": 5106,
+    "Q_rep_fr": 2940,
+    "Q_tot_chaud": 5106,
+    "Q_tot_froid": 22540,
+    "charge_chaud": 0.106375,
+    "charge_froid": 0.5008888888888889
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     -2700,
+     1400,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 27.4,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 15000,
+    "theta_max_rech_BE": 49,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 3599,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1120,
+    "Q_sys_BE_ch": 1580,
+    "Q_sys_BE_fr": 280,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 5179,
+    "Q_req_froid": 280,
+    "theta_aval_chaud": 27.4,
+    "theta_aval_froid": 27.11253333333333,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -2700,
+    "phi_rejet_totBE_fr": 1400,
+    "phi_pris": 2700,
+    "Q_rep_ch": 3599,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 5179,
+    "Q_tot_froid": 280,
+    "charge_chaud": 0,
+    "charge_froid": 0.018666666666666668
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -3700,
+     -14600
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 27.5,
+    "P_ngen_chaud": 39000,
+    "P_ngen_froid": 34000,
+    "theta_max_rech_BE": 48,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 18300,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 37.11923076923077,
+    "theta_aval_froid": 27.5,
+    "Q_attente_chaud": 18300,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -18300,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 18300,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 18300,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.46923076923076923,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     4200
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "theta_be": 23.1,
+    "P_ngen_chaud": 52000,
+    "P_ngen_froid": 27000,
+    "theta_max_rech_BE": 60,
+    "theta_min_fr_BE": 4,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3325
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 4200,
+    "appel_chaud": 0,
+    "appel_froid": 0,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 23.1,
+    "theta_aval_froid": 17.776759259259258,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 7525
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 4200,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 3325,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 7525,
+    "charge_chaud": 0,
+    "charge_froid": 0.27870370370370373
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -14500,
+     4200,
+     -5300
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 17.6,
+    "P_ngen_chaud": 43000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 64,
+    "theta_min_fr_BE": 6,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 3360,
+    "Q_sys_BE_ch": 16440,
+    "Q_sys_BE_fr": 840,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 16440,
+    "Q_req_froid": 840,
+    "theta_aval_chaud": 35.33990697674419,
+    "theta_aval_froid": 17.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -19800,
+    "phi_rejet_totBE_fr": 4200,
+    "phi_pris": 19800,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 16440,
+    "Q_tot_froid": 840,
+    "charge_chaud": 0.38232558139534883,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     9700,
+     10900,
+     1900
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 27.2,
+    "P_ngen_chaud": 47000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 48,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 2632,
+    "Q_attente_chaud_1": 442,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 22500,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 442,
+    "Q_req_froid": 25132,
+    "theta_aval_chaud": 27.395608510638297,
+    "theta_aval_froid": 27.2,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 22500,
+    "phi_pris": 0,
+    "Q_rep_ch": 442,
+    "Q_rep_fr": 2632,
+    "Q_tot_chaud": 442,
+    "Q_tot_froid": 25132,
+    "charge_chaud": 0.009404255319148937,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     2400
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 27.6,
+    "P_ngen_chaud": 56000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 69,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 1887,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 2160
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 2400,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1887,
+    "Q_req_froid": 4560,
+    "theta_aval_chaud": 28.99503214285714,
+    "theta_aval_froid": 27.6,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 2400,
+    "phi_pris": 0,
+    "Q_rep_ch": 1887,
+    "Q_rep_fr": 2160,
+    "Q_tot_chaud": 1887,
+    "Q_tot_froid": 4560,
+    "charge_chaud": 0.03369642857142857,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     -11700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 26.5,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 23000,
+    "theta_max_rech_BE": 70,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 4505,
+    "Q_attente_froid_1": 1122
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 11700,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 16205,
+    "Q_req_froid": 1122,
+    "theta_aval_chaud": 26.5,
+    "theta_aval_froid": 25.597521739130435,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -11700,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 11700,
+    "Q_rep_ch": 4505,
+    "Q_rep_fr": 1122,
+    "Q_tot_chaud": 16205,
+    "Q_tot_froid": 1122,
+    "charge_chaud": 0,
+    "charge_froid": 0.04878260869565217
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     11600
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 18.9,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 43000,
+    "theta_max_rech_BE": 60,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 1233,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 11600,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 12833,
+    "theta_aval_chaud": 18.9,
+    "theta_aval_froid": 16.243867441860466,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 11600,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 1233,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 12833,
+    "charge_chaud": 0,
+    "charge_froid": 0.2984418604651163
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     13900,
+     6900,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 15.9,
+    "P_ngen_chaud": 14000,
+    "P_ngen_froid": 49000,
+    "theta_max_rech_BE": 34,
+    "theta_min_fr_BE": 8,
+    "Q_rest_chaud_1": 1350,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 20800,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 1350,
+    "Q_req_froid": 20800,
+    "theta_aval_chaud": 17.645357142857144,
+    "theta_aval_froid": 12.546530612244897,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 20800,
+    "phi_pris": 0,
+    "Q_rep_ch": 1350,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 1350,
+    "Q_tot_froid": 20800,
+    "charge_chaud": 0.09642857142857143,
+    "charge_froid": 0.42448979591836733
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -10200,
+     0,
+     -500,
+     -2100
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 16.8,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 35000,
+    "theta_max_rech_BE": 36,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 2054,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 4833
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 12800,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 12800,
+    "Q_req_froid": 6887,
+    "theta_aval_chaud": 16.8,
+    "theta_aval_froid": 15.461954285714286,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -12800,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 12800,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 6887,
+    "Q_tot_chaud": 12800,
+    "Q_tot_froid": 6887,
+    "charge_chaud": 0,
+    "charge_froid": 0.19677142857142857
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     16900
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 26.7,
+    "P_ngen_chaud": 26000,
+    "P_ngen_froid": 8000,
+    "theta_max_rech_BE": 37,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 3657,
+    "Q_rest_froid_1": 4141,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 16900,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 3657,
+    "Q_req_froid": 21041,
+    "theta_aval_chaud": 28.148734615384615,
+    "theta_aval_froid": 5,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 16900,
+    "phi_pris": 0,
+    "Q_rep_ch": 3657,
+    "Q_rep_fr": 4141,
+    "Q_tot_chaud": 3657,
+    "Q_tot_froid": 21041,
+    "charge_chaud": 0.14065384615384616,
+    "charge_froid": 2.630125
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -8600,
+     0
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 19.7,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 25000,
+    "theta_max_rech_BE": 30,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 3058,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 3653,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 8600,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 19.7,
+    "theta_aval_froid": 19.7,
+    "Q_attente_chaud": 15311,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -8600,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 8600,
+    "Q_rep_ch": 6711,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 15311,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -11700,
+     4500,
+     7100,
+     5700
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 18.2,
+    "P_ngen_chaud": 37000,
+    "P_ngen_froid": 55000,
+    "theta_max_rech_BE": 60,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 9360,
+    "Q_sys_BE_ch": 2340,
+    "Q_sys_BE_fr": 7940,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 7940,
+    "theta_aval_chaud": 20.84356756756757,
+    "theta_aval_froid": 17.44930909090909,
+    "Q_attente_chaud": 2340,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -11700,
+    "phi_rejet_totBE_fr": 17300,
+    "phi_pris": 11700,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 2340,
+    "Q_tot_froid": 7940,
+    "charge_chaud": 0.06324324324324325,
+    "charge_froid": 0.14436363636363636
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     9600,
+     0,
+     -3300
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 21.8,
+    "P_ngen_chaud": 19000,
+    "P_ngen_froid": 42000,
+    "theta_max_rech_BE": 61,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 2640,
+    "Q_sys_BE_ch": 660,
+    "Q_sys_BE_fr": 6960,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 660,
+    "Q_req_froid": 6960,
+    "theta_aval_chaud": 23.161684210526317,
+    "theta_aval_froid": 19.844571428571427,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -3300,
+    "phi_rejet_totBE_fr": 9600,
+    "phi_pris": 3300,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 660,
+    "Q_tot_froid": 6960,
+    "charge_chaud": 0.034736842105263156,
+    "charge_froid": 0.1657142857142857
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6600,
+     19700,
+     -3600
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 19.7,
+    "P_ngen_chaud": 31000,
+    "P_ngen_froid": 35000,
+    "theta_max_rech_BE": 57,
+    "theta_min_fr_BE": 6,
+    "Q_rest_chaud_1": 452,
+    "Q_rest_froid_1": 4316,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 2179
+   },
+   "expect": {
+    "Q_transfert_BE": 2880,
+    "Q_sys_BE_ch": 720,
+    "Q_sys_BE_fr": 23420,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 29915,
+    "theta_aval_chaud": 21.11018064516129,
+    "theta_aval_froid": 7.9904142857142855,
+    "Q_attente_chaud": 1172,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -3600,
+    "phi_rejet_totBE_fr": 26300,
+    "phi_pris": 3600,
+    "Q_rep_ch": 452,
+    "Q_rep_fr": 6495,
+    "Q_tot_chaud": 1172,
+    "Q_tot_froid": 29915,
+    "charge_chaud": 0.037806451612903226,
+    "charge_froid": 0.8547142857142858
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     18800
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 24.5,
+    "P_ngen_chaud": 46000,
+    "P_ngen_froid": 14000,
+    "theta_max_rech_BE": 30,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 1000,
+    "Q_rest_froid_1": 1595,
+    "Q_attente_chaud_1": 1540,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 18800,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 2540,
+    "Q_req_froid": 20395,
+    "theta_aval_chaud": 24.803695652173914,
+    "theta_aval_froid": 10,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 18800,
+    "phi_pris": 0,
+    "Q_rep_ch": 2540,
+    "Q_rep_fr": 1595,
+    "Q_tot_chaud": 2540,
+    "Q_tot_froid": 20395,
+    "charge_chaud": 0.05521739130434783,
+    "charge_froid": 1.4567857142857144
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     1400,
+     -9500,
+     -700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 24,
+    "P_ngen_chaud": 26000,
+    "P_ngen_froid": 10000,
+    "theta_max_rech_BE": 37,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 2702,
+    "Q_attente_chaud_1": 2411,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 1120,
+    "Q_sys_BE_ch": 9080,
+    "Q_sys_BE_fr": 280,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 11491,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 29.7455,
+    "theta_aval_froid": 19.527,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 2982
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -10200,
+    "phi_rejet_totBE_fr": 1400,
+    "phi_pris": 10200,
+    "Q_rep_ch": 2411,
+    "Q_rep_fr": 2702,
+    "Q_tot_chaud": 11491,
+    "Q_tot_froid": 2982,
+    "charge_chaud": 0.44196153846153846,
+    "charge_froid": 0.2982
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 17.3,
+    "P_ngen_chaud": 54000,
+    "P_ngen_froid": 38000,
+    "theta_max_rech_BE": 34,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 2368,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 6700,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 2368,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 18.032325925925925,
+    "theta_aval_froid": 16.541842105263157,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 6700
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 6700,
+    "phi_pris": 0,
+    "Q_rep_ch": 2368,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 2368,
+    "Q_tot_froid": 6700,
+    "charge_chaud": 0.04385185185185185,
+    "charge_froid": 0.1763157894736842
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -4500
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 14.3,
+    "P_ngen_chaud": 49000,
+    "P_ngen_froid": 55000,
+    "theta_max_rech_BE": 38,
+    "theta_min_fr_BE": 4,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 4500,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 4500,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 16.476530612244897,
+    "theta_aval_froid": 14.3,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -4500,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 4500,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 4500,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.09183673469387756,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -7200,
+     7400
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 21.5,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 47,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 952
+   },
+   "expect": {
+    "Q_transfert_BE": 5760,
+    "Q_sys_BE_ch": 1440,
+    "Q_sys_BE_fr": 1640,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 2592,
+    "theta_aval_chaud": 22.418,
+    "theta_aval_froid": 21.5,
+    "Q_attente_chaud": 1440,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -7200,
+    "phi_rejet_totBE_fr": 7400,
+    "phi_pris": 7200,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 952,
+    "Q_tot_chaud": 1440,
+    "Q_tot_froid": 2592,
+    "charge_chaud": 0.036,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0,
+     -15400
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 20.8,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 55000,
+    "theta_max_rech_BE": 55,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 575,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 15400,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 15400,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 20.8,
+    "theta_aval_froid": 20.676636363636362,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 575
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -15400,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 15400,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 575,
+    "Q_tot_chaud": 15400,
+    "Q_tot_froid": 575,
+    "charge_chaud": 0,
+    "charge_froid": 0.010454545454545454
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     5400,
+     1600,
+     -4200
+    ],
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "theta_be": 17.7,
+    "P_ngen_chaud": 30000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 32,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 3622,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3511
+   },
+   "expect": {
+    "Q_transfert_BE": 3360,
+    "Q_sys_BE_ch": 840,
+    "Q_sys_BE_fr": 3640,
+    "appel_chaud": 0,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 7151,
+    "theta_aval_chaud": 19.826886666666667,
+    "theta_aval_froid": 17.7,
+    "Q_attente_chaud": 4462,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -4200,
+    "phi_rejet_totBE_fr": 7000,
+    "phi_pris": 4200,
+    "Q_rep_ch": 3622,
+    "Q_rep_fr": 3511,
+    "Q_tot_chaud": 4462,
+    "Q_tot_froid": 7151,
+    "charge_chaud": 0.14873333333333333,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     4700,
+     2400,
+     19300,
+     15700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 22,
+    "P_ngen_chaud": 51000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 42,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 2422,
+    "Q_attente_chaud_1": 2390,
+    "Q_attente_froid_1": 3037
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 42100,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 2390,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 22.937254901960785,
+    "theta_aval_froid": 22,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 47559
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 42100,
+    "phi_pris": 0,
+    "Q_rep_ch": 2390,
+    "Q_rep_fr": 5459,
+    "Q_tot_chaud": 2390,
+    "Q_tot_froid": 47559,
+    "charge_chaud": 0.04686274509803921,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     6800,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 24.6,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 53000,
+    "theta_max_rech_BE": 30,
+    "theta_min_fr_BE": 12,
+    "Q_rest_chaud_1": 1509,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 3370,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 6800,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 4879,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 24.6,
+    "theta_aval_froid": 22.983396226415095,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 6800
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 6800,
+    "phi_pris": 0,
+    "Q_rep_ch": 4879,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 4879,
+    "Q_tot_froid": 6800,
+    "charge_chaud": 0,
+    "charge_froid": 0.12830188679245283
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -15200
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 22.8,
+    "P_ngen_chaud": 16000,
+    "P_ngen_froid": 13000,
+    "theta_max_rech_BE": 54,
+    "theta_min_fr_BE": 7,
+    "Q_rest_chaud_1": 4035,
+    "Q_rest_froid_1": 512,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 15200,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 19235,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 54,
+    "theta_aval_froid": 22.177723076923076,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 512
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -15200,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 15200,
+    "Q_rep_ch": 4035,
+    "Q_rep_fr": 512,
+    "Q_tot_chaud": 19235,
+    "Q_tot_froid": 512,
+    "charge_chaud": 1.2021875,
+    "charge_froid": 0.039384615384615386
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     15000,
+     8800
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 17.2,
+    "P_ngen_chaud": 10000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 50,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 746,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 23800,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 746,
+    "Q_req_froid": 23800,
+    "theta_aval_chaud": 19.64688,
+    "theta_aval_froid": 17.2,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 23800,
+    "phi_pris": 0,
+    "Q_rep_ch": 746,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 746,
+    "Q_tot_froid": 23800,
+    "charge_chaud": 0.0746,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -12100,
+     5300,
+     11700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 26.3,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 63,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 4989
+   },
+   "expect": {
+    "Q_transfert_BE": 9680,
+    "Q_sys_BE_ch": 2420,
+    "Q_sys_BE_fr": 7320,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 2420,
+    "Q_req_froid": 12309,
+    "theta_aval_chaud": 26.3,
+    "theta_aval_froid": 26.3,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -12100,
+    "phi_rejet_totBE_fr": 17000,
+    "phi_pris": 12100,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 4989,
+    "Q_tot_chaud": 2420,
+    "Q_tot_froid": 12309,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     13300,
+     0,
+     -3100,
+     -4600
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 17.5,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 57,
+    "theta_min_fr_BE": 7,
+    "Q_rest_chaud_1": 4325,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 6160,
+    "Q_sys_BE_ch": 1540,
+    "Q_sys_BE_fr": 7140,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 5865,
+    "Q_req_froid": 7140,
+    "theta_aval_chaud": 17.5,
+    "theta_aval_froid": 17.5,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -7700,
+    "phi_rejet_totBE_fr": 13300,
+    "phi_pris": 7700,
+    "Q_rep_ch": 4325,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 5865,
+    "Q_tot_froid": 7140,
+    "charge_chaud": 0,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -14100,
+     17200,
+     8200
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 16.1,
+    "P_ngen_chaud": 41000,
+    "P_ngen_froid": 31000,
+    "theta_max_rech_BE": 58,
+    "theta_min_fr_BE": 13,
+    "Q_rest_chaud_1": 1211,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 11280,
+    "Q_sys_BE_ch": 2820,
+    "Q_sys_BE_fr": 14120,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 4031,
+    "Q_req_froid": 14120,
+    "theta_aval_chaud": 20.219485365853657,
+    "theta_aval_froid": 14.688,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -14100,
+    "phi_rejet_totBE_fr": 25400,
+    "phi_pris": 14100,
+    "Q_rep_ch": 1211,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 4031,
+    "Q_tot_froid": 14120,
+    "charge_chaud": 0.09831707317073171,
+    "charge_froid": 0.45548387096774196
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     11000,
+     14800,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 23.1,
+    "P_ngen_chaud": 22000,
+    "P_ngen_froid": 24000,
+    "theta_max_rech_BE": 59,
+    "theta_min_fr_BE": 5,
+    "Q_rest_chaud_1": 3923,
+    "Q_rest_froid_1": 1046,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 25800,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 3923,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 29.50162272727273,
+    "theta_aval_froid": 5,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 26846
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 25800,
+    "phi_pris": 0,
+    "Q_rep_ch": 3923,
+    "Q_rep_fr": 1046,
+    "Q_tot_chaud": 3923,
+    "Q_tot_froid": 26846,
+    "charge_chaud": 0.17831818181818182,
+    "charge_froid": 1.1185833333333333
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     3200,
+     -3700
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "theta_be": 27.9,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 25000,
+    "theta_max_rech_BE": 34,
+    "theta_min_fr_BE": 10,
+    "Q_rest_chaud_1": 1566,
+    "Q_rest_froid_1": 3991,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3004
+   },
+   "expect": {
+    "Q_transfert_BE": 2560,
+    "Q_sys_BE_ch": 1140,
+    "Q_sys_BE_fr": 640,
+    "appel_chaud": 1,
+    "appel_froid": 0,
+    "Q_req_chaud": 2706,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 27.9,
+    "theta_aval_froid": 22.43334,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 7635
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -3700,
+    "phi_rejet_totBE_fr": 3200,
+    "phi_pris": 3700,
+    "Q_rep_ch": 1566,
+    "Q_rep_fr": 6995,
+    "Q_tot_chaud": 2706,
+    "Q_tot_froid": 7635,
+    "charge_chaud": 0,
+    "charge_froid": 0.3054
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -19900,
+     -1100,
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 19.7,
+    "P_ngen_chaud": 40000,
+    "P_ngen_froid": 0,
+    "theta_max_rech_BE": 70,
+    "theta_min_fr_BE": 11,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 3374
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 21000,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 21000,
+    "Q_req_froid": 3374,
+    "theta_aval_chaud": 46.1075,
+    "theta_aval_froid": 19.7,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -21000,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 21000,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 3374,
+    "Q_tot_chaud": 21000,
+    "Q_tot_froid": 3374,
+    "charge_chaud": 0.525,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     -15200
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 20.1,
+    "P_ngen_chaud": 38000,
+    "P_ngen_froid": 34000,
+    "theta_max_rech_BE": 43,
+    "theta_min_fr_BE": 7,
+    "Q_rest_chaud_1": 3222,
+    "Q_rest_froid_1": 0,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 15200,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 18422,
+    "Q_req_froid": 0,
+    "theta_aval_chaud": 31.20167894736842,
+    "theta_aval_froid": 20.1,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": -15200,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 15200,
+    "Q_rep_ch": 3222,
+    "Q_rep_fr": 0,
+    "Q_tot_chaud": 18422,
+    "Q_tot_froid": 0,
+    "charge_chaud": 0.48478947368421055,
+    "charge_froid": 0
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": [
+     0
+    ],
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "theta_be": 23.8,
+    "P_ngen_chaud": 0,
+    "P_ngen_froid": 16000,
+    "theta_max_rech_BE": 40,
+    "theta_min_fr_BE": 9,
+    "Q_rest_chaud_1": 0,
+    "Q_rest_froid_1": 3422,
+    "Q_attente_chaud_1": 0,
+    "Q_attente_froid_1": 0
+   },
+   "expect": {
+    "Q_transfert_BE": 0,
+    "Q_sys_BE_ch": 0,
+    "Q_sys_BE_fr": 0,
+    "appel_chaud": 1,
+    "appel_froid": 1,
+    "Q_req_chaud": 0,
+    "Q_req_froid": 3422,
+    "theta_aval_chaud": 23.8,
+    "theta_aval_froid": 20.63465,
+    "Q_attente_chaud": 0,
+    "Q_attente_froid": 0
+   },
+   "intermediate": {
+    "phi_rejet_totBE_ch": 0,
+    "phi_rejet_totBE_fr": 0,
+    "phi_pris": 0,
+    "Q_rep_ch": 0,
+    "Q_rep_fr": 3422,
+    "Q_tot_chaud": 0,
+    "Q_tot_froid": 3422,
+    "charge_chaud": 0,
+    "charge_froid": 0.213875
+   }
+  }
+ ]
+}

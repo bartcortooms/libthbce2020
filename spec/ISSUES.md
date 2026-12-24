@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 185 |
-| Contradictions | Two places in the text disagree | 628 |
-| Gaps | The text does not say what to do, or leaves something undefined | 810 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 386 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 191 |
+| Contradictions | Two places in the text disagree | 649 |
+| Gaps | The text does not say what to do, or leaves something undefined | 824 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 394 |
 
 ## Errors
 
@@ -46,6 +46,17 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
 
 Status: Units and algebra.
+
+### Do Eqs. 967 and 968 use the heat taken from the loop with its minus sign?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `sign-of-the-heat-taken` · Eqs. 965, 967 and 968, p. 640
+
+- `with-the-sign`: Yes. The heat transferred and the heat for the heater are then negative, and the tower must take away more than the machines give.
+- `its-size` **(chosen)**: No, they use its size.
+
+In 2012: Eqs. 1024 and 1025 (p. 620) print the minus sign in both places. The text of 2020 has lost it.
+
+Status: Shown from the balance and the edition of 2012. No official correction known.
 
 ### How warm is the stale air behind the exchanger if the two flows are not equal?
 
@@ -84,6 +95,26 @@ Status: Shown from the equations. No official correction known.
 
 - `as-printed`: The air drawn out of the outlets, plus the leaks of the supply ducts.
 - `air-blown-in` **(chosen)**: The air blown in through the inlets, plus those leaks.
+
+Status: Shown from the equations. No official correction known.
+
+### How far does the recirculated air cool in its ducts?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `exponent-of-the-recirculated-air` · Eq. 3245, p. 1726, against Eq. 3251, p. 1727, and Eq. 3265, p. 1728
+
+- `as-printed`: The exponent is positive, with a volume flow per hour beside a loss in watts. The air then moves away from the temperature around the ducts, by next to nothing.
+- `minus-and-hours` **(chosen)**: The exponent is negative, and 3600 turns the hours into seconds, as for the other ducts.
+- `minus-only`: Only the sign changes.
+
+Status: Shown from the units. No official correction known.
+
+### How warm is the stale air behind the exchanger if the two flows are not equal?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `unequal-flows` · Eq. 3256 next to Eq. 3255, p. 1727
+
+- `as-printed`: It loses as many kelvins as the fresh air gains.
+- `same-heat`: It loses as much heat as the fresh air gains, without a limit.
+- `same-heat-with-a-limit` **(chosen)**: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters.
 
 Status: Shown from the equations. No official correction known.
 
@@ -355,6 +386,25 @@ In 2012: Nothing comparable was found.
 
 Status: Shown from the equations and Table 335.
 
+### Is the power of the fan divided by the density of air as well?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `density-in-the-warming-by-the-fan` · Eq. 3271, p. 1732
+
+- `as-printed`: Yes. The result is then not a temperature.
+- `without-the-density` **(chosen)**: No.
+
+Status: Shown from the units. No official correction known.
+
+### How warm is the stale air behind the exchanger if the two mass flows are not equal?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `unequal-flows` · Eq. 3271 for θam, next to that for θav, p. 1732, and Eq. 3277, p. 1734
+
+- `as-printed`: It gains as many kelvins as the fresh air loses.
+- `same-heat`: It gains the heat that the fresh air loses, without a limit.
+- `same-heat-with-a-limit` **(chosen)**: It gains that heat, and the exchanger never moves more than the stale air can take. The stale air leaves no warmer than the fresh air enters.
+
+Status: Shown from the equations. No official correction known.
+
 ### Which cells does the first step fill, and from which one?
 
 [Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `cells-of-the-first-step` · The numbers of the cells in Eqs. 1267 (p. 799), 1271 (p. 803), 1273 (p. 805) and 1275 (p. 807), against Figures 134, 136, 137 and 138
@@ -387,6 +437,17 @@ Status: Shown from the page itself. No official correction known.
 In 2012: Eqs. 1249 and 1250 (p. 871) and 1298 (p. 880) are the same.
 
 Status: Shown from the equations. No official correction known.
+
+### Does the product of flow, density and heat capacity take the 3600 seconds of an hour into account?
+
+[Cooling tower that cools a water loop](components/cooling-tower-on-a-water-loop.yaml), `seconds-or-hours` · Eq. 972, p. 643, with Table 108, pp. 634 and 635
+
+- `left-out`: No, as printed. The largest power is then 3600 times too large, and the pumps and fans use next to nothing.
+- `divided` **(chosen)**: Yes. The product is divided by 3600.
+
+In 2012: Eq. 1029 (p. 623) prints the same.
+
+Status: Shown from the units. No official correction known.
 
 ### Do the coolers follow the cooling networks or the heating networks?
 
@@ -2097,6 +2158,28 @@ In 2012: The light has no types there (Table 74, p. 482). It does not help.
 
 Status: No official answer known.
 
+### Is the temperature of the cooler the lower or the higher of the two values?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `temperature-of-the-cooler` · Eq. 975, p. 645, against p. 644 and Table 108, p. 634
+
+- `lower`: The lower, MIN as printed. It is then always the lowest temperature of the project, or colder still if more is asked than the nominal power.
+- `higher` **(chosen)**: The higher. It falls from that of the loop to the lowest value, and stays there.
+
+In 2012: The sheet of 2012 had only a tower to cool the loop, so this equation is new.
+
+Status: No official correction known.
+
+### Does the energy of a machine that cools the loop count for heating or for cooling?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `results-of-the-cooler` · The update after Eq. 977, p. 645, against Eq. 976 on the same page
+
+- `for-cooling` **(chosen)**: For cooling. Pass its results on as those of a machine that cools.
+- `for-heating`: For heating, as the update prints Qcef(1), Qfou_ch and ηeff_ch.
+
+In 2012: The sheet of 2012 had only a tower to cool the loop.
+
+Status: No official correction known.
+
 ### Which part of sheet 6.2 gives the flows of balanced ventilation in a home?
 
 [Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `section-for-homes` · The titles on pp. 331, 336, 338 and 341, against the section on homes, p. 332, and Eqs. 390, 420 and 443, pp. 360, 365 and 369
@@ -2253,6 +2336,106 @@ Status: Settled by the print.
 - `with-recirculation`: With it, Eqs. 3241 to 3265 with a recirculated flow of 0. The unit then keeps the flow for ventilation while it cools.
 
 Status: Settled by the pages around it.
+
+### Do the ducts for recirculated air lose heat with their whole area, or only with the part outside the heated volume?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `ducts-in-the-heated-volume` · Eq. 3202, p. 1720, against Table 401, pp. 1711 and 1714
+
+- `as-printed`: With the whole area.
+- `outside-only` **(chosen)**: With the part outside.
+
+Status: No official correction known.
+
+### Does the exchanger work while its bypass is open, or while it is closed?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `open-bypass` · Eq. 3254, p. 1727, against Table 401, p. 1715, and Eqs. 494 to 496, p. 378
+
+- `as-printed`: While it is open. The efficiency is multiplied by δbypass, which is 1 then.
+- `closed` **(chosen)**: While it is closed. An open bypass leads the fresh air past the exchanger, and the efficiency from the first calculation is then 0.
+
+Status: Shown from the two sheets. No official correction known.
+
+### Does the exchanger stop for frost while the unit recirculates?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `frost` · Eq. 3254 against the sentence above it, p. 1727, with Eqs. 506 and 509, p. 379
+
+- `as-in-the-first-calculation` **(chosen)**: Yes, in the hours in which it stops in the first calculation.
+- `no-check`: No. Give the efficiency after its status in every hour without an open bypass, also in frost.
+
+Status: No official answer known. It matters in cold hours for a unit with an exchanger.
+
+### Is the efficiency that for ventilation alone, or one for the flow of heating or cooling?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `efficiency-while-recirculating` · Eq. 3254 and the sentence above it, p. 1727, against arrangement E, p. 1707
+
+- `ventilation-alone` **(chosen)**: That for ventilation alone.
+- `of-the-mode`: That for the flow of heating or cooling.
+
+Status: Settled by the equation.
+
+### Which flow cools in the extract ducts of one group?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `flow-in-the-extract-duct` · Eq. 3251, p. 1727, against Eq. 469, p. 374, and Eq. 3265, p. 1728
+
+- `as-printed`: That of the whole unit, because the symbol has no index.
+- `flow-of-the-group` **(chosen)**: That of the group whose ducts they are.
+
+Status: No official answer known. It matters only for a unit that serves several groups.
+
+### Which flow of fresh air has a unit that recirculates and also moves more fresh air than for ventilation alone?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `more-fresh-air-as-well` · Arrangement F, pp. 1707, 1708 and 1716, against Eqs. 3204, 3206, 3241 and 3257
+
+- `ventilation-alone` **(chosen)**: That of ventilation alone. The larger flow has no effect.
+- `flow-of-the-mode`: The larger flow that p. 1707 has entered for the mode.
+
+Status: No official answer known. It matters for arrangement F only.
+
+### Is the mass that passes the supply fan the sum of the masses for the groups?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `two-masses` · Eq. 3257, p. 1727, against Eq. 3264, p. 1728
+
+- `as-printed` **(chosen)**: Not exactly. Equation 3257 adds the mass of the first calculation and the recirculated mass. Equation 3264 multiplies the volume by the density of the mixture.
+- `from-the-mass`: Yes. The groups share the mass of Eq. 3257.
+
+Status: Settled by the print.
+
+### Does the extract fan warm the stale air before the exchanger, or behind it and the added outdoor air?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `place-of-the-extract-fan` · Eq. 3253, p. 1727, against Figure 231, p. 1725, and Eq. 3271, p. 1732
+
+- `before-the-exchanger` **(chosen)**: Before the exchanger, which then recovers a part of that warmth.
+- `behind-the-mixing`: Behind the mixing, as the figure draws it.
+
+Status: Settled by the equation.
+
+### Which fresh air does the unit move in an hour with stronger ventilation against heat, in which the first calculation has another flow than usual?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `flow-of-the-hour` · Eq. 3204, p. 1720, against Eq. 3257, p. 1727
+
+- `as-printed`: The usual volume in Eqs. 3204 to 3206, and the mass of the first calculation in Eq. 3257. The two then belong to different flows.
+- `flow-of-the-hour` **(chosen)**: The flow of the hour in all of them. balanced-ventilation-flows gives it as q_dep.
+- `usual-flow`: The usual flow in all of them.
+
+Status: No official answer known. It matters only in an hour in which stronger ventilation against heat runs and the unit also heats or cools.
+
+### Does the second calculation start from the mean temperature of the rooms in this hour, or from that at the end of the hour before?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `temperature-of-the-rooms` · Eqs. 3241, 3243, 3249 and 3250, p. 1726, against Figure 231, p. 1725
+
+- `mean-of-the-hour` **(chosen)**: From the mean of this hour, as in the equations.
+- `end-of-the-hour-before`: From the end of the hour before, as in the figure.
+
+Status: The equations settle it.
+
+### Does the entered flow of recirculated air hold at the unit, or at the grille in the rooms?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `flow-at-the-unit` · Eq. 3203, p. 1720, against Table 401, p. 1711
+
+- `at-the-grille` **(chosen)**: At the grille. The leaks of the ducts come on top.
+- `at-the-unit`: At the unit. The leaks are a part of it.
+
+Status: Settled by the equations.
 
 ### Does the flow change between occupied and empty hours?
 
@@ -2969,6 +3152,42 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
 
+### Do the lines start from the temperatures of the test for cooling, or from those of a test for heating?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `point-of-the-test` · The denominators of Eqs. 3279 and 3280, pp. 1734 and 1735, against their left sides and the table on p. 1735
+
+- `as-printed`: From 20 °C in the rooms and 7 °C outdoors, the test for heating.
+- `test-for-cooling` **(chosen)**: From 27 °C in the rooms and 35 °C outdoors, the only test for cooling.
+
+Status: Shown from the equations themselves. No official correction known.
+
+### Does the machine cool the fresh air, or air of the rooms that goes round?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `kind-of-machine` · pp. 1705 to 1708 against pp. 1729 and 1735
+
+- `fresh-air` **(chosen)**: The fresh air. The tables are those for stale air upstream and fresh air downstream.
+- `air-of-the-rooms`: Air of the rooms, as the names on pp. 1705 to 1708 have it.
+
+Status: Settled by the reference on p. 1735. The names on pp. 1705 to 1708 are probably a slip.
+
+### Which flows does the unit mix into the two streams?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `flow-that-is-mixed-in` · Eq. 3270, p. 1731, against the list of inputs, p. 1729
+
+- `as-printed`: As much as the whole flow of the unit, Qrep and Qsouf, in every unit.
+- `flows-of-the-mixing` **(chosen)**: Qrecycl_rep and Qrecycl_souf, which are 0 in a unit that does not mix.
+
+Status: Shown from the list of inputs. No official correction known.
+
+### How much of the power of a fan warms the air, and does the extract fan stand before the exchanger or behind it?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `warming-by-the-fans` · Eq. 3271, p. 1732, against Eq. 3227, p. 1724, and Table 401, p. 1715
+
+- `as-here` **(chosen)**: All of it, but for the density that Eq. 3271 divides by as well, and the extract fan stands behind the exchanger. See the reading density-in-the-warming-by-the-fan.
+- `as-in-the-hour`: 80 % of it, and the extract fan stands before the exchanger.
+
+Status: No official answer known.
+
 ### How much does a machine on ground water absorb when that water is at 22.5 °C?
 
 [Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `power-with-warm-ground-water` · Tables 212 and 215, pp. 805 and 807, against p. 758
@@ -3294,6 +3513,51 @@ Status: No official answer known.
 In 2012: Eq. 1066 (p. 654) divides the demand too.
 
 Status: The text itself settles it.
+
+### By which nominal power is the heat divided over the machines of a group, that for cooling or that for heating?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `shares-when-heating` · Eq. 964, p. 639, against Eq. 958, p. 638, and Table 108, p. 635
+
+- `power-for-cooling`: That for cooling, as Eq. 964 prints.
+- `power-for-heating` **(chosen)**: That for heating.
+
+In 2012: Eq. 1021 (p. 619) prints the same.
+
+Status: No official correction known.
+
+### Is heat that was left over from the hour before asked again?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `remainder-when-heating` · Eq. 964 against Eq. 963, both p. 639
+
+- `not-asked`: No. Eq. 964 divides the demand of this hour alone.
+- `asked-again` **(chosen)**: Yes. The machines get QreqBE_ch, which has the remainder in it.
+
+In 2012: Eqs. 1020 and 1021 (p. 619) print the same.
+
+Status: No official correction known.
+
+### What do the machines do if a group asks for heat outside its heating season?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `heat-out-of-season` · The condition above Eq. 962, p. 639, against those on p. 638
+
+- `heat-in-the-cooling-season` **(chosen)**: In the cooling season they heat, unless cold is asked too. Between the seasons they are off and the heat waits.
+- `heat-in-its-season-only`: Never heat. In the cooling season they stand by for cooling, and the heat waits.
+- `heat-whenever-asked`: They heat in both cases.
+
+In 2012: The same conditions (pp. 617 and 619).
+
+Status: No official answer known. Rare.
+
+### Is the season that of the group or that of the generation?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `season-of-whom` · pp. 638 and 639 against Table 108, p. 633
+
+- `group` **(chosen)**: That of the group. Pass Aut_ch_eff and Aut_fr_eff of running-season-of-a-group.
+- `generation`: That of the generation. Pass Aut_ch and Aut_fr of season-of-a-generation.
+
+In 2012: The same words and the same table (pp. 611 and 617).
+
+Status: No official answer known. It changes only the electricity of machines that stand by, if groups with different seasons share a loop.
 
 ### Does a machine that is asked for cold still make hot water in that hour?
 
@@ -8666,6 +8930,26 @@ In 2012: Page 501 gives one set of values in the same way, for use with the sum 
 
 Status: No official answer known. Open for collective housing whose group contains circulation areas.
 
+### What happens to the heat that a loop needs if it has no heater, or that it must lose if it has no cooler?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `loop-without-a-heater` · p. 637, with Eqs. 971 and 977
+
+- `nothing-gives-it` **(chosen)**: Nothing gives it and nothing carries it over. The heat pumps work as before.
+- `it-adds-up`: It adds up from hour to hour and is never given. No other result depends on it, because no machine is asked for it.
+
+Status: No official answer known.
+
+### What happens to heat that the loop needs, or must lose, while its heater or cooler is switched off?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `demand-outside-the-season` · pp. 642, 643 and 645
+
+- `it-waits` **(chosen)**: It waits until the next call.
+- `it-is-dropped`: It is dropped.
+
+In 2012: The same steps (pp. 621 to 623).
+
+Status: No official answer known. No effect if the heater and the cooler are strong enough.
+
 ### Must a home get as much air as is drawn out of it?
 
 [Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `flow-of-the-inlets` · Eqs. 387 to 390, p. 332, and Table 56, pp. 327 and 328, against Eqs. 394, 395 and 398, p. 333
@@ -8873,6 +9157,60 @@ Status: No official answer known. Without an exchanger the two differ by the war
 - `never` **(chosen)**: No.
 
 Status: No official answer known. It has no effect if only the demand of the emitter on this unit is passed.
+
+### What do the equations give for a group that the unit only supplies, or only extracts from?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `group-without-air` · Eq. 3250, p. 1726, and Eq. 3265, p. 1728
+
+- `as-printed`: They divide by the flow and have no value.
+- `does-not-count` **(chosen)**: Without extraction the group adds nothing to the stale air. Without supply its supplied air has the temperature behind the fan, and there is none of it.
+
+Status: Algebra.
+
+### What do the equations give if the unit takes no air out of the rooms, and adds only outdoor air to the stale air?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `nothing-recirculated` · Eqs. 3244 and 3245, p. 1726, against the lowest value 0 in Table 401, p. 1711
+
+- `as-printed`: Without leaks they divide by 0 and have no value.
+- `does-not-count` **(chosen)**: There is no such air. Its temperature is set to that of the rooms and has no effect.
+
+Status: Algebra.
+
+### Which density has the recirculated air of the hour before, in the first hour and after an hour without recirculation?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `density-of-the-hour-before` · Eq. 3245, p. 1726
+
+- `last-hour-with-recirculation` **(chosen)**: The last one that Eq. 3246 gave, and 1.2 kg/m³ before that.
+- `reference`: 1.2 kg/m³ after every hour without recirculation.
+
+Status: No official answer known. It hardly matters.
+
+### Does a group that asks for no heat pay for the air that the unit blows in for another group, or for what was left over?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `extra-heat-without-a-demand` · Eq. 3266, p. 1728, with Figure 229, p. 1722
+
+- `every-group` **(chosen)**: Yes. The equation holds for every group as soon as the unit heats.
+- `only-groups-that-ask`: No. Only a group that asks for heat itself gets it.
+
+Status: Settled by the print.
+
+### Which temperature has the fresh air if it comes through a duct in the ground?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `fresh-air-from-a-ground-duct` · Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
+
+- `outdoor-air` **(chosen)**: That of the outdoor air. A ground duct counts in the first calculation only.
+- `behind-the-duct`: That behind the duct, as in sheet 6.3.
+
+Status: No official answer known. It has no effect for a unit without a ground duct.
+
+### Is the motor of a rotary exchanger counted while the unit recirculates?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `motor-of-the-exchanger` · Eq. 3248, p. 1726, against Eq. 497, p. 378
+
+- `not-counted` **(chosen)**: No. Only the two fans.
+- `counted`: Yes, as in the first calculation.
+
+Status: No official answer known. It does not matter for a plate exchanger.
 
 ### When one system serves several groups, which extracted air warms the supplied air of a group?
 
@@ -9451,6 +9789,42 @@ In 2012: Nothing comparable was found.
 
 Status: The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says that it is the maximum of the regulation. The sheet itself gives no number.
 
+### What is the final table if the machine has the same upstream temperature at all five outdoor temperatures?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `one-upstream-temperature` · Step 3, p. 1735
+
+- `no-change-upstream` **(chosen)**: The value from the column of the test, at every upstream temperature.
+- `lines-continued`: The value from the upstream lines of Eqs. 3279 and 3280, taken further.
+
+Status: No official answer known.
+
+### Does a justified efficiency lose a tenth here, as in the hourly calculation?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `status-of-the-efficiency` · The description of ε, p. 1729, against Eq. 3198, p. 1719
+
+- `as-documented` **(chosen)**: No. Give the value as it was measured.
+- `reduced`: Yes. Give nine tenths of a justified value.
+
+Status: No official answer known.
+
+### What are the cells of the final table that lie outside the temperatures of the results?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `outside-the-calculated-temperatures` · Step 3, p. 1735, with step 3 for heating, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
+
+- `value-at-the-edge` **(chosen)**: The value at the edge.
+- `lines-continued`: The value from the lines of Eqs. 3279 and 3280, taken further.
+
+Status: Settled by the reference of the page.
+
+### Must the machine also take away the heat of the supply fan, on top of the cold of the test?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `heat-of-the-supply-fan` · Eq. 3271, p. 1732, and Eqs. 3277 and 3278, p. 1734
+
+- `as-printed` **(chosen)**: No. The cold of the unit less that of the exchanger is that of the machine.
+- `added`: Yes, because the fan warms the air before the machine in Eq. 3271.
+
+Status: No official answer known.
+
 ### Does the sum replace the need everywhere?
 
 [The need for cold of a group, with the drying of the air](components/cooling-need-with-drying.yaml), `who-uses-the-sum` · Eq. 828, p. 529, which keeps the name Qsys_fr
@@ -9501,6 +9875,17 @@ Status: No official answer known.
 In 2012: Eqs. 1248 (p. 871), 1295 and 1296 (p. 880) have no such number either.
 
 Status: No official answer known. No effect with one machine.
+
+### What is the load of the tower if the water that leaves it is as warm as the loop?
+
+[Cooling tower that cools a water loop](components/cooling-tower-on-a-water-loop.yaml), `tower-that-cannot-cool` · Eqs. 972 and 973, p. 644
+
+- `no-load` **(chosen)**: 0. Its pumps and fans stand still.
+- `full-load`: 1 if heat is asked. They run without effect.
+
+In 2012: The same equation (p. 623).
+
+Status: No official answer known.
 
 ### Which difference applies if the machine rested in the hour before, or took heat from the water?
 
@@ -9714,6 +10099,18 @@ Status: No official answer known.
 
 - `refused` **(chosen)**: It is refused. Give them different numbers.
 - `one-is-passed-over`: The loop goes on with the next higher number, so one of the two never works. This is not calculated here.
+
+Status: No official answer known.
+
+### What happens to heat that is open while the machines cool or are switched off, and to open cold in the other case?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `what-waits` · Eqs. 960 and 963, pp. 638 and 639, with p. 667 and Eq. 1028, p. 677
+
+- `all-of-it-waits` **(chosen)**: What was left over and what is asked in this hour both wait until the machines work in that mode again.
+- `only-the-remainder`: What was left over waits. What is asked in this hour is dropped.
+- `nothing-waits`: Both are dropped.
+
+In 2012: Eqs. 1017 and 1020 (pp. 617 and 619) are the same.
 
 Status: No official answer known.
 
@@ -17018,6 +17415,17 @@ In 2012: Eq. 251, p. 183, prints the same hyphen, set apart from the formula, wi
 
 Status: No official answer known for 2020. The previous official text prints the same.
 
+### In which unit is Pngen in the two equations for the temperature?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `unit-of-the-nominal-power` · Eqs. 969, p. 642, and 975, p. 645, with Table 108, p. 634
+
+- `same-as-the-heat` **(chosen)**: In that of the heat, so that the quotient is the load.
+- `number-in-the-table`: The number in kW, as the table has it. The quotient is then 1000 times the load.
+
+In 2012: Eq. 1026 (p. 621) prints 1000 × Pngen.
+
+Status: Shown from the units and the edition of 2012.
+
 ### What does the black square mean that is printed behind max and min?
 
 [Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `black-square-in-the-equations` · Eqs. 387 to 390, p. 332, and other equations of the sheet, such as 409 and 410, p. 338
@@ -17104,6 +17512,24 @@ Status: Settled by the print.
 - `own-season`: No. Each mode needs its own season.
 
 Status: Settled by the figure.
+
+### Is the temperature of the air taken out of several groups weighted by the air blown in or by the air drawn out?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `weights-of-the-extracted-air` · Eqs. 3242 and 3243, p. 1726
+
+- `blown-in` **(chosen)**: By the air blown into each group.
+- `drawn-out`: By the air drawn out of each group.
+
+Status: The equations settle it.
+
+### Can the second calculation make the demand for heat smaller?
+
+[Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `less-heat-for-warmer-air` · Eq. 3266 against Eq. 3268, p. 1728
+
+- `never` **(chosen)**: No. If the air now takes less heat from the group than in the first calculation, nothing is subtracted.
+- `True`: Yes, down to 0, as Eq. 3268 does for cold.
+
+Status: Settled by the print.
 
 ### Over which groups does the sum for the building run?
 
@@ -17489,6 +17915,24 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
 
+### Is the power that pushes the air through the machine part of the power of the fans here, or of that of the test?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `power-of-the-fans-in-the-test` · W_souf and W_rep, p. 1729, with p. 1704
+
+- `in-the-test` **(chosen)**: Of the test. Give the fans without it.
+- `in-the-fans`: Of the fans. Give them with it.
+
+Status: Settled by p. 1704 for the hourly calculation. Page 1729 does not repeat it.
+
+### Is the minus sign before the heat of the exchanger right?
+
+[The cooling machine inside a ventilation unit, taken apart from the heat exchanger in its test](components/cooling-machine-of-a-ventilation-unit.yaml), `sign-of-the-exchanger` · Eq. 3277, p. 1734, next to Eq. 3272, p. 1732
+
+- `as-printed` **(chosen)**: Yes. Outdoors is warmer than the rooms, so the result is a positive amount of cold.
+- `without-the-sign`: No. The cold of the exchanger would be added to that of the machine.
+
+Status: Settled by the print.
+
 ### Which kind is a machine whose water runs through pipes in the ground?
 
 [Performance of an electric cooling machine that does not give its heat to outdoor air, at full load, for all pairs of temperatures](components/cooling-machine-on-water-table.yaml), `pipes-in-the-ground` · Pages 804 and 806 against p. 800 and the list of kinds, p. 749
@@ -17586,6 +18030,17 @@ Status: The table settles it.
 In 2012: Eq. 1295 (p. 880) is the same. Page 864 draws the conclusion itself, that these pumps have the load of the machine because they work when it works.
 
 Status: The equation settles it.
+
+### With which temperature does the water of the loop enter the tower?
+
+[Cooling tower that cools a water loop](components/cooling-tower-on-a-water-loop.yaml), `temperature-of-the-loop` · Eq. 972, p. 643, with Eq. 1439, p. 925
+
+- `of-the-source` **(chosen)**: With θamont, the temperature that the sheet of the sources gives the heat pumps, half a difference above or below that of the month.
+- `of-the-month`: With θbe, that of the month.
+
+In 2012: The same symbol and sentence (pp. 622 and 623).
+
+Status: The symbol in the equation decides. A second reader took θbe. No official answer known.
 
 ### Does it matter that the generation stands outside the heated volume, although convectors stand in the rooms?
 
@@ -17692,6 +18147,28 @@ Status: The text settles it.
 In 2012: The same place in the loop (p. 658).
 
 Status: The text itself settles it.
+
+### What do the machines do if both seasons run and the group asks for cold, alone or together with heat?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `heat-and-cold-in-one-hour` · The two conditions on pp. 638 and 639
+
+- `cooling-first` **(chosen)**: They cool.
+- `heating-first`: They heat, as in every hour of the heating season. They cool only outside it.
+
+In 2012: The same two conditions (pp. 617 and 619).
+
+Status: Settled by p. 667.
+
+### Does cold that was left over keep the machines cooling if no new cold is asked, in both seasons at once, or if heat is asked in the cooling season?
+
+[What the heat pumps on a water loop are asked for](components/demand-on-heat-pumps-of-a-water-loop.yaml), `only-a-remainder` · The conditions on pp. 638 and 639
+
+- `new-demand-decides` **(chosen)**: No. They change to heating.
+- `remainder-counts`: Yes, until the remainder is given.
+
+In 2012: The same (p. 617).
+
+Status: The page settles it.
 
 ### What becomes of the demand on a heater of a cascade that is not switched on?
 

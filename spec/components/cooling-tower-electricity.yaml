@@ -15,7 +15,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per tower and per hour, after the load of all machines on that tower is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine. With one machine the whole amount is for that machine. The temperature of the water is in cooling-tower-water.
-  The water that evaporates is not calculated in the text. The electricity of a tower that cools a water loop has the same two formulas (Eq. 973, p. 644), but with the load of the tower.
+  The water that evaporates is not calculated in the text. The electricity of a tower that cools a water loop has the same two formulas (Eq. 973, p. 644), but with the load of the tower: see cooling-tower-on-a-water-loop.
 
 indexes:
   generator: { meaning: 'a cooling machine on this tower, or a number of equal ones that the method treats as one' }

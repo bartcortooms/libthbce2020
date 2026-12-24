@@ -43,7 +43,7 @@ inputs:
   theta_min_fr: { unit: degC, per: dp, from: cooling-pipes-between-groups, meaning: 'lowest temperature of the network under design conditions (Eq. 910, p. 600). In the chosen option of that component it is the average of departure and return, not the value as printed. Sheet 8.17 prints it θmax_fr. See the reading name-of-the-design-temperature. No effect with air' }
   delta_fonct: { unit: '1', per: dp, from: cooling-pipes-between-groups, meaning: '1 if water flows in the network in this hour, otherwise 0. No effect with air' }
   theta_moy: { unit: degC, per: dp, from: cooling-pipes-between-groups, meaning: 'average water temperature of the network in this hour (Eq. 929, p. 609). 26 °C if no water flows. No effect with air' }
-  theta_i_aval_eq: { unit: degC, per: dp, from: [balanced-ventilation-with-a-heat-pump, cooling-pipes-between-groups], take: one, meaning: 'air temperature that coolers on this network see (Eq. 898, p. 595). No effect with water' }
+  theta_i_aval_eq: { unit: degC, per: dp, from: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, cooling-pipes-between-groups], take: one, meaning: 'air temperature that coolers on this network see (Eq. 898, p. 595). No effect with water' }
 
 state:
   Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: Q_req_tot_ar_fr of the hour before, initial: { is: 0, because: See the reading first-hour } }

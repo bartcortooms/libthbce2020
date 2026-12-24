@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,192 of 3,387 equation numbers are cited (about 65 %). 28 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,252 of 3,387 equation numbers are cited (about 66 %). 27 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -60,11 +60,11 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.7 | Control of the pipes of a group | 569–580 | 19 of 22 | [temperatures-of-the-cooling-pipes](components/temperatures-of-the-cooling-pipes.yaml), [temperatures-of-the-heating-pipes](components/temperatures-of-the-heating-pipes.yaml) | 850, 852–853 | The checks and the zero results that link these pipes to the rest (852, 853). The components say them in words. |
 | 8.8 | Heat losses of the pipes of a group | 581–587 | 14 of 16 | [losses-of-the-cooling-pipes](components/losses-of-the-cooling-pipes.yaml), [losses-of-the-heating-pipes](components/losses-of-the-heating-pipes.yaml) | 872–873 | The case without a water network (872, 873), where the demand passes unchanged. |
 | 8.9 | Control of the pipes between groups | 588–602 | 25 of 31 | [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | 901, 904–905, 909, 913–914 | Coils in the supply air (899), and pipes of air handling units. |
-| 8.10 | Pipes between groups | 603–609 | 18 of 18 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | – | Every numbered equation is cited. |
+| 8.10 | Pipes between groups | 603–609 | 18 of 18 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [balanced-ventilation-with-recirculated-air](components/balanced-ventilation-with-recirculated-air.yaml), [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | – | Every numbered equation is cited. |
 | 8.11 | Control of the pipes to air handling units | 610–618 | 0 of 20 | – | 937–956 | Nothing written yet. |
 | 8.12 | Pipes to air handling units | 619–622 | none | – | – | Nothing written yet. The sheet has no equations of its own and refers to 8.8. |
 | 8.13 | Pipes inside or outside the heated volume | 623–625 | none | – | – | Rules and drawings to classify pipes, without equations. Nothing written. |
-| 8.15 | Heat pumps on a water loop (*boucle d’eau*) | 632–646 | 0 of 21 | – | 957–977 | Nothing written yet. |
+| 8.15 | Heat pumps on a water loop (*boucle d’eau*) | 632–646 | 17 of 21 | [balance-of-a-water-loop](components/balance-of-a-water-loop.yaml), [cooling-tower-on-a-water-loop](components/cooling-tower-on-a-water-loop.yaml), [demand-on-heat-pumps-of-a-water-loop](components/demand-on-heat-pumps-of-a-water-loop.yaml) | 959, 962, 970, 976 | The other numbers are steps without a result, such as whether the machines heat or cool. Machines that heat and cool at once on a loop, and a heat network as its heater, are left out. |
 | 8.16 | Transfer between rooms by VRF units (*DRV*) and heat pumps that heat and cool | 647–652 | 0 of 2 | – | 978–979 | Nothing written yet. |
 | 8.17 | Control of the generation | 653–689 | 55 of 85 | [air-around-the-generation](components/air-around-the-generation.yaml), [demand-and-temperature-for-cooling](components/demand-and-temperature-for-cooling.yaml), [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [demand-on-a-machine-that-cools](components/demand-on-a-machine-that-cools.yaml), [demand-on-one-of-several-heaters](components/demand-on-one-of-several-heaters.yaml), [demand-shares-of-a-generation](components/demand-shares-of-a-generation.yaml), [electricity-of-a-generation-by-group](components/electricity-of-a-generation-by-group.yaml), [energy-of-a-generation-by-group](components/energy-of-a-generation-by-group.yaml), [floor-area-shares-of-a-generation](components/floor-area-shares-of-a-generation.yaml), [generation-control](components/generation-control.yaml), [generation-totals](components/generation-totals.yaml), [heat-of-several-heaters](components/heat-of-several-heaters.yaml), [heat-pump-air-source](components/heat-pump-air-source.yaml), [heat-pump-water-source](components/heat-pump-water-source.yaml), [heater-that-takes-turns](components/heater-that-takes-turns.yaml), [source-electricity-by-use](components/source-electricity-by-use.yaml), [temperature-of-a-generation](components/temperature-of-a-generation.yaml), [warnings-for-weak-coolers](components/warnings-for-weak-coolers.yaml) | 982–983, 985–987, 1007–1008, 1019, 1021–1022, 1024–1025, 1027, 1031–1033, 1036–1037, 1040–1042, 1044–1046, 1048, 1050–1054 | Several groups on one VRF, water loops (986, 987), and the temperature of the heat source (1008, see 8.26). Most other numbers repeat what generation-control and the components for the demand calculate. |
 | 8.18 | Direct electric heating | 690–693 | 7 of 7 | [joule-generator](components/joule-generator.yaml) | – | Every numbered equation is cited. |
@@ -139,7 +139,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.15 | Boiler with computers (QB1) | 1671–1678 | 0 of 11 | – | 3147–3157 | Nothing written yet. |
 | 16.16 | Heat pump as a backup of a tank | 1679–1692 | 0 of 11 | – | 3158–3168 | Nothing written yet. |
 | 16.17 | Shared heating with a hot water tank in each home (AUER LOGIX) | 1693–1701 | 0 of 14 | – | 3169–3182 | Nothing written yet. |
-| 16.18 | Balanced ventilation with a heat pump | 1701–1735 | 47 of 98 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [heat-pump-of-a-ventilation-unit](components/heat-pump-of-a-ventilation-unit.yaml) | 3185, 3189, 3194, 3200–3214, 3234, 3241–3268, 3277–3280 | Recirculated air (3200–3210, 3241–3268) and the conversion of a test for cooling (3277–3280). |
+| 16.18 | Balanced ventilation with a heat pump | 1701–1735 | 90 of 98 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [balanced-ventilation-with-recirculated-air](components/balanced-ventilation-with-recirculated-air.yaml), [cooling-machine-of-a-ventilation-unit](components/cooling-machine-of-a-ventilation-unit.yaml), [heat-pump-of-a-ventilation-unit](components/heat-pump-of-a-ventilation-unit.yaml) | 3185, 3189, 3194, 3211–3214, 3234 | Totals of the unit (3189, 3194), and checks and cases that the components give in words (3185, 3211–3214, 3234). |
 | 16.19 | Balanced ventilation with heat pumps for air and hot water (PKOM4 Classic) | 1736–1757 | 0 of 9 | – | 3281–3289 | Nothing written yet. |
 | 16.20 | Fresh air heated under solar panels (Systovi) | 1758–1783 | 0 of 24 | – | 3290–3313 | Nothing written yet. |
 | 16.21 | Heat pumps with a tank of heating water (YACK Bionic) | 1784–1817 | 0 of 14 | – | 3314–3327 | Nothing written yet. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,192 are cited by at least one of the 223 components, about 65 %.
+- 2,252 are cited by at least one of the 228 components, about 66 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -183,5 +183,4 @@ The order is our estimate of how often houses and flats have it. It does not com
 
 1. **A year with several zones.** [YEAR.md](YEAR.md) joins the components for one zone, with one group or two, also with a machine that cools or with a buffer tank.
 2. **A second tank for the backup** in a block of flats with technical water (9.12).
-3. **Ventilation units with a heat pump** that recirculate air (16.18).
-4. **Other systems:** heat pumps on a water loop (8.15), combined heat and power (8.21), gas heat pumps (8.24 and 8.25) and most of part 16.
+3. **Other systems:** heat pumps with a gas engine (8.25), machines that heat and cool at once (8.16) and most of part 16.

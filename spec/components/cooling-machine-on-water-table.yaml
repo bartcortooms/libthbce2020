@@ -20,7 +20,7 @@ how_to_use: >
   No kind cools with refrigerant pipes in the soil (Table 145, p. 759). Cooling with the ground and without a machine has its own components: exchanger-for-cooling-with-the-ground (sheet 8.30) and permission-to-cool-with-the-ground (sheet 8.31).
   A list holds one value for each row of the printed table, in any order. Columns go from the coldest to the warmest (table T_amont). The kinds on extracted air and on ground water have four columns. Column 5 is then empty, and its outputs are 0: do not use them as an EER or as a power.
   heat-pump-at-full-load then finds the values of each hour, with the EER in place of the COP, N_amont of this component, and 0 for column 6. Its theta_amont comes from heat-pump-water-source, and for extracted air from heat-pump-air-source. Pabs_pivot goes to heat-pump-part-load-data. The names of the inputs are those of heat-pump-performance-table. The sheet adds _fr to them.
-  A machine from extracted air to fresh air stands in a ventilation unit. If the unit also has a heat exchanger or mixes other air in, its test results must first be converted (pp. 1734 and 1735). That is not specified yet.
+  A machine from extracted air to fresh air stands in a ventilation unit. If the unit also has a heat exchanger or mixes other air in, its test results must first be converted, with cooling-machine-of-a-ventilation-unit (pp. 1734 and 1735).
 
 indexes:
   row: 'rows of the printed table, one for each downstream temperature, printed i'

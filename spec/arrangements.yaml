@@ -9,6 +9,9 @@ rooms-only: This tank serves the heating and nothing else.
 hot-water-only: This tank makes hot water and serves nothing else.
 heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms.'
 
+on-a-water-loop: 'The machine is a heat pump on the water loop of the building (type 507). It is asked by demand-on-heat-pumps-of-a-water-loop and not by the control of other generations.'
+for-a-water-loop: 'This heater, cooler or tower keeps a water loop at its temperature (p. 637). Its energy counts for the heating or cooling of the rooms, so heats-rooms or cools-rooms is true of it too.'
+
 main-heater: 'The heater is the only or the main one of its tank, not a backup. Where a tank takes something from its heater, it is asked of that heater.'
 backup-heater: 'The heater is the backup of its tank: inside it, or in a second tank behind it. The only heater in a tank that the sun warms is no backup here, but its main heater. Where a tank takes something from its heater, it is asked of that heater.'
 run-of-the-main-heater: 'This is the run in which the main heater works and the tank loses its heat: base of a tank with a backup heater inside, heating of any other tank. For the second of two tanks in a row it is heating, because the backup is its only heater.'

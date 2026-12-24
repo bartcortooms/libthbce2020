@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per tower and per hour, before the full-load performance of the machines, in the place of heat-pump-water-source. All machines on the tower get the same temperature (Eq. 1440, p. 926).
   theta_amont goes to heat-pump-at-full-load. The table of the machine is that of cooling-machine-on-water-table for water. The electricity of the pumps and fans is in cooling-tower-electricity.
-  A tower serves machines that only cool (p. 927). A tower that cools a water loop uses θes_tour of this component as well (p. 643), but the rest of that sheet is not specified (Eqs. 957 to 977).
+  A tower serves machines that only cool (p. 927). A tower that cools a water loop uses θes_tour of this component as well (p. 643), and the rest of that sheet is in demand-on-heat-pumps-of-a-water-loop, balance-of-a-water-loop and cooling-tower-on-a-water-loop.
 
 indexes:
   generator: { meaning: 'a cooling machine on this tower, or a number of equal ones that the method treats as one' }
