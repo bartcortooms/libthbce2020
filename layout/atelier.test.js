@@ -1435,7 +1435,7 @@ describe('The words of the pictures', () => {
           await page.locator('#tab-' + figure).click()
           await page.getByRole('button', { name: zoom, exact: true }).click()
           // The widest watts of the network of Bbio are those of the hour that needs most cooling.
-          if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .chip').nth(1).click()
+          if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .jump').nth(1).click()
           const seen = {}
           for (const width of [360, 390, 600, 860, 910, 960, 1024, 1181, 1280, 1440, 1920, 2560]) {
             await page.setViewportSize({ width, height: 900 })
@@ -1517,7 +1517,7 @@ describe('The first screen of a laptop', () => {
             return {
               at: document.querySelector('#image .frame').getBoundingClientRect().top,
               // A name is whole or it is not there.
-              cut: [...document.querySelectorAll('.peaks .chip, .place > span')]
+              cut: [...document.querySelectorAll('.peaks .jump, .place > span')]
                 .filter(node => node.scrollWidth > node.clientWidth + 1)
                 .map(node => node.textContent),
               foot: strip.bottom,
@@ -1702,7 +1702,7 @@ describe('One choice changes one thing', () => {
       const settings = async but => {
         if (phone) await openSettings(page)
         const rows = await page
-          .locator('.lever, .context .chip')
+          .locator('.lever, .context .setting')
           .evaluateAll(list =>
             list.map(n => [n.dataset.key, n.querySelector('.leverNow')?.textContent ?? n.textContent]).sort()
           )
@@ -1955,7 +1955,7 @@ describe('The year chooses the time', () => {
     // No name of a peak is cut beside a long date.
     expect(
       await page
-        .locator('.peaks .chip')
+        .locator('.peaks .jump')
         .evaluateAll(all => all.filter(chip => chip.scrollWidth > chip.clientWidth + 1).length)
     ).toBe(0)
     // The frame moves with its length: 83 days.

@@ -28,7 +28,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .link.block { display: block; margin-top: 9px; font-size: 13.5px; }
 .primary { display: inline-block; background: var(--accent); color: var(--paper); font-weight: 600; padding: 9px 15px; border-radius: 5px; cursor: pointer; }
 .primary:hover { background: var(--accent-dark); }
-.primary:active, .second:active, .seg button:active, .chip:active { transform: translateY(1px); }
+.primary:active, .second:active, .seg button:active, .setting:active { transform: translateY(1px); }
 .primary:disabled { background: var(--accent-off); transform: none; }
 .second { border: 1px solid var(--edge); border-radius: 5px; padding: 6px 12px; font-weight: 600; color: var(--accent); background: var(--paper); }
 .second:hover { background: var(--tint); }
@@ -49,9 +49,14 @@ progress::-moz-progress-bar { background: var(--accent); }
 .seg.small { font-size: 13px; }
 .seg.small button { padding: 3px 9px; }
 .seg.small button[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
-.chip { border: 1px solid var(--edge); border-radius: 13px; padding: 2px 10px; font-size: 12.5px; background: var(--paper); }
-.chip:hover { background: var(--tint); }
-.chip[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+/* One look for each kind of control. A jump is words with an arrow. A setting is a box that opens, with its value in ink.
+   A choice between a few is a row of buttons or a list. What can be undone is the only pill. ▶ plays, + unfolds. */
+.jump { color: var(--accent); font-size: 12.5px; font-weight: 500; white-space: nowrap; } .jump::before { content: "→\a0"; }
+.jump:hover { text-decoration: underline; text-underline-offset: 3px; } .jump[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.setting { border: 1px solid var(--edge); border-radius: 5px; padding: 3px 8px 3px 10px; font-size: 13px; background: var(--paper); } .setting::after { content: "›"; margin-left: 7px; color: var(--accent); font-weight: 600; }
+.setting:hover { background: var(--tint); border-color: var(--accent); }
+summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::before, .monthly button::before { content: "+"; display: inline-block; flex: none; width: 14px; color: var(--accent); font-weight: 600; } details[open] > summary::before, .monthly button[aria-expanded="true"]::before { content: "−"; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 caption { text-align: left; font-size: 12.5px; color: var(--faint); padding-bottom: 3px; }
 th, td { text-align: right; padding: 5px 8px; border-top: 1px solid var(--hair); font-weight: 400; }
@@ -317,12 +322,12 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .strip { position: sticky; bottom: 0; z-index: 5; overflow-x: clip; margin: 10px -22px 0 -20px; padding: 7px 22px 6px 20px; background: var(--paper); border-top: 1px solid var(--edge); }
 .timeHead { display: flex; align-items: center; gap: 4px 14px; min-height: 30px; margin-bottom: 6px; }
 .timeHead h2 { font: 620 17px/1.2 var(--text); white-space: nowrap; }
-.peaks { display: flex; align-items: center; gap: 7px; margin-left: auto; } .peaks .chip { font-size: 12px; padding-inline: 8px; white-space: nowrap; }
+.peaks { display: flex; align-items: center; gap: 7px; margin-left: auto; } .peaks { column-gap: 13px; }
 .stepper { display: flex; align-items: center; gap: 6px; }
 /* The dates and the lengths keep their room: beside them a long name of a peak ends in dots. */
-.timeHead h2, .stepper, .peaks .play { flex: none; } .peaks { min-width: 0; } .peaks .chip { min-width: 34px; overflow: hidden; text-overflow: ellipsis; }
+.timeHead h2, .stepper, .peaks .play { flex: none; } .peaks { min-width: 0; } .peaks .jump { min-width: 34px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1400px) { .timeHead { column-gap: 10px; } .widths .long { display: none; } .widths .short { display: inline !important; } }
-@media (min-width: 960px) and (max-width: 1400px) { .timeHead h2 { font-size: 16px; } .peaks .chip { padding-inline: 6px; } .widths button { padding-inline: 7px !important; } }
+@media (min-width: 960px) and (max-width: 1400px) { .timeHead h2 { font-size: 16px; } .widths button { padding-inline: 7px !important; } }
 .widths { font-size: 13px; } .widths button { padding: 3px 10px; } .widths .short { display: none; }
 .stripFoot { margin-top: 9px; }
 .bandHead { display: flex; align-items: center; gap: 4px 16px; min-height: 22px; flex-wrap: wrap; font-size: 12.5px; }
@@ -370,7 +375,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 @container stage (max-width: 760px) { .months span { display: none; } [data-width="year"] .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .timeHead > .peaks:first-of-type { margin-left: 0; } .timeHead .stepper { margin-left: auto; } }
 @media (min-width: 960px) {
   @container stage (max-width: 699px) {
-    .timeHead { flex-wrap: wrap; } .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .peaks .chip { flex: none; }
+    .timeHead { flex-wrap: wrap; } .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .peaks .jump { flex: none; }
     .stageHead h2 { font-size: 18px; } .stageHead { min-height: 0; margin-bottom: 8px; } .frame.two { display: block; }
     #image .own { grid-template-columns: minmax(0, 1fr); } #image .ownPlan { position: static; } .ownViews { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: center; } #image .plan { margin: 0; max-height: 250px; } .ownViews .house3d { height: 200px; }
   }
@@ -465,12 +470,9 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
 .accounts .src, .src { font-size: 12px; color: var(--faint); margin-top: 6px; }
 .checks { margin-top: 18px; border-top: 1px solid var(--rule); }
-summary { cursor: pointer; } #sheet .fold[open] > summary { margin-bottom: 8px; }
+#sheet .fold[open] > summary { margin-bottom: 8px; }
 .checks > details + details { border-top: 1px solid var(--hair); }
-.checks summary { list-style: none; display: flex; gap: 4px 10px; align-items: baseline; padding: 8px 0; }
-.checks summary::-webkit-details-marker { display: none; }
-.checks summary::before { content: "▸"; color: var(--accent); width: 10px; flex: none; }
-.checks details[open] > summary::before { content: "▾"; }
+.checks summary { display: flex; gap: 4px 10px; align-items: baseline; padding: 8px 0; }
 .checks summary b { font-weight: 600; color: var(--accent); }
 .checks summary:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .checks summary span { color: var(--faint); font-size: 13px; }
@@ -482,8 +484,6 @@ summary { cursor: pointer; } #sheet .fold[open] > summary { margin-bottom: 8px; 
 .account.monthly .total .res, .account.monthly .total > * { font-size: 12.5px; }
 .monthly tr > :first-child { position: sticky; left: 0; background: var(--paper); padding-right: 6px; }
 .monthly button { font-weight: 500; }
-.monthly button::before { content: "▸"; color: var(--accent); display: inline-block; width: 14px; }
-.monthly button[aria-expanded="true"]::before { content: "▾"; }
 .monthly .alone { padding-left: 14px; }
 .account.monthly .part > * { border-top: 0; padding-top: 0; color: var(--faint); font-weight: 400; }
 .account.monthly .part > :first-child { padding-left: 24px; }
@@ -503,7 +503,7 @@ summary { cursor: pointer; } #sheet .fold[open] > summary { margin-bottom: 8px; 
 .spotlight { fill: none; pointer-events: none; } .spotlight.on { fill: var(--accent); opacity: .13; } .lanes.lit > rect[data-part]:not(.on):not(.spotlight) { opacity: .25; } .lanes.lit:has(.spotlight.on) > rect[data-part]:not(.spotlight) { opacity: 1; }
 .thermo.lit [data-part]:not(.on) { opacity: .25; } .network.lit [data-part]:not(.on) { opacity: .22; }
 /* The operation leaves its column and stands under the name of its row. */
-@container (max-width: 560px) { .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .checks summary { display: grid; grid-template-columns: 10px 1fr; } .checks summary span { grid-column: 2; } .body { padding-left: 0; } }
+@container (max-width: 560px) { .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .checks summary { display: grid; grid-template-columns: 14px 1fr; } .checks summary span { grid-column: 2; } .body { padding-left: 0; } }
 .adds { margin-top: 8px; font-size: 13.5px; color: var(--soft); }
 .adds strong { color: var(--ink); }
 .sum .toNumbers { margin-left: 8px; }
@@ -581,7 +581,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .reachTrack i { position: absolute; top: 0; bottom: 0; } .reachTrack .span { background: var(--track-fill); border-radius: 5px; } .reachTrack .limit { width: 2px; margin-left: -1px; top: -4px; bottom: -4px; background: var(--ink); } .reachTrack .own { width: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); }
 .house .honest { font-size: 12.5px; color: var(--faint); border-top: 1px solid var(--hair); margin-top: 0; padding-top: 10px; } .own > .follows { background: var(--tint); padding: 7px 9px; border-radius: 5px; color: var(--ink); } .ownHouse .second small { display: block; font-weight: 400; color: var(--faint); }
 /* The list of settings: the value now, and a bar from this house to its best and its worst. */
-.context { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 14px; } .context .chip { padding: 3px 10px; }
+.context { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 14px; } 
 .leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; font-size: 12.5px; color: var(--soft); align-items: end; }
 .leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: 12px; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }
 /* It keeps its height, so the list does not move when the last value arrives. */
@@ -691,7 +691,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }
   #busy { padding: 8px 14px 10px; } #busy.still { margin: -10px -14px 10px; }
   .stageHead h2 { font-size: 18px; } .stageHead p, .flowLead { font-size: 13.5px; } .stageHead { min-height: 0; gap: 6px; }
-  .seg button { padding: 6px 9px; font-size: 13px; } .round { width: 44px; height: 44px; } .chip { padding: 5px 11px; border-radius: 22px; }
+  .seg button { padding: 6px 9px; font-size: 13px; } .round { width: 44px; height: 44px; } .jump { min-height: 44px; font-size: 13.5px; }
   [data-narrow="true"] .frame.two { display: block; }
   .sumParts i { font-size: 11.5px; text-indent: 5px; } .sumBar strong { font-size: 13px; } .sumBar .ceiling em { transform: translateX(-78%); } .sumBar .ceiling.low em { transform: translateX(-40%); } .sumBar:has(.high) { margin-top: 37px; } .sumBar .ceiling.high em { bottom: calc(100% + 15px); }
 
@@ -709,13 +709,13 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   [data-sheet="house"] #aside { height: 44dvh; } [data-sheet="house"] #image .frame > svg { max-height: calc(56dvh - 112px); } [data-sheet="house"] .half > svg { max-height: calc(28dvh - 60px); }
   /* The year stands on the bar at the foot. */
   .strip { bottom: 52px; margin: 6px -14px 0; padding: 4px 14px 3px; }
-  .timeHead { margin-bottom: 5px; } .timeHead h2 { font-size: 15px; } .widths .long { display: none; } .widths .short { display: inline; } .widths button { min-height: 44px; padding: 6px 11px; } .peaks .chip { min-height: 44px; }
+  .timeHead { margin-bottom: 5px; } .timeHead h2 { font-size: 15px; } .widths .long { display: none; } .widths .short { display: inline; } .widths button { min-height: 44px; padding: 6px 11px; } .peaks .jump { min-height: 44px; }
   .canvas { height: 52px; } .bandBody { grid-template-columns: 27px minmax(0, 1fr); } .clock { font-size: 10.5px; } .clock span:nth-child(even) { display: none; }
   .months { margin-left: 27px; font-size: 11px; } .months > button { display: flex; align-items: center; } .months > div { padding: 1px 0 0; text-align: center; overflow: visible; } .months b { margin-right: 4px; line-height: 1.2; } .months small { top: 15px; font-size: 10px; }
   /* The year adds up in one screen: the figures, the picture, its bar and the calendar, with the way to stop at the foot. */
   .replaying :is(.stageHead, .flowLead, .legend) { display: none !important; } .replaying #foot button { visibility: hidden; }
   .replaying #replay { position: fixed; inset: auto 10px 4px; z-index: 21; height: 44px; justify-content: center; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; }
-  .checks summary { display: grid; grid-template-columns: 10px 1fr; padding: 10px 0; } .checks summary span { grid-column: 2; } .body { padding-left: 0; }
+  .checks summary { display: grid; grid-template-columns: 14px 1fr; padding: 10px 0; } .checks summary span { grid-column: 2; } .body { padding-left: 0; }
   .toNumbers { padding-block: 4px; } .sum .toNumbers { margin-left: 0; }
   #foot { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 8px; font-size: 14px; position: fixed; inset: auto 0 0; height: 52px; background: var(--paper); border-top: 1px solid var(--edge); padding: 3px 10px 4px; z-index: 20; }
   #foot button { padding-inline: 6px; text-align: center; font-weight: 600; border-radius: 5px; background: var(--accent); color: var(--paper); } #foot button + button { background: var(--paper); color: var(--accent); border: 1px solid var(--edge); } #foot small { font-size: 12.5px; font-weight: 400; }
@@ -724,7 +724,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .ownEntry { flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px 7px 10px; font-size: 13.5px; } .ownEntry > div { gap: 6px; } .ownEntry button { min-height: 44px; } .ownEntry .second { padding: 5px 9px; font-size: 13px; } .ownEntry.again { padding: 10px 0 0; font-size: 13px; }
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
   .own .second, .ownHouse .second, .house .second.wide { min-height: 44px; } .ofStudy .link, .byNeed summary { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; } .more > summary { padding-block: 13px; }
-  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .chip { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
+  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
   #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } #aside .trial.brief { background: var(--tint); } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */
@@ -771,7 +771,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 960px) and (max-width: 1500px) { [data-beside="calc"] .verdictLine > p { display: none; } }
 @media (min-width: 960px) and (max-width: 1180px) {
   .studyLead { column-gap: 20px; } .studyLead h2 { font-size: 16.5px; } .twoBar { grid-template-columns: 78px minmax(0, 1fr) 42px 74px; } .besideKeys { margin-left: 88px; }
-  .timeHead { column-gap: 6px; } .peaks { gap: 5px; } .peaks .chip { padding-inline: 6px; } .play { gap: 5px; font-size: 13px; } .stepper { gap: 3px; } .widths { font-size: 12.5px; } .widths button { padding-inline: 6px; }
+  .timeHead { column-gap: 6px; } .peaks { gap: 5px; } .play { gap: 5px; font-size: 13px; } .stepper { gap: 3px; } .widths { font-size: 12.5px; } .widths button { padding-inline: 6px; }
   /* A tablet on its side, a small laptop: still two columns, with the upright picture. */
   .companion { gap: 12px; padding: 0 4px 0 14px; } .companion button { font-size: 13.5px; } .companion .close { min-width: 32px; } .ownEntry { flex-wrap: wrap; }
   .tab .standing small, .tabName small, .spare { display: none; } .standing { white-space: normal; line-height: 1.25; }
