@@ -47,16 +47,19 @@ function endsOf(home: Home, fig: Figure) {
 /** The years that the range still needs, once the settings are known one by one. */
 export const rangeProbes = (home: Home, fig: Figure): Probe[] =>
   (endsOf(home, fig)?.ends ?? []).map(inputs => ({ inputs, files: home.files, fig }))
-/** The lowest and the highest figure of every year calculated for this house, or nothing while some are missing. */
+/** Every year calculated for what this house can still be, itself first, or nothing while some are missing. */
+export function yearsOf(home: Home, fig: Figure): Figures[] | undefined {
+  const found = undecided(home.inputs).length ? endsOf(home, fig) : { all: [], ends: bothEnds(home.inputs).slice(1) },
+    years = [home.inputs, ...(found?.ends ?? [])].map(inputs => figuresFor(inputs, home.files, fig))
+  if (!found || !years.every(item => item?.values[fig] !== undefined)) return
+  return [...(years as Figures[]), ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])]
+}
+/** The lowest and the highest figure of them. */
 function rangeOf(home: Home, fig: Figure) {
-  const found = endsOf(home, fig),
-    ends = found?.ends.map(inputs => figuresFor(inputs, home.files, fig)),
-    own = figuresFor(home.inputs, home.files, fig)
-  if (!found || !own || !ends!.every(item => item?.values[fig] !== undefined)) return
-  const values = [...(ends as Figures[]), ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])].map(
-    item => item.values[fig]!
-  )
-  return { low: Math.min(...values), high: Math.max(...values), own }
+  const years = yearsOf(home, fig)
+  if (!years) return
+  const values = years.map(item => item.values[fig]!)
+  return { low: Math.min(...values), high: Math.max(...values), own: years[0] }
 }
 
 const waiting = (years: number) => L(`Encore ${years} années à calculer.`, `${years} years still to calculate.`)

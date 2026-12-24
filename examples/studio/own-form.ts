@@ -12,7 +12,6 @@ import { titles } from './options.ts'
 import {
   answerKeys,
   askedInForm,
-  compared,
   controlRange,
   decide,
   decisions,
@@ -33,6 +32,7 @@ import {
   zoneFor
 } from './own.ts'
 import { describedMassing } from './own-massing.ts'
+import { howFar } from './estimate.ts'
 import { setBackM } from './own-glass.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { nearest, Refused } from './plan-house.ts'
@@ -625,17 +625,19 @@ const more = (key: string, title: string, body: Child) =>
     body
   )
 /** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
-const honest = () => {
-  const { buildings, bbio, dh, aboveBbio } = compared,
-    [fewest, most] = aboveBbio
-  return h(
+const honest = (drawn: boolean) =>
+  h(
     'p.honest',
     L(
-      `Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe : pour ${buildings} bâtiments neufs réels décrits ainsi, le Bbio allait de ${-bbio.low}\u00a0% trop bas à ${bbio.high}\u00a0% trop haut, et le DH de ${-dh.low}\u00a0% trop bas à ${dh.high}\u00a0% trop haut. Tous respectent leur plafond de Bbio, et la page en plaçait ${fewest} à ${most} au-dessus. Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.`,
-      `An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for ${buildings} real new buildings described this way, the Bbio went from ${-bbio.low}% too low to ${bbio.high}% too high, and the DH from ${-dh.low}% too low to ${dh.high}% too high. All of them meet their Bbio ceiling, and the page put ${fewest} to ${most} of them above it. An older house is judged here by the rules for new ones: this is not its DPE.`
+      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe. ',
+      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes. '
+    ),
+    howFar(drawn),
+    L(
+      ' Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
+      ' An older house is judged here by the rules for new ones: this is not its DPE.'
     )
   )
-}
 /** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
 let facing = -34
 export function viewOf(described: Described, shutters: boolean) {
@@ -695,7 +697,7 @@ export function ownForm() {
     'section.house.own',
     h(
       'div.ownHead',
-      h('h2', L('Décrire ma maison', 'Describe my house')),
+      h('h2', L('Décrire votre maison', 'Describe your house')),
       h(
         'p',
         L(
@@ -748,7 +750,7 @@ export function ownForm() {
             L(' : à droite, dans les réglages. ', ': on the right, in the settings. '),
             openSettings(inputs)
           ),
-      honest()
+      honest(Boolean(described.plan))
     )
   )
   last = { name, node }

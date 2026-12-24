@@ -38,7 +38,7 @@ void document.fonts?.ready.then(() => {
 function drawTop() {
   fill(
     top,
-    h('h2', { tabIndex: -1 }, L('Le plan de ma maison', 'The plan of my house')),
+    h('h2', { tabIndex: -1 }, L('Le plan de votre maison', 'The plan of your house')),
     h(
       'p',
       L(
@@ -59,8 +59,7 @@ function drawTop() {
       L('Terminer le plan', 'Finish the plan')
     )
   )
-  const { storeys } = seen().described.answers,
-    level = (up: boolean, words: string) =>
+  const level = (up: boolean, words: string) =>
       h(
         'button',
         {
@@ -80,7 +79,7 @@ function drawTop() {
       'div.seg',
       { role: 'group', 'aria-label': L('Niveau du plan', 'Level of the plan') },
       level(false, L('Rez-de-chaussée', 'Ground floor')),
-      level(true, storeys === 'one' ? L('+ Étage', '+ Upper floor') : L('Étage', 'Upper floor'))
+      level(true, L('Étage', 'Upper floor'))
     ),
     h(
       'div.planTurns',

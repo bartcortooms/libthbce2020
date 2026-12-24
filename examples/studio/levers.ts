@@ -287,7 +287,7 @@ export function contextRow(inputs: Inputs, leave: readonly Offered[] = []) {
         { role: 'group', 'aria-label': L('Lieu, climat et maison', 'Place, climate and house') },
         chips.map(key =>
           h(
-            'button.chip',
+            'button.setting',
             {
               type: 'button',
               'data-key': 'set-' + key,

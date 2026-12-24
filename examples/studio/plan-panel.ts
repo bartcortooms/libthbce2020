@@ -206,9 +206,10 @@ function openingList(plan: Floor, i: number): Child {
       : null,
     h(
       'div.planActs',
-      button(L('+ Fenêtre', '+ Window'), 'add-window', () => add(id, 'window')),
-      level === 'slopes' ? null : button(L('+ Baie', '+ Sliding door'), 'add-bay', () => add(id, 'bay')),
-      level === 'ground' ? button(L('+ Porte', '+ Door'), 'add-door', () => add(id, 'door')) : null
+      h('span', L('Ajouter', 'Add')),
+      button(L('Fenêtre', 'Window'), 'add-window', () => add(id, 'window')),
+      level === 'slopes' ? null : button(L('Baie', 'Sliding door'), 'add-bay', () => add(id, 'bay')),
+      level === 'ground' ? button(L('Porte', 'Door'), 'add-door', () => add(id, 'door')) : null
     )
   ]
 }
@@ -342,7 +343,12 @@ const garageLine = ({ garage }: Plan) =>
       garage ? L(' contre la maison', ' against the house') : L(', non chauffé', ', unheated')
     ),
     garage
-      ? button(L('Le changer', 'Change it'), 'garage-open', () => goTo({ chosen: { kind: 'garage' } }))
+      ? button(
+          `${metres(garage.w)} × ${metres(garage.d)} m`,
+          'garage-open',
+          () => goTo({ chosen: { kind: 'garage' } }),
+          garage.assumed ? 'setting.guess' : 'setting'
+        )
       : button(L('Ajouter', 'Add'), 'garage-add', () => addGarage())
   )
 function wholePanel(plan: Plan) {

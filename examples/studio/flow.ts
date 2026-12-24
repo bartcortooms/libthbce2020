@@ -29,6 +29,8 @@ interface Stream {
   id: Path
   value: number
   size: number
+  /** The thickness it had in the starting house, where that is clearly another one. */
+  former?: number | undefined
   room: number
   at: number
   inner: number
@@ -238,6 +240,12 @@ const wayOf = (id: Path, left: boolean) =>
     : ['sun', 'internal'].includes(id)
       ? L(' (sort)', ' (going out)')
       : ''
+
+/** A change of thickness that the eye finds beside the band itself, in pixels. Less is written and not drawn. */
+const clear = 3
+/** The former thickness of a band, or nothing where the two would look alike. */
+export const formerSize = (size: number, was: number | undefined) =>
+  was !== undefined && Math.abs(was - size) >= clear ? was : undefined
 
 let azimuth = -34,
   drawn = 0
@@ -487,10 +495,19 @@ export function flowPicture({
         const sign = side === 'left' ? 1 : -1,
           value = Math.max(0, sign * (values[id] ?? 0)),
           size = value > scale.least ? value * scale.k : 0,
-          there = sign * (beside?.[id] ?? 0)
+          there = sign * (beside?.[id] ?? 0),
+          // The change is that of the two houses, also while the bands move from one to the other.
+          was = before && !growing ? Math.max(0, sign * (before[id] ?? 0)) * scale.k : undefined,
+          former = formerSize(Math.max(0, sign * (target[id] ?? 0)) * scale.k, was)
         // What only the picture beside this one shows keeps its place here, so that the two compare part by part.
-        if (size || there > scale.least)
-          sides[side].push({ id, value, size, room: Math.max(size, there * scale.k) } as Stream)
+        if (size || former || there > scale.least)
+          sides[side].push({
+            id,
+            value,
+            size,
+            former,
+            room: Math.max(size, former ?? 0, there * scale.k)
+          } as Stream)
       }
     return sides
   }
@@ -524,11 +541,10 @@ export function flowPicture({
     if (plain) meetingPoints(list, house).forEach((at, i) => (list[i].inner = at - list[i].size / 2))
   }
   const isNeed = ({ id }: Stream) => id === 'heating' || id === 'cooling'
-  /** The band of a stream, from its name to the house or from the house to its name. */
-  function ribbon(item: Stream, left: boolean, most: boolean) {
-    const w = item.size,
-      c0 = item.at - w / 2,
-      c1 = item.inner,
+  /** The outline of a band of some thickness, along the middle of its stream. */
+  function outline(item: Stream, left: boolean, w: number) {
+    const c0 = item.at - w / 2,
+      c1 = item.inner + (item.size - w) / 2,
       off = plain ? meets(item.id, c1 + w / 2, house) : 0,
       // Within the symbol a band runs level, so that it crosses the wall at its own part.
       edge = plain ? Math.max(off, house.width / 2) : 0,
@@ -537,15 +553,19 @@ export function flowPicture({
       [y0, y1] = left ? [c0, c1] : [c1, c0],
       m = a + (b - a) * (left ? 0.5 : 0.62),
       end = left ? '' : `L${pt(b + Math.min(tip, 4 + w / 2), y1 + w / 2)}`,
-      inside = edge > off ? `L${pt(level, c1 + (left ? 0 : w))}L${pt(level, c1 + (left ? w : 0))}` : '',
-      part = settings[item.id],
+      inside = edge > off ? `L${pt(level, c1 + (left ? 0 : w))}L${pt(level, c1 + (left ? w : 0))}` : ''
+    return `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end || inside}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}${left ? '' : inside}Z`
+  }
+  /** The band of a stream, from its name to the house or from the house to its name. */
+  function ribbon(item: Stream, left: boolean, most: boolean) {
+    const part = settings[item.id],
       act = part && canPick(part)
     const node = s(
       'g.stream' + (isNeed(item) ? '.strong' : '') + (act ? '.act' : ''),
       { 'data-part': item.id },
       s('path', {
         fill: palette[tones[item.id] ?? (most ? 'flow-loss-most' : 'flow-loss')],
-        d: `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end || inside}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}${left ? '' : inside}Z`
+        d: outline(item, left, item.size)
       })
     )
     node.addEventListener('pointerenter', () => light(item.id))
@@ -610,7 +630,8 @@ export function flowPicture({
     const full = pathNames(false, open()),
       words = tight ? { ...full, ...briefNames(open()) } : pathNames(small, open()),
       sides = streams(values),
-      largest = mostOf(values)
+      largest = mostOf(values),
+      formers: SVGElement[] = []
     bands.replaceChildren()
     labels.replaceChildren()
     for (const [side, list] of Object.entries(sides)) {
@@ -619,7 +640,8 @@ export function flowPicture({
       place(list, left)
       list.forEach((item, rank) => {
         // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
-        if (!item.size && !isNeed(item)) return
+        if (!item.size && !item.former && !isNeed(item)) return
+        if (item.former) formers.push(s('path.former', { d: outline(item, left, item.former), 'data-part': item.id }))
         if (item.size) bands.append(ribbon(item, left, !left && item.id === largest))
         const name = words[item.id]
         labels.append(
@@ -631,6 +653,8 @@ export function flowPicture({
         )
       })
     }
+    // Over every band, so that none hides how wide its neighbour was.
+    bands.append(...formers)
     const say = (list: Stream[]) =>
       list
         .filter(item => item.size)
@@ -734,6 +758,18 @@ export function flowPicture({
     },
     /** What the colours of the house mean: the darkest value, absent when no part can be coloured. */
     top: () => (Object.keys(dens ?? {}).length ? densMax : undefined),
+    /** Whether some band was clearly thinner or thicker in the starting house. */
+    moved: () =>
+      Boolean(before) &&
+      Object.keys({ ...before, ...target }).some(id =>
+        [1, -1].some(
+          sign =>
+            formerSize(
+              Math.max(0, sign * (target[id] ?? 0)) * scale.k,
+              Math.max(0, sign * (before![id] ?? 0)) * scale.k
+            ) !== undefined
+        )
+      ),
     /** How many times wider than those of a season the bands are drawn, below 1 when they are thinner. */
     wider: () => scale.wider
   }
