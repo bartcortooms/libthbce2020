@@ -130,20 +130,55 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
     way: Vec = [...out, 0],
     length = Math.hypot(b[0] - a[0], b[1] - a[1]),
     id = 'wall:' + edge,
-    peak = isGable(massing, a, b) ? at(lerp(a, b, 0.5), base + ridge!) : undefined,
-    corners = [at(a, base), at(b, base), at(b, base + height), at(a, base + height)]
-  if (massing.joined?.includes(edge)) {
-    if (peak) corners.splice(3, 0, peak)
-    return bench.add(undefined, 'neutral', corners, way)
-  }
+    gable = isGable(massing, a, b),
+    climbs = gable && !attic ? ridge! - height : 0,
+    /** The wall from one place along it to another, under the gable. */
+    part = (from: number, to: number): Vec[] => {
+      const top = (u: number) =>
+          at(lerp(a, b, u / length), base + height + climbs * (1 - Math.abs((2 * u) / length - 1))),
+        peak = climbs && from < length / 2 && to > length / 2 ? [top(length / 2)] : []
+      return [at(lerp(a, b, from / length), base), at(lerp(a, b, to / length), base), top(to), ...peak, top(from)]
+    },
+    [open, covered] = partsOf(massing, edge, length)
+  // A wall against a heated neighbour loses nothing: it stays neutral, and cannot be pointed at.
+  for (const [from, to] of covered) bench.add(undefined, 'neutral', part(from, to), way)
+  if (gable && attic)
+    bench.add(
+      undefined,
+      'neutral',
+      [at(b, base + height), at(lerp(a, b, 0.5), base + ridge!), at(a, base + height)],
+      way
+    )
   const more = guess?.walls?.has(edge) ? { guess: true } : {},
     own = windows.filter(bay => bay.edge === edge)
-  if (peak && !attic) corners.splice(3, 0, peak)
-  const holes = own.map(bay => openingOf(bay, a, b, length, base))
-  bench.add(id, 'face', corners, way, { ...more, ...(holes.length ? { holes } : {}) })
-  if (peak && attic) bench.add(undefined, 'neutral', [corners[3], corners[2], peak], way)
-  for (const z of massing.floors ?? []) bench.courses.push({ id, points: [at(a, base + z), at(b, base + z)] })
-  own.forEach((bay, i) => putWindow(bench, bay, holes[i], out, Boolean(shutters), guess?.windows?.has(bay.index)))
+  for (const [from, to] of open) {
+    const holes = own
+      .filter(({ start, width }) => start + width / 2 > from && start + width / 2 < to)
+      .map(bay => openingOf(bay, a, b, length, base))
+    bench.add(id, 'face', part(from, to), way, { ...more, ...(holes.length ? { holes } : {}) })
+    for (const z of massing.floors ?? [])
+      bench.courses.push({
+        id,
+        points: [at(lerp(a, b, from / length), base + z), at(lerp(a, b, to / length), base + z)]
+      })
+  }
+  for (const bay of own)
+    putWindow(bench, bay, openingOf(bay, a, b, length, base), out, Boolean(shutters), guess?.windows?.has(bay.index))
+}
+type Stretch = readonly [from: number, to: number]
+/** The stretches of a wall that stand outdoors, and those that a joined house covers. */
+function partsOf({ joined, joinedSpan }: Massing, edge: number, length: number): [open: Stretch[], covered: Stretch[]] {
+  if (!joined?.includes(edge)) return [[[0, length]], []]
+  const [start, end] = joinedSpan?.get(edge) ?? [0, length],
+    [from, to] = [Math.max(0, start), Math.min(length, end)],
+    real = (list: Stretch[]) => list.filter(([one, other]) => other - one > 1e-6)
+  return [
+    real([
+      [0, from],
+      [to, length]
+    ]),
+    real([[from, to]])
+  ]
 }
 /** The four corners of an opening in the plane of its wall: low left, low right, high right, high left. */
 function openingOf({ start, width, sill, height }: Bay, a: Point, b: Point, length: number, base: number): Vec[] {

@@ -1,6 +1,6 @@
 id: active-supply-air-of-an-air-handling-unit
 title: Air that an air handling unit blows in while it heats or cools
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -150,10 +150,10 @@ readings:
       whole-hour:
         says: The unit works for the whole hour, with the temperature that covers the need.
         sets:
-          depasse: "1 if (sens == 'cooling' and Q_besoin / one_hour < P_sys_max) or (sens == 'heating' and Q_besoin / one_hour > P_sys_max) else 0"
+          depasse: "1 if (sens == 'cooling' and Q_besoin / one_hour <= P_sys_max) or (sens == 'heating' and Q_besoin / one_hour >= P_sys_max) else 0"
     chosen: whole-hour
     because: >
-      Reason B. The pages let the unit work for the whole hour as soon as the need is larger than what the nominal temperature gives, and any need is larger than nothing. We test that with the two powers and not with their ratio. Where the power has the right sign both are the same.
+      Reason B. The pages let the unit work for the whole hour as soon as the need is larger than what the nominal temperature gives, and any need is larger than nothing. We test that with the two powers and not with their ratio. Where the power has the right sign both are the same. If the two powers are equal the hour is full either way, so a unit with nothing to do and air that brings nothing works for the whole hour and has no 0 / 0.
     status: Follows from the page.
   one-temperature-for-all-ducts:
     kind: wording

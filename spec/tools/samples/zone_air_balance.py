@@ -114,6 +114,11 @@ NAMED = {
 
 # Limits where no case can tell < from <=. Read by mutate.py.
 AT_THE_LIMIT = {
+    'domain: C_def_zone > 0 -> C_def_zone >= 0': 'A zone without leaks where a sum is exactly 0 is refused by P_low, P_high or `solvable` as well.',
+    'domain: q_m_excess >= 0 -> q_m_excess > 0': 'A zone without leaks where a sum is exactly 0 is refused by P_low, P_high or `solvable` as well.',
+    'domain: sum_over(group, opening(one_pascal, M)) > 0 -> sum_over(group, opening(one_pascal, M)) >= 0': 'A zone without leaks where a sum is exactly 0 is refused by P_low, P_high or `solvable` as well.',
+    'domain: q_m_excess <= 0 -> q_m_excess < 0': 'A zone without leaks where a sum is exactly 0 is refused by P_low, P_high or `solvable` as well.',
+    'domain: sum_over(group, r * opening(one_pascal, M)) > 0 -> sum_over(group, r * opening(one_pascal, M)) >= 0': 'A zone without leaks where a sum is exactly 0 is refused by P_low, P_high or `solvable` as well.',
     'P_low: q_m_excess >= 0 -> q_m_excess > 0': 'The added term is 0 here, and P_low is only where the search for the pressure starts.',
     'P_high: q_m_excess <= 0 -> q_m_excess < 0': 'The added term is 0 here, and P_high is only where the search for the pressure ends.',
     'rho_of(): dP <= 0 -> dP < 0': 'No pressure difference, no flow, whatever the density.',

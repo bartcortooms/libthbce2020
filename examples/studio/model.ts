@@ -240,6 +240,12 @@ export interface Massing {
   shutters?: boolean
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
+  /**
+   * The setback: only for the joined edges where the other house is not in line with ours. It stands from `from` to `to`,
+   * in metres along that edge from its first corner. Below 0 or past the end of the edge the other house stands out
+   * beyond ours. What it does not cover of the edge is an outdoor wall of ours.
+   */
+  joinedSpan?: Map<number, readonly [from: number, to: number]>
   /** The number of its first edge, for a volume that stands on another one. */
   first?: number
   /** An upper floor smaller than the ground floor. Its edges and windows are counted on from those below. */
@@ -324,7 +330,13 @@ export function shapeMassing(shape: HouseShape): Massing {
     ...main,
     faces: [...main.faces, ...above.faces],
     windows: [...main.windows, ...windows],
-    upper: { ...above, first, windows, joined: above.joined!.map(edge => edge + first) },
+    upper: {
+      ...above,
+      first,
+      windows,
+      joined: above.joined!.map(edge => edge + first),
+      joinedSpan: new Map([...above.joinedSpan!].map(([edge, part]) => [edge + first, part]))
+    },
     lower: {},
     ...(shape.garage ? { garage: garageBox(shape) } : {})
   }
@@ -396,6 +408,11 @@ function volume({
     schematic: false,
     floors,
     joined: sides.flatMap(({ beyond }, i) => (beyond === 'OUTSIDE' ? [] : [i])),
+    joinedSpan: new Map(
+      sides.flatMap(({ neighbour }, i) =>
+        neighbour ? [[i, [neighbour.startM, neighbour.startM + neighbour.widthM]] as const] : []
+      )
+    ),
     ...(pitch
       ? {
           pitch,

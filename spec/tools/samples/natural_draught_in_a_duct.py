@@ -146,6 +146,7 @@ NAMED = {
     'refused-push-with-several-flows': {**CLIFF, 'C_extr_8': '200', 'P_ib': '1870', 'A_sect_base': '2000', 'A_sect_pointe': '2000'},
     'refused-negative-excess': {**HOUSE, 'Cdep': '-0.1'},
     'refused-too-much-excess': {**HOUSE, 'Cdep': '1.51'},
+    'refused-negative-pressure-for-a-fixed-vent': {**HOUSE, 'dP_1': '-1'},
 }
 
 AT_THE_LIMIT = {

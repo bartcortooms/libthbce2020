@@ -14,6 +14,7 @@ import {
   lengthOf,
   metres,
   outward,
+  sideOf,
   trace,
   wallM
 } from './plan-house.ts'
@@ -21,6 +22,7 @@ import { cornersOf } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
+import { joinedSpan } from './own.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
@@ -198,7 +200,12 @@ function wallShapes(plan: Floor) {
       on = desk.chosen?.kind === 'wall' && desk.chosen.id === id,
       out = outward(plan, i),
       far = ([x, y]: XY): XY => [x + out[0] * 0.9, y + out[1] * 0.9]
-    if (joined) nodes.push(s('path.planJoined', { d: area([p, plan.pts[j], far(plan.pts[j]), far(p)]) }))
+    if (joined) {
+      const { described, plan: ground } = seen(),
+        // The two ends of the joined house, on the line of this wall.
+        [from, to] = joinedSpan(described.answers, sideOf(plan, i), ground.pts).map((at): XY => (out[0] ? [p[0], at] : [at, p[1]])) // prettier-ignore
+      nodes.push(s('path.planJoined', { d: area([from, to, far(to), far(from)]) }))
+    }
     nodes.push(
       s(
         'g.planWall',

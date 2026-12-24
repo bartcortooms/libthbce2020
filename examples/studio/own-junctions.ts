@@ -32,6 +32,19 @@ export const usual = {
 export const shared = {
   /** With a front of masonry of 15 to 30 cm: 0.36 to 0.41. */
   facade: { psi: 0.39, source: thU + 'p. 72' },
+  /**
+   * Where one of the two houses stands out: 0.36 when the insulation of the wall that goes on stops at the front that meets it,
+   * 55 % for the house of that wall and 45 % for the one of that front. 0.33 when it goes on for 40 cm, 20 and 80 %. The
+   * middle of both.
+   */
+  step: {
+    psi: (0.36 * 0.55 + 0.33 * 0.2) / 2,
+    source: thU + 'p. 74, middle of the two cases, the house whose wall goes on'
+  },
+  recess: {
+    psi: (0.36 * 0.45 + 0.33 * 0.8) / 2,
+    source: thU + 'p. 74, middle of the two cases, the house whose front meets it'
+  },
   /** 0.05 where the wall stops under the light ceiling, 0.38 where it rises into the attic. The guide has both. */
   attic: { psi: 0.215, source: thU + 'p. 67, middle of the two cases' },
   /** The wall stops under the slopes. */
@@ -68,11 +81,18 @@ function gableShare(inputs: Inputs) {
     hollow = floor.pts.findIndex((_, i) => inside(floor, i)),
     // Where the roof ends: the short sides of a rectangle, or the end of each wing of an L.
     across = lengths[0] >= lengths[1] ? [1, 3] : [0, 2],
-    ends = (hollow < 0 ? across : [(hollow + count - 2) % count, (hollow + 1) % count]).filter(
-      i => (top.sides ?? shape.sides)[i].beyond === 'OUTSIDE'
-    ),
+    ends = hollow < 0 ? across : [(hollow + count - 2) % count, (hollow + 1) % count],
+    // Of a side with a joined house, only the part that looks outdoors.
+    free = (i: number) => {
+      const { beyond, neighbour } = (top.sides ?? shape.sides)[i],
+        whole = lengths[i] - 2 * wallM
+      if (beyond === 'OUTSIDE') return 1
+      if (!neighbour) return 0
+      const { startM, widthM } = neighbour
+      return 1 - (Math.min(lengths[i] - wallM, startM + widthM) - Math.max(wallM, startM)) / whole
+    },
     // Under slopes over heated rooms the edge of a gable goes up to the ridge and down.
-    edge = (i: number) => (answers.storeys === 'slopes' ? (wallRoof - 2 * ridge) / 2 : lengths[i] - 2 * wallM)
+    edge = (i: number) => free(i) * (answers.storeys === 'slopes' ? (wallRoof - 2 * ridge) / 2 : lengths[i] - 2 * wallM)
   return open > 1e-9 ? ends.reduce((sum, i) => sum + edge(i), 0) / open : 0
 }
 const slopedEdge = (share: number) => ({
@@ -110,8 +130,14 @@ const half = ({ psi, source }: { psi: number; source: string }) =>
   junction({ psi: psi / 2, source: source + ', half for each house' })
 function besideNeighbour({ answers, surfaces }: ReturnType<typeof describedBy>) {
   if (!surfaces.partyBridgesM) return {}
+  const { recesses, steps } = surfaces.partyBridgesM
   const top = answers.storeys === 'slopes' ? shared.slope : answers.roof === 'attic' ? shared.attic : shared.flatRoof
-  return { partyWallCorner: half(shared.facade), partyWallRoof: half(top) }
+  return {
+    partyWallCorner: half(shared.facade),
+    partyWallRoof: half(top),
+    ...(recesses ? { partyWallRecess: junction(shared.recess) } : {}),
+    ...(steps ? { partyWallStep: junction(shared.step) } : {})
+  }
 }
 export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'] {
   // A light or very light construction has a light floor between its levels.

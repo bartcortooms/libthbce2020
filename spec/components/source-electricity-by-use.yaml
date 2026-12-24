@@ -1,6 +1,6 @@
 id: source-electricity-by-use
 title: Load of a heat pump for both services, and where its fans and pumps count
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -36,7 +36,8 @@ equations:
   part_repos_fr: { unit: '1', basis: 'Ours, for a machine that cools and has no load', is: 0 * tau_charge_gnr, meaning: 'part for cooling in an hour without any load. Eq. 1055 has none. See the reading hours-in-which-it-counts' }
   part_repos_ch: { unit: '1', eq: '1055', page: 687, is: "0 if id_fougen == 'hot-water' or Aut_ch == 0 else 1", meaning: 'part for heating in an hour without any load. As printed also for a machine that only cools. The name is ours. See the reading hours-in-which-it-counts' }
   part_aux_fr: { unit: '1', eq: '1055', page: 687, is: 1 if i_a_refroidi == 1 else (1 - Rat_ecs if tau_charge_gnr > 0 else part_repos_fr), meaning: 'part for cooling, the cell Qcef(2;50). The page also adds a part to it for a machine that did not cool. The names with part are ours. See the readings hot-water-in-an-hour-with-cooling and heating-booked-as-cooling' }
-  part_aux_ecs: { unit: '1', eq: '1055', page: 687, is: "0 if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0))", meaning: 'part for hot water, the cell Qcef(3;50). Without load it is everything for a machine that can only make hot water in this hour. See the reading hours-in-which-it-counts' }
+  part_ecs_froid: { unit: '1', basis: 'Ours, for an hour in which the machine was asked for cold', is: 0 * Rat_ecs, meaning: 'part for hot water in such an hour. The name is ours. See the reading hot-water-in-an-hour-with-cooling' }
+  part_aux_ecs: { unit: '1', eq: '1055', page: 687, is: "part_ecs_froid if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0))", meaning: 'part for hot water, the cell Qcef(3;50). Without load it is everything for a machine that can only make hot water in this hour. See the reading hours-in-which-it-counts' }
   part_aux_ch: { unit: '1', eq: '1055', page: 687, is: "0 if i_a_refroidi == 1 or tau_charge_gnr > 0 else part_repos_ch", meaning: 'part for heating, the cell Qcef(1;50). As printed it is only for hours without load' }
 
 outputs: [tau_charge_gnr, part_aux_fr, part_aux_ecs, part_aux_ch]
@@ -71,7 +72,7 @@ readings:
         says: Yes, by the same rule as next to heating.
         sets:
           part_aux_fr: 1 - Rat_ecs if i_a_refroidi == 1 else part_repos_fr
-          part_aux_ecs: "Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or (id_fougen != 'heating' and id_fougen != 'cooling' and id_fougen != 'heating-and-cooling' and Aut_ch == 0 and i_a_refroidi == 0) else 0)"
+          part_ecs_froid: Rat_ecs
     chosen: all-to-cooling
     because: >
       The equation is explicit: once the machine was asked for cold, it adds everything to cooling and tests nothing else. It fits the order in Figure 110 (p. 667), where a machine that cools does nothing more in that hour. The sentence asks for a share by the loads.
@@ -123,16 +124,16 @@ readings:
         sets:
           part_repos_ch: "0 if id_fougen == 'hot-water' or id_fougen == 'cooling' or Aut_ch == 0 else 1"
           part_repos_fr: "1 if tau_charge_gnr == 0 and Aut_fr == 1 and (id_fougen == 'cooling' or (id_fougen == 'heating-and-cooling' and Aut_ch == 0)) else 0"
-          part_aux_ecs: "0 if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or ((id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three') and Aut_ch == 0) else 0))"
+          part_aux_ecs: "part_ecs_froid if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or ((id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three') and Aut_ch == 0) else 0))"
       with-load:
         says: Only in hours in which it works. Without load all parts are 0.
         sets:
-          part_aux_ecs: 0 if i_a_refroidi == 1 else Rat_ecs
+          part_aux_ecs: part_ecs_froid if i_a_refroidi == 1 else Rat_ecs
           part_aux_ch: 1 - Rat_ecs if tau_charge_gnr > 0 and i_a_refroidi == 0 else 0
       always:
         says: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer, and one that only cools has some for heating in winter.
         sets:
-          part_aux_ecs: "0 if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0))"
+          part_aux_ecs: "part_ecs_froid if i_a_refroidi == 1 else (Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0))"
     chosen: in-its-season
     because: >
       The page says that it is calculated only in the periods in which the machine works, and does not define them. It uses a similar expression for the

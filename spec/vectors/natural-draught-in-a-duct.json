@@ -1,6 +1,6 @@
 {
  "component": "natural-draught-in-a-duct",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-05,
  "relative": true,
  "cases": [
@@ -12522,7 +12522,58 @@
    "expect": "refused"
   },
   {
-   "id": "random-98",
+   "id": "refused-negative-pressure-for-a-fixed-vent",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "V_ventc": 3,
+    "z_0": 100,
+    "hauteur_de_tirage": "default",
+    "h_mot_projet": 6,
+    "delta_permea_verticale": 0,
+    "h_zone": 5,
+    "h_cond": 5,
+    "Per_cond": 0.5,
+    "N_id": 1,
+    "type_bouche": "fixed",
+    "A_sect_base": 100,
+    "A_sect_pointe": 200,
+    "Dugd": 14,
+    "dP_1": -1,
+    "dP_2": 4,
+    "dP_3": 8,
+    "dP_4": 12,
+    "dP_5": 16,
+    "dP_6": 20,
+    "Q_v1": 30,
+    "Q_v2": 45,
+    "Q_v3": 50,
+    "Q_v4": 52,
+    "Q_v5": 53,
+    "Q_v6": 55,
+    "A_cond": 2.5,
+    "K_res": 6.75e-05,
+    "C_extr_1": -0.6,
+    "C_extr_2": -0.5,
+    "C_extr_3": -0.4,
+    "C_extr_4": -0.25,
+    "C_extr_5": -0.1,
+    "C_extr_6": 0.2,
+    "C_extr_7": 0.6,
+    "C_extr_8": 2.5,
+    "xi_extr": 1.5,
+    "Cdep": 1.3,
+    "theta_i_fin": 20,
+    "omega_i_fin": 0.006,
+    "P_ib": -65,
+    "rho_ext_prev": 1.26,
+    "rho_int_prev": 1.19
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "theta_ext": 15.2,
@@ -12624,7 +12675,7 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "theta_ext": -6.4,
@@ -12726,7 +12777,7 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "theta_ext": 33.3,
@@ -12828,7 +12879,7 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "theta_ext": 2.4,
@@ -12930,7 +12981,7 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "theta_ext": -6.8,
@@ -13032,7 +13083,7 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "theta_ext": 25.3,
@@ -13134,7 +13185,7 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "theta_ext": 32.5,
@@ -13236,7 +13287,7 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "theta_ext": -8.6,
@@ -13338,7 +13389,7 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "theta_ext": 31.5,
@@ -13440,7 +13491,7 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "theta_ext": 3.1,
@@ -13542,7 +13593,7 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "theta_ext": -9.1,
@@ -13644,7 +13695,7 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "theta_ext": -6.4,
@@ -13746,7 +13797,7 @@
    }
   },
   {
-   "id": "random-110",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "theta_ext": 5.9,
@@ -13848,7 +13899,7 @@
    }
   },
   {
-   "id": "random-111",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "theta_ext": -1,
@@ -13950,7 +14001,7 @@
    }
   },
   {
-   "id": "random-112",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "theta_ext": 28.3,
@@ -14052,7 +14103,7 @@
    }
   },
   {
-   "id": "random-113",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "theta_ext": 16.8,
@@ -14154,7 +14205,7 @@
    }
   },
   {
-   "id": "random-114",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "theta_ext": 20.8,
@@ -14256,7 +14307,7 @@
    }
   },
   {
-   "id": "random-115",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "theta_ext": 32.7,
@@ -14358,7 +14409,7 @@
    }
   },
   {
-   "id": "random-116",
+   "id": "random-117",
    "origin": "evaluator",
    "given": {
     "theta_ext": 10.2,
@@ -14460,7 +14511,7 @@
    }
   },
   {
-   "id": "random-117",
+   "id": "random-118",
    "origin": "evaluator",
    "given": {
     "theta_ext": 9.7,
@@ -14562,7 +14613,7 @@
    }
   },
   {
-   "id": "random-118",
+   "id": "random-119",
    "origin": "evaluator",
    "given": {
     "theta_ext": 21.6,

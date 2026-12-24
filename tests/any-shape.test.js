@@ -159,7 +159,7 @@ describe('house of any shape', () => {
     // The slab touches the ground, the ceiling the attic, and both corners an outdoor wall.
     expect({ ...b.bridgesM, intermediateFloor: 0 }).toEqual({ ...a.bridgesM, intermediateFloor: 0 })
     expect(a.partyBridgesM).toBeUndefined()
-    expect(b.partyBridgesM).toEqual({ wallFloor: expect.closeTo(9, 9), wallRoof: expect.closeTo(9, 9), corners: expect.closeTo(2 * 4.9, 9), lowerWallRoof: 0 })
+    expect(b.partyBridgesM).toEqual({ wallFloor: expect.closeTo(9, 9), wallRoof: expect.closeTo(9, 9), corners: expect.closeTo(2 * 4.9, 9), lowerWallRoof: 0, recesses: 0, steps: 0 })
     const house = exampleHouse('air-water'), climate = teachingClimate(siteOf(house))
     const walls = declareShape(shaped({ ...house, inertia: { ...house.inertia } }, joined), climate).building.envelope.walls
     expect(walls.map(wall => wall.name)).not.toContain('west')
@@ -175,7 +175,7 @@ describe('house of any shape', () => {
     const house = roof => box(7.3, 9.3, { sides: sides(names, { west: beside, east: beside }), intermediateFloorM: 0.3, levels: two, roof })
     const { bridgesM, partyBridgesM } = measureShape(house({ kind: 'FLAT' }))
     expect(bridgesM).toMatchObject({ wallFloor: expect.closeTo(33.2, 9), wallRoof: expect.closeTo(33.2, 9), intermediateFloor: expect.closeTo(14.6, 9), outsideCorners: 20 })
-    expect(partyBridgesM).toEqual({ wallFloor: expect.closeTo(18.6, 9), wallRoof: expect.closeTo(18.6, 9), corners: 20, lowerWallRoof: 0 })
+    expect(partyBridgesM).toEqual({ wallFloor: expect.closeTo(18.6, 9), wallRoof: expect.closeTo(18.6, 9), corners: 20, lowerWallRoof: 0, recesses: 0, steps: 0 })
     const example = exampleHouse('air-water'), climate = teachingClimate(siteOf(example))
     const lost = patch => {
       const input = shaped(example, house({ kind: 'FLAT' }))
@@ -190,6 +190,41 @@ describe('house of any shape', () => {
     const slopes = measureShape(house({ kind: 'HEATED_GABLE', pitchDegrees: 40, ridgeAlong: 'x' }))
     expect(slopes.partyBridgesM.wallRoof).toBeCloseTo(4 * 4.65 / Math.cos(pitch), 9)
     expect(slopes.bridgesM.wallRoof - slopes.partyBridgesM.wallRoof).toBeCloseTo(2 * 7.3, 9)
+  })
+
+  it('leaves a part of the shared wall outdoors where the two houses are not in line', () => {
+    // 8 × 10 m outside again. The house on the east begins 2 m behind the front of this one and goes on 2 m past its back.
+    const beside = { beyond: 'HEATED_NEIGHBOUR' }, neighbour = { startM: 2, widthM: 10, depthM: 7, heightM: 7 }
+    const two = [0, 1].map(i => ({ heightM: 2.5, habitableM2: 60, mainRooms: 2,
+      openings: [opening('south-' + i, 'south', 'clear', 4, 2), opening('north-' + i, 'north', 'clear', 2, 2)] }))
+    const house = (roof, more = { neighbour }) => box(7.3, 9.3, { sides: sides(names, { west: beside, east: { ...beside, ...more } }), intermediateFloorM: 0.3, levels: two, roof })
+    // Inside, the wall is free from 0.35 to 2 m.
+    const flat = measureShape(house({ kind: 'FLAT' })), free = 1.65
+    expect(flat.grossWallsM2).toBeCloseTo(2 * 7.3 * 5 + free * 5, 9)
+    expect(flat.partyWallsM2).toBeCloseTo((2 * 9.3 - free) * 5, 9)
+    expect(flat.bridgesM).toMatchObject({ wallFloor: expect.closeTo(33.2, 9), intermediateFloor: expect.closeTo(14.6 + free, 9), outsideCorners: 20 })
+    expect(flat.partyBridgesM).toEqual({ wallFloor: expect.closeTo(18.6 - free, 9), wallRoof: expect.closeTo(18.6 - free, 9), corners: 10, lowerWallRoof: 0, recesses: 5, steps: 5 })
+    // One that covers the side exactly is the party wall without it.
+    expect(measureShape(house({ kind: 'FLAT' }, { neighbour: { ...neighbour, startM: 0 } }))).toEqual(measureShape(house({ kind: 'FLAT' }, {})))
+    // Against a gable of 40° the free part has a triangle over the eaves, 1.65 m long.
+    const slopes = house({ kind: 'HEATED_GABLE', pitchDegrees: 40, ridgeAlong: 'x' }), measured = measureShape(slopes)
+    expect(measured.grossWallsM2).toBeCloseTo(2 * 7.3 * 5 + free * 5 + free ** 2 * Math.tan(pitch) / 2, 9)
+    expect(measured.partyBridgesM.wallRoof).toBeCloseTo((4 * 4.65 - free) / Math.cos(pitch), 9)
+
+    const example = exampleHouse('air-water'), climate = teachingClimate(siteOf(example)), input = shaped(example, house({ kind: 'FLAT' }))
+    const declare = more => declareShape({ ...input, envelope: { ...input.envelope, junctions: { ...junctions, ...more } } }, climate).building.envelope
+    expect(() => declare({})).toThrow('partyWallStep')
+    const { walls, windows, linearThermalBridges } = declare({ partyWallStep: junction(0.13, 0, 'step'), partyWallRecess: junction(0.21, 0, 'recess') })
+    expect(walls.filter(({ name }) => name === 'east').map(({ area }) => area)).toEqual([expect.closeTo(free * 2.5, 9), expect.closeTo(free * 2.5, 9)])
+    expect(linearThermalBridges.reduce((total, { psiValue, length }) => total + psiValue * length, 0))
+      .toBeCloseTo(33.2 * (0.18 + 0.12) + 15 * 0.08 + 5 * 0.21 + 5 * 0.13 + (14.6 + free) * 0.2, 9)
+    // The middle of the north window is 1.5 m from the wall that stands out 2 m there: it hides what lies more than 36.9° aside.
+    const horizonOf = id => windows.find(({ name }) => name === id).baySolar.azimuthalMasks
+    expect(horizonOf('south-0')).toEqual([])
+    const [{ horizon }] = horizonOf('north-0'), { sillM, heightM } = two[0].openings[1], above = 7 - sillM - heightM / 2
+    expect(horizon.filter(angle => angle > 0)).toEqual([45, 55, 65, 75, 85].map(aside => expect.closeTo(Math.atan(above * Math.sin(aside * Math.PI / 180) / 1.5) * 180 / Math.PI, 6)))
+    for (const [wrong, words] of [[{ startM: 9.8 }, 'does not touch'], [{ widthM: 0 }, 'positive']])
+      expect(() => measureShape(house({ kind: 'FLAT' }, { neighbour: { ...neighbour, ...wrong } }))).toThrow(words)
   })
 
   it('turns the house, and lays the shade of a neighbour in front of one side', async () => {

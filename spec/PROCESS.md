@@ -28,6 +28,35 @@ Then run `tools/prose_links.py`. It lists each result that nobody takes, and eac
 
 Use a line for a heater, because new kinds of heaters join the links, and a row for a thing that the building lacks altogether. What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
 
+## Proofs
+
+The tests show that a formula behaves for the inputs that somebody tried. [`tools/prove.py`](tools/prove.py) asks for **all** allowed inputs. It turns the formulas into questions for Z3, a program that decides whether a set of conditions can be true together.
+
+```sh
+python3 -m pip install --target <folder> z3-solver     # only for this. No other tool and no check on GitHub needs it
+PYTHONPATH=<folder> python3 spec/tools/prove.py season-of-the-day --list
+```
+
+It asks whether every division, root, logarithm and row of a table has a result, whether an allowed input reaches every branch, whether a case holds only where two sides are equal, whether each condition of `domain` refuses something that the others allow, and whether each property holds. It asks for every combination of the options of the readings, and otherwise for the chosen ones.
+
+| Answer | Meaning |
+| --- | --- |
+| `proved` | It holds for every allowed input, within the limits below. For a branch, option or condition: an example is known |
+| `finding` | A branch that nothing reaches, or a condition that the others imply. That is no error by itself. It can be a printed formula that a reading replaces |
+| `counterexample` | An allowed input for which it fails. `tools/thspec.py` calculated it and it fails there too |
+| `not proved` | Not decided in the time, or not translated. **It says nothing**, also not that something is wrong |
+
+**What a proof does not say:**
+
+- **It is about exact real numbers.** A program calculates with floating point, and rounding is outside every proof.
+- It covers lists of 1 to 3 elements, or as many as the component needs up to 12. A component that needs more, such as one over the days of a year, is not proved at all. A property whose `when` is never true with such lists counts as not proved.
+- `exp`, `log`, `sin`, powers with a fraction and `floor` are unknown functions of which only true facts are used. So a proof holds for the real ones, but many true sentences about them are not proved.
+- It is about one component and our formulas. Whether we read the official text rightly, no proof can say.
+
+A counterexample is a question to a person. It is one of three: a fault of ours, a gap or contradiction in the printed text, or an input that `domain` allows and that cannot exist. **No reading changes because of a proof:** only the text decides. For the third kind add the condition, with its reason, after you have compared it with the formulas that supply the input.
+
+[PROOFS.md](PROOFS.md) says what it found on all components, and how many planted errors it misses. Run it on a component after its formulas or its `domain` changed. `tools/test_prove.py` plants errors in copies of components (`--planted 6`) and keeps a list of untrue sentences that must never come out as proved.
+
 ## When a component departs from the print
 
 The formula is followed as the current edition prints it. A departure needs one of three reasons, and `because` gives it in words:

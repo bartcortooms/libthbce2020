@@ -3,6 +3,7 @@ import { h, type Child } from './dom.ts'
 import { fixed, L } from './i18n.ts'
 import { state } from './store.ts'
 import { backOf } from './own.ts'
+import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
 import { indexOf, inner, inside, lengthOf, known, metres, refuse, Refused, sideOf } from './plan-house.ts'
 import { giveLength, typed } from './plan-lengths.ts'
@@ -244,6 +245,28 @@ function openingList(plan: Floor, i: number): Child {
     refusedAt('add-roof')
   ]
 }
+/** How far this house stands from the one against this wall. */
+function shiftOf(plan: Floor, i: number) {
+  const { answers, own } = seen().described,
+    name = sideOf(plan, i),
+    key = shiftKey(name),
+    give = (shift: number) => answerHere({ [key]: shift } as Partial<Own>, 'shift')
+  const way = wayChoice(name, answers, 'plan-shift-way', give)
+  return [
+    field(
+      'shift',
+      shiftQuestion(),
+      Math.abs(answers[key]),
+      'm',
+      value =>
+        value < 0 || value > 19
+          ? goTo({ refused: L('De 0 à 19 m.', 'From 0 to 19 m.'), field: 'shift' })
+          : give(shifted(name, answers, value)),
+      { guess: own[key] === undefined, digits: 1 }
+    ),
+    way && h('div.planLine', h('span'), way)
+  ]
+}
 function wallPanel(plan: Floor, i: number) {
   const { answers, own } = seen().described,
     { id, joined } = plan.walls[i],
@@ -264,6 +287,7 @@ function wallPanel(plan: Floor, i: number) {
       }
     ),
     openingList(plan, i),
+    joined ? shiftOf(plan, i) : null,
     h(
       'div.planActs.planMore',
       inner(plan, i) || back > 0.005

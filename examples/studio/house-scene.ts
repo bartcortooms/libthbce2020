@@ -327,7 +327,10 @@ export function scene(
     gabled && (across ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
   for (const side of order(sides(footprint, 0, height))) {
     const { a, b, i, n } = side
-    if (massing.joined?.includes(first + i)) {
+    const span = massing.joinedSpan?.get(first + i),
+      reach = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      part = span && ([Math.max(0, span[0]), Math.min(reach, span[1])] as const)
+    if (massing.joined?.includes(first + i) && !part) {
       // A wall against a heated neighbour loses nothing: it stays neutral and is not selectable.
       const peak: Corner[] = gableEnd(a, b) ? [[lerp(a, b, 0.5), ridge!]] : []
       layers.push(
@@ -367,6 +370,17 @@ export function scene(
     layers.push(wall)
 
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+    // A joined house that ends before this one leaves a part of the wall outdoors. The rest is neutral, as above.
+    if (part) {
+      const top = (at: number): Corner => [
+          lerp(a, b, at / length),
+          peak && !massing.attic ? height + (ridge! - height) * (1 - Math.abs((2 * at) / length - 1)) : height
+        ],
+        middle = peak && !massing.attic && part[0] < length / 2 && part[1] > length / 2 ? [top(length / 2)] : [],
+        foot = part.map((at): Corner => [lerp(a, b, at / length), 0]),
+        covered = [...foot, top(part[1]), ...middle, top(part[0])]
+      layers.push(s('g.neutral', s('path.unheated', { d: path(covered.map(([p, z]) => P(p, z))) })))
+    }
     const out = normal(a, b, orient)
     const inset = (p: Point): Point => [p[0] - out[0] * REVEAL, p[1] - out[1] * REVEAL]
     for (const bay of windows.filter(item => item.edge === first + i)) {

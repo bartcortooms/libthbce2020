@@ -63,6 +63,33 @@ describe('the scale model', () => {
   })
 })
 
+describe('a wall that a joined house covers in part', () => {
+  // The east gable of 8 m: 2.5 m high at its corners and 4.5 m in the middle, so it climbs 0.5 m for each metre.
+  const plain = massing(declare({ ...defaults, example: 'house' })),
+    house = { ...plain, ridge: 4.5, ridgeAxis: 'x', pitch: 27, windows: [], joined: [1] },
+    wallOf = span => {
+      const { pieces } = modelOf({ ...house, ...(span ? { joinedSpan: new Map([[1, span]]) } : {}) })
+      return ['face', 'neutral'].map(stuff =>
+        pieces.filter(piece => piece.stuff === stuff && (stuff === 'neutral' || piece.id === 'wall:1')).map(areaOf)
+      )
+    },
+    close = list => list.map(value => expect.closeTo(value, 9)),
+    whole = 8 * 2.5 + (8 * 2) / 2
+  it('is neutral where the other house stands, and outdoors beyond it', () => {
+    // The first 2 m stand out: 2.5 m high at the corner and 3.5 m where the other house begins.
+    expect(wallOf([2, 12])).toEqual([close([2 * 3]), close([whole - 2 * 3])])
+    // The other way round it stands out beyond ours by 2 m, and leaves the last 2 m.
+    expect(wallOf([-2, 6])).toEqual([close([2 * 3]), close([whole - 2 * 3])])
+  })
+  it('has outdoor parts on both sides of a narrower house', () => {
+    expect(wallOf([1, 6])).toEqual([close([2.75, 2 * 3]), close([whole - 2.75 - 2 * 3])])
+  })
+  it('is neutral as a whole where both are in line', () => {
+    expect(wallOf()).toEqual([[], close([whole])])
+    expect(wallOf([0, 8])).toEqual([[], close([whole])])
+  })
+})
+
 describe('a window in the roof', () => {
   // 8.7 × 6.7 m outside with walls of 0.35 m, and slopes of 45° that begin at the outer face of the walls.
   const upright = (id, sideId, start) => ({ id, sideId, typeId: 'clear', startM: start, sillM: 0.5, widthM: 1.6, heightM: 1.25 }),

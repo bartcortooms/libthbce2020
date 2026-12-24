@@ -563,6 +563,22 @@ describe('The windows of a drawn roof', () => {
     expect(measureShape(house.shape).partyBridgesM.wallRoof).toBeGreaterThan(0)
     for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
   })
+  it('are calculated beside a joined house that is not in line', { timeout: 60000 }, async () => {
+    const own = { ...withRoof(0), rightBeside: 'joined', rightShift: 2 },
+      house = declare(describedInputs(own)),
+      m = measureShape(house.shape)
+    // The gable is 8.30 m wide inside. Of it 2 − 0.35 m look outdoors, up to 3.50 m at the back and 1.65 m more under the slope.
+    expect(
+      m.walls.filter(({ sideId }) => sideId === 'right').reduce((sum, { grossM2 }) => sum + grossM2, 0)
+    ).toBeCloseTo(1.65 * 3.5 + 1.65 ** 2 / 2, 9)
+    // Where the other house ends, the wall is 3.50 + 1.65 m high.
+    expect(m.partyBridgesM.steps).toBeCloseTo(5.15, 9)
+    expect(m.partyBridgesM.recesses).toBeCloseTo(3.5, 9)
+    expect(m.partyBridgesM.wallRoof).toBeCloseTo((8.3 - 1.65) * Math.SQRT2, 9)
+    expect(m.roofWindowsM2).toBeCloseTo(0.7644, 9)
+    const { bbio, dh, cep } = await simulate(compileShape(house, teachingClimate(siteOf(house))))
+    for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
+  })
   it('lose light in the thickness of the roof as Annexe IV has it', () => {
     // South at 45°: K = 0.98 × 0.78 / (0.35 × 1.76) = 1.2409. Direct 0.6 × 0.68614, sky 0.4 × 0.56023, then 0.95.
     const { sun, light } = inSlope({ widthM: 0.78, heightM: 0.98, towards: 0, pitch: 45 })
