@@ -21,7 +21,7 @@ how_to_use: >
   The sheet also shares the floor area among the emitters (Eqs. 1673 and 1674, p. 1046). hot-water-needs does that, because Eq. 1682 prints it again.
   The last formula of the sheet (Eq. 1679, p. 1048) sets the temperature at the taps equal to that of the pipes and asks for an error message if it is below 40 °C.
   hot-water-pipes-of-a-group has the pipes, the warning, and the question whether their temperature is fixed.
-  Some buildings that are not homes are calculated with a conventional water heater if they have none. Page 1294 lists them. It gives them showers, and the taps of the project, or economical mixer taps if there are none.
+  Some buildings that are not homes are calculated with a conventional water heater if they have none. Page 1294 lists them. It gives them showers, and the taps of the project, or economical mixer taps if there are none: see default-hot-water-of-a-building.
 
 indexes:
   emitter: 'an equivalent hot water emitter: all the draw-off points of the group on one hot water system'
@@ -55,10 +55,10 @@ constants:
 
 inputs:
   Usage_zone: { unit: choice, one_of: [house, collective, office, lodging-or-sport, nursery, other], meaning: 'use of the zone: houses, attached or not (use 1), collective housing (use 2), offices (use 3), or another. lodging-or-sport is the night part of a hotel, a lodging or a sports building. nursery is day care of small children' }
-  part_melangeur: { unit: '1', per: emitter, meaning: 'share of the hot water that runs through ordinary taps: two-handle taps, ordinary mixer taps, and all that is in neither of the next two groups. See the readings ordinary-mixer-taps, share-of-the-water and shares-with-another-sum' }
-  part_mitigeur: { unit: '1', per: emitter, meaning: 'share that runs through thermostatic mixer taps, or through mechanical mixer taps that give cold water in the middle position (type C3 or CH3 of the ECAU or EChAU classes, p. 1046)' }
-  part_temporisateur: { unit: '1', per: emitter, meaning: 'share that runs through electronic taps and through taps that close by themselves. See the reading tap-of-two-groups' }
-  App_ecs: { unit: choice, per: emitter, one_of: [showers, small-bath, standard-bath, large-bath, none], meaning: 'the least favourable shower or bath on this hot water system: showers if there is no bath, small-bath up to 125 litres (baignoire sabot), standard-bath above 125 and up to 175 litres, and for whatever other kind of bath, large-bath above 175 litres. none if there is neither shower nor bath. See the readings several-baths and neither-shower-nor-bath' }
+  part_melangeur: { unit: '1', per: emitter, from: default-hot-water-of-a-building, only_with: taps-by-default, meaning: 'share of the hot water that runs through ordinary taps: two-handle taps, ordinary mixer taps, and all that is in neither of the next two groups. See the readings ordinary-mixer-taps, share-of-the-water and shares-with-another-sum' }
+  part_mitigeur: { unit: '1', per: emitter, from: default-hot-water-of-a-building, only_with: taps-by-default, meaning: 'share that runs through thermostatic mixer taps, or through mechanical mixer taps that give cold water in the middle position (type C3 or CH3 of the ECAU or EChAU classes, p. 1046)' }
+  part_temporisateur: { unit: '1', per: emitter, from: default-hot-water-of-a-building, only_with: taps-by-default, meaning: 'share that runs through electronic taps and through taps that close by themselves. See the reading tap-of-two-groups' }
+  App_ecs: { unit: choice, per: emitter, one_of: [showers, small-bath, standard-bath, large-bath, none], from: default-hot-water-of-a-building, meaning: 'the least favourable shower or bath on this hot water system: showers if there is no bath, small-bath up to 125 litres (baignoire sabot), standard-bath above 125 and up to 175 litres, and for whatever other kind of bath, large-bath above 175 litres. none if there is neither shower nor bath. See the readings several-baths and neither-shower-nor-bath' }
 
 equations:
   corr_em:

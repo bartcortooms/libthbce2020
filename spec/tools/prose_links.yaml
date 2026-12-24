@@ -75,6 +75,7 @@ untaken:
       balanced-ventilation-of-a-dwelling: [W_ech]
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
       buffer-space-heated-side: [H_et_th_int]
+      pipes-inside-or-outside: [en_vc]
       car-park-fans: [Rmvtpl, Pvent]
       car-park-light: [Ouv, Det, Fh, Pecapp]
       ceiling-fans: [Qv_air_br_p]

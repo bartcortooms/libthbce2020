@@ -32,6 +32,8 @@ burns-wood: The cogeneration unit burns wood.
 stands-for-a-flue-exchanger: 'The heater is the imaginary wood stove that stands for the heat exchanger in the flue of a real one (sheet 16.2). The real stove is not meant.'
 supply-air-through-a-flue-exchanger: 'The supply fan of this ventilation unit also moves the air through a heat exchanger in the flue of a wood stove (assembly ALLIANCE of sheet 16.2).'
 
+taps-by-default: 'The building has no hot water, and the project has no hot water taps in this group. So economical mixer taps are assumed (sheet 9.24, p. 1294).'
+
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
 not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.

@@ -1,0 +1,3151 @@
+{
+ "component": "pipes-inside-or-outside",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "fig98-1",
+   "origin": "independent-reading",
+   "why": "drawing. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.05
+    ],
+    "R_paroi": [
+     2.51
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig98-2",
+   "origin": "independent-reading",
+   "why": "drawing; R1 < R2. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.87
+    ],
+    "R_paroi": [
+     3.02
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig98-2-reversed",
+   "origin": "independent-reading",
+   "why": "same construction, thicker insulation above: condition of the caption fails. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     2.17
+    ],
+    "R_paroi": [
+     3.02
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fig98-3",
+   "origin": "independent-reading",
+   "why": "drawing. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.2
+    ],
+    "R_paroi": [
+     2.85
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig99-5",
+   "origin": "independent-reading",
+   "why": "drawing; R1 < R2. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.13
+    ],
+    "R_paroi": [
+     2.92
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig100-1",
+   "origin": "independent-reading",
+   "why": "drawing. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.98
+    ],
+    "R_paroi": [
+     1.02
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fig100-2",
+   "origin": "independent-reading",
+   "why": "drawing. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     2.69
+    ],
+    "R_paroi": [
+     2.86
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "just-below-half",
+   "origin": "independent-reading",
+   "why": "either side of the limit. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.299
+    ],
+    "R_paroi": [
+     2.599
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "just-above-half",
+   "origin": "independent-reading",
+   "why": "either side of the limit. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.301
+    ],
+    "R_paroi": [
+     2.601
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "exactly-half",
+   "origin": "independent-reading",
+   "why": "R1 = R/2. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.3
+    ],
+    "R_paroi": [
+     2.6
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "exactly-half#at-most",
+   "origin": "independent-reading",
+   "why": "R1 = R/2. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.3
+    ],
+    "R_paroi": [
+     2.6
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   },
+   "readings": {
+    "exactly-half": "inside"
+   }
+  },
+  {
+   "id": "whole-wall-or-insulation",
+   "origin": "independent-reading",
+   "why": "a resistive slab below changes the answer. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.05
+    ],
+    "R_paroi": [
+     2.25
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "surface-resistances",
+   "origin": "independent-reading",
+   "why": "heated side 0.17, outside 0.04. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.0
+    ],
+    "R_paroi": [
+     2.05
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "thickness-or-resistance",
+   "origin": "independent-reading",
+   "why": "two insulants: thinner but more resistive above. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     2.72727272727273
+    ],
+    "R_paroi": [
+     4.72727272727273
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "before-insulation-but-more-than-half",
+   "origin": "independent-reading",
+   "why": "lightweight concrete above the pipe, thin insulation below. The length is ours",
+   "given": {
+    "place": [
+     "wall-warm-side"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.0
+    ],
+    "R_paroi": [
+     1.73
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "after-insulation-but-less-than-half",
+   "origin": "independent-reading",
+   "why": "insulating blocks on the far side. The length is ours",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.65
+    ],
+    "R_paroi": [
+     1.55
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig101-4",
+   "origin": "independent-reading",
+   "why": "drawing: a (heated side) is larger than b; homogeneous insulation. The length is ours. One material, so the thicknesses stand for the resistances",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.08
+    ],
+    "R_paroi": [
+     0.1
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fig101-4-caption-literal",
+   "origin": "independent-reading",
+   "why": "the condition as captioned, a < b. The length is ours. One material, so the thicknesses stand for the resistances",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0.02
+    ],
+    "R_paroi": [
+     0.1
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig99-4",
+   "origin": "independent-reading",
+   "why": "drawing; pipe is in the room, not in the wall. The length is ours",
+   "given": {
+    "place": [
+     "heated-room"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig102-left",
+   "origin": "independent-reading",
+   "why": "drawing: landing shaft. The length is ours",
+   "given": {
+    "place": [
+     "landing-duct"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "fig102-left-unheated",
+   "origin": "independent-reading",
+   "why": "the other state of the circulation. The length is ours",
+   "given": {
+    "place": [
+     "landing-duct"
+    ],
+    "landing": [
+     "unheated"
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fig102-right",
+   "origin": "independent-reading",
+   "why": "drawing: dwelling shaft. The length is ours",
+   "given": {
+    "place": [
+     "dwelling-duct"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "two-lengths",
+   "origin": "independent-reading",
+   "why": "one length inside, one outside; heating pipes between groups, eq. 921-928",
+   "given": {
+    "place": [
+     "wall",
+     "wall"
+    ],
+    "landing": [
+     "heated",
+     "heated"
+    ],
+    "R_1": [
+     0.4,
+     1.7
+    ],
+    "R_paroi": [
+     2.3,
+     2.3
+    ],
+    "L": [
+     12.0,
+     8.0
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0
+    ],
+    "L_vc": 12.0,
+    "L_hvc": 8.0
+   }
+  },
+  {
+   "id": "before-insulation-but-more-than-half-by-resistances",
+   "origin": "independent-reading",
+   "why": "lightweight concrete above the pipe, thin insulation below. The length is ours",
+   "given": {
+    "place": [
+     "wall-warm-side"
+    ],
+    "landing": [
+     "heated"
+    ],
+    "R_1": [
+     1.0
+    ],
+    "R_paroi": [
+     1.73
+    ],
+    "L": [
+     10
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ]
+   },
+   "readings": {
+    "position-beside-the-insulation": "resistances"
+   }
+  },
+  {
+   "id": "pipes-in-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room"
+    ],
+    "L": [
+     24
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 24,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "pipes-in-a-cellar",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "unheated-or-outdoors"
+    ],
+    "L": [
+     18.5
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 18.5
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "house-with-a-cellar",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room",
+     "unheated-or-outdoors",
+     "wall"
+    ],
+    "L": [
+     12,
+     8,
+     3
+    ],
+    "R_1": [
+     0,
+     0,
+     0.2
+    ],
+    "R_paroi": [
+     0,
+     0,
+     4.2
+    ],
+    "landing": [
+     "heated",
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0,
+     1
+    ],
+    "L_vc": 15,
+    "L_hvc": 8
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "in-the-floor-above-its-insulation",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     0.1
+    ],
+    "R_paroi": [
+     3.1
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 10,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "in-the-floor-between-two-insulations",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     1
+    ],
+    "R_paroi": [
+     3.5
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 10,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "in-the-insulation-near-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     1.2
+    ],
+    "R_paroi": [
+     3.2
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 10,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "in-the-insulation-near-the-slab",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     2.7
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 10
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "in-the-floor-under-its-insulation",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     3.1
+    ],
+    "R_paroi": [
+     3.2
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 10
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "exactly-in-the-middle",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     1.5
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 10
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "just-inside",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     1.4999
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 10,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "just-outside",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     1.5001
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 10
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "at-the-faces-of-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "wall"
+    ],
+    "L": [
+     4,
+     7
+    ],
+    "R_1": [
+     0,
+     2.5
+    ],
+    "R_paroi": [
+     2.5,
+     2.5
+    ],
+    "landing": [
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0
+    ],
+    "L_vc": 4,
+    "L_hvc": 7
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "warm-side-behind-thick-masonry",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-warm-side"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     1
+    ],
+    "R_paroi": [
+     1.73
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 10,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "cold-side-in-aerated-concrete",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side"
+    ],
+    "L": [
+     10
+    ],
+    "R_1": [
+     2
+    ],
+    "R_paroi": [
+     4.5
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 10
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "heated-landing",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct",
+     "dwelling-duct"
+    ],
+    "L": [
+     30,
+     12
+    ],
+    "R_1": [
+     0,
+     0
+    ],
+    "R_paroi": [
+     0,
+     0
+    ],
+    "landing": [
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1
+    ],
+    "L_vc": 42,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "unheated-landing",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct",
+     "dwelling-duct"
+    ],
+    "L": [
+     30,
+     12
+    ],
+    "R_1": [
+     0,
+     0
+    ],
+    "R_paroi": [
+     0,
+     0
+    ],
+    "landing": [
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     1
+    ],
+    "L_vc": 12,
+    "L_hvc": 30
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "landing-counts-only-for-its-duct",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room",
+     "unheated-or-outdoors",
+     "wall",
+     "wall"
+    ],
+    "L": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "R_1": [
+     0,
+     0,
+     2,
+     1
+    ],
+    "R_paroi": [
+     0,
+     0,
+     3,
+     3
+    ],
+    "landing": [
+     "unheated",
+     "heated",
+     "heated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "L_vc": 13,
+    "L_hvc": 13
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "resistances-count-only-in-a-wall",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room",
+     "unheated-or-outdoors",
+     "landing-duct"
+    ],
+    "L": [
+     5,
+     6,
+     7
+    ],
+    "R_1": [
+     2,
+     1,
+     1
+    ],
+    "R_paroi": [
+     3,
+     3,
+     3
+    ],
+    "landing": [
+     "heated",
+     "heated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0,
+     0
+    ],
+    "L_vc": 5,
+    "L_hvc": 13
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "no-length",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     0
+    ],
+    "R_1": [
+     1
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 0,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "no-pipes",
+   "origin": "evaluator",
+   "given": {
+    "place": [],
+    "L": [],
+    "R_1": [],
+    "R_paroi": [],
+    "landing": []
+   },
+   "expect": {
+    "en_vc": [],
+    "L_vc": 0,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": []
+   }
+  },
+  {
+   "id": "refused-negative-resistance",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     5
+    ],
+    "R_1": [
+     -0.1
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-wall",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room"
+    ],
+    "L": [
+     5
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     -1
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-wall-without-resistance",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     5
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-pipe-beyond-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     5
+    ],
+    "R_1": [
+     3.1
+    ],
+    "R_paroi": [
+     3
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room"
+    ],
+    "L": [
+     -1
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-warm-side",
+     "wall",
+     "wall-cold-side",
+     "wall"
+    ],
+    "L": [
+     28.7,
+     13.4,
+     12.4,
+     0.2
+    ],
+    "R_1": [
+     0,
+     0,
+     0,
+     1.8
+    ],
+    "R_paroi": [
+     0,
+     5,
+     0,
+     2.6
+    ],
+    "landing": [
+     "unheated",
+     "heated",
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "L_vc": 42.1,
+    "L_hvc": 12.6
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room"
+    ],
+    "L": [
+     25.1
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 25.1,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-warm-side",
+     "wall-cold-side"
+    ],
+    "L": [
+     10.3,
+     4.1
+    ],
+    "R_1": [
+     2.65,
+     1
+    ],
+    "R_paroi": [
+     5.3,
+     1.8
+    ],
+    "landing": [
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0
+    ],
+    "L_vc": 10.3,
+    "L_hvc": 4.1
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct",
+     "heated-room",
+     "heated-room"
+    ],
+    "L": [
+     29.8,
+     23.2,
+     12.5
+    ],
+    "R_1": [
+     0,
+     0,
+     0
+    ],
+    "R_paroi": [
+     0,
+     1.8,
+     7.1
+    ],
+    "landing": [
+     "unheated",
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     1,
+     1
+    ],
+    "L_vc": 35.7,
+    "L_hvc": 29.8
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "unheated-or-outdoors",
+     "wall-warm-side"
+    ],
+    "L": [
+     11.4,
+     31.1
+    ],
+    "R_1": [
+     0,
+     1.2
+    ],
+    "R_paroi": [
+     0,
+     1.2
+    ],
+    "landing": [
+     "heated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     1
+    ],
+    "L_vc": 31.1,
+    "L_hvc": 11.4
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "dwelling-duct",
+     "dwelling-duct"
+    ],
+    "L": [
+     2.3,
+     6.4
+    ],
+    "R_1": [
+     0,
+     0
+    ],
+    "R_paroi": [
+     0,
+     0
+    ],
+    "landing": [
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1
+    ],
+    "L_vc": 8.7,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     13.3
+    ],
+    "R_1": [
+     3.85
+    ],
+    "R_paroi": [
+     7.7
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 13.3
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side"
+    ],
+    "L": [
+     35.4
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 35.4
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     6.2
+    ],
+    "R_1": [
+     2.2
+    ],
+    "R_paroi": [
+     2.4
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 6.2
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-warm-side",
+     "dwelling-duct",
+     "wall",
+     "heated-room",
+     "wall"
+    ],
+    "L": [
+     38.7,
+     3.3,
+     28.5,
+     12.8,
+     8.3
+    ],
+    "R_1": [
+     0,
+     3.4,
+     0,
+     0,
+     1.35
+    ],
+    "R_paroi": [
+     0,
+     6.8,
+     4,
+     0,
+     2.7
+    ],
+    "landing": [
+     "unheated",
+     "heated",
+     "unheated",
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "L_vc": 83.3,
+    "L_hvc": 8.3
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "wall",
+     "wall-cold-side",
+     "landing-duct",
+     "heated-room"
+    ],
+    "L": [
+     1.1,
+     7.9,
+     32.1,
+     4.1,
+     4.1
+    ],
+    "R_1": [
+     0,
+     4.7,
+     0,
+     2.3,
+     0
+    ],
+    "R_paroi": [
+     1.7,
+     4.7,
+     0,
+     4.6,
+     0
+    ],
+    "landing": [
+     "unheated",
+     "heated",
+     "unheated",
+     "heated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "L_vc": 9.3,
+    "L_hvc": 40
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side"
+    ],
+    "L": [
+     38.9
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 38.9
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "wall-cold-side"
+    ],
+    "L": [
+     25.7,
+     21.1
+    ],
+    "R_1": [
+     3.3,
+     0
+    ],
+    "R_paroi": [
+     6.2,
+     0
+    ],
+    "landing": [
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 46.8
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     23.4
+    ],
+    "R_1": [
+     1.3
+    ],
+    "R_paroi": [
+     2.6
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 23.4
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "unheated-or-outdoors"
+    ],
+    "L": [
+     20
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     1.1
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 20
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct",
+     "landing-duct",
+     "wall",
+     "wall",
+     "landing-duct"
+    ],
+    "L": [
+     38.5,
+     10.6,
+     9,
+     19.9,
+     24.7
+    ],
+    "R_1": [
+     0,
+     0,
+     3,
+     3.3,
+     0
+    ],
+    "R_paroi": [
+     0,
+     0,
+     6,
+     6.6,
+     0
+    ],
+    "landing": [
+     "heated",
+     "heated",
+     "heated",
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "L_vc": 73.8,
+    "L_hvc": 28.9
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room",
+     "wall-warm-side",
+     "heated-room",
+     "wall-warm-side"
+    ],
+    "L": [
+     10.1,
+     25.4,
+     4.5,
+     12.1
+    ],
+    "R_1": [
+     0,
+     0,
+     0,
+     3.35
+    ],
+    "R_paroi": [
+     0,
+     0,
+     0,
+     6.7
+    ],
+    "landing": [
+     "heated",
+     "heated",
+     "heated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "L_vc": 52.1,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "unheated-or-outdoors"
+    ],
+    "L": [
+     4.9,
+     39.6
+    ],
+    "R_1": [
+     0.3,
+     0
+    ],
+    "R_paroi": [
+     4.8,
+     0
+    ],
+    "landing": [
+     "heated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0
+    ],
+    "L_vc": 4.9,
+    "L_hvc": 39.6
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct",
+     "wall",
+     "wall"
+    ],
+    "L": [
+     18.8,
+     35.6,
+     3.3
+    ],
+    "R_1": [
+     0,
+     0.7,
+     5.8
+    ],
+    "R_paroi": [
+     0,
+     1.4,
+     6.9
+    ],
+    "landing": [
+     "heated",
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0,
+     0
+    ],
+    "L_vc": 18.8,
+    "L_hvc": 38.9
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "unheated-or-outdoors",
+     "unheated-or-outdoors",
+     "wall"
+    ],
+    "L": [
+     18.9,
+     8.9,
+     14.5
+    ],
+    "R_1": [
+     1.25,
+     0,
+     0.1
+    ],
+    "R_paroi": [
+     2.5,
+     0,
+     1.1
+    ],
+    "landing": [
+     "heated",
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     0,
+     1
+    ],
+    "L_vc": 14.5,
+    "L_hvc": 27.8
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side"
+    ],
+    "L": [
+     34.3
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 34.3
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct"
+    ],
+    "L": [
+     37.6
+    ],
+    "R_1": [
+     7.9
+    ],
+    "R_paroi": [
+     8
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 37.6,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct"
+    ],
+    "L": [
+     24.7
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 24.7
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     18
+    ],
+    "R_1": [
+     2.7
+    ],
+    "R_paroi": [
+     2.7
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 18
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "unheated-or-outdoors"
+    ],
+    "L": [
+     20.6
+    ],
+    "R_1": [
+     4.9
+    ],
+    "R_paroi": [
+     4.9
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 20.6
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "place": [],
+    "L": [],
+    "R_1": [],
+    "R_paroi": [],
+    "landing": []
+   },
+   "expect": {
+    "en_vc": [],
+    "L_vc": 0,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": []
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     38.2
+    ],
+    "R_1": [
+     3.4
+    ],
+    "R_paroi": [
+     6.9
+    ],
+    "landing": [
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 38.2,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall"
+    ],
+    "L": [
+     3
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     2.9
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 3,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side",
+     "wall",
+     "wall"
+    ],
+    "L": [
+     0.1,
+     37.5,
+     19.3
+    ],
+    "R_1": [
+     0,
+     0,
+     2.6
+    ],
+    "R_paroi": [
+     6.3,
+     3.7,
+     2.6
+    ],
+    "landing": [
+     "heated",
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     1,
+     0
+    ],
+    "L_vc": 37.5,
+    "L_hvc": 19.4
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room",
+     "unheated-or-outdoors",
+     "wall-warm-side"
+    ],
+    "L": [
+     30.4,
+     39.5,
+     31.8
+    ],
+    "R_1": [
+     0,
+     0,
+     0
+    ],
+    "R_paroi": [
+     0,
+     0,
+     0
+    ],
+    "landing": [
+     "heated",
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     0,
+     1
+    ],
+    "L_vc": 62.2,
+    "L_hvc": 39.5
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "dwelling-duct",
+     "wall"
+    ],
+    "L": [
+     23.6,
+     27.8
+    ],
+    "R_1": [
+     3.6,
+     1.4
+    ],
+    "R_paroi": [
+     7.2,
+     3.6
+    ],
+    "landing": [
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1
+    ],
+    "L_vc": 51.4,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "wall",
+     "wall-warm-side",
+     "wall"
+    ],
+    "L": [
+     10.6,
+     34.7,
+     5.2,
+     19.1
+    ],
+    "R_1": [
+     0.9,
+     3.7,
+     0,
+     0
+    ],
+    "R_paroi": [
+     1.2,
+     3.7,
+     0,
+     7.3
+    ],
+    "landing": [
+     "unheated",
+     "unheated",
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "L_vc": 24.3,
+    "L_hvc": 45.3
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "landing-duct"
+    ],
+    "L": [
+     27.6
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 27.6
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side"
+    ],
+    "L": [
+     29.3
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 29.3
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "heated-room"
+    ],
+    "L": [
+     2.5
+    ],
+    "R_1": [
+     0
+    ],
+    "R_paroi": [
+     0
+    ],
+    "landing": [
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1
+    ],
+    "L_vc": 2.5,
+    "L_hvc": 0
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall-cold-side",
+     "heated-room",
+     "wall"
+    ],
+    "L": [
+     34.9,
+     11.5,
+     4
+    ],
+    "R_1": [
+     6.1,
+     0.1,
+     0.8
+    ],
+    "R_paroi": [
+     6.7,
+     0.1,
+     2.1
+    ],
+    "landing": [
+     "heated",
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     1,
+     1
+    ],
+    "L_vc": 15.5,
+    "L_hvc": 34.9
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "wall-cold-side"
+    ],
+    "L": [
+     20.7,
+     11.3
+    ],
+    "R_1": [
+     3.15,
+     0
+    ],
+    "R_paroi": [
+     6.3,
+     0
+    ],
+    "landing": [
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     0
+    ],
+    "L_vc": 0,
+    "L_hvc": 32
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "unheated-or-outdoors",
+     "wall-cold-side",
+     "wall",
+     "wall"
+    ],
+    "L": [
+     0.5,
+     3.6,
+     38.5,
+     27.3
+    ],
+    "R_1": [
+     0,
+     0,
+     0.5,
+     3.7
+    ],
+    "R_paroi": [
+     0,
+     0,
+     1.3,
+     7.4
+    ],
+    "landing": [
+     "heated",
+     "unheated",
+     "unheated",
+     "unheated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "L_vc": 38.5,
+    "L_hvc": 31.4
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "wall",
+     "dwelling-duct",
+     "wall-cold-side",
+     "wall",
+     "landing-duct"
+    ],
+    "L": [
+     1.6,
+     19.4,
+     37.4,
+     7.4,
+     17.1
+    ],
+    "R_1": [
+     3.2,
+     0,
+     0,
+     1.9,
+     0
+    ],
+    "R_paroi": [
+     6.7,
+     0,
+     0,
+     1.9,
+     0
+    ],
+    "landing": [
+     "unheated",
+     "heated",
+     "unheated",
+     "heated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "L_vc": 38.1,
+    "L_hvc": 44.8
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "place": [
+     "dwelling-duct",
+     "wall",
+     "wall-cold-side",
+     "wall"
+    ],
+    "L": [
+     0.2,
+     33.9,
+     12.1,
+     35.5
+    ],
+    "R_1": [
+     0,
+     0,
+     0,
+     2.95
+    ],
+    "R_paroi": [
+     0,
+     1.9,
+     0,
+     5.9
+    ],
+    "landing": [
+     "heated",
+     "heated",
+     "unheated",
+     "heated"
+    ]
+   },
+   "expect": {
+    "en_vc": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "L_vc": 34.1,
+    "L_hvc": 47.6
+   },
+   "intermediate": {
+    "nearer_to_the_rooms": [
+     0,
+     1,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

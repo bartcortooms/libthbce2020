@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,431 of 3,387 equation numbers are cited (about 72 %). 10 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,431 of 3,387 equation numbers are cited (about 72 %). 8 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -63,7 +63,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.10 | Pipes between groups | 603–609 | 18 of 18 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [balanced-ventilation-with-recirculated-air](components/balanced-ventilation-with-recirculated-air.yaml), [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | – | Every numbered equation is cited. |
 | 8.11 | Control of the pipes to air handling units | 610–618 | 0 of 20 | – | 937–956 | Nothing written yet. |
 | 8.12 | Pipes to air handling units | 619–622 | none | – | – | Nothing written yet. The sheet has no equations of its own and refers to 8.8. |
-| 8.13 | Pipes inside or outside the heated volume | 623–625 | none | – | – | Rules and drawings to classify pipes, without equations. Nothing written. |
+| 8.13 | Pipes inside or outside the heated volume | 623–625 | none | [pipes-inside-or-outside](components/pipes-inside-or-outside.yaml) | – | Rules and drawings to classify pipes, without numbered equations. |
 | 8.15 | Heat pumps on a water loop (*boucle d’eau*) | 632–646 | 17 of 21 | [balance-of-a-water-loop](components/balance-of-a-water-loop.yaml), [cooling-tower-on-a-water-loop](components/cooling-tower-on-a-water-loop.yaml), [demand-on-heat-pumps-of-a-water-loop](components/demand-on-heat-pumps-of-a-water-loop.yaml) | 959, 962, 970, 976 | The other numbers are steps without a result, such as whether the machines heat or cool. Machines that heat and cool at once on a loop, and a heat network as its heater, are left out. |
 | 8.16 | Transfer between rooms by VRF units (*DRV*) and heat pumps that heat and cool | 647–652 | 2 of 2 | [heat-moved-between-rooms](components/heat-moved-between-rooms.yaml) | – | Every numbered equation is cited. |
 | 8.17 | Control of the generation | 653–689 | 55 of 85 | [air-around-the-generation](components/air-around-the-generation.yaml), [demand-and-temperature-for-cooling](components/demand-and-temperature-for-cooling.yaml), [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [demand-on-a-machine-that-cools](components/demand-on-a-machine-that-cools.yaml), [demand-on-one-of-several-heaters](components/demand-on-one-of-several-heaters.yaml), [demand-shares-of-a-generation](components/demand-shares-of-a-generation.yaml), [electricity-of-a-generation-by-group](components/electricity-of-a-generation-by-group.yaml), [energy-of-a-generation-by-group](components/energy-of-a-generation-by-group.yaml), [floor-area-shares-of-a-generation](components/floor-area-shares-of-a-generation.yaml), [generation-control](components/generation-control.yaml), [generation-totals](components/generation-totals.yaml), [heat-of-several-heaters](components/heat-of-several-heaters.yaml), [heat-pump-air-source](components/heat-pump-air-source.yaml), [heat-pump-water-source](components/heat-pump-water-source.yaml), [heater-that-takes-turns](components/heater-that-takes-turns.yaml), [source-electricity-by-use](components/source-electricity-by-use.yaml), [temperature-of-a-generation](components/temperature-of-a-generation.yaml), [warnings-for-weak-coolers](components/warnings-for-weak-coolers.yaml) | 982–983, 985–987, 1007–1008, 1019, 1021–1022, 1024–1025, 1027, 1031–1033, 1036–1037, 1040–1042, 1044–1046, 1048, 1050–1054 | Several groups on one VRF, water loops (986, 987), and the temperature of the heat source (1008, see 8.26). Most other numbers repeat what generation-control and the components for the demand calculate. |
@@ -103,7 +103,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 9.21 | Heat from waste water (*eaux grises*) | 1241–1268 | 54 of 69 | [grey-water-lift-pump](components/grey-water-lift-pump.yaml), [grey-water-recovery](components/grey-water-recovery.yaml) | 2156–2157, 2179, 2190, 2201–2211 | One exchanger for several groups (2201–2211). Sums of volumes and two special lines (2156, 2157, 2179, 2190). |
 | 9.22 | Data of a heat pump water heater from its tests (*IdCET*) | 1269–1289 | 31 of 38 | [heat-pump-water-heater-data](components/heat-pump-water-heater-data.yaml), [water-heater-test-draws](components/water-heater-test-draws.yaml), [water-heater-test-hour](components/water-heater-test-hour.yaml), [water-heater-test-match](components/water-heater-test-match.yaml), [water-heater-test-setup](components/water-heater-test-setup.yaml) | 2235–2238, 2240, 2246–2247 | Seven numbers that are cited in no component. |
 | 9.23 | Data of a solar water heater from its tests (*IdCESI*) | 1290–1293 | 11 of 11 | [solar-water-heater-data](components/solar-water-heater-data.yaml) | – | Every numbered equation is cited. |
-| 9.24 | Buildings without hot water | 1294–1295 | none | – | – | A rule for some uses other than homes, which get a conventional water heater. No equation numbers. Nothing written. |
+| 9.24 | Buildings without hot water | 1294–1295 | none | [default-hot-water-of-a-building](components/default-hot-water-of-a-building.yaml) | – | A rule for some uses other than homes, which get a conventional water heater. No equation numbers. |
 | | **10. Lifts, escalators and car parks** | | | | | |
 | 10.1 | Lifts | 1295–1308 | 36 of 37 | [lifts](components/lifts.yaml) | 2280 | The number of people in a zone (2280). |
 | 10.2 | Escalators | 1309–1317 | 13 of 15 | [escalators](components/escalators.yaml) | 2315, 2325 | The number of people in a zone (2315) and the power of a moving walkway (2325). |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,431 are cited by at least one of the 280 components, about 72 %.
+- 2,431 are cited by at least one of the 282 components, about 72 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

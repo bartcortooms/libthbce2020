@@ -1,0 +1,113 @@
+title: An office without hot water, with the water heaters that the method assumes
+about: 'An office building of 1,100 m² of one group on two floors. It has no hot water and no taps for it, so the method assumes small electric water heaters (sheet 9.24). The rooms have electric radiators.'
+
+things:
+  building:
+    is: 'the office as a whole, with the weather and the calendar'
+    words: [one-group, one-network, not-in-the-homes, whole-year, taps-by-default]
+    runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, reference-area: all }
+  group:
+    is: 'the rooms and the taps'
+    part_of: building
+    with: [rooms-generation, water-generation, assumed-heaters]
+    words: [emitters-without-pipes]
+    runs: { hot-water-taps: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, recovered-losses: all }
+  rooms-generation:
+    is: 'the generation for the rooms'
+    part_of: building
+    with: [assumed-heaters]
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { air-around-the-generation: all, generation-totals: all }
+  radiators:
+    is: 'the electric radiators'
+    part_of: rooms-generation
+    with: [assumed-heaters]
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { joule-generator: [heating] }
+  assumed-heaters:
+    is: 'the description of the water heaters that sheet 9.24 assumes, made once for the building'
+    part_of: building
+    words: []
+    runs: { default-hot-water-of-a-building: all }
+  water-generation:
+    is: 'the generation for hot water, made of the assumed heaters'
+    part_of: building
+    with: [assumed-heaters]
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { air-around-the-generation: all, generation-control: [hot-water], generation-totals: all }
+  tank:
+    is: 'the tank of one assumed water heater, for hot water only'
+    part_of: water-generation
+    with: [assumed-heaters]
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { setpoint-of-a-tank: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-thermostat: all, tank-totals: all }
+  element:
+    is: 'its electric element'
+    part_of: tank
+    with: [assumed-heaters]
+    words: [makes-hot-water, main-heater]
+    runs: { joule-generator: [hot-water] }
+
+expected:
+  - { input: hot-water-taps@group.part_melangeur, from: default-hot-water-of-a-building@assumed-heaters.part_melangeur, page: '1294', because: 'the project has no hot water taps, so sheet 9.24 gives the taps; shares used in Eq. 1675-1676 (p. 1046-1047)' }
+  - { input: hot-water-taps@group.part_mitigeur, from: default-hot-water-of-a-building@assumed-heaters.part_mitigeur, page: '1294', because: 'the project has no hot water taps, so sheet 9.24 gives the taps; shares used in Eq. 1675-1676 (p. 1046-1047)' }
+  - { input: hot-water-taps@group.part_temporisateur, from: default-hot-water-of-a-building@assumed-heaters.part_temporisateur, page: '1294', because: 'the project has no hot water taps, so sheet 9.24 gives the taps; shares used in Eq. 1675-1676 (p. 1046-1047)' }
+  - { input: recovered-losses@group.Rat_surface_prim_e, from: hot-water-pipes-between-groups@group.Rat_surface_prim_e, page: '1339', because: 'Eq. 2361 takes the area share of the hot water network, Eq. 1737 (p. 1078), not the share of the demand' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Nb_assembl, from: default-hot-water-of-a-building@assumed-heaters.Nb_assembl, page: '1294', because: 'number of assumed water heaters; divides the demand in Eq. 1952 (p. 1159)' }
+  - { input: tank-totals@tank.Nb_assembl, from: default-hot-water-of-a-building@assumed-heaters.Nb_assembl, page: '1294', because: 'number of assumed water heaters; used in Eq. 1960-1962 (p. 1163)' }
+  - { input: tank-totals@tank.Id_pos_gen, from: default-hot-water-of-a-building@assumed-heaters.Id_pos_gen, page: '1163', because: 'UNCERTAIN about the value, not the link: position of the generation in Eq. 1961; sheet 9.24 (p. 1294) does not print a position itself, the description of the assumed heaters gives it' }
+  - { input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: '1338', because: 'Eq. 2359 is only for central production with decentralised backup (CESCI, PCAD); these tanks belong to a generation and count in phi_vc_tot' }
+  - { input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'as for phi_dec_vc_sto: no decentralised backup heaters here' }
+  - { input: recovered-losses@group.phi_vc_tot, from: [generation-totals@rooms-generation.phi_vc_tot, generation-totals@water-generation.phi_vc_tot], page: '1339', because: 'Eq. 2362 sums over all generations that serve the group' }
+  - { input: generation-totals@rooms-generation.Q_cef_1_50, from: joule-generator@radiators/heating.Q_cef_1_50, page: '688', because: 'Eq. 1056: the radiators are the only heater of this generation' }
+  - { input: generation-totals@rooms-generation.Q_cef_3_50, from: nothing, page: '688', because: 'Eq. 1056 sums the whole matrix of the heater; the value is 0 because the radiators only heat rooms (p. 692-693)' }
+  - { input: generation-totals@rooms-generation.W_rechauffe, from: nothing, page: '688', because: 'Eq. 1057 is for hot water loops of this generation; it has none' }
+  - { input: generation-totals@rooms-generation.phi_vc, from: joule-generator@radiators/heating.phi_vc, page: '688', because: 'Eq. 1058, losses of its heater; 0 by Eq. 1070 (p. 692)' }
+  - { input: generation-totals@rooms-generation.phi_vc_sto, from: nothing, page: '688', because: 'Eq. 1058, no tank in this generation' }
+  - { input: generation-totals@water-generation.Q_cef_1_50, from: nothing, page: '1163', because: 'Eq. 1960 replaces the matrix of the element by that of all the tanks; 0 for hot water only' }
+  - { input: generation-totals@water-generation.Q_cef_3_50, from: tank-totals@tank.Q_cef_3_50, page: '1163', because: 'Eq. 1960 replaces the matrix of the element and counts all the tanks' }
+  - { input: generation-totals@water-generation.W_rechauffe, from: hot-water-pipes-between-groups@group.W_rechauffe, page: '688', because: 'Eq. 1057, heater of the loop of the hot water network, Eq. 1746 (p. 1080); 0 without a loop heater' }
+  - { input: generation-totals@water-generation.phi_vc, from: tank-totals@tank.phi_vc_gnr, page: '1163', because: 'Eq. 1962: losses of the heaters of all the tanks, not those of one element' }
+  - { input: generation-totals@water-generation.phi_vc_sto, from: tank-totals@tank.phi_vc_sto, page: '1163', because: 'Eq. 1961, added in Eq. 1058 (p. 688)' }
+  - { input: joule-generator@radiators/heating.Q_req, from: nothing, page: '674', because: 'demand of the rooms from the control of the rooms generation, which is not among the listed results; the listed generation-control is for hot water' }
+  - { input: joule-generator@element/hot-water.Q_req, from: tank-thermostat@tank.Q_req_sto_base, page: '1149', because: 'Eq. 1945: the element gets what the thermostat asks (Eq. 1815, p. 1110), not the demand of the generation' }
+  - { input: generation-control@water-generation/hot-water.Q_sys, from: hot-water-pipes-between-groups@group.Q_w_prim_e, page: '668', because: 'Eq. 995, demand with the losses of the pipes, Eq. 1764 (p. 1085)' }
+  - { input: generation-control@water-generation/hot-water.Q_fou_1, from: tank-totals@tank.Q_fou_ECS, page: '1159', because: 'UNCERTAIN, p. 657 speaks of a carry-over only for an instantaneous heater, but p. 1106 carries the rest of a tank to the next hour; hour before; the tanks are the heater of this generation (p. 673) and Eq. 1954 gives their heat for hot water, not the heat of the element' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: '1104', because: 'no injected heat is counted before the last iteration of the draws' }
+  - { input: tank-zones@tank/heating.Q_inj_1, from: joule-generator@element/hot-water.Q_fou, page: '1160', because: 'third step: heat of the base heater goes into zone zbase = 1 (Eq. 1947, p. 1156; Eq. 1786, p. 1097)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_ap, from: nothing, page: '1104', because: 'no injection during the draws, and no backup heater' }
+  - { input: tank-zones@tank/heating.Q_inj_ap, from: nothing, page: '1161', because: 'the fourth step exists only with a backup heater; type 0 has none' }
+  - { input: tank-totals@tank.Q_req_CH, from: nothing, page: '1155', because: 'the tanks serve hot water only (Id_fousto = 3), so 0' }
+  - { input: tank-totals@tank.Q_req_ECS, from: generation-control@water-generation/hot-water.Q_req, page: '1159', because: 'Qreq,ECS from the control of the generation (Table 290, p. 1152), for all the tanks' }
+  - { input: tank-totals@tank.Q_cons, from: joule-generator@element/hot-water.Q_cons, page: '1163', because: 'Qcons of the base heater in Eq. 1960, multiplied there by the number of tanks' }
+  - { input: air-around-the-generation@rooms-generation.position, from: nothing, page: '658', because: 'integration parameter of the project; sheet 9.24 speaks only of the water heaters' }
+  - { input: air-around-the-generation@water-generation.position, from: default-hot-water-of-a-building@assumed-heaters.position_gen, page: '670', because: 'UNCERTAIN about the value, not the link: place of the assumed heaters; sheet 9.24 (p. 1294) does not print a position itself' }
+  - { input: joule-generator@radiators/heating.id_fougen, from: nothing, page: '692', because: 'the radiators come from the project: 1, heating' }
+  - { input: joule-generator@element/hot-water.id_fougen, from: default-hot-water-of-a-building@assumed-heaters.id_fougen, page: '1294', because: 'the assumed heater makes hot water (3)' }
+  - { input: setpoint-of-a-tank@tank.id_fou_sto, from: default-hot-water-of-a-building@assumed-heaters.id_fou_sto, page: '1156', because: 'hot water only (3), which fixes 55 degrees in Eq. 1948' }
+  - { input: tank-losses@tank.Statut_UA, from: default-hot-water-of-a-building@assumed-heaters.Statut_UA, page: '1294', because: 'default losses' }
+  - { input: tank-losses@tank.position, from: default-hot-water-of-a-building@assumed-heaters.position, page: '1294', because: 'vertical electric water heater below 75 L (Table 282, p. 1091)' }
+  - { input: passes-of-a-tank@tank.type_prod_stockage, from: default-hot-water-of-a-building@assumed-heaters.type_prod_stockage, page: '1155', because: 'a tank with one electric heater and no backup, type 0 (Table 291)' }
+  - { input: tank-thermostat@tank.type_prod_stockage, from: default-hot-water-of-a-building@assumed-heaters.type_prod_stockage, page: '1155', because: 'a tank with one electric heater and no backup, type 0 (Table 291)' }
+  - { input: tank-thermostat@tank.type_gest_base, from: default-hot-water-of-a-building@assumed-heaters.type_gest_base, page: '1294', because: 'permanent heating of the tank' }
+  - { input: tank-thermostat@tank.Statut_dtheta, from: default-hot-water-of-a-building@assumed-heaters.Statut_dtheta, page: '1294', because: 'the sheet gives 5 degrees, so the default of 2 degrees (p. 1110) is not used' }
+  - { input: tank-totals@tank.id_fou_sto, from: default-hot-water-of-a-building@assumed-heaters.id_fou_sto, page: '1163', because: 'note 2 under Eq. 1960; hot water only (3)' }
+  - { input: tank-totals@tank.id_engen, from: default-hot-water-of-a-building@assumed-heaters.id_engen, page: '1294', because: 'electric water heaters' }
+  - { input: tank-losses@tank.V_tot, from: default-hot-water-of-a-building@assumed-heaters.V_tot, page: '1294', because: '15 L for each tank' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1159', because: 'a pass cannot draw more than the smallest zone, Vz,min' }
+  - { input: tank-losses@tank.theta_amb, from: air-around-the-generation@water-generation.theta_amb, page: '1092', because: 'Eq. 1770; Table 281 (p. 1087): determined by the generation in which the tank stands' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@group.theta_entrant_prim_e, page: '1159', because: 'Eq. 1951; equals the cold water when there is no loop (Eq. 1762, p. 1085)' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@group.theta_depart_prim_e, page: '1105', because: 'Eq. 1791; departure temperature of the hot water network, Eq. 1762 (p. 1085)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@group.theta_entrant_prim_e, page: '1093', because: 'Eq. 1773, hot water draw: temperature of Eq. 1951 (p. 1159)' }
+  - { input: tank-zones@tank/heating.theta_entrant, from: without-effect, page: '1097', because: 'Eq. 1786 only adds heat and losses; no water is drawn in this run' }
+  - { input: tank-thermostat@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: '1156', because: 'Eq. 1948, used in Eq. 1813-1815 (p. 1110)' }
+  - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: '1162', because: 'Eq. 1959: with a base heater only the setpoint is that of the base' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_1, from: nothing, page: '1104', because: 'losses are not counted before the last iteration of the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_1, from: tank-losses@tank.phi_pertes_1, page: '1097', because: 'Eq. 1786 with the losses of zone 1, Eq. 1770 (p. 1092)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: '1104', because: 'losses are not counted before the last iteration of the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_2, from: tank-losses@tank.phi_pertes_2, page: '1097', because: 'Eq. 1786 with the losses of zone 2, Eq. 1770 (p. 1092)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: '1104', because: 'losses are not counted before the last iteration of the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_3, from: tank-losses@tank.phi_pertes_3, page: '1097', because: 'Eq. 1786 with the losses of zone 3, Eq. 1770 (p. 1092)' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1104', because: 'losses are not counted before the last iteration of the draws' }
+  - { input: tank-zones@tank/heating.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: '1097', because: 'Eq. 1786 with the losses of zone 4, Eq. 1770 (p. 1092)' }
+  - { input: tank-thermostat@tank.dtheta_base, from: default-hot-water-of-a-building@assumed-heaters.dtheta_base, page: '1294', because: 'hysteresis of 5 degrees' }

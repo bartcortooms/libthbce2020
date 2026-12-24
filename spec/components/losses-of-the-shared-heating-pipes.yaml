@@ -43,8 +43,8 @@ inputs:
   theta_moy: { unit: degC, from: pipes-between-groups, meaning: 'average temperature of the water in the shared pipes (Eq. 921, p. 608)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, or 1 outdoors. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space warmer than 20 °C while it is colder outdoors. See the reading several-spaces-outside' }
-  L_vc: { unit: m, meaning: 'length of the shared pipes inside the heated volume, supply and return together. See the reading supply-and-return' }
-  L_hvc: { unit: m, meaning: 'the same outside the heated volume' }
+  L_vc: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-heating, meaning: 'length of the shared pipes inside the heated volume, supply and return together. See the reading supply-and-return' }
+  L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-heating, meaning: 'the same outside the heated volume' }
   U_moyen_vc_ch: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume. Table 101 (p. 605) calls it Umoy_vc_ch' }
   U_moyen_hvc_ch: { unit: W/(m*K), meaning: 'the same outside the heated volume' }
   id_circ_ch:

@@ -1,0 +1,280 @@
+id: pipes-inside-or-outside
+title: Which pipes count as inside the heated volume
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.13
+  sheet: 8.13 FA_Classement des réseaux de distribution en ou hors volume chauffé
+summary: >
+  Pipes for heating and hot water lose heat. Inside the heated volume the rooms get that heat back, outside it is lost, though less of it in an unheated space than in the open air. Most pipes are clearly in one or the other. A pipe in the wall, floor or ceiling between the two counts as inside if it lies
+  on the warm side of the insulation. Within the insulation it counts as inside if it is nearer to the heated side, measured in thermal resistance. This component sorts the stretches of a network and adds up their lengths, inside and outside.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each network of pipes, before the first hour: the pipes of one group for heating, those shared by several groups, those for hot water. The rules are the same for all of them (p. 623). Cut the network into stretches that each lie in one place.
+  Count supply and return as the component that takes the lengths asks.
+  Each kind of network has a run of its own, and the component of its losses takes L_vc and L_hvc from that run. Of several identical hot water networks in a group describe one. Without a run the lengths of the project count. Hot water pipes with the default length of Eq. 1729 (p. 1071) need none for the part inside: that length counts as inside.
+  Which group gets the heat of a pipe is not decided here: the component of the losses belongs to a group, or shares the heat between groups.
+  For cooling see the reading which-networks. A project that states its lengths inside and outside already needs no run.
+  Heated and cooled floors are not covered (p. 623). Leave out the pipes in them, and count the pipes up to them.
+  A landing, corridor or staircase is heated, considered as heated, or unheated. The Th-Bat rules decide that and not this sheet (p. 625). Considered as heated counts as heated here.
+  A stretch outside the heated volume also needs the factor b_therm of the space around it. See the reading space-around-a-pipe-in-a-wall.
+  Page 625 advises to insulate pipes outside the heated volume, and says that the thermal regulation does not demand it.
+
+indexes:
+  stretch: a stretch of pipe that lies in one place
+
+inputs:
+  place:
+    unit: choice
+    per: stretch
+    one_of: [heated-room, unheated-or-outdoors, wall, wall-warm-side, wall-cold-side, landing-duct, dwelling-duct]
+    meaning: >
+      where the stretch lies. heated-room: open or boxed in, in a room or other space that is heated or considered as heated, also in a floor or wall with such rooms on both sides. unheated-or-outdoors: in an unheated space, in the open air or in the ground. The next three lie within a wall, floor or ceiling, its lining and
+      suspended ceiling included, between the heated volume on one side and an unheated space, the open air or the ground on the other. wall-warm-side: between the heated volume and the insulation. wall-cold-side: beyond the insulation. wall: within the insulation, between two layers of it, or in a wall without a layer of insulation of its own. landing-duct: in a duct on the landing (gaine palière). dwelling-duct: in a duct in a dwelling (gaine logement). The words are ours
+  landing: { unit: choice, per: stretch, one_of: [heated, unheated], meaning: 'state of the landing or corridor to which the duct belongs, by the Th-Bat rules. heated holds for considered as heated too. No effect with another place' }
+  R_1: { unit: m**2*K/W, per: stretch, meaning: 'thermal resistance between the heated volume and the pipe, R1 in Figures 98 and 99. It counts with place wall. With wall-warm-side and wall-cold-side it counts only in the option resistances of the reading position-beside-the-insulation. Enter 0 elsewhere. See the reading how-to-measure' }
+  R_paroi: { unit: m**2*K/W, per: stretch, meaning: 'thermal resistance of the whole wall, floor or ceiling at that place: R1 and R2 together. It counts with place wall. With wall-warm-side and wall-cold-side it counts only in the option resistances of the reading position-beside-the-insulation. Enter 0 elsewhere. The name is ours' }
+  L: { unit: m, per: stretch, meaning: 'length of the stretch. The name is ours' }
+
+runs:
+  heating-of-the-group: { page: 623, meaning: 'the pipes to the heat emitters of one group. The names of the runs are ours' }
+  hot-water-of-the-group: { page: 623, meaning: 'one network of hot water pipes in a group, for one emitter (p. 1070)' }
+  shared-heating: { page: 623, meaning: 'the heating pipes shared by several groups. That we count those to hot water substations and to tanks in the homes among them is ours' }
+  shared-hot-water: { page: 623, meaning: 'the hot water pipes shared by several groups: the loop, or the pipe with a wire (Table 280, p. 1077)' }
+  branches-to-the-modules: { page: 1539, meaning: 'the pipes between the shared pipes and the modules in the homes' }
+  cooling-of-the-group: { because: 'Ours. See the reading which-networks', meaning: 'the pipes with cold water in one group' }
+  shared-cooling: { because: 'Ours. See the reading which-networks', meaning: 'the pipes with cold water shared by several groups' }
+
+equations:
+  nearer_to_the_rooms: { unit: '1', per: stretch, basis: 'In words on p. 623, « inférieure à la moitié ». The name is ours', is: 1 if R_1 < R_paroi / 2 else 0, meaning: '1 if less than half of the resistance of the wall lies between the rooms and the pipe. See the readings exactly-half and position-beside-the-insulation' }
+  en_vc:
+    unit: '1'
+    per: stretch
+    basis: 'In words on pp. 623 and 625. The name is ours'
+    is: >
+      1 if place == 'heated-room' or place == 'dwelling-duct' or (place == 'landing-duct' and landing == 'heated')
+      or place == 'wall-warm-side'
+      else (nearer_to_the_rooms if place == 'wall' else 0)
+    meaning: 1 if the stretch counts as inside the heated volume, 0 if outside
+  L_vc: { unit: m, basis: 'Ours. The sheets on the pipes take the two lengths apart (Table 97, p. 582)', is: 'sum_over(stretch, en_vc * L)', meaning: length of the network inside the heated volume }
+  L_hvc: { unit: m, basis: 'Ours, as L_vc', is: 'sum_over(stretch, (1 - en_vc) * L)', meaning: length of the network outside the heated volume }
+
+outputs: [en_vc, L_vc, L_hvc]
+
+readings:
+  which-volume:
+    kind: wording
+    question: Between the pipe and which volume is the resistance measured?
+    where: '« la résistance thermique le séparant de ce volume », p. 623'
+    options:
+      heated-volume:
+        says: The heated volume. A pipe near the rooms is inside.
+      unheated-volume:
+        says: The unheated one, which the sentence names too. A pipe near the open air would then be inside.
+        effect: not-calculated
+    chosen: heated-volume
+    because: The volume named just before is the heated one. The next sentence says that a pipe between the heated volume and the insulation meets the condition, and so do Figures 98 and 99, where R1 is on the side of the rooms.
+    status: The text settles it.
+  exactly-half:
+    kind: wording
+    question: Where does a pipe count that has exactly half of the resistance on each side?
+    where: '« inférieure à la moitié », p. 623, with the captions of Figures 98 and 99'
+    options:
+      outside:
+        says: Outside. Less than half is inside, and everything else is outside.
+      inside:
+        says: Inside. The word can also mean at most half.
+        sets:
+          nearer_to_the_rooms: 1 if R_1 <= R_paroi / 2 else 0
+    chosen: outside
+    because: Page 623 asks for less than half and puts the rest outside with « Sinon ». The captions say that R1 is less than R2, which is the same limit.
+    status: The text settles it. It matters only exactly in the middle.
+  caption-of-the-last-drawing:
+    kind: contradiction
+    question: Is a pipe in the insulation outside the heated volume if it lies nearer to the rooms, as the caption of the last drawing says?
+    where: 'Figure 101, n°4, p. 624, against its caption, the rule on p. 623 and Figure 99, n°5'
+    options:
+      as-the-rule:
+        says: No. Such a pipe is inside. The pipe is outside if a is larger than b.
+      as-the-caption:
+        says: 'Yes. With a, the thickness on the side of the rooms, smaller than b, the pipe is outside.'
+        effect: not-calculated
+    chosen: as-the-rule
+    because: >
+      The drawing itself has a, on the side of the rooms, much larger than b: the pipes lie at the bottom of the insulation. The caption says the opposite. With the caption the pipe would have less than half of the resistance on the side of the rooms, and p. 623 puts it inside then, as Figure 99 n°5 does for the same floor.
+    status: No official correction known. The rule in words and two drawings agree.
+  position-beside-the-insulation:
+    kind: gap
+    question: Is a pipe on the warm side of the insulation always inside, also if other layers resist more than the insulation?
+    where: 'The two sentences on p. 623 about pipes in walls, with Figure 98, p. 623, and Figure 100, n°1, p. 624'
+    options:
+      insulation-first:
+        says: Yes, and one on the cold side is always outside. Only a pipe within the insulation, between two layers of it, or in a wall without a layer of its own for insulation, is judged by resistances.
+      resistances:
+        says: No. The resistances decide for every pipe in a wall. A pipe behind thick masonry, with a thin layer of insulation behind it, is then outside.
+        sets:
+          en_vc: "1 if place == 'heated-room' or place == 'dwelling-duct' or (place == 'landing-duct' and landing == 'heated') else (nearer_to_the_rooms if place == 'wall' or place == 'wall-warm-side' or place == 'wall-cold-side' else 0)"
+    chosen: insulation-first
+    because: >
+      Page 623 says that the choice depends on the place of the pipes « par rapport aux isolants », and that the condition is met « de fait » between the heated volume and the insulation, without an exception. Figure 100 n°1 puts a pipe under a layer of insulation outside, and names no resistances, though they would mostly give the same there.
+      Against it, the condition itself is written with resistances, and « de fait » can describe what mostly follows from it.
+    status: No official answer known. Both are the same if the insulation has more than half of the resistance.
+  how-to-measure:
+    kind: gap
+    question: From where to where are the two resistances measured?
+    where: 'p. 623 and the arrows R1 and R2 in Figures 98 and 99, pp. 623 and 624'
+    options:
+      layers-of-the-wall:
+        says: Through all layers of the wall, from its face to the middle of the pipe, air spaces and ceiling boards included, without the resistances of the air at the two faces.
+      with-the-air-at-the-faces:
+        says: With those of the air at the faces, 0.13 m².K/W for a wall and the rooms, for example. Pass the resistances with them.
+        effect: elsewhere
+        in: caller
+      insulation-only:
+        says: Only through the insulation, as the arrows of Figure 99 n°5 are drawn. The other layers count for nothing.
+        effect: elsewhere
+        in: caller
+    chosen: layers-of-the-wall
+    because: >
+      Page 623 speaks of the resistance of the wall, and not of its insulation. In Figure 98 n°2 the arrows run from the top of the floor covering to the middle of the pipes and on to the underside of the last layer, slab included. Figure 99 n°5 leaves out the covering and the slab, which resist little beside the insulation. No arrow reaches into the air.
+      The sheet does not say this in words.
+    status: No official answer known. It can matter much where other layers resist a lot. In a wall without a layer of insulation, insulation-only gives no answer.
+  thickness-or-resistance:
+    kind: wording
+    question: Are thicknesses or resistances compared for a pipe within the insulation?
+    where: '« Où a et b sont des épaisseurs », p. 624, against p. 623 and Figures 98 and 99'
+    options:
+      resistances:
+        says: Resistances, as for every other pipe in a wall.
+      thicknesses:
+        says: The thicknesses a and b. Pass R_1 and R_paroi in proportion to them.
+        effect: elsewhere
+        in: caller
+    chosen: resistances
+    because: The rule on p. 623 has resistances, and so has Figure 99 n°5 for a pipe in the same place. Within one layer of one material both give the same, and Figure 101 n°4 draws one. They differ only if the pipe lies between two kinds of insulation, or if the other layers count.
+    status: The text settles it.
+  insulation-of-the-pipe-itself:
+    kind: gap
+    question: Does the insulation around the pipe count in the resistance between the pipe and the rooms?
+    where: '« la résistance thermique le séparant de ce volume », p. 623'
+    options:
+      not-counted:
+        says: No. Only the layers of the wall count.
+      counted:
+        says: Yes, on the side of the rooms. Add it to R_1. A pipe with thick insulation of its own would then be outside almost everywhere in a wall.
+        effect: elsewhere
+        in: caller
+    chosen: not-counted
+    because: The other side of the comparison is the resistance of the wall, which the insulation of a pipe is no part of. It surrounds the pipe, so it stands on both sides alike. The drawings show pipes without any. The sheets on the losses count it in the loss per metre.
+    status: No official answer known.
+  a-network-in-several-places:
+    kind: wording
+    question: Can one network be partly inside and partly outside?
+    where: '« le réseau est considéré comme dans le volume chauffé », p. 623, with Table 97, p. 582'
+    options:
+      each-stretch:
+        says: Yes. Each stretch is judged where it lies.
+      whole-network:
+        says: No. The whole network gets one answer. The sheet does not say from which of its places.
+        effect: not-calculated
+    chosen: each-stretch
+    because: The sheets on the losses have two lengths for one network, inside and outside (Tables 97, p. 582, and 101, p. 604, and Table 278, p. 1068).
+    status: The text settles it.
+  duct-in-a-dwelling-without-insulation:
+    kind: gap
+    question: Do pipes in a duct in a dwelling count as inside if the duct has a wall to the outside or to an unheated space, and that wall is not insulated?
+    where: 'The second paragraph of p. 625'
+    options:
+      inside:
+        says: Yes. The sentence on the pipes has no condition. That the wall must be insulated is a demand on the building.
+      as-in-a-wall:
+        says: Not always. The rule for pipes in a wall decides. Enter place wall, with the resistances.
+        effect: elsewhere
+        in: caller
+      outside:
+        says: No. The insulation is a condition. Enter unheated-or-outdoors.
+        effect: elsewhere
+        in: caller
+    chosen: inside
+    because: The page first says that pipes in such a duct count as inside, and then that a wall of the duct to the outside or to an unheated space must be insulated. It does not say what holds if it is not. A building that follows the page does not have the case.
+    status: No official answer known. A program should warn the user.
+  pipes-behind-the-lining-of-a-facade:
+    kind: wording
+    question: What holds for a pipe between an outer wall and the insulation inside it?
+    where: 'The note beside Figure 101, n°3, p. 624'
+    options:
+      outside:
+        says: It counts as outside the heated volume. Enter wall-cold-side.
+      refuse:
+        says: Refused in an outer wall. Only elsewhere, such as in a wall to an unheated space, is it outside.
+        effect: not-calculated
+      by-the-resistances:
+        says: The rule with the resistances. The pipe is then inside if the outer wall resists more than its insulation, such as thick aerated concrete. Enter wall.
+        effect: elsewhere
+        in: caller
+    chosen: outside
+    because: 'The note says « Configuration interdite en façade. Sinon réseaux hors volume chauffé ». The first part is a rule for building, for which no source is given. The second part gives the place for the calculation, without a condition. The drawing shows an outer wall, and stands under the heading of the pipes outside the heated volume. Refusing would leave a building that has such pipes without a result. Against it, « Sinon » can mean a wall that is not a façade, and then nothing is said for a façade but that it is forbidden.'
+    status: No official answer known. Uncertain.
+  which-networks:
+    kind: gap
+    question: Do the rules hold for pipes with cold water too?
+    where: '§8.13.1 and §8.13.2, p. 623, with Table 97, p. 582'
+    options:
+      same-rules:
+        says: Yes. Run this component for them too.
+      own-judgement:
+        says: The method gives no rule for them. Enter the two lengths as you find them.
+        effect: elsewhere
+        in: caller
+    chosen: same-rules
+    because: >
+      The sheet names heating and hot water only, and leaves out floors that cool. But the sheet on the pipes of a group has the same two lengths for heating and for cooling (Table 97), a wall is the same for both, and one pipe often serves both by season. No other passage gives a rule for cold water.
+    status: No official answer known.
+  space-around-a-pipe-in-a-wall:
+    kind: gap
+    question: How cold is it around a pipe that lies in a wall and counts as outside?
+    where: 'p. 623, with the temperature outside the heated volume in Eqs. 876, p. 586, and 924, p. 608'
+    options:
+      as-behind-the-wall:
+        says: 'As in the space behind the wall: b_therm of that space, or 1 for the open air.'
+      between-the-two:
+        says: In between, by the part of the resistance on each side. For the open air, b_therm would be R_1 / R_paroi.
+        effect: elsewhere
+        in: caller
+    chosen: as-behind-the-wall
+    because: The sheet says only on which side a pipe counts, and the sheets on the losses take one b_therm for all pipes outside. A pipe that counts as outside then counts as standing in the space behind the wall. Within the wall it is warmer in winter, so this gives a somewhat larger loss.
+    status: No official answer known. It changes no result here.
+
+domain:
+  - { require: R_1 >= 0 and R_paroi >= 0, per: stretch, because: a thermal resistance is not negative }
+  - { require: "place != 'wall' or R_paroi > 0", per: stretch, because: a wall between a heated and an unheated space resists heat }
+  - { require: "place != 'wall' or R_1 <= R_paroi", per: stretch, because: the resistance up to the pipe is a part of that of the wall }
+  - { require: L >= 0, per: stretch, because: a length is not negative }
+
+properties:
+  - name: every metre counts once
+    zero: L_vc + L_hvc - sum_over(stretch, L)
+  - name: a stretch is wholly inside or wholly outside
+    per: stretch
+    true: en_vc == 0 or en_vc == 1
+  - name: a pipe against the warm face of a wall is inside
+    per: stretch
+    when: "place == 'wall' and R_1 == 0"
+    true: en_vc == 1
+  - name: a pipe against the cold face of a wall is outside
+    per: stretch
+    when: "place == 'wall' and R_1 == R_paroi"
+    true: en_vc == 0
+  - name: the insulation decides before the resistances
+    per: stretch
+    when: "place == 'wall-warm-side' or place == 'wall-cold-side'"
+    true: "en_vc == (1 if place == 'wall-warm-side' else 0)"
+  - name: twice as thick a wall changes nothing
+    scale: { by: '2', of: [R_1, R_paroi] }
+  - name: twice the pipes give twice the lengths
+    scale: { by: '2', of: [L], grows: [L_vc, L_hvc] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding of a sum.

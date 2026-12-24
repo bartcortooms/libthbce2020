@@ -64,8 +64,8 @@ inputs:
   Nb_LOGIX: { unit: '1', meaning: 'number of substations with a tank, one in each home (p. 1695)' }
   V_LOGIX: { unit: L, meaning: 'volume of the tank of one home (p. 1695), 80 or 120 litres (p. 1693). See the reading tanks-of-two-sizes' }
   UA_LOGIX: { unit: W/K, meaning: 'loss coefficient of the tank of one home (p. 1695)' }
-  L_vc_LOGIX: { unit: m, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation (p. 1695), there and back together: the formulas take half of it for each way' }
-  L_hvc_LOGIX: { unit: m, meaning: the same outside the heated volume }
+  L_vc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-heating, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation (p. 1695), there and back together: the formulas take half of it for each way' }
+  L_hvc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-heating, meaning: the same outside the heated volume }
   U_vc_LOGIX: { unit: W/(m*K), meaning: 'heat that one metre of these pipes loses per kelvin inside the heated volume (p. 1694)' }
   U_hvc_LOGIX: { unit: W/(m*K), meaning: 'the same outside the heated volume. Without pipes there it has no effect. Give any number above 0 then' }
   D: { unit: m, meaning: 'average diameter of the shared pipes, printed Diam_moyen_LOGIX = D (p. 1695). It gives the volume of the water. See the reading inner-or-outer-diameter' }

@@ -69,8 +69,8 @@ inputs:
   theta_2nd_e: { unit: degC, per: emitter, meaning: 'temperature of the water in the pipes, the same along the whole length. The user enters it, and 53 if the project gives none. See the reading temperature-of-the-pipes' }
   D_int_2nd_e: { unit: m, per: emitter, meaning: 'inside diameter of the pipes, in metres (p. 1071). It has no default' }
   delta_lvc: { unit: '1', per: emitter, meaning: '1 if the length inside the heated volume is entered, 0 for the default length (Table 278, p. 1068)' }
-  L_vc_saisie: { unit: m, per: emitter, meaning: 'length entered for the pipes inside the heated volume, of one network (Table 278, p. 1068). No effect if delta_lvc is 0. The name is ours: the text calls both lengths Lvc_2nd-e' }
-  L_hvc_2nd_e: { unit: m, per: emitter, meaning: 'length of the pipes outside the heated volume, of one network. It has no default' }
+  L_vc_saisie: { unit: m, per: emitter, from: pipes-inside-or-outside.L_vc, run: hot-water-of-the-group, meaning: 'length entered for the pipes inside the heated volume, of one network (Table 278, p. 1068). No effect if delta_lvc is 0. The name is ours: the text calls both lengths Lvc_2nd-e' }
+  L_hvc_2nd_e: { unit: m, per: emitter, from: pipes-inside-or-outside.L_hvc, run: hot-water-of-the-group, meaning: 'length of the pipes outside the heated volume, of one network. It has no default' }
   nb_dist_2nd_e: { unit: '1', per: emitter, meaning: number of identical networks that serve the emitter }
 
 state:

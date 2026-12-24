@@ -63,6 +63,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [cooling-tower-on-a-water-loop](components/cooling-tower-on-a-water-loop.yaml) | 972–974 | One reader, 42 cases | Yes, then corrected | 0 of 74 | Python, agrees | Has none |
 | [cooling-tower-water](components/cooling-tower-water.yaml) | 1404, 1428–1436, 1440 | Readers, 123 cases | Yes, then corrected | 8 of 312, all at the edges of what is allowed | Python, agrees | Has none |
 | [default-heating-of-a-home](components/default-heating-of-a-home.yaml), homes delivered without heating | Tables 260–262, 264–266. Eqs. 1667–1672 are in joule-generator | One reader, 40 cases, 20 of them here | Yes, then corrected. One output that came from the review was not reviewed again | 1 of 66, a printed 0 | Python, agrees | Has none |
+| [default-hot-water-of-a-building](components/default-hot-water-of-a-building.yaml) | None with a number | One reader, 32 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [demand-and-temperature-for-cooling](components/demand-and-temperature-for-cooling.yaml) | 981, 984, 991, 994, 997, 1006, 1011, 1013, 1015, 1028, 1034 | One reader, 73 cases | Yes, then corrected | 0 of 264 | Python, agrees | Agrees on the cold that is carried over |
 | [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), heating and cooling | 893, 894, 993–1003, 2499 | None. A reviewer worked out cases by hand | Yes, then corrected. Links corrected after that were not reviewed again | 0 | Python, agrees | Not compared |
 | [demand-of-the-heat-modules-by-service](components/demand-of-the-heat-modules-by-service.yaml) | From section 16.8.4.3.4 | One reader, 6 cases | Yes, then corrected | 3 of 237 | Python, agrees | No counterpart found |
@@ -114,6 +115,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [limits-of-a-hybrid-heat-pump](components/limits-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 8 cases | Yes, then corrected | 3 of 93 | Python, agrees | Has none |
 | [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 1 of 29, without effect | Python, agrees | Has none |
 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml) | 2892, 2894–2897 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [pipes-inside-or-outside](components/pipes-inside-or-outside.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [radiator-with-computers](components/radiator-with-computers.yaml) | 3134–3146 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml) | None with a number | One reader, 1 case | Yes, then corrected | 0 of 16 | Python, agrees | Has none |
 | [solar-air-ducts](components/solar-air-ducts.yaml) | 3296–3298, 3301, 3302 | One reader, 9 cases | Yes, then corrected | 6 of 220: the test for a length of 0 | Python, agrees | Has none |

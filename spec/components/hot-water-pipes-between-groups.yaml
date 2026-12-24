@@ -50,10 +50,10 @@ inputs:
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water. With a loop it only counts for theta_entrant_prim_e' }
   b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. As in hot-water-pipes-of-a-group no limit is set. The text does not say what to do if the pipes cross several spaces, or lie in the ground' }
   U_prim_e: { unit: W/(m*K), from: tanks-in-homes-on-a-mixed-network, meaning: 'heat that one metre of pipe loses per kelvin. One value for all pipes, inside and outside the heated volume' }
-  L_vc_prim_bcl_e: { unit: m, from: tanks-in-homes-on-a-mixed-network, meaning: 'length of the loop inside the heated volume. No effect without a loop. See the reading length-of-a-loop' }
-  L_hvc_prim_bcl_e: { unit: m, from: tanks-in-homes-on-a-mixed-network, meaning: 'the same outside the heated volume' }
-  L_vc_prim_trac_e: { unit: m, meaning: 'length of the pipe with a wire inside the heated volume. No effect in the other cases' }
-  L_hvc_prim_trac_e: { unit: m, meaning: 'the same outside the heated volume' }
+  L_vc_prim_bcl_e: { unit: m, from: [tanks-in-homes-on-a-mixed-network, pipes-inside-or-outside.L_vc], take: one, run: { pipes-inside-or-outside: shared-hot-water }, meaning: 'length of the loop inside the heated volume. No effect without a loop. See the reading length-of-a-loop' }
+  L_hvc_prim_bcl_e: { unit: m, from: [tanks-in-homes-on-a-mixed-network, pipes-inside-or-outside.L_hvc], take: one, run: { pipes-inside-or-outside: shared-hot-water }, meaning: 'the same outside the heated volume' }
+  L_vc_prim_trac_e: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-hot-water, meaning: 'length of the pipe with a wire inside the heated volume. No effect in the other cases' }
+  L_hvc_prim_trac_e: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-hot-water, meaning: 'the same outside the heated volume' }
   Is_rechauf_bcl_e: { unit: '1', meaning: '1 if an electric heater in the loop makes up for its losses, otherwise 0. No effect without a loop' }
   Type_gest_circ_e: { unit: '1', meaning: '1 if the pump stops in the holidays, otherwise 0. The text assumes that only buildings for teaching stop it. In others it runs all the time against bacteria (p. 1080). Table 280 lists the use of the zone for this, but no equation takes it, so a 1 elsewhere is not refused. It then changes nothing, because i_ecs is always 1 there. No effect without a loop' }
   P_circ_e: { unit: W, from: tanks-in-homes-on-a-mixed-network, meaning: 'electric power of all pumps of the loop. No effect without a loop' }

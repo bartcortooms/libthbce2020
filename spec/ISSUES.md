@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 225 |
-| Contradictions | Two places in the text disagree | 782 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1049 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 465 |
+| Contradictions | Two places in the text disagree | 783 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1066 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 472 |
 
 ## Errors
 
@@ -5248,6 +5248,15 @@ Status: The sentences settle it. No official answer known.
 - `mean-of-the-liquid`: With the mean of the liquid that comes in and goes out, as for other machines on water (Eq. 1427, p. 923). With 5 K of cooling it is 2.5 K lower.
 
 Status: No official answer known.
+
+### Is a pipe in the insulation outside the heated volume if it lies nearer to the rooms, as the caption of the last drawing says?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `caption-of-the-last-drawing` · Figure 101, n°4, p. 624, against its caption, the rule on p. 623 and Figure 99, n°5
+
+- `as-the-rule` **(chosen)**: No. Such a pipe is inside. The pipe is outside if a is larger than b.
+- `as-the-caption`: Yes. With a, the thickness on the side of the rooms, smaller than b, the pipe is outside.
+
+Status: No official correction known. The rule in words and two drawings agree.
 
 ### Does the standby electricity count as heat given to the rooms, also if nobody asks for heat?
 
@@ -11882,6 +11891,107 @@ Status: No official answer known. Uncertain. Types 1 and 2 differ only after an 
 
 Status: No official answer known. Uncertain.
 
+### How many heaters has a floor whose area is no whole number of slices?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `last-slice` · « par tranche de 750m² à l’intérieur d’un niveau », p. 1294
+
+- `begun-slices` **(chosen)**: Every slice that is begun counts: 2 for a floor of 900 m², and 1 for a floor of 200 m².
+- `whole-slices`: Only whole slices count, with at least one heater on each floor: 1 for a floor of 900 m².
+- `one-and-whole-slices`: One for the floor and one more for each whole slice: 2 for a floor of 900 m², but also 2 for one of exactly 750 m².
+
+Status: No official answer known. Each heater more loses about 0.6 kWh a day.
+
+### Which area of a floor gives its number of heaters?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `area-of-a-floor` · « par niveau et par tranche de 750m² à l’intérieur d’un niveau », p. 1294
+
+- `reference-area` **(chosen)**: Its reference area. A floor without any, such as a car park or a floor with only plant, gets no heater.
+- `floor-area`: Its whole floor area. Pass that, and take the reference area for the limit of 750 m² of the building only.
+
+Status: No official answer known.
+
+### How many heaters has a building of exactly 750 m²?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `exactly-750` · « moins de 750m² » and « plus de 750m² », p. 1294
+
+- `one` **(chosen)**: One, as below 750 m².
+- `by-floor`: One for each floor, as above 750 m².
+
+Status: No official answer known. It matters at exactly this area only.
+
+### Does the sheet hold for a part of a building that has no hot water, if the rest has some?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `several-uses` · §9.24.1 and §9.24.2, p. 1294, with p. 57
+
+- `each-part-without` **(chosen)**: Yes, for the zones with a listed use and without hot water, such as a shop under flats.
+- `whole-building-without`: No. It holds only if no part of the building has a production of hot water. Enter yes for has_hot_water if any part has.
+
+Status: No official answer known. Uncertain.
+
+### Is the limit of 750 m² measured over the whole building if the sheet holds for a part of it only?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `area-for-the-limit` · « bâtiments de moins de 750m² SREF », p. 1294, with p. 57
+
+- `whole-building` **(chosen)**: Yes. A shop of 300 m² on two floors in a building of 2000 m² has two heaters.
+- `listed-part`: No. Only the zones that the heaters serve count. That shop has one heater.
+
+Status: No official answer known.
+
+### What holds for a building without hot water whose use is not on the list, or for an extension?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `other-uses` · §9.24.2, p. 1294
+
+- `refuse` **(chosen)**: This sheet gives nothing for it. Describe its hot water.
+- `none`: Its hot water uses no energy.
+
+Status: No official answer known.
+
+### What counts as hot water taps of the project in a building that has no hot water?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `taps-of-the-project` · §9.24.3.2, p. 1294
+
+- `hot-water-taps-by-group` **(chosen)**: Taps that can give hot water, judged for each group. A group without any gets the economical mixer taps.
+- `any-tap`: Every tap, also one with cold water only. Enter their shares in hot-water-taps.
+- `one-answer-for-the-building`: Hot water taps, judged for the whole building. If one group has some, a group without any has no rule.
+
+Status: No official answer known. The largest difference is 5 % of the hot water before savings (Table 273, p. 1046).
+
+### How do several heaters share the hot water of the building?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `how-they-share-the-water` · The number of heaters, p. 1294, with p. 1153
+
+- `equal-parts` **(chosen)**: Equally. They are one generation of identical tanks, and the method calculates one of them.
+- `by-floor`: Each heater serves its own slice of its floor. Calculate one generation for each kind of slice.
+
+Status: No official answer known.
+
+### What power has each heater?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `power-of-the-heaters` · §9.24.3.1, p. 1294, with the table of names on p. 690
+
+- `enter-one` **(chosen)**: The user enters it. Take one that can warm all 15 litres in an hour.
+- `refuse`: Without a power the heaters cannot be calculated.
+
+Status: No official answer known. Little effect as long as the power is enough.
+
+### Do the heaters stand inside the heated volume?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `place-of-the-heaters` · §9.24.3.1, p. 1294, with Table 290, p. 1153
+
+- `inside` **(chosen)**: Yes. The rooms get their heat losses.
+- `outside`: No. The heat is lost, and the tanks may stand in colder air.
+
+Status: No official answer known.
+
+### Which pipes run from these heaters to the taps?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `pipes-to-the-taps` · p. 1294, with §9.7.3.1.1, p. 1070, and Eq. 1729, p. 1071
+
+- `as-in-any-group` **(chosen)**: Those of any group, with the default length inside the heated volume. The user enters the diameter, for which there is no default. No pipes are shared by several groups.
+- `no-pipes`: None, or pipes without losses. Pass 0 for both lengths in hot-water-pipes-of-a-group.
+
+Status: No official answer known. It changes no result here.
+
 ### Do two groups of a house that share a cooler have one network between them and the cooler, or one each?
 
 [Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `one-shared-network-or-several` · §8.9.1, p. 588
@@ -14028,6 +14138,62 @@ Status: No official answer known.
 - `with-the-machine`: No, or for a part of the hour only. The sheet has no formula for that.
 
 Status: No official answer known.
+
+### Is a pipe on the warm side of the insulation always inside, also if other layers resist more than the insulation?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `position-beside-the-insulation` · The two sentences on p. 623 about pipes in walls, with Figure 98, p. 623, and Figure 100, n°1, p. 624
+
+- `insulation-first` **(chosen)**: Yes, and one on the cold side is always outside. Only a pipe within the insulation, between two layers of it, or in a wall without a layer of its own for insulation, is judged by resistances.
+- `resistances`: No. The resistances decide for every pipe in a wall. A pipe behind thick masonry, with a thin layer of insulation behind it, is then outside.
+
+Status: No official answer known. Both are the same if the insulation has more than half of the resistance.
+
+### From where to where are the two resistances measured?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `how-to-measure` · p. 623 and the arrows R1 and R2 in Figures 98 and 99, pp. 623 and 624
+
+- `layers-of-the-wall` **(chosen)**: Through all layers of the wall, from its face to the middle of the pipe, air spaces and ceiling boards included, without the resistances of the air at the two faces.
+- `with-the-air-at-the-faces`: With those of the air at the faces, 0.13 m².K/W for a wall and the rooms, for example. Pass the resistances with them.
+- `insulation-only`: Only through the insulation, as the arrows of Figure 99 n°5 are drawn. The other layers count for nothing.
+
+Status: No official answer known. It can matter much where other layers resist a lot. In a wall without a layer of insulation, insulation-only gives no answer.
+
+### Does the insulation around the pipe count in the resistance between the pipe and the rooms?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `insulation-of-the-pipe-itself` · « la résistance thermique le séparant de ce volume », p. 623
+
+- `not-counted` **(chosen)**: No. Only the layers of the wall count.
+- `counted`: Yes, on the side of the rooms. Add it to R_1. A pipe with thick insulation of its own would then be outside almost everywhere in a wall.
+
+Status: No official answer known.
+
+### Do pipes in a duct in a dwelling count as inside if the duct has a wall to the outside or to an unheated space, and that wall is not insulated?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `duct-in-a-dwelling-without-insulation` · The second paragraph of p. 625
+
+- `inside` **(chosen)**: Yes. The sentence on the pipes has no condition. That the wall must be insulated is a demand on the building.
+- `as-in-a-wall`: Not always. The rule for pipes in a wall decides. Enter place wall, with the resistances.
+- `outside`: No. The insulation is a condition. Enter unheated-or-outdoors.
+
+Status: No official answer known. A program should warn the user.
+
+### Do the rules hold for pipes with cold water too?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `which-networks` · §8.13.1 and §8.13.2, p. 623, with Table 97, p. 582
+
+- `same-rules` **(chosen)**: Yes. Run this component for them too.
+- `own-judgement`: The method gives no rule for them. Enter the two lengths as you find them.
+
+Status: No official answer known.
+
+### How cold is it around a pipe that lies in a wall and counts as outside?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `space-around-a-pipe-in-a-wall` · p. 623, with the temperature outside the heated volume in Eqs. 876, p. 586, and 924, p. 608
+
+- `as-behind-the-wall` **(chosen)**: As in the space behind the wall: b_therm of that space, or 1 for the open air.
+- `between-the-two`: In between, by the part of the resistance on each side. For the open air, b_therm would be R_1 / R_paroi.
+
+Status: No official answer known. It changes no result here.
 
 ### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
 
@@ -21847,6 +22013,24 @@ Status: The symbol in the equation decides. A second reader took θbe. No offici
 
 Status: The text itself settles it.
 
+### Has each heater 15 litres, or all of them together?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `fifteen-litres-each` · « Capacité : 15L », p. 1294
+
+- `each` **(chosen)**: Each.
+- `together`: All together, so each has a part of it.
+
+Status: The text settles it.
+
+### Are showers assumed even if the project has a bath?
+
+[Water heaters assumed for an office, school or shop without hot water](components/default-hot-water-of-a-building.yaml), `bath-in-the-project` · §9.24.3.2, p. 1294
+
+- `showers` **(chosen)**: Yes. Only the taps can come from the project.
+- `as-in-the-project`: No. Enter the bath in hot-water-taps.
+
+Status: The text settles it. It matters for offices only, where half of the water is for showers and baths (Table 274, p. 1047).
+
 ### If water flows in several cooling networks, do the coolers work at the temperature of the warmest or of the coldest?
 
 [Cold that is asked of the coolers, and the temperature at which they work](components/demand-and-temperature-for-cooling.yaml), `warmest-or-coldest-network` · The last line of Eq. 1011, p. 672
@@ -22714,6 +22898,52 @@ Status: No official answer known.
 - `corrected`: The corrected one, 0.9 times as strong. Pass V_ventc of outdoor-climate.
 
 Status: No official answer known.
+
+### Between the pipe and which volume is the resistance measured?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `which-volume` · « la résistance thermique le séparant de ce volume », p. 623
+
+- `heated-volume` **(chosen)**: The heated volume. A pipe near the rooms is inside.
+- `unheated-volume`: The unheated one, which the sentence names too. A pipe near the open air would then be inside.
+
+Status: The text settles it.
+
+### Where does a pipe count that has exactly half of the resistance on each side?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `exactly-half` · « inférieure à la moitié », p. 623, with the captions of Figures 98 and 99
+
+- `outside` **(chosen)**: Outside. Less than half is inside, and everything else is outside.
+- `inside`: Inside. The word can also mean at most half.
+
+Status: The text settles it. It matters only exactly in the middle.
+
+### Are thicknesses or resistances compared for a pipe within the insulation?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `thickness-or-resistance` · « Où a et b sont des épaisseurs », p. 624, against p. 623 and Figures 98 and 99
+
+- `resistances` **(chosen)**: Resistances, as for every other pipe in a wall.
+- `thicknesses`: The thicknesses a and b. Pass R_1 and R_paroi in proportion to them.
+
+Status: The text settles it.
+
+### Can one network be partly inside and partly outside?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `a-network-in-several-places` · « le réseau est considéré comme dans le volume chauffé », p. 623, with Table 97, p. 582
+
+- `each-stretch` **(chosen)**: Yes. Each stretch is judged where it lies.
+- `whole-network`: No. The whole network gets one answer. The sheet does not say from which of its places.
+
+Status: The text settles it.
+
+### What holds for a pipe between an outer wall and the insulation inside it?
+
+[Which pipes count as inside the heated volume](components/pipes-inside-or-outside.yaml), `pipes-behind-the-lining-of-a-facade` · The note beside Figure 101, n°3, p. 624
+
+- `outside` **(chosen)**: It counts as outside the heated volume. Enter wall-cold-side.
+- `refuse`: Refused in an outer wall. Only elsewhere, such as in a wall to an unheated space, is it outside.
+- `by-the-resistances`: The rule with the resistances. The pipe is then inside if the outer wall resists more than its insulation, such as thick aerated concrete. Enter wall.
+
+Status: No official answer known. Uncertain.
 
 ### Is a radiator on standby only without a demand, or also with a demand up to its standby power?
 
