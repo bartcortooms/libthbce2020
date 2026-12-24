@@ -1,0 +1,2501 @@
+{
+ "component": "two-tanks-in-series",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-c01-pass-1",
+   "why": "hot water, one pass is enough, main tank larger",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 35.095723586081,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 52
+   },
+   "expect": {
+    "theta_entrant_secondaire": 52,
+    "Q_transfert": 1632.6530612244917
+   }
+  },
+  {
+   "id": "reader-c02-pass-1",
+   "why": "hot water, several passes until nothing is left",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 50,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 52
+   },
+   "expect": {
+    "theta_entrant_secondaire": 52,
+    "Q_transfert": 2326.000000000003
+   }
+  },
+  {
+   "id": "reader-c02-pass-2",
+   "why": "hot water, several passes until nothing is left",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 50,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 46
+   },
+   "expect": {
+    "theta_entrant_secondaire": 46,
+    "Q_transfert": 1977.0999999999945
+   }
+  },
+  {
+   "id": "reader-c02-pass-3",
+   "why": "hot water, several passes until nothing is left",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 28.8390135230204,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 38.6666666666667
+   },
+   "expect": {
+    "theta_entrant_secondaire": 38.6666666666667,
+    "Q_transfert": 894.3939393939489
+   }
+  },
+  {
+   "id": "reader-c03-pass-1",
+   "why": "heating, z_p^appoint 3 and z_inj^principal 2: zone 4 of the second and zone 1 of the main tank are not in the piston; return colder than zone 1, so the main tank mixes",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 50,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 52
+   },
+   "expect": {
+    "theta_entrant_secondaire": 52,
+    "Q_transfert": 1279.2999999999943
+   }
+  },
+  {
+   "id": "reader-c03-pass-2",
+   "why": "heating, z_p^appoint 3 and z_inj^principal 2: zone 4 of the second and zone 1 of the main tank are not in the piston; return colder than zone 1, so the main tank mixes",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 47.1814273430782,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": {
+    "theta_entrant_secondaire": 48,
+    "Q_transfert": 987.6960000000107
+   }
+  },
+  {
+   "id": "reader-c04-pass-1",
+   "why": "heating, the zone drawn from falls to the flow temperature or below: rest left over",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 28,
+    "V_p": 32.5,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 32.5,
+    "theta_b4_principal": 47
+   },
+   "expect": {
+    "theta_entrant_secondaire": 47,
+    "Q_transfert": 718.1524999999964
+   }
+  },
+  {
+   "id": "reader-c04-pass-2",
+   "why": "heating, the zone drawn from falls to the flow temperature or below: rest left over",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 28,
+    "V_p": 32.5,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 32.5,
+    "theta_b4_principal": 43.9666666666667
+   },
+   "expect": {
+    "theta_entrant_secondaire": 43.9666666666667,
+    "Q_transfert": 603.5000833333357
+   }
+  },
+  {
+   "id": "reader-c05-pass-1",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 66
+   },
+   "expect": {
+    "theta_entrant_secondaire": 66,
+    "Q_transfert": 1907.3200000000002
+   }
+  },
+  {
+   "id": "reader-c05-pass-2",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 64
+   },
+   "expect": {
+    "theta_entrant_secondaire": 64,
+    "Q_transfert": 1814.2800000000002
+   }
+  },
+  {
+   "id": "reader-c05-pass-3",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 62
+   },
+   "expect": {
+    "theta_entrant_secondaire": 62,
+    "Q_transfert": 1721.24
+   }
+  },
+  {
+   "id": "reader-c05-pass-4",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 60
+   },
+   "expect": {
+    "theta_entrant_secondaire": 60,
+    "Q_transfert": 1628.2
+   }
+  },
+  {
+   "id": "reader-c05-pass-5",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_secondaire": 25,
+    "Q_transfert": 0.0
+   }
+  },
+  {
+   "id": "reader-c05-pass-6",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_secondaire": 25,
+    "Q_transfert": 0.0
+   }
+  },
+  {
+   "id": "reader-c05-pass-7",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_secondaire": 25,
+    "Q_transfert": 0.0
+   }
+  },
+  {
+   "id": "reader-c05-pass-8",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_secondaire": 25,
+    "Q_transfert": 0.0
+   }
+  },
+  {
+   "id": "reader-c05-pass-9",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_secondaire": 25,
+    "Q_transfert": 0.0
+   }
+  },
+  {
+   "id": "reader-c05-pass-10",
+   "why": "heating, the number of passes ends the loop with a rest",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 40,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_secondaire": 25,
+    "Q_transfert": 0.0
+   }
+  },
+  {
+   "id": "reader-c07-pass-1",
+   "why": "main tank smaller",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 30,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 30,
+    "theta_b4_principal": 52
+   },
+   "expect": {
+    "theta_entrant_secondaire": 52,
+    "Q_transfert": 1395.6
+   }
+  },
+  {
+   "id": "reader-c07-pass-2",
+   "why": "main tank smaller",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 30,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 30,
+    "theta_b4_principal": 43
+   },
+   "expect": {
+    "theta_entrant_secondaire": 43,
+    "Q_transfert": 1081.59
+   }
+  },
+  {
+   "id": "reader-c07-pass-3",
+   "why": "main tank smaller",
+   "origin": "independent-reading",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12,
+    "V_p": 29.3133038548303,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 30,
+    "theta_b4_principal": 31
+   },
+   "expect": {
+    "theta_entrant_secondaire": 31,
+    "Q_transfert": 647.7360752801841
+   }
+  },
+  {
+   "id": "reader-g07-pass-1",
+   "why": "type 2, heating only",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 32,
+    "V_p": 50,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 59
+   },
+   "expect": {
+    "theta_entrant_secondaire": 59,
+    "Q_transfert": 1570.0500000000002
+   }
+  },
+  {
+   "id": "reader-g07-pass-2",
+   "why": "type 2, heating only",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 32,
+    "V_p": 50,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 56.3333333333333
+   },
+   "expect": {
+    "theta_entrant_secondaire": 56.3333333333333,
+    "Q_transfert": 1414.983333333339
+   }
+  },
+  {
+   "id": "reader-g07-pass-3",
+   "why": "type 2, heating only",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 32,
+    "V_p": 50,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 52.3333333333333
+   },
+   "expect": {
+    "theta_entrant_secondaire": 52.3333333333333,
+    "Q_transfert": 1182.3833333333225
+   }
+  },
+  {
+   "id": "reader-g07-pass-4",
+   "why": "type 2, heating only",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 32,
+    "V_p": 50,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 45.8148148148148
+   },
+   "expect": {
+    "theta_entrant_secondaire": 45.8148148148148,
+    "Q_transfert": 803.3314814814912
+   }
+  },
+  {
+   "id": "reader-g07-pass-5",
+   "why": "type 2, heating only",
+   "origin": "independent-reading",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 32,
+    "V_p": 43.9280792471054,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 40.9259259259259
+   },
+   "expect": {
+    "theta_entrant_secondaire": 40.9259259259259,
+    "Q_transfert": 456.0108828006042
+   }
+  },
+  {
+   "id": "hot-water",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 40,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": {
+    "theta_entrant_principal": 10,
+    "theta_entrant_secondaire": 48,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1767.76
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "heating",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 40,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 44
+   },
+   "expect": {
+    "theta_entrant_principal": 30,
+    "theta_entrant_secondaire": 44,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 651.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "pass-without-water",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 0,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": {
+    "theta_entrant_principal": 10,
+    "theta_entrant_secondaire": 48,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "pass-of-a-whole-zone",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 50,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": {
+    "theta_entrant_principal": 10,
+    "theta_entrant_secondaire": 48,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2209.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "first-tank-colder-than-the-water-that-enters",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 40,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 25
+   },
+   "expect": {
+    "theta_entrant_principal": 30,
+    "theta_entrant_secondaire": 25,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -232.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "hot-water-ignores-the-zones-of-the-heating",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 40,
+    "z_p_ch": 2,
+    "z_inj_ch": 3,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": {
+    "theta_entrant_principal": 10,
+    "theta_entrant_secondaire": 48,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1767.76
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "heating-at-the-bottom-of-the-second-tank",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 40,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 44
+   },
+   "expect": {
+    "theta_entrant_principal": 30,
+    "theta_entrant_secondaire": 44,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 651.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "heating-that-comes-back-at-the-top-of-the-first-tank",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 40,
+    "z_p_ch": 3,
+    "z_inj_ch": 4,
+    "V_z_min": 50,
+    "theta_b4_principal": 44
+   },
+   "expect": {
+    "theta_entrant_principal": 30,
+    "theta_entrant_secondaire": 44,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 651.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-more-water-than-a-zone",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 51,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-water",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": -1,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 50,
+    "theta_b4_principal": 48
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-zone",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 0,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 0,
+    "theta_b4_principal": 48
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-draw-from-zone-5",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 40,
+    "z_p_ch": 5,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 44
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-return-to-zone-0",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 30,
+    "V_p": 40,
+    "z_p_ch": 3,
+    "z_inj_ch": 0,
+    "V_z_min": 50,
+    "theta_b4_principal": 44
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 33.5,
+    "V_p": 42.6,
+    "z_p_ch": 4,
+    "z_inj_ch": 4,
+    "V_z_min": 117,
+    "theta_b4_principal": 42.2
+   },
+   "expect": {
+    "theta_entrant_principal": 33.5,
+    "theta_entrant_secondaire": 42.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 431.03106
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 41.4,
+    "V_p": 104.9,
+    "z_p_ch": 2,
+    "z_inj_ch": 4,
+    "V_z_min": 156,
+    "theta_b4_principal": 70.8
+   },
+   "expect": {
+    "theta_entrant_principal": 41.4,
+    "theta_entrant_secondaire": 70.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 3586.76178
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 19.4,
+    "V_p": 62.5,
+    "z_p_ch": 2,
+    "z_inj_ch": 3,
+    "V_z_min": 137,
+    "theta_b4_principal": 70
+   },
+   "expect": {
+    "theta_entrant_principal": 19.4,
+    "theta_entrant_secondaire": 70,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 3677.9875
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 23.3,
+    "V_p": 25.9,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 72,
+    "theta_b4_principal": 46.4
+   },
+   "expect": {
+    "theta_entrant_principal": 23.3,
+    "theta_entrant_secondaire": 46.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 695.81127
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 39.1,
+    "V_p": 69.1,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 119,
+    "theta_b4_principal": 20
+   },
+   "expect": {
+    "theta_entrant_principal": 39.1,
+    "theta_entrant_secondaire": 20,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -1534.93903
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 14.3,
+    "V_p": 58.7,
+    "z_p_ch": 4,
+    "z_inj_ch": 2,
+    "V_z_min": 112,
+    "theta_b4_principal": 42.4
+   },
+   "expect": {
+    "theta_entrant_principal": 14.3,
+    "theta_entrant_secondaire": 42.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1918.33361
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 14.3,
+    "V_p": 0,
+    "z_p_ch": 1,
+    "z_inj_ch": 4,
+    "V_z_min": 164,
+    "theta_b4_principal": 59.9
+   },
+   "expect": {
+    "theta_entrant_principal": 14.3,
+    "theta_entrant_secondaire": 59.9,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 15.7,
+    "V_p": 28.2,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 106,
+    "theta_b4_principal": 55
+   },
+   "expect": {
+    "theta_entrant_principal": 15.7,
+    "theta_entrant_secondaire": 55,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1288.90638
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 8.5,
+    "V_p": 0,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 135,
+    "theta_b4_principal": 38.3
+   },
+   "expect": {
+    "theta_entrant_principal": 8.5,
+    "theta_entrant_secondaire": 38.3,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 25,
+    "V_p": 17,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 45,
+    "theta_b4_principal": 5.7
+   },
+   "expect": {
+    "theta_entrant_principal": 25,
+    "theta_entrant_secondaire": 5.7,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -381.5803
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 40.9,
+    "V_p": 0,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 168,
+    "theta_b4_principal": 40.3
+   },
+   "expect": {
+    "theta_entrant_principal": 40.9,
+    "theta_entrant_secondaire": 40.3,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 24.7,
+    "V_p": 37.2,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 44,
+    "theta_b4_principal": 34.6
+   },
+   "expect": {
+    "theta_entrant_principal": 24.7,
+    "theta_entrant_secondaire": 34.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 428.30964
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 20.8,
+    "V_p": 41.1,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 74,
+    "theta_b4_principal": 64.1
+   },
+   "expect": {
+    "theta_entrant_principal": 20.8,
+    "theta_entrant_secondaire": 64.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2069.70969
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 41.2,
+    "V_p": 0,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 132,
+    "theta_b4_principal": 34.3
+   },
+   "expect": {
+    "theta_entrant_principal": 41.2,
+    "theta_entrant_secondaire": 34.3,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 41.8,
+    "V_p": 126.1,
+    "z_p_ch": 3,
+    "z_inj_ch": 3,
+    "V_z_min": 132,
+    "theta_b4_principal": 77.8
+   },
+   "expect": {
+    "theta_entrant_principal": 41.8,
+    "theta_entrant_secondaire": 77.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 5279.5548
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 29.6,
+    "V_p": 68.6,
+    "z_p_ch": 4,
+    "z_inj_ch": 4,
+    "V_z_min": 143,
+    "theta_b4_principal": 27.4
+   },
+   "expect": {
+    "theta_entrant_principal": 29.6,
+    "theta_entrant_secondaire": 27.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -175.51996
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 43.3,
+    "V_p": 97.4,
+    "z_p_ch": 1,
+    "z_inj_ch": 3,
+    "V_z_min": 164,
+    "theta_b4_principal": 33.9
+   },
+   "expect": {
+    "theta_entrant_principal": 43.3,
+    "theta_entrant_secondaire": 33.9,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -1064.79628
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 34.6,
+    "V_p": 47.7,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 84,
+    "theta_b4_principal": 76.2
+   },
+   "expect": {
+    "theta_entrant_principal": 34.6,
+    "theta_entrant_secondaire": 76.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2307.76416
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 37.8,
+    "V_p": 151.7,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 174,
+    "theta_b4_principal": 75.5
+   },
+   "expect": {
+    "theta_entrant_principal": 37.8,
+    "theta_entrant_secondaire": 75.5,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 6651.30167
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 4.9,
+    "V_p": 96.2,
+    "z_p_ch": 4,
+    "z_inj_ch": 2,
+    "V_z_min": 154,
+    "theta_b4_principal": 51.9
+   },
+   "expect": {
+    "theta_entrant_principal": 4.9,
+    "theta_entrant_secondaire": 51.9,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 5258.3882
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 20.9,
+    "V_p": 0,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 38,
+    "theta_b4_principal": 27.1
+   },
+   "expect": {
+    "theta_entrant_principal": 20.9,
+    "theta_entrant_secondaire": 27.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 40.4,
+    "V_p": 168.3,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 186,
+    "theta_b4_principal": 48.1
+   },
+   "expect": {
+    "theta_entrant_principal": 40.4,
+    "theta_entrant_secondaire": 48.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1507.14333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10.8,
+    "V_p": 66.7,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 72,
+    "theta_b4_principal": 36.2
+   },
+   "expect": {
+    "theta_entrant_principal": 10.8,
+    "theta_entrant_secondaire": 36.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1970.33134
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 5.9,
+    "V_p": 14.2,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 91,
+    "theta_b4_principal": 46.8
+   },
+   "expect": {
+    "theta_entrant_principal": 5.9,
+    "theta_entrant_secondaire": 46.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 675.44714
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 19.1,
+    "V_p": 0,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 35,
+    "theta_b4_principal": 5.5
+   },
+   "expect": {
+    "theta_entrant_principal": 19.1,
+    "theta_entrant_secondaire": 5.5,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 6.8,
+    "V_p": 84,
+    "z_p_ch": 4,
+    "z_inj_ch": 4,
+    "V_z_min": 112,
+    "theta_b4_principal": 9.8
+   },
+   "expect": {
+    "theta_entrant_principal": 6.8,
+    "theta_entrant_secondaire": 9.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 293.076
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 7.5,
+    "V_p": 102.3,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 195,
+    "theta_b4_principal": 52.8
+   },
+   "expect": {
+    "theta_entrant_principal": 7.5,
+    "theta_entrant_secondaire": 52.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 5389.56297
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 21.2,
+    "V_p": 59.8,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 184,
+    "theta_b4_principal": 61.4
+   },
+   "expect": {
+    "theta_entrant_principal": 21.2,
+    "theta_entrant_secondaire": 61.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2795.80548
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 25.4,
+    "V_p": 83.2,
+    "z_p_ch": 3,
+    "z_inj_ch": 4,
+    "V_z_min": 131,
+    "theta_b4_principal": 38.3
+   },
+   "expect": {
+    "theta_entrant_principal": 25.4,
+    "theta_entrant_secondaire": 38.3,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1248.22464
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 36.6,
+    "V_p": 153.3,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 187,
+    "theta_b4_principal": 14.6
+   },
+   "expect": {
+    "theta_entrant_principal": 36.6,
+    "theta_entrant_secondaire": 14.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -3922.3338
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 40,
+    "V_p": 0,
+    "z_p_ch": 2,
+    "z_inj_ch": 1,
+    "V_z_min": 103,
+    "theta_b4_principal": 66.8
+   },
+   "expect": {
+    "theta_entrant_principal": 40,
+    "theta_entrant_secondaire": 66.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 44.8,
+    "V_p": 92.7,
+    "z_p_ch": 1,
+    "z_inj_ch": 3,
+    "V_z_min": 142,
+    "theta_b4_principal": 49.2
+   },
+   "expect": {
+    "theta_entrant_principal": 44.8,
+    "theta_entrant_secondaire": 49.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 474.36444
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 32.2,
+    "V_p": 81.2,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 113,
+    "theta_b4_principal": 23.1
+   },
+   "expect": {
+    "theta_entrant_principal": 32.2,
+    "theta_entrant_secondaire": 23.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -859.36396
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 4.3,
+    "V_p": 40.6,
+    "z_p_ch": 1,
+    "z_inj_ch": 3,
+    "V_z_min": 100,
+    "theta_b4_principal": 30.6
+   },
+   "expect": {
+    "theta_entrant_principal": 4.3,
+    "theta_entrant_secondaire": 30.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1241.82814
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 37,
+    "V_p": 0,
+    "z_p_ch": 4,
+    "z_inj_ch": 3,
+    "V_z_min": 77,
+    "theta_b4_principal": 32.6
+   },
+   "expect": {
+    "theta_entrant_principal": 37,
+    "theta_entrant_secondaire": 32.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 12.4,
+    "V_p": 0,
+    "z_p_ch": 2,
+    "z_inj_ch": 3,
+    "V_z_min": 72,
+    "theta_b4_principal": 14.5
+   },
+   "expect": {
+    "theta_entrant_principal": 12.4,
+    "theta_entrant_secondaire": 14.5,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 26.4,
+    "V_p": 56.9,
+    "z_p_ch": 4,
+    "z_inj_ch": 3,
+    "V_z_min": 106,
+    "theta_b4_principal": 6
+   },
+   "expect": {
+    "theta_entrant_principal": 26.4,
+    "theta_entrant_secondaire": 6,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -1349.96388
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 41.4,
+    "V_p": 183,
+    "z_p_ch": 1,
+    "z_inj_ch": 4,
+    "V_z_min": 188,
+    "theta_b4_principal": 5.8
+   },
+   "expect": {
+    "theta_entrant_principal": 41.4,
+    "theta_entrant_secondaire": 5.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -7576.7124
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 24.9,
+    "V_p": 93.9,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 117,
+    "theta_b4_principal": 37.4
+   },
+   "expect": {
+    "theta_entrant_principal": 24.9,
+    "theta_entrant_secondaire": 37.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1365.07125
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 35.9,
+    "V_p": 0,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 16,
+    "theta_b4_principal": 34.4
+   },
+   "expect": {
+    "theta_entrant_principal": 35.9,
+    "theta_entrant_secondaire": 34.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 40,
+    "V_p": 164.4,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 189,
+    "theta_b4_principal": 66.4
+   },
+   "expect": {
+    "theta_entrant_principal": 40,
+    "theta_entrant_secondaire": 66.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 5047.60608
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 10.8,
+    "V_p": 18.2,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 175,
+    "theta_b4_principal": 27.1
+   },
+   "expect": {
+    "theta_entrant_principal": 10.8,
+    "theta_entrant_secondaire": 27.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 345.01558
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 21.8,
+    "V_p": 0,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 128,
+    "theta_b4_principal": 59.2
+   },
+   "expect": {
+    "theta_entrant_principal": 21.8,
+    "theta_entrant_secondaire": 59.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 20.4,
+    "V_p": 8.1,
+    "z_p_ch": 3,
+    "z_inj_ch": 4,
+    "V_z_min": 15,
+    "theta_b4_principal": 22.1
+   },
+   "expect": {
+    "theta_entrant_principal": 20.4,
+    "theta_entrant_secondaire": 22.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 16.01451
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 42,
+    "V_p": 8.5,
+    "z_p_ch": 1,
+    "z_inj_ch": 3,
+    "V_z_min": 128,
+    "theta_b4_principal": 49.6
+   },
+   "expect": {
+    "theta_entrant_principal": 42,
+    "theta_entrant_secondaire": 49.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 75.1298
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 31.6,
+    "V_p": 73.8,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 112,
+    "theta_b4_principal": 49.6
+   },
+   "expect": {
+    "theta_entrant_principal": 31.6,
+    "theta_entrant_secondaire": 49.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1544.9292
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 23.4,
+    "V_p": 0,
+    "z_p_ch": 2,
+    "z_inj_ch": 1,
+    "V_z_min": 69,
+    "theta_b4_principal": 19
+   },
+   "expect": {
+    "theta_entrant_principal": 23.4,
+    "theta_entrant_secondaire": 19,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 37.9,
+    "V_p": 59.5,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 142,
+    "theta_b4_principal": 59.5
+   },
+   "expect": {
+    "theta_entrant_principal": 37.9,
+    "theta_entrant_secondaire": 59.5,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1494.6876
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 10,
+    "V_p": 0,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 20,
+    "theta_b4_principal": 71
+   },
+   "expect": {
+    "theta_entrant_principal": 10,
+    "theta_entrant_secondaire": 71,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 4.6,
+    "V_p": 5.7,
+    "z_p_ch": 2,
+    "z_inj_ch": 4,
+    "V_z_min": 145,
+    "theta_b4_principal": 21.8
+   },
+   "expect": {
+    "theta_entrant_principal": 4.6,
+    "theta_entrant_secondaire": 21.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 2,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 114.02052
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 34.5,
+    "V_p": 24.9,
+    "z_p_ch": 4,
+    "z_inj_ch": 3,
+    "V_z_min": 67,
+    "theta_b4_principal": 13.9
+   },
+   "expect": {
+    "theta_entrant_principal": 34.5,
+    "theta_entrant_secondaire": 13.9,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -596.54922
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 36.5,
+    "V_p": 33.8,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 34,
+    "theta_b4_principal": 13.7
+   },
+   "expect": {
+    "theta_entrant_principal": 36.5,
+    "theta_entrant_secondaire": 13.7,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -896.25432
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 24.8,
+    "V_p": 64.4,
+    "z_p_ch": 1,
+    "z_inj_ch": 4,
+    "V_z_min": 124,
+    "theta_b4_principal": 25.9
+   },
+   "expect": {
+    "theta_entrant_principal": 24.8,
+    "theta_entrant_secondaire": 25.9,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 82.38692
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 23.2,
+    "V_p": 29.6,
+    "z_p_ch": 2,
+    "z_inj_ch": 4,
+    "V_z_min": 145,
+    "theta_b4_principal": 66.2
+   },
+   "expect": {
+    "theta_entrant_principal": 23.2,
+    "theta_entrant_secondaire": 66.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1480.2664
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 18.3,
+    "V_p": 0,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 115,
+    "theta_b4_principal": 43.5
+   },
+   "expect": {
+    "theta_entrant_principal": 18.3,
+    "theta_entrant_secondaire": 43.5,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 23,
+    "V_p": 63.8,
+    "z_p_ch": 2,
+    "z_inj_ch": 1,
+    "V_z_min": 121,
+    "theta_b4_principal": 13.2
+   },
+   "expect": {
+    "theta_entrant_principal": 23,
+    "theta_entrant_secondaire": 13.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -727.15412
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 35.1,
+    "V_p": 0,
+    "z_p_ch": 3,
+    "z_inj_ch": 2,
+    "V_z_min": 75,
+    "theta_b4_principal": 33.1
+   },
+   "expect": {
+    "theta_entrant_principal": 35.1,
+    "theta_entrant_secondaire": 33.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 15.8,
+    "V_p": 0,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 110,
+    "theta_b4_principal": 29
+   },
+   "expect": {
+    "theta_entrant_principal": 15.8,
+    "theta_entrant_secondaire": 29,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 11,
+    "V_p": 0,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 183,
+    "theta_b4_principal": 77.9
+   },
+   "expect": {
+    "theta_entrant_principal": 11,
+    "theta_entrant_secondaire": 77.9,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 34.9,
+    "V_p": 9.7,
+    "z_p_ch": 3,
+    "z_inj_ch": 4,
+    "V_z_min": 32,
+    "theta_b4_principal": 64.3
+   },
+   "expect": {
+    "theta_entrant_principal": 34.9,
+    "theta_entrant_secondaire": 64.3,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 331.66434
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 43.1,
+    "V_p": 6.7,
+    "z_p_ch": 1,
+    "z_inj_ch": 3,
+    "V_z_min": 46,
+    "theta_b4_principal": 29.4
+   },
+   "expect": {
+    "theta_entrant_principal": 43.1,
+    "theta_entrant_secondaire": 29.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 3,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -106.75177
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 33.1,
+    "V_p": 41.8,
+    "z_p_ch": 4,
+    "z_inj_ch": 2,
+    "V_z_min": 77,
+    "theta_b4_principal": 76.4
+   },
+   "expect": {
+    "theta_entrant_principal": 33.1,
+    "theta_entrant_secondaire": 76.4,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2104.96022
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 28.1,
+    "V_p": 70.9,
+    "z_p_ch": 4,
+    "z_inj_ch": 2,
+    "V_z_min": 116,
+    "theta_b4_principal": 53.1
+   },
+   "expect": {
+    "theta_entrant_principal": 28.1,
+    "theta_entrant_secondaire": 53.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2061.4175
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 39.9,
+    "V_p": 25.5,
+    "z_p_ch": 1,
+    "z_inj_ch": 1,
+    "V_z_min": 38,
+    "theta_b4_principal": 17
+   },
+   "expect": {
+    "theta_entrant_principal": 39.9,
+    "theta_entrant_secondaire": 17,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -679.13385
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 16.4,
+    "V_p": 9,
+    "z_p_ch": 2,
+    "z_inj_ch": 2,
+    "V_z_min": 20,
+    "theta_b4_principal": 32.8
+   },
+   "expect": {
+    "theta_entrant_principal": 16.4,
+    "theta_entrant_secondaire": 32.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 171.6588
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 33.2,
+    "V_p": 0,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 45,
+    "theta_b4_principal": 18.6
+   },
+   "expect": {
+    "theta_entrant_principal": 33.2,
+    "theta_entrant_secondaire": 18.6,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 35.1,
+    "V_p": 47.3,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 165,
+    "theta_b4_principal": 10
+   },
+   "expect": {
+    "theta_entrant_principal": 35.1,
+    "theta_entrant_secondaire": 10,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -1380.74849
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 30.3,
+    "V_p": 28.9,
+    "z_p_ch": 1,
+    "z_inj_ch": 2,
+    "V_z_min": 44,
+    "theta_b4_principal": 61.2
+   },
+   "expect": {
+    "theta_entrant_principal": 30.3,
+    "theta_entrant_secondaire": 61.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1038.57063
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 42.1,
+    "V_p": 0,
+    "z_p_ch": 1,
+    "z_inj_ch": 4,
+    "V_z_min": 25,
+    "theta_b4_principal": 48
+   },
+   "expect": {
+    "theta_entrant_principal": 42.1,
+    "theta_entrant_secondaire": 48,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 1,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 4.1,
+    "V_p": 28.7,
+    "z_p_ch": 4,
+    "z_inj_ch": 2,
+    "V_z_min": 50,
+    "theta_b4_principal": 36.2
+   },
+   "expect": {
+    "theta_entrant_principal": 4.1,
+    "theta_entrant_secondaire": 36.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 1071.43701
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 16.2,
+    "V_p": 77.6,
+    "z_p_ch": 2,
+    "z_inj_ch": 3,
+    "V_z_min": 165,
+    "theta_b4_principal": 76
+   },
+   "expect": {
+    "theta_entrant_principal": 16.2,
+    "theta_entrant_secondaire": 76,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 5396.87824
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 29.2,
+    "V_p": 72.7,
+    "z_p_ch": 3,
+    "z_inj_ch": 1,
+    "V_z_min": 85,
+    "theta_b4_principal": 54.1
+   },
+   "expect": {
+    "theta_entrant_principal": 29.2,
+    "theta_entrant_secondaire": 54.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 2105.29749
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 14.8,
+    "V_p": 0,
+    "z_p_ch": 3,
+    "z_inj_ch": 4,
+    "V_z_min": 78,
+    "theta_b4_principal": 40.8
+   },
+   "expect": {
+    "theta_entrant_principal": 14.8,
+    "theta_entrant_secondaire": 40.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 4,
+    "z_p_secondaire": 3,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "service": "heating",
+    "theta_entrant": 23.1,
+    "V_p": 40.4,
+    "z_p_ch": 4,
+    "z_inj_ch": 2,
+    "V_z_min": 46,
+    "theta_b4_principal": 6.2
+   },
+   "expect": {
+    "theta_entrant_principal": 23.1,
+    "theta_entrant_secondaire": 6.2,
+    "z_p_principal": 4,
+    "z_inj_principal": 2,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -794.04988
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 41.4,
+    "V_p": 52.2,
+    "z_p_ch": 2,
+    "z_inj_ch": 1,
+    "V_z_min": 107,
+    "theta_b4_principal": 34.8
+   },
+   "expect": {
+    "theta_entrant_principal": 41.4,
+    "theta_entrant_secondaire": 34.8,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": -400.67676
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 44,
+    "V_p": 141,
+    "z_p_ch": 4,
+    "z_inj_ch": 3,
+    "V_z_min": 162,
+    "theta_b4_principal": 67.1
+   },
+   "expect": {
+    "theta_entrant_principal": 44,
+    "theta_entrant_secondaire": 67.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 3788.0073
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "service": "hot-water",
+    "theta_entrant": 8.4,
+    "V_p": 14.8,
+    "z_p_ch": 4,
+    "z_inj_ch": 1,
+    "V_z_min": 93,
+    "theta_b4_principal": 22.1
+   },
+   "expect": {
+    "theta_entrant_principal": 8.4,
+    "theta_entrant_secondaire": 22.1,
+    "z_p_principal": 4,
+    "z_inj_principal": 1,
+    "z_p_secondaire": 4,
+    "z_inj_secondaire": 1,
+    "Q_transfert": 235.80988
+   },
+   "intermediate": {}
+  }
+ ]
+}

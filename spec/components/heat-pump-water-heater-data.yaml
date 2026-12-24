@@ -1,0 +1,352 @@
+id: heat-pump-water-heater-data
+title: Data of a heat pump water heater, from its test to the calculation
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.22.3.5, with 9.22.2 and p. 1281
+  sheet: 9.22 PR1_IdCET_Saisie des chauffe-eau thermodynamiques à compression électrique
+summary: >
+  A heat pump water heater is a tank with a small heat pump. A laboratory tests the whole, but the method calculates tank and heat pump apart. An official tool, IdCET, therefore looks for the three numbers with which the method repeats the test:
+  the heat loss of the tank, the COP of the heat pump at one pair of temperatures, and the electric power it takes there. This component takes those three numbers and turns them into the inputs of the calculation of a year.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per water heater, before the first hour of the year, for an electric machine on outdoor, indoor or extracted air. Its inputs are the results of IdCET and four facts about the test. The outputs have the names of the inputs that they feed.
+  heat-pump-performance-table takes Sys_Thermo, Statut_donnees, M_aval, M_amont and the lists Performance, COR and Pabs, with the same theta_aval. Enter 0 there for Val_COP and Val_Pabs, and any word for Statut_val_pivot: they have no effect.
+  heat-pump-part-load-data takes Statut_taux, Taux and Fonc_compr, with hot-water as usage, no as several_uses, declared as Statut_fonct_part, and Pabs_pivot of heat-pump-performance-table as Pabs_pivot_usage. Its other inputs have no effect: enter default for Statut_fonct_continu, and 1 for LRcontmin and Ccp.
+  tank-losses takes V_tot, UA_S and Statut_UA. tank-thermostat takes Statut_dtheta and dtheta_base. heat-pump-air-source takes air, and so does heat-pump-in-an-hour. exchanger-of-a-tank-heater takes V_tot, with unknown as origine_UA_hx.
+  Not given here, because the pages do not: the hours of heating and the zone of the sensor, for tank-thermostat, and the limits of the heat pump, for heat-pump-in-an-hour. Enter those of the product. For the highest temperature of the tank and the height of the exchanger see the reading highest-temperature-and-height, and for the setpoint setpoint-of-the-test.
+  The search for the three numbers is in water-heater-test-setup, -draws, -hour and -match. Left out: a machine on water (Eq. 2259, p. 1288, is in water-heater-test-setup).
+
+indexes:
+  row: 'rows of the table of performances, one for each downstream temperature'
+
+constants:
+  Taux_sans_aux: { unit: '1', value: '0.02', eq: '2250', page: 1287, meaning: 'share at rest if the test did not count the auxiliaries. The names of these numbers are ours' }
+  Taux_avec_aux: { unit: '1', value: '0', eq: '2251', page: 1287, meaning: the same if the test did count them }
+  dtheta_conv: { unit: K, value: '2', eq: '2262', page: 1289, meaning: hysteresis of the thermostat }
+
+inputs:
+  Type_source_chaleur: { unit: choice, one_of: [outdoor-inside, outdoor-outside, indoor, extract], meaning: 'where the machine takes its heat (Table 304, p. 1270): from outdoor air, with the machine inside the house (0) or outside (1), from indoor air (2) or from extracted air (3). The place of the machine changes no result here' }
+  Statut_essai: { unit: choice, one_of: [certified, justified], meaning: 'proof of the test results: certified by an accredited body, or justified by a test in an accredited laboratory (pp. 1287 and 1288). The name is ours. See the readings test-without-proof and results-with-different-proof' }
+  Is_aux: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether the test counted the auxiliaries of the heat pump, such as its electronics (Table 304, p. 1270): 0 no, 1 yes' }
+  V_tot_IdCET: { unit: L, meaning: 'volume of the tank' }
+  UA_S_IdCET: { unit: W/K, meaning: 'loss coefficient of the whole tank that IdCET finds, printed UAS,util. The name is ours. See the reading who-corrects-a-justified-value. For extracted air see also flow-of-the-extracted-air, for this input and the next two' }
+  Val_COP_pivot: { unit: '1', meaning: 'COP at the pivot that IdCET finds' }
+  Val_Pabs_pivot: { unit: kW, meaning: 'electric power absorbed at the pivot that IdCET finds. Table 304 (p. 1271) gives kW, while the test gives W (p. 1270)' }
+  theta_aval: { unit: choice, per: row, one_of: ['5', '15', '25', '35', '45', '55', '65'], meaning: 'downstream temperature of the row in °C (p. 1281). Give all seven, in the order that heat-pump-performance-table gets' }
+
+tables:
+  rang_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: table without a number
+    page: 1281
+    meaning: 'printed priorité. 1 is the row of the pivot. Used only to check the list'
+    values: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+  j_pivot:
+    unit: '1'
+    by: [Type_source_chaleur]
+    table: '177, 180 and 183, with the text on p. 1281'
+    page: '782, 784, 786, 1281'
+    meaning: 'column of the pivot in the table of performances. The source of the test is at 7 °C for outdoor air, 15 °C for indoor air or 20 °C for extracted air'
+    values: { outdoor-inside: '3', outdoor-outside: '3', indoor: '3', extract: '4' }
+
+equations:
+  Sys_Thermo: { unit: choice, one_of: [dhw-outdoor, dhw-extract, dhw-ambient], eq: '2256, 2257, 2258', page: 1288, is: "'dhw-extract' if Type_source_chaleur == 'extract' else ('dhw-ambient' if Type_source_chaleur == 'indoor' else 'dhw-outdoor')", meaning: 'type of machine, printed Syst_Thermo_ECS: 1 outdoor, 2 extracted and 3 ambient air' }
+  air: { unit: choice, one_of: [outdoor, unheated-space, extract], eq: '2256, 2257, 2258', page: 1288, is: "'extract' if Type_source_chaleur == 'extract' else ('unheated-space' if Type_source_chaleur == 'indoor' else 'outdoor')", meaning: 'where the air comes from, printed idamont-air-type: 1, 2 or 3. The same equations set the number of the fluid, Idfluide_amont, to 2 for air. Pages 782, 784 and 786 print 1 for air there. No calculation uses that number. See the reading indoor-air' }
+  Statut_donnees: { unit: choice, one_of: [measured, none], eq: '2252, 2254', page: '1287, 1288', is: "'measured'", meaning: 'measured values exist. See the reading words-of-the-status' }
+  M_aval: { unit: '1', basis: 'Table 304, p. 1271, gives only the pivot for the two tables', is: '1', meaning: number of rows for which values are entered }
+  M_amont: { unit: '1', basis: 'The same', is: '1', meaning: number of columns for which values are entered }
+  colonne_pivot: { unit: '1', basis: 'The text on p. 1281', is: 'j_pivot[Type_source_chaleur]', meaning: 'column of the pivot. The name is ours' }
+  Performance_1: { unit: '1', per: row, basis: "The place of the pivot, p. 1281. The names of the cells are those of heat-pump-performance-table", is: "Val_COP_pivot if theta_aval == '45' and colonne_pivot == 1 else 0", meaning: 'COP to enter in this row and column 1, printed {ValECS}. 0 for an empty cell' }
+  Performance_2: { unit: '1', per: row, basis: The same, is: "Val_COP_pivot if theta_aval == '45' and colonne_pivot == 2 else 0", meaning: 'the same for column 2' }
+  Performance_3: { unit: '1', per: row, basis: The same, is: "Val_COP_pivot if theta_aval == '45' and colonne_pivot == 3 else 0", meaning: 'the same for column 3' }
+  Performance_4: { unit: '1', per: row, basis: The same, is: "Val_COP_pivot if theta_aval == '45' and colonne_pivot == 4 else 0", meaning: 'the same for column 4' }
+  Performance_5: { unit: '1', per: row, basis: The same, is: "Val_COP_pivot if theta_aval == '45' and colonne_pivot == 5 else 0", meaning: 'the same for column 5' }
+  Performance_6: { unit: '1', per: row, basis: The same, is: "Val_COP_pivot if theta_aval == '45' and colonne_pivot == 6 else 0", meaning: 'the same for column 6' }
+  COR_1: { unit: choice, one_of: [none, certified, justified], per: row, eq: '2252, 2254', page: '1287, 1288', is: "Statut_essai if theta_aval == '45' and colonne_pivot == 1 else 'none'", meaning: 'status of that COP: none for an empty cell. See the reading words-of-the-status' }
+  COR_2: { unit: choice, one_of: [none, certified, justified], per: row, eq: '2252, 2254', page: '1287, 1288', is: "Statut_essai if theta_aval == '45' and colonne_pivot == 2 else 'none'", meaning: 'the same for column 2' }
+  COR_3: { unit: choice, one_of: [none, certified, justified], per: row, eq: '2252, 2254', page: '1287, 1288', is: "Statut_essai if theta_aval == '45' and colonne_pivot == 3 else 'none'", meaning: 'the same for column 3' }
+  COR_4: { unit: choice, one_of: [none, certified, justified], per: row, eq: '2252, 2254', page: '1287, 1288', is: "Statut_essai if theta_aval == '45' and colonne_pivot == 4 else 'none'", meaning: 'the same for column 4' }
+  COR_5: { unit: choice, one_of: [none, certified, justified], per: row, eq: '2252, 2254', page: '1287, 1288', is: "Statut_essai if theta_aval == '45' and colonne_pivot == 5 else 'none'", meaning: 'the same for column 5' }
+  COR_6: { unit: choice, one_of: [none, certified, justified], per: row, eq: '2252, 2254', page: '1287, 1288', is: "Statut_essai if theta_aval == '45' and colonne_pivot == 6 else 'none'", meaning: 'the same for column 6' }
+  Pabs_1: { unit: kW, per: row, basis: "The place of the pivot, p. 1281", is: "Val_Pabs_pivot if theta_aval == '45' and colonne_pivot == 1 else 0 * Val_Pabs_pivot", meaning: 'power absorbed to enter in the same cell, printed {ValPabs}. 0 for an empty cell' }
+  Pabs_2: { unit: kW, per: row, basis: The same, is: "Val_Pabs_pivot if theta_aval == '45' and colonne_pivot == 2 else 0 * Val_Pabs_pivot", meaning: 'the same for column 2' }
+  Pabs_3: { unit: kW, per: row, basis: The same, is: "Val_Pabs_pivot if theta_aval == '45' and colonne_pivot == 3 else 0 * Val_Pabs_pivot", meaning: 'the same for column 3' }
+  Pabs_4: { unit: kW, per: row, basis: The same, is: "Val_Pabs_pivot if theta_aval == '45' and colonne_pivot == 4 else 0 * Val_Pabs_pivot", meaning: 'the same for column 4' }
+  Pabs_5: { unit: kW, per: row, basis: The same, is: "Val_Pabs_pivot if theta_aval == '45' and colonne_pivot == 5 else 0 * Val_Pabs_pivot", meaning: 'the same for column 5' }
+  Pabs_6: { unit: kW, per: row, basis: The same, is: "Val_Pabs_pivot if theta_aval == '45' and colonne_pivot == 6 else 0 * Val_Pabs_pivot", meaning: 'the same for column 6' }
+  Taux: { unit: '1', eq: '2250, 2251', page: 1287, is: "Taux_avec_aux if Is_aux == 'yes' else Taux_sans_aux", meaning: 'power at rest divided by the power absorbed at the pivot. With 0 the machine uses nothing at rest during the year, because the test already contains it' }
+  Statut_taux: { unit: choice, one_of: [certified, justified, default], eq: '2253, 2255', page: '1287, 1288', is: "Statut_essai if Is_aux == 'yes' else 'default'", meaning: 'status of Taux: 0 certified, 1 justified or 2 default. With default, heat-pump-part-load-data uses its own value, which is 0.02 too (Eq. 1278, p. 808)' }
+  UA_S: { unit: W/K, basis: 'IdCET gives the loss coefficient of the tank (pp. 1269 and 1287)', is: UA_S_IdCET, meaning: 'loss coefficient of the tank to enter in tank-losses' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, default], eq: '2252, 2254', page: '1287, 1288', is: Statut_essai, meaning: 'its status, printed Statut_donnée_UA: 0 certified or 1 justified' }
+  Fonc_compr: { unit: choice, one_of: [continuous, on-off], eq: '2260', page: 1288, is: "'on-off'", meaning: 'the compressor counts as one that only goes on and off (2), also if it can slow down' }
+  V_tot: { unit: L, eq: '2261', page: 1288, is: V_tot_IdCET, meaning: volume of the tank }
+  dtheta_base: { unit: K, eq: '2262', page: '1288, 1289', is: dtheta_conv, meaning: hysteresis of the thermostat }
+  Statut_dtheta: { unit: choice, one_of: [entered, default], eq: '2262', page: 1288, is: "'default'", meaning: 'the page calls the 2 °C the default value, as p. 1110 does' }
+
+outputs: [Sys_Thermo, air, Statut_donnees, M_aval, M_amont, Performance_1, Performance_2, Performance_3, Performance_4, Performance_5, Performance_6, COR_1, COR_2, COR_3, COR_4, COR_5, COR_6, Pabs_1, Pabs_2, Pabs_3, Pabs_4, Pabs_5, Pabs_6, Taux, Statut_taux, UA_S, Statut_UA, Fonc_compr, V_tot, dtheta_base, Statut_dtheta]
+
+readings:
+  who-corrects-a-justified-value:
+    kind: wording
+    question: Does the tool already contain the corrections for a justified value, or does the calculation of the year make them?
+    where: The note on p. 1288, with the name UAS,util
+    options:
+      the-year:
+        says: The calculation of the year. Enter the numbers as the tool gives them. The year then takes 0.9 times the COP and 1.1 times the loss of the tank.
+      the-tool:
+        says: The tool, as the name UAS,util suggests, which is the name of the corrected value on p. 1091. Enter the loss of the tank as certified.
+        sets:
+          Statut_UA: "'certified' if Statut_essai == 'justified' else Statut_essai"
+    chosen: the-year
+    because: >
+      The note says that the reduction of justified values is made in the calculation, and Eq. 2254 gives such a value the status 1. In the tool itself the loss counts as certified (Eq. 2234, p. 1279), so there the name with util and the plain name stand for the same number.
+    status: The text itself settles it.
+  words-of-the-status:
+    kind: wording
+    question: Equation 2252 sets Statut_donnees to “certified”, but Table 304 only allows the numbers 1 and 2. What is meant?
+    where: Eqs. 2252 and 2254, pp. 1287–1288, with Table 304, p. 1271, and Table 143, p. 750
+    options:
+      measured-with-a-status-for-the-cell:
+        says: Statut_donnees is 1, measured, in both cases. The word certified or justified goes to the pivot in the table COR.
+      number-of-the-same-order:
+        says: Certified is 1 and justified is 2. Then 2 would mean that no measured value exists, and a justified test would count for nothing. Not calculated here.
+        effect: not-calculated
+    chosen: measured-with-a-status-for-the-cell
+    because: >
+      Table 304 describes 1 as certified or measured values, and lists a table of corrections for justified ones, which no equation of the sheet fills. Table 143 has the same two levels, with 1 certified and 2 justified in COR.
+      FAQ RE2020 036 of the ministry (last changed on 9 September 2025) lets all tests that follow the standard be used. With the other option a justified test would count for nothing.
+    status: The text itself settles it. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) is evidence for it, not an answer.
+  test-without-proof:
+    kind: gap
+    question: What if the test results are only declared by the maker, or there are none?
+    where: p. 1270 and pp. 1287–1288
+    options:
+      not-this-way:
+        says: Sheet 9.22 has no status for them, so this component refuses them. Use the general rules, with a declared COP or the default in heat-pump-performance-table, and the default loss in tank-losses.
+      declared-pivot:
+        says: Use IdCET all the same, and give its COP the status declared. The COP is then reduced by a fifth and capped. Not calculated here.
+        effect: not-calculated
+    chosen: not-this-way
+    because: >
+      The pages describe two cases only, certified and justified, and p. 1270 speaks of certified results alone. Page 1455 allows a declared pivot from IdCET, but for one named product. An absorbed power has no default (p. 758), so without any data the calculation cannot be made.
+      FAQ RE2020 036 of the ministry (last changed on 9 September 2025) is wider than p. 1270. It says that « tous les résultats issus des essais conformes NF EN 16147 peuvent être utilisés », not only certified ones. Both stand. That fits the justified tests of p. 1288, but it does not say what to do with results that are only declared.
+    status: No official answer known on declared results. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) differs from p. 1270 on certified tests, and both stand.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: declared-pivot
+      against: 'For one named product, p. 1455 allows a declared efficiency that comes from the same tool. No page says what to do with results that are only declared for other products.'
+  pivot-of-indoor-air:
+    kind: contradiction
+    question: Does the pivot of a machine on indoor air stand at 15 or at 20 °C?
+    where: Eq. 2226, p. 1275, and p. 1281, against the sentence below Figure 128, p. 786
+    options:
+      at-15:
+        says: At 15 °C, in column 3.
+      at-20:
+        says: At 20 °C, in column 4. heat-pump-performance-table then refuses the table.
+        sets:
+          colonne_pivot: "4 if Type_source_chaleur == 'indoor' else j_pivot[Type_source_chaleur]"
+    chosen: at-15
+    because: >
+      Equation 2226 sets the room of this test at 15 °C, and p. 1281 gives the three temperatures of the tests as 7, 15 and 20 °C and says that the column of the pivot is used. Table 183 (p. 786) also starts from 15. Only one sentence on p. 786 says 20.
+      This agrees with the reading pivot-of-ambient-air of heat-pump-performance-table.
+    status: No official answer known.
+  indoor-air:
+    kind: gap
+    question: What is the source of a water heater that takes air from a heated room?
+    where: Table 304, pp. 1270 and 1272, with Eq. 2257, p. 1288
+    options:
+      as-an-unheated-space:
+        says: The same as for any indoor air, the air of an unheated space. The machine must then stand in such a space.
+      other-rule-needed:
+        says: The air of the room. No page gives a rule for it. Not calculated here.
+        effect: not-calculated
+    chosen: as-an-unheated-space
+    because: >
+      The test calls the source indoor air, Eq. 2257 calls it ambient air, and the number that it sets means the air of a volume that is not heated (p. 1272). The pages have no other kind. So a machine in a heated room is not covered. See the reading air-of-a-heated-room of heat-pump-air-source. For a machine in a garage or a cellar the question does not arise.
+    status: No official answer known.
+  flow-of-the-extracted-air:
+    kind: gap
+    question: The results for extracted air depend on the flow of air in the test. Which flow counts?
+    where: pp. 1454–1455. Sheet 9.22 itself is silent
+    options:
+      mean-flow-of-the-project:
+        says: The mean flow of the project. Interpolate UA, COP and power in a straight line between the tests at the two flows around it, and pass the results.
+      nearest-test-outside-the-range:
+        says: The mean flow of the project, but outside the tested flows the results of the nearest test.
+        effect: elsewhere
+        in: caller
+      one-test:
+        says: That of the test. Pass its results for every flow.
+        effect: elsewhere
+        in: caller
+    chosen: mean-flow-of-the-project
+    because: >
+      Pages 1454 and 1455 quote this rule from an official guide on heat pump water heaters on extracted air. The guide asks for tests at least at the smallest and the largest flow. The quotation stands in the chapter on one named product, and sheet 9.22 does not mention it. They speak only of a flow between two tests. Outside the tested flows they give no rule, and we give none. The input decides, so no formula changes.
+    status: No official answer known.
+  power-of-a-justified-test:
+    kind: wording
+    question: Is the power absorbed corrected too, if the test is only justified?
+    where: Eq. 2254, pp. 1287–1288, and the note on p. 1288
+    options:
+      not-corrected:
+        says: No. Only the COP and the loss of the tank are.
+      corrected:
+        says: Yes, like the COP. Not calculated here, because no page gives a factor.
+        effect: not-calculated
+    chosen: not-corrected
+    because: Equation 2254 gives COP and power one status together, but the general rules never correct a power absorbed (p. 758). heat-pump-performance-table does the same.
+    status: The text itself settles it.
+  results-with-different-proof:
+    kind: gap
+    question: Which status holds if some of the test results are certified and others only justified?
+    where: The conditions of Eqs. 2252 and 2254, p. 1287
+    options:
+      weakest:
+        says: Justified for all. Enter justified.
+      not-covered:
+        says: The sheet has no such case. Refuse the data.
+        effect: elsewhere
+        in: caller
+    chosen: weakest
+    because: >
+      Each condition names the four results together, and the three numbers of the tool depend on all of them, so none can have a better proof than the weakest result. The page does not name this case. The input decides, so no formula changes.
+    status: No official answer known.
+  share-at-rest-on-top-of-the-test:
+    kind: gap
+    question: If the test left out the auxiliaries, is their electricity added to the power absorbed?
+    where: Eq. 2250, p. 1287
+    options:
+      only-the-share-at-rest:
+        says: No. The year gets a share at rest of 0.02 and the power as the tool finds it. The general rules count the power at rest as a part of that power while the machine works.
+      raise-the-power-too:
+        says: Yes. Multiply the power at the pivot by 1.02 and divide the COP by 1.02 before you enter them.
+        effect: elsewhere
+        in: caller
+    chosen: only-the-share-at-rest
+    because: The page changes only Taux. Against it, a power measured without auxiliaries cannot contain them, so in hours of work they are not counted. That is at most about 2 % of the electricity of such an hour. The input decides, so no formula changes.
+    status: No official answer known.
+  fans-and-ducts-in-the-year:
+    kind: gap
+    question: The tool takes 0 for the fans of the air ducts. Does that also hold in the year?
+    where: The last sentence of p. 1281, with p. 912
+    options:
+      general-rules:
+        says: No. A machine with ducts has the electricity of heat-pump-air-source-fans on top.
+      nothing:
+        says: Yes, the test already contains it.
+        effect: elsewhere
+        in: caller
+    chosen: general-rules
+    because: >
+      Page 1281 describes the tool, and the list for the year (pp. 1287 to 1289) does not mention these fans. Page 912 says that a test contains all fans of a machine without ducts, but only a part of them for a machine with ducts. The caller decides, so no formula changes. The question does not arise for a machine without ducts.
+    status: No official answer known.
+  setpoint-of-the-test:
+    kind: contradiction
+    question: In the test the tank is held at the measured temperature of the hot water. Does that also hold in the year?
+    where: Eq. 2233, p. 1279, against Eq. 1948, p. 1156
+    options:
+      fixed-in-the-year:
+        says: No. In the year the setpoint is 55 °C, as in tank-thermostat.
+      as-tested:
+        says: Yes, the setpoint is that of the test. Not calculated here, because tank-thermostat has no such input.
+        effect: not-calculated
+    chosen: fixed-in-the-year
+    because: >
+      Equation 2233 belongs to the conditions of the tool, which differ from those of the year (p. 1275), and the list of what goes to the year (pp. 1287 to 1289) has no setpoint. Page 1156 fixes 55 °C for every tank for hot water only and says that it cannot be changed.
+    status: The text itself settles it.
+  highest-temperature-and-height:
+    kind: gap
+    question: The tool takes 90 °C as highest temperature of the tank and 0 as height of the exchanger. Do they also hold in the year?
+    where: The table on p. 1280, against the list on pp. 1287–1289 and Table 281, p. 1088
+    options:
+      from-the-product:
+        says: No. Enter those of the product, as for every tank.
+      as-in-the-tool:
+        says: Yes. Pass 90 °C as theta_max and 0 as hrel_ech.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-product
+    because: >
+      The table on p. 1280 is a list for the tool, and the list for the year does not repeat these two. Table 281 has no conventional value for them. Against it, the three numbers of the tool only repeat the test with a height of 0. With another height the heat pump meets warmer water than in the tool. The highest temperature has no effect with a setpoint of 55 °C, as long as it is above that.
+      The input decides, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-in-the-tool
+      against: 'The table on p. 1280 sets 90 °C and a height of 0 in the tool. Its three results repeat the test only with that height, because with another height the heat pump meets warmer water.'
+  electric-element-in-the-tank:
+    kind: gap
+    question: What of an electric element inside the water heater, which the test keeps off?
+    where: p. 1270 and Table 304, p. 1271
+    options:
+      described-apart:
+        says: Describe it as a backup of the tank, with the components for a tank with a backup. The three numbers of the tool do not change.
+      left-out:
+        says: Leave it out, because Table 304 gives 0, a tank without backup, as the conventional type.
+        effect: elsewhere
+        in: caller
+    chosen: described-apart
+    because: >
+      The test must run without the backup (p. 1270), so its results say nothing about the element. Pages 1110 and 1111 describe such a heater with an electric backup in the tank and calculate it in the year, and Table 291 (p. 1155) names it among the systems with an integrated backup. The type 0 is also imposed inside the tool (p. 1278), but the list for the year (pp. 1287 to 1289) does not contain it. Against it, Table 304 places it among the data for the year. The caller decides, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: left-out
+      against: 'Table 304 (p. 1271) gives a tank without backup as the conventional type, and places this among the data for the calculation of the year.'
+
+domain:
+  - { require: count(row) == 7, because: 'the table has seven rows (p. 1281)' }
+  - { require: 'sum_over(row, 2 ** rang_aval[theta_aval]) == 254', because: 'each row is there once. Seven powers of 2 from 2 to 128 add up to 254 only if all differ' }
+  - { require: V_tot_IdCET > 0, because: 'range of Table 304, p. 1270' }
+  - { require: UA_S_IdCET > 0, because: 'the tool rejects a negative value and one with which the heat pump does not complete a cycle to make up for losses (p. 1286), as with 0' }
+  - { require: Val_COP_pivot > 0 and Val_Pabs_pivot > 0, because: 'the tool rejects a negative value and a heat pump that does not warm the tank within 48 hours (p. 1286), as with 0' }
+
+properties:
+  - name: the COP stands in one cell of the table only
+    zero: >
+      sum_over(row, Performance_1) + sum_over(row, Performance_2) + sum_over(row, Performance_3) + sum_over(row, Performance_4) + sum_over(row, Performance_5) + sum_over(row, Performance_6) - Val_COP_pivot
+  - name: the power stands in one cell of the table only
+    zero: >
+      sum_over(row, Pabs_1) + sum_over(row, Pabs_2) + sum_over(row, Pabs_3) + sum_over(row, Pabs_4) + sum_over(row, Pabs_5) + sum_over(row, Pabs_6) - Val_Pabs_pivot
+  - name: a cell has a COP, a power and a status, or none of them
+    per: row
+    true: >
+      (Performance_3 > 0) == (COR_3 != 'none') and (Pabs_3 > 0) == (COR_3 != 'none') and (Performance_4 > 0) == (COR_4 != 'none') and (Pabs_4 > 0) == (COR_4 != 'none')
+  - name: the status of the pivot is that of the test
+    per: row
+    when: theta_aval == '45'
+    true: >
+      COR_3 == ('none' if Type_source_chaleur == 'extract' else Statut_essai) and COR_4 == (Statut_essai if Type_source_chaleur == 'extract' else 'none')
+  - name: only one row and one column are entered
+    true: M_aval == 1 and M_amont == 1
+  - name: columns without a pivot are empty
+    per: row
+    true: >
+      COR_1 == 'none' and COR_2 == 'none' and COR_5 == 'none' and COR_6 == 'none'
+  - name: the pivot of extracted air is warmer than the others
+    when: Type_source_chaleur == 'extract'
+    zero: sum_over(row, Performance_4) - Val_COP_pivot
+  - name: outdoor and indoor air have their pivot in the third column
+    when: Type_source_chaleur != 'extract'
+    zero: sum_over(row, Performance_3) - Val_COP_pivot
+  - name: the type of machine and the source of its air agree
+    true: >
+      (Sys_Thermo == 'dhw-outdoor') == (air == 'outdoor') and (Sys_Thermo == 'dhw-extract') == (air == 'extract') and (Sys_Thermo == 'dhw-ambient') == (air == 'unheated-space')
+  - name: power at rest counts once, in the test or in the year
+    true: (Taux == 0) == (Is_aux == 'yes') and (Statut_taux == 'default') == (Is_aux == 'no')
+  - name: no result has a better proof than the test
+    true: Statut_UA == Statut_essai and (Statut_taux == Statut_essai or Statut_taux == 'default')
+  - name: the tank does not change
+    zero: V_tot - V_tot_IdCET
+
+accuracy:
+  absolute: '1e-12'
+  relative: 'yes'
+  basis: The numbers are inputs or constants, passed on without a calculation.

@@ -1,0 +1,7297 @@
+{
+ "component": "ground-duct",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-W1b",
+   "why": "Heating, type 1, both conditions met, one of two units heating. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-S1b",
+   "why": "Outside heating, type 1, both conditions met. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 29.5,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.4411871215814,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.4411871215814,
+    "theta_an": 14.4411871215814,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.276972817656,
+    "U_g": 3.66345120268044,
+    "epsilon_sol_air": 0.963787230751897
+   }
+  },
+  {
+   "id": "reader-W1a",
+   "why": "Heating, type 1, both conditions met, one of two units heating. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "seconds-or-hours": "as-printed"
+   },
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.86499632257258,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.86499632257258,
+    "theta_an": 7.86499632257258,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 113.114754098361,
+    "v_0": 3600.55445027566,
+    "h_i": 2866.57965789556,
+    "U_g": 50.0796315767091,
+    "epsilon_sol_air": 1.0
+   }
+  },
+  {
+   "id": "reader-S1a",
+   "why": "Outside heating, type 1, both conditions met. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "seconds-or-hours": "as-printed"
+   },
+   "given": {
+    "theta_ext": 29.5,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 13.8753762262751,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 13.8753762262751,
+    "theta_an": 13.8753762262751,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 113.114754098361,
+    "v_0": 3600.55445027566,
+    "h_i": 2917.2733424854,
+    "U_g": 50.1038399154756,
+    "epsilon_sol_air": 1.0
+   }
+  },
+  {
+   "id": "reader-G0",
+   "why": "Soil type 0, other depth and year hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 6.67496375681918,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 6.32440837117467,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 6.32440837117467,
+    "theta_an": 6.32440837117467,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-G1",
+   "why": "Soil type 1, other depth and year hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 8.25767124336215,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.84664405117834,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.84664405117834,
+    "theta_an": 7.84664405117834,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-G3",
+   "why": "Soil type 3, other depth and year hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 16.7498808215826,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 16.0143847941454,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 16.0143847941454,
+    "theta_an": 16.0143847941454,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-G4",
+   "why": "Soil type 4, other depth and year hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 13.9211380535594,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 13.2937221273865,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 13.2937221273865,
+    "theta_an": 13.2937221273865,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-Z14",
+   "why": "Depth beyond the zero of AH: max acts, constant soil. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 11.172,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 10.6496226522999,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 10.6496226522999,
+    "theta_an": 10.6496226522999,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-Z13_7",
+   "why": "Depth just before the zero of AH. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 11.173481520676,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 10.6510475672971,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 10.6510475672971,
+    "theta_an": 10.6510475672971,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-Z0",
+   "why": "Depth zero: AH=1, VS=4.2864 h. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.0,
+    "we": 0.005,
+    "theta_sol": 4.65472855251962,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 4.59209082174584,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 4.59209082174584,
+    "theta_an": 4.59209082174584,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.18681255562536,
+    "U_g": 3.61452297425319,
+    "epsilon_sol_air": 0.962146219886999
+   }
+  },
+  {
+   "id": "reader-W2",
+   "why": "Heating, outdoor exactly at the winter stop, type 0: strict, so bypass. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 14,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 8.09297165005408,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 14.0,
+    "theta_an": 14.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22443390959414,
+    "U_g": 3.63495151507537,
+    "epsilon_sol_air": 0.962840229693701
+   }
+  },
+  {
+   "id": "reader-W3",
+   "why": "Heating, just below the stop, type 0: open although the air is cooled. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 13.9,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 8.08929324656534,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 8.08929324656534,
+    "theta_an": 8.08929324656534,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22409315247653,
+    "U_g": 3.63476656084461,
+    "epsilon_sol_air": 0.96283400375849
+   }
+  },
+  {
+   "id": "reader-W4",
+   "why": "Same as W3 with type 1: soil colder than the air, so bypass. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 13.9,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 8.08929324656534,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 13.9,
+    "theta_an": 13.9,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22409315247653,
+    "U_g": 3.63476656084461,
+    "epsilon_sol_air": 0.96283400375849
+   }
+  },
+  {
+   "id": "reader-W5",
+   "why": "Heating, above the stop. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 15.0,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 8.12968779239914,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 15.0,
+    "theta_an": 15.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22784021406349,
+    "U_g": 3.63680029131121,
+    "epsilon_sol_air": 0.962902405970168
+   }
+  },
+  {
+   "id": "reader-S2",
+   "why": "Outside heating, exactly at the summer stop, type 0: bypass. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.1732782136606,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 22.0,
+    "theta_an": 22.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.2516198584616,
+    "U_g": 3.64970274805402,
+    "epsilon_sol_air": 0.963333442177474
+   }
+  },
+  {
+   "id": "reader-S3",
+   "why": "Outside heating, just above the summer stop. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22.1,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.1768946594581,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.1768946594581,
+    "theta_an": 14.1768946594581,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.25195875006568,
+    "U_g": 3.64988657498562,
+    "epsilon_sol_air": 0.963339547014144
+   }
+  },
+  {
+   "id": "reader-S4",
+   "why": "Outside heating, above both stops, colder than soil, type 1: bypass. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9,
+    "we": 0.005,
+    "theta_sol": 16.4059703601653,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 6.0,
+    "theta_ext_arret_PC_ete": 7.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 16.1284469681057,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 9.0,
+    "theta_an": 9.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.20736784070058,
+    "U_g": 3.62568673351771,
+    "epsilon_sol_air": 0.962527072272351
+   }
+  },
+  {
+   "id": "reader-S5",
+   "why": "As S4 with type 0: open, the air is warmed in summer. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9,
+    "we": 0.005,
+    "theta_sol": 16.4059703601653,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 6.0,
+    "theta_ext_arret_PC_ete": 7.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 16.1284469681057,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 16.1284469681057,
+    "theta_an": 16.1284469681057,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.20736784070058,
+    "U_g": 3.62568673351771,
+    "epsilon_sol_air": 0.962527072272351
+   }
+  },
+  {
+   "id": "reader-T1b",
+   "why": "Outside heating, between the stops (14 < 18 < 22). The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 18,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.21411866497463,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 18.0,
+    "theta_an": 18.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.23804530885282,
+    "U_g": 3.64233826538067,
+    "epsilon_sol_air": 0.96308803195577
+   }
+  },
+  {
+   "id": "reader-T2b",
+   "why": "Outside heating, exactly at the winter stop 14, type 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 14,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.06774018838457,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 14.0,
+    "theta_an": 14.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22443390959414,
+    "U_g": 3.63495151507537,
+    "epsilon_sol_air": 0.962840229693701
+   }
+  },
+  {
+   "id": "reader-T3b",
+   "why": "Outside heating, exactly at the summer stop 22, type 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.35854611329293,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 22.0,
+    "theta_an": 22.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.2516198584616,
+    "U_g": 3.64970274805402,
+    "epsilon_sol_air": 0.963333442177474
+   }
+  },
+  {
+   "id": "reader-T1a",
+   "why": "Outside heating, between the stops (14 < 18 < 22). The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "limit-outside-the-heating-season": "as-printed"
+   },
+   "given": {
+    "theta_ext": 18,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.21411866497463,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 9.21411866497463,
+    "theta_an": 9.21411866497463,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.23804530885282,
+    "U_g": 3.64233826538067,
+    "epsilon_sol_air": 0.96308803195577
+   }
+  },
+  {
+   "id": "reader-T2a",
+   "why": "Outside heating, exactly at the winter stop 14, type 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "limit-outside-the-heating-season": "as-printed"
+   },
+   "given": {
+    "theta_ext": 14,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.06774018838457,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 14.0,
+    "theta_an": 14.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22443390959414,
+    "U_g": 3.63495151507537,
+    "epsilon_sol_air": 0.962840229693701
+   }
+  },
+  {
+   "id": "reader-T3a",
+   "why": "Outside heating, exactly at the summer stop 22, type 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "limit-outside-the-heating-season": "as-printed"
+   },
+   "given": {
+    "theta_ext": 22,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.35854611329293,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 9.35854611329293,
+    "theta_an": 9.35854611329293,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.2516198584616,
+    "U_g": 3.64970274805402,
+    "epsilon_sol_air": 0.963333442177474
+   }
+  },
+  {
+   "id": "reader-T1c",
+   "why": "Outside heating, between the stops (14 < 18 < 22). The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "side-of-the-summer-limit": "below"
+   },
+   "given": {
+    "theta_ext": 18,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.21411866497463,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 9.21411866497463,
+    "theta_an": 9.21411866497463,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.23804530885282,
+    "U_g": 3.64233826538067,
+    "epsilon_sol_air": 0.96308803195577
+   }
+  },
+  {
+   "id": "reader-T2c",
+   "why": "Outside heating, exactly at the winter stop 14, type 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "side-of-the-summer-limit": "below"
+   },
+   "given": {
+    "theta_ext": 14,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.06774018838457,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 9.06774018838457,
+    "theta_an": 9.06774018838457,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22443390959414,
+    "U_g": 3.63495151507537,
+    "epsilon_sol_air": 0.962840229693701
+   }
+  },
+  {
+   "id": "reader-T3c",
+   "why": "Outside heating, exactly at the summer stop 22, type 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "side-of-the-summer-limit": "below"
+   },
+   "given": {
+    "theta_ext": 22,
+    "we": 0.005,
+    "theta_sol": 8.87738499129343,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 9.35854611329293,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 22.0,
+    "theta_an": 22.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.2516198584616,
+    "U_g": 3.64970274805402,
+    "epsilon_sol_air": 0.963333442177474
+   }
+  },
+  {
+   "id": "reader-E1",
+   "why": "Outdoor exactly equal to the soil and thus to theta_air_out_actif, heating, type 1: strict, bypass, same temperature. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 11.5,
+    "we": 0.005,
+    "theta_sol": 11.5,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 11.5,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 11.5,
+    "theta_an": 11.5,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.21590807234461,
+    "U_g": 3.63032347966034,
+    "epsilon_sol_air": 0.962684126699403
+   }
+  },
+  {
+   "id": "reader-E2",
+   "why": "As E1 outside heating. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 23.5,
+    "we": 0.005,
+    "theta_sol": 23.5,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 23.5,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 23.5,
+    "theta_an": 23.5,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.25670081426452,
+    "U_g": 3.65245869216504,
+    "epsilon_sol_air": 0.963424859714503
+   }
+  },
+  {
+   "id": "reader-Q0a",
+   "why": "Zero total flow. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.86499632257258,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.86499632257258,
+    "theta_an": 7.86499632257258,
+    "m_air_out_PC": 0.0
+   },
+   "intermediate": {
+    "epsilon_sol_air": 1.0
+   }
+  },
+  {
+   "id": "reader-Q0b",
+   "why": "Zero total flow. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "no-air": "no-exchange"
+   },
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": -2.5,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": -2.5,
+    "theta_an": -2.5,
+    "m_air_out_PC": 0.0
+   },
+   "intermediate": {
+    "epsilon_sol_air": 0.0
+   }
+  },
+  {
+   "id": "reader-Q1",
+   "why": "Flow of 1e-6 kg/s: approaches the limit. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     4e-07,
+     6e-07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.86499632257258,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.86499632257258,
+    "theta_an": 7.86499632257258,
+    "m_air_out_PC": 1e-06
+   },
+   "intermediate": {
+    "qv_air": 2.73224043715847e-07,
+    "v_0": 8.69699142578663e-06,
+    "h_i": 0.000987674312651183,
+    "U_g": 0.000620566596864218,
+    "epsilon_sol_air": 1.0
+   }
+  },
+  {
+   "id": "reader-Q2",
+   "why": "One unit at zero flow. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.62803582611237,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.62803582611237,
+    "theta_an": 7.62803582611237,
+    "m_air_out_PC": 0.07
+   },
+   "intermediate": {
+    "qv_air": 0.0191256830601093,
+    "v_0": 0.608789399805064,
+    "h_i": 4.25047326474561,
+    "U_g": 2.53901506282188,
+    "epsilon_sol_air": 0.977138390686723
+   }
+  },
+  {
+   "id": "reader-Q3",
+   "why": "Duct without wall thickness: ln 1 = 0. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.55521712932672,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.55521712932672,
+    "theta_an": 7.55521712932672,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.87540421649084,
+    "epsilon_sol_air": 0.970112947114971
+   }
+  },
+  {
+   "id": "reader-H1-1",
+   "why": "Hour 1 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-H1-2",
+   "why": "Hour 2 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -4.0,
+    "we": 0.005,
+    "theta_sol": 7.86178768516839,
+    "q_m_air_neuf": [
+     0.02,
+     0.03
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.67520500797398,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.67520500797398,
+    "theta_an": 7.67520500797398,
+    "m_air_out_PC": 0.05
+   },
+   "intermediate": {
+    "qv_air": 0.0136612021857923,
+    "v_0": 0.434849571289332,
+    "h_i": 3.299719507198,
+    "U_g": 1.99305741278193,
+    "epsilon_sol_air": 0.98427027340679
+   }
+  },
+  {
+   "id": "reader-H1-3",
+   "why": "Hour 3 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.2,
+    "we": 0.005,
+    "theta_sol": 7.8585807507356,
+    "q_m_air_neuf": [
+     0.09,
+     0.05
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.3466391750978,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.3466391750978,
+    "theta_an": 7.3466391750978,
+    "m_air_out_PC": 0.14
+   },
+   "intermediate": {
+    "qv_air": 0.0382513661202186,
+    "v_0": 1.21757879961013,
+    "h_i": 7.1456195789514,
+    "U_g": 4.12977792955113,
+    "epsilon_sol_air": 0.953706394411982
+   }
+  },
+  {
+   "id": "reader-H1-4",
+   "why": "Hour 4 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 1.5,
+    "we": 0.005,
+    "theta_sol": 7.85537552092406,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.61418986905971,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.61418986905971,
+    "theta_an": 7.61418986905971,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.18166077940151,
+    "U_g": 3.61172418265779,
+    "epsilon_sol_air": 0.962050133612044
+   }
+  },
+  {
+   "id": "reader-H1-5",
+   "why": "Hour 5 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.8,
+    "we": 0.005,
+    "theta_sol": 7.85217199738273,
+    "q_m_air_neuf": [
+     0.0,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.8285608883845,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.8285608883845,
+    "theta_an": 7.8285608883845,
+    "m_air_out_PC": 0.07
+   },
+   "intermediate": {
+    "qv_air": 0.0191256830601093,
+    "v_0": 0.608789399805064,
+    "h_i": 4.27248619975737,
+    "U_g": 2.55151314029002,
+    "epsilon_sol_air": 0.977559648938609
+   }
+  },
+  {
+   "id": "reader-H1-6",
+   "why": "Hour 6 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 14.0,
+    "we": 0.005,
+    "theta_sol": 7.84897018175969,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 8.07754103695269,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 14.0,
+    "theta_an": 14.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22443390959414,
+    "U_g": 3.63495151507537,
+    "epsilon_sol_air": 0.962840229693701
+   }
+  },
+  {
+   "id": "reader-H1-7",
+   "why": "Hour 7 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9.5,
+    "we": 0.005,
+    "theta_sol": 7.84577007570214,
+    "q_m_air_neuf": [
+     0.03,
+     0.02
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.87102133062006,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 9.5,
+    "theta_an": 9.5,
+    "m_air_out_PC": 0.05
+   },
+   "intermediate": {
+    "qv_air": 0.0136612021857923,
+    "v_0": 0.434849571289332,
+    "h_i": 3.32453700458602,
+    "U_g": 2.00746321093412,
+    "epsilon_sol_air": 0.984735341473988
+   }
+  },
+  {
+   "id": "reader-H4-1",
+   "why": "Hour 1 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.06,
+     0.05
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.48604771370689,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.48604771370689,
+    "theta_an": 7.48604771370689,
+    "m_air_out_PC": 0.11
+   },
+   "intermediate": {
+    "qv_air": 0.0300546448087432,
+    "v_0": 0.956669056836529,
+    "h_i": 5.9656569043833,
+    "U_g": 3.49408125881665,
+    "epsilon_sol_air": 0.963439580963437
+   }
+  },
+  {
+   "id": "reader-H4-2",
+   "why": "Hour 2 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -4.0,
+    "we": 0.005,
+    "theta_sol": 7.86178768516839,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.4074194482888,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.4074194482888,
+    "theta_an": 7.4074194482888,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16272659851232,
+    "U_g": 3.60143505046601,
+    "epsilon_sol_air": 0.96169479264515
+   }
+  },
+  {
+   "id": "reader-H4-3",
+   "why": "Hour 3 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.2,
+    "we": 0.005,
+    "theta_sol": 7.8585807507356,
+    "q_m_air_neuf": [
+     0.02,
+     0.03
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.68494279058539,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.68494279058539,
+    "theta_an": 7.68494279058539,
+    "m_air_out_PC": 0.05
+   },
+   "intermediate": {
+    "qv_air": 0.0136612021857923,
+    "v_0": 0.434849571289332,
+    "h_i": 3.30119643813495,
+    "U_g": 1.99391496064394,
+    "epsilon_sol_air": 0.984298350388348
+   }
+  },
+  {
+   "id": "reader-H4-4",
+   "why": "Hour 4 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 1.5,
+    "we": 0.005,
+    "theta_sol": 7.85537552092406,
+    "q_m_air_neuf": [
+     0.09,
+     0.05
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.56333544755986,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.56333544755986,
+    "theta_an": 7.56333544755986,
+    "m_air_out_PC": 0.14
+   },
+   "intermediate": {
+    "qv_air": 0.0382513661202186,
+    "v_0": 1.21757879961013,
+    "h_i": 7.16436685192753,
+    "U_g": 4.13974208538562,
+    "epsilon_sol_air": 0.954048337127726
+   }
+  },
+  {
+   "id": "reader-H4-5",
+   "why": "Hour 5 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.8,
+    "we": 0.005,
+    "theta_sol": 7.85217199738273,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.81259778004773,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.81259778004773,
+    "theta_an": 7.81259778004773,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.19984052981071,
+    "U_g": 3.6215991875857,
+    "epsilon_sol_air": 0.962388072070498
+   }
+  },
+  {
+   "id": "reader-H4-6",
+   "why": "Hour 6 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 14.0,
+    "we": 0.005,
+    "theta_sol": 7.84897018175969,
+    "q_m_air_neuf": [
+     0.0,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.98503993619225,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 14.0,
+    "theta_an": 14.0,
+    "m_air_out_PC": 0.07
+   },
+   "intermediate": {
+    "qv_air": 0.0191256830601093,
+    "v_0": 0.608789399805064,
+    "h_i": 4.28943419627839,
+    "U_g": 2.5611311997033,
+    "epsilon_sol_air": 0.977878540918618
+   }
+  },
+  {
+   "id": "reader-H4-7",
+   "why": "Hour 7 of seven, with the flows of the hour before: the run flow-of-the-previous-hour. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9.5,
+    "we": 0.005,
+    "theta_sol": 7.84577007570214,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.9077068268357,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 9.5,
+    "theta_an": 9.5,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.20907703858095,
+    "U_g": 3.62661477983477,
+    "epsilon_sol_air": 0.962558559590897
+   }
+  },
+  {
+   "id": "reader-H5-1",
+   "why": "Hour 1 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 24.5,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.2633277696394,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.2633277696394,
+    "theta_an": 14.2633277696394,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.26008523925423,
+    "U_g": 3.6542942506109,
+    "epsilon_sol_air": 0.963485620608634
+   }
+  },
+  {
+   "id": "reader-H5-2",
+   "why": "Hour 2 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 24.0,
+    "we": 0.005,
+    "theta_sol": 13.8788636950738,
+    "q_m_air_neuf": [
+     0.02,
+     0.03
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.028506760633,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.028506760633,
+    "theta_an": 14.028506760633,
+    "m_air_out_PC": 0.05
+   },
+   "intermediate": {
+    "qv_air": 0.0136612021857923,
+    "v_0": 0.434849571289332,
+    "h_i": 3.35094250474202,
+    "U_g": 2.02278159558484,
+    "epsilon_sol_air": 0.985214795942784
+   }
+  },
+  {
+   "id": "reader-H5-3",
+   "why": "Hour 3 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 23.0,
+    "we": 0.005,
+    "theta_sol": 13.8823497712998,
+    "q_m_air_neuf": [
+     0.09,
+     0.05
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.2874863845029,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.2874863845029,
+    "theta_an": 14.2874863845029,
+    "m_air_out_PC": 0.14
+   },
+   "intermediate": {
+    "qv_air": 0.0382513661202186,
+    "v_0": 1.21757879961013,
+    "h_i": 7.24937386515334,
+    "U_g": 4.18487068974918,
+    "epsilon_sol_air": 0.955565677225935
+   }
+  },
+  {
+   "id": "reader-H5-4",
+   "why": "Hour 4 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 26.0,
+    "we": 0.005,
+    "theta_sol": 13.8858344531596,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.3270749221919,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.3270749221919,
+    "theta_an": 14.3270749221919,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.26515755842045,
+    "U_g": 3.65704498259658,
+    "epsilon_sol_air": 0.963576486772763
+   }
+  },
+  {
+   "id": "reader-H5-5",
+   "why": "Hour 5 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 30.0,
+    "we": 0.005,
+    "theta_sol": 13.8893177388605,
+    "q_m_air_neuf": [
+     0.0,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.2346453472976,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.2346453472976,
+    "theta_an": 14.2346453472976,
+    "m_air_out_PC": 0.07
+   },
+   "intermediate": {
+    "qv_air": 0.0191256830601093,
+    "v_0": 0.608789399805064,
+    "h_i": 4.32680183874116,
+    "U_g": 2.58232414897575,
+    "epsilon_sol_air": 0.978565302025102
+   }
+  },
+  {
+   "id": "reader-H5-6",
+   "why": "Hour 6 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22.0,
+    "we": 0.005,
+    "theta_sol": 13.8927996266104,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.1900627578801,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 22.0,
+    "theta_an": 22.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.2516198584616,
+    "U_g": 3.64970274805402,
+    "epsilon_sol_air": 0.963333442177474
+   }
+  },
+  {
+   "id": "reader-H5-7",
+   "why": "Hour 7 of seven. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22.5,
+    "we": 0.005,
+    "theta_sol": 13.8962801146182,
+    "q_m_air_neuf": [
+     0.03,
+     0.02
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.0239065523781,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.0239065523781,
+    "theta_an": 14.0239065523781,
+    "m_air_out_PC": 0.05
+   },
+   "intermediate": {
+    "qv_air": 0.0136612021857923,
+    "v_0": 0.434849571289332,
+    "h_i": 3.34822292453438,
+    "U_g": 2.02120434797148,
+    "epsilon_sol_air": 0.985166132851811
+   }
+  },
+  {
+   "id": "reader-K1A",
+   "why": "Outside heating, 23 degC outside, warm room: 6.8 opens, 6.10 by-passes. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 23,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_air_out_actif": 14.2093883345717,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.2093883345717,
+    "theta_an": 14.2093883345717,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.25500773810599,
+    "U_g": 3.65154039169165,
+    "epsilon_sol_air": 0.96339442407933
+   }
+  },
+  {
+   "id": "reader-K1B",
+   "why": "Outside heating, 23 degC outside, warm room: 6.8 opens, 6.10 by-passes. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "sheet-6-10"
+   },
+   "given": {
+    "theta_ext": 23,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_air_out_actif": 14.2093883345717,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 23.0,
+    "theta_an": 23.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.25500773810599,
+    "U_g": 3.65154039169165,
+    "epsilon_sol_air": 0.96339442407933
+   }
+  },
+  {
+   "id": "reader-K1C",
+   "why": "Outside heating, 23 degC outside, warm room: 6.8 opens, 6.10 by-passes. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "both"
+   },
+   "given": {
+    "theta_ext": 23,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_air_out_actif": 14.2093883345717,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 23.0,
+    "theta_an": 23.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.25500773810599,
+    "U_g": 3.65154039169165,
+    "epsilon_sol_air": 0.96339442407933
+   }
+  },
+  {
+   "id": "reader-K2A",
+   "why": "Outside heating, 13 degC outside, below both set points: 6.8 closes, 6.10 leaves open. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 13,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 13.8427928868077,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 13.0,
+    "theta_an": 13.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22102530202166,
+    "U_g": 3.63310134588981,
+    "epsilon_sol_air": 0.962777902244406
+   }
+  },
+  {
+   "id": "reader-K2B",
+   "why": "Outside heating, 13 degC outside, below both set points: 6.8 closes, 6.10 leaves open. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "sheet-6-10"
+   },
+   "given": {
+    "theta_ext": 13,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 13.8427928868077,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 13.8427928868077,
+    "theta_an": 13.8427928868077,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22102530202166,
+    "U_g": 3.63310134588981,
+    "epsilon_sol_air": 0.962777902244406
+   }
+  },
+  {
+   "id": "reader-K2C",
+   "why": "Outside heating, 13 degC outside, below both set points: 6.8 closes, 6.10 leaves open. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "both"
+   },
+   "given": {
+    "theta_ext": 13,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 13.8427928868077,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 13.0,
+    "theta_an": 13.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22102530202166,
+    "U_g": 3.63310134588981,
+    "epsilon_sol_air": 0.962777902244406
+   }
+  },
+  {
+   "id": "reader-K3A",
+   "why": "Heating, 13 degC outside, warm room, type 1. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 13,
+    "we": 0.005,
+    "theta_sol": 16.7163712433757,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_air_out_actif": 16.5780401096587,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 16.5780401096587,
+    "theta_an": 16.5780401096587,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22102530202166,
+    "U_g": 3.63310134588981,
+    "epsilon_sol_air": 0.962777902244406
+   }
+  },
+  {
+   "id": "reader-K3B",
+   "why": "Heating, 13 degC outside, warm room, type 1. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "sheet-6-10"
+   },
+   "given": {
+    "theta_ext": 13,
+    "we": 0.005,
+    "theta_sol": 16.7163712433757,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_air_out_actif": 16.5780401096587,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 13.0,
+    "theta_an": 13.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22102530202166,
+    "U_g": 3.63310134588981,
+    "epsilon_sol_air": 0.962777902244406
+   }
+  },
+  {
+   "id": "reader-K3C",
+   "why": "Heating, 13 degC outside, warm room, type 1. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "both"
+   },
+   "given": {
+    "theta_ext": 13,
+    "we": 0.005,
+    "theta_sol": 16.7163712433757,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_air_out_actif": 16.5780401096587,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 13.0,
+    "theta_an": 13.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.22102530202166,
+    "U_g": 3.63310134588981,
+    "epsilon_sol_air": 0.962777902244406
+   }
+  },
+  {
+   "id": "reader-K4A",
+   "why": "Type 0, outside heating, 18 degC: outdoor-only control in 6.8, no by-pass in 6.10. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 18,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.0276242072053,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 18.0,
+    "theta_an": 18.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.23804530885282,
+    "U_g": 3.64233826538067,
+    "epsilon_sol_air": 0.96308803195577
+   }
+  },
+  {
+   "id": "reader-K4B",
+   "why": "Type 0, outside heating, 18 degC: outdoor-only control in 6.8, no by-pass in 6.10. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "sheet-6-10"
+   },
+   "given": {
+    "theta_ext": 18,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.0276242072053,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 14.0276242072053,
+    "theta_an": 14.0276242072053,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.23804530885282,
+    "U_g": 3.64233826538067,
+    "epsilon_sol_air": 0.96308803195577
+   }
+  },
+  {
+   "id": "reader-K4C",
+   "why": "Type 0, outside heating, 18 degC: outdoor-only control in 6.8, no by-pass in 6.10. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "both"
+   },
+   "given": {
+    "theta_ext": 18,
+    "we": 0.005,
+    "theta_sol": 13.8753762262751,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 14.0276242072053,
+    "I_activation_PC": 0,
+    "theta_air_out_PC": 18.0,
+    "theta_an": 18.0,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.23804530885282,
+    "U_g": 3.64233826538067,
+    "epsilon_sol_air": 0.96308803195577
+   }
+  },
+  {
+   "id": "reader-K5A",
+   "why": "Winter, cold: all readings open. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-K5B",
+   "why": "Winter, cold: all readings open. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "sheet-6-10"
+   },
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-K5C",
+   "why": "Winter, cold: all readings open. The humidity outdoors is ours and has no effect.",
+   "origin": "independent-reading",
+   "readings": {
+    "which-control": "both"
+   },
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.005,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-M0",
+   "why": "Mode 0 of Eqs. 756 and 757, in the hour of reader-W1b, with the flow and the humidity of case O1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.0062,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-B",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": -2.5,
+    "m_air_out_PC": 0.115,
+    "I_climatique": 0,
+    "omega_air_out_PC": 0.0062
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-M1",
+   "why": "Mode 1 of Eqs. 756 and 757, in the hour of reader-W1b, with the flow and the humidity of case O1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.0062,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115,
+    "I_climatique": 1,
+    "omega_air_out_PC": 0.0062
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-M3",
+   "why": "Mode 3 of Eqs. 756 and 757, summer comfort for consumption, in the hour of reader-W1b, with the flow and the humidity of case O1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.0062,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": 7.46897238401884,
+    "m_air_out_PC": 0.115,
+    "I_climatique": 1,
+    "omega_air_out_PC": 0.0062
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "reader-M2",
+   "why": "Mode 2 of Eqs. 756 and 757, summer comfort for needs",
+   "origin": "independent-reading",
+   "readings": {
+    "duct-in-summer-comfort": "without-the-duct"
+   },
+   "given": {
+    "theta_ext": -2.5,
+    "we": 0.0062,
+    "theta_sol": 7.86499632257258,
+    "q_m_air_neuf": [
+     0.045,
+     0.07
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.005,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.0,
+    "theta_ext_arret_PC_ete": 22.0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_air_out_actif": 7.46897238401884,
+    "I_activation_PC": 1,
+    "theta_air_out_PC": 7.46897238401884,
+    "theta_an": -2.5,
+    "m_air_out_PC": 0.115,
+    "I_climatique": 0,
+    "omega_air_out_PC": 0.0062
+   },
+   "intermediate": {
+    "qv_air": 0.0314207650273224,
+    "v_0": 1.00015401396546,
+    "h_i": 6.16789737533692,
+    "U_g": 3.60424537077099,
+    "epsilon_sol_air": 0.961792177611169
+   }
+  },
+  {
+   "id": "winter-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.324923372376187,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "summer-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.838473506902716,
+    "theta_air_out_PC": 14.838473506902716,
+    "theta_air_out_actif": 14.838473506902716,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.20056003,
+    "h_i": 7.667343537505446,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.333515318859519,
+    "epsilon_sol_air": 0.9506780290057225,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "summer-comfort",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.838473506902716,
+    "theta_air_out_PC": 14.838473506902716,
+    "theta_air_out_actif": 14.838473506902716,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.20056003,
+    "h_i": 7.667343537505446,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.333515318859519,
+    "epsilon_sol_air": 0.9506780290057225,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "bbio-has-no-duct",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-B",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": -4,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 0,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "mild-winter-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 13,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 13,
+    "theta_air_out_PC": 13,
+    "theta_air_out_actif": 9.202547962115215,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.15976987,
+    "h_i": 7.592888663051524,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.295625021573513,
+    "epsilon_sol_air": 0.9493630094711961,
+    "seuil": 12,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "winter-day-at-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12,
+    "we": 0.003,
+    "theta_sol": 15,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 12,
+    "theta_air_out_PC": 12,
+    "theta_air_out_actif": 14.847865133402014,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.15748912,
+    "h_i": 7.588725576784866,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.293504230334466,
+    "epsilon_sol_air": 0.949288377800671,
+    "seuil": 12,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "winter-day-just-below-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.5,
+    "we": 0.003,
+    "theta_sol": 15,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.82237849558499,
+    "theta_air_out_PC": 14.82237849558499,
+    "theta_air_out_actif": 14.82237849558499,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.1563481675,
+    "h_i": 7.586642979532357,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.292443210797491,
+    "epsilon_sol_air": 0.9492509987385686,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "winter-day-above-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12.5,
+    "we": 0.003,
+    "theta_sol": 15,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 12.5,
+    "theta_air_out_PC": 12.5,
+    "theta_air_out_actif": 14.873314286733168,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.1586296875,
+    "h_i": 7.590807471291255,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.294564833905338,
+    "epsilon_sol_air": 0.9493257146932669,
+    "seuil": 12,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "ground-colder-than-winter-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11,
+    "we": 0.003,
+    "theta_sol": 8,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 11,
+    "theta_air_out_PC": 11,
+    "theta_air_out_actif": 8.15235926764389,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.15520683,
+    "h_i": 7.5845596795337284,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.291381775230979,
+    "epsilon_sol_air": 0.9492135774520365,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "the-same-with-a-control-by-outdoor-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11,
+    "we": 0.003,
+    "theta_sol": 8,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.15235926764389,
+    "theta_air_out_PC": 8.15235926764389,
+    "theta_air_out_actif": 8.15235926764389,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.15520683,
+    "h_i": 7.5845596795337284,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.291381775230979,
+    "epsilon_sol_air": 0.9492135774520365,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "ground-as-warm-as-winter-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 9,
+    "theta_air_out_PC": 9,
+    "theta_air_out_actif": 9,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.15063763,
+    "h_i": 7.576219452078018,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.28713187139982,
+    "epsilon_sol_air": 0.9490634689602407,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "cool-summer-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 19,
+    "theta_air_out_PC": 19,
+    "theta_air_out_actif": 14.250963591442611,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.17342203,
+    "h_i": 7.617808149977411,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.308314856219799,
+    "epsilon_sol_air": 0.9498072817114778,
+    "seuil": 22,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "summer-day-at-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 22,
+    "theta_air_out_PC": 22,
+    "theta_air_out_actif": 14.399782592874745,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.18022732,
+    "h_i": 7.630229945149887,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.314637352342129,
+    "epsilon_sol_air": 0.9500271758906569,
+    "seuil": 22,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "summer-day-just-above-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22.5,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.424458713198364,
+    "theta_air_out_PC": 14.424458713198364,
+    "theta_air_out_actif": 14.424458713198364,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.1813601875,
+    "h_i": 7.632297784733881,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.315689649866247,
+    "epsilon_sol_air": 0.9500636808001924,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "ground-warmer-than-summer-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 23,
+    "we": 0.011,
+    "theta_sol": 24,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 23,
+    "theta_air_out_PC": 23,
+    "theta_air_out_actif": 23.95010014467465,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.18249267,
+    "h_i": 7.634364921571755,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.316741532749494,
+    "epsilon_sol_air": 0.9501001446746515,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "the-same-in-summer-with-a-control-by-outdoor-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 23,
+    "we": 0.011,
+    "theta_sol": 24,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 23.95010014467465,
+    "theta_air_out_PC": 23.95010014467465,
+    "theta_air_out_actif": 23.95010014467465,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.18249267,
+    "h_i": 7.634364921571755,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.316741532749494,
+    "epsilon_sol_air": 0.9501001446746515,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "ground-as-warm-as-summer-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31,
+    "we": 0.011,
+    "theta_sol": 31,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 31,
+    "theta_air_out_PC": 31,
+    "theta_air_out_actif": 31,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.20056003,
+    "h_i": 7.667343537505446,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.333515318859519,
+    "epsilon_sol_air": 0.9506780290057225,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "no-bypass-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 25,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 100,
+    "theta_ext_arret_PC_ete": 0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 9.796070545870158,
+    "theta_air_out_PC": 9.796070545870158,
+    "theta_air_out_actif": 9.796070545870158,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.18701875,
+    "h_i": 7.642626441462052,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.320944919128905,
+    "epsilon_sol_air": 0.9502455908831151,
+    "seuil": 100,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "no-bypass-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 2,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 100,
+    "theta_ext_arret_PC_ete": 0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 13.38239252965481,
+    "theta_air_out_PC": 13.38239252965481,
+    "theta_air_out_actif": 13.38239252965481,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 0,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.13459692,
+    "h_i": 7.546940109971937,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.272204721487831,
+    "epsilon_sol_air": 0.9485327108045676,
+    "seuil": 0,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "two-units-one-heating",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05,
+     0.03
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 7.958830195510629,
+    "theta_air_out_PC": 7.958830195510629,
+    "theta_air_out_actif": 7.958830195510629,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.08,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.08,
+    "en_chauffage": 1,
+    "qv_air": 0.06557377049180328,
+    "v_0": 2.0872779421887913,
+    "a_air": 4.12078768,
+    "h_i": 10.70059562146975,
+    "R_tube": 0.023184461891245605,
+    "U_g": 5.816688686038197,
+    "epsilon_sol_air": 0.9199100150392792,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "two-units-none-heating",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31,
+    "we": 0.011,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.05,
+     0.03
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 15.305305576696462,
+    "theta_air_out_PC": 15.305305576696462,
+    "theta_air_out_actif": 15.305305576696462,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.08,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.08,
+    "en_chauffage": 0,
+    "qv_air": 0.06557377049180328,
+    "v_0": 2.0872779421887913,
+    "a_air": 4.20056003,
+    "h_i": 10.907743313952745,
+    "R_tube": 0.023184461891245605,
+    "U_g": 5.913852300989022,
+    "epsilon_sol_air": 0.9232173190178552,
+    "seuil": 22,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "one-unit-without-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.324923372376187,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "no-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 9,
+    "theta_air_out_PC": 9,
+    "theta_air_out_actif": 9,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0,
+    "en_chauffage": 1,
+    "qv_air": 0,
+    "v_0": 0,
+    "a_air": 4.12078768,
+    "h_i": 0,
+    "R_tube": 0.023184461891245605,
+    "U_g": 0,
+    "epsilon_sol_air": 1,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "almost-no-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     1e-06
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 9,
+    "theta_air_out_PC": 9,
+    "theta_air_out_actif": 9,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 1e-06,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 1e-06,
+    "en_chauffage": 1,
+    "qv_air": 8.196721311475409e-07,
+    "v_0": 2.6090974277359892e-05,
+    "a_air": 4.12078768,
+    "h_i": 0.002249523124793377,
+    "R_tube": 0.023184461891245605,
+    "U_g": 0.001413370749396261,
+    "epsilon_sol_air": 1,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "three-pipes",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.15
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 3,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.324923372376187,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.15,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.15,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "short-duct-with-much-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.3
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 8,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": -0.27588804830849417,
+    "theta_air_out_PC": -0.27588804830849417,
+    "theta_air_out_actif": -0.27588804830849417,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.3,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.3,
+    "en_chauffage": 1,
+    "qv_air": 0.2459016393442623,
+    "v_0": 7.827292283207967,
+    "a_air": 4.12078768,
+    "h_i": 28.83576005436192,
+    "R_tube": 0.023184461891245605,
+    "U_g": 12.758672068496475,
+    "epsilon_sol_air": 0.28647015013011584,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "concrete-pipe",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.3,
+    "e_p": 0.05,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 7.562027792341489,
+    "theta_air_out_PC": 7.562027792341489,
+    "theta_air_out_actif": 7.562027792341489,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 0.5797994283857754,
+    "a_air": 4.12078768,
+    "h_i": 3.6996297399274027,
+    "R_tube": 0.028616264918513566,
+    "U_g": 3.1704702126188606,
+    "epsilon_sol_air": 0.8893867532570376,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "pipe-without-thickness",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.511798082839343,
+    "theta_air_out_PC": 8.511798082839343,
+    "theta_air_out_actif": 8.511798082839343,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0,
+    "U_g": 4.726044794151425,
+    "epsilon_sol_air": 0.9624460063722571,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "indoor-control-without-effect",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 8.324923372376187,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "outdoor-humidity-just-below-0",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": -0.0001,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.324923372376187,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": -0.0001
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 12,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "refused-no-units",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [],
+    "Aut_ch": [],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05,
+     -0.01
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     0.5
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-bypass",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-pipes",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 0,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-and-a-half-pipes",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1.5,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-length",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 0,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-diameter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-thickness",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": -0.001,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-wall-without-conductivity",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-limit-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": -1,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-limit-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": -1,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "limits-of-0-degrees",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 0,
+    "theta_ext_arret_PC_ete": 0,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.324923372376187,
+    "theta_air_out_PC": 8.324923372376187,
+    "theta_air_out_actif": 8.324923372376187,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.05,
+    "omega_air_out_PC": 0.003
+   },
+   "intermediate": {
+    "qm_air": 0.05,
+    "en_chauffage": 1,
+    "qv_air": 0.040983606557377046,
+    "v_0": 1.3045487138679945,
+    "a_air": 4.12078768,
+    "h_i": 7.521733902629183,
+    "R_tube": 0.023184461891245605,
+    "U_g": 4.259344938636491,
+    "epsilon_sol_air": 0.948071028644322,
+    "seuil": 0,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "refused-no-exchange-with-the-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -1300,
+    "we": 0.003,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.05
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12,
+    "theta_ext_arret_PC_ete": 22,
+    "delta_by_pass_PC": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -2.6,
+    "we": 0.0061,
+    "theta_sol": 10.3,
+    "q_m_air_neuf": [
+     0.164,
+     0.106,
+     0.134
+    ],
+    "Aut_ch": [
+     1,
+     0,
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 56,
+    "d_i": 0.315,
+    "e_p": 0.006,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 8.9,
+    "theta_ext_arret_PC_ete": 19.5,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 7.173373179276428,
+    "theta_air_out_PC": 7.173373179276428,
+    "theta_air_out_actif": 7.173373179276428,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.404,
+    "omega_air_out_PC": 0.0061
+   },
+   "intermediate": {
+    "qm_air": 0.404,
+    "en_chauffage": 1,
+    "qv_air": 0.33114754098360655,
+    "v_0": 4.249232998963324,
+    "a_air": 4.1240147948,
+    "h_i": 16.292040660844343,
+    "R_tube": 0.03500241493650085,
+    "U_g": 10.306406209059984,
+    "epsilon_sol_air": 0.757625827850886,
+    "seuil": 8.9,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 1.1,
+    "we": 0.0088,
+    "theta_sol": 7.6,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 74,
+    "d_i": 0.2,
+    "e_p": 0.02,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 10.9,
+    "theta_ext_arret_PC_ete": 20.6,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 1.1,
+    "theta_air_out_PC": 1.1,
+    "theta_air_out_actif": 7.6,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0,
+    "omega_air_out_PC": 0.0088
+   },
+   "intermediate": {
+    "qm_air": 0,
+    "en_chauffage": 0,
+    "qv_air": 0,
+    "v_0": 0,
+    "a_air": 4.1325290683,
+    "h_i": 0,
+    "R_tube": 0.07254344248991904,
+    "U_g": 0,
+    "epsilon_sol_air": 1,
+    "seuil": 20.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15.6,
+    "we": 0.0151,
+    "theta_sol": 6.4,
+    "q_m_air_neuf": [
+     0.077
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 44,
+    "d_i": 0.2,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 10.5,
+    "theta_ext_arret_PC_ete": 19.9,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 15.6,
+    "theta_air_out_PC": 15.6,
+    "theta_air_out_actif": 6.617644825221461,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.077,
+    "omega_air_out_PC": 0.0151
+   },
+   "intermediate": {
+    "qm_air": 0.077,
+    "en_chauffage": 0,
+    "qv_air": 0.06311475409836066,
+    "v_0": 2.0090050193567115,
+    "a_air": 4.1656926128,
+    "h_i": 10.511519191570303,
+    "R_tube": 0,
+    "U_g": 6.6045822940610766,
+    "epsilon_sol_air": 0.9763429537802759,
+    "seuil": 19.9,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 33.2,
+    "we": 0.0007,
+    "theta_sol": 18.1,
+    "q_m_air_neuf": [
+     0.148
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 37,
+    "d_i": 0.16,
+    "e_p": 0,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 6.7,
+    "theta_ext_arret_PC_ete": 18.9,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 18.720889697441162,
+    "theta_air_out_PC": 18.720889697441162,
+    "theta_air_out_actif": 18.720889697441162,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.148,
+    "omega_air_out_PC": 0.0007
+   },
+   "intermediate": {
+    "qm_air": 0.148,
+    "en_chauffage": 0,
+    "qv_air": 0.12131147540983607,
+    "v_0": 6.033537801639475,
+    "a_air": 4.2055112752,
+    "h_i": 25.598695509250955,
+    "R_tube": 0,
+    "U_g": 12.867307800535174,
+    "epsilon_sol_air": 0.9588814769906515,
+    "seuil": 18.9,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9.4,
+    "we": 0.0159,
+    "theta_sol": 5.1,
+    "q_m_air_neuf": [
+     0.106
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-D",
+    "n_d": 5,
+    "L": 31,
+    "d_i": 0.1,
+    "e_p": 0.004,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12.5,
+    "theta_ext_arret_PC_ete": 17.6,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 9.4,
+    "theta_air_out_PC": 9.4,
+    "theta_air_out_actif": 5.11928560846261,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.106,
+    "omega_air_out_PC": 0.0159
+   },
+   "intermediate": {
+    "qm_air": 0.106,
+    "en_chauffage": 1,
+    "qv_air": 0.01737704918032787,
+    "v_0": 2.212514618720119,
+    "a_air": 4.1515519628,
+    "h_i": 13.392914298796928,
+    "R_tube": 0.0306218253057838,
+    "U_g": 3.7272795378295522,
+    "epsilon_sol_air": 0.9955149747761373,
+    "seuil": 12.5,
+    "exterieur_convient": 1,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5.9,
+    "we": 0.0114,
+    "theta_sol": 9.1,
+    "q_m_air_neuf": [
+     0.119,
+     0.061
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 69,
+    "d_i": 0.315,
+    "e_p": 0.02,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 14.7,
+    "theta_ext_arret_PC_ete": 17.4,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 5.9,
+    "theta_air_out_PC": 5.9,
+    "theta_air_out_actif": 8.799515611729378,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.18,
+    "omega_air_out_PC": 0.0114
+   },
+   "intermediate": {
+    "qm_air": 0.18,
+    "en_chauffage": 0,
+    "qv_air": 0.14754098360655737,
+    "v_0": 1.893222623300491,
+    "a_air": 4.1435431963,
+    "h_i": 8.926793661294123,
+    "R_tube": 0.04756550412144556,
+    "U_g": 6.220263576474576,
+    "epsilon_sol_air": 0.9060986286654303,
+    "seuil": 17.4,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 18.9,
+    "we": 0.0152,
+    "theta_sol": 6.7,
+    "q_m_air_neuf": [
+     0.05,
+     0.159,
+     0.159
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 2,
+    "L": 31,
+    "d_i": 0.315,
+    "e_p": 0.006,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 12.3,
+    "theta_ext_arret_PC_ete": 20.7,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 18.9,
+    "theta_air_out_PC": 18.9,
+    "theta_air_out_actif": 10.569683204243029,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.368,
+    "omega_air_out_PC": 0.0152
+   },
+   "intermediate": {
+    "qm_air": 0.368,
+    "en_chauffage": 0,
+    "qv_air": 0.15081967213114755,
+    "v_0": 1.935294237151613,
+    "a_air": 4.1731949483,
+    "h_i": 9.140107151343098,
+    "R_tube": 0.03500241493650085,
+    "U_g": 6.870022327523506,
+    "epsilon_sol_air": 0.6828128521112271,
+    "seuil": 20.7,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 3.2,
+    "we": 0.01,
+    "theta_sol": 13.5,
+    "q_m_air_neuf": [
+     0.15
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 60,
+    "d_i": 0.2,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 15.1,
+    "theta_ext_arret_PC_ete": 17.6,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 3.2,
+    "theta_air_out_PC": 3.2,
+    "theta_air_out_actif": 13.318562774798453,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.15,
+    "omega_air_out_PC": 0.01
+   },
+   "intermediate": {
+    "qm_air": 0.15,
+    "en_chauffage": 0,
+    "qv_air": 0.12295081967213115,
+    "v_0": 3.9136461416039836,
+    "a_air": 4.1373521152,
+    "h_i": 17.214767103512774,
+    "R_tube": 0.005796115472811401,
+    "U_g": 10.17825340643152,
+    "epsilon_sol_air": 0.9823847354173256,
+    "seuil": 17.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14.4,
+    "we": 0.0083,
+    "theta_sol": 4.5,
+    "q_m_air_neuf": [
+     0.114
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 2,
+    "L": 80,
+    "d_i": 0.16,
+    "e_p": 0.004,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 16.1,
+    "theta_ext_arret_PC_ete": 13.6,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 4.511588216107206,
+    "theta_air_out_PC": 4.511588216107206,
+    "theta_air_out_actif": 4.511588216107206,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.114,
+    "omega_air_out_PC": 0.0083
+   },
+   "intermediate": {
+    "qm_air": 0.114,
+    "en_chauffage": 0,
+    "qv_air": 0.04672131147540984,
+    "v_0": 2.3237273965773655,
+    "a_air": 4.1629603328,
+    "h_i": 12.388284222832215,
+    "R_tube": 0.04567762236370695,
+    "U_g": 4.848066398806397,
+    "epsilon_sol_air": 0.9988294731204843,
+    "seuil": 13.6,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 34.5,
+    "we": 0.0095,
+    "theta_sol": 4,
+    "q_m_air_neuf": [
+     0.189
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-B",
+    "n_d": 1,
+    "L": 68,
+    "d_i": 0.16,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 11.6,
+    "theta_ext_arret_PC_ete": 20.6,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 34.5,
+    "theta_air_out_PC": 4.21213552528293,
+    "theta_air_out_actif": 4.21213552528293,
+    "I_activation_PC": 1,
+    "I_climatique": 0,
+    "m_air_out_PC": 0.189,
+    "omega_air_out_PC": 0.0095
+   },
+   "intermediate": {
+    "qm_air": 0.189,
+    "en_chauffage": 0,
+    "qv_air": 0.15491803278688523,
+    "v_0": 7.704990841282843,
+    "a_air": 4.2084335075,
+    "h_i": 30.772981038917784,
+    "R_tube": 0.007193869236296011,
+    "U_g": 13.919301552414781,
+    "epsilon_sol_air": 0.9930447368759695,
+    "seuil": 20.6,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16.5,
+    "we": 0.011,
+    "theta_sol": 7.2,
+    "q_m_air_neuf": [
+     0.156
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 21,
+    "d_i": 0.16,
+    "e_p": 0.02,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 16.3,
+    "theta_ext_arret_PC_ete": 23.2,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 16.5,
+    "theta_air_out_PC": 16.5,
+    "theta_air_out_actif": 11.322872506502259,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.156,
+    "omega_air_out_PC": 0.011
+   },
+   "intermediate": {
+    "qm_air": 0.156,
+    "en_chauffage": 0,
+    "qv_air": 0.12786885245901639,
+    "v_0": 6.359674980106473,
+    "a_air": 4.1677403675,
+    "h_i": 26.390453391565647,
+    "R_tube": 0.0887859980268412,
+    "U_g": 6.091220449416157,
+    "epsilon_sol_air": 0.5566803756449185,
+    "seuil": 23.2,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14.8,
+    "we": 0.0003,
+    "theta_sol": 9.1,
+    "q_m_air_neuf": [
+     0.07,
+     0.17
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 5,
+    "L": 60,
+    "d_i": 0.315,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 11.9,
+    "theta_ext_arret_PC_ete": 24.5,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.8,
+    "theta_air_out_PC": 14.8,
+    "theta_air_out_actif": 9.200737710500912,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.24,
+    "omega_air_out_PC": 0.0003
+   },
+   "intermediate": {
+    "qm_air": 0.24,
+    "en_chauffage": 0,
+    "qv_air": 0.03934426229508197,
+    "v_0": 0.5048593662134643,
+    "a_air": 4.1638713392,
+    "h_i": 3.3288749149343904,
+    "R_tube": 0.003719006587003216,
+    "U_g": 3.254389480400381,
+    "epsilon_sol_air": 0.9823267174559804,
+    "seuil": 24.5,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9.1,
+    "we": 0.0006,
+    "theta_sol": 5.2,
+    "q_m_air_neuf": [
+     0.162
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 35,
+    "d_i": 0.2,
+    "e_p": 0.02,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 13.3,
+    "theta_ext_arret_PC_ete": 25.7,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 9.1,
+    "theta_air_out_PC": 9.1,
+    "theta_air_out_actif": 6.897521787602851,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.162,
+    "omega_air_out_PC": 0.0006
+   },
+   "intermediate": {
+    "qm_air": 0.162,
+    "en_chauffage": 0,
+    "qv_air": 0.13278688524590163,
+    "v_0": 4.226737832932303,
+    "a_air": 4.1508662363,
+    "h_i": 18.297224751823638,
+    "R_tube": 0.17069045291745655,
+    "U_g": 3.8808793814437275,
+    "epsilon_sol_air": 0.5647380031787562,
+    "seuil": 25.7,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -14.3,
+    "we": 0.0082,
+    "theta_sol": 15.9,
+    "q_m_air_neuf": [
+     0.124
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 5,
+    "L": 76,
+    "d_i": 0.315,
+    "e_p": 0.004,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 15.2,
+    "theta_ext_arret_PC_ete": 12.4,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": -14.3,
+    "theta_air_out_PC": -14.3,
+    "theta_air_out_actif": 15.8163673451078,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.124,
+    "omega_air_out_PC": 0.0082
+   },
+   "intermediate": {
+    "qm_air": 0.124,
+    "en_chauffage": 0,
+    "qv_air": 0.020327868852459016,
+    "v_0": 0.26084400587695655,
+    "a_air": 4.0969525427,
+    "h_i": 1.9960386239536336,
+    "R_tube": 0.009978889357427417,
+    "U_g": 1.9371007382697454,
+    "epsilon_sol_air": 0.997230706791649,
+    "seuil": 12.4,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 8.8,
+    "we": 0.0009,
+    "theta_sol": 9.3,
+    "q_m_air_neuf": [
+     0.082
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 43,
+    "d_i": 0.1,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 17.9,
+    "theta_ext_arret_PC_ete": 21,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.8,
+    "theta_air_out_PC": 8.8,
+    "theta_air_out_actif": 9.290490900311248,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.082,
+    "omega_air_out_PC": 0.0009
+   },
+   "intermediate": {
+    "qm_air": 0.082,
+    "en_chauffage": 0,
+    "qv_air": 0.06721311475409836,
+    "v_0": 8.557839562974044,
+    "a_air": 4.1501803712,
+    "h_i": 36.92666421644182,
+    "R_tube": 0.04509205115178851,
+    "U_g": 7.616575277499297,
+    "epsilon_sol_air": 0.9809818006224942,
+    "seuil": 21,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9.1,
+    "we": 0.0123,
+    "theta_sol": 17.6,
+    "q_m_air_neuf": [
+     0.156
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 5,
+    "L": 23,
+    "d_i": 0.315,
+    "e_p": 0,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 7.4,
+    "theta_ext_arret_PC_ete": 21.6,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 9.1,
+    "theta_air_out_PC": 9.1,
+    "theta_air_out_actif": 16.105970839005664,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.156,
+    "omega_air_out_PC": 0.0123
+   },
+   "intermediate": {
+    "qm_air": 0.156,
+    "en_chauffage": 0,
+    "qv_air": 0.025573770491803278,
+    "v_0": 0.32815858803875175,
+    "a_air": 4.1508662363,
+    "h_i": 2.402281687009184,
+    "R_tube": 0,
+    "U_g": 2.3773020074248246,
+    "epsilon_sol_air": 0.824231863412431,
+    "seuil": 21.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 8.4,
+    "we": 0.013,
+    "theta_sol": 5.2,
+    "q_m_air_neuf": [
+     0.18
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 5,
+    "L": 43,
+    "d_i": 0.2,
+    "e_p": 0.02,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 16.9,
+    "theta_ext_arret_PC_ete": 23.5,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 8.4,
+    "theta_air_out_PC": 8.4,
+    "theta_air_out_actif": 5.299479539506609,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.18,
+    "omega_air_out_PC": 0.013
+   },
+   "intermediate": {
+    "qm_air": 0.18,
+    "en_chauffage": 0,
+    "qv_air": 0.029508196721311476,
+    "v_0": 0.9392750739849561,
+    "a_air": 4.1492656688,
+    "h_i": 5.91981782173974,
+    "R_tube": 0.07254344248991904,
+    "U_g": 2.929162379993586,
+    "epsilon_sol_air": 0.9689126439041846,
+    "seuil": 23.5,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 6.4,
+    "we": 0.0005,
+    "theta_sol": 12.9,
+    "q_m_air_neuf": [
+     0.182
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 5,
+    "L": 70,
+    "d_i": 0.315,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 15.5,
+    "theta_ext_arret_PC_ete": 14.5,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 12.859721701768029,
+    "theta_air_out_PC": 12.859721701768029,
+    "theta_air_out_actif": 12.859721701768029,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.182,
+    "omega_air_out_PC": 0.0005
+   },
+   "intermediate": {
+    "qm_air": 0.182,
+    "en_chauffage": 1,
+    "qv_air": 0.02983606557377049,
+    "v_0": 0.3828516860452104,
+    "a_air": 4.1446884608,
+    "h_i": 2.692695078385263,
+    "R_tube": 0,
+    "U_g": 2.6646955891329482,
+    "epsilon_sol_air": 0.9938033387335429,
+    "seuil": 15.5,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15.2,
+    "we": 0.0095,
+    "theta_sol": 15.3,
+    "q_m_air_neuf": [
+     0.135,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 5,
+    "L": 39,
+    "d_i": 0.1,
+    "e_p": 0.004,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 15.2,
+    "theta_ext_arret_PC_ete": 12.3,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 15.299812369547752,
+    "theta_air_out_PC": 15.299812369547752,
+    "theta_air_out_actif": 15.299812369547752,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.135,
+    "omega_air_out_PC": 0.0095
+   },
+   "intermediate": {
+    "qm_air": 0.135,
+    "en_chauffage": 0,
+    "qv_air": 0.022131147540983605,
+    "v_0": 2.8178252219548683,
+    "a_air": 4.1647820992,
+    "h_i": 16.107488249597978,
+    "R_tube": 0.0306218253057838,
+    "U_g": 4.381392963518614,
+    "epsilon_sol_air": 0.9981236954775154,
+    "seuil": 12.3,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14.6,
+    "we": 0.0035,
+    "theta_sol": 7.8,
+    "q_m_air_neuf": [
+     0.149
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 65,
+    "d_i": 0.315,
+    "e_p": 0,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 15.5,
+    "theta_ext_arret_PC_ete": 15.6,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 8.042477083140975,
+    "theta_air_out_PC": 8.042477083140975,
+    "theta_air_out_actif": 8.042477083140975,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.149,
+    "omega_air_out_PC": 0.0035
+   },
+   "intermediate": {
+    "qm_air": 0.149,
+    "en_chauffage": 1,
+    "qv_air": 0.1221311475409836,
+    "v_0": 1.5671676159542953,
+    "a_air": 4.1634158668,
+    "h_i": 7.784105996778122,
+    "R_tube": 0,
+    "U_g": 7.703164417486357,
+    "epsilon_sol_air": 0.964341605420445,
+    "seuil": 15.5,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -5.8,
+    "we": 0.0071,
+    "theta_sol": 7.6,
+    "q_m_air_neuf": [
+     0.158
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-C",
+    "n_d": 2,
+    "L": 42,
+    "d_i": 0.2,
+    "e_p": 0.02,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 7.6,
+    "theta_ext_arret_PC_ete": 23.4,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 5.008820869717639,
+    "theta_air_out_PC": 5.008820869717639,
+    "theta_air_out_actif": 5.008820869717639,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.158,
+    "omega_air_out_PC": 0.0071
+   },
+   "intermediate": {
+    "qm_air": 0.158,
+    "en_chauffage": 1,
+    "qv_air": 0.06475409836065574,
+    "v_0": 2.061186967911431,
+    "a_air": 4.1166340972,
+    "h_i": 10.589435487745323,
+    "R_tube": 0.17069045291745655,
+    "U_g": 3.115396610469848,
+    "epsilon_sol_air": 0.8066284231132567,
+    "seuil": 7.6,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -2.7,
+    "we": 0.0052,
+    "theta_sol": 8.3,
+    "q_m_air_neuf": [
+     0.197,
+     0.098
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "calculation": "Th-D",
+    "n_d": 5,
+    "L": 39,
+    "d_i": 0.16,
+    "e_p": 0.004,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 16.8,
+    "theta_ext_arret_PC_ete": 18.8,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 8.103961719971933,
+    "theta_air_out_PC": 8.103961719971933,
+    "theta_air_out_actif": 8.103961719971933,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.295,
+    "omega_air_out_PC": 0.0052
+   },
+   "intermediate": {
+    "qm_air": 0.295,
+    "en_chauffage": 1,
+    "qv_air": 0.04836065573770492,
+    "v_0": 2.405261691194115,
+    "a_air": 4.1237843867,
+    "h_i": 12.593246521028707,
+    "R_tube": 0.004853247376143863,
+    "U_g": 6.141384627733866,
+    "epsilon_sol_air": 0.9821783381792667,
+    "seuil": 16.8,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 25.3,
+    "we": 0.0034,
+    "theta_sol": 20,
+    "q_m_air_neuf": [
+     0.145
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 5,
+    "L": 37,
+    "d_i": 0.1,
+    "e_p": 0.02,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 10.7,
+    "theta_ext_arret_PC_ete": 13,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 20.01670200378997,
+    "theta_air_out_PC": 20.01670200378997,
+    "theta_air_out_actif": 20.01670200378997,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.145,
+    "omega_air_out_PC": 0.0034
+   },
+   "intermediate": {
+    "qm_air": 0.145,
+    "en_chauffage": 0,
+    "qv_air": 0.023770491803278688,
+    "v_0": 3.0265530161737475,
+    "a_air": 4.1876971307,
+    "h_i": 17.08781284710143,
+    "R_tube": 0.03346951229465743,
+    "U_g": 4.550658733666129,
+    "epsilon_sol_air": 0.9968486785301945,
+    "seuil": 13,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15.6,
+    "we": 0.012,
+    "theta_sol": 15.7,
+    "q_m_air_neuf": [
+     0.17
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 5,
+    "L": 65,
+    "d_i": 0.315,
+    "e_p": 0.004,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 9.5,
+    "theta_ext_arret_PC_ete": 12.9,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 15.6,
+    "theta_air_out_PC": 15.6,
+    "theta_air_out_actif": 15.698947548581486,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.17,
+    "omega_air_out_PC": 0.012
+   },
+   "intermediate": {
+    "qm_air": 0.17,
+    "en_chauffage": 0,
+    "qv_air": 0.027868852459016394,
+    "v_0": 0.3576087177345372,
+    "a_air": 4.1656926128,
+    "h_i": 2.5713764065062237,
+    "R_tube": 0.0234797396645351,
+    "U_g": 2.4011743856377654,
+    "epsilon_sol_air": 0.9894754858148731,
+    "seuil": 12.9,
+    "exterieur_convient": 1,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -3.7,
+    "we": 0.0142,
+    "theta_sol": 9.9,
+    "q_m_air_neuf": [
+     0.187
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 12,
+    "d_i": 0.16,
+    "e_p": 0.02,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 10.9,
+    "theta_ext_arret_PC_ete": 24.9,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 0.8730505356649874,
+    "theta_air_out_PC": 0.8730505356649874,
+    "theta_air_out_actif": 0.8730505356649874,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.187,
+    "omega_air_out_PC": 0.0142
+   },
+   "intermediate": {
+    "qm_air": 0.187,
+    "en_chauffage": 1,
+    "qv_air": 0.15327868852459017,
+    "v_0": 7.623456546666093,
+    "a_air": 4.1214794587,
+    "h_i": 29.89765257683585,
+    "R_tube": 0.0887859980268412,
+    "U_g": 6.4380071265529,
+    "epsilon_sol_air": 0.3362537158577197,
+    "seuil": 10.9,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "we": 0.0134,
+    "theta_sol": 17.4,
+    "q_m_air_neuf": [
+     0.061
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 2,
+    "L": 45,
+    "d_i": 0.16,
+    "e_p": 0.004,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 7,
+    "theta_ext_arret_PC_ete": 15,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 4,
+    "theta_air_out_PC": 4,
+    "theta_air_out_actif": 17.291622682940606,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.061,
+    "omega_air_out_PC": 0.0134
+   },
+   "intermediate": {
+    "qm_air": 0.061,
+    "en_chauffage": 0,
+    "qv_air": 0.025,
+    "v_0": 1.2433979929054324,
+    "a_air": 4.13918768,
+    "h_i": 7.706243800486775,
+    "R_tube": 0.04567762236370695,
+    "U_g": 3.2912416480609217,
+    "epsilon_sol_air": 0.9919121405179556,
+    "seuil": 15,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.3,
+    "we": 0.0081,
+    "theta_sol": 13.5,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 31,
+    "d_i": 0.315,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 17.4,
+    "theta_ext_arret_PC_ete": 23.4,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 11.3,
+    "theta_air_out_PC": 11.3,
+    "theta_air_out_actif": 13.5,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0,
+    "omega_air_out_PC": 0.0081
+   },
+   "intermediate": {
+    "qm_air": 0,
+    "en_chauffage": 0,
+    "qv_air": 0,
+    "v_0": 0,
+    "a_air": 4.1558916787,
+    "h_i": 0,
+    "R_tube": 0.014876026348012864,
+    "U_g": 0,
+    "epsilon_sol_air": 1,
+    "seuil": 23.4,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14.1,
+    "we": 0.0158,
+    "theta_sol": 12.4,
+    "q_m_air_neuf": [
+     0.111,
+     0.09
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 64,
+    "d_i": 0.16,
+    "e_p": 0.02,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 10.5,
+    "theta_ext_arret_PC_ete": 15.6,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.1,
+    "theta_air_out_PC": 14.1,
+    "theta_air_out_actif": 12.9306837836683,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.201,
+    "omega_air_out_PC": 0.0158
+   },
+   "intermediate": {
+    "qm_air": 0.201,
+    "en_chauffage": 0,
+    "qv_air": 0.16475409836065574,
+    "v_0": 8.19419660898334,
+    "a_air": 4.1622769163,
+    "h_i": 31.87357370443575,
+    "R_tube": 0.20890823065139105,
+    "U_g": 3.685620591947087,
+    "epsilon_sol_air": 0.6878330684304114,
+    "seuil": 15.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.8,
+    "we": 0.002,
+    "theta_sol": 4.6,
+    "q_m_air_neuf": [
+     0.176
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 51,
+    "d_i": 0.1,
+    "e_p": 0.004,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 5.7,
+    "theta_ext_arret_PC_ete": 19.5,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 7.8,
+    "theta_air_out_PC": 7.8,
+    "theta_air_out_actif": 4.895592160729206,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.176,
+    "omega_air_out_PC": 0.002
+   },
+   "intermediate": {
+    "qm_air": 0.176,
+    "en_chauffage": 1,
+    "qv_air": 0.14426229508196722,
+    "v_0": 18.368045891261364,
+    "a_air": 4.1478931532,
+    "h_i": 65.44474465614731,
+    "R_tube": 0.07205135366066776,
+    "U_g": 8.2857377431027,
+    "epsilon_sol_air": 0.9076274497721233,
+    "seuil": 5.7,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 25.6,
+    "we": 0.0028,
+    "theta_sol": 12,
+    "q_m_air_neuf": [
+     0.143,
+     0.105
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 2,
+    "L": 25,
+    "d_i": 0.2,
+    "e_p": 0,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 7.3,
+    "theta_ext_arret_PC_ete": 24.2,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 14.036749090963603,
+    "theta_air_out_PC": 14.036749090963603,
+    "theta_air_out_actif": 14.036749090963603,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.248,
+    "omega_air_out_PC": 0.0028
+   },
+   "intermediate": {
+    "qm_air": 0.248,
+    "en_chauffage": 0,
+    "qv_air": 0.10163934426229508,
+    "v_0": 3.2352808103926267,
+    "a_air": 4.1883753728,
+    "h_i": 15.108525598723526,
+    "R_tube": 0,
+    "U_g": 9.492966605504632,
+    "epsilon_sol_air": 0.8502390374291467,
+    "seuil": 24.2,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 34.4,
+    "we": 0.0096,
+    "theta_sol": 7.3,
+    "q_m_air_neuf": [
+     0.032
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 5,
+    "L": 60,
+    "d_i": 0.2,
+    "e_p": 0.004,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.7,
+    "theta_ext_arret_PC_ete": 15.5,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 7.301896573438946,
+    "theta_air_out_PC": 7.301896573438946,
+    "theta_air_out_actif": 7.301896573438946,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.032,
+    "omega_air_out_PC": 0.0096
+   },
+   "intermediate": {
+    "qm_air": 0.032,
+    "en_chauffage": 0,
+    "qv_air": 0.005245901639344262,
+    "v_0": 0.16698223537510332,
+    "a_air": 4.2082088128,
+    "h_i": 1.6437754335546835,
+    "R_tube": 0.0039013564812087724,
+    "U_g": 1.028669666525589,
+    "epsilon_sol_air": 0.9999300157402603,
+    "seuil": 15.5,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 3,
+    "we": 0.0154,
+    "theta_sol": 7,
+    "q_m_air_neuf": [
+     0.119
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 2,
+    "L": 32,
+    "d_i": 0.1,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 7,
+    "theta_ext_arret_PC_ete": 12.6,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 3,
+    "theta_air_out_PC": 3,
+    "theta_air_out_actif": 6.950876370728915,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.119,
+    "omega_air_out_PC": 0.0154
+   },
+   "intermediate": {
+    "qm_air": 0.119,
+    "en_chauffage": 0,
+    "qv_air": 0.048770491803278686,
+    "v_0": 6.2096518780116545,
+    "a_air": 4.13689307,
+    "h_i": 28.938414681869258,
+    "R_tube": 0.011273012787947128,
+    "U_g": 8.246155480108705,
+    "epsilon_sol_air": 0.9877190926822289,
+    "seuil": 12.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 33.3,
+    "we": 0.0098,
+    "theta_sol": 5.1,
+    "q_m_air_neuf": [
+     0.037,
+     0.169,
+     0.019
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 30,
+    "d_i": 0.16,
+    "e_p": 0,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 16.1,
+    "theta_ext_arret_PC_ete": 21.2,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 7.8426538726582615,
+    "theta_air_out_PC": 7.8426538726582615,
+    "theta_air_out_actif": 7.8426538726582615,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.225,
+    "omega_air_out_PC": 0.0098
+   },
+   "intermediate": {
+    "qm_air": 0.225,
+    "en_chauffage": 0,
+    "qv_air": 0.18442622950819673,
+    "v_0": 9.172608144384336,
+    "a_air": 4.2057361547,
+    "h_i": 35.04948643392701,
+    "R_tube": 0,
+    "U_g": 17.617793454867233,
+    "epsilon_sol_air": 0.9027427704731112,
+    "seuil": 21.2,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -1.4,
+    "we": 0.0096,
+    "theta_sol": 15.5,
+    "q_m_air_neuf": [
+     0.144
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 2,
+    "L": 29,
+    "d_i": 0.1,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 7.6,
+    "theta_ext_arret_PC_ete": 17.6,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": -1.4,
+    "theta_air_out_PC": -1.4,
+    "theta_air_out_actif": 14.513291077565045,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.144,
+    "omega_air_out_PC": 0.0096
+   },
+   "intermediate": {
+    "qm_air": 0.144,
+    "en_chauffage": 0,
+    "qv_air": 0.05901639344262295,
+    "v_0": 7.514200591879649,
+    "a_air": 4.1267784908,
+    "h_i": 33.306058964204574,
+    "R_tube": 0.04509205115178851,
+    "U_g": 7.109179117863179,
+    "epsilon_sol_air": 0.9416148566606536,
+    "seuil": 17.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 27.6,
+    "we": 0.0028,
+    "theta_sol": 5.1,
+    "q_m_air_neuf": [
+     0.13
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 21,
+    "d_i": 0.16,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 10.9,
+    "theta_ext_arret_PC_ete": 16.9,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 9.124077383897438,
+    "theta_air_out_PC": 9.124077383897438,
+    "theta_air_out_actif": 9.124077383897438,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.13,
+    "omega_air_out_PC": 0.0028
+   },
+   "intermediate": {
+    "qm_air": 0.13,
+    "en_chauffage": 0,
+    "qv_air": 0.10655737704918032,
+    "v_0": 5.299729150088728,
+    "a_air": 4.1928934448,
+    "h_i": 23.156562270802645,
+    "R_tube": 0.007193869236296011,
+    "U_g": 10.74041059108385,
+    "epsilon_sol_air": 0.821152116271225,
+    "seuil": 16.9,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14.3,
+    "we": 0.0023,
+    "theta_sol": 4.2,
+    "q_m_air_neuf": [
+     0.049
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 2,
+    "L": 80,
+    "d_i": 0.16,
+    "e_p": 0.02,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 17.3,
+    "theta_ext_arret_PC_ete": 17.7,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14.3,
+    "theta_air_out_PC": 14.3,
+    "theta_air_out_actif": 4.200469853010208,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.049,
+    "omega_air_out_PC": 0.0023
+   },
+   "intermediate": {
+    "qm_air": 0.049,
+    "en_chauffage": 0,
+    "qv_air": 0.020081967213114754,
+    "v_0": 0.9987951090551833,
+    "a_air": 4.1627325427,
+    "h_i": 6.575909350374642,
+    "R_tube": 0.0221964995067103,
+    "U_g": 3.0794757709762246,
+    "epsilon_sol_air": 0.9999534798999794,
+    "seuil": 17.7,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15.6,
+    "we": 0.0091,
+    "theta_sol": 5.8,
+    "q_m_air_neuf": [
+     0.043,
+     0.158,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "calculation": "Th-B",
+    "n_d": 1,
+    "L": 15,
+    "d_i": 0.1,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 12.9,
+    "theta_ext_arret_PC_ete": 16.6,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 15.6,
+    "theta_air_out_PC": 15.6,
+    "theta_air_out_actif": 10.062607467791592,
+    "I_activation_PC": 0,
+    "I_climatique": 0,
+    "m_air_out_PC": 0.201,
+    "omega_air_out_PC": 0.0091
+   },
+   "intermediate": {
+    "qm_air": 0.201,
+    "en_chauffage": 0,
+    "qv_air": 0.16475409836065574,
+    "v_0": 20.977143318997353,
+    "a_air": 4.1656926128,
+    "h_i": 72.61009068501772,
+    "R_tube": 0.04509205115178851,
+    "U_g": 11.244761978077713,
+    "epsilon_sol_air": 0.5650400543069805,
+    "seuil": 16.6,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -10.2,
+    "we": 0.006,
+    "theta_sol": 9.9,
+    "q_m_air_neuf": [
+     0.102
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 2,
+    "L": 80,
+    "d_i": 0.1,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 16.5,
+    "theta_ext_arret_PC_ete": 21.8,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": -10.2,
+    "theta_air_out_PC": -10.2,
+    "theta_air_out_actif": 9.89793192989863,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.102,
+    "omega_air_out_PC": 0.006
+   },
+   "intermediate": {
+    "qm_air": 0.102,
+    "en_chauffage": 0,
+    "qv_air": 0.04180327868852459,
+    "v_0": 5.3225587525814175,
+    "a_air": 4.1064598892,
+    "h_i": 25.589272148409066,
+    "R_tube": 0.04509205115178851,
+    "U_g": 5.900262747513524,
+    "epsilon_sol_air": 0.9998971109402304,
+    "seuil": 21.8,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12.8,
+    "we": 0.0034,
+    "theta_sol": 14.3,
+    "q_m_air_neuf": [
+     0.101,
+     0.069,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 46,
+    "d_i": 0.16,
+    "e_p": 0.006,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 17.8,
+    "theta_ext_arret_PC_ete": 13.2,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 12.8,
+    "theta_air_out_PC": 12.8,
+    "theta_air_out_actif": 14.198712002343415,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.17,
+    "omega_air_out_PC": 0.0034
+   },
+   "intermediate": {
+    "qm_air": 0.17,
+    "en_chauffage": 0,
+    "qv_air": 0.13934426229508196,
+    "v_0": 6.930415042423721,
+    "a_air": 4.1593138432,
+    "h_i": 28.090607326939462,
+    "R_tube": 0.028775476945184043,
+    "U_g": 10.040401360330803,
+    "epsilon_sol_air": 0.9324746682289431,
+    "seuil": 13.2,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 29.1,
+    "we": 0.0002,
+    "theta_sol": 15.7,
+    "q_m_air_neuf": [
+     0.056
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 5,
+    "L": 10,
+    "d_i": 0.2,
+    "e_p": 0.004,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 15.5,
+    "theta_ext_arret_PC_ete": 25.7,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 19.306626258776465,
+    "theta_air_out_PC": 19.306626258776465,
+    "theta_air_out_actif": 19.306626258776465,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.056,
+    "omega_air_out_PC": 0.0002
+   },
+   "intermediate": {
+    "qm_air": 0.056,
+    "en_chauffage": 0,
+    "qv_air": 0.009180327868852459,
+    "v_0": 0.2922189119064308,
+    "a_air": 4.1962779563,
+    "h_i": 2.4939514120790647,
+    "R_tube": 0.036718649234906094,
+    "U_g": 1.4817395951044985,
+    "epsilon_sol_air": 0.7308487866584726,
+    "seuil": 25.7,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.7,
+    "we": 0.0132,
+    "theta_sol": 6.5,
+    "q_m_air_neuf": [
+     0.127,
+     0.103
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 2,
+    "L": 40,
+    "d_i": 0.1,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 14.9,
+    "theta_ext_arret_PC_ete": 19.5,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 7.7,
+    "theta_air_out_PC": 7.7,
+    "theta_air_out_actif": 6.514549451873554,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.23,
+    "omega_air_out_PC": 0.0132
+   },
+   "intermediate": {
+    "qm_air": 0.23,
+    "en_chauffage": 0,
+    "qv_air": 0.0942622950819672,
+    "v_0": 12.00184816758555,
+    "a_air": 4.1476643467,
+    "h_i": 47.55976496521755,
+    "R_tube": 0.011273012787947128,
+    "U_g": 12.787493145858178,
+    "epsilon_sol_air": 0.9878754567720384,
+    "seuil": 19.5,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15.5,
+    "we": 0.0109,
+    "theta_sol": 3.5,
+    "q_m_air_neuf": [
+     0.187
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-D",
+    "n_d": 1,
+    "L": 37,
+    "d_i": 0.16,
+    "e_p": 0.004,
+    "lambda_tube": 0.17,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 8.1,
+    "theta_ext_arret_PC_ete": 15.7,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 15.5,
+    "theta_air_out_PC": 15.5,
+    "theta_air_out_actif": 5.564139967718589,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.187,
+    "omega_air_out_PC": 0.0109
+   },
+   "intermediate": {
+    "qm_air": 0.187,
+    "en_chauffage": 0,
+    "qv_air": 0.15327868852459017,
+    "v_0": 7.623456546666093,
+    "a_air": 4.1654650075,
+    "h_i": 30.2167284498571,
+    "R_tube": 0.04567762236370695,
+    "U_g": 8.96727940447869,
+    "epsilon_sol_air": 0.8279883360234509,
+    "seuil": 15.7,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 18.6,
+    "we": 0.0154,
+    "theta_sol": 9.9,
+    "q_m_air_neuf": [
+     0.109
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-B",
+    "n_d": 1,
+    "L": 58,
+    "d_i": 0.315,
+    "e_p": 0.004,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor",
+    "theta_ext_arret_PC_hiver": 8.6,
+    "theta_ext_arret_PC_ete": 21.4,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 18.6,
+    "theta_air_out_PC": 18.6,
+    "theta_air_out_actif": 10.263533468721482,
+    "I_activation_PC": 0,
+    "I_climatique": 0,
+    "m_air_out_PC": 0.109,
+    "omega_air_out_PC": 0.0154
+   },
+   "intermediate": {
+    "qm_air": 0.109,
+    "en_chauffage": 0,
+    "qv_air": 0.08934426229508197,
+    "v_0": 1.1464514774430752,
+    "a_air": 4.1725136108,
+    "h_i": 6.170734802887724,
+    "R_tube": 0.0024947223393568542,
+    "U_g": 6.014936840266236,
+    "epsilon_sol_air": 0.9582145438251171,
+    "seuil": 21.4,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9.2,
+    "we": 0.0072,
+    "theta_sol": 12.3,
+    "q_m_air_neuf": [
+     0.135,
+     0,
+     0.017
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 17,
+    "d_i": 0.16,
+    "e_p": 0.004,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 13.1,
+    "theta_ext_arret_PC_ete": 25.3,
+    "delta_by_pass_PC": 1
+   },
+   "expect": {
+    "theta_an": 9.2,
+    "theta_air_out_PC": 9.2,
+    "theta_air_out_actif": 11.498459158370562,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.152,
+    "omega_air_out_PC": 0.0072
+   },
+   "intermediate": {
+    "qm_air": 0.152,
+    "en_chauffage": 0,
+    "qv_air": 0.12459016393442623,
+    "v_0": 6.196606390872974,
+    "a_air": 4.1510948272,
+    "h_i": 25.777933070140683,
+    "R_tube": 0.004853247376143863,
+    "U_g": 12.190779418236291,
+    "epsilon_sol_air": 0.7414384381840519,
+    "seuil": 25.3,
+    "exterieur_convient": 0,
+    "sortie_convient": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 36.5,
+    "we": 0.0045,
+    "theta_sol": 17.4,
+    "q_m_air_neuf": [
+     0.182,
+     0.178,
+     0.153
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 18,
+    "d_i": 0.315,
+    "e_p": 0.006,
+    "lambda_tube": 1.6,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 15.2,
+    "theta_ext_arret_PC_ete": 25.2,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 27.481569944260567,
+    "theta_air_out_PC": 27.481569944260567,
+    "theta_air_out_actif": 27.481569944260567,
+    "I_activation_PC": 1,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.513,
+    "omega_air_out_PC": 0.0045
+   },
+   "intermediate": {
+    "qm_air": 0.513,
+    "en_chauffage": 0,
+    "qv_air": 0.4204918032786885,
+    "v_0": 5.395684476406399,
+    "a_air": 4.2129241675,
+    "h_i": 19.90860878607312,
+    "R_tube": 0.003719006587003216,
+    "U_g": 18.356598367433175,
+    "epsilon_sol_air": 0.47216911286593893,
+    "seuil": 25.2,
+    "exterieur_convient": 1,
+    "sortie_convient": 1
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14,
+    "we": 0.0114,
+    "theta_sol": 10.4,
+    "q_m_air_neuf": [
+     0.144
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "calculation": "Th-C",
+    "n_d": 1,
+    "L": 25,
+    "d_i": 0.1,
+    "e_p": 0.004,
+    "lambda_tube": 0.4,
+    "type_gest_PC": "outdoor-and-outlet",
+    "theta_ext_arret_PC_hiver": 6.1,
+    "theta_ext_arret_PC_ete": 25.2,
+    "delta_by_pass_PC": 0
+   },
+   "expect": {
+    "theta_an": 14,
+    "theta_air_out_PC": 14,
+    "theta_air_out_actif": 10.896831145601848,
+    "I_activation_PC": 0,
+    "I_climatique": 1,
+    "m_air_out_PC": 0.144,
+    "omega_air_out_PC": 0.0114
+   },
+   "intermediate": {
+    "qm_air": 0.144,
+    "en_chauffage": 0,
+    "qv_air": 0.1180327868852459,
+    "v_0": 15.028401183759298,
+    "a_air": 4.16204908,
+    "h_i": 56.492628515499206,
+    "R_tube": 0.0306218253057838,
+    "U_g": 11.498586707989894,
+    "epsilon_sol_air": 0.8619913484439313,
+    "seuil": 25.2,
+    "exterieur_convient": 0,
+    "sortie_convient": 1
+   }
+  }
+ ]
+}

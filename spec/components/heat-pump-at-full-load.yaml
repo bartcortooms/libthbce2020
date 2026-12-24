@@ -1,0 +1,296 @@
+id: heat-pump-at-full-load
+title: What an electric heat pump gives and uses at full load in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.23.3.7.1 and the first part of 8.23.3.7.2
+  sheet: 8.23, electric heat pumps
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The performance of a heat pump is known for a few pairs of temperatures only. In a given hour the air outside and the water that is heated lie somewhere between them. This component finds the four
+  neighbouring cells of the table and takes a weighted average: once for the COP, which is heat given divided by electricity used, and once for the electric power. Their product is the heat that the machine can give.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per machine, per use and per hour. It needs the two tables that heat-pump-performance-table makes once a year, the temperature of the source from heat-pump-air-source, heat-pump-water-source or heat-pump-soil-source and the temperature on the side of the heat.
+  The results are for one machine and before any limit. They go to heat-pump-extract-air-limit, if the machine takes its heat from extracted air, and then to heat-pump-in-an-hour. For a tank with an exchanger run it twice in the hour, first at the temperature of the tank and then at theta_aval of exchanger-of-a-tank-heater. The two are separate results: only Pfou_pc_brut of the first goes to the exchanger, and only the second goes on to heat-pump-in-an-hour.
+  Give the table with its temperatures. For the machines of heat-pump-performance-table these are its tables T_aval (rows) and T_amont (columns). Columns go from the coldest to the warmest, and rows in any order.
+  Cooling follows the same formulas with the EER in place of the COP (Eqs. 1288 and 1290, pp. 812 and 813). For a machine that gives its heat to the outdoor air the tables come from cooling-machine-performance-table, whatever tables it has for heating. Those of other machines that cool are not specified yet, and can be given here in the same way. For cooling, read EER for COP, and the side that is cooled for the side of the heat.
+
+indexes:
+  row: 'rows of the table, one for each downstream temperature, printed i'
+
+constants:
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The table holds the power in kW (pp. 750 and 751), and p. 754 gives W for the result. Eq. 1286 does not show the step', meaning: from kilowatts to watts }
+
+inputs:
+  theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source], take: one, meaning: 'temperature of the source in this hour, printed θamont(h): of the air before the machine, of the water (mean of in and out) or of the soil. Below we say air for all of them' }
+  theta_aval: { unit: degC, from: [exchanger-of-a-tank-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech, temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, demand-and-temperature-for-cooling.theta_aval_fr], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], tank-temperature-at-the-exchanger.theta_b_moy_ech: [heating, hot-water], temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water, demand-and-temperature-for-cooling.theta_aval_fr: cooling }, run: { exchanger-of-a-tank-heater: base, tank-temperature-at-the-exchanger: base }, only_with: { exchanger-of-a-tank-heater: main-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech: main-heater }, meaning: 'temperature on the side of the heat in this hour, printed θaval(h). For a machine that cools it is theta_aval_fr of demand-and-temperature-for-cooling, which counts for nothing else. For water it is the mean of what leaves the machine and what returns, and for air that which enters it, as in the table (p. 758). For a tank it is the temperature that the machine meets there, with the effect of the exchanger (p. 1161), from exchanger-of-a-tank-heater. That component first needs the power at the temperature of the tank: run this one first with theta_b_moy_ech of tank-temperature-at-the-exchanger, and again with the result of the exchanger. The link holds for the main heater. For a backup heater take its run backup' }
+  N_amont: { unit: '1', meaning: 'number of columns, printed Nθamont. 5 for outdoor air, brine, a water loop and a heater on extracted air (p. 768), 4 for ground water and soil, and 6 for a water heater on extracted or ambient air. It is table N_amont of heat-pump-performance-table' }
+  Val_theta_amont_1: { unit: degC, meaning: 'upstream temperature of column 1, the coldest, printed Valθamont(1)' }
+  Val_theta_amont_2: { unit: degC, meaning: 'the same for column 2. No effect if there are fewer columns, as for the next ones' }
+  Val_theta_amont_3: { unit: degC, meaning: 'the same for column 3' }
+  Val_theta_amont_4: { unit: degC, meaning: 'the same for column 4' }
+  Val_theta_amont_5: { unit: degC, meaning: 'the same for column 5' }
+  Val_theta_amont_6: { unit: degC, meaning: 'the same for column 6' }
+  Val_theta_aval: { unit: degC, per: row, meaning: 'downstream temperature of the row, printed Valθaval(i). It is the input theta_aval of heat-pump-performance-table: give the rows in the same order as there' }
+  COP_util_1: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_1], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table.EER_util_1: cooling }, meaning: 'COP at full load in this row and column 1' }
+  COP_util_2: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_2], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table.EER_util_2: cooling }, meaning: 'the same for column 2' }
+  COP_util_3: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_3], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table.EER_util_3: cooling }, meaning: 'the same for column 3' }
+  COP_util_4: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_4], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table.EER_util_4: cooling }, meaning: 'the same for column 4' }
+  COP_util_5: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_5], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table.EER_util_5: cooling }, meaning: 'the same for column 5' }
+  COP_util_6: { unit: 1, per: row, from: heat-pump-performance-table, serves: { heat-pump-performance-table: [heating, hot-water] }, meaning: 'the same for column 6. No effect if there is no such column, for example 0, as in the tables for cooling' }
+  Pabs_util_1: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: cooling }, meaning: 'power that one machine absorbs at full load in this row and column 1, printed {Pabs(i,j)}' }
+  Pabs_util_2: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: cooling }, meaning: 'the same for column 2' }
+  Pabs_util_3: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: cooling }, meaning: 'the same for column 3' }
+  Pabs_util_4: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: cooling }, meaning: 'the same for column 4' }
+  Pabs_util_5: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, serves: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: cooling }, meaning: 'the same for column 5' }
+  Pabs_util_6: { unit: kW, per: row, from: heat-pump-performance-table, serves: { heat-pump-performance-table: [heating, hot-water] }, meaning: 'the same for column 6. No effect if there is no such column, for example 0' }
+
+equations:
+  theta_am_N: { unit: degC, basis: 'Valθamont(Nθamont) in Eq. 1283, p. 811. The name is ours', is: 'Val_theta_amont_1 if N_amont == 1 else (Val_theta_amont_2 if N_amont == 2 else (Val_theta_amont_3 if N_amont == 3 else (Val_theta_amont_4 if N_amont == 4 else (Val_theta_amont_5 if N_amont == 5 else Val_theta_amont_6))))', meaning: upstream temperature of the last column }
+  theta_av_1: { unit: degC, basis: 'Valθaval(1) in Eq. 1284, p. 811. The name is ours', is: 'min_over(row, Val_theta_aval)', meaning: lowest downstream temperature of the table }
+  theta_av_N: { unit: degC, basis: 'Valθaval(Nθaval) in Eq. 1284, p. 812. The name is ours', is: 'max_over(row, Val_theta_aval)', meaning: highest downstream temperature of the table }
+  j2:
+    unit: choice
+    one_of: ['1', '2', '3', '4', '5', '6']
+    eq: '1283'
+    page: 811
+    is: >
+      '1' if theta_amont < Val_theta_amont_1 or N_amont == 1 else (('1' if N_amont == 1 else ('2' if N_amont == 2 else ('3' if N_amont == 3 else ('4' if N_amont == 4 else ('5' if N_amont == 5 else '6'))))) if theta_amont > theta_am_N else ('2' if theta_amont <= Val_theta_amont_2 else ('3' if theta_amont <= Val_theta_amont_3 else ('4' if theta_amont <= Val_theta_amont_4 else ('5' if theta_amont <= Val_theta_amont_5 else '6')))))
+    meaning: 'column on the warm side of the air: the first one, from the second on, that is not colder. Outside the table it is the nearest column. The page prints a loop over j. See the readings below-the-table and loop-over-the-temperatures'
+  j1:
+    unit: choice
+    one_of: ['1', '2', '3', '4', '5', '6']
+    eq: '1283'
+    page: 811
+    is: >
+      j2 if theta_amont < Val_theta_amont_1 or theta_amont > theta_am_N else ('2' if j2 == '3' else ('3' if j2 == '4' else ('4' if j2 == '5' else ('5' if j2 == '6' else '1'))))
+    meaning: 'column on the cold side, the one before j2. Outside the table it is the same column as j2'
+  theta_am1:
+    unit: degC
+    eq: '1283'
+    page: 811
+    is: >
+      theta_amont if theta_amont < Val_theta_amont_1 else (Val_theta_amont_1 if j1 == '1' else (Val_theta_amont_2 if j1 == '2' else (Val_theta_amont_3 if j1 == '3' else (Val_theta_amont_4 if j1 == '4' else (Val_theta_amont_5 if j1 == '5' else Val_theta_amont_6)))))
+    meaning: 'lower end of the interval. Below the table it is the temperature of the air itself'
+  theta_am2:
+    unit: degC
+    eq: '1283'
+    page: 811
+    is: >
+      theta_amont if theta_amont > theta_am_N else (Val_theta_amont_1 if j2 == '1' else (Val_theta_amont_2 if j2 == '2' else (Val_theta_amont_3 if j2 == '3' else (Val_theta_amont_4 if j2 == '4' else (Val_theta_amont_5 if j2 == '5' else Val_theta_amont_6)))))
+    meaning: 'upper end. Above the table it is the temperature of the air itself'
+  theta_av1:
+    unit: degC
+    eq: '1284'
+    page: '811, 812'
+    is: >
+      theta_aval if theta_aval < theta_av_1 else (theta_av_N if theta_aval > theta_av_N
+      else max_over(row, Val_theta_aval if Val_theta_aval < theta_aval else theta_av_1))
+    meaning: 'the same for the rows, found without numbers for them: the warmest row that is colder than θaval. The loop of the page gives the same'
+  theta_av2:
+    unit: degC
+    eq: '1284'
+    page: '811, 812'
+    is: >
+      theta_av_1 if theta_aval < theta_av_1 else (theta_aval if theta_aval > theta_av_N
+      else min_over(row, Val_theta_aval if Val_theta_aval >= theta_aval and Val_theta_aval > theta_av_1 else theta_av_N))
+    meaning: 'the coldest row, from the second on, that is not colder than θaval'
+  theta_i1: { unit: degC, basis: 'Row i1 of Eq. 1284, named by its temperature', is: 'max(theta_av1, theta_av_1)', meaning: 'temperature of row i1. Outside the table i1 and i2 are the nearest row' }
+  theta_i2: { unit: degC, basis: 'Row i2 of Eq. 1284, named by its temperature', is: 'min(theta_av2, theta_av_N)', meaning: temperature of row i2 }
+  C_theta_am: { unit: '1', eq: '1285', page: 812, is: (theta_amont - theta_am1) / (theta_am2 - theta_am1) if theta_am2 != theta_am1 else 0, meaning: 'weight of the warm column. It has no effect outside the table, where both columns are the same. The 0 is ours: see the reading table-with-one-temperature' }
+  C_theta_av: { unit: '1', eq: '1285', page: 812, is: (theta_aval - theta_av1) / (theta_av2 - theta_av1) if theta_av2 != theta_av1 else 0, meaning: 'weight of the warm row, with the same rule for a table with one row' }
+  COP_j1:
+    unit: '1'
+    per: row
+    basis: 'It picks column j1 of {COP_util}. The name is ours'
+    is: >
+      COP_util_1 if j1 == '1' else (COP_util_2 if j1 == '2' else (COP_util_3 if j1 == '3' else (COP_util_4 if j1 == '4' else (COP_util_5 if j1 == '5' else COP_util_6))))
+    meaning: 'COP of each row in the cold column'
+  COP_j2:
+    unit: '1'
+    per: row
+    basis: 'It picks column j2 of {COP_util}. The name is ours'
+    is: >
+      COP_util_1 if j2 == '1' else (COP_util_2 if j2 == '2' else (COP_util_3 if j2 == '3' else (COP_util_4 if j2 == '4' else (COP_util_5 if j2 == '5' else COP_util_6))))
+    meaning: 'COP of each row in the warm column'
+  Pabs_j1:
+    unit: kW
+    per: row
+    basis: 'It picks column j1 of {Pabs}. The name is ours'
+    is: >
+      Pabs_util_1 if j1 == '1' else (Pabs_util_2 if j1 == '2' else (Pabs_util_3 if j1 == '3' else (Pabs_util_4 if j1 == '4' else (Pabs_util_5 if j1 == '5' else Pabs_util_6))))
+    meaning: 'power of each row in the cold column'
+  Pabs_j2:
+    unit: kW
+    per: row
+    basis: 'It picks column j2 of {Pabs}. The name is ours'
+    is: >
+      Pabs_util_1 if j2 == '1' else (Pabs_util_2 if j2 == '2' else (Pabs_util_3 if j2 == '3' else (Pabs_util_4 if j2 == '4' else (Pabs_util_5 if j2 == '5' else Pabs_util_6))))
+    meaning: 'power of each row in the warm column'
+  Pabs_pc:
+    unit: W
+    eq: '1286'
+    page: 812
+    is: >
+      W_per_kW * ((1 - C_theta_am) * (1 - C_theta_av) * sum_over(row, Pabs_j1 if Val_theta_aval == theta_i1 else 0)
+      + C_theta_am * (1 - C_theta_av) * sum_over(row, Pabs_j2 if Val_theta_aval == theta_i1 else 0)
+      + C_theta_av * (1 - C_theta_am) * sum_over(row, Pabs_j1 if Val_theta_aval == theta_i2 else 0)
+      + C_theta_am * C_theta_av * sum_over(row, Pabs_j2 if Val_theta_aval == theta_i2 else 0))
+    meaning: 'electric power that one machine absorbs at full load in this hour. Each sum picks one row. It still contains the power that the machine uses at rest'
+  COP_pc:
+    unit: '1'
+    eq: '1287, 1288'
+    page: 812
+    is: >
+      (1 - C_theta_am) * (1 - C_theta_av) * sum_over(row, COP_j1 if Val_theta_aval == theta_i1 else 0)
+      + C_theta_am * (1 - C_theta_av) * sum_over(row, COP_j2 if Val_theta_aval == theta_i1 else 0)
+      + C_theta_av * (1 - C_theta_am) * sum_over(row, COP_j1 if Val_theta_aval == theta_i2 else 0)
+      + C_theta_am * C_theta_av * sum_over(row, COP_j2 if Val_theta_aval == theta_i2 else 0)
+    meaning: 'COP at full load in this hour. The list on p. 753 gives it the unit Wh, a slip'
+  Pfou_pc_brut: { unit: W, eq: '1289, 1290', page: 813, is: Pabs_pc * COP_pc, meaning: 'heat that one machine can give at full load, before any limit. The COP and the power are averaged apart and then multiplied, so it is not the average of the heat in the four cells' }
+
+outputs: [Pabs_pc, COP_pc, Pfou_pc_brut]
+
+readings:
+  below-the-table:
+    kind: wording
+    question: What holds for air or water that is colder than the first temperature of the table?
+    where: Eqs. 1283 and 1284, pp. 811 and 812
+    options:
+      nearest-value:
+        says: The value at the edge of the table stays. It is the same rule as above the table.
+      extend-the-line:
+        says: The line through the first two temperatures goes on. This follows if the last part of the algorithm belongs to the second test only and so also runs for cold air.
+        sets:
+          j2: >
+            '1' if N_amont == 1 else (('1' if N_amont == 1 else ('2' if N_amont == 2 else ('3' if N_amont == 3 else ('4' if N_amont == 4 else ('5' if N_amont == 5 else '6'))))) if theta_amont > theta_am_N else ('2' if theta_amont <= Val_theta_amont_2 else ('3' if theta_amont <= Val_theta_amont_3 else ('4' if theta_amont <= Val_theta_amont_4 else ('5' if theta_amont <= Val_theta_amont_5 else '6')))))
+          j1: >
+            j2 if theta_amont > theta_am_N else ('2' if j2 == '3' else ('3' if j2 == '4' else ('4' if j2 == '5' else ('5' if j2 == '6' else '1'))))
+          theta_am1: >
+            Val_theta_amont_1 if j1 == '1' else (Val_theta_amont_2 if j1 == '2' else (Val_theta_amont_3 if j1 == '3' else (Val_theta_amont_4 if j1 == '4' else (Val_theta_amont_5 if j1 == '5' else Val_theta_amont_6))))
+          theta_av1: >
+            theta_av_N if theta_aval > theta_av_N else max_over(row, Val_theta_aval if Val_theta_aval < theta_aval else theta_av_1)
+          theta_av2: >
+            theta_aval if theta_aval > theta_av_N
+            else min_over(row, Val_theta_aval if Val_theta_aval >= theta_aval and Val_theta_aval > theta_av_1 else theta_av_N)
+    chosen: nearest-value
+    because: >
+      The page has a case of its own for such a temperature, with the first column twice. That case would have no effect if the loop ran afterwards and replaced its result. The second “Si” would have to be “Sinon si” to say so. Extending the line lowers the COP further: by default, heating at −20 °C would give 0.34 times the COP at 7 °C, and not 0.40.
+      It matters below −15 °C for heating and below −7 °C for hot water from outdoor air.
+    in_2012: The same tests, with the remark that the calculation then uses the lowest values (pp. 726 and 727).
+    status: No official answer known. The 2012 text says it in words.
+  loop-over-the-temperatures:
+    kind: error
+    question: Which interval does the loop choose for a temperature between two rows?
+    where: The loops in Eqs. 1283 and 1284, pp. 811 and 812
+    options:
+      the-interval-around-it:
+        says: The first one whose upper end is not below the temperature. The loop then stops.
+      the-interval-above:
+        says: The next one, because the test for the rows compares with the lower end of the interval, i1. The last interval but one then has no rule. This is not calculated here.
+        effect: not-calculated
+      the-last-interval:
+        says: Always the last one, because the line that stops the loop stands outside the test and does not work. This is not calculated here.
+        effect: not-calculated
+    chosen: the-interval-around-it
+    because: >
+      Page 756 asks for a linear interpolation between the values of the table. The two others extend a line from another interval, although the table has values on both sides. In Eq. 1283 the test has the index of the loop, j. In Eq. 1284 it has i with a small mark that can be read as i1, which has no value yet when the test comes. So the equations above do not hold the printed form of these two details. They hold the corrected one, the first option.
+      The sentence that cuts the loop makes sense only after a match.
+    in_2012: The test for the rows has the index of the loop (p. 727). The line that stops the loop stands in the same place (pp. 726 and 727).
+    status: Shown from the words of p. 756. No official correction known.
+  table-with-one-temperature:
+    kind: gap
+    question: What holds if the table has only one row or column, and the hour is exactly at its temperature?
+    where: Eqs. 1283 and 1284, pp. 811 and 812
+    options:
+      its-value:
+        says: The value of that row or column.
+      nothing-defined:
+        says: The loop starts at the second temperature, so no line gives a result. This cannot be calculated.
+        effect: not-calculated
+    chosen: its-value
+    because: Just above and just below that temperature the page gives this value. Page 754 lets the number of temperatures be 1. Of the machines in heat-pump-performance-table only one from soil to soil has a single row (p. 780).
+    status: No official answer known.
+
+domain:
+  - { require: 'N_amont >= 1 and N_amont <= 6 and N_amont == floor(N_amont)', because: 'it counts columns, and this component has room for six' }
+  - { require: 'count(row) >= 1', because: 'a table has at least one row (p. 754)' }
+  - { require: '(N_amont < 2 or Val_theta_amont_1 < Val_theta_amont_2) and (N_amont < 3 or Val_theta_amont_2 < Val_theta_amont_3) and (N_amont < 4 or Val_theta_amont_3 < Val_theta_amont_4) and (N_amont < 5 or Val_theta_amont_4 < Val_theta_amont_5) and (N_amont < 6 or Val_theta_amont_5 < Val_theta_amont_6)', because: 'the loop takes the first column that is not colder, so the columns must go from cold to warm' }
+  - { require: 'sum_over(row, 1 if Val_theta_aval == theta_i1 else 0) <= 1 and sum_over(row, 1 if Val_theta_aval == theta_i2 else 0) <= 1', because: 'each sum in Eqs. 1286 and 1287 picks one row. Two rows with the same temperature would both count' }
+  - { require: 'COP_util_1 > 0 and (N_amont < 2 or COP_util_2 > 0) and (N_amont < 3 or COP_util_3 > 0) and (N_amont < 4 or COP_util_4 > 0) and (N_amont < 5 or COP_util_5 > 0) and (N_amont < 6 or COP_util_6 > 0)', per: row, because: 'a completed table has no empty cell, and an empty one is written as 0' }
+  - { require: 'Pabs_util_1 > 0 and (N_amont < 2 or Pabs_util_2 > 0) and (N_amont < 3 or Pabs_util_3 > 0) and (N_amont < 4 or Pabs_util_4 > 0) and (N_amont < 5 or Pabs_util_5 > 0) and (N_amont < 6 or Pabs_util_6 > 0)', per: row, because: 'the same for the power' }
+
+properties:
+  - name: the COP lies between the lowest and the highest of the table
+    true: >
+      COP_pc >= min(min_over(row, COP_util_1 if N_amont >= 1 else COP_util_1), min_over(row, COP_util_2 if N_amont >= 2 else COP_util_1), min_over(row, COP_util_3 if N_amont >= 3 else COP_util_1), min_over(row, COP_util_4 if N_amont >= 4 else COP_util_1), min_over(row, COP_util_5 if N_amont >= 5 else COP_util_1), min_over(row, COP_util_6 if N_amont >= 6 else COP_util_1))
+      and COP_pc <= max(max_over(row, COP_util_1 if N_amont >= 1 else COP_util_1), max_over(row, COP_util_2 if N_amont >= 2 else COP_util_1), max_over(row, COP_util_3 if N_amont >= 3 else COP_util_1), max_over(row, COP_util_4 if N_amont >= 4 else COP_util_1), max_over(row, COP_util_5 if N_amont >= 5 else COP_util_1), max_over(row, COP_util_6 if N_amont >= 6 else COP_util_1))
+  - name: the power lies between the lowest and the highest of the table
+    true: >
+      Pabs_pc >= W_per_kW * min(min_over(row, Pabs_util_1 if N_amont >= 1 else Pabs_util_1), min_over(row, Pabs_util_2 if N_amont >= 2 else Pabs_util_1), min_over(row, Pabs_util_3 if N_amont >= 3 else Pabs_util_1), min_over(row, Pabs_util_4 if N_amont >= 4 else Pabs_util_1), min_over(row, Pabs_util_5 if N_amont >= 5 else Pabs_util_1), min_over(row, Pabs_util_6 if N_amont >= 6 else Pabs_util_1))
+      and Pabs_pc <= W_per_kW * max(max_over(row, Pabs_util_1 if N_amont >= 1 else Pabs_util_1), max_over(row, Pabs_util_2 if N_amont >= 2 else Pabs_util_1), max_over(row, Pabs_util_3 if N_amont >= 3 else Pabs_util_1), max_over(row, Pabs_util_4 if N_amont >= 4 else Pabs_util_1), max_over(row, Pabs_util_5 if N_amont >= 5 else Pabs_util_1), max_over(row, Pabs_util_6 if N_amont >= 6 else Pabs_util_1))
+  - name: the last column is the warmest one of the table
+    zero: >
+      theta_am_N - max(Val_theta_amont_1, Val_theta_amont_2 if N_amont >= 2 else Val_theta_amont_1, Val_theta_amont_3 if N_amont >= 3 else Val_theta_amont_1,
+      Val_theta_amont_4 if N_amont >= 4 else Val_theta_amont_1, Val_theta_amont_5 if N_amont >= 5 else Val_theta_amont_1, Val_theta_amont_6 if N_amont >= 6 else Val_theta_amont_1)
+  - name: the values in use stand under the temperatures of the interval
+    true: >
+      sum_over(row, 1 if (N_amont >= 1 and max(theta_am1, Val_theta_amont_1) == Val_theta_amont_1 and (COP_j1 != COP_util_1 or Pabs_j1 != Pabs_util_1))
+      or (N_amont >= 2 and max(theta_am1, Val_theta_amont_1) == Val_theta_amont_2 and (COP_j1 != COP_util_2 or Pabs_j1 != Pabs_util_2))
+      or (N_amont >= 3 and max(theta_am1, Val_theta_amont_1) == Val_theta_amont_3 and (COP_j1 != COP_util_3 or Pabs_j1 != Pabs_util_3))
+      or (N_amont >= 4 and max(theta_am1, Val_theta_amont_1) == Val_theta_amont_4 and (COP_j1 != COP_util_4 or Pabs_j1 != Pabs_util_4))
+      or (N_amont >= 5 and max(theta_am1, Val_theta_amont_1) == Val_theta_amont_5 and (COP_j1 != COP_util_5 or Pabs_j1 != Pabs_util_5))
+      or (N_amont >= 6 and max(theta_am1, Val_theta_amont_1) == Val_theta_amont_6 and (COP_j1 != COP_util_6 or Pabs_j1 != Pabs_util_6)) else 0) == 0
+      and sum_over(row, 1 if (N_amont >= 1 and min(theta_am2, theta_am_N) == Val_theta_amont_1 and (COP_j2 != COP_util_1 or Pabs_j2 != Pabs_util_1))
+      or (N_amont >= 2 and min(theta_am2, theta_am_N) == Val_theta_amont_2 and (COP_j2 != COP_util_2 or Pabs_j2 != Pabs_util_2))
+      or (N_amont >= 3 and min(theta_am2, theta_am_N) == Val_theta_amont_3 and (COP_j2 != COP_util_3 or Pabs_j2 != Pabs_util_3))
+      or (N_amont >= 4 and min(theta_am2, theta_am_N) == Val_theta_amont_4 and (COP_j2 != COP_util_4 or Pabs_j2 != Pabs_util_4))
+      or (N_amont >= 5 and min(theta_am2, theta_am_N) == Val_theta_amont_5 and (COP_j2 != COP_util_5 or Pabs_j2 != Pabs_util_5))
+      or (N_amont >= 6 and min(theta_am2, theta_am_N) == Val_theta_amont_6 and (COP_j2 != COP_util_6 or Pabs_j2 != Pabs_util_6)) else 0) == 0
+  - name: within the table, the interval is the closest one around the air
+    when: theta_amont > Val_theta_amont_1 and theta_amont <= theta_am_N
+    true: >
+      theta_am1 == max(Val_theta_amont_1, Val_theta_amont_2 if N_amont >= 2 and Val_theta_amont_2 < theta_amont else Val_theta_amont_1, Val_theta_amont_3 if N_amont >= 3 and Val_theta_amont_3 < theta_amont else Val_theta_amont_1, Val_theta_amont_4 if N_amont >= 4 and Val_theta_amont_4 < theta_amont else Val_theta_amont_1, Val_theta_amont_5 if N_amont >= 5 and Val_theta_amont_5 < theta_amont else Val_theta_amont_1, Val_theta_amont_6 if N_amont >= 6 and Val_theta_amont_6 < theta_amont else Val_theta_amont_1)
+      and theta_am2 == min(Val_theta_amont_2 if N_amont >= 2 and Val_theta_amont_2 >= theta_amont else theta_am_N, Val_theta_amont_3 if N_amont >= 3 and Val_theta_amont_3 >= theta_amont else theta_am_N, Val_theta_amont_4 if N_amont >= 4 and Val_theta_amont_4 >= theta_amont else theta_am_N, Val_theta_amont_5 if N_amont >= 5 and Val_theta_amont_5 >= theta_amont else theta_am_N, Val_theta_amont_6 if N_amont >= 6 and Val_theta_amont_6 >= theta_amont else theta_am_N)
+  - name: each side of the interval is a row of the table
+    true: sum_over(row, 1 if Val_theta_aval == theta_i1 else 0) == 1 and sum_over(row, 1 if Val_theta_aval == theta_i2 else 0) == 1
+  - name: no row lies inside the interval
+    true: sum_over(row, 1 if Val_theta_aval > theta_i1 and Val_theta_aval < theta_i2 else 0) == 0
+  - name: the four weights are shares
+    true: C_theta_am >= 0 and C_theta_am <= 1 and C_theta_av >= 0 and C_theta_av <= 1
+  - name: within the table, the weights give back the temperature of the air
+    when: theta_amont >= Val_theta_amont_1 and theta_amont <= theta_am_N
+    zero: (1 - C_theta_am) * theta_am1 + C_theta_am * theta_am2 - theta_amont
+  - name: within the table, the weights give back the temperature on the side of the heat
+    when: theta_aval >= theta_av_1 and theta_aval <= theta_av_N
+    zero: (1 - C_theta_av) * theta_i1 + C_theta_av * theta_i2 - theta_aval
+  - name: air warmer than the table changes nothing more
+    when: theta_amont >= theta_am_N
+    shift: { by: '5', of: [theta_amont], outputs: [] }
+  - name: air colder than the table changes nothing more
+    when: theta_amont <= Val_theta_amont_1
+    shift: { by: '-5', of: [theta_amont], outputs: [] }
+  - name: water or room air warmer than the table changes nothing more
+    when: theta_aval >= theta_av_N
+    shift: { by: '5', of: [theta_aval], outputs: [] }
+  - name: water or room air colder than the table changes nothing more
+    when: theta_aval <= theta_av_1
+    shift: { by: '-5', of: [theta_aval], outputs: [] }
+  - name: on another scale of temperature nothing changes
+    shift: { by: '7', of: [theta_amont, theta_aval, Val_theta_amont_1, Val_theta_amont_2, Val_theta_amont_3, Val_theta_amont_4, Val_theta_amont_5, Val_theta_amont_6, Val_theta_aval], outputs: [] }
+  - name: twice the COP everywhere is twice the heat, for the same electricity
+    scale: { by: '2', of: [COP_util_1, COP_util_2, COP_util_3, COP_util_4, COP_util_5, COP_util_6], grows: [COP_pc, Pfou_pc_brut] }
+  - name: a machine of twice the size gives and uses twice as much
+    scale: { by: '2', of: [Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Pabs_util_6], grows: [Pabs_pc, Pfou_pc_brut] }
+  - name: a better COP in any row never lowers the result
+    rises: { by: '0.3', of: [COP_util_2, COP_util_3] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed, and continuous at every limit.

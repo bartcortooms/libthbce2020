@@ -1,0 +1,154 @@
+id: electricity-of-appliances
+title: Electricity of furniture and appliances
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.7, Eqs. 93 to 95
+  sheet: 4.7 C_EIN_calcul des consommations electriques des équipements mobiliers
+summary: >
+  Computers, washing machines, televisions and other devices that people bring with them use electricity. The method does not ask which ones there are. It takes their use to be equal to the heat that the
+  conventional timetable already has for them. This electricity is not part of Cep (Annexe II, §3.5, page numbered 49). It matters for solar panels: it says how much of their power the building uses itself.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per zone. An entry is one kind of room in one hour. Give all kinds of room of one hour, and W_cef_mobilier is what energy-use-of-a-zone-or-building takes under that name. Give all kinds of room of all 8,760 hours, and
+  C_ef_us_mob_annuel is the use of the year. With fewer hours it is the part of those hours only. Every formula is a sum, so subtotals add up. Only the first is needed for the balance of the building.
+  A kind of room, its share and its values are those of occupants-and-internal-gains, for the whole zone and not for one group. W_cef_mobilier in Wh is the same number as phi_int_conv + phi_int_rad there, in W,
+  added over the groups of the zone.
+  Lamps that people bring are left out: some uses, such as shops and offices, already count them in part with the light (p. 95). The introduction to the table speaks of self-use of electricity, where this result is used.
+  Table 12 also lists the use of the zone. No equation needs it, because the timetable depends on it already.
+  Th-BCE 2012 has no such sheet: a search of its text for this electricity finds only the heat of these devices. So no reading here has an in_2012.
+
+indexes:
+  entry: { meaning: 'one kind of room of the zone (printed loc) in one hour (printed h)' }
+
+constants:
+  un_m2: { unit: m**2, value: '1', eq: '95', page: 96, meaning: 'the area that the equation leaves out, as one square metre. The name is ours. See the reading area-of-the-year' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 93 leaves it out' }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '95', page: 96, meaning: 'the factor that the equation leaves out. See the reading watt-hours-or-kilowatt-hours' }
+
+inputs:
+  A_l: { unit: m**2, per: entry, meaning: 'useful area of this kind of room in the zone: A_z * Rat_loc, as in Eq. 29 (p. 58) and occupants-and-internal-gains. Printed A with loc above it' }
+  Q_max_proc: { unit: W/m**2, per: entry, meaning: 'most heat of the devices per m² of this kind of room, from the conventional timetables. The same value as in occupants-and-internal-gains' }
+  t_a_ch: { unit: '1', per: entry, meaning: 'part of it in this week, from the timetables. It can be 0 in holidays: see the reading appliances-in-holidays of occupants-and-internal-gains' }
+  t_s_ch: { unit: '1', per: entry, meaning: 'part of it in this hour of the week, from the timetables' }
+  SREF_zn: { unit: m**2, from: reference-area.SREF, meaning: 'reference area of the zone. Table 12 names it only in the unit of the result' }
+  SREF_bat: { unit: m**2, from: reference-area.SREF, meaning: 'reference area of the building, from the run with all its groups. Used only by one option of the reading area-of-the-year' }
+
+equations:
+  C_ef_us_mob_loc: { unit: Wh, per: entry, eq: '93', page: 96, is: A_l * Q_max_proc * t_a_ch * t_s_ch * one_hour, meaning: electricity of the devices in this kind of room in this hour }
+  W_cef_mobilier: { unit: Wh, eq: '94', page: 96, is: 'sum_over(entry, C_ef_us_mob_loc)', meaning: 'electricity of the devices of the zone in the hour or hours given. Printed Cef_us_mob with z. The name is that of Eq. 2519 (p. 1392)' }
+  Wh_par_unite: { unit: Wh/kWh, eq: '95', page: 96, is: no_factor, meaning: 'watt-hours in the unit of the result. The name is ours' }
+  surface_annuel: { unit: m**2, eq: '95', page: 96, is: un_m2, meaning: 'area by which the year is divided. The name is ours' }
+  C_ef_us_mob_annuel: { unit: kWh/m**2, eq: '95', page: 96, is: W_cef_mobilier / surface_annuel / Wh_par_unite, meaning: 'electricity of all hours given for each m². The sum over the hours is already in W_cef_mobilier' }
+
+outputs: [W_cef_mobilier, C_ef_us_mob_annuel]
+
+readings:
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit is the energy of the year?
+    where: Eq. 95, p. 96, against Table 12, p. 95
+    options:
+      as-printed:
+        says: As the equation stands, without a factor. The number is then in watt-hours.
+        effect: as-printed
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: Table 12 gives the hour in Wh and the year in kWh/m². The equation adds the hours and has no factor between the two.
+    status: Shown from the units. No official answer known.
+  area-of-the-year:
+    kind: error
+    question: By which area is the energy of the year divided?
+    where: Eq. 95, p. 96, against Table 12, p. 95
+    options:
+      as-printed:
+        says: By none. The result is then the energy of the whole zone.
+        effect: as-printed
+      zone:
+        says: By the reference area of the zone.
+        sets:
+          surface_annuel: SREF_zn
+      building:
+        says: By the reference area of the building, as Eq. 794 (p. 503) does for the light of halls and stairs. The values of all zones then add up to that of the building.
+        sets:
+          surface_annuel: SREF_bat
+      useful-area-of-the-rooms:
+        says: By the sum of the areas of its rooms. For homes that is the useful area, while the reference area is the living area. Not calculated here.
+        effect: not-calculated
+    chosen: zone
+    because: >
+      Table 12 describes the result as the use of the zone per m² of SREF, in kWh/m², so a division is missing. The sheet speaks of no other surface than those of the zone. Against it, the table does not say whose SREF it means, and the similar Eq. 794 prints
+      that of the building.
+    status: The missing area is shown from the unit. No official answer known on which one. It changes only this result, not the balance of the building.
+  process-equipment:
+    kind: contradiction
+    question: Does the equipment of a trade, such as machines in a workshop, count too?
+    where: Eq. 93, p. 96, against Annexe II, §3.5 (page numbered 49)
+    options:
+      all-of-the-heat:
+        says: 'Yes, as far as the timetables count its heat: Q_max_proc enters whole.'
+      without-process:
+        says: 'No. To calculate it, pass Q_max_proc without that part. The text does not say how large it is.'
+        effect: not-calculated
+    chosen: all-of-the-heat
+    because: >
+      Both texts set this electricity equal to all internal heat that does not come from the occupants, and the equation takes it whole. Against it, the list in Annexe II ends by excluding process equipment, and p. 95 here has no such words.
+    status: The equation. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: without-process
+      against: 'The list of appliances in Annexe II, section 3.5 (page numbered 49), ends by excluding process equipment such as the machines of a trade.'
+  devices-that-take-heat:
+    kind: contradiction
+    question: Can the heat of the devices be negative, as for refrigerated cabinets that cool the shop?
+    where: Table 12, p. 95, against Table 3, p. 52
+    options:
+      not-below-zero:
+        says: No. This component refuses it.
+      counts-as-zero:
+        says: 'It counts as no electricity. To calculate it, pass 0.'
+        effect: elsewhere
+        in: caller
+      as-the-heat:
+        says: 'Yes, and the electricity is then negative too. Not calculated here.'
+        effect: not-calculated
+    chosen: not-below-zero
+    because: Table 12 starts the value at 0. Table 3 has the same quantity for the heat gains and lets it be negative. A device that uses less than no electricity makes no sense, and the text has no rule for the electricity of one that takes heat from the room.
+    status: Table 12. The official workbook was searched and has no negative value.
+
+domain:
+  - { require: count(entry) >= 1, because: there is nothing to calculate without a room }
+  - { require: A_l >= 0, per: entry, because: 'Table 12 (p. 95) starts it at 0' }
+  - { require: Q_max_proc >= 0 * Q_max_proc, per: entry, because: 'Table 12 (p. 95) starts it at 0. See the reading devices-that-take-heat' }
+  - { require: t_a_ch >= 0 and t_a_ch <= 1 and t_s_ch >= 0 and t_s_ch <= 1, per: entry, because: 'Table 12 (p. 95) has the bounds 0 and 1' }
+  - { require: SREF_zn > 0, because: the result is divided by it }
+  - { require: SREF_bat >= SREF_zn, because: the zone is a part of the building }
+
+properties:
+  - name: the year is the sum of its hours
+    zero: C_ef_us_mob_annuel * SREF_zn * Wh_per_kWh - W_cef_mobilier
+  - name: devices at full use give the heat of their rooms
+    when: min_over(entry, t_a_ch) == 1 and min_over(entry, t_s_ch) == 1
+    zero: 'W_cef_mobilier / one_hour - sum_over(entry, Q_max_proc * A_l)'
+  - name: rooms where the devices are off use nothing
+    when: max_over(entry, t_a_ch * t_s_ch) == 0
+    true: W_cef_mobilier == 0
+  - name: it never exceeds full use
+    true: 'W_cef_mobilier / one_hour <= sum_over(entry, Q_max_proc * A_l)'
+  - name: a zone of twice the size uses twice the energy, and the same for each m²
+    scale: { by: '2', of: [A_l, SREF_zn, SREF_bat], grows: [W_cef_mobilier] }
+  - name: half the use in every hour takes half the energy
+    scale: { by: '1/2', of: [t_s_ch], grows: [W_cef_mobilier, C_ef_us_mob_annuel] }
+  - name: the week and the hour count in the same way
+    scale: { by: '1/2', of: [t_a_ch], grows: [W_cef_mobilier, C_ef_us_mob_annuel] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of products and of a sum of terms that are not negative. A year of ten kinds of room has 87,600 of them, which added one by one in double precision can lose about 1e-11 of the sum.

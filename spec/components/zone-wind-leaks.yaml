@@ -1,6 +1,6 @@
 id: zone-wind-leaks
 title: Wind pressure coefficients and leakage of a zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   How strongly the wind presses on a building depends on its height and on whether air can cross it. How much air leaks
   through its envelope depends on the area of walls, windows and roof and on how airtight they are. This component turns
   that description into the coefficients that the air balance of the zone needs.
+how_often: { is: once, because: 'Ours. The areas that it takes from opaque-walls and group-windows are the same in every hour, so the first hour is soon enough' }
 how_to_use: >
   Run it once per zone. Nothing in it changes during the year. Every output but h_moy, delta_trav_zone and Q_4Pa_surf is an input of
   zone-air-balance under the same name. That component also puts the leaks at their heights and divides those of the facades over four
@@ -64,6 +65,16 @@ tables:
     page: 145
     meaning: 'roof, from the column for more than 80° from the vertical. The note below the table prescribes it for every use. In 2012 houses and flats took the column for 30° to 60°, −0.20 (p. 180)'
     values: { '1': { '0': '-0.70', '1': '-0.60', '2': '-0.50' }, '2': { '0': '-0.70', '1': '-0.60', '2': '-0.50' }, '3': { '0': '-0.70' } }
+  T23_t_pente:
+    unit: '1'
+    by: [rang_23, id_23, inclinaison_toit]
+    table: '23'
+    page: 145
+    meaning: 'roof, by its angle from the vertical. All three columns. It serves an option of the reading slope-of-the-roof only'
+    values: {
+      '1': { '0': { 30-60: '-0.20', 60-80: '-0.60', above-80: '-0.70' }, '1': { 30-60: '-0.20', 60-80: '-0.50', above-80: '-0.60' }, '2': { 30-60: '-0.20', 60-80: '-0.40', above-80: '-0.50' } },
+      '2': { '0': { 30-60: '-0.20', 60-80: '-0.60', above-80: '-0.70' }, '1': { 30-60: '-0.20', 60-80: '-0.50', above-80: '-0.60' }, '2': { 30-60: '-0.20', 60-80: '-0.40', above-80: '-0.50' } },
+      '3': { '0': { 30-60: '-0.20', 60-80: '-0.60', above-80: '-0.70' } } }
   T30:
     unit: m**3/(h*m**2)
     by: [Usage_number]
@@ -75,13 +86,14 @@ tables:
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57)' }
   i_hebergement: { unit: '1', from: zone-schedules, meaning: '1 where people live or stay the night (Table 4, p. 57)' }
-  logements_traversants_ete: { unit: '1', meaning: '1 if the flats of the zone count as crossing for summer comfort (p. 143), otherwise 0. Only read for use 2. A building with flats of both kinds needs two zones' }
+  logements_traversants_ete: { unit: '1', meaning: '1 if the flats of the zone count as crossing for summer comfort (p. 143), otherwise 0. Only read for use 2. A building can have a crossing zone and one that is not (p. 143). A zone with flats of both kinds takes 0, and a group for each kind (Annexe II, p. 12)' }
   portes_detalonnees: { unit: '1', meaning: '1 if the inside doors on the way from one facade to the other leave a gap underneath (p. 143), otherwise 0. Only read for use 2' }
   h_zone: { unit: m, meaning: height between the lowest and the highest point of the zone (Table 21) }
   h_plancher: { unit: m, meaning: 'height of the lowest point of the zone above the ground outside (Table 21). Negative below ground' }
   origine_Q_4Pa: { unit: choice, one_of: [measured, sampled, default], meaning: 'where the permeability comes from: a test of this building or an approved quality procedure (measured), a test of a sample (sampled), or Table 30 (default). The default is only for buildings to which article 19 of the arrêté sets no requirement (p. 154)' }
   travaux_restants: { unit: '1', meaning: '1 if work that can make a dwelling leakier remains to be done after delivery and nothing was prepared to avoid it (p. 153), otherwise 0. Always 0 for other uses than houses and flats, of which the page does not speak' }
   Q_4Pa_mesure: { unit: m**3/(h*m**2), per: group, meaning: 'measured leakage at 4 Pa per m² of envelope without the lowest floor, before the two corrections. It serves for facades and roof alike: p. 151 speaks of two indices, but Eq. 150 has one. With default it is not used: pass any number that is not negative' }
+  inclinaison_toit: { unit: choice, per: group, one_of: [30-60, 60-80, above-80], meaning: 'angle of the roof from the vertical in degrees, by the columns of Table 23 (p. 145): a flat roof is above-80. Of the largest part if there are several, which is ours. Only the option real-slope of the reading slope-of-the-roof uses it' }
   A_gr_opv: { unit: m**2, per: group, from: opaque-walls, meaning: 'opaque walls within 30° of the vertical (Eq. 287, p. 287)' }
   A_gr_ophh: { unit: m**2, per: group, from: opaque-walls, meaning: 'opaque walls that face up, so roofs (Eq. 287, p. 287)' }
   A_baies_v: { unit: m**2, per: group, from: group-windows, meaning: 'windows within 30° of the vertical (Eq. 279, p. 279). None can face down: p. 225 limits the slope of a window to 90°, although p. 146 would make one at 100° a facade' }
@@ -123,6 +135,7 @@ readings:
     options:
       as-printed:
         says: 'h_zone + 0.5 h_plafond. No page defines h_plafond. As the ceiling height of a storey it would add half a storey to the height of the zone, and the level of the floor would not count. Not calculated here.'
+        effect: not-calculated
       middle-of-the-zone:
         says: h_plancher + 0.5 h_zone, the height of the floor plus half that of the zone.
       zone-plus-half-the-floor:
@@ -160,6 +173,7 @@ readings:
     options:
       as-printed:
         says: Those for normal shelter, which is always assumed. The table has no such row above 50 m, so they cannot be read.
+        effect: not-calculated
       open-row:
         says: Those of the only row for that height, which is for an open site.
       row-below:
@@ -173,6 +187,11 @@ readings:
       the convention without an exception. The windward coefficient is 0.80 against 0.45, the leeward one −0.70 against −0.50 and that of the roof −0.70 against −0.60.
     in_2012: Table 23, p. 179, has the same rows, and the text on pp. 179–180 prints no convention for the shelter.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: row-below
+      against: 'The sentence above Table 23 (p. 145) says that normal shelter is always assumed, without an exception for height. The chosen row is for an open site.'
   direction-of-the-wind:
     kind: wording
     question: Does the direction of the wind decide which facades are windward?
@@ -182,6 +201,7 @@ readings:
         says: No. Half of the leaks of the facades are always windward and half leeward, also in a zone with one facade.
       by-sector:
         says: Yes. A facade within 60° of the wind is windward and the others are leeward. Not calculated here, because no input gives directions.
+        effect: not-calculated
     chosen: fixed-halves
     because: >
       Tables 27 to 29 share the leaks equally without asking for a direction, and the footnote says that the direction is not considered further. Its 60° only
@@ -197,6 +217,7 @@ readings:
         says: No. The height of the zone decides for all its groups.
       group:
         says: Yes. Not calculated here, because the inputs give only the height of the zone.
+        effect: not-calculated
     chosen: zone
     because: The page defines h_moy for the zone, and the sentence speaks of the height of the zone "et donc" of the group. It does say that a coefficient of a group can have different values, which also fits groups of different zones.
     in_2012: Page 180 has the same sentence.
@@ -209,7 +230,9 @@ readings:
       always-flat:
         says: No. The column for more than 80° from the vertical holds for every use.
       real-slope:
-        says: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
+        says: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter.
+        sets:
+          Cp_t: 'T23_t_pente[rang_23, id_23, inclinaison_toit] if delta_trav_zone == 1 else Cp_t_24'
     chosen: always-flat
     because: The note says so, "quel que soit l'usage". The other two columns are then never used.
     in_2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
@@ -241,9 +264,11 @@ readings:
         sets:
           crossing_flats: 1 if logements_traversants_ete == 1 or portes_detalonnees == 1 else 0
     chosen: both
-    because: The list has no "and" or "or". The two items form one description of the flats, and the second begins with "dont", so it goes on from the first. A gap under the doors lets no air across a flat with one facade.
+    because: >
+      The list has no "and" or "or". The two items form one description of the flats, and the second begins with "dont", so it goes on from the first. A gap under the doors lets no air across a flat with one facade.
+      FAQ RE2020 018 of the ministry (last changed on 7 November 2025) repeats the list with the same words and does not add "and" or "or" either. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 10), a proposal from before the text, quotes the rule of the older method as one sentence: flats « traversant au sens du confort d’été et dont les portes intérieures » leave a gap. There the "et" is printed.
     in_2012: Table 22, p. 174, only has an indicator that the user enters.
-    status: The words of the page. No official answer known.
+    status: No official answer known. FAQ RE2020 018 of the ministry (last changed on 7 November 2025) is evidence for the choice, not an answer.
   floors-above-open-air:
     kind: contradiction
     question: Does the lowest floor count as a roof?
@@ -251,6 +276,7 @@ readings:
     options:
       as-defined:
         says: 'Yes, if it is above open air. A "toit" is any opaque wall more than 30° from the vertical. Not calculated here, because the lowest floors are not among the inputs.'
+        effect: not-calculated
       without-the-lowest-floor:
         says: No. Only what faces up counts.
     chosen: without-the-lowest-floor
@@ -258,8 +284,14 @@ readings:
       Table 31 has an area of horizontal walls without the lowest floor, called A_toit,perm and meant for the calculation of
       permeability. Figure 18 passes it to the calculation of the air flows. Table 21 also calls A_t the area of the roofs. A
       floor would otherwise leak at the height of the roof.
+      FAQ RE2020 153 of the ministry (27 June 2024) says that « seul le produit Q4Pa-surf* Atbat est exploité dans les calculs », with Atbat the area that loses heat « hors planchers bas ». It calls leaving out the lowest floors a convention. It does not speak of roofs.
     in_2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
-    status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors.
+    status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors. FAQ RE2020 141 of the ministry (27 June 2024) leaves them out of that area too.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-defined
+      against: 'Page 146 defines a roof as any opaque wall more than 30° from the vertical, which includes a floor above open air.'
   walls-beside-unheated-rooms:
     kind: contradiction
     question: Do walls to an unheated room count?
@@ -269,11 +301,14 @@ readings:
         says: Yes. Every wall of the envelope that loses heat counts.
       outdoors-only:
         says: No. Page 146 speaks of opaque walls that face outdoors. Not calculated here. Give smaller areas to follow it.
+        effect: elsewhere
+        in: caller
     chosen: all-that-lose-heat
     because: >
       Tables 21 and 31 define the areas by the loss of heat. Table 31 names them as those for the permeability. The words of p. 146 describe what a user enters.
+      FAQ RE2020 141 of the ministry (27 June 2024) says of the area for the leaks: « Toutes les surfaces déperditives décrites devront être prises en compte à l’exception des surfaces des planchers bas ». It means those described in the Th-Bat rules, which include walls to unheated rooms (p. 13 there).
     in_2012: Table 22, p. 174, and pp. 181 and 219 say the same.
-    status: No official answer known.
+    status: Answered by FAQ RE2020 141 of the ministry (27 June 2024).
   exactly-thirty-degrees:
     kind: gap
     question: Is a wall at exactly 30° from the vertical a facade or a roof?
@@ -283,6 +318,8 @@ readings:
         says: A facade.
       roof:
         says: A roof. Not calculated here, because the inputs are already sorted.
+        effect: elsewhere
+        in: [opaque-walls, group-windows]
     chosen: facade
     because: Page 146 leaves out equality. The sheets that calculate the areas count a slope of 60° from the horizontal, so 30° from the vertical, as vertical.
     in_2012: Page 181 leaves it out too.
@@ -294,6 +331,7 @@ readings:
     options:
       as-printed:
         says: 0/0, which has no value.
+        effect: as-printed
       zero:
         says: 0. The group then has no such leak.
         sets:
@@ -321,6 +359,11 @@ readings:
       p. 136 says in bold that the permeability is defined for the group. The total of the zone is the same.
     in_2012: Eq. 260, p. 186, and Table 29, p. 187, are the same, and so is the remark in Table 22, p. 174.
     status: No official answer known. No effect if all groups have one value, as Table 21 wants.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: own-value
+      against: 'Page 136 says in bold that the permeability is defined for the group, and Eq. 150 (p. 151) gives each group its own symbol.'
   remaining-work-and-default-values:
     kind: gap
     question: Is 0.3 m³/(h·m²) also added to a default value?

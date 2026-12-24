@@ -1,6 +1,6 @@
 id: solar-panels
 title: Power of a set of solar panels before the inverter
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,12 +14,14 @@ summary: >
   Solar panels turn a part of the sunlight into electricity. A part of the light is reflected by the glass, more when it falls at a flat
   angle. The panel warms up in the sun and then gives less power. Many panels also do worse in weak light. This component
   gives the power of all the panels on one inverter in one hour. It first corrects the data of the maker, which count less when no certificate supports them.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each set of equal panels that share one inverter, one slope and one direction (§12.2, p. 1343). Then give P_PV, N and Pc to solar-inverter.
   First run sun-and-sky-on-a-surface with the slope and the direction of the panels, beta and alpha in degrees, and an albedo of 0.2 (Table 326, p. 1344).
   Then run shading-by-horizon and shading-by-masks for the distant masks. Fins and overhangs do not apply to collectors (p. 34), so give them a depth of 0.
   Without a mask the irradiances are those of sun-and-sky-on-a-surface.
   Tables 325 to 327 list the wind too, but no formula uses it: wind does not cool the panels here.
+  Give voie_Pc, voie_mu and voie_NOCT the same word: that of the value with the weakest support. See the reading one-way-for-all-three.
   An input that is not used must still lie within its limits. Give 0 for mu_saisie and 45 for NOCT_saisie, for example.
   This component does not cover panels that also heat water or air.
 
@@ -33,7 +35,7 @@ constants:
   T_STC: { unit: degC, value: '25', eq: '2372', page: 1350, meaning: panel temperature at which the peak power is measured }
   G_NOCT: { unit: W/m**2, value: '800', eq: '2367', page: 1350, meaning: irradiance in the test of the NOCT }
   T_NOCT: { unit: degC, value: '20', eq: '2367', page: 1350, meaning: air temperature in the test of the NOCT }
-  G_min: { unit: W/m**2, value: '0.0001', eq: '2372', page: 1350, meaning: 'least irradiance in the logarithm, which has no value at 0. The page prints 110⁻⁴ and this is our reading of it, without effect on a result: least-irradiance' }
+  G_min: { unit: W/m**2, value: '1/146410000', eq: '2372', page: 1350, meaning: 'least irradiance in the logarithm, which has no value at 0. Printed 110⁻⁴. See the reading least-irradiance' }
   mu_max: { unit: 1/K, value: '0.006', table: '327', page: 1347, meaning: largest loss of power per degree }
   NOCT_min: { unit: degC, value: '40', table: '327', page: 1347, meaning: lowest NOCT }
   NOCT_max: { unit: degC, value: '90', table: '327', page: 1347, meaning: highest NOCT }
@@ -71,7 +73,7 @@ inputs:
   beta: { unit: '1', meaning: 'slope of the panels in degrees: 0 is flat, 90 is vertical' }
   techno: { unit: choice, one_of: [mono, multi, CdTe, CIS, amorphe, autre], meaning: 'technology of the panels (Table 328, p. 1349): monocrystalline or multicrystalline silicon, CdTe, CIS, amorphous silicon or another' }
   face_arriere: { unit: choice, one_of: [libre, confine, autre, defaut], meaning: 'back of the panels (p. 1351): free to the air, closed in, something else, or not known' }
-  voie_Pc: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'what supports the peak power (p. 1349): a certificate, a test by an accredited laboratory, only a statement, or nothing' }
+  voie_Pc: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'what supports the peak power (p. 1349): a certificate, a test by an accredited laboratory, only a statement, or nothing. Give the three the same way: see the reading one-way-for-all-three' }
   voie_mu: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'the same for the loss of power per degree' }
   voie_NOCT: { unit: choice, one_of: [certifie, justifie, declare, defaut], meaning: 'the same for the NOCT' }
   Pc_saisie: { unit: W, meaning: 'guaranteed peak power of one panel as entered, after the tolerance of the maker (Table 327, p. 1347). For a panel of 100 W ± 5 % it is 95 W, an example that the 2012 text prints (p. 1134). The factor 0.9 or 0.8 comes on top. It is needed on every way' }
@@ -114,7 +116,8 @@ equations:
     page: 1351
     is: U1 * T_e / (U1 + F * U2) + F * U2 * T_eciel / (U1 + F * U2) + G * (tau_alpha - eta_STC) / (U1 + F * U2)
     meaning: temperature of the panel
-  f_lum: { unit: '1', eq: '2372', page: 1350, is: 'max(0, 1 + Gamma[techno] * log(max(G_min, G) / G_STC))', meaning: 'the factor Max(…) of the equation: what is left of the power in weak light. The name is ours. See the reading zero-comma-one' }
+  G_plancher: { unit: W/m**2, eq: '2372', page: 1350, is: G_min, meaning: 'the least irradiance of the logarithm, named once so that an option can change it. The name is ours' }
+  f_lum: { unit: '1', eq: '2372', page: 1350, is: 'max(0, 1 + Gamma[techno] * log(max(G_plancher, G) / G_STC))', meaning: 'the factor Max(…) of the equation: what is left of the power in weak light. The name is ours. See the reading zero-comma-one' }
   P_mpp: { unit: W, eq: '2372', page: 1350, is: Pc * (G / G_STC) * f_lum * (1 - mu * (T_m - T_STC)), meaning: 'power of one panel. See the reading very-hot-panels' }
   P_PV: { unit: W, eq: '2371', page: 1350, is: P_mpp * N * Fm, meaning: 'power that all the panels give to the inverter, during the whole hour' }
 
@@ -128,6 +131,7 @@ readings:
     options:
       as-printed:
         says: 'Yes. The fraction bar covers cos(…) − 1.'
+        effect: as-printed
       beside-the-fraction:
         says: 'No. Fopt is 1 − 0.05 × (1 / cos(…) − 1).'
         sets:
@@ -151,7 +155,7 @@ readings:
       one-tenth:
         says: 'The comma is a decimal comma. The maximum then has only one argument.'
         sets:
-          f_lum: '0.1 + Gamma[techno] * log(max(G_min, G) / G_STC)'
+          f_lum: '0.1 + Gamma[techno] * log(max(G_plancher, G) / G_STC)'
     chosen: larger-of-two
     because: >
       A maximum needs two arguments. At 1000 W/m² and 25 °C the panel must give its peak power, because that is how the peak power is
@@ -165,12 +169,14 @@ readings:
     where: Eq. 2372, p. 1350
     options:
       one-times-ten:
-        says: '1 × 10⁻⁴ W/m². The multiplication sign was lost.'
+        says: '1 × 10⁻⁴ W/m², as if a multiplication sign were missing. It changes no power.'
+        sets:
+          G_plancher: G_STC / 10**7
       as-printed:
-        says: '110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given.'
-    chosen: one-times-ten
+        says: '110⁻⁴, about 7 × 10⁻⁹ W/m².'
+    chosen: as-printed
     because: >
-      A power of 110 has no evident meaning here. The choice cannot change a result. With Γ = 0.07 the factor is already 0 below 0.0006 W/m², and with Γ = 0 it is always 1.
+      The page prints it clearly, it can be calculated, and no other passage speaks of it. A power of 110 has no evident meaning here, and 1 × 10⁻⁴ would be a more usual limit. The choice cannot change a result: with Γ = 0.07 the factor is already 0 below 0.0006 W/m², far above both values, and with Γ = 0 it is always 1.
     in_2012: Page 1137 prints 110⁻⁴ too.
     status: No answer is needed, because the result is the same.
   peak-power-in-the-efficiency:
@@ -265,6 +271,7 @@ readings:
         says: No. Table 329 gives it for each technology.
       own-value:
         says: Yes, any value from 0 up. This component has no input for it, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: from-the-table
     because: >
       Page 1350 says that Γ is set by convention from the technology, and names no way to support another value. Against it, Table 327 gives it limits from 0 to infinity, and the title of Table 329 speaks of default values.
@@ -276,15 +283,19 @@ readings:
     where: The four ways on p. 1349
     options:
       each-its-own:
-        says: Yes. Each of the three has its own way.
+        says: Yes. Each of the three has its own way. No formula changes. The caller gives each its own word.
+        effect: elsewhere
+        in: caller
       together:
-        says: No. One way holds for all three. Give the same word three times.
-    chosen: each-its-own
+        says: No. One way holds for all three, that of the value with the weakest support. No formula changes. The caller gives the same word three times.
+    chosen: together
     because: >
-      The first way speaks of the certified value and the third says that the value is declared, in the singular. Against it, the page gives each way for the three
-      together, and Table 418 (p. 1819), for another device with solar panels, has a single number for the way.
+      Page 1349 offers four ways to define « des performances que sont Pc, Mu et NOCT », and gives each way for the three values together. Table 418 (p. 1819), for another device with solar panels, has a single number for the way.
+      Against it, the first way speaks of the certified value and the third says that the value is declared, in the singular. The page does not say what to do if the support differs. We take the weakest, because a stronger word would not be true of all three.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 46), a proposal from before the text, says that a panel of which only some values are certified or tested had to be entered as declared or by default as a whole. It proposes a way for each value, and p. 1349 does not have that.
+      The formulas accept different words, so the other option can be calculated too.
     in_2012: Page 1136 prints the same list, without the factor for Pc in the last way.
-    status: No official answer known. With one way for all three, both options give the same results.
+    status: No official answer known. If the three values have the same support, both options give the same results.
   limits-of-the-maker-data:
     kind: gap
     question: Do the limits of Table 327 for μ and the NOCT hold for the values entered, or after the factors 1.10 and 1.20?

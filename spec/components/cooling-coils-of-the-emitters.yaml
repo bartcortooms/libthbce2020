@@ -1,0 +1,342 @@
+id: cooling-coils-of-the-emitters
+title: How cold the cooling coils in the emitters are, and how much air they cool, in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.1.3.8.5, Eqs. 817 to 823
+  sheet: 8.1, the emission of heat and cold
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A fan coil or an air conditioner draws air of the room over a cold coil. If the coil is cold enough, water condenses on it and the air becomes drier. This component gives what is needed to calculate that: how much air
+  is cooled down to the coil, and how humid saturated air is at the temperature of the coil.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per group and per hour in the calculation of energy use (Th-C), after heating-and-cooling-need, group-heat-balance with the real power, and fans-of-the-emitters. Do not run it in Bbio, where coils take no water from the air (p. 548).
+
+  Q_m_recirc_eff and omega_sat go into the water balance of the group with drying (Eqs. 829 to 838, pp. 546 to 550), which water-balance-with-drying calculates. A coil dries the air only while the air is more humid than omega_sat (Eq. 829).
+  The cold that this takes goes to cooling-need-with-drying.
+
+  Give the emitters in the same list and order as heating-and-cooling-need. Every emitter that blows air of the room over a cold coil has a coil here, also an air conditioner without declared local fans: give it a Q_m_recirc of 0. All others get batterie none, such as a radiator or a cooled ceiling. See the reading emitters-that-dry-the-air. If it has no network for cooling, also give it id_type fictitious: the limits of the design temperature hold for every emitter.
+
+indexes:
+  emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'
+
+constants:
+  theta_evap: { unit: degC, value: '9', eq: '817', page: 527, meaning: 'temperature of the evaporator of an air conditioner, by convention. The name is ours. See the reading known-evaporator-temperature' }
+  theta_batt_max: { unit: degC, value: '25', table: '81', page: 508, meaning: 'highest design temperature of a coil that the table allows. The name is ours' }
+  FB_batt: { unit: '1', value: '0.8', table: '81', page: '508, 527', meaning: 'by-pass factor of a coil with a modulated flow of water, by convention. See the reading what-the-factor-multiplies' }
+  C_a: { unit: J/(kg*K), value: '1006', table: '81', page: 512, meaning: 'specific heat of dry air, printed Ca. The equations use it for the air of the room' }
+  HR_sat: { unit: '1', value: '100', eq: '823', page: 528, meaning: 'relative humidity of saturated air, in percent' }
+  B_sat: { unit: K, value: '4110.34', eq: '823', page: 528, meaning: a number of the equation. The name is ours }
+  C_sat: { unit: K, value: '235.00', eq: '823', page: 528, meaning: a number of the equation. The name is ours }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 820 and 822 use the need of an hour in Wh as a power in W' }
+
+inputs:
+  batterie:
+    unit: choice
+    one_of: [none, modulated, constant]
+    per: emitter
+    meaning: >
+      the cooling coil, printed idregul_batt (Table 81, p. 507). modulated (0): the flow of water follows the need, so the temperature of the coil changes. constant (1): any other coil. It keeps one temperature. none is ours: the emitter has no such coil. See the reading emitters-that-dry-the-air
+  id_type:
+    unit: choice
+    one_of: [fictitious, hydraulic]
+    per: emitter
+    meaning: 'network that brings the cold (not the heat) to the emitter, printed idtype with 2nd above (p. 527; Table 81, p. 509). fictitious (0): none, as in an air conditioner whose refrigerant evaporates in the coil. The page also lets such a coil be modulated. hydraulic (1): water or another fluid'
+  id_gest_fr:
+    unit: choice
+    one_of: [constant-departure, constant-return]
+    per: emitter
+    meaning: 'which temperature of that network is kept constant when it cools: 1 or 2. No effect with a fictitious network. See the reading third-control'
+  theta_dep_dim_fr: { unit: degC, per: emitter, meaning: 'design temperature of the water that goes to the emitters (Table 81, p. 509). No effect unless the network is hydraulic with constant-departure' }
+  theta_ret_dim_fr: { unit: degC, per: emitter, meaning: design temperature of the water that comes back. No effect unless the network is hydraulic with constant-return }
+  dtheta_em_dim_fr: { unit: K, per: emitter, meaning: 'design difference between the two, printed Δθem_dim_fr. With the chosen reading mean-temperature-of-the-water its sign has no effect. No effect with a fictitious network' }
+  Q_sys_fr_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'cold that the emitter needs in this hour to lower the temperature (Eq. 810, p. 524), zero or negative. By Eq. 810 it includes the cold that the emitter loses behind it. Without the cold that dries the air: see the reading need-without-drying' }
+  Q_m_recirc: { unit: kg/s, per: emitter, from: fans-of-the-emitters, meaning: 'air of the room that its fans blow through it in this hour (Eq. 814, p. 526). No effect unless batterie is modulated' }
+  theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy (Eq. 826, p. 528)' }
+
+equations:
+  theta_batt_dim:
+    unit: degC
+    per: emitter
+    eq: 817 and 818
+    page: 527
+    is: >
+      theta_evap if id_type == 'fictitious'
+      else (theta_dep_dim_fr - dtheta_em_dim_fr / 2 if id_gest_fr == 'constant-departure' else theta_ret_dim_fr - dtheta_em_dim_fr / 2)
+    meaning: design temperature of the coil. See the reading mean-temperature-of-the-water
+  part_refroidie: { unit: '1', eq: '819', page: 527, is: FB_batt, meaning: 'part of the air through a modulated coil that is cooled to the temperature of the coil. The name is ours. See the reading what-the-factor-multiplies' }
+  Q_m_besoin:
+    unit: kg/s
+    per: emitter
+    eq: 821 and 822
+    page: 527
+    is: "-Q_sys_fr_em / one_hour / (C_a * (theta_i_mean - theta_batt_dim)) if batterie == 'constant' else 0 * Q_m_recirc"
+    meaning: 'air that a coil of constant temperature must cool to its own temperature to provide the cold. The name is ours. See the readings coil-that-is-not-colder-than-the-room and more-air-than-the-fan-moves'
+  Q_m_recirc_eff:
+    unit: kg/s
+    per: emitter
+    eq: 819 and 822
+    page: 527
+    is: "part_refroidie * Q_m_recirc if batterie == 'modulated' else Q_m_besoin"
+    meaning: 'air that is cooled to the temperature of the coil, printed Qm_recirc_eff. The other air passes unchanged (p. 527). 0 without a coil'
+  theta_batt:
+    unit: degC
+    per: emitter
+    eq: 820 and 821
+    page: 527
+    is: "max(theta_batt_dim, theta_i_mean + Q_sys_fr_em / one_hour / (C_a * Q_m_recirc_eff)) if batterie == 'modulated' else theta_batt_dim"
+    meaning: 'temperature of the coil in this hour. A modulated coil is as cold as the need asks, but never colder than its design temperature. The page does not reduce the need if the coil then cannot provide all of it. See the reading coil-without-air'
+  omega_sat:
+    unit: '1'
+    per: emitter
+    eq: '823'
+    page: 528
+    is: 10 ** (-3) * (HR_sat / 100) * exp(18.8161 - B_sat / (theta_batt + C_sat))
+    meaning: 'humidity of saturated air at the temperature of the coil, in kg of water vapour per kg of dry air'
+
+outputs: [theta_batt_dim, Q_m_recirc_eff, theta_batt, omega_sat]
+
+readings:
+  mean-temperature-of-the-water:
+    kind: error
+    question: Is half of the design difference added or subtracted?
+    where: Eq. 818, p. 527
+    options:
+      halfway:
+        says: >
+          The coil has the temperature halfway between the departure and the return. When a network cools, the water comes back warmer than it left, so add half of the size of the difference to the departure, or subtract it from the return.
+        sets:
+          theta_batt_dim: >
+            theta_evap if id_type == 'fictitious'
+            else (theta_dep_dim_fr + abs(dtheta_em_dim_fr) / 2 if id_gest_fr == 'constant-departure' else theta_ret_dim_fr - abs(dtheta_em_dim_fr) / 2)
+      as-printed:
+        says: Subtract half of the difference in both cases, with the sign that it is given.
+        effect: as-printed
+      signed-as-in-2012:
+        says: Subtract it from the departure and add it to the return. This is halfway too if the difference is departure less return, which is negative for cooling.
+        sets:
+          theta_batt_dim: >
+            theta_evap if id_type == 'fictitious'
+            else (theta_dep_dim_fr - dtheta_em_dim_fr / 2 if id_gest_fr == 'constant-departure' else theta_ret_dim_fr + dtheta_em_dim_fr / 2)
+    chosen: halfway
+    because: >
+      Page 527 calls the result a mean design temperature. With one sign for the difference, the two printed lines cannot both give the mean: a positive one puts the coil below the departure temperature, a negative one above the return temperature.
+      Which line is wrong depends on the sign, which sheet 8.1 does not give. Eq. 864 (p. 578) divides the need for cold, which is negative, by the same difference to find a flow, and Eq. 871 (p. 580) finds the return as the departure less the
+      difference. Both ask for a negative one, and a note on p. 600 says that its value is negative. Then the line on the return is wrong. We use only its size, so that either sign gives the mean.
+    in_2012: Eq. 881, p. 524, subtracts for the departure and adds for the return. With a negative difference both lines give the mean.
+    status: No official answer known for 2020. The previous official text prints the sign that makes both lines agree.
+  what-the-factor-multiplies:
+    kind: contradiction
+    question: Is 0.8 the part of the air that the coil cools, or the part that passes it by?
+    where: Eq. 819 against the text above it, p. 527, and Table 81, p. 508
+    options:
+      part-that-is-cooled:
+        says: The part that is cooled. The effective flow is 0.8 times the flow of the fan.
+      part-that-passes-by:
+        says: The part that passes by, as the name says. The effective flow is 0.2 times the flow of the fan.
+        sets:
+          part_refroidie: 1 - FB_batt
+    chosen: part-that-is-cooled
+    because: >
+      The equation multiplies the flow by the factor, and the result is the air that takes the temperature of the coil in Eqs. 820 and 829. Against it, a by-pass factor is normally the part that is not cooled, and the sheet on ventilation uses it so: Eq. 542 (p. 383) multiplies by 1 less the factor.
+      With 0.2 the coil would have to be four times as far below the room for the same need.
+    in_2012: Eq. 882, p. 525, prints the same.
+    status: No official answer known. The formula as printed, in both official texts.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: part-that-passes-by
+      against: 'Pages 508 and 527 call 0.8 a by-pass factor, which is normally the air that misses the coil. The ventilation sheet (p. 383) uses such a factor that way and multiplies by 1 less the factor.'
+  emitters-that-dry-the-air:
+    kind: gap
+    question: Which emitters can dry the air?
+    where: pp. 527 and 546, with Table 81, p. 507
+    options:
+      every-coil-in-room-air:
+        says: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner. No formula changes. The caller gives such an emitter its coil too, with a Q_m_recirc of 0.
+      only-with-declared-fans:
+        says: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. No formula changes. The caller gives all others batterie none.
+        effect: elsewhere
+        in: caller
+    chosen: every-coil-in-room-air
+    because: >
+      Page 527 gives the air conditioner a coil of its own, at 9 °C (Eq. 817). For a coil that keeps one temperature the air that touches it follows from the need for cold alone (Eq. 822) and not from a declared fan. The balance of the water vapour asks only whether an emitter recirculates air of the room (p. 546), and Table 81 (p. 507) lists emitters of that kind without a fan. So the coil counts, wherever its electricity is counted.
+      Page 527 introduces the subject with the emitters that have local fans, but does not say that others dry nothing. For a coil with a modulated flow of water nothing changes: without a declared fan Eq. 819 gives no air, so it dries nothing either way.
+      The report GE7 of 11 March 2019 (p. 25), a proposal from before the text, says that the method counts the drying only if local fans are entered, and proposes to require it for every air conditioner. Two judges who saw only the pages chose this option apart from each other, 60 and 72 % sure.
+    in_2012: Page 525 has the same words.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: only-with-declared-fans
+      against: 'Page 527 introduces the effect of the drying for emitters with local fans, in a section on those fans, and p. 525 recognises them by a declared control of the fan.'
+  coil-that-is-not-colder-than-the-room:
+    kind: gap
+    question: How much air does a coil of constant temperature cool if the room is not warmer than the coil?
+    where: Eq. 822, p. 527
+    options:
+      no-air:
+        says: None.
+        sets:
+          Q_m_besoin: "-Q_sys_fr_em / one_hour / (C_a * (theta_i_mean - theta_batt_dim)) if batterie == 'constant' and theta_i_mean > theta_batt_dim else 0 * Q_m_recirc"
+      as-printed:
+        says: The equation divides by zero if both are equal, and gives a negative flow if the room is colder.
+        effect: as-printed
+    chosen: no-air
+    because: >
+      A flow cannot be negative. Such a coil dries nothing whatever the flow, unless the air is already more humid than saturated air: it is at least as warm as the air, and Eq. 829 (p. 546) takes water away only above the humidity of saturated air at the coil.
+    in_2012: Eq. 885, p. 525, is the same.
+    status: No official answer known. It hardly matters, because a design temperature is normally far below that of the room.
+  coil-without-air:
+    kind: gap
+    question: Which temperature does a modulated coil have if no air passes?
+    where: Eq. 820, p. 527
+    options:
+      design-temperature:
+        says: Its design temperature.
+        sets:
+          theta_batt: >
+            theta_batt_dim if batterie != 'modulated' or Q_m_recirc_eff == 0 * Q_m_recirc_eff
+            else max(theta_batt_dim, theta_i_mean + Q_sys_fr_em / one_hour / (C_a * Q_m_recirc_eff))
+      as-printed:
+        says: The equation divides by zero, so none.
+        effect: as-printed
+    chosen: design-temperature
+    because: If there is a need, this is the limit of the equation for ever smaller flows. Without one the limit is the temperature of the room, or the design temperature if that is higher. So without a need the temperature jumps at a flow of 0. We accept that, because a coil without air takes no water from it, and no other result changes.
+    in_2012: Eq. 883, p. 525, is the same.
+    status: Ours. It does not change how much the air is dried.
+  more-air-than-the-fan-moves:
+    kind: gap
+    question: Can a coil of constant temperature cool more air than the fan moves?
+    where: Eq. 822, p. 527, with Eq. 814, p. 526
+    options:
+      no-limit:
+        says: Yes. The equation has no limit.
+      limit-of-the-fan:
+        says: No. The effective flow is at most that of the fan. An emitter without declared fans then cools no air.
+        sets:
+          Q_m_recirc_eff: "part_refroidie * Q_m_recirc if batterie == 'modulated' else min(Q_m_besoin, Q_m_recirc)"
+    chosen: no-limit
+    because: The equation gives the air that the need asks for, and the page does not compare it with the fan. The need itself is not reduced either. Against it, no more air can touch the coil than the fan moves.
+    in_2012: Eq. 885, p. 525, has no limit either.
+    status: The formula as printed. No official answer known.
+  known-evaporator-temperature:
+    kind: gap
+    question: Can an air conditioner use its own evaporator temperature instead of 9 °C?
+    where: Eq. 817 and the text above it, p. 527, with Table 81, p. 508
+    options:
+      always-9:
+        says: No. 9 °C holds for every one.
+      own-value:
+        says: Yes, if it is known. To calculate it, pass a hydraulic network with constant-departure, that temperature and a difference of 0.
+        effect: elsewhere
+        in: caller
+    chosen: always-9
+    because: >
+      The equation has no other case, and names no source for another value. Against it, the text gives 9 °C for lack of information, and Table 81 lists the design temperature of the coil among the properties of the control, from 0 to 25 °C and without a conventional value.
+    in_2012: Eq. 880, p. 524, and Table 77, p. 506, print the same.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: own-value
+      against: 'Page 527 gives 9 °C for lack of information, which suggests that a known value may replace it. Table 81 (p. 508) lists the design temperature of the coil as a property from 0 to 25 °C.'
+  third-control:
+    kind: gap
+    question: Which design temperature has the coil if idgest_fr is 3?
+    where: Table 81, p. 509, which allows 1 to 3, against Eq. 818, p. 527
+    options:
+      not-covered:
+        says: None. The value does not occur when a network cools.
+      as-constant-departure:
+        says: The same as with a constant departure. To calculate it, pass constant-departure.
+        effect: elsewhere
+        in: caller
+    chosen: not-covered
+    because: The sheet on the pipes describes only the cases 1 and 2 for cooling (Eqs. 868 and 869, p. 579), although its table allows 3 as well (p. 571). Its introduction gives 3, a departure that follows the outdoor temperature, to heating only (p. 569). Against it, p. 571 describes the design departure temperature, for heating and for cooling, as that of a constant departure or of one that follows the outdoor temperature.
+    in_2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-constant-departure
+      against: 'Table 81 (p. 509) allows the value 3, and p. 571 describes the design departure temperature, for cooling too, as that of a constant departure or of one that follows the outdoor temperature.'
+  need-without-drying:
+    kind: wording
+    question: Does Qsys_fr in Eqs. 820 and 822 include the cold that dries the air?
+    where: Eqs. 820 and 822, p. 527, with Eq. 828, p. 529
+    options:
+      without:
+        says: No. It is the need of Eq. 810.
+      with:
+        says: Yes, the sum of Eq. 828, which has the same name. Not calculated here.
+        effect: not-calculated
+    chosen: without
+    because: The text above Eq. 822 calls it the sensible need. Eq. 828 comes after the drying has been calculated, and the drying needs the results found here.
+    status: Settled by the text.
+
+domain:
+  - { require: Q_sys_fr_em <= 0, per: emitter, because: 'Eq. 810 (p. 524) gives the need for cold as zero or negative' }
+  - { require: Q_m_recirc >= 0, per: emitter, because: a fan does not blow backwards }
+  - { require: theta_batt_dim >= 0 and theta_batt_dim <= theta_batt_max, per: emitter, because: 'limits of the design temperature of the coil in Table 81, p. 508' }
+
+properties:
+  - name: the coil is never colder than its design temperature
+    per: emitter
+    true: theta_batt >= theta_batt_dim
+  - name: the coil of a water network lies halfway between departure and return, seen from the departure
+    per: emitter
+    when: id_type == 'hydraulic' and id_gest_fr == 'constant-departure'
+    zero: 2 * theta_batt_dim - theta_dep_dim_fr - (theta_dep_dim_fr + max(dtheta_em_dim_fr, -dtheta_em_dim_fr))
+  - name: the same seen from the return
+    per: emitter
+    when: id_type == 'hydraulic' and id_gest_fr == 'constant-return'
+    zero: 2 * theta_batt_dim - theta_ret_dim_fr - (theta_ret_dim_fr - max(dtheta_em_dim_fr, -dtheta_em_dim_fr))
+  - name: all evaporators have the same design temperature
+    per: emitter
+    when: id_type == 'fictitious'
+    zero: theta_batt_dim - theta_evap
+  - name: a coil of constant temperature provides exactly the need
+    per: emitter
+    when: batterie == 'constant' and theta_i_mean > theta_batt
+    zero: Q_m_recirc_eff * C_a * (theta_i_mean - theta_batt) * one_hour + Q_sys_fr_em
+  - name: a modulated coil never provides more than the need, unless it is warmer than the room
+    per: emitter
+    when: batterie == 'modulated' and theta_i_mean >= theta_batt
+    true: Q_m_recirc_eff * C_a * (theta_i_mean - theta_batt) * one_hour <= -Q_sys_fr_em
+  - name: a modulated coil above its design temperature provides exactly the need
+    per: emitter
+    when: batterie == 'modulated' and theta_batt > theta_batt_dim
+    zero: Q_m_recirc_eff * C_a * (theta_i_mean - theta_batt) * one_hour + Q_sys_fr_em
+  - name: a modulated coil cools a part of the air of the fan, not all of it
+    per: emitter
+    when: batterie == 'modulated' and Q_m_recirc > 0 * Q_m_recirc
+    true: Q_m_recirc_eff > 0 * Q_m_recirc and Q_m_recirc_eff < Q_m_recirc
+  - name: an emitter without a coil cools no air
+    per: emitter
+    when: batterie == 'none'
+    zero: Q_m_recirc_eff
+  - name: no flow is negative
+    per: emitter
+    true: Q_m_recirc_eff >= 0 * Q_m_recirc
+  - name: a warmer room never gives a colder coil or drier saturated air
+    rises: { by: '0.7', of: [theta_i_mean], outputs: [theta_batt, omega_sat] }
+  - name: warmer water never gives a colder coil or drier saturated air
+    rises: { by: '0.1', of: [theta_dep_dim_fr, theta_ret_dim_fr], outputs: [theta_batt_dim, theta_batt, omega_sat] }
+  - name: twice the need with twice the air gives the same coil and twice the flow
+    scale: { by: '2', of: [Q_sys_fr_em, Q_m_recirc], grows: [Q_m_recirc_eff] }
+  - name: 'saturated air holds 3.7 to 4 g of water per kg at 0 °C, 7 to 7.3 g at 9 °C and 19 to 21 g at 25 °C (tables of moist air at sea level), and values between these in between'
+    per: emitter
+    true: >
+      omega_sat > 0.0037 and (theta_batt > theta_evap or omega_sat < 0.0073) and (theta_batt < theta_evap or omega_sat > 0.007)
+      and (theta_batt > theta_batt_max or omega_sat < 0.021) and (theta_batt < theta_batt_max or omega_sat > 0.019)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. If the room is only just warmer than a coil of constant temperature, the flow of Eq. 822 is very large and loses digits.

@@ -1,0 +1,7040 @@
+{
+ "component": "default-heating-of-a-home",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "dh-01",
+   "origin": "independent-reading",
+   "why": "ceiling 2.5 m: ordinary room, class 0; spatial variation of table 260. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     71.4
+    ],
+    "P_default": 3.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3700,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-02",
+   "origin": "independent-reading",
+   "why": "ceiling 2.5 m: ordinary room, class 0; spatial variation of table 265. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     71.4
+    ],
+    "P_default": 3.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3700,
+    "delta_vt_own": [
+     1.8
+    ]
+   },
+   "readings": {
+    "class-or-its-numbers": "numbers-of-table-265"
+   }
+  },
+  {
+   "id": "dh-21",
+   "origin": "independent-reading",
+   "why": "temporal variation from the label \"does not allow a total stop\" and table 87 (P2). Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     71.4
+    ],
+    "P_default": 3.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3700
+   },
+   "readings": {
+    "complete-stop": "no"
+   }
+  },
+  {
+   "id": "dh-25-flat-A",
+   "origin": "independent-reading",
+   "why": "two groups on one generation with the sum of the powers: not saturated (P8). Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     64.5
+    ],
+    "P_default": 3.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3500,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-25-flat-B",
+   "origin": "independent-reading",
+   "why": "two groups on one generation with the sum of the powers: not saturated (P8). Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     42.3
+    ],
+    "P_default": 3.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3500,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-26-flat-A",
+   "origin": "independent-reading",
+   "why": "same two groups, one generation each with its own power: flat A saturated (P8). Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     64.5
+    ],
+    "P_default": 2.1
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2100,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-26-flat-B",
+   "origin": "independent-reading",
+   "why": "same two groups, one generation each with its own power: flat A saturated (P8). Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     42.3
+    ],
+    "P_default": 1.4
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1400,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-27-g1",
+   "origin": "independent-reading",
+   "why": "three groups with three heights, one generation. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     88.2
+    ],
+    "P_default": 6.25
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6250,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-27-g2",
+   "origin": "independent-reading",
+   "why": "three groups with three heights, one generation. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     35.7
+    ],
+    "P_default": 6.25
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6250,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-27-g3",
+   "origin": "independent-reading",
+   "why": "three groups with three heights, one generation. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     51.6
+    ],
+    "P_default": 6.25
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6250,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-28-g2",
+   "origin": "independent-reading",
+   "why": "same, spatial variation of table 265. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     35.7
+    ],
+    "P_default": 6.25
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6250,
+    "delta_vt_own": [
+     1.8
+    ]
+   },
+   "readings": {
+    "class-or-its-numbers": "numbers-of-table-265"
+   }
+  },
+  {
+   "id": "dh-29",
+   "origin": "independent-reading",
+   "why": "demand above the power: Q_rest positive, tau 1. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     58.5
+    ],
+    "P_default": 2.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2800,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-31",
+   "origin": "independent-reading",
+   "why": "demand exactly equal to the power. Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     58.5
+    ],
+    "P_default": 2.45
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2450,
+    "delta_vt_own": [
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-34",
+   "origin": "independent-reading",
+   "why": "rooms of different height in one group (P7). Codes are written as our words, and the use of the zone is ours",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     57,
+     38
+    ],
+    "P_default": 3.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.6,
+     0.4
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3600,
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "dh-39-d1",
+   "origin": "independent-reading",
+   "why": "one of three dwellings is delivered with a heating generator: whole building excluded",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     62.5
+    ],
+    "P_default": 4.4
+   },
+   "expect": "refused",
+   "readings": {
+    "part-of-a-building": "whole-building-only"
+   }
+  },
+  {
+   "id": "dh-39-d2",
+   "origin": "independent-reading",
+   "why": "one of three dwellings is delivered with a heating generator: whole building excluded",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "some-in-this-group",
+    "A_em": [
+     47.8
+    ],
+    "P_default": 4.4
+   },
+   "expect": "refused",
+   "readings": {
+    "part-of-a-building": "whole-building-only"
+   }
+  },
+  {
+   "id": "dh-39-d3",
+   "origin": "independent-reading",
+   "why": "one of three dwellings is delivered with a heating generator: whole building excluded",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     80.1
+    ],
+    "P_default": 4.4
+   },
+   "expect": "refused",
+   "readings": {
+    "part-of-a-building": "whole-building-only"
+   }
+  },
+  {
+   "id": "dh-40-d1",
+   "origin": "independent-reading",
+   "why": "same, condition applied to each dwelling",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     62.5
+    ],
+    "P_default": 4.4
+   },
+   "expect": {
+    "id_fougen": "heating"
+   }
+  },
+  {
+   "id": "dh-40-d2",
+   "origin": "independent-reading",
+   "why": "same, condition applied to each dwelling",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "some-in-this-group",
+    "A_em": [
+     47.8
+    ],
+    "P_default": 4.4
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "dh-40-d3",
+   "origin": "independent-reading",
+   "why": "same, condition applied to each dwelling",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     80.1
+    ],
+    "P_default": 4.4
+   },
+   "expect": {
+    "id_fougen": "heating"
+   }
+  },
+  {
+   "id": "house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100
+    ],
+    "P_default": 5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 5000
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 100
+   }
+  },
+  {
+   "id": "flats",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     640.5
+    ],
+    "P_default": 38.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 38500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 640.5
+   }
+  },
+  {
+   "id": "living-room-under-a-high-ceiling",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     70,
+     30
+    ],
+    "P_default": 5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.7,
+     0.3
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 5000
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 100
+   }
+  },
+  {
+   "id": "three-heights",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     12.5,
+     50,
+     37.5
+    ],
+    "P_default": 6.25
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.125,
+     0.5,
+     0.375
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6250
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 100
+   }
+  },
+  {
+   "id": "flat-in-a-building-with-heating-elsewhere",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     62
+    ],
+    "P_default": 2.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 62
+   }
+  },
+  {
+   "id": "very-little-power",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100
+    ],
+    "P_default": 0.001
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 100
+   }
+  },
+  {
+   "id": "refused-offices",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100
+    ],
+    "P_default": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hotel-by-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "8",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100
+    ],
+    "P_default": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-with-heating",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "some-in-this-group",
+    "A_em": [
+     100
+    ],
+    "P_default": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-power",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100
+    ],
+    "P_default": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100
+    ],
+    "P_default": -5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [],
+    "P_default": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-rooms-without-floor",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100,
+     0
+    ],
+    "P_default": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-floor",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     100,
+     -10
+    ],
+    "P_default": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     353,
+     39.3
+    ],
+    "P_default": 6.85
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.899821565128728,
+     0.10017843487127198
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6850
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 392.3
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     506,
+     817
+    ],
+    "P_default": 3.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.382464096749811,
+     0.6175359032501889
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1323
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     137.4
+    ],
+    "P_default": 45.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 45200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 137.4
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     139.6,
+     717,
+     5
+    ],
+    "P_default": 10.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.16202414113277622,
+     0.8321727019498607,
+     0.005803156917363045
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 10200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 861.6
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     583,
+     355
+    ],
+    "P_default": 3.37
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.6215351812366737,
+     0.3784648187633262
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3370
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 938
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     548,
+     736
+    ],
+    "P_default": 40.3
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.42679127725856697,
+     0.573208722741433
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 40300
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1284
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     398,
+     515
+    ],
+    "P_default": 47.4
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.4359255202628697,
+     0.5640744797371303
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 47400
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 913
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     118.7
+    ],
+    "P_default": 8.02
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 8020
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 118.7
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     714,
+     41.1
+    ],
+    "P_default": 6.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.945570123162495,
+     0.05442987683750496
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6700
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 755.1
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     35.1,
+     182
+    ],
+    "P_default": 29.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.16167664670658682,
+     0.8383233532934131
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 29800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 217.1
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     135.8,
+     225,
+     27.6
+    ],
+    "P_default": 6.3
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.34963954685890836,
+     0.5792996910401648,
+     0.07106076210092688
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6300
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 388.4
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     765
+    ],
+    "P_default": 72.4
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 72400
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 765
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     140.7
+    ],
+    "P_default": 3.57
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3570
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 140.7
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     146.1,
+     48.9
+    ],
+    "P_default": 11.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.7492307692307693,
+     0.25076923076923074
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 11800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 195
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     78
+    ],
+    "P_default": 11.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 11500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 78
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     538
+    ],
+    "P_default": 17.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 17500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 538
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     69.3
+    ],
+    "P_default": 1.89
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1890
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 69.3
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     143.9
+    ],
+    "P_default": 6.73
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6730
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 143.9
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     303
+    ],
+    "P_default": 1.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 303
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     113.2,
+     144.3
+    ],
+    "P_default": 2.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.4396116504854369,
+     0.5603883495145631
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 257.5
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     91.4
+    ],
+    "P_default": 79
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 79000
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 91.4
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     665
+    ],
+    "P_default": 4.9
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 4900
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 665
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     818,
+     724
+    ],
+    "P_default": 23.3
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.5304798962386511,
+     0.4695201037613489
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 23300
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1542
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     117.3
+    ],
+    "P_default": 2.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 117.3
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     92.9,
+     86,
+     50.2
+    ],
+    "P_default": 0.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.40549978175469226,
+     0.3753819292885203,
+     0.21911828895678742
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 229.1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     55
+    ],
+    "P_default": 61.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 61800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 55
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     804,
+     120.1
+    ],
+    "P_default": 5.56
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.8700357104209501,
+     0.12996428957904987
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 5560
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 924.1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     571,
+     243
+    ],
+    "P_default": 5.56
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.7014742014742015,
+     0.2985257985257985
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 5560
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 814
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     34.6
+    ],
+    "P_default": 1.02
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1020
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 34.6
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     192
+    ],
+    "P_default": 1.1
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1100
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 192
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     13.9
+    ],
+    "P_default": 7.04
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 7040
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 13.9
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     471,
+     561
+    ],
+    "P_default": 2.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.4563953488372093,
+     0.5436046511627907
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1032
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     118.3,
+     27.1
+    ],
+    "P_default": 3.32
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.813617606602476,
+     0.18638239339752408
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3320
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 145.4
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     222
+    ],
+    "P_default": 1.37
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1370
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 222
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     66.6,
+     71.9,
+     40.1
+    ],
+    "P_default": 45.9
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.3729003359462486,
+     0.40257558790593506,
+     0.22452407614781636
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 45900
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 178.6
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     12,
+     48.6,
+     76.6
+    ],
+    "P_default": 52.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.08746355685131195,
+     0.35422740524781343,
+     0.5583090379008746
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 52800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 137.2
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     29.7
+    ],
+    "P_default": 7.88
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 7880
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 29.7
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     207
+    ],
+    "P_default": 24.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 24700
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 207
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     331,
+     60.5
+    ],
+    "P_default": 2.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.8454661558109834,
+     0.1545338441890166
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 391.5
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     561,
+     68.4
+    ],
+    "P_default": 2.4
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.8913250714966635,
+     0.10867492850333652
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2400
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 629.4
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     582
+    ],
+    "P_default": 51.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 51600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 582
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     27.6,
+     81.9,
+     50.1
+    ],
+    "P_default": 7.43
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.17293233082706766,
+     0.5131578947368421,
+     0.31390977443609025
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 7430
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 159.6
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     110.8,
+     113.3
+    ],
+    "P_default": 6.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.49442213297634985,
+     0.5055778670236502
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 224.1
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     115.9,
+     84
+    ],
+    "P_default": 7.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.5797898949474737,
+     0.42021010505252626
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 7500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 199.9
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     140.9
+    ],
+    "P_default": 4.28
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 4280
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 140.9
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     104.7
+    ],
+    "P_default": 40.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 40800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 104.7
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     14.1,
+     608,
+     7.3
+    ],
+    "P_default": 1.3
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.022402287893231648,
+     0.9659993644741023,
+     0.01159834763266603
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1300
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 629.4
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     816,
+     133.7
+    ],
+    "P_default": 51.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.8592187006423081,
+     0.1407812993576919
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 51800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 949.7
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     883,
+     518,
+     22.1
+    ],
+    "P_default": 2.3
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.6204764247066263,
+     0.36399409739301525,
+     0.015529477900358373
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2300
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1423.1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     112
+    ],
+    "P_default": 9.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 9200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 112
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     68.1,
+     139.8
+    ],
+    "P_default": 3.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.32756132756132755,
+     0.6724386724386724
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 207.9
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     119.5,
+     540
+    ],
+    "P_default": 1.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.18119787717968158,
+     0.8188021228203184
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1700
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 659.5
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     693
+    ],
+    "P_default": 9.9
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 9900
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 693
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     209
+    ],
+    "P_default": 5.83
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 5830
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 209
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     674,
+     6.7,
+     55.6
+    ],
+    "P_default": 70.5
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.9153877495586038,
+     0.009099551813119652,
+     0.07551269862827652
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 70500
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 736.3
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     66
+    ],
+    "P_default": 6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6000
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 66
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     409,
+     31.3,
+     763
+    ],
+    "P_default": 4.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.33989861214992106,
+     0.02601180088091083,
+     0.6340895869691682
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 4600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1203.3
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     226,
+     723,
+     529
+    ],
+    "P_default": 2.81
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.15290933694181327,
+     0.4891745602165088,
+     0.35791610284167796
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 2810
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 1478
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     245
+    ],
+    "P_default": 6.7
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 6700
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 245
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     27,
+     26.9
+    ],
+    "P_default": 7.16
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.5009276437847866,
+     0.49907235621521334
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 7160
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 53.9
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     335,
+     330
+    ],
+    "P_default": 76.1
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.5037593984962406,
+     0.49624060150375937
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 76100
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 665
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     136
+    ],
+    "P_default": 9.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 9600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 136
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     418,
+     148.9
+    ],
+    "P_default": 54.3
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.7373434468160169,
+     0.26265655318398307
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 54300
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 566.9
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     583
+    ],
+    "P_default": 3.23
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 3230
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 583
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     271,
+     97.2
+    ],
+    "P_default": 8.17
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.7360130363932645,
+     0.26398696360673546
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 8170
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 368.2
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     123.3,
+     104.2
+    ],
+    "P_default": 1.1
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.541978021978022,
+     0.458021978021978
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1100
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 227.5
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     109.1
+    ],
+    "P_default": 56
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 56000
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 109.1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     358
+    ],
+    "P_default": 68.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 68600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 358
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     118,
+     84
+    ],
+    "P_default": 1.9
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.5841584158415841,
+     0.4158415841584158
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 1900
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 202
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     47
+    ],
+    "P_default": 10.1
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 10100
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 47
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     17.5
+    ],
+    "P_default": 4.58
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 4580
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 17.5
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     66.7,
+     106.2
+    ],
+    "P_default": 74.8
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.3857721226142279,
+     0.6142278773857721
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 74800
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 172.9
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-this-group",
+    "A_em": [
+     338
+    ],
+    "P_default": 22.6
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 22600
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 338
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     837
+    ],
+    "P_default": 4.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 4200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 837
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     699,
+     72
+    ],
+    "P_default": 8.29
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.9066147859922179,
+     0.0933852140077821
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 8290
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 771
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "heating_at_delivery": "none-in-the-building",
+    "A_em": [
+     225,
+     149.3,
+     124.3
+    ],
+    "P_default": 4.2
+   },
+   "expect": {
+    "Rat_s_ch": [
+     0.45126353790613716,
+     0.29943842759727235,
+     0.24929803449659046
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     1.8,
+     1.8,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no"
+    ],
+    "id_em_chaud": [
+     1,
+     1,
+     1
+    ],
+    "id_em_froid": [
+     0,
+     0,
+     0
+    ],
+    "Type_pgrm_ch": "1",
+    "id_type": "air",
+    "id_raccord_reseau": 0,
+    "id_gestion_ch": "as-the-networks",
+    "position": "outside",
+    "id_fougen": "heating",
+    "P_ngen": 4200
+   },
+   "intermediate": {
+    "is_home": 1,
+    "applies": 1,
+    "A_gr": 498.6
+   }
+  }
+ ]
+}

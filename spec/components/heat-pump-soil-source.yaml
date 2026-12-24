@@ -1,0 +1,150 @@
+id: heat-pump-soil-source
+title: Temperature of the soil that a heat pump draws on through its own refrigerant pipes
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.27.1, 8.27.3.1.3 and 8.27.3.2
+  sheet: 8.27 C_Gen_Sources amont des générateurs thermodynamiques de type sol
+summary: >
+  Some heat pumps have no water between the ground and the machine: the refrigerant itself runs through pipes that lie in the soil. Laboratories test them with those pipes in a bath of cold water. This component gives the temperature of that bath at which the machine would perform as it does in the soil of this hour.
+  The soil is a little colder after an hour in which the machine took heat from it.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per source and per hour, before the full-load performance of the heat pump, in the place of heat-pump-air-source. All machines on the same source get the same temperature (Eq. 1464, p. 934). theta_amont goes to heat-pump-at-full-load, with a table of performances for soil.
+  The source uses no electricity of its own: W_aux_am is 0 (Eq. 1465, p. 934), and heat-pump-source-pumps gives that 0: see its reading pump-of-a-machine-on-soil. The sheet names machines from soil to water and from soil to soil (p. 930). Page 913 lists machines from soil to air too, for which we found no source and no table of performances. Probes with water in them are not this kind of source, see heat-pump-water-source.
+
+indexes:
+  generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
+
+constants:
+  theta_sol_1: { unit: degC, value: '-5', table: '245', page: 934, meaning: 'temperature of the soil, first column. The names of these eight values are ours' }
+  theta_sol_2: { unit: degC, value: '0', table: '245', page: 934, meaning: 'the same, second column' }
+  theta_sol_3: { unit: degC, value: '5', table: '245', page: 934, meaning: 'the same, third column' }
+  theta_sol_4: { unit: degC, value: '10', table: '245', page: 934, meaning: 'the same, fourth column' }
+  theta_bain_1: { unit: degC, value: '-4', table: '245', page: 934, meaning: 'temperature of the test bath with the same performance, first column' }
+  theta_bain_2: { unit: degC, value: '1.5', table: '245', page: 934, meaning: 'the same, second column' }
+  theta_bain_3: { unit: degC, value: '4', table: '245', page: 934, meaning: 'the same, third column' }
+  theta_bain_4: { unit: degC, value: '6.5', table: '245', page: 934, meaning: 'the same, fourth column' }
+
+inputs:
+  theta_b: { unit: degC, from: ground-temperature-of-the-month, meaning: temperature of the soil in this month before the machine changes it }
+  R_b: { unit: K*m/W, meaning: 'resistance between the upstream fluid and the evaporator or condenser, for one metre of L (Table 244, p. 931). See the reading what-the-resistance-covers' }
+  L: { unit: m, meaning: 'length of the pipes in the soil, for all machines on the source together, because Eq. 1463 divides the heat of all of them by it (Table 244, p. 932)' }
+
+state:
+  phi_rejet_gnr_previous:
+    unit: W
+    per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    take: all
+    collect: { sum: run }
+    meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. It is negative or 0, because these machines only heat. See the reading machine-that-cools'
+    initial: { is: 0, because: 'The sheet gives none. Use 0 at the first hour of a season, as the note on p. 922 says for ground water' }
+
+equations:
+  phi_rejet: { unit: W, eq: '1460', page: 933, is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: heat given to the soil by all machines in the hour before }
+  theta_f: { unit: degC, eq: '1463', page: 934, is: theta_b + phi_rejet * R_b / L, meaning: 'temperature of the soil after the heat that was taken. Table 244 (p. 932) calls it that of a fluid behind the probes, but p. 934 and Table 245 say soil' }
+  theta_amont:
+    unit: degC
+    eq: '1464'
+    table: '245'
+    page: 934
+    is: >
+      theta_bain_1 if theta_f <= theta_sol_1
+      else (theta_bain_1 + (theta_bain_2 - theta_bain_1) * (theta_f - theta_sol_1) / (theta_sol_2 - theta_sol_1) if theta_f <= theta_sol_2
+      else (theta_bain_2 + (theta_bain_3 - theta_bain_2) * (theta_f - theta_sol_2) / (theta_sol_3 - theta_sol_2) if theta_f <= theta_sol_3
+      else (theta_bain_3 + (theta_bain_4 - theta_bain_3) * (theta_f - theta_sol_3) / (theta_sol_4 - theta_sol_3) if theta_f <= theta_sol_4
+      else theta_bain_4)))
+    meaning: 'upstream temperature: that of the test bath, on straight lines between the columns of Table 245. The first and last branch are ours, see the reading outside-the-table'
+
+outputs: [theta_f, theta_amont]
+
+readings:
+  outside-the-table:
+    kind: gap
+    question: What is the temperature of the bath for soil below −5 °C or above 10 °C?
+    where: Table 245, p. 934
+    options:
+      edge:
+        says: That of the nearest column, −4 °C or 6.5 °C.
+      extend-the-lines:
+        says: On the first or last line, drawn further.
+        sets:
+          theta_amont: >
+            theta_bain_1 + (theta_bain_2 - theta_bain_1) * (theta_f - theta_sol_1) / (theta_sol_2 - theta_sol_1) if theta_f <= theta_sol_2
+            else (theta_bain_2 + (theta_bain_3 - theta_bain_2) * (theta_f - theta_sol_2) / (theta_sol_3 - theta_sol_2) if theta_f <= theta_sol_3
+            else theta_bain_3 + (theta_bain_4 - theta_bain_3) * (theta_f - theta_sol_3) / (theta_sol_4 - theta_sol_3))
+    chosen: edge
+    because: >
+      Page 934 asks for interpolation from the values of the table and says nothing about soil outside it. The table of performances of these machines has the same four temperatures, −4, 1.5, 4 and 6.5 °C (p. 778), so a value outside them has no measured performance either. As long as the performance outside its table is that of the nearest column, as in heat-pump-at-full-load, the two options give the same electricity.
+      Only a limit of use of the maker could then tell them apart. For hot water in summer, soil above 10 °C is likely.
+    status: No official answer known.
+  what-the-resistance-covers:
+    kind: contradiction
+    question: Between which two places does R_b lie?
+    where: Table 244, p. 931, against Eq. 1463, p. 934, and Table 243, p. 916
+    options:
+      soil-around-the-pipes:
+        says: Between the undisturbed soil and the soil next to the pipes.
+        effect: elsewhere
+        in: caller
+      fluid-to-evaporator:
+        says: Between the upstream fluid and the evaporator or condenser, as in Table 244.
+    chosen: fluid-to-evaporator
+    because: >
+      Table 244 (p. 931), the table of names of this very sheet, defines R_b as the resistance between the upstream fluid and the evaporator or condenser. Nothing in Eq. 1463 (p. 934) makes that impossible. It starts from θb, which is the temperature at the surface between probe and soil (p. 932) and near the probes (p. 933). So the resistance starts at the pipes and goes towards the machine.
+      Page 934 calls the result a corrected temperature of the soil, and Table 245 takes it as one. That speaks for a resistance within the soil. For probes with water, Table 243 (p. 916) puts the same symbol between the fluid and the natural ground.
+      The input decides, so no formula changes. Two judges who saw only the pages chose this apart from each other, 56 and 62 % sure.
+    status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: soil-around-the-pipes
+      against: 'Page 934 calls the result of Eq. 1463 a corrected temperature of the soil, and Table 245 uses it as the temperature of the soil. The difference with the machine is already in that table.'
+  machine-that-cools:
+    kind: contradiction
+    question: May the machine also cool rooms and give their heat to the soil?
+    where: p. 930, against Table 244, p. 931
+    options:
+      heating-only:
+        says: No. A machine that gave heat to the soil is refused.
+      cooling-too:
+        says: Yes, with the same formulas. Not calculated here.
+        effect: not-calculated
+    chosen: heating-only
+    because: Page 930 says that the sheet is only for machines that heat rooms or water. Against it, Table 244 lists cooling among the kinds of machine and gives the heat a positive sign for it. It shares both descriptions with the sheet on water.
+    status: The introduction on p. 930 settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: cooling-too
+      against: 'The table of names of this sheet (p. 931) lists cooling among the kinds of machine and gives the heat a positive sign for it. That row speaks of systems on water, so it may be copied from the sheet on water.'
+
+domain:
+  - { require: phi_rejet_gnr_previous <= 0, per: generator, because: 'the sheet is for machines that heat rooms or water, which take heat from the soil. See the reading machine-that-cools' }
+  - { require: R_b >= 0, because: 'Table 244, p. 931, starts at 0' }
+  - { require: L > 0, because: Eq. 1463 divides by it }
+
+properties:
+  - name: the soil is colder by the heat that each metre gave
+    zero: (theta_f - theta_b) * L - phi_rejet * R_b
+  - name: a machine that only heats never warms the soil
+    true: theta_f <= theta_b
+  - name: the bath stays between the coldest and the warmest of the tests
+    true: theta_amont >= theta_bain_1 and theta_amont <= theta_bain_4
+  - name: from 0 to 10 °C the bath warms half as much as the soil
+    when: theta_f >= theta_sol_2 and theta_f <= theta_sol_4
+    zero: 2 * (theta_amont - theta_bain_2) - (theta_f - theta_sol_2)
+  - name: between −5 and 0 °C it warms a little more than the soil
+    when: theta_f >= theta_sol_1 and theta_f <= theta_sol_2
+    zero: 10 * (theta_amont - theta_bain_2) - 11 * (theta_f - theta_sol_2)
+  - name: warmer soil never means a colder source
+    rises: { by: '2', of: [theta_b] }
+  - name: twice the machines on twice the pipes change nothing
+    scale: { by: '2', of: [phi_rejet_gnr_previous, L] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

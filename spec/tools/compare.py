@@ -82,6 +82,7 @@ def compare(component, command, count):
     allowed = float(component.data['accuracy']['absolute'])
     cases = json.loads((ROOT / 'vectors' / f'{component.id}.json').read_text(encoding='utf8'))['cases']
     todo = [(c['id'], c['given'], None if c['expect'] == 'refused' else c['expect']) for c in cases if not c.get('readings')]
+    other = len(cases) - len(todo)
     partial = sum(expect == {} for _, _, expect in todo)
     todo = [case for case in todo if case[2] != {}]
     written = len(todo)
@@ -116,6 +117,8 @@ def compare(component, command, count):
             wrong.append(f'{name}: off by {gap}')
     refused = sum(w is None for _, _, w in todo)
     print(f'{component.id}: {written} written and {count} random cases, {refused} to refuse, {len(wrong)} wrong, largest difference {worst:.2e}')
+    if other:
+        print(f'{other} written cases left out: they follow options that are not chosen')
     if partial:
         print(f'{partial} written cases left out: they only hold intermediate values')
     if limits:

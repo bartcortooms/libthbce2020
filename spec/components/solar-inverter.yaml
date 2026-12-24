@@ -14,6 +14,7 @@ summary: >
   The inverter turns the current of solar panels into that of the grid and loses a part of it. Its efficiency depends on its load, the power of
   the panels divided by its nominal power. With a very small load it is poor. If the panels give over 15 % more than the nominal power,
   the inverter switches off to protect itself, and that hour gives nothing.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each inverter, after solar-panels. For different panels on one inverter see the reading different-panels-on-one-inverter. P_ond is one element of the input P_ond of own-electricity-of-a-building, or of P_ond_projet for panels on the plot.
   The table of the efficiency (X_i, eta_i) is only needed with cas_rendement courbe. Leave the lists empty otherwise. The points can stand in any order. Do not give the point at load 0: the text sets it.
@@ -113,6 +114,7 @@ readings:
         says: >
           The power given to the grid. A load of 0.5 at an efficiency of 0.96 then belongs to 0.52 in Eq. 2374. The points would have to be moved first, and the loads that the text asks for
           would no longer be there, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: power-taken-in
     because: >
       The page writes ηOND(Xi) = ηi for the function that Eq. 2374 applies to PPV / PAC NOM. It takes the loads from the standard CEI 61683, which we have not read. If that one measures the
@@ -129,6 +131,8 @@ readings:
       one-large-inverter:
         says: >
           All the panels with one inverter that has the nominal power of all together. The formulas stay as they are. The result is the same if the inverters are equal and have equally many panels.
+        effect: elsewhere
+        in: caller
     chosen: panels-of-each-inverter
     because: Page 1340 defines the set as the panels connected to one and the same inverter, and Figure 212 links one to one.
     status: Settled by p. 1340.
@@ -143,12 +147,19 @@ readings:
           A share in proportion to N × Pc keeps the load of the inverter right when all sets get the same sun.
       one-load:
         says: The inverter gets the sum of the powers. Give that sum as P_PV, and as its nominal power by default the sum of 0.8 × N × Pc. The formulas stay as they are.
+        effect: elsewhere
+        in: caller
     chosen: an-inverter-each
     because: >
       Page 1343 asks for the whole assembly, inverter included, for each type of panel, and Figure 212 links one set of panels to one inverter. Against it, p. 1340 speaks of all the panels connected to one inverter,
       and the sum is what a real inverter takes.
     in_2012: Page 1130 prints the sentence of p. 1343 in the same words.
     status: No official answer known. Without different panels on one inverter the two are the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-load
+      against: 'Page 1340 speaks of all the panels connected to one and the same inverter, so panels of different kinds on one inverter would be added up before the inverter is calculated.'
   peak-power-in-the-default:
     kind: gap
     question: Is Pc in the default 0.8 × N × Pc the peak power as entered, or the lower one for the calculation?
@@ -158,12 +169,19 @@ readings:
         says: The lower one, after the factor 0.9 or 0.8. It is the result Pc of solar-panels.
       as-entered:
         says: The one that was entered. Give Pc_saisie of solar-panels in the place of Pc. The formulas stay as they are.
+        effect: elsewhere
+        in: caller
     chosen: for-the-calculation
     because: >
       Page 1349 calls the lower one the value for the calculation, and the symbol is the same. The inverter then has the same load for the same sun, whatever supports the
       peak power. Against it, p. 1354 takes N and Pc from the parameters of the panels, which can mean the values entered. That gives a larger inverter, which switches off less often.
     in_2012: Page 1140 prints the same sentence.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-entered
+      against: 'Page 1354 takes the number of panels and their peak power for this default from the parameters of the panels. That can mean the values entered, before the reduction of p. 1349.'
 
 domain:
   - { require: P_PV >= 0, because: 'the panels give power. At a small load a negative power would have a negative efficiency and come out positive. See the reading very-hot-panels of solar-panels' }

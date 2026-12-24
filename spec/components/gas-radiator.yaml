@@ -1,0 +1,446 @@
+id: gas-radiator
+title: Gas radiator, gas stove, radiant tube or radiant panel
+version: 0.1.4
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.20.3.1, 8.20.3.3 to 8.20.3.6, 8.20.3.8 to 8.20.3.11
+  sheet: 8.20 C_GEN_Autres_generateurs_a_combustion
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A gas radiator or stove gives the heat that is asked of it, up to its nominal power. Part of the gas is lost, always in the same proportion, and a fan uses some electricity.
+  It loses nothing while it is off. This component returns the heat given, the gas and electricity used, and the losses that warm the rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for an appliance, or for a number of equal ones, after generation-control has been run for heating. It serves the types 103 (gas radiators, stoves and inserts), 108 (radiant tubes) and 109 (radiant panels) of Table 111 (p. 666), for natural gas, butane and propane.
+  Q_fou goes back to generation-control as Q_fou_1 in the next hour. phi_vc and Q_cef_1_50 go to generation-totals. Q_cef_1_engen goes to energy-use-of-a-zone-or-building, as gas for heating. It is on the lower heating value (PCI).
+  Efficiencies are in percent of the lower heating value here (Table 123, p. 712): 84 and not 0.84.
+  P_ngen is the power of one appliance, and R_dim counts them. The default efficiency depends on the power of one, so do not add up their powers, as generation-control says for electric heaters. Q_req and the results in Wh are for all of them.
+  emitter-shares-with-a-stove finds which part of the heating falls to a gas stove.
+  Left out: gas water heaters, which are in gas-water-heater, and warm-air heaters (types 106 and 107).
+  Without hot water the whole hour is there for heating, so Rpuis_dispo of Eqs. 1137 and 1156 is 1 (p. 677).
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '1133', page: 720, meaning: the printed factor 1000 }
+  cent: { unit: '1', value: '100', eq: '1134, 1135, 1136', page: '720, 721', meaning: the printed 100 }
+  P_limite: { unit: kW, value: '5', table: '126', page: 717, meaning: 'power at which the default efficiency of a radiator changes. The name is ours' }
+  R_pn_utile_max: { unit: '1', value: '86', eq: '1132', page: 720, meaning: 'highest efficiency, in percent, that is left of a declared one' }
+  P_par_ventilateur: { unit: W, value: '40', table: '128', page: 717, meaning: 'default electric power for each fan of a radiator. The name is ours' }
+  H_tube: { unit: W/kW, value: '54', table: '128', page: 717, meaning: 'default electric power of a radiant tube with a fan, for each kW of its power. The name is ours' }
+  conv_veilleuse: { unit: '1', value: '2.58', section: 8.20.3.4, page: 717, meaning: 'the number by which the gas of a pilot light is divided. The name is ours. See the reading pilot-light' }
+  R_puis_dispo: { unit: '1', value: '1', table: '123', page: 711, meaning: 'part of the hour that is left for heating' }
+  p_Qpg_fonct: { unit: '1', value: '0.30', table: '132', page: 725, meaning: part of the losses that goes through the walls while the appliance works }
+
+inputs:
+  type_appareil: { unit: choice, one_of: [radiator, radiant-tube, radiant-panel], meaning: 'kind of appliance (Table 124, p. 715). radiator covers gas radiators, stoves and inserts. The words are ours' }
+  type_combustible: { unit: choice, one_of: [natural-gas, lpg], meaning: 'fuel. LPG is butane or propane' }
+  ventilateur_combustion: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether a fan moves the air or the flue gas of the flame (Tables 126 and 129). No effect on a tube or a panel. The name is ours' }
+  ventilateur_emission: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether a fan helps to give the heat to the room (Table 128). The name is ours. See the reading fan-in-the-room' }
+  evacuation: { unit: choice, one_of: [balanced-flue, chimney], meaning: 'where the flue gas goes: straight through the wall (micro-ventouse) or up a chimney (Table 129, p. 720). It only matters for a radiator without a fan on the side of the flame' }
+  P_ngen: { unit: kW, meaning: 'useful nominal power of one appliance (Table 123, p. 711)' }
+  R_dim: { unit: '1', meaning: 'number of equal appliances (Table 123, p. 711)' }
+  id_pos_gen: { unit: '1', meaning: '1 if the appliance is in the heated volume, 0 if not (Table 123, p. 711)' }
+  statut_R_pn: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'where R_pn comes from (pp. 719–720): certified by an accredited body, measured by an independent accredited laboratory (justifiée), declared by the maker, or unknown. The name is ours' }
+  R_pn_saisi: { unit: '1', meaning: 'efficiency at nominal power as entered, in percent on PCI. No effect with the status default' }
+  statut_Waux_nom: { unit: choice, one_of: [measured, default], meaning: 'where Waux_nom comes from. The name is ours. Only a radiator, and a tube with a fan, have a default. See the reading missing-default-electricity' }
+  Waux_nom_saisi: { unit: W, meaning: 'electric power at nominal power as measured. Table 123 (p. 712) gives it in Wh, for an hour. No effect with the status default' }
+  Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest, and content-of-the-power-at-rest of boiler-performance for what it contains' }
+  P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
+  Q_req: { unit: Wh, from: generation-control, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eq. 1026, p. 677)' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554)' }
+
+tables:
+  T125:
+    unit: '1'
+    by: [type_combustible]
+    table: '125'
+    page: 715
+    meaning: 'PCSI, the higher heating value divided by the lower one'
+    values: { natural-gas: '1.11', lpg: '1.09' }
+  T126_A:
+    unit: '1'
+    by: [ligne]
+    table: '126, column A'
+    page: 717
+    meaning: 'default efficiency at nominal power, in percent on PCI. The other columns are grey or empty for these appliances'
+    values: { below-5-kW: '80', from-5-kW-without-fan: '82', from-5-kW-with-fan: '84', radiant-tube: '85', radiant-panel: '90' }
+  retenue:
+    unit: '1'
+    by: [statut]
+    table: 'none. The list in §8.20.3.6.2.1 and Eq. 1132'
+    page: '719, 720'
+    meaning: 'part of the entered efficiency that is kept: a reduction of 10 % for a tested value, and the factor 0.8 for a declared one. The name is ours'
+    values: { certified: '1', tested: '0.9', declared: '0.8' }
+  T129:
+    unit: '1'
+    by: [ventilateur_combustion, evacuation]
+    table: '129'
+    page: 720
+    meaning: 'fmaj of radiators, stoves and inserts. With a fan the way of the flue gas does not matter. The table has no row for a radiator without a fan and with another flue, or none, and the text does not say what to take then'
+    values:
+      'yes': { balanced-flue: '1.02', chimney: '1.02' }
+      'no': { balanced-flue: '1.04', chimney: '1.06' }
+  T130:
+    unit: '1'
+    by: [rayonnant]
+    table: '130'
+    page: 720
+    meaning: 'fmaj of radiant appliances. The sentence above the table speaks of a fan and the flue gas, but the table does not'
+    values: { radiant-panel: '1.00', radiant-tube: '1.06' }
+
+equations:
+  PCSI: { unit: '1', basis: 'Table 125, p. 715', is: 'T125[type_combustible]', meaning: higher heating value of the fuel divided by the lower one }
+  ligne: { unit: choice, one_of: [below-5-kW, from-5-kW-without-fan, from-5-kW-with-fan, radiant-tube, radiant-panel], basis: 'The rows of Table 126, p. 717', is: "type_appareil if type_appareil != 'radiator' else ('below-5-kW' if P_ngen < P_limite else ('from-5-kW-with-fan' if ventilateur_combustion == 'yes' else 'from-5-kW-without-fan'))", meaning: 'row of the table. The name is ours. See the reading exactly-5-kW' }
+  R_pn: { unit: '1', eq: '1121, 1132', page: '716, 719, 720', is: "T126_A[ligne] if statut_R_pn == 'default' else (min(retenue['declared'] * R_pn_saisi, R_pn_utile_max) if statut_R_pn == 'declared' else retenue[statut_R_pn] * R_pn_saisi)", meaning: 'efficiency at nominal power, in percent on PCI. Eq. 1121 adds B × Log Pn to the default, and B is empty for these appliances' }
+  rendement_PCS: { unit: '1', eq: '1120', page: 716, is: "(T126_A[ligne] if statut_R_pn == 'default' else R_pn_saisi) / PCSI", meaning: 'left side of the test on the efficiency as entered. The name is ours. See the reading percent-in-the-test' }
+  Waux_nom: { unit: W, eq: '1124', page: 716, is: "Waux_nom_saisi if statut_Waux_nom == 'measured' else (H_tube * P_ngen if type_appareil == 'radiant-tube' else P_par_ventilateur * ((1 if ventilateur_combustion == 'yes' else 0) + (1 if ventilateur_emission == 'yes' else 0)))", meaning: 'electric power at nominal power. The equation gives the default, printed Paux: G + H × Pn' }
+  Wveille: { unit: W, basis: 'The last sentence on p. 717', is: Wveille_saisi + P_veilleuse / conv_veilleuse, meaning: 'electric power without load, with the pilot light turned into electricity. See the reading pilot-light' }
+  f_maj: { unit: '1', eq: '1134', page: 720, is: "T129[ventilateur_combustion, evacuation] if type_appareil == 'radiator' else T130[type_appareil]", meaning: 'factor on the losses, because the appliance mostly works below its nominal power. It counts at full load too, because p. 720 makes no difference by load, and it also raises the part of the losses that is water vapour' }
+  P_max: { unit: W, eq: '1133', page: 720, is: P_ngen * W_per_kW, meaning: greatest power of one appliance }
+  Q_fouact: { unit: Wh, eq: '1099', page: 706, is: 'min(R_puis_dispo * P_max * one_hour, Q_req / R_dim)', meaning: 'heat given by one appliance. Page 720 refers to the sheet of the boilers for it' }
+  tau_charge: { unit: '1', eq: '1102, 1149', page: '706, 723', is: Q_fouact / (R_puis_dispo * P_max * one_hour), meaning: 'load: part of the power that is used, from the sheet of the boilers too' }
+  Q_PX: { unit: Wh, eq: '1128, 1134', page: '718, 720', is: f_maj * (cent - R_pn / PCSI) * Q_fouact * PCSI / R_pn, meaning: 'losses of one appliance, on the higher heating value. 0 without a demand, because these appliances have no loss at rest' }
+  eta_eff_pc: { unit: '1', eq: '1135, 1152, 1155', page: '720, 723, 724', is: Q_fouact / (Q_fouact + Q_PX) * cent * PCSI if Q_fouact > 0 * Q_fouact else 0, meaning: 'efficiency in this hour, in percent on PCI, printed ηeff_%. It is the same at every load' }
+  Q_consact: { unit: Wh, eq: '1136, 1151, 1154', page: '721, 723', is: Q_fouact / eta_eff_pc * cent if Q_fouact > 0 * Q_fouact else Q_PX, meaning: 'gas that one appliance uses, on PCI' }
+  W_auxact: { unit: Wh, eq: '1137, 1156', page: '721, 724', is: 'R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) * one_hour if Aut_ch == 1 else 0 * Wveille * one_hour', meaning: 'electricity that one appliance uses. Without a demand only Wveille is left (Eq. 1156). See the reading outside-the-season' }
+  phi_threact: { unit: Wh, eq: '1164', page: 725, is: id_pos_gen * (Q_PX * p_Qpg_fonct + W_auxact), meaning: 'heat from one appliance to the rooms, beside the heat that it gives. The share of the losses at rest (Table 131) has no effect, because there are none. See the reading electricity-in-the-heat' }
+  Q_fou: { unit: Wh, eq: '1169', page: 726, is: Q_fouact * R_dim, meaning: heat given by all appliances }
+  Q_rest: { unit: Wh, eq: '1148, 1171', page: '723, 726', is: Q_req - Q_fou, meaning: 'heat still to be given. generation-control adds it to the demand of the next hour' }
+  Q_cons: { unit: Wh, eq: '1166', page: 726, is: Q_consact * R_dim, meaning: 'gas used, on PCI' }
+  W_aux_pro: { unit: Wh, eq: '1167', page: 726, is: W_auxact * R_dim, meaning: electricity used }
+  phi_vc: { unit: Wh, eq: '1170', page: 726, is: R_dim * phi_threact, meaning: losses and electricity that warm the rooms }
+  eta_eff: { unit: '1', eq: '1172', page: 726, is: eta_eff_pc / cent, meaning: 'efficiency in this hour, on PCI, so that it can be above 1. 0 without a demand. It leaves out the electricity' }
+  Q_cef_1_engen: { unit: Wh, eq: '1168', page: 726, is: Q_cons, meaning: 'gas for heating, the cell Qcef(1;10): 1 is heating and 10 is gas' }
+  Q_cef_1_50: { unit: Wh, eq: '1168', page: 726, is: W_aux_pro, meaning: 'electricity for heating, printed Qcef(1;50)' }
+
+outputs: [R_pn, Waux_nom, f_maj, Q_fou, Q_rest, tau_charge, eta_eff, Q_cons, W_aux_pro, phi_vc, Q_cef_1_engen, Q_cef_1_50]
+
+readings:
+  percent-in-the-test:
+    kind: error
+    question: Is the efficiency divided by 100 before it is compared with 1?
+    where: Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+    options:
+      percent:
+        says: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+        sets:
+          rendement_PCS: "(T126_A[ligne] if statut_R_pn == 'default' else R_pn_saisi) / (cent * PCSI)"
+      as-printed:
+        says: No. Every appliance is then refused.
+        effect: as-printed
+    chosen: percent
+    because: Table 123 lists Rpn twice, in percent among the data (p. 712) and as a number up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 80 the printed quotient is 72, and no appliance would pass.
+    in_2012: Eq. 1116, p. 682, prints the same quotient.
+    status: No official answer known.
+  efficiency-of-exactly-100:
+    kind: contradiction
+    question: Is an efficiency of exactly 100 % on the higher heating value refused?
+    where: Eq. 1120 against the sentence above it, p. 716
+    options:
+      refused:
+        says: Yes, as the formula and the message say.
+      accepted:
+        says: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+        effect: not-calculated
+    chosen: refused
+    because: The formula has ≥ and the message covers equal values, against the sentence. The page prints an error message and does not say that the calculation stops. We take it so. boiler-performance and gas-water-heater choose the same.
+    in_2012: Eq. 1116, p. 682, has > and its message only names values above one.
+    status: No official answer known.
+  reduction-in-points:
+    kind: wording
+    question: Is the reduction of 10 % for a tested value a part of the efficiency, or 10 points?
+    where: The second way, pp. 719–720
+    options:
+      part-of-the-value:
+        says: A part. A tested 90 % becomes 81 %.
+      points:
+        says: Points. A tested 90 % becomes 80 %.
+        sets:
+          R_pn: "T126_A[ligne] if statut_R_pn == 'default' else (min(retenue['declared'] * R_pn_saisi, R_pn_utile_max) if statut_R_pn == 'declared' else (R_pn_saisi - 10 if statut_R_pn == 'tested' else R_pn_saisi))"
+    chosen: part-of-the-value
+    because: The page speaks of a value reduced by 10 %, and Eq. 1132 multiplies a declared value by 0.8.
+    in_2012: Page 690 has the same words.
+    status: The text itself settles it.
+  test-before-the-reduction:
+    kind: wording
+    question: Is the efficiency tested as it is entered, or after the reduction for a tested or declared value?
+    where: Eq. 1120 and the sentences above it, p. 716, with pp. 719–720
+    options:
+      as-entered:
+        says: As entered. A declared 112 % is refused.
+      after-the-reduction:
+        says: After the reduction. A declared 112 % is then used as 86 %.
+        sets:
+          rendement_PCS: R_pn / (cent * PCSI)
+    chosen: as-entered
+    because: The page tests what is entered, before the calculations. The name in the equation is that of the value after the reduction, which speaks against it.
+    in_2012: Page 682 has the same words.
+    status: The text itself settles it.
+  auxiliaries-at-which-load:
+    kind: gap
+    question: Is the default electric power that at nominal power, or that of every hour?
+    where: Eq. 1124, p. 716, and Eq. 1137, p. 721
+    options:
+      at-nominal-power:
+        says: At nominal power, Waux,nom. It falls with the load to that at rest.
+      in-every-hour:
+        says: At every load. Pass it as Wveille_saisi too.
+        effect: elsewhere
+        in: caller
+    chosen: at-nominal-power
+    because: >
+      The page calls it the power of the auxiliaries, Paux, and no equation uses that name. Eq. 1137 refers to these defaults and needs two values, and for warm-air heaters and tubes the default grows with the nominal power. Table 123 (p. 713) gives it in kW and Eq. 1124 in W. We take W, because 40 kW for a fan makes no sense. The input decides, so no formula changes.
+    in_2012: Eq. 1189, p. 700, and Eq. 1148, p. 692, leave it open too.
+    status: No official answer known.
+  heat-of-the-flue-gas:
+    kind: wording
+    question: Do the losses that warm the rooms include the heat of the water vapour in the flue gas?
+    where: Eqs. 1134 and 1164, pp. 720 and 725
+    options:
+      with-the-vapour:
+        says: Yes. 30 % of the losses on the higher heating value count.
+      without-the-vapour:
+        says: No. 30 % of the losses on the lower heating value count.
+        sets:
+          phi_threact: id_pos_gen * ((Q_consact - Q_fouact) * p_Qpg_fonct + W_auxact)
+    chosen: with-the-vapour
+    because: Eq. 1164 uses QPX, which Eq. 1134 gives on the higher heating value. For a small default radiator the heat for the rooms is then about 1.5 times as large, and that vapour leaves through the flue.
+    in_2012: Eqs. 1145 and 1177, pp. 691 and 697, are the same.
+    status: The text itself settles it.
+  exactly-5-kW:
+    kind: wording
+    question: What is the default efficiency of a radiator of exactly 5 kW?
+    where: Table 126, p. 717, against the lists on pp. 710 and 715
+    options:
+      as-above:
+        says: 82 or 84 %, as above 5 kW.
+      as-below:
+        says: 80 %, as below 5 kW.
+        sets:
+          ligne: "type_appareil if type_appareil != 'radiator' else ('below-5-kW' if P_ngen <= P_limite else ('from-5-kW-with-fan' if ventilateur_combustion == 'yes' else 'from-5-kW-without-fan'))"
+    chosen: as-above
+    because: The table has < 5 kW and ≥ 5 kW. The lists have < and >, and give no values.
+    in_2012: Table 121, p. 701, is the same.
+    status: The text itself settles it.
+  default-better-than-declared:
+    kind: gap
+    question: May the default be used when a declared value, multiplied by 0.8, is worse?
+    where: The four ways, pp. 719–720
+    options:
+      as-the-status-says:
+        says: No. The status follows from what is known. A declared 90 % becomes 72 %, below the default of 80 to 84 % for a radiator.
+      best-of-both:
+        says: Yes. Pass the status default then.
+        effect: elsewhere
+        in: caller
+    chosen: as-the-status-says
+    because: Page 716 gives the default to a value that is not known. The page does not say what to do if the information makes the result worse. boiler-performance chooses the same. The input decides, so no formula changes.
+    status: No official answer known.
+  missing-default-electricity:
+    kind: gap
+    question: What is the default electric power of a radiant tube without a fan, or of a radiant panel?
+    where: Table 128, p. 717
+    options:
+      must-be-given:
+        says: There is none. The value must be measured.
+      zero:
+        says: 0. Pass the status measured and the value 0.
+        effect: elsewhere
+        in: caller
+    chosen: must-be-given
+    because: >
+      The table has a row for tubes with a fan, none for tubes without one and none for panels. 0 is likely for an appliance without a fan, but a warm-air heater without a fan has 4 W for each kW in the same table. The domain refuses the default. The input decides, so no formula changes.
+    in_2012: Table 124, p. 702, is the same.
+    status: No official answer known.
+  columns-without-a-heading:
+    kind: wording
+    question: Which coefficients are in the two columns of Table 128?
+    where: Table 128, p. 717, with Eq. 1124, p. 716
+    options:
+      in-order:
+        says: G in W, and then H in W/kW. A radiant tube of 20 kW has 1080 W, and a radiator 40 W for each fan.
+      other-order:
+        says: The other way round. The tube has 54 W, and a radiator of 5 kW has 200 W for each fan. Not calculated here.
+        effect: not-calculated
+    chosen: in-order
+    because: The equation names them in that order.
+    in_2012: Table 124, p. 702, has the same numbers, under the headings G (W) and H (W/kW).
+    status: No official answer known for 2020. The previous official text prints the headings.
+  fan-in-the-room:
+    kind: contradiction
+    question: Does the electricity of a fan that gives the heat to the room count here?
+    where: Table 128, p. 717, against §8.20.3.6.4, p. 721
+    options:
+      yes-it-counts:
+        says: Yes. A radiator has 40 W for each fan, on the side of the flame and on the side of the room.
+      only-the-flame:
+        says: No. Only what the making of the heat needs counts, so only the fan on the side of the flame.
+        sets:
+          Waux_nom: "Waux_nom_saisi if statut_Waux_nom == 'measured' else (H_tube * P_ngen if type_appareil == 'radiant-tube' else P_par_ventilateur * (1 if ventilateur_combustion == 'yes' else 0))"
+    chosen: yes-it-counts
+    because: The table names the fan on the side of the room in its row for these radiators and says that the two are counted separately. Page 721 gives examples of what counts and names only the circulation pumps as left out. The fans of emitters have a sheet of their own, so do not count this fan there again.
+    in_2012: Table 124, p. 702, and the sentences on p. 692 are the same.
+    status: No official answer known. The table is clear.
+  unknown-electricity-at-rest:
+    kind: gap
+    question: What is the electric power at rest if it is not known?
+    where: Eq. 1124 and Table 128, pp. 716–717, with Wveille in Table 123, p. 712
+    options:
+      must-be-given:
+        says: There is no result.
+      zero:
+        says: 0. Pass 0.
+        effect: elsewhere
+        in: caller
+    chosen: must-be-given
+    because: The page has one default for the auxiliaries and does not say at which load. We use it as Waux_nom. An appliance without any fan or control has 0. The input decides, so no formula changes.
+    in_2012: Table 124, p. 702, is the same.
+    status: No official answer known.
+  pilot-light:
+    kind: wording
+    question: How does the gas of a pilot light count, and in which part of the hour?
+    where: The last sentence of §8.20.3.4, p. 717, with Eqs. 1137 and 1156, pp. 721 and 724
+    options:
+      as-electricity:
+        says: As electricity at rest, divided by 2.58. It falls with the load, to nothing at full load. 129 W counts as 25 Wh in an hour at half load.
+      as-electricity-in-every-hour:
+        says: As electricity, divided by 2.58, at every load. The same pilot light counts as 50 Wh.
+        sets:
+          Wveille: Wveille_saisi
+          W_auxact: '(R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) + P_veilleuse / conv_veilleuse) * one_hour if Aut_ch == 1 else 0 * Wveille * one_hour'
+      standby-divided-too:
+        says: As electricity at rest, but the standby electricity is divided by 2.58 with it. 10 W and a pilot light of 129 W then make 54 W instead of 60.
+        sets:
+          Wveille: (Wveille_saisi + P_veilleuse) / conv_veilleuse
+      as-gas:
+        says: As gas, in every hour of the season, and not as electricity.
+        sets:
+          Wveille: Wveille_saisi
+          Q_cons: (Q_consact + (P_veilleuse * one_hour if Aut_ch == 1 else 0 * P_veilleuse * one_hour)) * R_dim
+    chosen: as-electricity
+    because: >
+      The page adds it to the consumption at rest without load, and Table 123 (p. 712) says that this is electricity, Wveille. The page does not explain the number 2.58. See the same reading of gas-water-heater.
+      The flame of a pilot light burns while the heater works too, so counting it only at rest is too little. But the page puts it into Wveille, and Eq. 1137 lets that fall with the load. It divides “the consumption of the pilot light / 2.58”, and we take the division for the pilot light alone, because dividing electricity by it has no sense.
+    in_2012: Section 10.18.3, pp. 700–702, has no such sentence.
+    status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
+  outside-the-season:
+    kind: gap
+    question: What does the appliance use outside the heating season?
+    where: Eq. 1156, p. 724, with p. 677
+    options:
+      nothing:
+        says: Nothing. It is switched off.
+      as-at-rest:
+        says: The electricity of an hour without demand, with that of a pilot light.
+        sets:
+          W_auxact: R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) * one_hour
+    chosen: nothing
+    because: Page 677 switches the heater off for heating outside its season, and p. 668 sets all results to 0 at the start of the hour. Sheet 8.20 itself does not mention the season.
+    status: The text itself settles it, in sheet 8.17.
+  electricity-in-the-heat:
+    kind: contradiction
+    question: Does all electricity of the appliance warm the rooms?
+    where: Eq. 1164 against the sentences of §8.20.3.9, p. 725
+    options:
+      all:
+        says: Yes, as printed.
+      nothing:
+        says: No. Only the losses through the walls do.
+        sets:
+          phi_threact: id_pos_gen * Q_PX * p_Qpg_fonct
+    chosen: all
+    because: >
+      Both lines of the equation add it in full, and the section opens with losses and electricity as sources of useful heat. The next sentence then says that only the losses through the walls reach the room. We read it as saying which of the losses count, as in combustion-boiler.
+    in_2012: The same sentences and Eq. 1177, p. 697.
+    status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: nothing
+      against: 'A sentence on p. 725 says that only the losses through the walls of the appliance reach the room. It does not name the electricity.'
+
+domain:
+  - { require: P_ngen > 0, because: 'the load is divided by it. Table 123 allows 0, which is no appliance' }
+  - { require: R_dim > 0, because: 'the demand is divided by it. Table 123 allows 0, which is no appliance' }
+  - { require: id_pos_gen == 0 or id_pos_gen == 1, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: "R_pn_saisi > 0 or statut_R_pn == 'default'", because: the losses are divided by it }
+  - { require: rendement_PCS < 1, because: 'the test of Eq. 1120, p. 716' }
+  - { require: "statut_Waux_nom == 'measured' or type_appareil == 'radiator' or (type_appareil == 'radiant-tube' and ventilateur_emission == 'yes')", because: 'Table 128 has no default for the others. See the reading missing-default-electricity' }
+  - { require: Waux_nom_saisi >= 0 and Wveille_saisi >= 0, because: the appliance uses electricity and makes none }
+  - { require: P_veilleuse >= 0, because: a flame uses gas }
+  - { require: Q_req >= 0, because: 'an appliance is asked for heat, not for cold' }
+  - { require: Q_req == 0 or Aut_ch == 1, because: generation-control asks for 0 while the heater is off }
+
+properties:
+  - name: what is given and what is left make up the demand
+    zero: Q_fou + Q_rest - Q_req
+  - name: the gas holds the heat and the losses
+    zero: PCSI * Q_cons - Q_fou - R_dim * Q_PX
+  - name: a panel works at its nominal efficiency
+    when: "type_appareil == 'radiant-panel'"
+    zero: Q_cons * R_pn - 100 * Q_fou
+  - name: the efficiency is never above the nominal one, and close to it
+    when: Q_req > 0
+    true: eta_eff * 100 <= R_pn * (1 + 1 / 10 ** 12) and eta_eff * 100 > R_pn * 94 / 100
+  - name: the efficiency is the heat for the gas used
+    zero: eta_eff * Q_cons - Q_fou
+  - name: without a demand no gas is used
+    when: Q_req == 0
+    true: Q_cons == 0 and Q_fou == 0 and tau_charge == 0
+  - name: an appliance that is strong enough gives all that is asked
+    when: Q_req <= R_dim * P_ngen * W_per_kW * one_hour
+    zero: Q_rest
+  - name: an appliance that is too weak gives its nominal power and uses the electricity of full load
+    when: Q_req >= R_dim * P_ngen * W_per_kW * one_hour
+    zero: abs(Q_fou - R_dim * P_ngen * W_per_kW * one_hour) + abs(W_aux_pro - R_dim * Waux_nom * one_hour)
+  - name: the electricity lies between that at rest and that at full load
+    when: Aut_ch == 1
+    true: W_aux_pro >= min(Wveille, Waux_nom) * R_dim * one_hour * (1 - 1 / 10 ** 12) and W_aux_pro <= max(Wveille, Waux_nom) * R_dim * one_hour * (1 + 1 / 10 ** 12)
+  - name: outside the season nothing is used
+    when: Aut_ch == 0
+    true: Q_cons == 0 and W_aux_pro == 0 and phi_vc == 0
+  - name: every kind of energy is counted once
+    zero: abs(Q_cef_1_engen - Q_cons) + abs(Q_cef_1_50 - W_aux_pro)
+  - name: an appliance outside the heated volume adds no heat by its losses
+    when: id_pos_gen == 0
+    zero: phi_vc
+  - name: inside, the rooms get the electricity and 30 % of the losses
+    when: id_pos_gen == 1
+    zero: 10 * (phi_vc - W_aux_pro) - 3 * (PCSI * Q_cons - Q_fou)
+  - name: a weaker proof never gives a better efficiency
+    when: "statut_R_pn == 'tested' or statut_R_pn == 'declared'"
+    true: R_pn < R_pn_saisi and R_pn > 0
+  - name: what is entered has no effect when every value is a default
+    when: "statut_R_pn == 'default' and statut_Waux_nom == 'default'"
+    scale: { by: '0.5', of: [R_pn_saisi, Waux_nom_saisi] }
+  - name: by default a radiator with one fan has the same power on either side
+    when: "statut_Waux_nom == 'default' and type_appareil == 'radiator' and ventilateur_combustion != ventilateur_emission"
+    zero: Waux_nom - P_par_ventilateur
+  - name: with a fan on the side of the flame the way of the flue gas does not matter
+    when: "type_appareil == 'radiator' and ventilateur_combustion == 'yes'"
+    zero: 100 * f_maj - 102
+  - name: 129 W of pilot light counts as 50 W of electricity while the appliance does not burn
+    when: Aut_ch == 1
+    zero: 129 * (W_aux_pro - R_dim * (tau_charge * Waux_nom + (1 - tau_charge) * Wveille_saisi) * one_hour) - 50 * R_dim * (1 - tau_charge) * P_veilleuse * one_hour
+  - name: a certified value is used as it is
+    when: "statut_R_pn == 'certified'"
+    zero: R_pn - R_pn_saisi
+  - name: a fan in the room does not change the default efficiency
+    when: "statut_R_pn == 'default' and type_appareil == 'radiator' and ventilateur_combustion == 'no' and P_ngen >= P_limite"
+    zero: R_pn - 82
+  - name: twice as many appliances for twice the demand use twice the energy at the same load
+    scale: { by: '2', of: [R_dim, Q_req], grows: [Q_fou, Q_rest, Q_cons, W_aux_pro, phi_vc, Q_cef_1_engen, Q_cef_1_50] }
+  - name: a larger demand never lowers the heat, the gas, the rest or the load
+    when: Aut_ch == 1
+    rises: { by: '700', of: [Q_req], outputs: [Q_fou, Q_rest, Q_cons, tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Where the demand equals what the appliances can give, both branches of the minimum are equal. The limit of the efficiency is calculated: 111 / (100 × 1.11) comes out just below 1 in ordinary floating-point arithmetic. At exactly 111 % for natural gas, or 109 % for LPG, a program may therefore accept or refuse. The text refuses it, and no test case depends on it.

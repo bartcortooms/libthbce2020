@@ -1,0 +1,209 @@
+id: ground-temperature
+title: Temperature of the ground around a buried duct
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.8.3.2.1, Eqs. 719 to 721 and Table 70
+  sheet: 6.8 C_VEN_Puits climatique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A few metres down, the ground is cooler than the air in summer and warmer in winter. The method describes its temperature with a sine over the year. The deeper the duct, the smaller the swing and the later the
+  warmest day. This component gives the temperature in one hour.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and per duct, before ground-duct. The air in the duct does not change the ground (p. 432), so all hours can be calculated in advance. Nothing passes from one hour to the next.
+  The two numbers of the outdoor air come from outdoor-temperatures-of-the-year. Work in °C. See the reading factor-on-degrees-celsius.
+
+constants:
+  AH_0: { unit: '1', value: '1', eq: '719', page: 436, meaning: 'the printed 1. The names AH_0 to VS_4, one_day, jours and one_year are ours' }
+  AH_1: { unit: 1/m, value: '0.1993', eq: '719', page: 436, meaning: 'the printed 0,1993, which Eq. 719 subtracts' }
+  AH_2: { unit: 1/m**2, value: '0.01381', eq: '719', page: 436, meaning: 'the printed 0,01381' }
+  AH_3: { unit: 1/m**3, value: '0.000335', eq: '719', page: 436, meaning: 'the printed 0,000335, which Eq. 719 subtracts' }
+  VS_0: { unit: '1', value: '0.1786', eq: '720', page: 436, meaning: 'the printed 0.1786, in days' }
+  VS_1: { unit: 1/m, value: '10.298', eq: '720', page: 436, meaning: 'the printed 10.298' }
+  VS_2: { unit: 1/m**2, value: '1.0156', eq: '720', page: 436, meaning: 'the printed 1.0156, which Eq. 720 subtracts' }
+  VS_3: { unit: 1/m**3, value: '0.3385', eq: '720', page: 436, meaning: 'the printed 0.3385' }
+  VS_4: { unit: 1/m**4, value: '0.0195', eq: '720', page: 436, meaning: 'the printed 0.0195, which Eq. 720 subtracts' }
+  one_day: { unit: h, value: '24', eq: '720, 721', page: '436, 437', meaning: hours in a day }
+  jours: { unit: '1', value: '25', eq: '721', page: 437, meaning: 'the printed 25, in days. See the reading twenty-five-days' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step, and the number of the first hour. The name is ours' }
+  one_year: { unit: h, value: '8760', eq: '721', page: 437, meaning: hours in the year }
+
+inputs:
+  Z: { unit: m, meaning: 'depth at which the duct is buried, 0 or more (Table 69, p. 435). See the reading depth-of-a-round-duct' }
+  Type_sol: { unit: choice, one_of: [moist-soil, dry-sand, moist-sand, moist-clay, wet-clay], meaning: 'ground around the duct (Table 69, p. 434), in the order of its codes 0 to 4: sol humide, sable sec, sable humide, argile humide and argile mouillée. The words are ours' }
+  JH: { unit: h, meaning: 'number of the hour in the simulated year, 1 for the first and 8760 for the last, as the input h of legal-time, which counts in UTC. Table 69 (p. 435) only says "heure annuelle". See the reading number-of-the-hour' }
+  theta_AM: { unit: degC, from: outdoor-temperatures-of-the-year, meaning: 'mean outdoor temperature of the year (p. 437)' }
+  dtheta_A: { unit: K, from: outdoor-temperatures-of-the-year, meaning: 'half of the difference between the warmest and the coldest month (p. 437)' }
+
+tables:
+  T70:
+    unit: '1'
+    by: [Type_sol]
+    table: '70'
+    page: 437
+    meaning: 'correction factor gm. The table also gives the conductivity, the density and the heat capacity of each ground. No formula of the sheet uses them'
+    values: { moist-soil: '1.00', dry-sand: '0.90', moist-sand: '0.98', moist-clay: '1.04', wet-clay: '1.05' }
+
+equations:
+  gm: { unit: '1', basis: 'Table 70, p. 437', is: 'T70[Type_sol]', meaning: 'factor for the kind of ground. It multiplies the whole temperature in °C, the mean of the year included. See the reading default-values-of-gm' }
+  AH: { unit: '1', eq: '719', page: 436, is: 'max(AH_0 - AH_1 * Z + AH_2 * Z**2 - AH_3 * Z**3, 0)', meaning: 'part of the yearly swing that is left at this depth: 1 at the surface, 0 below about 13.7 m' }
+  VS: { unit: h, eq: '720', page: 436, is: one_day * (VS_0 + VS_1 * Z - VS_2 * Z**2 + VS_3 * Z**3 - VS_4 * Z**4), meaning: 'delay of the ground at this depth, in hours. See the reading unit-of-the-delay. It falls again below about 11.8 m, where 2 % of the swing is left, and is negative only where AH is 0' }
+  theta_sol:
+    unit: degC
+    eq: '721'
+    page: 437
+    is: gm * (theta_AM - AH * dtheta_A * sin(2 * pi() / one_year * (JH - VS + one_day * jours)))
+    meaning: 'temperature of the ground in this hour, which is also that of the outer face of the duct (p. 432). See the reading phase-of-the-year'
+
+outputs: [AH, VS, theta_sol]
+
+readings:
+  unit-of-the-delay:
+    kind: contradiction
+    question: What is the unit of VS?
+    where: Table 69, p. 435, against Eqs. 720 and 721, pp. 436–437
+    options:
+      hours:
+        says: Hours. The factor 24 turns the polynomial, in days, into hours.
+      none:
+        says: None, as the table has it. The number stays the same.
+        effect: none
+    chosen: hours
+    because: Equation 721 subtracts VS from a number of hours.
+    in_2012: The table of p. 461 has h for it.
+    status: Settled by Eq. 721. No result depends on it.
+  twenty-five-days:
+    kind: wording
+    question: Does the end of Eq. 721 add 24 times 25, or 24.25?
+    where: Eq. 721, p. 437, which prints "24 · 25". Equation 720 just above prints its decimals with a point
+    options:
+      product:
+        says: 24 times 25, which is 600 hours or 25 days.
+      decimal:
+        says: 24.25 hours.
+        sets:
+          theta_sol: gm * (theta_AM - AH * dtheta_A * sin(2 * pi() / one_year * (JH - VS + one_day + one_day / 96)))
+    chosen: product
+    because: >
+      The dot stands at half height, as in 2 · π in the same formula. With 24.25 the surface would be coldest on 1 April, still later than the 8 March of the reading phase-of-the-year.
+    in_2012: Eq. 835, p. 464, prints the same dot.
+    status: No official answer known.
+  phase-of-the-year:
+    kind: contradiction
+    question: On which day is the ground coldest?
+    where: Eq. 721, p. 437, against the assumptions on p. 433
+    options:
+      as-printed:
+        says: On 8 March at the surface, where JH is 1594, and later further down. Near 2 m it is in the last week of March.
+      as-the-outdoor-air:
+        says: At the surface in the coldest weather, some hours later. Page 433 says that the surface follows the outdoor air with a delay in hours. No page gives a formula for it, so it cannot be calculated here.
+        effect: not-calculated
+    chosen: as-printed
+    because: >
+      The formula is complete and the pages offer no other. In French weather the coldest month is usually January or February, so 8 March is late by some weeks. The page does not explain it. A ground that lags too much is a little
+      too warm in early winter and too cold in spring.
+    in_2012: Eq. 835, p. 464, is the same formula.
+    status: No official answer known. The previous official text prints the same phase.
+  factor-on-degrees-celsius:
+    kind: wording
+    question: Does gm multiply the temperature in °C, or only its swing?
+    where: Eq. 721, p. 437, and Table 70
+    options:
+      whole-temperature:
+        says: The whole temperature in °C, the mean of the year and the swing, as the brackets have it.
+      swing-only:
+        says: The swing only. The mean of the year then stays that of the outdoor air.
+        sets:
+          theta_sol: theta_AM - gm * AH * dtheta_A * sin(2 * pi() / one_year * (JH - VS + one_day * jours))
+    chosen: whole-temperature
+    because: >
+      The brackets are clear. It has no physical basis, since the result depends on where the scale has its zero: dry sand at a mean of 12 °C comes out 1.2 K colder all year, and wet clay 0.6 K warmer. In kelvins the same formula would be absurd, so °C is meant.
+    in_2012: Eq. 835, p. 464, has the same brackets.
+    status: Settled by Eq. 721.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: swing-only
+      against: 'The reading finds no physical basis for the printed result, which depends on where the temperature scale has its zero. With the formula on p. 437, dry sand is 1.2 K colder all year when the yearly mean is 12 °C.'
+  number-of-the-hour:
+    kind: gap
+    question: Is the first hour of the year number 1 or number 0 in Eq. 721?
+    where: Table 69, p. 435, and Eq. 721, p. 437
+    options:
+      one:
+        says: Number 1, so the number stands for the end of the hour.
+      zero:
+        says: Number 0, for the start of the hour.
+        sets:
+          theta_sol: gm * (theta_AM - AH * dtheta_A * sin(2 * pi() / one_year * (JH - one_hour - VS + one_day * jours)))
+    chosen: one
+    because: >
+      The sheet gives no range. Table 1 (p. 28) numbers the start of the hours from 0 to 8759 and their end from 1 to 8760, and fits both. The table of p. 56 numbers the time steps from 0, which speaks for the other option. We take the number that legal-time takes.
+      The choice moves the ground by at most 0.0008 of its swing, about 0.01 K.
+    in_2012: The table of p. 461 gives no range either.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: zero
+      against: 'The table on p. 56 numbers the time steps of the year from 0. The sheet on ground temperature does not say where its own count starts.'
+  default-values-of-gm:
+    kind: wording
+    question: Can a project give its own gm?
+    where: The sentence above Table 70, p. 437, which calls the values "par défaut", against Table 69
+    options:
+      table:
+        says: No. The kind of ground gives it.
+      own-value:
+        says: Yes, another value may replace that of the table. This component has no input for it.
+        effect: not-calculated
+    chosen: table
+    because: Table 69 lists gm as an internal variable and the kind of ground as the input. Nothing on the pages takes or checks another value. For ground of another kind, such as rock or dry clay, the pages have no value.
+    in_2012: Page 465 has the same sentence, and the title of its table calls the values proposals.
+    status: No official answer known.
+  depth-of-a-round-duct:
+    kind: gap
+    question: To which point of the duct does the depth Z run?
+    where: Table 69, p. 435
+    options:
+      axis:
+        says: To its axis.
+      top:
+        says: To its top. To calculate the ground at the axis, half of the outer diameter would have to be added. The page does not ask for that.
+        effect: elsewhere
+        in: caller
+    chosen: axis
+    because: The model has one ground temperature for the whole duct, and its axis is the natural place. It is our choice. Near 2 m, a depth of 0.1 m more leaves about 0.015 less of the swing.
+    in_2012: The table of p. 461 has the same words.
+    status: No official answer known.
+
+domain:
+  - { require: Z >= 0, because: 'Table 69 (p. 435) gives 0 as the lowest depth' }
+  - { require: JH >= one_hour and JH <= one_year and JH / one_hour == floor(JH / one_hour), because: it is the number of an hour of the year }
+  - { require: dtheta_A >= 0, because: it is half of a highest value less a lowest one }
+
+properties:
+  - name: the depth never adds to the swing
+    true: AH >= 0 and AH <= 1
+  - name: the temperature stays within the swing around its mean
+    when: AH * dtheta_A > 0
+    true: abs(theta_sol - gm * theta_AM) <= gm * AH * dtheta_A
+  - name: a warmer year never makes the ground colder
+    rises: { by: '3', of: [theta_AM], outputs: [theta_sol] }
+  - name: temperatures twice as far from 0 °C double the temperature of the ground
+    scale: { by: '2', of: [theta_AM, dtheta_A], grows: [theta_sol] }
+  - name: the swing is gone far below the surface
+    when: AH == 0
+    zero: theta_sol - gm * theta_AM
+  - name: outdoor air without seasons gives a ground without seasons
+    when: dtheta_A == 0
+    zero: theta_sol - gm * theta_AM
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only.

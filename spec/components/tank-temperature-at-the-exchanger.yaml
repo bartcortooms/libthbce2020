@@ -1,0 +1,247 @@
+id: tank-temperature-at-the-exchanger
+title: Temperature of the tank as an exchanger inside it meets it
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.9.3.2.4
+  sheet: 9.9 C_STO_Ballon_de_stockage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Solar collectors, a boiler or a heat pump can warm a hot water tank through an exchanger, for example a coil of pipe near the bottom. How well that works depends on how warm the water around the exchanger is.
+  The tank has four zones, one above the other, and the exchanger may reach through several of them. This component gives the average temperature of the zones along its height, halfway between the start of the hour and the end of the draws.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each exchanger in the tank, after the last draw and before any heat goes in. An electric element needs no such temperature: its sheet takes none (pp. 690–692).
+  The run base is for the main heater or the solar loop. Its theta_b_moy_ech goes to solar-loop, for one tank. Where several tanks share a solar loop, it goes to shared-solar-loop first. The run backup is for a second heater in the same tank.
+  Only this temperature depends on the height of the exchanger. All its heat goes into the zone where it starts (p. 1095).
+  A heater connected by pipes without an exchanger (p. 1088) takes its water from the lowest zone (p. 1098). Pass 1 as z_ech and 0 as hrel_ech for it.
+  If heat is also drawn from the tank for the rooms, the temperatures after that draw count (p. 1097, and the notes on pp. 1225 and 1236 for a coil in a solar tank, with the run coil of tank-zones): those of the run rooms-4 of tank-zones.
+  Left out: the correction for the exchanger itself, which makes the water of a heater warmer than the tank (sheet 9.13), and a backup in a second tank (p. 1161).
+
+inputs:
+  z_ech: { unit: '1', meaning: 'number of the lowest zone that holds the exchanger, from 1 at the bottom to 4 at the top. For the base it is z_base, which is 1 (Eq. 1947, p. 1156, and Eq. 1980, p. 1179). For the backup it is z_ap (p. 1096)' }
+  hrel_ech: { unit: '1', meaning: 'height of the exchanger, from the bottom of zone z_ech up, as a share of the height of the tank: hrel_ech_base or hrel_ech_ap, from 0 to 1 (Table 281, p. 1088). 0 stands for an exchanger in one zone only (Eq. 1781). See the readings share-of-what and no-height-known' }
+  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1, printed v_z. The link holds for four equal zones. In a tank with a backup they are equal only for f_aux = 0.5, the default. For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2 (p. 1091)' }
+  V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
+  V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
+  V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
+  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). The link holds if four passes are the most, so with a backup for f_aux = 0.5 (Eq. 1950, p. 1157). If the tank serves the heating, it is the run rooms-4, or coil if a coil takes the heat for the rooms. If nothing was drawn, it is the temperature at the end of the previous hour. The names with drawn are ours. See the readings which-pass and backup-before-or-after-the-base' }
+  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: the same for zone 4 }
+
+runs:
+  base: { page: 1096, meaning: 'for the exchanger of the main heater, or of the solar loop. The names of the runs are ours' }
+  backup: { page: 1096, meaning: 'for the exchanger of a backup heater inside the same tank, if there is one' }
+
+state:
+  theta_b1_prev: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: the same for zone 4, initial: { is: 50, because: note on p. 1092 } }
+
+functions:
+  height:
+    of: { h1: '1', h2: '1', h3: '1', h4: '1', first: '1', last: '1' }
+    unit: '1'
+    eq: 1782
+    page: 1096
+    is: (h1 if first <= 1 and last >= 1 else 0) + (h2 if first <= 2 and last >= 2 else 0) + (h3 if first <= 3 and last >= 3 else 0) + (h4 if first <= 4 and last >= 4 else 0)
+    meaning: 'the sum of hrel_z from zone first to zone last. It is 0 if last is below first. The name is ours'
+  zone_of:
+    of: { t1: degC, t2: degC, t3: degC, t4: degC, z: '1' }
+    unit: degC
+    basis: θb of one zone, chosen by its number, as in θb(z_ech)
+    is: t1 if z == 1 else (t2 if z == 2 else (t3 if z == 3 else t4))
+    meaning: 'the value of zone z. The name is ours'
+
+equations:
+  V_tot: { unit: L, basis: 'V_tot of Table 281. The four zones make up the tank', is: V_1 + V_2 + V_3 + V_4, meaning: volume of the tank }
+  hrel_1: { unit: '1', basis: 'The formula of hrel_z, p. 1096, without a number', is: V_1 / V_tot, meaning: height of zone 1 as a share of the height of the tank }
+  hrel_2: { unit: '1', basis: 'The same formula', is: V_2 / V_tot, meaning: the same for zone 2 }
+  hrel_3: { unit: '1', basis: 'The same formula', is: V_3 / V_tot, meaning: the same for zone 3 }
+  hrel_4: { unit: '1', basis: 'The same formula', is: V_4 / V_tot, meaning: the same for zone 4 }
+  V_dessus:
+    unit: L
+    basis: 'Ours, for the error message under Eq. 1782'
+    is: V_1 + V_2 + V_3 + V_4 if z_ech == 1 else (V_2 + V_3 + V_4 if z_ech == 2 else (V_3 + V_4 if z_ech == 3 else V_4))
+    meaning: volume from the bottom of zone z_ech to the top of the tank. The exchanger must fit in it
+  theta_moy_1: { unit: degC, eq: '1785', page: 1097, is: (theta_b1_prev + theta_b1_drawn) / 2, meaning: 'mean over time of the temperature of zone 1, printed θbz with a bar' }
+  theta_moy_2: { unit: degC, eq: '1785', page: 1097, is: (theta_b2_prev + theta_b2_drawn) / 2, meaning: the same for zone 2 }
+  theta_moy_3: { unit: degC, eq: '1785', page: 1097, is: (theta_b3_prev + theta_b3_drawn) / 2, meaning: the same for zone 3 }
+  theta_moy_4: { unit: degC, eq: '1785', page: 1097, is: (theta_b4_prev + theta_b4_drawn) / 2, meaning: the same for zone 4 }
+  z_max_ech:
+    unit: '1'
+    eq: '1781, 1782'
+    page: 1096
+    is: >
+      z_ech if hrel_ech == 0
+      else (min(z_ech + 1, 4) if hrel_ech <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_ech + 1)
+      else min(z_ech + 2 if hrel_ech <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_ech + 2) else z_ech + 3, 4))
+    meaning: 'number of the highest zone that the exchanger reaches. The page prints a loop over j, which adds one zone at a time until the exchanger fits. For an exchanger that starts in zone 4 the loop has no step, and the page gives no value. The first min keeps it in zone 4. The second has an effect only if rounding makes a height up to the top of the tank come out above it. See the reading exchanger-lower-than-one-zone'
+  hrel_rest: { unit: '1', eq: '1781, 1782', page: 1096, is: 'hrel_ech - height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_max_ech - 1)', meaning: 'height of the exchanger inside zone z_max_ech. With z_max_ech equal to z_ech the sum is empty and it is hrel_ech, as Eq. 1781 prints' }
+  theta_b_moy_ech:
+    unit: degC
+    eq: '1783, 1784'
+    page: '1096, 1097'
+    is: >
+      zone_of(theta_moy_1, theta_moy_2, theta_moy_3, theta_moy_4, z_ech) if hrel_ech == 0
+      else ((hrel_1 * theta_moy_1 if z_ech <= 1 and z_max_ech > 1 else 0 * theta_moy_1)
+      + (hrel_2 * theta_moy_2 if z_ech <= 2 and z_max_ech > 2 else 0 * theta_moy_2)
+      + (hrel_3 * theta_moy_3 if z_ech <= 3 and z_max_ech > 3 else 0 * theta_moy_3)
+      + hrel_rest * zone_of(theta_moy_1, theta_moy_2, theta_moy_3, theta_moy_4, z_max_ech)) / hrel_ech
+    meaning: 'average temperature of the tank along the exchanger. The three conditions are the sum from z_ech to z_max_ech − 1'
+
+outputs: [z_max_ech, hrel_rest, theta_b_moy_ech]
+
+readings:
+  exchanger-lower-than-one-zone:
+    kind: contradiction
+    question: Which temperature counts for an exchanger that is not as high as the zone in which it stands?
+    where: The condition of Eq. 1781, p. 1096, against the words in brackets beside it
+    options:
+      one-zone:
+        says: That of its zone. The words in brackets give the condition, hrel_ech ≤ hrel(z_ech).
+        sets:
+          z_max_ech: >
+            z_ech if hrel_ech <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_ech)
+            else (min(z_ech + 1, 4) if hrel_ech <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_ech + 1)
+            else min(z_ech + 2 if hrel_ech <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_ech + 2) else z_ech + 3, 4))
+      as-printed:
+        says: >
+          The formula prints hrel_ech = 0. Any other exchanger goes to Eq. 1782, whose loop starts at the second zone. hrel_rest is then negative for a low exchanger. If the exchanger starts in zone 4, the page gives no value, and the result here is that of zone 4.
+        effect: as-printed
+    chosen: one-zone
+    because: >
+      The words in brackets explain the condition as “the exchanger belongs to only one zone”, and give the inequality for it. hrel_rest is defined as a height that remains in the highest zone, so it cannot be negative. As printed, an exchanger half as high as its zone would meet water at twice the
+      temperature of its zone minus that of the zone above. With 20 and 30 °C that is 10 °C, colder than any water in the tank. Both options give the same temperature for a height of 0 and from the height of the zone up. Against the choice, the condition hrel_ech = 0 is printed four times: in Eqs. 1781 and 1783, and as its opposite before Eqs. 1782 and 1784.
+    in_2012: The same formulas and the same words in brackets (Eqs. 1470 to 1473, pp. 974–975). So 2012 does not decide it.
+    status: No official answer known. The chosen option departs from the printed condition.
+  backup-before-or-after-the-base:
+    kind: contradiction
+    question: In a tank with two heaters, does the exchanger of the backup meet the water before or after the base has warmed it?
+    where: The sentence above Eq. 1785, p. 1097, with the order of steps 3 and 4, pp. 1160–1161
+    options:
+      after-the-draws:
+        says: Before. The second temperature in the mean is the one after the draws, for both exchangers.
+      after-the-base:
+        says: After. The second temperature is the latest one, after the heat of the base and the losses. In the run backup, pass the results of the run base of tank-zones as theta_b1_drawn to theta_b4_drawn.
+        effect: elsewhere
+        in: caller
+    chosen: after-the-draws
+    because: >
+      The sentence says “before the injection of power”, and does not make an exception for the backup. Against it, the backup is called after the base, once the temperatures have been calculated again, and i − 1 in Eq. 1785 would normally be the latest pass. After a sunny hour the water at the backup can be warmer than this mean.
+      The input decides, so no formula changes. It concerns only a backup with an exchanger, not an electric element.
+    in_2012: The same sentence and formula (Eq. 1474, p. 975).
+    status: No official answer known.
+  zone-or-mean-for-the-base:
+    kind: contradiction
+    question: Does the main heater meet the temperature of one zone, or the mean along its exchanger?
+    where: Step 3, p. 1161, against pp. 1095–1096 and p. 1149
+    options:
+      mean:
+        says: The mean along the exchanger, as calculated here.
+      one-zone:
+        says: The temperature of zone z_base. Pass 0 as hrel_ech.
+        effect: elsewhere
+        in: caller
+    chosen: mean
+    because: >
+      Page 1149 lists the average temperature at the exchanger among the data that the heater of a tank receives, and the rules on p. 1096 name the base first. The sentence on p. 1161 seems to describe the usual case in short. Against it, that sentence is clear, and stands in the order of calculation. Both agree for an exchanger in one zone. It does not concern the solar loop, whose equations name the mean (p. 1168).
+      The input decides, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-zone
+      against: 'Step 3 of the order of calculation (p. 1161) says clearly that the main heater meets the temperature of the one zone in which it stands.'
+  which-pass:
+    kind: wording
+    question: Which temperatures after the draws does i − 1 mean?
+    where: Eq. 1785 and the sentence above it, p. 1097
+    options:
+      after-the-last-draw:
+        says: Those after the last draw.
+      one-pass-earlier:
+        says: Those before the last draw. Pass them.
+        effect: elsewhere
+        in: caller
+    chosen: after-the-last-draw
+    because: The sentence says “after the draws”, once the loop has ended. Page 1159 also uses i − 1 for the last pass of the loop. The input decides, so no formula changes.
+    in_2012: The same sentence and formula (Eq. 1474, p. 975).
+    status: The text itself settles it.
+  share-of-what:
+    kind: wording
+    question: Is the height of the exchanger a share of the height of the tank or of its zone?
+    where: Table 281, p. 1088, with p. 1096
+    options:
+      of-the-tank:
+        says: Of the tank. An exchanger over the lower half has 0.5.
+      of-the-zone:
+        says: Of the zone in which it starts. Multiply it by the share of that zone in the tank and pass the result.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-tank
+    because: >
+      The table says only “relative”, measured from the bottom of the zone. But Eqs. 1781 and 1782 compare it with hrel_z, which is a volume divided by that of the whole tank, and with sums of several zones. As a share of one zone it could not reach into the next. The input decides, so no formula changes.
+      hrel_z is a share of the volume. It is a share of the height only in an upright tank with straight sides, as the page draws it.
+    in_2012: The same formulas and drawing (p. 974).
+    status: The text itself settles it.
+  no-height-known:
+    kind: gap
+    question: What height counts if that of the exchanger is not known?
+    where: Table 281, p. 1088
+    options:
+      must-be-entered:
+        says: The text has no value, so it must be entered.
+      one-zone:
+        says: 0, an exchanger in one zone.
+        effect: elsewhere
+        in: caller
+    chosen: must-be-entered
+    because: The table gives the limits 0 and 1 and a dash for the conventional value, as for the other values that the user enters. The lowest zone is the coldest, so 0 is the most favourable value for a base heater and should not be assumed in silence.
+    status: No official answer known.
+
+domain:
+  - { require: z_ech == 1 or z_ech == 2 or z_ech == 3 or z_ech == 4, because: the tank has four zones }
+  - { require: hrel_ech >= 0 and hrel_ech <= 1, because: 'limits of Table 281, p. 1088' }
+  - { require: V_1 > 0 and V_2 > 0 and V_3 > 0 and V_4 > 0, because: 'a zone holds water. Table 281 allows 0, but such a zone has no temperature' }
+  - { require: hrel_ech * V_tot <= V_dessus + V_tot / 10 ** 12, because: 'the exchanger must fit in the tank. The page calls a higher one an error (Eq. 1782). The margin of 1e-12 of the tank is ours: an exchanger that reaches exactly to the top can come out that much too high through rounding' }
+
+properties:
+  - name: the exchanger never meets water colder or warmer than the tank holds
+    true: >
+      theta_b_moy_ech >= min(theta_moy_1, theta_moy_2, theta_moy_3, theta_moy_4) - (abs(theta_moy_1 - theta_moy_2) + abs(theta_moy_2 - theta_moy_3) + abs(theta_moy_3 - theta_moy_4)) / 10 ** 9
+      and theta_b_moy_ech <= max(theta_moy_1, theta_moy_2, theta_moy_3, theta_moy_4) + (abs(theta_moy_1 - theta_moy_2) + abs(theta_moy_2 - theta_moy_3) + abs(theta_moy_3 - theta_moy_4)) / 10 ** 9
+  - name: the height left in the highest zone is not negative and not above that of the zone
+    true: hrel_rest >= 0 and hrel_rest <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_max_ech, z_max_ech) + 1 / 10 ** 12
+  - name: the zones up to the highest one hold the whole exchanger
+    zero: height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_max_ech) - height(hrel_1, hrel_2, hrel_3, hrel_4, z_max_ech, z_max_ech) + hrel_rest - hrel_ech
+  - name: an exchanger lower than its zone meets the temperature of that zone
+    when: hrel_ech <= height(hrel_1, hrel_2, hrel_3, hrel_4, z_ech, z_ech)
+    zero: theta_b_moy_ech - zone_of(theta_moy_1, theta_moy_2, theta_moy_3, theta_moy_4, z_ech)
+  - name: an exchanger as high as the tank meets the mean of all the water
+    when: hrel_ech == 1
+    zero: V_tot * theta_b_moy_ech - (V_1 * theta_b1_prev + V_2 * theta_b2_prev + V_3 * theta_b3_prev + V_4 * theta_b4_prev + V_1 * theta_b1_drawn + V_2 * theta_b2_drawn + V_3 * theta_b3_drawn + V_4 * theta_b4_drawn) / 2
+  - name: in water of one temperature the height does not matter
+    when: theta_moy_1 == theta_moy_2 and theta_moy_2 == theta_moy_3 and theta_moy_3 == theta_moy_4
+    zero: theta_b_moy_ech - theta_moy_1
+  - name: if each zone is as warm as the one below or warmer, the exchanger meets at least the temperature of its lowest zone
+    when: theta_moy_1 <= theta_moy_2 and theta_moy_2 <= theta_moy_3 and theta_moy_3 <= theta_moy_4
+    true: theta_b_moy_ech >= zone_of(theta_moy_1, theta_moy_2, theta_moy_3, theta_moy_4, z_ech) - (theta_moy_4 - theta_moy_1) / 10 ** 9
+  - name: only the proportions of the zones matter
+    scale: { by: '3', of: [V_1, V_2, V_3, V_4] }
+  - name: a tank that is 7 K warmer gives a result 7 K higher
+    shift: { by: '7', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_b1_drawn, theta_b2_drawn, theta_b3_drawn, theta_b4_drawn], outputs: [theta_b_moy_ech] }
+  - name: warmer water never lowers the result
+    rises: { by: '5', of: [theta_b1_prev, theta_b2_drawn, theta_b3_drawn, theta_b4_prev], outputs: [theta_b_moy_ech] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. At the height where the exchanger just reaches the next zone, z_max_ech may come out one higher through rounding. theta_b_moy_ech does not jump there.

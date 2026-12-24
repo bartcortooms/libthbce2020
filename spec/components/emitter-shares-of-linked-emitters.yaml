@@ -1,0 +1,312 @@
+id: emitter-shares-of-linked-emitters
+title: How two heaters with linked controls share the same rooms
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.2.6
+  sheet: 8.2 FA_Emissions_mixte_et_composite
+summary: >
+  Some rooms have two heating systems that work together: a heated floor for the base and radiators for the rest, or a heat pump that a second system helps in cold weather. The text calls this composite emission. It gives fixed shares of the heat for three ways to work together,
+  which depend on the climate zone and on the power of the first system. This component picks them, and says whose accuracy of control counts.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each set of rooms that the same two emitters heat. Nothing here changes during the year. Rat_t_1 and Rat_t_2 are the inputs Rat_t_ch of the two emitters in equivalent-emitter-of-a-group. Rat_s_ch is the same for both: the floor area of those rooms divided by that of the group (p. 540).
+  An emitter that also heats other rooms alone is listed there again, with a Rat_t_ch of 1.
+
+  There, variations says what to enter for the variation in space and in time. With second, give both emitters the inputs for the variations of the second, with first those of the first, and with own each its own. Their other inputs, such as the convection and the loss behind them, stay their own.
+
+  The three ways are these (pp. 536 to 539). base-and-backup: the first system always gives less than is needed, because its setpoint is lower, and the second is always used to reach the setpoint. backup-for-cold-weather: the first gives everything in mild weather, and the second helps when its power falls short.
+  alternating: the two never run at the same time. The first heats in cold weather and the second in mild weather, and the outdoor temperature decides. The shares are for the year, and the method uses them in every hour. The text has none for three systems in the same rooms.
+
+  It does not cover air units without ducts in houses, nor wood or gas stoves in houses (p. 536). In a flat it holds for an air unit without ducts that shares its rooms with another heater: see the reading air-unit-without-ducts, and emitter-shares-with-an-air-unit and emitter-shares-with-a-stove. We found no such rule in the 2012 method.
+
+constants:
+  r_90: { unit: '1', value: '0.9', table: without a number, page: '540, 541', meaning: 'power of the first system divided by the power needed, first column. The names of the four columns are ours' }
+  r_70: { unit: '1', value: '0.7', table: without a number, page: '540, 541', meaning: second column }
+  r_50: { unit: '1', value: '0.5', table: without a number, page: '540, 541', meaning: 'third column, and the lowest ratio for backup-for-cold-weather' }
+  r_30: { unit: '1', value: '0.3', table: without a number, page: 540, meaning: 'last column for base-and-backup, and the lowest ratio' }
+
+tables:
+  T_base_1:
+    unit: '1'
+    by: [zone, colonne]
+    table: without a number
+    page: 540
+    meaning: base-and-backup, share of the first system
+    values:
+      other: { at-90: '0.76', at-70: '0.75', at-50: '0.69', at-30: '0.5' }
+      H3: { at-90: '0.67', at-70: '0.67', at-50: '0.59', at-30: '0.39' }
+  T_base_2:
+    unit: '1'
+    by: [zone, colonne]
+    table: without a number
+    page: 540
+    meaning: base-and-backup, share of the second system
+    values:
+      other: { at-90: '0.24', at-70: '0.25', at-50: '0.31', at-30: '0.5' }
+      H3: { at-90: '0.33', at-70: '0.33', at-50: '0.41', at-30: '0.61' }
+  T_froid_1:
+    unit: '1'
+    by: [zone, colonne_froid]
+    table: without a number
+    page: 541
+    meaning: backup-for-cold-weather, share of the first system
+    values:
+      other: { at-90: '0.99', at-70: '0.99', at-50: '0.97' }
+      H3: { at-90: '0.99', at-70: '0.98', at-50: '0.95' }
+  T_froid_2:
+    unit: '1'
+    by: [zone, colonne_froid]
+    table: without a number
+    page: 541
+    meaning: backup-for-cold-weather, share of the second system
+    values:
+      other: { at-90: '0.01', at-70: '0.01', at-50: '0.03' }
+      H3: { at-90: '0.01', at-70: '0.02', at-50: '0.05' }
+  T_alterne:
+    unit: '1'
+    by: [zone, periode]
+    table: without a number
+    page: 542
+    meaning: 'alternating, share of the system that runs outside the mid-season (hors mi-saison) and of the one that runs in it (en mi-saison)'
+    values:
+      other: { cold: '0.77', mild: '0.23' }
+      H3: { cold: '0.64', mild: '0.36' }
+
+inputs:
+  fonctionnement: { unit: choice, one_of: [base-and-backup, backup-for-cold-weather, alternating], meaning: 'how the two systems work together: configuration 1, 2 or 3 of the text. The name is ours. See the reading one-heat-source' }
+  systeme_1: { unit: choice, one_of: [warm-air, fan-coil-with-electric-coil, other], meaning: 'the first system. warm-air: it blows or stirs air. fan-coil-with-electric-coil: a fan coil with warm water and an electric coil in the same unit, which helps in cold weather. other: any other. See the reading air-as-the-first-system' }
+  zone_climatique: { unit: choice, one_of: [H1a, H1b, H1c, H2a, H2b, H2c, H2d, H3], meaning: 'climate zone, which follows from the département (p. 1381, without a list)' }
+  P_syst_1: { unit: W, meaning: 'power of the first system that is available for the rooms with two systems, without what it needs for rooms that it heats alone (p. 540). See the reading power-at-which-temperature. No effect if alternating' }
+  P_requise: { unit: W, meaning: 'heating power that those rooms need at the design outdoor temperature (conditions de base). No effect if alternating, but it must be given and be above 0' }
+
+equations:
+  configuration:
+    unit: choice
+    one_of: [base-and-backup, backup-for-cold-weather, alternating]
+    basis: 'The convention on p. 537 for systems that blow air. The name is ours'
+    is: "'base-and-backup' if fonctionnement == 'backup-for-cold-weather' and systeme_1 != 'other' else fonctionnement"
+    meaning: 'the configuration whose table counts. The lowest ratio is that of this configuration too, so 0.3 for warm air that is helped in cold weather. See the reading air-as-the-first-system'
+  zone: { unit: choice, one_of: [other, H3], basis: 'Tables on pp. 540 to 542. The name is ours', is: "'H3' if zone_climatique == 'H3' else 'other'", meaning: 'whether the home is in zone H3. H2d counts as other here' }
+  rapport: { unit: '1', basis: 'P_syst_1 / P_requise, p. 541. The name is ours', is: P_syst_1 / P_requise, meaning: power of the first system divided by the power needed }
+  colonne:
+    unit: choice
+    one_of: [at-90, at-70, at-50, at-30]
+    basis: 'The nearest column, without interpolation, p. 541. The name is ours'
+    is: "'at-90' if 2 * rapport > r_90 + r_70 else ('at-70' if 2 * rapport > r_70 + r_50 else ('at-50' if 2 * rapport > r_50 + r_30 else 'at-30'))"
+    meaning: 'column of the table on p. 540. See the readings halfway-between-two-columns and more-power-than-the-table'
+  colonne_froid: { unit: choice, one_of: [at-90, at-70, at-50], basis: 'The same, p. 541. The name is ours', is: "'at-50' if colonne == 'at-30' else colonne", meaning: 'column of the table on p. 541, which has only three' }
+  Rat_t_1:
+    unit: '1'
+    basis: 'Tables on pp. 540, 541 and 542'
+    is: "T_base_1[zone, colonne] if configuration == 'base-and-backup' else (T_froid_1[zone, colonne_froid] if configuration == 'backup-for-cold-weather' else T_alterne[zone, 'cold'])"
+    meaning: 'part of the heating of those rooms that the first system provides, printed Ratem_t. See the reading which-one-is-the-first'
+  Rat_t_2:
+    unit: '1'
+    basis: 'Tables on pp. 540, 541 and 542'
+    is: "T_base_2[zone, colonne] if configuration == 'base-and-backup' else (T_froid_2[zone, colonne_froid] if configuration == 'backup-for-cold-weather' else T_alterne[zone, 'mild'])"
+    meaning: the same for the second system
+  variations:
+    unit: choice
+    one_of: [first, second, own]
+    basis: 'The sentences in bold on pp. 541 and 542. The name is ours'
+    is: "'second' if configuration == 'base-and-backup' else ('first' if configuration == 'backup-for-cold-weather' else 'own')"
+    meaning: 'whose variation in space and in time both emitters get. The one that reaches the setpoint decides'
+
+outputs: [configuration, Rat_t_1, Rat_t_2, variations]
+
+readings:
+  air-as-the-first-system:
+    kind: contradiction
+    question: Which table counts if the first system blows air and the second only helps in cold weather?
+    where: The convention on p. 537, against the first example on p. 538
+    options:
+      convention-with-the-named-exception:
+        says: That of base-and-backup, except for the fan coil with an electric coil, which the text itself names as an example of help in cold weather.
+        sets:
+          configuration: "'base-and-backup' if fonctionnement == 'backup-for-cold-weather' and systeme_1 == 'warm-air' else fonctionnement"
+      always-the-convention:
+        says: That of base-and-backup for every system that blows or stirs air.
+        effect: as-printed
+      as-it-works:
+        says: That of the way in which the systems really work.
+        sets:
+          configuration: fonctionnement
+      alternating-too:
+        says: That of base-and-backup for every first system that blows or stirs air, also if the two alternate.
+        sets:
+          configuration: "'base-and-backup' if systeme_1 != 'other' else fonctionnement"
+    chosen: convention-with-the-named-exception
+    because: >
+      Page 537 puts all configurations in which the base system blows or stirs air under base-and-backup. Page 538 gives a fan coil, which stirs air, as an example of help in cold weather, if its electric coil helps the warm water and never runs alone. The two can only both hold if the example is an exception. Page 531 also sends air units with ducts to one of the three configurations, not to the first alone.
+      The convention speaks of a base system. In the alternating configuration the text has none, so we do not apply it there. Against it, the convention says all configurations.
+    status: No official answer known. Uncertain. At a ratio of 0.7 outside H3 the first system has 0.75 or 0.99.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: always-the-convention
+      against: 'Our choice is marked uncertain. Page 537 puts all configurations in which the base system blows or stirs air under one convention, base and backup, and names no exception.'
+  power-at-which-temperature:
+    kind: gap
+    question: At which outdoor temperature does the power of the first system count?
+    where: Tables and notes on pp. 540 and 541
+    options:
+      at-the-design-temperature:
+        says: At the design temperature, like the power needed.
+      nominal:
+        says: The nominal power. To calculate it, pass that. For a heat pump it is higher, and can lead to another column.
+        effect: elsewhere
+        in: caller
+    chosen: at-the-design-temperature
+    because: The notes ask for the power that is available for these rooms, without a temperature. Figures 89 and 90 mark the available power of the first system on the axis at the design temperature, where they also mark the power needed.
+    status: No official answer known. The figures support the choice.
+  air-unit-without-ducts:
+    kind: contradiction
+    question: Do these shares hold for an air unit without ducts beside another heater in the same room?
+    where: p. 536 and the table on p. 530, with §8.2.3, pp. 530 and 531
+    options:
+      not-in-homes:
+        says: Not in houses and flats. In other buildings yes, with systeme_1 warm-air if the unit is the first system.
+        effect: elsewhere
+        in: caller
+      only-not-in-houses:
+        says: Not in houses. In flats and other buildings yes.
+      never:
+        says: In no building.
+        effect: not-calculated
+    chosen: only-not-in-houses
+    because: >
+      Page 536 leaves air units without ducts out of this section in houses only, and the table on p. 530 opens it to all uses. That is the text, and a flat is not a house.
+      Section 8.2.3 (p. 530) does name flats, but it is for a unit that is alone in its room. So for a unit beside another heater in the same room of a flat it has no rule, and this section has one. No formula changes: the caller decides whether to run the component.
+      Two judges who saw only the pages read it so apart from each other, but each only 50 % sure.
+    status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: not-in-homes
+      against: 'Page 531 sends an air system to this section only if it has ducts, and §8.2.3 treats houses and flats alike.'
+  halfway-between-two-columns:
+    kind: gap
+    question: Which column counts if the ratio is exactly halfway, at 0.4, 0.6 or 0.8?
+    where: p. 541, which asks for the nearest column, without interpolation
+    options:
+      lower-ratio:
+        says: That of the lower ratio.
+      higher-ratio:
+        says: That of the higher ratio.
+        sets:
+          colonne: "'at-90' if 2 * rapport >= r_90 + r_70 else ('at-70' if 2 * rapport >= r_70 + r_50 else ('at-50' if 2 * rapport >= r_50 + r_30 else 'at-30'))"
+    chosen: lower-ratio
+    because: Both columns are equally near. The lower one does not credit the first system with more power than it has. This reason is ours.
+    status: Ours. No official answer known.
+  more-power-than-the-table:
+    kind: gap
+    question: Which shares hold if the first system has more than 0.9 of the power needed, or even more than all of it?
+    where: Tables on pp. 540 and 541, with the definition on p. 536
+    options:
+      highest-column:
+        says: Those of the column for 0.9, however large the ratio.
+      no-shares-from-1:
+        says: The same up to 1. From 1 on the first system can do without the second, and the text gives no shares. To follow it, do not run the component for such rooms.
+        effect: not-calculated
+    chosen: highest-column
+    because: >
+      Page 541 asks for the nearest column and forbids to extrapolate. Neither page gives an upper limit, while both give a lower one. Against it, p. 536 says that a base system always gives less than is needed. But it explains this by a lower setpoint, not by a lack of power.
+    status: No official answer known.
+  too-little-power:
+    kind: gap
+    question: Which shares hold if the first system has less than 0.3 of the power needed, or less than 0.5 for backup-for-cold-weather?
+    where: p. 541, twice
+    options:
+      none:
+        says: The text gives none, so the component refuses.
+      swap-the-two:
+        says: The other system is then the base. To calculate it, exchange the two.
+        effect: elsewhere
+        in: caller
+      base-and-backup-below-half:
+        says: From 0.3 to 0.5 a system with help in cold weather gets the shares of base-and-backup. To calculate it, pass that way of working.
+        effect: elsewhere
+        in: caller
+    chosen: none
+    because: Page 541 says that the system cannot count as a base below this limit, and not what it is then.
+    status: No official answer known.
+  which-one-is-the-first:
+    kind: wording
+    question: In the alternating configuration, which system heats in cold weather?
+    where: The table on p. 542, which has no numbers, with Figure 91, p. 539
+    options:
+      first:
+        says: The first. It has 0.77 or 0.64, and the second, which runs in the mid-season, 0.23 or 0.36.
+      second:
+        says: The second. To calculate it, exchange the two results.
+        effect: elsewhere
+        in: caller
+    chosen: first
+    because: Figure 91 draws emitter 1 between the design temperature and the point of change, and emitter 2 above it. In the example on p. 539 the first would then be the boiler and the second the heat pump.
+    status: Settled by Figure 91.
+  one-heat-source:
+    kind: gap
+    question: Do the shares for help in cold weather also hold if both systems get their heat from the same generation?
+    where: p. 537, §8.2.6.1.2
+    options:
+      not-then:
+        says: No. The order of the generators inside the generation already decides which of them provides the heat. Describe the emitters without shares for this, and do not run the component.
+      always:
+        says: Yes, in every case.
+        effect: elsewhere
+        in: caller
+    chosen: not-then
+    because: The page says that the method already handles generators of one generation (sheet 8.17), and gives the shares for different sources or generators. This component cannot see it, so the caller must check.
+    status: The text supports the choice.
+  shares-for-cooling:
+    kind: gap
+    question: Do the shares also hold for cooling?
+    where: The heading of §8.2.6, p. 536, and §8.2.1, p. 530
+    options:
+      heating-only:
+        says: No. The text gives none for cooling.
+      cooling-too:
+        says: Yes, with the same numbers. To calculate it, pass the results as Rat_t_fr.
+        effect: elsewhere
+        in: caller
+    chosen: heating-only
+    because: Both places speak of heating, and the shares depend on the power needed for heating.
+    status: No official answer known.
+
+domain:
+  - { require: P_syst_1 >= 0, because: a heating power is not negative }
+  - { require: P_requise > 0, because: the ratio divides by it }
+  - { require: configuration != 'base-and-backup' or rapport >= r_30, because: 'below 0.3 the first system does not count as a base (p. 541)' }
+  - { require: configuration != 'backup-for-cold-weather' or rapport >= r_50, because: 'below 0.5 it does not count as a base in this configuration (p. 541)' }
+
+properties:
+  - name: the two systems together provide all the heat
+    zero: Rat_t_1 + Rat_t_2 - 1
+  - name: both systems provide something
+    true: Rat_t_1 > 0 and Rat_t_2 > 0
+  - name: with help in cold weather the first system provides at least 95 %
+    when: configuration == 'backup-for-cold-weather'
+    true: Rat_t_1 >= 0.95 and variations == 'first'
+  - name: a base never provides as much as a system that is only helped in cold weather
+    when: configuration == 'base-and-backup'
+    true: Rat_t_1 < 0.95 and variations == 'second'
+  - name: two systems that alternate keep their own accuracy, and their power does not count
+    when: fonctionnement == 'alternating'
+    true: variations == 'own' and Rat_t_1 == T_alterne[zone, 'cold']
+  - name: outside H3 the first system never provides less than in H3
+    true: "Rat_t_1 >= (T_base_1['H3', colonne] if configuration == 'base-and-backup' else (T_froid_1['H3', colonne_froid] if configuration == 'backup-for-cold-weather' else T_alterne['H3', 'cold']))"
+  - name: more power never lowers the share of the first system
+    rises: { by: '150', of: [P_syst_1], outputs: [Rat_t_1] }
+  - name: no other column of the table for a base is nearer to the ratio
+    true: >
+      abs(rapport - (r_90 if colonne == 'at-90' else (r_70 if colonne == 'at-70' else (r_50 if colonne == 'at-50' else r_30))))
+      <= min(abs(rapport - r_90), abs(rapport - r_70), abs(rapport - r_50), abs(rapport - r_30))
+  - name: only the ratio of the powers counts
+    scale: { by: '2', of: [P_syst_1, P_requise] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. At a ratio of exactly 0.3, 0.4, 0.5, 0.6 or 0.8 rounding can choose another column or refuse the case.

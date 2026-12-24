@@ -1,0 +1,115 @@
+id: water-heater-test-match
+title: Does the simulated test of a water heater agree with the laboratory test?
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.22.3.3.4 (Eq. 2245) and 9.22.3.4
+  sheet: 9.22 PR1_IdCET_Saisie des chauffe-eau thermodynamiques à compression électrique
+how_often: { is: called, by: caller, page: 1285, because: 'The search asks for it once for each set of data that it tries' }
+summary: >
+  A laboratory measures three results of a heat pump water heater: the time to heat the tank, the power that keeps it warm, and the COP of a day with draws. The method needs three other numbers: the heat loss of the tank, and the COP and the electric power of the heat pump at one pair of temperatures. The official tool looks for the three numbers with which the simulated test gives the three measured results. This component compares one simulated test with the measured one, and says whether the numbers that were tried are the ones that are wanted.
+how_to_use: >
+  Run it after each simulated test, when water-heater-test-hour has reached F or failed. Then choose other values of UA_S, Val_COP_pivot and Val_Pabs_pivot, or stop. water-heater-test-setup has the order of the whole search.
+  What to find: three numbers that are not negative and with which trouve is 1. The pages do not fix one method to get there, and one of its steps is random. See the readings way-to-search and what-counts-as-a-solution. This format has a notation for one unknown number that a balance gives. Here there are three, from a simulation of some 100 hours, so the search itself is not written as a formula and has no test cases.
+  Then give the three numbers to heat-pump-water-heater-data.
+
+constants:
+  epsilon_max: { unit: '1', value: '0.0001', eq: '2249', page: 1286, meaning: 'the error must stay below this. The names of these numbers are ours' }
+  epsilon_absurde: { unit: '1', value: '100', section: 9.22.3.4, page: 1286, meaning: error of a set of data that cannot be right }
+  duree_jour: { unit: h, value: '24', eq: '2245', page: 1285, meaning: the printed 24 }
+
+inputs:
+  t_h: { unit: h, meaning: 'time to heat the tank, measured in the laboratory (Table 304, p. 1270)' }
+  P_es_essai: { unit: W, meaning: 'power that keeps the tank warm, measured in the laboratory, printed Pes' }
+  COP_DHW: { unit: '1', meaning: 'COP of the whole programme of draws, measured in the laboratory' }
+  UA_S: { unit: W/K, meaning: 'loss coefficient of the tank that was tried, printed UAS,util' }
+  Val_COP_pivot: { unit: '1', meaning: COP at the pivot that was tried }
+  Val_Pabs_pivot: { unit: kW, meaning: electric power at the pivot that was tried }
+  etape_finale: { unit: choice, one_of: [F, failed], from: water-heater-test-hour.etape_suivante, meaning: 'how the simulated test ended: complete, or given up. With failed the next five inputs have no effect, but must still be numbers that the domain allows' }
+  Nbh_fonct: { unit: h, from: water-heater-test-hour, meaning: 'time to heat the tank in the simulated test, printed thTh-BCE' }
+  P_es: { unit: W, from: water-heater-test-hour, meaning: 'power that keeps the tank warm in the simulated test, printed PesTh-BCE' }
+  Duree_E: { unit: h, from: water-heater-test-hour, meaning: 'length of the programme of draws with the wait after it, printed tTTC' }
+  Q_TC: { unit: Wh, from: water-heater-test-hour, meaning: 'heat drawn in that time, printed QTCTh-BCE' }
+  W_TC: { unit: Wh, from: water-heater-test-hour, meaning: 'electricity used in that time, printed WEL-HP-TCTh-BCE' }
+
+equations:
+  absurde: { unit: '1', basis: 'The four conditions on p. 1286. The name is ours', is: "1 if etape_finale == 'failed' or UA_S < 0 or Val_COP_pivot < 0 or Val_Pabs_pivot < 0 else 0", meaning: '1 if the data that were tried cannot be right. water-heater-test-hour finds the last three conditions' }
+  COP_DHW_simule: { unit: '1', eq: '2245', page: 1285, is: Q_TC / (W_TC + (duree_jour - Duree_E) * P_es) if absurde == 0 else 0, meaning: 'COP of the simulated test, printed COPDHWTh-BCE. The electricity that only kept the tank warm after the 24th hour is taken off. 0 if the test was given up' }
+  ecart_t: { unit: '1', eq: '2248', page: 1285, is: (Nbh_fonct - t_h) / t_h if absurde == 0 else 0, meaning: 'relative error of the time to heat the tank. The names of the three errors are ours' }
+  ecart_P: { unit: '1', eq: '2248', page: 1285, is: (P_es - P_es_essai) / P_es_essai if absurde == 0 else 0, meaning: relative error of the power that keeps it warm }
+  ecart_COP: { unit: '1', eq: '2248', page: 1285, is: (COP_DHW_simule - COP_DHW) / COP_DHW if absurde == 0 else 0, meaning: relative error of the COP }
+  epsilon: { unit: '1', eq: '2248', page: '1285, 1286', is: sqrt(ecart_t ** 2 + ecart_P ** 2 + ecart_COP ** 2) if absurde == 0 else epsilon_absurde, meaning: 'the whole error, the length of the three errors together' }
+  trouve: { unit: '1', eq: '2249', page: 1286, is: 1 if epsilon < epsilon_max else 0, meaning: '1 if the simulated test agrees with the measured one. The name is ours' }
+
+outputs: [absurde, COP_DHW_simule, ecart_t, ecart_P, ecart_COP, epsilon, trouve]
+
+readings:
+  what-counts-as-a-solution:
+    kind: contradiction
+    question: Which numbers are the result of the search, and what if no numbers reach the printed limit?
+    where: Eqs. 2247 to 2249, pp. 1285 and 1286
+    options:
+      below-the-limit:
+        says: Those where the search has come to rest with an error below 0.0001. If there are none, the search has no result.
+      smallest-error:
+        says: Those with the smallest error that is found, also if it is above 0.0001.
+        effect: elsewhere
+        in: caller
+      error-of-zero:
+        says: Only those with an error of exactly 0.
+        sets:
+          trouve: 1 if epsilon == 0 else 0
+    chosen: below-the-limit
+    because: >
+      Equation 2247 asks for an exact agreement, and p. 1286 accepts an error below 0.0001 and says that this leads to the only solution. The second is the rule of the search, and rounding makes an exact 0 a matter of chance.
+      The page does not prove that there is one solution, or that there is any. A cycle of stage D is a whole number of hours, so the power that keeps the tank warm jumps when the loss coefficient passes certain values. We tried a tank of 200 L at 55 °C with programme L. For a measured 5.756 h, 20.75 W and a COP of 2.816 no numbers came closer than 0.0022. The printed search would then start again without end. Three other sets of results each led to one solution from two or three starting points.
+      Say in such a case that no solution was found. Do not pass on the nearest numbers without saying so.
+    status: No official answer known.
+  way-to-search:
+    kind: gap
+    question: With which method, and from which numbers, does the search start?
+    where: pp. 1285 and 1286
+    options:
+      any-method:
+        says: Any method that comes to rest at an error below 0.0001.
+      as-described:
+        says: The method of Nelder and Mead, until the points that it compares are less than 1e-9 apart. If the error is then 0.0001 or more, start again from random numbers.
+        effect: not-calculated
+    chosen: any-method
+    because: >
+      The page names the method, and not its settings, its first numbers, the range of the random ones, or in which units the distance counts, although the three numbers have different units. So nobody can repeat its steps, and the page itself expects each search to differ. It says that the result does not depend on them.
+      An error of 0.0001 alone leaves about 0.01 % of freedom in each number. Search until they move by less than 1e-9, as the page does, and the freedom goes as well.
+    status: No official answer known.
+domain:
+  - { require: t_h > 0 and t_h <= 2 * duree_jour, because: 'range of Table 304, p. 1270: up to 48 hours' }
+  - { require: P_es_essai > 0 and COP_DHW > 0, because: 'range of Table 304, p. 1270' }
+  - { require: Nbh_fonct >= 0 and P_es >= 0 and Q_TC >= 0 and W_TC >= 0, because: they count hours and energies }
+  - { require: absurde == 1 or Duree_E >= duree_jour, because: 'the programme of draws lasts at least 24 hours (p. 1284)' }
+  - { require: absurde == 1 or W_TC + (duree_jour - Duree_E) * P_es > 0, because: 'the electricity of the first 24 hours is more than nothing, or there is no COP' }
+
+properties:
+  - name: an error is never negative
+    true: epsilon >= 0
+  - name: the whole error is at least each of the three
+    when: absurde == 0
+    true: epsilon >= abs(ecart_t) and epsilon >= abs(ecart_P) and epsilon >= abs(ecart_COP) and epsilon <= abs(ecart_t) + abs(ecart_P) + abs(ecart_COP)
+  - name: impossible data are never the answer
+    when: etape_finale == 'failed' or UA_S < 0 * UA_S or Val_COP_pivot < 0 or Val_Pabs_pivot < 0 * Val_Pabs_pivot
+    true: trouve == 0 and epsilon == 100 and COP_DHW_simule == 0 and ecart_t == 0 and ecart_P == 0 and ecart_COP == 0
+  - name: a test that repeats the measured one is the answer
+    when: absurde == 0 and Nbh_fonct == t_h and P_es == P_es_essai and COP_DHW_simule == COP_DHW
+    true: trouve == 1 and epsilon == 0
+  - name: the COP covers one day
+    when: absurde == 0
+    zero: COP_DHW_simule * (W_TC - (Duree_E - duree_jour) * P_es) - Q_TC
+  - name: the errors have no unit
+    scale: { by: '2', of: [P_es_essai, P_es, Q_TC, W_TC] }
+  - name: more heat for the same electricity is a higher COP
+    rises: { by: '100', of: [Q_TC], outputs: [COP_DHW_simule, ecart_COP] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. trouve can differ if epsilon is within rounding of 0.0001.

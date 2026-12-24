@@ -1,6 +1,6 @@
 id: heat-pump-air-source-fans
 title: Fans that bring air to a heat pump through ducts
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,10 +13,11 @@ source:
 summary: >
   A heat pump without ducts blows air over its cold side with a fan that already counts in its tested performance. If ducts bring the air, the fan needs more power to push it through them. This component gives that extra electricity
   for one hour. The fan follows the load of the machine. If several machines share the air, each gets a part.
+how_often: { is: hour }
 how_to_use: >
-  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then add W_aux_am_gnr to the electricity of each machine. Eq. 1055 (p. 687) divides it over the services. In an hour with load it prints the number of cooling, 2, for the part that belongs to heating: a question for the component that does this. With one machine the
+  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine. Eq. 1055 (p. 687) divides it over the services: see source-electricity-by-use. With one machine the
   whole amount is for that machine.
-  Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. The component for the load does not exist yet. It must give the load of each machine, tau_charge_gnr, and the heat that it exchanged with the air, phi_rejet.
+  Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. heat-pump-in-an-hour gives the load of each machine, tau_charge_gnr, and the heat that it exchanged with the air, phi_rejet.
 
 indexes:
   generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
@@ -28,14 +29,17 @@ inputs:
   ducted: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether ducts connect the machine with the air it takes heat from (p. 926)' }
   P_vent_gaine: { unit: W, meaning: 'power of the fans that serves to push the air through these ducts, for all machines on the source together. It has no default. No effect without ducts, but a negative number is then refused too. See the readings unit-of-the-power, equal-machines and fan-of-the-ventilation' }
   P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine. See the readings equal-machines and power-of-a-reversible-machine' }
-  tau_charge_gnr: { unit: '1', per: generator, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
+  tau_charge_gnr: { unit: '1', per: generator, from: source-electricity-by-use, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
 
 state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    take: all
+    collect: { sum: run }
     meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Negative when it heats rooms or water, positive when it cools rooms'
-    initial: 'The text gives none. With 0 for all, Eq. 1452 divides by nominal power'
+    initial: { is: 0, because: 'The text gives none. With 0 for all, Eq. 1452 divides by nominal power' }
 
 equations:
   P_ngen_tot: { unit: W, basis: 'The sum in Eq. 1402, p. 919. The name is ours', is: 'sum_over(generator, P_ngen)', meaning: nominal power of all machines on the source }
@@ -71,6 +75,7 @@ readings:
         says: W, a power.
       as-printed:
         says: °C, as in the table. Not calculated here.
+        effect: not-calculated
     chosen: watt
     because: The table itself describes a part of a power, and Eq. 1443 gives an energy only with a power. The equation also spells the name differently, Pvent_gainé.
     in_2012: Page 867 prints °C too, and Eq. 1289 (p. 878) is the same.
@@ -82,6 +87,7 @@ readings:
     options:
       as-printed:
         says: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+        effect: as-printed
       by-amount:
         says: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
         sets:
@@ -122,6 +128,8 @@ readings:
         says: Of all of them. Multiply the values of one machine by their number.
       one-machine:
         says: Of one machine, as Eq. 1402 has no Rdim.
+        effect: elsewhere
+        in: caller
     chosen: all-of-them
     because: >
       Equation 1452 divides one amount of electricity over all machines, with shares that add up to 1, and no later equation multiplies it by a number. So it must be that of all fans. For the nominal power, Eq. 1018 multiplies by Rdim in the same kind of share. Against it, Table 243 lists Rdim (p. 916), and the sheet uses it only
@@ -137,8 +145,12 @@ readings:
         says: That for heating, all year.
       cooling:
         says: That for cooling, all year.
+        effect: elsewhere
+        in: caller
       service-of-the-hour:
         says: That of the service it gives in this hour. The shares of Eq. 1402 then change from hour to hour.
+        effect: elsewhere
+        in: caller
     chosen: heating
     because: >
       Page 674 says that such a machine needs two nominal powers, and Table 243 (p. 914) has one. The heading of Eq. 1402 says once per simulation, so the third option departs from the print, although it fits a load that is measured against the power of the service. Between the first two the text gives no reason. We take heating, which p. 674 says a machine shares with hot water.
@@ -154,6 +166,8 @@ readings:
         says: No. The equation gives 0 for every machine without ducts.
       count-them:
         says: Yes. Pass their power as P_vent_gaine and take ducted as yes.
+        effect: elsewhere
+        in: caller
     chosen: nothing-here
     because: >
       Page 926 gives 0 because the fans are part of the tested performance, and p. 912 says that tests of gas machines may include no auxiliaries at all. The reason fails there, but the electricity need not be lost: the sheet of a gas heat pump adds that of its auxiliaries itself (Eq. 1397, p. 911). Counting it here could count it twice.
@@ -168,6 +182,8 @@ readings:
         says: Only power that the ventilation sheet does not count. It is 0 if the ventilation fan does all the work.
       all-ducts:
         says: The power for all ducts, although the ventilation counts its fan too.
+        effect: elsewhere
+        in: caller
     chosen: only-what-the-machine-adds
     because: >
       Otherwise the same electricity counts twice. Page 1708 sets the power to 0 for ventilation units with a built-in heat pump, for that product only. Against it, p. 926 makes no exception for extract air. The input decides, so no formula changes.

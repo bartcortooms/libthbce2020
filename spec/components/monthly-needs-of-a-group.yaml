@@ -1,6 +1,6 @@
 id: monthly-needs-of-a-group
 title: Needs of a group in one month
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,12 +13,15 @@ source:
 summary: >
   Bbio says how much a building asks for, before any equipment is chosen: heat, cold and artificial light. This component adds up what
   one group of rooms needs in every hour of a month, and divides it by the floor area that the regulation counts.
+how_often: { is: month, because: Ours. It adds up the hours of one month }
 how_to_use: >
   Run it once per group and per month, with all hours of that month: those with its number as IMOIS of legal-time. Q_sys_ch and Q_sys_fr are the needs with the season applied, which
   heating-and-cooling-need gives. The three needs of the twelve months go to bbio-of-a-group, and SREF_gr to bbio-of-a-zone-or-building.
+  SREF_gr does not depend on the hours, and every month gives the same. What needs it before the year, such as bbio-ventilation-flows, takes it from reference-area.
+  These are the needs of the Bbio. Those with the real equipment are in monthly-needs-with-equipment.
 
 indexes:
-  hour: { meaning: one hour of the month }
+  hour: { meaning: one hour of the month, window: month }
 
 constants:
   one_hour: { unit: h, value: '1', eq: 2379 to 2381, page: 1359, meaning: 'length of a time step, which turns a mean power into the energy of the hour' }
@@ -51,6 +54,7 @@ readings:
     options:
       as-printed:
         says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
       kilowatt-hours:
         says: Divide by 1000.
         sets:
@@ -69,14 +73,15 @@ readings:
     options:
       as-printed:
         says: The need goes in as Eq. 810 gives it, zero or negative. Cooling then lowers Bbio. The next components refuse a negative need, so this option ends here.
+        effect: as-printed
       size:
         says: The size of the need goes in.
         sets:
           besoin_fr: abs(Q_sys_fr)
     chosen: size
     because: >
-      Eq. 810 takes the smaller of 0 and the power, so Q_sys,fr is never above 0. Table 331 lists it under the same name and says nothing of a change of sign. A building that needs
-      more cooling would get a better Bbio. The indicator measures how well the building itself limits these needs (Annexe II, §5.2.1, page numbered 93).
+      Table 331 (p. 1356) defines Q_sys,fr as the need for energy of the group for cooling, in Wh, and p. 1357 gives the results as needs in kWh/(m².an). A need cannot be negative, but Eq. 810 (p. 524) gives the smaller of 0 and the power, so its value is never above 0. Eq. 994 (p. 668) puts a minus sign before the same quantity to make a demand of it. Eq. 2380 leaves that out.
+      Annexe II (Eq. 127, page numbered 94) adds the three needs. As printed, a building that needs more cooling would get a better Bbio.
     in_2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108–109, print no change of sign.
     status: Shown from the equations. No official answer known.
   which-month:
@@ -88,6 +93,8 @@ readings:
         says: Those of the calendar, 31 days for January.
       scenarios:
         says: Those of the scenarios. To calculate it, pass the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+        effect: elsewhere
+        in: caller
     chosen: calendar
     because: >
       Page 1356 calls m the month of the simulation, and the same sheet uses IMOIS, the number of the month in Table 1 (p. 28), for its winter means (Eqs. 2407 and 2408, p. 1362). It does not say whether the month follows
@@ -104,6 +111,7 @@ readings:
         says: The need of one month in kWh/m². Twelve of them add up to the year.
       yearly-rate:
         says: A rate per year, twelve times as high. Not calculated here.
+        effect: not-calculated
     chosen: of-one-month
     because: Eqs. 2382 to 2384 add the twelve values to get the year.
     in_2012: Page 109 also calls the points of the year a sum of twelve months.
@@ -117,10 +125,19 @@ readings:
         says: That of the zone, which its groups share. In a building with flats and offices the living area of the flats and the useful area of the offices are added up.
       building:
         says: One use for the whole building. To calculate it, pass that use for every group.
+        effect: elsewhere
+        in: caller
     chosen: zone
-    because: Page 57 gives each zone exactly one use and none to a group or a building. Eqs. 2377 and 2378 add up areas that are already chosen.
+    because: >
+      Page 57 gives each zone exactly one use and none to a group or a building. Eqs. 2377 and 2378 add up areas that are already chosen.
+      FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) also gives a building with two uses « une zone à usage de bureaux et une zone pour l’usage principal ». It does not speak of the areas.
     in_2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
-    status: Settled by p. 57 and the equations.
+    status: Settled by p. 57 and the equations. FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) is evidence for it, not an answer.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: building
+      against: 'Page 16, on the choice between living area and useful area, speaks of the use of buildings, not of zones or groups.'
   group-without-area:
     kind: gap
     question: What does a group with a reference area of 0 add to Bbio?
@@ -130,6 +147,7 @@ readings:
         says: It has no result. The component refuses it.
       energy-counts:
         says: Its energy still counts for the zone, whose area is not 0. Not calculated here, because the next components take needs per square metre of the group.
+        effect: not-calculated
     chosen: refused
     because: The equations give such a group no value, and the text does not mention it. We do not guess a value that would change the Bbio of the building without a sign.
     in_2012: Eqs. 87, p. 108, and 204, p. 165, divide only by the area of the building or the zone. There the energy of such a group would count.
@@ -143,12 +161,14 @@ readings:
         says: No. Only the light of the groups counts.
       all-light:
         says: Yes. Those sheets give it per zone or per car park, not per group. Not calculated here.
+        effect: not-calculated
     chosen: groups-only
     because: >
       Table 331 (p. 1356) lists only the lighting of the group under the assumptions of Th-B, and Annexe II, §5.2.1 (page numbered 93), speaks of the lighting of the rooms. The sheet that adds up the energy used lists the shared parts and the car parks
       separately (p. 1386).
+      FAQ RE2020 004 of the ministry (last changed on 8 October 2026) goes further for blocks of flats. It says that unheated spaces « ne sont pas soumis au calcul de la performance énergétique », and names the Cep too. Sheets 10.3 and 10.4 do calculate the energy of car parks, and sheet 13.4 counts it (p. 1386). An answer does not replace the text, so both stand, and those sheets are followed as printed.
     in_2012: Eq. 91, p. 109, also adds only the lighting of the groups.
-    status: No page says it in words.
+    status: No page says it in words. FAQ RE2020 004 of the ministry (last changed on 8 October 2026) is evidence for the choice. For the Cep it contradicts the printed sheets on car parks, and both stand.
 
 domain:
   - { require: SHAB_gr >= 0 and SU_gr >= 0, because: an area is not negative }

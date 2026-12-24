@@ -1,0 +1,3220 @@
+{
+ "component": "tank-totals-with-a-backup",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-f07",
+   "why": "both uses, wood (say 30) and electricity (50), two assemblies",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 4500,
+    "Q_req_ECS": 1500,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 900,
+    "W_aux_pro_ap": 5,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 60.0,
+    "Q_cef_3_50_base": 20.0,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1417.5,
+    "Q_cef_3_50": 472.5,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0
+   },
+   "readings": {
+    "power-at-rest-of-a-heat-pump": "added"
+   },
+   "intermediate": {
+    "part_ch": 0.75
+   }
+  },
+  {
+   "id": "reader-f09",
+   "why": "heating only, gas (10) and electricity, no hot water demand",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3800,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 3,
+    "Q_cons_ap": 700,
+    "W_aux_pro_ap": 4,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 75,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2187,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0
+   },
+   "readings": {
+    "power-at-rest-of-a-heat-pump": "added"
+   },
+   "intermediate": {
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "reader-f10",
+   "why": "heating only, no demand: all on heating (note 2)",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 120,
+    "W_aux_pro_ap": 3,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 24,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 270,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0
+   },
+   "readings": {
+    "power-at-rest-of-a-heat-pump": "added"
+   },
+   "intermediate": {
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "reader-f11",
+   "why": "both uses, no demand: note 2 does not name Id_fousto 4; 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 120,
+    "W_aux_pro_ap": 3,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 24,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 270,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0
+   },
+   "readings": {
+    "power-at-rest-of-a-heat-pump": "added",
+    "tank-for-both-without-a-demand": "heating"
+   },
+   "intermediate": {
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "reader-f12",
+   "why": "both uses, no demand: note 2 does not name Id_fousto 4; 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 120,
+    "W_aux_pro_ap": 3,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 24,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 270,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0
+   },
+   "readings": {
+    "power-at-rest-of-a-heat-pump": "added"
+   },
+   "intermediate": {
+    "part_ch": 0
+   }
+  },
+  {
+   "id": "reader-f20",
+   "why": "same data; Q_req_ecs is not asked of this assembly",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 4500,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 900,
+    "W_aux_pro_ap": 5,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 80,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1890,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0
+   },
+   "readings": {
+    "power-at-rest-of-a-heat-pump": "added"
+   },
+   "intermediate": {
+    "part_ch": 1
+   }
+  },
+  {
+   "id": "reader-f16",
+   "why": "losses of two tanks and two heaters, three assemblies, inside the heated volume",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 3,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 14,
+    "phi_pertes_secondaire": 58.1,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 206.55,
+    "phi_vc_gnr_base": 255
+   },
+   "expect": {
+    "phi_vc_sto": 380.85,
+    "phi_vc_gnr": 297
+   }
+  },
+  {
+   "id": "reader-f17",
+   "why": "losses of two tanks and two heaters, three assemblies, outside the heated volume",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 3,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 14,
+    "phi_pertes_secondaire": 58.1,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 0.0,
+    "phi_vc_gnr_base": 255
+   },
+   "expect": {
+    "phi_vc_sto": 0,
+    "phi_vc_gnr": 297
+   }
+  },
+  {
+   "id": "second-tank-for-the-heating",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "second-tank-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 900,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1500,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "second-tank-for-both",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1125,
+    "Q_cef_3_50": 375,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.75,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "backup-inside",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 0,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 55,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "backup-inside-ignores-the-losses-of-another-tank",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 55,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "boiler-as-the-backup",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 700,
+    "W_aux_pro_ap": 20,
+    "phi_vc_ap": 35,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 690,
+    "Q_cef_3_50": 230,
+    "Q_cef_1_engen_ap": 525,
+    "Q_cef_3_engen_ap": 175,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 35
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.75,
+    "Q_elec_ap": 20,
+    "Q_autre_ap": 700
+   }
+  },
+  {
+   "id": "boiler-for-the-heating",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 700,
+    "W_aux_pro_ap": 20,
+    "phi_vc_ap": 35,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 920,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 700,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 35
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 20,
+    "Q_autre_ap": 700
+   }
+  },
+  {
+   "id": "boiler-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 700,
+    "W_aux_pro_ap": 20,
+    "phi_vc_ap": 35,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 900,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 920,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 700,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 35
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 20,
+    "Q_autre_ap": 700
+   }
+  },
+  {
+   "id": "heat-pump-as-the-backup",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 15,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1125,
+    "Q_cef_3_50": 375,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.75,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "hour-without-a-demand-in-a-buffer",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "hour-without-a-demand-in-a-tank-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 900,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1500,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "hour-without-a-demand-in-a-tank-for-both",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 900,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1500,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "backup-that-rests",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 675,
+    "Q_cef_3_50": 225,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.75,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "three-pairs-of-tanks",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 3,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 10,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2025,
+    "Q_cef_3_50": 675,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 175,
+    "phi_vc_gnr": 30
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.75,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "outside-the-heated-volume",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 0,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 0,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "second-tank-colder-than-the-room",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": -3,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 52,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "refused-no-tank",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 0,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-tank-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1.5,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-position-2",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 2,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": -1,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand-for-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": -1,
+    "Q_req_ECS": 1000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 675,
+    "Q_cef_3_50_base": 225,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hot-water-from-a-buffer",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 100,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-from-a-tank-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 100,
+    "Q_req_ECS": 2000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 900,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-backup-that-makes-energy",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": -1,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-auxiliaries-that-make-electricity",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": -1,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-backup-that-takes-heat-from-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": -1,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-main-heater-that-takes-heat-from-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-main-heater-that-makes-electricity-for-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": -1,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-main-heater-that-makes-electricity-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": -1,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-by-the-main-heater-of-a-tank-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2000,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 10,
+    "Q_cef_3_50_base": 900,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hot-water-by-the-main-heater-of-a-buffer",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3000,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 600,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 40,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 900,
+    "Q_cef_3_50_base": 10,
+    "phi_vc_sto_base": 55,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 1142,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 1697,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 31.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 521,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 165.4,
+    "phi_vc_gnr_base": 30
+   },
+   "expect": {
+    "Q_cef_1_50": 2218,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 165.4,
+    "phi_vc_gnr": 30
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 1697,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 3647,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 477,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 69.4,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 1188,
+    "phi_vc_sto_base": 160.2,
+    "phi_vc_gnr_base": 269
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1188,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 1908,
+    "phi_vc_sto": 160.2,
+    "phi_vc_gnr": 269
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 477
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 7475,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 107,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 131,
+    "phi_pertes_secondaire": 62.4,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 993,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 122,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1100,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 122,
+    "phi_vc_gnr": 131
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 107,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 1494,
+    "Q_req_ECS": 5847,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 2295,
+    "W_aux_pro_ap": 21,
+    "phi_vc_ap": 262,
+    "phi_pertes_secondaire": 26.7,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2838,
+    "Q_cef_3_50_base": 2614,
+    "phi_vc_sto_base": 152,
+    "phi_vc_gnr_base": 62
+   },
+   "expect": {
+    "Q_cef_1_50": 3305.065794850838,
+    "Q_cef_3_50": 4441.934205149162,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 178.7,
+    "phi_vc_gnr": 324
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.2035145075602779,
+    "Q_elec_ap": 2295,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 3645,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 54.2,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1620,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 84.8,
+    "phi_vc_gnr_base": 183
+   },
+   "expect": {
+    "Q_cef_1_50": 1620,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 14580,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 84.8,
+    "phi_vc_gnr": 183
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 3645
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 1932,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 75.6,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 486,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 2.8,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 486,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 2.8,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 7912,
+    "Q_req_ECS": 4738,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 774,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 4.6,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2188,
+    "Q_cef_3_50_base": 1025,
+    "phi_vc_sto_base": 147.5,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2672.101818181818,
+    "Q_cef_3_50": 1314.898181818182,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 147.5,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.6254545454545455,
+    "Q_elec_ap": 774,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 4535,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 3140,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 34.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1367,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 120.4,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 4507,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 120.4,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 3140,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 8978,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 277,
+    "W_aux_pro_ap": 7,
+    "phi_vc_ap": 51,
+    "phi_pertes_secondaire": 11,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 760,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 92.5,
+    "phi_vc_gnr_base": 40
+   },
+   "expect": {
+    "Q_cef_1_50": 767,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 277,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 92.5,
+    "phi_vc_gnr": 91
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 7,
+    "Q_autre_ap": 277
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2909,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 3406,
+    "W_aux_pro_ap": 9,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": -4,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 355,
+    "phi_vc_sto_base": 184.6,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 364,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 3406,
+    "phi_vc_sto": 184.6,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 9,
+    "Q_autre_ap": 3406
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 7063,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 233,
+    "phi_pertes_secondaire": 24,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 787,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 134.5,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 787,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 134.5,
+    "phi_vc_gnr": 932
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 4700,
+    "Q_req_ECS": 1427,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 79,
+    "phi_pertes_secondaire": 45.8,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 1124,
+    "Q_cef_3_50_base": 1755,
+    "phi_vc_sto_base": 67.9,
+    "phi_vc_gnr_base": 289
+   },
+   "expect": {
+    "Q_cef_1_50": 1124,
+    "Q_cef_3_50": 1755,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 67.9,
+    "phi_vc_gnr": 368
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.7670964582993308,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 931,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 225,
+    "phi_pertes_secondaire": 67.9,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 103,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 95.8,
+    "phi_vc_gnr_base": 11
+   },
+   "expect": {
+    "Q_cef_1_50": 103,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 163.7,
+    "phi_vc_gnr": 236
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 6197,
+    "Q_req_ECS": 654,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 7.1,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2236,
+    "Q_cef_3_50_base": 912,
+    "phi_vc_sto_base": 137.9,
+    "phi_vc_gnr_base": 253
+   },
+   "expect": {
+    "Q_cef_1_50": 2236,
+    "Q_cef_3_50": 912,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 137.9,
+    "phi_vc_gnr": 253
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.9045394832871114,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 4440,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 2972,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 107.6,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 1657,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 90.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 7601,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 305.3,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 2972,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 2760,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 109,
+    "W_aux_pro_ap": 12,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 26.4,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1105,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 179.7,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1541,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 179.7,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 109,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 2667,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 1710,
+    "W_aux_pro_ap": 46,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 31.9,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1781,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 196.3,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1965,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 6840,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 196.3,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 46,
+    "Q_autre_ap": 1710
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3634,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 115,
+    "phi_pertes_secondaire": 38.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1511,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": -3.3,
+    "phi_vc_gnr_base": 182
+   },
+   "expect": {
+    "Q_cef_1_50": 1511,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": -3.3,
+    "phi_vc_gnr": 642
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 5353,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 76.6,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 362,
+    "phi_vc_sto_base": 134.4,
+    "phi_vc_gnr_base": 269
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 362,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 440.8,
+    "phi_vc_gnr": 269
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 3763,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 1227,
+    "W_aux_pro_ap": 54,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 2.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2188,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 128.9,
+    "phi_vc_gnr_base": 89
+   },
+   "expect": {
+    "Q_cef_1_50": 2404,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 4908,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 128.9,
+    "phi_vc_gnr": 89
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 54,
+    "Q_autre_ap": 1227
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2322,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 1181,
+    "W_aux_pro_ap": 42,
+    "phi_vc_ap": 224,
+    "phi_pertes_secondaire": 84.2,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 175,
+    "Q_cef_3_50_base": 2562,
+    "phi_vc_sto_base": 49.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 175,
+    "Q_cef_3_50": 2604,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 1181,
+    "phi_vc_sto": 49.1,
+    "phi_vc_gnr": 224
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 42,
+    "Q_autre_ap": 1181
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 1502,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 2814,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 47.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 826,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 67.7,
+    "phi_vc_gnr_base": 119
+   },
+   "expect": {
+    "Q_cef_1_50": 3640,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 67.7,
+    "phi_vc_gnr": 119
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 2814,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 715,
+    "Q_req_ECS": 5460,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 587,
+    "W_aux_pro_ap": 6,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 93.6,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2626,
+    "Q_cef_3_50_base": 2722,
+    "phi_vc_sto_base": 147.6,
+    "phi_vc_gnr_base": 7
+   },
+   "expect": {
+    "Q_cef_1_50": 2761.936842105263,
+    "Q_cef_3_50": 3760.063157894737,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 334.8,
+    "phi_vc_gnr": 7
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.11578947368421053,
+    "Q_elec_ap": 587,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 3864,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 3598,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 30.4,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 1580,
+    "phi_vc_sto_base": 148.4,
+    "phi_vc_gnr_base": 112
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 5178,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 148.4,
+    "phi_vc_gnr": 112
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 3598,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 1426,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 11,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 113.1,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 795,
+    "Q_cef_3_50_base": 2627,
+    "phi_vc_sto_base": 0.4,
+    "phi_vc_gnr_base": 284
+   },
+   "expect": {
+    "Q_cef_1_50": 795,
+    "Q_cef_3_50": 2627,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 0.4,
+    "phi_vc_gnr": 284
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 6998,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": -3.9,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2567,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 3.9,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2567,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 3.9,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 5220,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 3204,
+    "W_aux_pro_ap": 23,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 55.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2722,
+    "Q_cef_3_50_base": 1250,
+    "phi_vc_sto_base": 65.7,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2722,
+    "Q_cef_3_50": 4454,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 65.7,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 3204,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 6704,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 1919,
+    "W_aux_pro_ap": 50,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 78.5,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2999,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 172,
+    "phi_vc_gnr_base": 144
+   },
+   "expect": {
+    "Q_cef_1_50": 3099,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 3838,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 172,
+    "phi_vc_gnr": 144
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 50,
+    "Q_autre_ap": 1919
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 8353,
+    "Q_req_ECS": 2738,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 55,
+    "phi_vc_ap": 225,
+    "phi_pertes_secondaire": 77.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1454,
+    "Q_cef_3_50_base": 2518,
+    "phi_vc_sto_base": 116.9,
+    "phi_vc_gnr_base": 10
+   },
+   "expect": {
+    "Q_cef_1_50": 1495.422324407177,
+    "Q_cef_3_50": 2531.577675592823,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 116.9,
+    "phi_vc_gnr": 235
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.7531331710395817,
+    "Q_elec_ap": 55,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 8628,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 74.1,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2703,
+    "Q_cef_3_50_base": 1369,
+    "phi_vc_sto_base": 174.2,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2703,
+    "Q_cef_3_50": 1369,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 174.2,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 1704,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 2337,
+    "W_aux_pro_ap": 8,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 110.6,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 855,
+    "phi_vc_sto_base": 74.9,
+    "phi_vc_gnr_base": 136
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 3192,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 74.9,
+    "phi_vc_gnr": 136
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 2337,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 4481,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 1652,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 297,
+    "phi_pertes_secondaire": 30.5,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 65,
+    "Q_cef_3_50_base": 2925,
+    "phi_vc_sto_base": 73.6,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 65,
+    "Q_cef_3_50": 9533,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 73.6,
+    "phi_vc_gnr": 1188
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 1652,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 7589,
+    "Q_req_ECS": 4069,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 2891,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 53.7,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2875,
+    "Q_cef_3_50_base": 521,
+    "phi_vc_sto_base": 167,
+    "phi_vc_gnr_base": 191
+   },
+   "expect": {
+    "Q_cef_1_50": 2875,
+    "Q_cef_3_50": 521,
+    "Q_cef_1_engen_ap": 7527.808886601475,
+    "Q_cef_3_engen_ap": 4036.1911133985245,
+    "phi_vc_sto": 167,
+    "phi_vc_gnr": 191
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.6509692914736661,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 2891
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 5203,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 2884,
+    "W_aux_pro_ap": 81,
+    "phi_vc_ap": 263,
+    "phi_pertes_secondaire": 75.1,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 1005,
+    "phi_vc_sto_base": 73.1,
+    "phi_vc_gnr_base": 73
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1167,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 5768,
+    "phi_vc_sto": 73.1,
+    "phi_vc_gnr": 599
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 81,
+    "Q_autre_ap": 2884
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 1340,
+    "W_aux_pro_ap": 50,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 49.3,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 1956,
+    "phi_vc_sto_base": 128.9,
+    "phi_vc_gnr_base": 256
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 2006,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 1340,
+    "phi_vc_sto": 178.2,
+    "phi_vc_gnr": 256
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 50,
+    "Q_autre_ap": 1340
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 314,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 133,
+    "phi_pertes_secondaire": 97.7,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1956,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 161,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1956,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 314,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 161,
+    "phi_vc_gnr": 133
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 314
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 1158,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 1912,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 81,
+    "phi_pertes_secondaire": 14.4,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 863,
+    "Q_cef_3_50_base": 2620,
+    "phi_vc_sto_base": 186.4,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 8511,
+    "Q_cef_3_50": 2620,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 244,
+    "phi_vc_gnr": 324
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 1,
+    "Q_elec_ap": 1912,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 75,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 21,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 658,
+    "phi_vc_sto_base": 174.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 658,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 258.1,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3012,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 1567,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 30.4,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2524,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 89.5,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 4091,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 119.9,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 1567,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 2599,
+    "Q_req_ECS": 4050,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 97,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 207,
+    "phi_pertes_secondaire": 96.2,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 931,
+    "Q_cef_3_50_base": 572,
+    "phi_vc_sto_base": 53.7,
+    "phi_vc_gnr_base": 228
+   },
+   "expect": {
+    "Q_cef_1_50": 931,
+    "Q_cef_3_50": 572,
+    "Q_cef_1_engen_ap": 75.83185441419762,
+    "Q_cef_3_engen_ap": 118.16814558580238,
+    "phi_vc_sto": 53.7,
+    "phi_vc_gnr": 642
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.390885847495864,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 97
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 8182,
+    "Q_req_ECS": 232,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 75,
+    "phi_pertes_secondaire": 59.7,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2472,
+    "Q_cef_3_50_base": 2933,
+    "phi_vc_sto_base": 5.2,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2472,
+    "Q_cef_3_50": 2933,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 64.9,
+    "phi_vc_gnr": 75
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.9724269075350606,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 5022,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 29.9,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2248,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 194.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2248,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 194.1,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 7561,
+    "Q_req_ECS": 3330,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 90.2,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2704,
+    "Q_cef_3_50_base": 2660,
+    "phi_vc_sto_base": 88.4,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2704,
+    "Q_cef_3_50": 2660,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 449.2,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.6942429528968873,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 254,
+    "phi_pertes_secondaire": 24.2,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 232,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 19.5,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 232,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 43.7,
+    "phi_vc_gnr": 254
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2213,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 42,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 501,
+    "phi_vc_sto_base": 7,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 501,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 7,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 68,
+    "Q_req_ECS": 838,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 255,
+    "phi_pertes_secondaire": 18,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 39,
+    "Q_cef_3_50_base": 1270,
+    "phi_vc_sto_base": 160.6,
+    "phi_vc_gnr_base": 46
+   },
+   "expect": {
+    "Q_cef_1_50": 39,
+    "Q_cef_3_50": 1270,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 160.6,
+    "phi_vc_gnr": 301
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.07505518763796909,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 6980,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 2796,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 96.2,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 680,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 59.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 11864,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 59.1,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 2796,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2819,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 3442,
+    "W_aux_pro_ap": 75,
+    "phi_vc_ap": 41,
+    "phi_pertes_secondaire": 31.1,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 1841,
+    "Q_cef_3_50_base": 622,
+    "phi_vc_sto_base": 77.4,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1841,
+    "Q_cef_3_50": 697,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 3442,
+    "phi_vc_sto": 77.4,
+    "phi_vc_gnr": 41
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 75,
+    "Q_autre_ap": 3442
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 2095,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 518,
+    "W_aux_pro_ap": 89,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 103.3,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 2980,
+    "Q_cef_3_50_base": 861,
+    "phi_vc_sto_base": -2.1,
+    "phi_vc_gnr_base": 48
+   },
+   "expect": {
+    "Q_cef_1_50": 2980,
+    "Q_cef_3_50": 1379,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": -2.1,
+    "phi_vc_gnr": 48
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 518,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 5738,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 2495,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 4.1,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2523,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 165,
+    "phi_vc_gnr_base": 241
+   },
+   "expect": {
+    "Q_cef_1_50": 7513,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 165,
+    "phi_vc_gnr": 241
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 2495,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 3545,
+    "Q_req_ECS": 5990,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 83.9,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 1047,
+    "Q_cef_3_50_base": 2061,
+    "phi_vc_sto_base": 36.2,
+    "phi_vc_gnr_base": 276
+   },
+   "expect": {
+    "Q_cef_1_50": 1047,
+    "Q_cef_3_50": 2061,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 36.2,
+    "phi_vc_gnr": 276
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.3717881489250131,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 4561,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 2247,
+    "W_aux_pro_ap": 26,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 80.9,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 2752,
+    "phi_vc_sto_base": -3,
+    "phi_vc_gnr_base": 279
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 2778,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 2247,
+    "phi_vc_sto": -3,
+    "phi_vc_gnr": 279
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 26,
+    "Q_autre_ap": 2247
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 5447,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 2223,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 94.5,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 1596,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 125.6,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 1596,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 8892,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 125.6,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 2223
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "other",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 4468,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 1936,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 112.1,
+    "Id_pos_gen": 0,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 1262,
+    "phi_vc_sto_base": 46.6,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 1262,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 7744,
+    "phi_vc_sto": 46.6,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 0,
+    "Q_autre_ap": 1936
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 4602,
+    "Q_req_ECS": 5700,
+    "Nb_assembl": 2,
+    "Q_cons_ap": 2017,
+    "W_aux_pro_ap": 23,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 24.9,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 1378,
+    "Q_cef_3_50_base": 280,
+    "phi_vc_sto_base": 89.8,
+    "phi_vc_gnr_base": 256
+   },
+   "expect": {
+    "Q_cef_1_50": 1398.5486313337217,
+    "Q_cef_3_50": 305.45136866627837,
+    "Q_cef_1_engen_ap": 1802.025626092021,
+    "Q_cef_3_engen_ap": 2231.974373907979,
+    "phi_vc_sto": 139.6,
+    "phi_vc_gnr": 256
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.4467093768200349,
+    "Q_elec_ap": 23,
+    "Q_autre_ap": 2017
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "heating",
+    "id_engen_ap": "other",
+    "Q_req_CH": 4709,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 3861,
+    "W_aux_pro_ap": 26,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 89.3,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2977,
+    "Q_cef_3_50_base": 0,
+    "phi_vc_sto_base": 89.8,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 3003,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 3861,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 89.8,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 26,
+    "Q_autre_ap": 3861
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "hot-water",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 0,
+    "Q_req_ECS": 1201,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 830,
+    "W_aux_pro_ap": 0,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 5.6,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 0,
+    "Q_cef_3_50_base": 1575,
+    "phi_vc_sto_base": 191.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_3_50": 2405,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 196.7,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0,
+    "Q_elec_ap": 830,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "id_fou_sto": "both",
+    "id_engen_ap": "electricity",
+    "Q_req_CH": 1760,
+    "Q_req_ECS": 4804,
+    "Nb_assembl": 4,
+    "Q_cons_ap": 3870,
+    "W_aux_pro_ap": 64,
+    "phi_vc_ap": 161,
+    "phi_pertes_secondaire": 28,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 479,
+    "Q_cef_3_50_base": 1671,
+    "phi_vc_sto_base": 53.8,
+    "phi_vc_gnr_base": 253
+   },
+   "expect": {
+    "Q_cef_1_50": 4629.639853747714,
+    "Q_cef_3_50": 13000.360146252286,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 165.8,
+    "phi_vc_gnr": 897
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 0.2681291895185862,
+    "Q_elec_ap": 3870,
+    "Q_autre_ap": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "id_fou_sto": "both",
+    "id_engen_ap": "other",
+    "Q_req_CH": 1930,
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "Q_cons_ap": 0,
+    "W_aux_pro_ap": 62,
+    "phi_vc_ap": 0,
+    "phi_pertes_secondaire": 74,
+    "Id_pos_gen": 1,
+    "Q_cef_1_50_base": 2000,
+    "Q_cef_3_50_base": 1978,
+    "phi_vc_sto_base": 119.1,
+    "phi_vc_gnr_base": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 2062,
+    "Q_cef_3_50": 1978,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 119.1,
+    "phi_vc_gnr": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 0,
+    "part_ch": 1,
+    "Q_elec_ap": 62,
+    "Q_autre_ap": 0
+   }
+  }
+ ]
+}

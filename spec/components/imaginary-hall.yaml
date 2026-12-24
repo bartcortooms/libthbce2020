@@ -13,6 +13,7 @@ source:
 summary: >
   Groups of rooms exchange air only through a hall. A zone without a hall of its own gets an imaginary one: airtight, without heat
   gains and without mass. Its air is the mixture of what the groups give to it in this hour. This component calculates the temperature and the humidity of that mixture.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone and per hour, but only if at least one group gives air to the hall and the zone has no real hall (a circulation group, p. 158).
   The order within an hour is that of p. 134: first zone-air-balance, then the heat balance of every group that gives air to the hall (q_m_hall < 0), then this component,
@@ -32,7 +33,7 @@ inputs:
   theta_i: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of this hour, theta_i_end of group-heat-balance. Not used for a group that takes air from the hall: give any number, such as that of the previous hour. See the reading temperature-of-the-giving-group' }
 
 state:
-  omega_i_fin: { unit: '1', per: group, from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour. See the reading humidity-of-the-giving-group', initial: Not stated in this sheet. See the reading first-hour of zone-air-balance. }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour. See the reading humidity-of-the-giving-group', initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance. } }
 
 equations:
   q_into_hall: { unit: kg/s, per: group, eq: 'the last item of §5.6.3.8', page: 159, is: 'max(0, -q_m_hall)', meaning: 'air that the group gives to the hall, Qmaj in Eq. (1). The name is ours' }
@@ -52,8 +53,12 @@ readings:
         says: That at the end of this hour.
       mean-of-this-hour:
         says: The mean over this hour. No formula changes. The caller then gives theta_i_mean of group-heat-balance.
+        effect: elsewhere
+        in: caller
       end-of-the-previous-hour:
         says: That at the end of the previous hour. No formula changes. The caller then gives theta_i_fin of zone-air-balance.
+        effect: elsewhere
+        in: caller
     chosen: end-of-this-hour
     because: >
       Page 134 calculates the giving groups first, takes the temperature that their heat balance has just given, and only then treats the hall and the receiving groups. With values of the previous hour this order would
@@ -62,6 +67,11 @@ readings:
       End or mean is not said for the giving group. The hall gets a final temperature (Table 20, p. 130), so we take the end. A mean would fit the heat of a whole hour better.
     in_2012: Page 147 has the same steps, and p. 146 the same sentence and equation. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: end-of-the-previous-hour
+      against: 'Air from other rooms brings its temperature to the hall between them. The table of data for the air flows (Table 21, p. 137) lists only the temperature at the end of the previous hour, and Figure 18 (p. 131) also starts from it.'
   humidity-of-the-giving-group:
     kind: wording
     question: Is the humidity of a group that gives air that of this hour or of the previous one?
@@ -71,6 +81,8 @@ readings:
         says: That at the end of the previous hour.
       this-hour:
         says: That at the end of this hour. No formula changes. The caller then gives the new value of each group that gives air.
+        effect: elsewhere
+        in: caller
     chosen: previous-hour
     because: >
       Page 159 gives this air the humidity with the mark fin, and Table 21 defines that as the value at the end of hour h − 1. Eq. 174 has the mark prev for the same air, and p. 548 says that the value of
@@ -78,6 +90,11 @@ readings:
       and that order is about temperatures. The temperature then belongs to another hour than the humidity.
     in_2012: Table 22, p. 173, the list on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
     status: Settled by Table 21, Eq. 174 and p. 548.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: this-hour
+      against: 'The equation for the mixed air (Eq. 1, p. 158) prints the humidity of the giving group with the present hour h. Page 134 also calculates the giving groups first.'
   mixed-now-or-an-hour-before:
     kind: contradiction
     question: Do the groups that take air get the mixture of this hour or that of the previous one?
@@ -87,6 +104,8 @@ readings:
         says: That of this hour, made of the flows of this hour.
       previous-hour:
         says: That of the previous hour. No formula changes. The caller keeps the two results for one hour before using them.
+        effect: elsewhere
+        in: caller
     chosen: this-hour
     because: >
       Page 134 treats the hall before the groups that take air from it, because its temperature and humidity are needed to go on. Eq. (1) has the hour h on both sides. Against it, Eq. 174 gives the humidity of the hall
@@ -119,6 +138,7 @@ readings:
         says: It has none. Do not run this component in that hour.
       previous-value:
         says: It keeps that of the previous hour. Not calculated here.
+        effect: not-calculated
     chosen: no-value
     because: The formula is then 0/0. The flows to and from the hall add up to 0 (Eqs. 167 and 168), so no group takes air from it either, apart from the trace that a solved balance leaves, and nothing needs the value. The imaginary hall has no mass that could remember one.
     in_2012: Eq. 169, p. 146, is the same.

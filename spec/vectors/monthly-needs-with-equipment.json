@@ -1,0 +1,3888 @@
+{
+ "component": "monthly-needs-with-equipment",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-a01a-g1-year",
+   "origin": "independent-reading",
+   "why": "Needs of group g1: Eqs. 2418 to 2420 and 2427 to 2429. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2700,
+     1400,
+     610,
+     0,
+     540,
+     0,
+     0,
+     0,
+     -900,
+     -820,
+     410,
+     390,
+     0,
+     520,
+     300
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.065625,
+    "O_B_Fr": 0.0215,
+    "O_B_Ecs": 0.02025
+   }
+  },
+  {
+   "id": "reader-a01a-g2-year",
+   "origin": "independent-reading",
+   "why": "Needs of group g2: Eqs. 2418 to 2420 and 2427 to 2429. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 120,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     1800,
+     1550,
+     580,
+     0,
+     480,
+     0,
+     0,
+     -115,
+     -700,
+     -640,
+     380,
+     290,
+     250,
+     470,
+     170
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.03675,
+    "O_B_Fr": 0.012125,
+    "O_B_Ecs": 0.013
+   }
+  },
+  {
+   "id": "reader-a01a-g3-year",
+   "origin": "independent-reading",
+   "why": "Needs of group g3: Eqs. 2418 to 2420 and 2427 to 2429. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 150,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2300,
+     2050,
+     630,
+     0,
+     500,
+     0,
+     -180,
+     -660,
+     -2400,
+     -1100,
+     70,
+     95,
+     60,
+     50,
+     33
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0365333333333333,
+    "O_B_Fr": 0.0289333333333333,
+    "O_B_Ecs": 0.00205333333333333
+   }
+  },
+  {
+   "id": "reader-a01a-g2-month-1",
+   "origin": "independent-reading",
+   "why": "Needs of group g2 in one month. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 120,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     1800,
+     1550,
+     580,
+     0,
+     0,
+     -115,
+     380,
+     290,
+     250
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.03275,
+    "O_B_Fr": 0.000958333333333333,
+    "O_B_Ecs": 0.00766666666666667
+   }
+  },
+  {
+   "id": "reader-a01a-z1-year",
+   "origin": "independent-reading",
+   "why": "Needs of a zone, from its groups: Eqs. 2438 to 2440 and 2459 to 2461. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 200,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2700,
+     1400,
+     610,
+     0,
+     540,
+     0,
+     0,
+     0,
+     -900,
+     -820,
+     410,
+     390,
+     0,
+     520,
+     300,
+     1800,
+     1550,
+     580,
+     0,
+     480,
+     0,
+     0,
+     -115,
+     -700,
+     -640,
+     380,
+     290,
+     250,
+     470,
+     170
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0483,
+    "O_B_Fr": 0.015875,
+    "O_B_Ecs": 0.0159
+   }
+  },
+  {
+   "id": "reader-a01a-building-month-2",
+   "origin": "independent-reading",
+   "why": "Needs of the building in one month: Eqs. 2470 to 2472. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 350,
+    "poste": [
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     0,
+     540,
+     -900,
+     -820,
+     520,
+     300,
+     0,
+     480,
+     -700,
+     -640,
+     470,
+     170,
+     0,
+     500,
+     -2400,
+     -1100,
+     50,
+     33
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.00434285714285714,
+    "O_B_Fr": 0.0187428571428571,
+    "O_B_Ecs": 0.00440857142857143
+   }
+  },
+  {
+   "id": "reader-a01a-building-year",
+   "origin": "independent-reading",
+   "why": "Needs of the building. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 350,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2700,
+     1400,
+     610,
+     0,
+     540,
+     0,
+     0,
+     0,
+     -900,
+     -820,
+     410,
+     390,
+     0,
+     520,
+     300,
+     1800,
+     1550,
+     580,
+     0,
+     480,
+     0,
+     0,
+     -115,
+     -700,
+     -640,
+     380,
+     290,
+     250,
+     470,
+     170,
+     2300,
+     2050,
+     630,
+     0,
+     500,
+     0,
+     -180,
+     -660,
+     -2400,
+     -1100,
+     70,
+     95,
+     60,
+     50,
+     33
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0432571428571429,
+    "O_B_Fr": 0.0214714285714286,
+    "O_B_Ecs": 0.00996571428571429
+   }
+  },
+  {
+   "id": "reader-a12a-z2",
+   "origin": "independent-reading",
+   "why": "A group without area keeps its needs in the zone. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 150,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2300,
+     2050,
+     630,
+     0,
+     500,
+     0,
+     -180,
+     -660,
+     -2400,
+     -1100,
+     70,
+     95,
+     60,
+     50,
+     33,
+     300,
+     240,
+     0,
+     0,
+     60,
+     0,
+     0,
+     0,
+     -90,
+     -30,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0405333333333333,
+    "O_B_Fr": 0.0297333333333333,
+    "O_B_Ecs": 0.00205333333333333
+   }
+  },
+  {
+   "id": "reader-a16-building",
+   "origin": "independent-reading",
+   "why": "Cold given as a negative number and added as it comes",
+   "given": {
+    "SREF": 350,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2700,
+     1400,
+     610,
+     0,
+     540,
+     0,
+     0,
+     0,
+     -900,
+     -820,
+     410,
+     390,
+     0,
+     520,
+     300,
+     1800,
+     1550,
+     580,
+     0,
+     480,
+     0,
+     0,
+     -115,
+     -700,
+     -640,
+     380,
+     290,
+     250,
+     470,
+     170,
+     2300,
+     2050,
+     630,
+     0,
+     500,
+     0,
+     -180,
+     -660,
+     -2400,
+     -1100,
+     70,
+     95,
+     60,
+     50,
+     33
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0432571428571429,
+    "O_B_Fr": -0.0214714285714286,
+    "O_B_Ecs": 0.00996571428571429
+   },
+   "readings": {
+    "sign-of-the-cooling-need": "as-printed"
+   }
+  },
+  {
+   "id": "reader-a01b-building",
+   "origin": "independent-reading",
+   "why": "The formulas without the factor 1000. The reader gives cold as a positive size, so the sign of this input is changed",
+   "given": {
+    "SREF": 350,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     2700,
+     1400,
+     610,
+     0,
+     540,
+     0,
+     0,
+     0,
+     -900,
+     -820,
+     410,
+     390,
+     0,
+     520,
+     300,
+     1800,
+     1550,
+     580,
+     0,
+     480,
+     0,
+     0,
+     -115,
+     -700,
+     -640,
+     380,
+     290,
+     250,
+     470,
+     170,
+     2300,
+     2050,
+     630,
+     0,
+     500,
+     0,
+     -180,
+     -660,
+     -2400,
+     -1100,
+     70,
+     95,
+     60,
+     50,
+     33
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 43.2571428571429,
+    "O_B_Fr": 21.4714285714286,
+    "O_B_Ecs": 9.96571428571429
+   },
+   "readings": {
+    "watt-hours-or-kilowatt-hours": "as-printed"
+   }
+  },
+  {
+   "id": "january",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     900000,
+     140000,
+     250000
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 11.5,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 1.4
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     900000,
+     140000,
+     250000
+    ]
+   }
+  },
+  {
+   "id": "july",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     -300000,
+     120000,
+     -45000
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 3.45,
+    "O_B_Ecs": 1.2
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     300000,
+     120000,
+     45000
+    ]
+   }
+  },
+  {
+   "id": "all-three",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     100000,
+     -200000,
+     400000
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 1.25,
+    "O_B_Fr": 2.5,
+    "O_B_Ecs": 5
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     100000,
+     200000,
+     400000
+    ]
+   }
+  },
+  {
+   "id": "nothing",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "refused-cooling-need-as-a-positive-number",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "fr"
+    ],
+    "Q_req": [
+     1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heating-need",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch"
+    ],
+    "Q_req": [
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hot-water-need",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs"
+    ],
+    "Q_req": [
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 0,
+    "poste": [
+     "ch"
+    ],
+    "Q_req": [
+     1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     3227,
+     -5846,
+     1441,
+     -6196
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0012908,
+    "O_B_Fr": 0.0048168,
+    "O_B_Ecs": 0.0005764
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3227,
+     5846,
+     1441,
+     6196
+    ]
+   }
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "fr"
+    ],
+    "Q_req": [
+     -1789
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.03578,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     1789
+    ]
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "ecs",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     2255,
+     -1892,
+     3465,
+     -144,
+     1482,
+     -1472,
+     -3239,
+     -2678,
+     7876,
+     3959
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.09679,
+    "O_B_Fr": 0.09425,
+    "O_B_Ecs": 0.09358
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2255,
+     1892,
+     3465,
+     144,
+     1482,
+     1472,
+     3239,
+     2678,
+     7876,
+     3959
+    ]
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     3432,
+     1450,
+     159,
+     307,
+     3066,
+     -2928,
+     8620,
+     -993
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0038375,
+    "O_B_Fr": 0.0490125,
+    "O_B_Ecs": 0.2090875
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3432,
+     1450,
+     159,
+     307,
+     3066,
+     2928,
+     8620,
+     993
+    ]
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     2424,
+     6442,
+     6190,
+     7650,
+     -2702,
+     5725,
+     -7645
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.12011636363636363,
+    "O_B_Fr": 0.07525090909090909,
+    "O_B_Ecs": 0.08665454545454546
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2424,
+     6442,
+     6190,
+     7650,
+     2702,
+     5725,
+     7645
+    ]
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     8780,
+     -4737,
+     -3767,
+     2181,
+     7986,
+     5620,
+     8913,
+     5809
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.09898181818181818,
+    "O_B_Fr": 0.06184727272727273,
+    "O_B_Ecs": 0.18675636363636364
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8780,
+     4737,
+     3767,
+     2181,
+     7986,
+     5620,
+     8913,
+     5809
+    ]
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "Q_req": [
+     -2696,
+     -8589,
+     8816,
+     20,
+     -6633,
+     292,
+     6726,
+     3170,
+     -1112,
+     -6394
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.02517818181818182,
+    "O_B_Fr": 0.1849018181818182,
+    "O_B_Ecs": 0.11317818181818182
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2696,
+     8589,
+     8816,
+     20,
+     6633,
+     292,
+     6726,
+     3170,
+     1112,
+     6394
+    ]
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "fr",
+     "fr",
+     "ch",
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     -5977,
+     -4258,
+     5120,
+     1831,
+     2643,
+     -7355
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.13902,
+    "O_B_Fr": 0.3518,
+    "O_B_Ecs": 0.05286
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5977,
+     4258,
+     5120,
+     1831,
+     2643,
+     7355
+    ]
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "fr"
+    ],
+    "Q_req": [
+     -3157
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.06314,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3157
+    ]
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "fr"
+    ],
+    "Q_req": [
+     5720,
+     -5118,
+     2340,
+     -5988,
+     4487,
+     -234,
+     -1622
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.12962,
+    "O_B_Ecs": 0.12547
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5720,
+     5118,
+     2340,
+     5988,
+     4487,
+     234,
+     1622
+    ]
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     7672,
+     -7553,
+     -13,
+     3014,
+     4887,
+     6037,
+     8117,
+     4607,
+     7385
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.3645,
+    "O_B_Fr": 0.094575,
+    "O_B_Ecs": 0.1569875
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7672,
+     7553,
+     13,
+     3014,
+     4887,
+     6037,
+     8117,
+     4607,
+     7385
+    ]
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "fr"
+    ],
+    "Q_req": [
+     -5816
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.04229818181818182,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5816
+    ]
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     3989,
+     5678,
+     -2033
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.03989,
+    "O_B_Fr": 0.02033,
+    "O_B_Ecs": 0.05678
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3989,
+     5678,
+     2033
+    ]
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr",
+     "ch",
+     "ecs"
+    ],
+    "Q_req": [
+     7586,
+     306,
+     -7861,
+     3667,
+     5604,
+     2368,
+     -2759,
+     3310,
+     7425
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.33,
+    "O_B_Fr": 0.2124,
+    "O_B_Ecs": 0.27532
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7586,
+     306,
+     7861,
+     3667,
+     5604,
+     2368,
+     2759,
+     3310,
+     7425
+    ]
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     6901,
+     5530,
+     6524
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.13802,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.24108
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6901,
+     5530,
+     6524
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     -3904,
+     -3495,
+     -3262,
+     -2594,
+     -4462,
+     5891,
+     2233,
+     65,
+     2020,
+     832
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1127625,
+    "O_B_Fr": 0.2214625,
+    "O_B_Ecs": 0.02525
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3904,
+     3495,
+     3262,
+     2594,
+     4462,
+     5891,
+     2233,
+     65,
+     2020,
+     832
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "fr",
+     "ecs",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "Q_req": [
+     7064,
+     -7976,
+     6288,
+     4483,
+     -2768,
+     -386
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.23094,
+    "O_B_Fr": 0.2226,
+    "O_B_Ecs": 0.12576
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7064,
+     7976,
+     6288,
+     4483,
+     2768,
+     386
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "fr"
+    ],
+    "Q_req": [
+     1106,
+     -8167,
+     1377,
+     2461,
+     1843,
+     7063,
+     2004,
+     4556,
+     6254,
+     -8919
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.09152,
+    "O_B_Fr": 0.12426181818181818,
+    "O_B_Ecs": 0.1024
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     1106,
+     8167,
+     1377,
+     2461,
+     1843,
+     7063,
+     2004,
+     4556,
+     6254,
+     8919
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "ch",
+     "ecs"
+    ],
+    "Q_req": [
+     2258,
+     -3936,
+     8228,
+     2730,
+     -2883,
+     6864,
+     -2504,
+     5826,
+     4666
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.18840727272727273,
+    "O_B_Fr": 0.06780363636363636,
+    "O_B_Ecs": 0.03393454545454545
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2258,
+     3936,
+     8228,
+     2730,
+     2883,
+     6864,
+     2504,
+     5826,
+     4666
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr",
+     "fr"
+    ],
+    "Q_req": [
+     8274,
+     6744,
+     2769,
+     6699,
+     -1390,
+     4197,
+     5590,
+     8064,
+     -2780,
+     -6987
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.17808,
+    "O_B_Fr": 0.08114181818181818,
+    "O_B_Ecs": 0.12982545454545455
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8274,
+     6744,
+     2769,
+     6699,
+     1390,
+     4197,
+     5590,
+     8064,
+     2780,
+     6987
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     7403,
+     -8707,
+     6497,
+     8823,
+     3066,
+     1283
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0108288,
+    "O_B_Fr": 0.0034828,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7403,
+     8707,
+     6497,
+     8823,
+     3066,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch"
+    ],
+    "Q_req": [
+     5034
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0020136,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5034
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     5013,
+     8430,
+     50,
+     8542,
+     -4614,
+     3895,
+     7074,
+     8381,
+     6020
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.24524,
+    "O_B_Fr": 0.04614,
+    "O_B_Ecs": 0.22881
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5013,
+     8430,
+     50,
+     8542,
+     4614,
+     3895,
+     7074,
+     8381,
+     6020
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Q_req": [
+     3466,
+     2758,
+     64,
+     -1809,
+     3516,
+     5406,
+     3654,
+     6613,
+     6354
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0040516,
+    "O_B_Fr": 0.0007236,
+    "O_B_Ecs": 0.0086808
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3466,
+     2758,
+     64,
+     1809,
+     3516,
+     5406,
+     3654,
+     6613,
+     6354
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr"
+    ],
+    "Q_req": [
+     -1209
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.0151125,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     1209
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "fr",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     5659,
+     -3838,
+     1694,
+     8650,
+     5839,
+     4615,
+     8736
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.106,
+    "O_B_Fr": 0.027912727272727273,
+    "O_B_Ecs": 0.14994909090909092
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5659,
+     3838,
+     1694,
+     8650,
+     5839,
+     4615,
+     8736
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     3989,
+     1435,
+     7720,
+     5485
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.34388,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.0287
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3989,
+     1435,
+     7720,
+     5485
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     5867,
+     8459,
+     -7737,
+     6341
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.12682,
+    "O_B_Fr": 0.15474,
+    "O_B_Ecs": 0.28652
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5867,
+     8459,
+     7737,
+     6341
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "fr",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     -6649,
+     1139,
+     5590,
+     3938,
+     -5384,
+     400,
+     2153,
+     -8623
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.08048727272727273,
+    "O_B_Fr": 0.15022545454545455,
+    "O_B_Ecs": 0.015658181818181818
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6649,
+     1139,
+     5590,
+     3938,
+     5384,
+     400,
+     2153,
+     8623
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "fr",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     -4199,
+     1041,
+     742,
+     3614,
+     4939,
+     3614,
+     2214
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.17106,
+    "O_B_Fr": 0.08398,
+    "O_B_Ecs": 0.15222
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     4199,
+     1041,
+     742,
+     3614,
+     4939,
+     3614,
+     2214
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     8966,
+     5515,
+     1814,
+     714
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0778625,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.13475
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8966,
+     5515,
+     1814,
+     714
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     1461,
+     7857,
+     -7329,
+     2293,
+     -3427,
+     6894
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.13788,
+    "O_B_Fr": 0.21512,
+    "O_B_Ecs": 0.23222
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     1461,
+     7857,
+     7329,
+     2293,
+     3427,
+     6894
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr",
+     "ch",
+     "fr",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Q_req": [
+     -2470,
+     834,
+     -305,
+     1510,
+     5157,
+     7465
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0748875,
+    "O_B_Fr": 0.0346875,
+    "O_B_Ecs": 0.1121875
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2470,
+     834,
+     305,
+     1510,
+     5157,
+     7465
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     6091,
+     4888,
+     2324,
+     6884,
+     2798,
+     2149,
+     -6813,
+     6808
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.07152727272727273,
+    "O_B_Fr": 0.04954909090909091,
+    "O_B_Ecs": 0.16077818181818182
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6091,
+     4888,
+     2324,
+     6884,
+     2798,
+     2149,
+     6813,
+     6808
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs"
+    ],
+    "Q_req": [
+     3086
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.038575
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3086
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     628,
+     4220,
+     -7450,
+     -5175,
+     4154,
+     -1931,
+     5322,
+     8845
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.00785,
+    "O_B_Fr": 0.18195,
+    "O_B_Ecs": 0.2817625
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     628,
+     4220,
+     7450,
+     5175,
+     4154,
+     1931,
+     5322,
+     8845
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr",
+     "ch",
+     "ecs",
+     "fr",
+     "ch",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     -6070,
+     4356,
+     772,
+     -8184,
+     4695,
+     -3017,
+     7010,
+     -3653
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1131375,
+    "O_B_Fr": 0.26155,
+    "O_B_Ecs": 0.097275
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6070,
+     4356,
+     772,
+     8184,
+     4695,
+     3017,
+     7010,
+     3653
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     7491,
+     -3069,
+     473,
+     7127,
+     7894,
+     4096,
+     -3725,
+     4954,
+     -7508,
+     3318
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.4597,
+    "O_B_Fr": 0.28604,
+    "O_B_Ecs": 0.24736
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7491,
+     3069,
+     473,
+     7127,
+     7894,
+     4096,
+     3725,
+     4954,
+     7508,
+     3318
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     5184,
+     2668,
+     866
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.075625,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.03335
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5184,
+     2668,
+     866
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     -4260,
+     3767
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0470875,
+    "O_B_Fr": 0.05325,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     4260,
+     3767
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "fr"
+    ],
+    "Q_req": [
+     1053,
+     -2725
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0131625,
+    "O_B_Fr": 0.0340625,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     1053,
+     2725
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     7866,
+     4472,
+     -7204,
+     -7413,
+     6740,
+     4447
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.10630545454545455,
+    "O_B_Ecs": 0.1710909090909091
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7866,
+     4472,
+     7204,
+     7413,
+     6740,
+     4447
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "fr",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     -6414,
+     -3864,
+     1094,
+     4685
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.0041112,
+    "O_B_Ecs": 0.0023116
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6414,
+     3864,
+     1094,
+     4685
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "fr",
+     "ch",
+     "ecs",
+     "fr",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     -7042,
+     5775,
+     6035,
+     -443,
+     3716,
+     2932,
+     -954,
+     -2127,
+     7455
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0079512,
+    "O_B_Fr": 0.0042264,
+    "O_B_Ecs": 0.002414
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7042,
+     5775,
+     6035,
+     443,
+     3716,
+     2932,
+     954,
+     2127,
+     7455
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     -3929,
+     -1686,
+     5625,
+     1684,
+     -3481,
+     134
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 5.36e-05,
+    "O_B_Fr": 0.0036384,
+    "O_B_Ecs": 0.0029236
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3929,
+     1686,
+     5625,
+     1684,
+     3481,
+     134
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     3977,
+     4915,
+     8710
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1703125,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.0497125
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3977,
+     4915,
+     8710
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     2790,
+     4718,
+     6375
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.09165,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.04718
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2790,
+     4718,
+     6375
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "fr",
+     "ch",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     -5751,
+     8613,
+     -1553,
+     6830,
+     1815,
+     2051,
+     2273,
+     8371
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.56276,
+    "O_B_Fr": 0.14608,
+    "O_B_Ecs": 0.0363
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5751,
+     8613,
+     1553,
+     6830,
+     1815,
+     2051,
+     2273,
+     8371
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     889,
+     -5101,
+     7204,
+     -7108,
+     255,
+     -4627
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0032372,
+    "O_B_Fr": 0.0067344,
+    "O_B_Ecs": 0.000102
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     889,
+     5101,
+     7204,
+     7108,
+     255,
+     4627
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     8659,
+     7265
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.15924,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8659,
+     7265
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     1296,
+     6604,
+     7634,
+     7988
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.31776,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.15268
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     1296,
+     6604,
+     7634,
+     7988
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     -6147,
+     -2204,
+     4553,
+     2189,
+     -7239,
+     1913
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.03311272727272727,
+    "O_B_Fr": 0.11338181818181818,
+    "O_B_Ecs": 0.02983272727272727
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6147,
+     2204,
+     4553,
+     2189,
+     7239,
+     1913
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "fr",
+     "fr",
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     -8168,
+     -289,
+     1994,
+     -8534,
+     5297,
+     5824,
+     3086
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0064804,
+    "O_B_Fr": 0.0067964,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8168,
+     289,
+     1994,
+     8534,
+     5297,
+     5824,
+     3086
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "fr",
+     "ch",
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     -6037,
+     7091,
+     2258,
+     -3592,
+     7863,
+     -4943,
+     4219
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0085724,
+    "O_B_Fr": 0.0058288,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6037,
+     7091,
+     2258,
+     3592,
+     7863,
+     4943,
+     4219
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     5417,
+     303,
+     7826,
+     801,
+     4617
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1292125,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.1078375
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5417,
+     303,
+     7826,
+     801,
+     4617
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     2732,
+     7179,
+     6620
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.27598,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.05464
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2732,
+     7179,
+     6620
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     -4842,
+     3607,
+     8406,
+     -2408,
+     5995,
+     -3087,
+     -4209,
+     921,
+     6455,
+     1837
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.2538125,
+    "O_B_Fr": 0.181825,
+    "O_B_Ecs": 0.08645
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     4842,
+     3607,
+     8406,
+     2408,
+     5995,
+     3087,
+     4209,
+     921,
+     6455,
+     1837
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     8255,
+     2204,
+     4948,
+     3331,
+     5402,
+     -7754,
+     5309
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1034875,
+    "O_B_Fr": 0.096925,
+    "O_B_Ecs": 0.264625
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8255,
+     2204,
+     4948,
+     3331,
+     5402,
+     7754,
+     5309
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     8148,
+     7556
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.05495272727272727,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.05925818181818182
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8148,
+     7556
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "ch",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Q_req": [
+     2414,
+     5690,
+     -7944,
+     3535,
+     -8429,
+     2968,
+     6370,
+     6865,
+     8532
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0082368,
+    "O_B_Fr": 0.0065492,
+    "O_B_Ecs": 0.0063128
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     2414,
+     5690,
+     7944,
+     3535,
+     8429,
+     2968,
+     6370,
+     6865,
+     8532
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     5695,
+     8702,
+     5128,
+     -5685,
+     -4837,
+     8850,
+     6429,
+     -7399
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1139,
+    "O_B_Fr": 0.35842,
+    "O_B_Ecs": 0.58218
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5695,
+     8702,
+     5128,
+     5685,
+     4837,
+     8850,
+     6429,
+     7399
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     3381,
+     600,
+     2551,
+     3309,
+     2869,
+     -8173,
+     2012,
+     -26,
+     4741
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0075,
+    "O_B_Fr": 0.1024875,
+    "O_B_Ecs": 0.2357875
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     3381,
+     600,
+     2551,
+     3309,
+     2869,
+     8173,
+     2012,
+     26,
+     4741
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "fr"
+    ],
+    "Q_req": [
+     5685,
+     -7730
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0710625,
+    "O_B_Fr": 0.096625,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     5685,
+     7730
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs"
+    ],
+    "Q_req": [
+     6600
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.132
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6600
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "fr",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     6941,
+     6213,
+     8386,
+     -3356,
+     6908,
+     6003
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.23905,
+    "O_B_Fr": 0.04195,
+    "O_B_Ecs": 0.1915875
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6941,
+     6213,
+     8386,
+     3356,
+     6908,
+     6003
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "ch"
+    ],
+    "Q_req": [
+     112,
+     5221,
+     2986,
+     -2878,
+     111,
+     -2163,
+     8694
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.08575272727272727,
+    "O_B_Fr": 0.036661818181818184,
+    "O_B_Ecs": 0.03878545454545455
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     112,
+     5221,
+     2986,
+     2878,
+     111,
+     2163,
+     8694
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "fr",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "Q_req": [
+     8485,
+     -6948,
+     -2448,
+     7765,
+     -1668
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.1060625,
+    "O_B_Fr": 0.1383,
+    "O_B_Ecs": 0.0970625
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8485,
+     6948,
+     2448,
+     7765,
+     1668
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     302,
+     2475,
+     5948,
+     4958,
+     8734,
+     6364
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.47646,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.09916
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     302,
+     2475,
+     5948,
+     4958,
+     8734,
+     6364
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Q_req": [
+     8491,
+     209,
+     3685,
+     45,
+     511,
+     6276
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0550625,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.18515
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8491,
+     209,
+     3685,
+     45,
+     511,
+     6276
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Q_req": [
+     8418,
+     -2412,
+     -970,
+     3474,
+     2530,
+     428,
+     7657
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0772,
+    "O_B_Fr": 0.024596363636363635,
+    "O_B_Ecs": 0.08648727272727273
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8418,
+     2412,
+     970,
+     3474,
+     2530,
+     428,
+     7657
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "fr",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     6442,
+     -872,
+     5069,
+     8833,
+     8035,
+     7983,
+     836,
+     7182
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0055608,
+    "O_B_Fr": 0.0003488,
+    "O_B_Ecs": 0.0121912
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     6442,
+     872,
+     5069,
+     8833,
+     8035,
+     7983,
+     836,
+     7182
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "fr",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr",
+     "ch",
+     "fr",
+     "ch",
+     "fr"
+    ],
+    "Q_req": [
+     -4080,
+     3086,
+     775,
+     4176,
+     8618,
+     -4064,
+     1854,
+     -3977,
+     5844,
+     -5259
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.08635636363636363,
+    "O_B_Fr": 0.1264,
+    "O_B_Ecs": 0.09075636363636364
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     4080,
+     3086,
+     775,
+     4176,
+     8618,
+     4064,
+     1854,
+     3977,
+     5844,
+     5259
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [],
+    "Q_req": []
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": []
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Q_req": [
+     7473,
+     8103,
+     904,
+     8795,
+     5961
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0.0033508,
+    "O_B_Fr": 0,
+    "O_B_Ecs": 0.0091436
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     7473,
+     8103,
+     904,
+     8795,
+     5961
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "fr",
+     "fr",
+     "ecs"
+    ],
+    "Q_req": [
+     -8053,
+     -2594,
+     4904
+    ]
+   },
+   "expect": {
+    "O_B_Ch": 0,
+    "O_B_Fr": 0.1330875,
+    "O_B_Ecs": 0.0613
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin": [
+     8053,
+     2594,
+     4904
+    ]
+   }
+  }
+ ]
+}

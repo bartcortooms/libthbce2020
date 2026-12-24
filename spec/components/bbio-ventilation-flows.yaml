@@ -1,6 +1,6 @@
 id: bbio-ventilation-flows
 title: Volume of air that ventilation moves in the Bbio calculation
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   The Bbio gives every building the same imaginary ventilation system, so its flows are conventional too. A home gets the flows that hygiene
   rules ask for: one weekly mean of the normal and the high flow, in every hour. Any other building gets a flow per
   square metre that depends on its use, and another flow in hours without people.
+how_often: { is: hour, because: 'Ours. The flows of buildings other than homes follow the hours of use. For a home, once is enough' }
 how_to_use: >
   Run it once per group, and per hour if the use is not a home. Pass q_spec_souffle and q_spec_repris to bbio-ventilation. For a home, the normal and high flows
   come from outside this text, and the rules do not settle the normal flow: see the reading flows-of-a-home. If one system serves several dwellings or groups, give each group its own part: see the reading
@@ -31,8 +32,9 @@ constants:
 
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 collective housing, 3 offices and so on. Table 56-1 has the same numbers' }
-  SREF_gr: { unit: m**2, from: monthly-needs-of-a-group, meaning: 'reference area of the group (Table 56, p. 327). Not used for a home' }
+  SREF_gr: { unit: m**2, from: reference-area, collect: { own: group }, meaning: 'reference area of the group (Table 56, p. 327). Not used for a home' }
   I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour when the zone counts as occupied for ventilation, otherwise 0 (p. 331). Not used for a home. See the reading partly-occupied' }
+  Dugd_projet: { unit: h, meaning: 'hours per week at the high flow for the installed devices, by the second Table 57 (p. 336) and note 3 (p. 337). Only two options of the reading hours-at-the-high-flow use it. Otherwise give 14' }
   q_spec_rep_conv_pointe: { unit: m**3/h, meaning: 'high flow drawn out of the group, homes only, not negative (Table 56, p. 327). Other uses ignore it: give 0' }
   q_spec_rep_conv_base: { unit: m**3/h, meaning: 'normal flow drawn out, likewise' }
   q_spec_souffle_conv_pointe: { unit: m**3/h, meaning: 'high flow blown into the group, likewise' }
@@ -63,12 +65,13 @@ equations:
   q_souffle_max: { unit: m**3/h, eq: '388 for homes, 402 for other uses', page: '332, 334', is: q_spec_souffle_conv_pointe if home == 1 else q_max_use, meaning: highest flow blown in }
   q_rep_min: { unit: m**3/h, eq: '389 for homes, 405 for other uses', page: '332, 334', is: -q_spec_rep_conv_base if home == 1 else -q_min_use, meaning: lowest flow drawn out }
   q_souffle_min: { unit: m**3/h, eq: '390 for homes, 408 for other uses', page: '332, 334', is: q_spec_souffle_conv_base if home == 1 else q_min_use, meaning: lowest flow blown in }
+  heures: { unit: h, basis: 'Dugd, note 1 on p. 337. The name is ours', is: Dugd, meaning: 'hours per week at the high flow. See the reading hours-at-the-high-flow' }
   q_rep_regul:
     unit: m**3/h
     eq: 403 for homes, 400 and 402 for other uses
     page: 336
     is: >
-      Crdbnr * ((q_rep_max * Dugd + q_rep_min * (h_week - Dugd)) / h_week) if home == 1
+      Crdbnr * ((q_rep_max * heures + q_rep_min * (h_week - heures)) / h_week) if home == 1
       else Crdbnr * q_rep_max if occupied == 1 else Crdbnr * q_rep_min
     meaning: flow drawn out in this hour. See the reading formulas-for-homes
   q_souffle_regul:
@@ -76,7 +79,7 @@ equations:
     eq: 403 for homes, 401 and 402 for other uses
     page: 336
     is: >
-      Crdbnr * ((q_souffle_max * Dugd + q_souffle_min * (h_week - Dugd)) / h_week) if home == 1
+      Crdbnr * ((q_souffle_max * heures + q_souffle_min * (h_week - heures)) / h_week) if home == 1
       else Crdbnr * q_souffle_max if occupied == 1 else Crdbnr * q_souffle_min
     meaning: flow blown in in this hour
   q_rep_dep: { unit: m**3/h, eq: '412', page: 338, is: Cdep * q_rep_regul, meaning: the same with the excess of a real installation }
@@ -103,8 +106,9 @@ readings:
     because: >
       The first reference is to §6.2.3.2.2.1, whose title excludes homes. A few lines lower, §6.2.3.2.1 sends homes to §6.2.3.2.2.2, which has Eq. 403.
       That section holds whether the home is occupied or not, and the table below it has a line for the Bbio.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) also sends homes to §6.2.3.2.2.2 for the Bbio.
     in_2012: Page 375 sends homes to §8.2.3.1.1.2, the section with their highest and lowest flows, and p. 376 to the weekly mean of Eqs. 543 and 544.
-    status: Read in the sheet and in the previous official text. No official correction known.
+    status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   weekly-mean-or-hour-by-hour:
     kind: contradiction
     question: Does the high flow of a home run in hours of its own, or is it spread over the week?
@@ -114,13 +118,15 @@ readings:
         says: It is spread. Eq. 403 counts it for 14 of the 168 hours, and every hour has the same flow.
       hour-by-hour:
         says: An indicator of the hour, CTRL_vent,granddebit, chooses the high or the normal flow. Not calculated here, because the sheet does not define the indicator. The nearest thing is Table 67, p. 425, for hybrid ventilation, with 11 to 12 h and 18 to 19 h in houses, 11 to 13 h and 18 to 20 h in flats.
+        effect: not-calculated
     chosen: spread
     because: >
       Both pairs of equations give the same quantity, and no sentence says when each applies. Page 336 and note 1 on p. 337 give a number of hours per week for the
       Bbio, 14, which Eq. 403 uses and Eqs. 404 and 405 do not. Table 56 does not list the indicator. Page 324 calls the flow of the Bbio system constant, which fits a mean. The hours of Table 67 add up to 14 a week in houses, so
       both ways then give the same air in a week. In flats they add up to 28, which is not the 14 of the Bbio.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) asks for one flow that includes the 14 hours: « la valeur du débit hygiénique réglementaire tenant compte de ce fonctionnement ». That is a mean. It does not mention Eqs. 404 and 405.
     in_2012: Page 377 has the mean of Eqs. 543 and 544 with the same note, and no hourly formula. Table 68, p. 453, has the same hours for hybrid ventilation.
-    status: Read in the sheet and in the previous official text. No official answer known.
+    status: Read in the sheet and in the previous official text. No answer names the two pairs of equations. FAQ RE2020 006 of the ministry (last changed on 20 June 2024) is evidence for the mean.
   hours-at-the-high-flow:
     kind: contradiction
     question: Does the Bbio count 14 hours at the high flow in every home?
@@ -129,15 +135,20 @@ readings:
       always-14:
         says: Yes.
       hours-added:
-        says: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Not calculated here.
+        says: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Pass 14 times the number of commands that set the same outlets as Dugd_projet.
+        sets:
+          heures: Dugd_projet
       as-installed:
-        says: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Not calculated here.
+        says: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Pass the line of the installed system as Dugd_projet.
+        sets:
+          heures: Dugd_projet
     chosen: always-14
     because: >
       Note 1 and the last line of the table give 14 for the Bbio without an exception. The other lines and note 3 are about installed systems, which the
       Bbio does not look at, but note 3 does not say that it leaves the Bbio out.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) gives 14 for homes in the Bbio, also without an exception: « une durée d’utilisation du grand débit (Dugd) de 14 heures/semaine ».
     in_2012: Page 377 has both notes, and its table has no line for the Bbio.
-    status: The words of the page. No official answer known.
+    status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   humidity-controlled-ventilation:
     kind: contradiction
     question: Does a home with humidity-controlled ventilation get other flows in the Bbio?
@@ -147,12 +158,15 @@ readings:
         says: No. It gets the flows that hygiene rules ask for.
       from-the-assessment:
         says: Yes. Its normal flow follows from the mean flow in the technical assessment of the product. Not calculated here. The caller can give that normal flow.
+        effect: elsewhere
+        in: caller
     chosen: same-as-any-home
     because: >
       Page 331 gives homes their hygiene flow in the Bbio, and sheet 6.1 (p. 324) gives every building one conventional system. The formula and the note do
       not mention the Bbio, but do not leave it out either. The formula is Eq. 403 solved for the normal flow. It returns the mean of the assessment only if both take the same Dugd, and can give a negative flow.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) asks for the hygiene flow « sans tenir compte d’une éventuelle réduction des débits qui serait générée par le système réel installé ».
     in_2012: Page 377 has a note like note 4, and p. 373 says that flows in the Bbio are hygiene flows.
-    status: No official answer known.
+    status: Answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   formulas-for-two-fans:
     kind: contradiction
     question: Does the Bbio system use the formulas for ventilation with both a supply and an extract fan?
@@ -162,6 +176,7 @@ readings:
         says: No. It uses the sections that p. 335 names, whose title is about systems other than these.
       formulas-for-two-fans:
         says: Yes, Eqs. 391 to 398 and 406 to 411. Not calculated here, because they need flows that the Bbio does not define. The excess would then follow §6.2.3.3.2, p. 338, which names no value for the Bbio.
+        effect: not-calculated
     chosen: formulas-for-other-systems
     because: >
       Page 335 names the sections for the Bbio by number. The Bbio system does have two fans (p. 324), so their title does not fit it. The other formulas have no hygiene flow for homes and no value for the Bbio.
@@ -179,12 +194,14 @@ readings:
         says: No. Every building gets the flows and the system of the Bbio, also one with natural ventilation or with fresh air by opening windows.
       installed:
         says: Yes, for those two. Not calculated here. Natural ventilation then has no flows to give (note 2, p. 332), and airing by windows has an excess of its own (p. 338).
+        effect: not-calculated
     chosen: conventional
     because: >
       Page 324 names one system for the Bbio without an exception, and Eq. 414 (p. 338) gives the Bbio its own excess right below the case of airing by windows. The notes on natural ventilation and on airing describe those systems
       and do not mention the Bbio, but do not leave it out either. See also the reading humidity-controlled-ventilation.
+      FAQ RE2020 006 of the ministry (last changed on 20 June 2024) says it for homes: « Au stade du Bbio, le système de ventilation est conventionnel ».
     in_2012: Page 367 names the same single system.
-    status: The words of p. 324.
+    status: The words of p. 324. For homes, answered by FAQ RE2020 006 of the ministry (last changed on 20 June 2024).
   constant-or-by-occupancy:
     kind: contradiction
     question: Does the flow in a building that is not a home change with occupancy?
@@ -224,7 +241,15 @@ readings:
       The imaginary system of sheet 6.1 has a supply and an extract fan, so both sides need a value.
       Page 324 and Annexe II (p. 94) speak of one constant flow, supplied and extracted, which suggests equal amounts for the building but does not say so for each group.
     in_2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
-    status: No answer in this text. The ministry has an answer to a question on these flows, FAQ RE2020-006. It exists but was not read here, and may settle the normal flow.
+    status: >
+      Settled in part by FAQ RE2020 006 (28 December 2021, updated 20 June 2024). The flow of a home in the Bbio is the hygiene flow of the rules on ventilation, which set minimum flows of extracted air: the order of 24 March 1982,
+      amended on 28 October 1983, and for hostels that of 26 July 1982. It counts the high flow for 14 hours a week, and is not lowered for the system that will be installed.
+      The answer names no article, gives no amount and does not mention the air blown in. So the normal flow and the supply stay open.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: supply-equals-extraction
+      against: 'Page 324 and page 94 of Annexe II speak of one constant flow, supplied and extracted. That suggests equal amounts for the building, though not for each group.'
   part-of-each-group:
     kind: gap
     question: How is the flow of a home shared between its groups, or that of a system between several homes?
@@ -234,12 +259,19 @@ readings:
         says: Each group gets the flows of its own rooms.
       by-area:
         says: Each group gets a part by its floor area. No formula changes. The caller then gives that part.
+        effect: elsewhere
+        in: caller
     chosen: by-rooms
     because: >
       Page 331 defines the flows for the group, and p. 332 speaks of rules per room and of adding the flows up per group, though only for airing by windows. Page 321 shares by area, but between zones of collective housing
       that one system serves, which the caller must do before. It says nothing about groups.
     in_2012: Page 373 also defines the flows for the group, and adds them up in the same way.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-area
+      against: 'Page 321 shares the flow of a system by floor area, though between zones of collective housing and not between the groups of a home.'
   both-directions:
     kind: gap
     question: Does a group that is not a home get the full flow both blown in and drawn out?
@@ -249,8 +281,10 @@ readings:
         says: Yes. As much air is blown in as is drawn out, in every group.
       every-mouth:
         says: Yes, and every mouth gets it. A group with two extraction mouths then loses twice as much air. Not calculated here, because the mouths are not an input.
+        effect: not-calculated
       one-of-the-two:
         says: No. Isouf makes a group one with extraction or one with supply. Not calculated here, because nothing says which groups get which.
+        effect: not-calculated
     chosen: both
     because: >
       Isouf describes a mouth, not a group, and each kind of mouth gets the whole flow for the area of the group. Giving that to several mouths
@@ -267,6 +301,7 @@ readings:
         says: To each group. A zone of three groups then moves at least 180 m³/h in empty hours.
       zone:
         says: To the zone or the system, shared among its groups. Not calculated here, because it needs the other groups.
+        effect: not-calculated
     chosen: group
     because: >
       The equation compares 60 with a flow for the area of the group, and p. 331 defines all flows for the group. The way a building is divided into groups
@@ -317,26 +352,28 @@ readings:
           occupied: 1 if I_vent > 0 else 0
       only-one-is-occupied:
         says: The flow of empty hours, unless the indicator is exactly 1.
+        sets:
+          occupied: 1 if I_vent == 1 else 0
       weighted:
         says: A mean of the two flows, weighted with the indicator.
         sets:
           q_rep_regul: >
-            Crdbnr * ((q_rep_max * Dugd + q_rep_min * (h_week - Dugd)) / h_week) if home == 1
+            Crdbnr * ((q_rep_max * heures + q_rep_min * (h_week - heures)) / h_week) if home == 1
             else Crdbnr * (I_vent * q_rep_max + (1 - I_vent) * q_rep_min)
           q_souffle_regul: >
-            Crdbnr * ((q_souffle_max * Dugd + q_souffle_min * (h_week - Dugd)) / h_week) if home == 1
+            Crdbnr * ((q_souffle_max * heures + q_souffle_min * (h_week - heures)) / h_week) if home == 1
             else Crdbnr * (I_vent * q_souffle_max + (1 - I_vent) * q_souffle_min)
     chosen: occupied-above-zero
     because: >
-      This sheet knows only true and false. An hour with a fraction still has people in it, and the zone is then occupied for
-      ventilation, which is what p. 331 calls true. The reading indicators-or-shares of zone-schedules found
-      fractions for shops and for the two industrial uses. A weighted mean fits a fraction better, but no page gives that formula. Homes do not meet the question.
+      The print is not clear here, because it knows only true and false (Table 56, p. 327). So this is a choice between readings. Page 331 calls the indicator true when the zone is occupied for ventilation, and an hour with a fraction still has people in it.
+      The reading indicators-or-shares of zone-schedules found fractions for shops and for the two industrial uses. A weighted mean fits a fraction better, but no page gives that formula. Homes do not meet the question.
     in_2012: Page 373 also has only true and false.
     status: No official answer known.
 
 domain:
   - { require: SREF_gr > 0, because: a group has a floor }
   - { require: I_vent >= 0 and I_vent <= 1, because: 'zone-schedules gives 0, 1 or a share between' }
+  - { require: Dugd_projet >= 0 and Dugd_projet <= h_week, because: they are hours of a week }
   - { require: q_spec_rep_conv_pointe >= 0 and q_spec_rep_conv_base >= 0, because: 'Table 56 (p. 327) has the lower bound 0. The equations add the sign' }
   - { require: q_spec_souffle_conv_pointe >= 0 and q_spec_souffle_conv_base >= 0, because: the same (pp. 327–328) }
 

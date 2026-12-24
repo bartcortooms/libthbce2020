@@ -8,6 +8,7 @@ def zone(usage='1', groups=((90, 60, 20, 2, '0.4'),), **changed):
     walls, roof, windows, skylights, leak = zip(*groups)
     given = {'Usage_number': usage, 'i_hebergement': 1 if usage in SLEEPS else 0, 'logements_traversants_ete': 1, 'portes_detalonnees': 1,
              'h_zone': '5.5', 'h_plancher': '0.3', 'origine_Q_4Pa': 'measured', 'travaux_restants': 0, 'Q_4Pa_mesure': leak,
+             'inclinaison_toit': ['above-80'] * len(groups),
              'A_gr_opv': walls, 'A_gr_ophh': roof, 'A_baies_v': windows, 'A_baies_h': skylights, **changed}
     return {name: [str(v) for v in value] if isinstance(value, (list, tuple)) else str(value) for name, value in given.items()}
 

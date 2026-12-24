@@ -1,0 +1,83 @@
+id: cooling-need-with-drying
+title: The need for cold of a group, with the drying of the air
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.1.3.10, Eq. 828
+  sheet: 8.1, the emission of heat and cold
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A cold coil that lowers the temperature of the air also lets water condense, and this takes cold too. This component adds the two, for each emitter and for the group.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per group and per hour in the calculation of energy use (Th-C), after the water balance of the group with drying (Eqs. 836 and 838, p. 550), which water-balance-with-drying calculates. In Bbio and for summer comfort nothing is added (pp. 529 and 548).
+
+  The results replace Q_sys_fr_em and Q_sys_fr of heating-and-cooling-need in what comes after: the pipes and the generation of cold. The fans and the coils of the emitters keep the need without drying, because the drying follows from them.
+  The temperatures of the group do not change: drying takes water from the air, not warmth.
+
+indexes:
+  emitter: 'an emitter of the group (index em), in the same order as in heating-and-cooling-need'
+
+inputs:
+  Q_sys_fr_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'cold that the emitter needs to lower the temperature (Eq. 810, p. 524), zero or negative' }
+  Q_sys_lat_em: { unit: Wh, per: emitter, from: water-balance-with-drying, meaning: 'cold that it needs to dry the air, printed Qsys_lat with em above (Eq. 836, p. 550), zero or negative. 0 for an emitter that does not dry the air. It is not a guess for one that does. See the reading sign-of-the-drying' }
+
+equations:
+  Q_sys_fr: { unit: Wh, eq: '824', page: 528, is: 'sum_over(emitter, Q_sys_fr_em)', meaning: need of the group without drying }
+  Q_sys_lat: { unit: Wh, eq: '838', page: 550, is: 'sum_over(emitter, Q_sys_lat_em)', meaning: cold that all emitters of the group need to dry the air }
+  Q_sys_fr_tot_em: { unit: Wh, per: emitter, eq: '828', page: 529, is: Q_sys_fr_em + Q_sys_lat_em, meaning: 'all cold that the emitter needs in this hour, zero or negative. The page keeps the name Qsys_fr. The name is ours' }
+  Q_sys_fr_tot: { unit: Wh, eq: '828', page: 529, is: Q_sys_fr + Q_sys_lat, meaning: the same for the group }
+
+outputs: [Q_sys_fr_tot_em, Q_sys_fr_tot]
+
+readings:
+  sign-of-the-drying:
+    kind: wording
+    question: Is the cold that dries the air added to the need for cold or taken from it?
+    where: Eq. 828, p. 529, with Eq. 836, p. 550
+    options:
+      added:
+        says: Added. Both are negative, so the need becomes larger.
+      positive-number:
+        says: The drying is given as a positive number. To calculate it, pass its opposite.
+        effect: elsewhere
+        in: caller
+    chosen: added
+    because: Eq. 836 prints a minus before a product that is never negative, and the text of p. 529 adds one need to the other.
+    in_2012: Eq. 891, p. 526, prints the same sum.
+    status: Settled by p. 550.
+  who-uses-the-sum:
+    kind: gap
+    question: Does the sum replace the need everywhere?
+    where: Eq. 828, p. 529, which keeps the name Qsys_fr
+    options:
+      after-the-emitters:
+        says: Only in what is calculated after it for the same hour.
+      in-the-fans-too:
+        says: Also where the sheet uses the name before, in Eqs. 812, 820 and 822. Not calculated here, because the drying follows from those equations.
+        effect: not-calculated
+    chosen: after-the-emitters
+    because: The equation comes last in the sheet, and p. 529 places it after the calculation of the drying.
+    status: Settled by the order of the sheet.
+
+domain:
+  - { require: Q_sys_fr_em <= 0, per: emitter, because: 'Eq. 810 (p. 524) gives the need for cold as zero or negative' }
+  - { require: Q_sys_lat_em <= 0, per: emitter, because: 'Eq. 836 (p. 550) gives it with a minus' }
+
+properties:
+  - name: the emitters together need what the group needs
+    zero: sum_over(emitter, Q_sys_fr_tot_em) - Q_sys_fr_tot
+  - name: drying never lowers the need for cold
+    per: emitter
+    true: Q_sys_fr_tot_em <= Q_sys_fr_em and Q_sys_fr_tot_em <= Q_sys_lat_em
+  - name: twice both needs is twice the sum
+    scale: { by: '2', of: [Q_sys_fr_em, Q_sys_lat_em], grows: [Q_sys_fr_tot_em, Q_sys_fr_tot] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

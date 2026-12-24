@@ -1,6 +1,6 @@
 id: air-around-the-generation
 title: Temperature of the air around the heaters and tanks
-version: 0.1.2
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,10 +13,13 @@ source:
 summary: >
   A hot water tank and some heaters lose heat to the air around them. For these losses the method does not take the calculated temperature of the house. It takes 20 °C in the heating
   season, 26 °C in the cooling season, and 23 °C whenever both or neither may run. An uncooled house then has 23 °C all summer. Outside the heated volume it mixes that value with the outdoor temperature.
+how_often: { is: hour }
 how_to_use: >
   Run it once per generation and per hour. A generation is a set of heaters that work together for one or more services (p. 653). theta_amb goes to tank-losses: Table 281 (p. 1087) says that the temperature around a tank is found at the level of the
   generation. Page 670 itself speaks only of heaters that burn fuel. An electric heater without a tank does not need it.
   A tank and its heaters stand where their generation stands (p. 1156).
+  Solar collectors that warm the tanks of several homes have other formulas (sheet 9.16). Say yes at collecteurs_partages for the tanks, the pipes and the backup heaters of such an installation, with or without a central tank
+  (Eq. 2074, p. 1204, for one with it). With a central tank the tanks in the homes always stand in the heated volume (p. 1204), so give inside for them. The seasons then have no effect. See the reading shared-solar-loop.
 
 constants:
   theta_amb_ch: { unit: degC, value: '20', table: '110', page: 663, meaning: 'indoor temperature by convention in the heating season. The table says “when a heater is asked for heating”, which could mean single hours. The cases on p. 670 use the season' }
@@ -25,22 +28,25 @@ constants:
 inputs:
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of this generation. 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554)' }
-  position: { unit: choice, one_of: [inside, outside], meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658)' }
-  b_therm: { unit: '1', meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
+  collecteurs_partages: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether this is an installation of solar collectors shared by several homes (sheets 9.16 and 9.17). The name is ours' }
+  position: { unit: choice, one_of: [inside, outside], from: default-heating-of-a-home, meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658). The link holds for a home delivered without heating' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside, nor for shared collectors' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect if the generation stands inside }
 
 equations:
   theta_amb_vc:
     unit: degC
-    basis: The first three cases on p. 670, which have no number. The name is ours
+    basis: The first three cases on p. 670, which have no number. The name is ours. For shared collectors Eq. 1978, p. 1178, names only θamb_ch
     is: >
-      theta_amb_ch if Aut_ch == 1 and Aut_fr == 0
+      theta_amb_ch if collecteurs_partages == 'yes' or (Aut_ch == 1 and Aut_fr == 0)
       else (theta_amb_fr if Aut_ch == 0 and Aut_fr == 1 else (theta_amb_ch + theta_amb_fr) / 2)
     meaning: 'temperature by convention inside the heated volume. See the reading neither-heating-nor-cooling'
   theta_amb:
     unit: degC
-    basis: The last three cases on p. 670, which have no number
-    is: "theta_amb_vc if position == 'inside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_vc"
+    basis: The last three cases on p. 670, which have no number. For shared collectors Eq. 1978, p. 1178
+    is: >
+      theta_amb_vc if collecteurs_partages == 'no' and position == 'inside'
+      else (theta_ext if collecteurs_partages == 'yes' and position == 'outside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_vc)
     meaning: temperature around the generation in this hour
 
 outputs: [theta_amb_vc, theta_amb]
@@ -55,6 +61,8 @@ readings:
         says: That of its own generation, which never heats or cools rooms. Pass 0 and 0. The air is then at 23 °C all year.
       season-of-the-house:
         says: That of the house. Pass its seasons. The air is then at 20 °C in winter.
+        effect: elsewhere
+        in: caller
     chosen: season-of-the-generation
     because: >
       Page 670 uses the indicators of the generation, and Eq. 839 counts only the groups that the generation heats or cools. Against it, the words above the cases speak of the heating season in general, and the air of a heated room does not depend on which
@@ -71,6 +79,7 @@ readings:
         says: 23 °C, as when both may run.
       not-said:
         says: The sentence gives 23 °C for a mixed period, which may mean only that both run. Then the text gives nothing for this case, and it is not calculated here.
+        effect: not-calculated
     chosen: mean
     because: The formula stands under “otherwise”, which covers both cases. An uncooled house then has 23 °C all summer.
     in_2012: The same words and cases (p. 649).
@@ -84,10 +93,47 @@ readings:
         says: 1. The air around it is the outdoor air.
       not-covered:
         says: The text has no value, so such a generation is not calculated.
+        effect: not-calculated
     chosen: one
     because: Table 110 describes b_therm only for an unheated space, and p. 670 uses it for every place outside the heated volume. With 1 the formula gives the outdoor temperature, which is the air around it. The input decides, so no formula changes.
     in_2012: The same description (p. 633), and b_therm is used in the same way (p. 649).
     status: No official answer known.
+  shared-solar-loop:
+    kind: contradiction
+    question: Which temperature surrounds the tanks, the pipes and the backup heaters if several homes share solar collectors?
+    where: Eq. 1978, p. 1178 (sheet 9.16), against p. 670
+    options:
+      as-printed-in-9-16:
+        says: Outside the heated volume, that of the outdoor air. Inside it, a mixture of the outdoor air and 20 °C, by b_therm.
+        effect: as-printed
+      constant-inside:
+        says: Outside the heated volume, that of the outdoor air. Inside it, 20 °C all year.
+        sets:
+          theta_amb: "theta_amb_vc if position == 'inside' else (theta_ext if collecteurs_partages == 'yes' else b_therm * theta_ext + (1 - b_therm) * theta_amb_vc)"
+      formula-on-the-other-line:
+        says: The formula with b_therm belongs outside the heated volume. Inside it, 20 °C all year.
+        sets:
+          theta_amb: "theta_amb_vc if position == 'inside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_vc"
+      as-any-generation:
+        says: That of p. 670, as for any other generation.
+        sets:
+          theta_amb_vc: >
+            theta_amb_ch if Aut_ch == 1 and Aut_fr == 0
+            else (theta_amb_fr if Aut_ch == 0 and Aut_fr == 1 else (theta_amb_ch + theta_amb_fr) / 2)
+          theta_amb: "theta_amb_vc if position == 'inside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_vc"
+    chosen: constant-inside
+    because: >
+      Outside the heated volume Eq. 1978 prints the outdoor temperature. That is clear, and nothing contradicts it: p. 670 is the general rule and sheet 9.16 the one for this installation.
+      Inside, the sentence above the equation says that the temperature is constant (« supposée constante »), and a formula with the outdoor temperature is not. The only constant that the formula names is the 20 °C of θamb_ch.
+      Eq. 2074 (p. 1204), for the same installation with a central tank, stands under the same sentence and prints 20 °C inside and the outdoor temperature outside.
+      Against it, b_therm describes the space around a generation outside the heated volume (Table 110, p. 656), so the formula may simply stand on the wrong line. But no passage says so for the line outside.
+    in_2012: Eq. 1621, p. 1074, prints the outdoor temperature outside the heated volume and 20 °C inside it, under the same sentence. The formula with b_therm is new in 2020.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed-in-9-16
+      against: 'For tanks and pipes inside the heated volume, page 1178 prints a mixture of the outdoor temperature and 20 °C. We use a constant 20 °C there, because of the sentence above that equation.'
 
 domain:
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
@@ -103,7 +149,7 @@ properties:
     when: "position == 'outside' and b_therm == 1"
     zero: theta_amb - theta_ext
   - name: a space that loses nothing to the outdoor air is as warm as the house
-    when: "position == 'outside' and b_therm == 0"
+    when: "position == 'outside' and b_therm == 0 and collecteurs_partages == 'no'"
     zero: theta_amb - theta_amb_vc
   - name: an ordinary space is neither colder nor warmer than both sides
     when: "position == 'outside' and b_therm >= 0 and b_therm <= 1"
@@ -112,11 +158,17 @@ properties:
     when: Aut_ch == 1 and Aut_fr == 0
     zero: theta_amb_vc - theta_amb_ch
   - name: cooling alone gives the highest value
-    when: Aut_ch == 0 and Aut_fr == 1
+    when: "Aut_ch == 0 and Aut_fr == 1 and collecteurs_partages == 'no'"
     zero: theta_amb_vc - theta_amb_fr
   - name: with both or none the value is half-way
-    when: Aut_ch == Aut_fr
+    when: "Aut_ch == Aut_fr and collecteurs_partages == 'no'"
     zero: (theta_amb_vc - theta_amb_ch) - (theta_amb_fr - theta_amb_vc)
+  - name: a shared installation outside the heated volume stands in the outdoor air
+    when: "position == 'outside' and collecteurs_partages == 'yes'"
+    zero: theta_amb - theta_ext
+  - name: and inside it at the temperature of the heating season all year
+    when: "position == 'inside' and collecteurs_partages == 'yes'"
+    zero: theta_amb - theta_amb_ch
   - name: warmer outdoor air never cools the space
     when: b_therm >= 0
     rises: { by: '3', of: [theta_ext] }

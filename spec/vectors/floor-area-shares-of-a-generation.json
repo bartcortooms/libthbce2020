@@ -1,0 +1,2428 @@
+{
+ "component": "floor-area-shares-of-a-generation",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-G01",
+   "origin": "independent-reading",
+   "why": "three uses, two networks each, three groups, one group in another building",
+   "given": {
+    "A_gr": [
+     120.5,
+     80,
+     210
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.600997506234414,
+     0.399002493765586,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-G02",
+   "origin": "independent-reading",
+   "why": "same data, area ratio of the groups after the table",
+   "given": {
+    "A_gr": [
+     120.5,
+     80,
+     210
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.293544457978075,
+     0.194884287454324,
+     0.5115712545676
+    ]
+   },
+   "readings": {
+    "groups-in-another-building": "all-served"
+   }
+  },
+  {
+   "id": "reader-G04",
+   "origin": "independent-reading",
+   "why": "same data, generation outside the heated volume",
+   "given": {
+    "A_gr": [
+     120.5,
+     80,
+     210
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-G06",
+   "origin": "independent-reading",
+   "why": "generation in a building where it serves no group: every area ratio 0",
+   "given": {
+    "A_gr": [
+     120.5,
+     80,
+     210
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-G26",
+   "origin": "independent-reading",
+   "why": "four groups in two buildings, generation in the second",
+   "given": {
+    "A_gr": [
+     150,
+     95,
+     60,
+     400
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.0,
+     0.0,
+     0.130434782608696,
+     0.869565217391304
+    ]
+   }
+  },
+  {
+   "id": "reader-G27",
+   "origin": "independent-reading",
+   "why": "one network, one group, heating only: ratios 1; other uses have no network",
+   "given": {
+    "A_gr": [
+     98
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1.0
+    ]
+   }
+  },
+  {
+   "id": "reader-G30",
+   "origin": "independent-reading",
+   "why": "three heating networks that overlap, one cooling network, three hot water networks of which one idle",
+   "given": {
+    "A_gr": [
+     120.5,
+     80,
+     210
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.600997506234414,
+     0.399002493765586,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "one-group",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     90
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 90
+   }
+  },
+  {
+   "id": "two-groups",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     60,
+     180
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.25,
+     0.75
+    ]
+   },
+   "intermediate": {
+    "A_bat": 240
+   }
+  },
+  {
+   "id": "a-group-in-another-building",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     60,
+     180,
+     500
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.25,
+     0.75,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 240
+   }
+  },
+  {
+   "id": "all-groups-in-other-buildings",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     60,
+     180
+    ],
+    "dans_batiment": [
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [],
+    "dans_batiment": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-floor",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     0,
+     180
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-7",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     148.4
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 148.4
+   }
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     129.2,
+     231.9
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.35779562448075325,
+     0.6422043755192467
+    ]
+   },
+   "intermediate": {
+    "A_bat": 361.1
+   }
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     185.9,
+     289.7
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.39087468460891506,
+     0.6091253153910849
+    ]
+   },
+   "intermediate": {
+    "A_bat": 475.6
+   }
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     246.4,
+     37.4,
+     40.1
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     217.3,
+     196.1,
+     368.6
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.2778772378516624,
+     0.25076726342711,
+     0.4713554987212276
+    ]
+   },
+   "intermediate": {
+    "A_bat": 782
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     120.9,
+     390.2,
+     290.4
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.15084217092950716,
+     0.48683718028696193,
+     0.3623206487835309
+    ]
+   },
+   "intermediate": {
+    "A_bat": 801.5
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     95.6
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     376,
+     348.1,
+     346.6,
+     126.6
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     225.7,
+     102.4,
+     305.3,
+     127.7,
+     226.2
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     137.3
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 137.3
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     97.7,
+     44.5,
+     56.7
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.6870604781997187,
+     0.3129395218002813,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 142.2
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     243.1,
+     319.8
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.43187066974595845,
+     0.5681293302540416
+    ]
+   },
+   "intermediate": {
+    "A_bat": 562.9
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     131.3,
+     137.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.4884672619047619,
+     0.5115327380952381
+    ]
+   },
+   "intermediate": {
+    "A_bat": 268.8
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     176,
+     389.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.3112290008841733,
+     0.6887709991158267
+    ]
+   },
+   "intermediate": {
+    "A_bat": 565.5
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     182.8
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 182.8
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     138,
+     19.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.8761904761904762,
+     0.12380952380952381
+    ]
+   },
+   "intermediate": {
+    "A_bat": 157.5
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     311.2,
+     330.7,
+     314,
+     52.2
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.3086995337764111,
+     0.3280428528915782,
+     0.3114770360083325,
+     0.051780577323678204
+    ]
+   },
+   "intermediate": {
+    "A_bat": 1008.1
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     382.5,
+     263.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 382.5
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     38.8
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     191.5,
+     24.5,
+     306.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.36650717703349284,
+     0.04688995215311005,
+     0.5866028708133971
+    ]
+   },
+   "intermediate": {
+    "A_bat": 522.5
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     135.9,
+     267.6,
+     302.6
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     251.3,
+     43.7
+    ],
+    "dans_batiment": [
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     42.7
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 42.7
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     142,
+     181.7,
+     17.9,
+     93.9
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.32606199770378874,
+     0.4172215843857635,
+     0.041102181400688866,
+     0.2156142365097589
+    ]
+   },
+   "intermediate": {
+    "A_bat": 435.5
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     102.8,
+     321.3,
+     51.2
+    ],
+    "dans_batiment": [
+     "no",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0.8625503355704698,
+     0.1374496644295302
+    ]
+   },
+   "intermediate": {
+    "A_bat": 372.5
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     200.6,
+     81.5,
+     70.2,
+     186.1,
+     202.2
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.2708614636780988,
+     0.1100459087226573,
+     0.09478800972184716,
+     0.25128274372130704,
+     0.27302187415608964
+    ]
+   },
+   "intermediate": {
+    "A_bat": 740.6
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     298.6,
+     215.3,
+     26.1
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.552962962962963,
+     0.3987037037037037,
+     0.04833333333333333
+    ]
+   },
+   "intermediate": {
+    "A_bat": 540
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     169.7,
+     166.9,
+     325,
+     182.2
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.2011140080587817,
+     0.1977956861815596,
+     0.3851623607489926,
+     0.21592794501066603
+    ]
+   },
+   "intermediate": {
+    "A_bat": 843.8
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     46.7,
+     30,
+     111.1,
+     75.7
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.17722960151802655,
+     0.11385199240986717,
+     0.42163187855787476,
+     0.2872865275142315
+    ]
+   },
+   "intermediate": {
+    "A_bat": 263.5
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     53.4,
+     375.9,
+     335.7,
+     67.2,
+     35.2
+    ],
+    "dans_batiment": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0.4617936117936118,
+     0.4124078624078624,
+     0.08255528255528255,
+     0.043243243243243246
+    ]
+   },
+   "intermediate": {
+    "A_bat": 814
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     15.2,
+     270.5,
+     246.6,
+     244.4,
+     323.2
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     39.1
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     117.4,
+     59
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.6655328798185941,
+     0.3344671201814059
+    ]
+   },
+   "intermediate": {
+    "A_bat": 176.4
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     48.6,
+     146,
+     37.5,
+     107.1,
+     372.9
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.249743062692703,
+     0.750256937307297,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 194.6
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     138.5,
+     390.2
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.26196330622281067,
+     0.7380366937771893
+    ]
+   },
+   "intermediate": {
+    "A_bat": 528.7
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     308.4
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     257.7,
+     58.8,
+     175.6
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.5236740499898395,
+     0.11948790896159317,
+     0.35683804104856737
+    ]
+   },
+   "intermediate": {
+    "A_bat": 492.1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     60.8,
+     306,
+     48
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.14657666345226616,
+     0.7377049180327869,
+     0.11571841851494696
+    ]
+   },
+   "intermediate": {
+    "A_bat": 414.8
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     143.2,
+     120.3,
+     145.8,
+     196.9,
+     177.1
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     205.2,
+     318.7,
+     283,
+     59.8
+    ],
+    "dans_batiment": [
+     "no",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0.4817838246409675,
+     0.42781557067271353,
+     0.09040060468631897
+    ]
+   },
+   "intermediate": {
+    "A_bat": 661.5
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     297.2,
+     197.7,
+     318.8,
+     304.6,
+     144.2
+    ],
+    "dans_batiment": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0.2048067958147726,
+     0.3302600227908422,
+     0.31554957008183987,
+     0.14938361131254532
+    ]
+   },
+   "intermediate": {
+    "A_bat": 965.3
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     130
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 130
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     131.3,
+     230.5,
+     343.3,
+     244.9
+    ],
+    "dans_batiment": [
+     "yes",
+     "no",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.18248783877692842,
+     0,
+     0.47713690062543435,
+     0.34037526059763723
+    ]
+   },
+   "intermediate": {
+    "A_bat": 719.5
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     314.4,
+     330.4
+    ],
+    "dans_batiment": [
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     99.8,
+     37.3,
+     379.4,
+     393.6,
+     369.9
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.07796875,
+     0.029140625,
+     0.29640625,
+     0.3075,
+     0.288984375
+    ]
+   },
+   "intermediate": {
+    "A_bat": 1280
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     151.3,
+     291.2,
+     256.2
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     153.8,
+     326.4,
+     393.5,
+     390.8
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.12162910241202056,
+     0.25812574139976274,
+     0.3111901937524713,
+     0.3090549624357454
+    ]
+   },
+   "intermediate": {
+    "A_bat": 1264.5
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     300.5,
+     178.2,
+     300,
+     131.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "no",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.4105191256830601,
+     0,
+     0.4098360655737705,
+     0.1796448087431694
+    ]
+   },
+   "intermediate": {
+    "A_bat": 732
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     153,
+     280.9,
+     385.8,
+     54.4,
+     83.1
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.1598412035102382,
+     0.2934600919348099,
+     0.4030505641454242,
+     0.056832427914751356,
+     0.08681571249477643
+    ]
+   },
+   "intermediate": {
+    "A_bat": 957.2
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     292.8,
+     185.4
+    ],
+    "dans_batiment": [
+     "no",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 185.4
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     15.7
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 15.7
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     42.9,
+     112
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.276952872821175,
+     0.723047127178825
+    ]
+   },
+   "intermediate": {
+    "A_bat": 154.9
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     176.3
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     311.4,
+     156.8,
+     329.1,
+     365.7
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.26775580395528803,
+     0.1348237317282889,
+     0.2829750644883921,
+     0.31444539982803094
+    ]
+   },
+   "intermediate": {
+    "A_bat": 1163
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     27.5,
+     398.9
+    ],
+    "dans_batiment": [
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     153
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 153
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     104.9
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     280.1,
+     26.6,
+     262.5,
+     255.8
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.3395151515151515,
+     0.03224242424242424,
+     0.3181818181818182,
+     0.31006060606060604
+    ]
+   },
+   "intermediate": {
+    "A_bat": 825
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     146.1,
+     385.7,
+     121,
+     340.9
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     173.1,
+     225.6,
+     382.8,
+     205.1
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.17545104398945874,
+     0.22866409892560308,
+     0.38799918913440096,
+     0.2078856679505372
+    ]
+   },
+   "intermediate": {
+    "A_bat": 986.6
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     120.4,
+     359.9,
+     170.6
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.18497465048394532,
+     0.5529267168535873,
+     0.26209863266246736
+    ]
+   },
+   "intermediate": {
+    "A_bat": 650.9
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     249.8,
+     344.7
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.42018502943650127,
+     0.5798149705634987
+    ]
+   },
+   "intermediate": {
+    "A_bat": 594.5
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     227.6
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     208.3,
+     282.7,
+     69.5,
+     298.2,
+     82.5
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 82.5
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     172.2
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 172.2
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     280.8,
+     166.8,
+     229.6,
+     48.3,
+     304.5
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     136.3,
+     344
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.2837809702269415,
+     0.7162190297730585
+    ]
+   },
+   "intermediate": {
+    "A_bat": 480.3
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     339.6,
+     210.6,
+     29.1
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.5862247540134645,
+     0.3635422061108234,
+     0.050233039875712066
+    ]
+   },
+   "intermediate": {
+    "A_bat": 579.3
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     335.4,
+     247.6,
+     196.7
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.4301654482493267,
+     0.31755803514172115,
+     0.2522765166089522
+    ]
+   },
+   "intermediate": {
+    "A_bat": 779.7
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     131.7,
+     159.6,
+     131,
+     282.5
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.18686152099886494,
+     0.2264472190692395,
+     0.1858683314415437,
+     0.4008229284903519
+    ]
+   },
+   "intermediate": {
+    "A_bat": 704.8
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     240.4,
+     375.1,
+     370.3,
+     351.8
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.17972488038277512,
+     0.28042763157894735,
+     0.27683911483253587,
+     0.2630083732057416
+    ]
+   },
+   "intermediate": {
+    "A_bat": 1337.6
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     357.7,
+     19.3
+    ],
+    "dans_batiment": [
+     "yes",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 357.7
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     57.1,
+     46.2,
+     272.6
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     142.9
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     317.6,
+     97.3
+    ],
+    "dans_batiment": [
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     399.9,
+     211.5,
+     63.2
+    ],
+    "dans_batiment": [
+     "yes",
+     "no",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.8635283955949039,
+     0,
+     0.1364716044050961
+    ]
+   },
+   "intermediate": {
+    "A_bat": 463.1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     342.1,
+     323.9
+    ],
+    "dans_batiment": [
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     148.7,
+     119.9,
+     130.2,
+     390
+    ],
+    "dans_batiment": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0.18851419878296147,
+     0.1520030425963489,
+     0.1650608519269777,
+     0.49442190669371194
+    ]
+   },
+   "intermediate": {
+    "A_bat": 788.8
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     390.3,
+     331.9,
+     259.3,
+     97
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     271.2
+    ],
+    "dans_batiment": [
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     1
+    ]
+   },
+   "intermediate": {
+    "A_bat": 271.2
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     122.5,
+     77.2,
+     29.2
+    ],
+    "dans_batiment": [
+     "no",
+     "no",
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     178.4
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     161.1,
+     385.3,
+     89,
+     266.4,
+     109.3
+    ],
+    "dans_batiment": [
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "yes"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0,
+     0.5063074901445467,
+     0,
+     0.350065703022339,
+     0.14362680683311432
+    ]
+   },
+   "intermediate": {
+    "A_bat": 761
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": [
+     37.3
+    ],
+    "dans_batiment": [
+     "no"
+    ]
+   },
+   "expect": {
+    "Rat_surf": [
+     0
+    ]
+   },
+   "intermediate": {
+    "A_bat": 0
+   }
+  }
+ ]
+}

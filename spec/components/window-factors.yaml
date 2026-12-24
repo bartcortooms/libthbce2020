@@ -15,10 +15,15 @@ summary: >
   running and on what covers the window. For a venetian blind it also depends on the height of the sun and the angle of
   the slats. This component picks the factors of one window for one hour from the data of the product. It also gives the
   largest area that can be opened.
+how_often: { is: hour, because: 'Ours. The height of the sun changes the factors of a venetian blind. Without one, once is enough' }
 how_to_use: >
   The results with Sw or Tl in their name are inputs of the component window-heat-and-light, under the same names. Tli_sp
   and Tlid_sp go there directly from the product data: they do not change from hour to hour. Where Tlid_sp is not known, Eq. 218 (p. 239) takes 0.
-  Another document, the Th-Bat rules (edition of 29 April 2026, pp. 135 and 139), takes all of the light as diffused for polycarbonate and glass bricks. For a shutter or a roller blind, give one
+  Another document, the Th-Bat rules (edition of 29 April 2026, pp. 135 and 139), takes all of the light as diffused for polycarbonate and glass bricks.
+  The same rules say how the reveal of a window counts. Beside a fin or below an overhang it is part of that near mask, and the factors stay as they are (pp. 205 and 221). Without one, the factors of the product are first lowered:
+  the solar factors by Tables 29 and 30 (pp. 205 and 206), unless the glass lies less than 5 cm behind the outer face of the wall or Ks is above 25, and the light factors by Tables 44 and 45 (p. 220), unless the wall is thinner than 5 cm.
+  Page 219 speaks of near masks for the light in general, but p. 220 has these tables for a window without one. We found no default for the position of the glass.
+  For a shutter or a roller blind, give one
   set of factors. For a venetian blind in Th-B or Th-C, give a list for six heights of the sun. In Th-D, give one set for
   vertical slats. Give 0 for the data that your window does not need, and an empty list. Conditions c and e are the two sets of conditions
   under which the solar factors of a product are determined. Without a protection, the results with ap in their name have no meaning,
@@ -48,7 +53,7 @@ inputs:
       sun. Or they are fixed (type-GPM-sv 2 and 3): 45°. 0° is horizontal and 90° vertical. In Th-D both stand at 90°. See the readings
       slats-of-an-overruled-window and slats-in-th-d. No effect without a venetian blind
   gamma_p_b: { unit: '1', from: sun-and-sky-on-a-surface, meaning: 'corrected height of the sun in degrees (profile angle, Eq. 6). Printed γ′. It can lie outside the table: see the reading heights-outside-the-table' }
-  bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215)' }
+  bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215). Give the parts of the Th-S rules if you can: see the reading parts-of-the-default' }
   Sw1_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that enters as short-wave radiation. The three have no effect where the default is used' }
   Sw2_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that the window gives to the room by long-wave radiation and convection' }
   Sw3_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that comes in through a ventilated air gap on the inside' }
@@ -242,6 +247,7 @@ readings:
     options:
       only-the-six-heights:
         says: Eq. 212 allows the heights 0, 15, 30, 45, 60 and 75 degrees and no other. Any other height is refused.
+        effect: as-printed
       straight-line:
         says: >
           The factors change along a straight line from one height to the next. For slats that follow the sun this holds for diffuse and reflected light
@@ -271,6 +277,7 @@ readings:
     options:
       refused:
         says: The table ends at 0 and 75 degrees, so the hour cannot be calculated.
+        effect: as-printed
       nearest-end:
         says: Above 75 degrees the values of 75 hold, and below 0 those of 0. Slats that follow the sun then stand at 15 and at 90 degrees.
         sets:
@@ -279,6 +286,7 @@ readings:
         says: >
           Above 75 degrees the factors for direct sunlight and direct light go along a straight line to 0 at 90 degrees. The others would need a rule of their
           own, so this option is not calculated here.
+        effect: not-calculated
       line-extended:
         says: >
           The straight line between the last two heights goes on beyond them, up to 90 degrees and down to −90. Factors below 0
@@ -299,6 +307,11 @@ readings:
       the slats stand then.
     in_2012: Eq. 389, p. 303, has the same six heights.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: down-to-zero
+      against: 'For a sunshade with fixed slats, the Th-Bat rules (p. 209) set the transmission to 0 when the sun stands at 90 degrees.'
   slats-of-an-overruled-window:
     kind: contradiction
     question: When an automatic control lets the slats follow the sun, how do they stand where someone has overruled it?
@@ -310,6 +323,7 @@ readings:
         says: >
           They stand at 45° in the share partGPM, and follow the sun in the rest. The window then has two sets of factors in Th-B and Th-C. The equations have room
           for one, so this option is not calculated here.
+        effect: not-calculated
     chosen: follow-the-sun-too
     because: >
       Page 234 sets the angle by the type of management, for all coefficients, and an overruled window keeps that type. Eqs. 219 to 221 have one
@@ -317,6 +331,11 @@ readings:
       whose slats stand at 45°.
     in_2012: The pages have the same difference (Figure 20, p. 248, and p. 301).
     status: No official answer known. No effect in Th-D, nor for fixed slats.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: fixed-at-45
+      against: 'Figure 25 (p. 179) names a fixed position of the slats at 45° where someone has overruled the automatic control.'
   slats-in-th-d:
     kind: contradiction
     question: Do the slats stand at 90° in the whole summer comfort calculation, or in the adaptive comfort period only?
@@ -328,12 +347,18 @@ readings:
         says: >
           Only in the adaptive comfort period. In the other hours the slats would stand as in Th-B and Th-C. The tables for Th-D have a place for the factors of
           vertical slats only, so this option is not calculated here.
+        effect: not-calculated
     chosen: always
     because: >
       Page 234 says it for both kinds of management without a condition, p. 237 repeats it above Eq. 213, and the tables for Th-D on pp. 235 and 236 mark the row of 90° only. Page 217 calls
       its sentence a reminder, so it adds no rule. Against it, that sentence names the period.
     in_2012: Page 301 says the same as p. 234, and the reminder on p. 287 has no condition.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: adaptive-period-only
+      against: 'The reminder on p. 217 names the adaptive comfort period when it says that the slats stand at 90°, not the whole summer comfort calculation.'
   dark-glazing:
     kind: contradiction
     question: What is the default solar factor of glazing that lets in less than 0.1?
@@ -341,6 +366,7 @@ readings:
     options:
       as-printed:
         says: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+        effect: as-printed
       not-below-zero:
         says: The factor is never below 0.
         sets:
@@ -355,7 +381,9 @@ readings:
     where: Eq. 215 and the sentence below Eq. 216, p. 238
     options:
       from-the-heat-given-off:
-        says: What is taken off comes from the second part first, then from the third and last from the first. The sunlight that enters directly stays the same as long as possible.
+        says: What is taken off always comes from the second part first, then from the third and last from the first. Pass default, also if the parts of the Th-S rules are known.
+        effect: elsewhere
+        in: caller
       in-proportion:
         says: Each part shrinks by the same share.
         sets:
@@ -369,17 +397,14 @@ readings:
           Sw2_sp_default: Sw2_sp_e
           Sw3_sp_default: Sw3_sp_e
       by-the-th-s-rules:
-        says: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
-    chosen: from-the-heat-given-off
+        says: The Th-S rules give the three parts. Pass them as known values, with bare_factors_c given. If they are missing and default is given, what is taken off comes from the second part first, then from the third and last from the first.
+    chosen: by-the-th-s-rules
     because: >
-      Annexe III does not say. Another document, the Th-Bat rules (edition of 29 April 2026), gives the parts for the windows of a
-      heated veranda (Formulas 160 to 162, p. 189): the first part is the same under conditions c and e, and only the second differs. That is an analogy. Against
-      it, Formulas 173 and 175 (p. 198), for ordinary windows, use correction factors of their own for each condition, so there the first part can differ
-      a little. No page supports the order beyond the second part. It only counts where the second part is below 0.1.
-      The sum of the three parts is the same in every option that can be calculated. A project that has the results
-      of Formulas 173 to 176 does not need the default.
+      Page 238 answers the question itself: the solar factor is divided into its three parts by the Th-S rules. So the parts come from there. Give them as Sw1_sp_c, Sw2_sp_c and Sw3_sp_c, with given for bare_factors_c. The Th-Bat rules (edition of 29 April 2026) hold these rules: Formulas 173 to 176 (p. 198) for ordinary windows, and Table 25 (p. 197) lists the parts for conditions C and E as separate results.
+      Someone who has only the default of Eq. 215 has no such parts, and no page divides the 0.1. For that case the component still needs a number, and that one is ours: what is taken off comes from the second part first, then from the third and last from the first. Formulas 160 to 162 (p. 189), for the windows of a heated veranda, have the same first part under both conditions, and only the second differs. That is an analogy. The sum of the three parts is the same in every way of dividing it.
+      Two judges who saw only the pages chose the Th-S rules apart from each other, each 82 % sure.
     in_2012: Page 305 has the same sentence.
-    status: No official answer known.
+    status: The page itself, for where the parts come from. No official answer known for a default without them.
   protected-window-in-th-bc:
     kind: contradiction
     question: Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?
@@ -400,6 +425,11 @@ readings:
       (edition of 29 April 2026, Formulas 164 and 165, p. 189), gives the second part a value for each condition in a heated veranda.
     in_2012: Page 305, Eq. 393, has the same words, and Eq. 391, p. 304, the same two sets.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: always-those-of-th-d
+      against: 'The sentence above Eq. 216 (p. 238) says that the factor is equal by convention in the calculations, where the sentence for the bare window speaks of a default value.'
 
 domain:
   - { require: -90 <= gamma_p_b and gamma_p_b <= 90, because: 'it is an angle above or below the horizon, in degrees (Eq. 6, p. 40)' }

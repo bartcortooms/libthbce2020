@@ -1,0 +1,823 @@
+id: natural-draught-in-a-duct
+title: Air that rises through a ventilation duct without a fan
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.6.3.1 and 6.6.3.2.1, Eqs. 673 to 705, with 5.6.3.1.1, Eqs. 131 and 132
+  sheet: 6.6 C_VEN_Ventilation naturelle et hybride par conduits
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some homes are ventilated by ducts that end above the roof. Warm air is lighter than cold air and rises through them, and wind over the cowl at the top draws air out. The vent in the room, the duct, its bends and the cowl slow the air down.
+  This component finds, for one hour, the flow at which these pressures balance. It then says how much passes the vents and how much the leaks of the duct. When the push is too weak, air comes down the duct instead.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each kind of duct of a group. N_id says how many identical ones there are. Give the result to natural-and-hybrid-ventilation, which chooses between it and the fan of a hybrid system, and turns it into the flows that zone-air-balance takes.
+  The pressure in the zone is that of the previous hour (p. 417): the flow found here is then fixed while zone-air-balance finds the pressure of this hour.
+  Vents that share one duct are described as one vent with their sum (p. 417). Keep rho_ext: it is the state rho_ext_prev of the next hour. A fixed vent does not use dP_1 to dP_6 and Q_v1 to Q_v6. A self-regulating vent does not use A_sect_base, A_sect_pointe and Dugd.
+  Give any numbers there that the domain allows.
+  Table 65 also lists the occupation (iocc,vent) and the season (Saisonpro). No equation of the sheet uses them: the draught works in every hour.
+
+constants:
+  h_week: { unit: h, value: '168', eq: '674', page: 418, meaning: 'the printed 168, hours in a week. The name is ours' }
+  m2_per_cm2: { unit: m**2/cm**2, value: '0.0001', eq: '674', page: 418, meaning: 'the printed 0.0001, which turns cm² into m². The name is ours' }
+  s_per_h: { unit: s/h, value: '3600', eq: '675, 676, 678 and 685', page: '418 to 420', meaning: 'the printed 3600, seconds in an hour. The name is ours' }
+  C_d: { unit: '1', value: '0.68', table: '65', page: 416, meaning: discharge coefficient of the vent }
+  g_n: { unit: m/s**2, value: '9.81', table: '65', page: 416, meaning: 'gravity, printed g' }
+  dP_ref: { unit: Pa, value: '20', table: '65', page: 413, meaning: reference pressure for the vents and the leaks }
+  lambda_cond: { unit: '1', value: '0.05', table: '65', page: 413, meaning: friction coefficient of the straight duct }
+  chi_coude: { unit: '1', value: '1.15', table: '65', page: 414, meaning: 'loss coefficient of the bend that stands for all junctions. Printed χcoud and χcoude' }
+  V_vent_ref: { unit: m/s, value: '8', table: '65', page: 414, meaning: 'wind speed in the test of the cowl. See the reading speeds-of-the-test' }
+  v_1: { unit: m/s, value: '0', basis: 'The table without a number on p. 420', meaning: 'first speed in the duct in the test of the cowl. Printed vcond,s,1. So are the seven that follow' }
+  v_2: { unit: m/s, value: '0.5', basis: 'The table without a number on p. 420', meaning: second speed }
+  v_3: { unit: m/s, value: '1', basis: 'The table without a number on p. 420', meaning: third speed }
+  v_4: { unit: m/s, value: '1.5', basis: 'The table without a number on p. 420', meaning: fourth speed }
+  v_5: { unit: m/s, value: '2', basis: 'The table without a number on p. 420', meaning: fifth speed }
+  v_6: { unit: m/s, value: '3', basis: 'The table without a number on p. 420', meaning: sixth speed }
+  v_7: { unit: m/s, value: '4', basis: 'The table without a number on p. 420', meaning: seventh speed }
+  v_8: { unit: m/s, value: '8', basis: 'The table without a number on p. 420', meaning: eighth and last speed }
+  n_first: { unit: '1', value: '2', eq: '692', page: 421, meaning: 'the 2 with which n starts. The name is ours' }
+  n_last: { unit: '1', value: '20', eq: '692', page: 421, meaning: 'the 20 at which n stops. The name is ours' }
+  h_3m: { unit: m, value: '3', basis: The words beside Eq. 700 on p. 423. Only one option of the reading low-zones uses it., meaning: 'the printed 3 m. The name is ours' }
+  h_2m: { unit: m, value: '2', eq: 699 and 700, page: 423, meaning: 'the printed 2: the height of the vent above the floor, or of the outlet above the ceiling. The name is ours' }
+  Crdbnr: { unit: '1', value: '1', table: '65', page: '413, 424', meaning: reduction of the flow by a control. 1 in every home }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
+  T_0: { unit: K, value: '273', eq: 131 and 132, page: 142, meaning: the printed 273 that turns °C into kelvins }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+  one_pascal: { unit: Pa, value: '1', basis: Ours. Any positive number does., meaning: margin that keeps q_v_cond strictly between q_low and q_high }
+
+inputs:
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. The altitude correction of p. 31 has no lower limit, so it can come out slightly below 0' }
+  V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'wind speed in this hour, printed vvent,c. Already corrected for the surroundings. See the reading which-wind' }
+  z_0: { unit: m, meaning: 'altitude of the lowest point of the zone, z + h_plancher in zone-air-balance. Give 0 if the P_ib that you supply is that at the floor. See the reading origin-of-the-pressure' }
+  hauteur_de_tirage: { unit: choice, one_of: [default, project], meaning: 'whether the project gives its own h_mot (p. 423). The name and the words are ours' }
+  h_mot_projet: { unit: m, meaning: 'own height from the floor of the zone to the top of the duct. Used with project only. The name is ours' }
+  delta_permea_verticale: { unit: '1', from: zone-wind-leaks, meaning: '1 if air can move between the storeys of the zone, otherwise 0. Eq. 138 (p. 146) gives 0 for every home, so Eq. 700 then never applies' }
+  h_zone: { unit: m, meaning: 'height between the lowest and the highest point of the zone. See the reading height-of-the-zone' }
+  h_cond: { unit: m, meaning: 'height of the duct, from the vent to the outlet (Table 65, p. 413). For a shared duct see the reading height-of-a-shared-duct' }
+  Per_cond: { unit: m, meaning: 'perimeter of the duct (Table 65, p. 413)' }
+  N_id: { unit: '1', meaning: 'number of identical sets of vent, duct and cowl (Table 65, p. 412)' }
+  type_bouche: { unit: choice, one_of: [fixed, self-regulating], meaning: 'kind of vent, printed idtype_bouche 1 or 2' }
+  A_sect_base: { unit: cm**2, meaning: 'opening of a fixed vent at the normal flow. Not used for a self-regulating vent' }
+  A_sect_pointe: { unit: cm**2, meaning: 'opening of a fixed vent at the high flow. Not used for a self-regulating vent' }
+  Dugd: { unit: h, meaning: 'hours per week at the high flow: 14 in a house, 28 in collective housing (second Table 57, p. 336), 0 if there is no high flow (Table 67, p. 425)' }
+  dP_1: { unit: Pa, meaning: 'pressure of the first measurement of a self-regulating vent (Tables 65 and 66). So are the five that follow' }
+  dP_2: { unit: Pa, meaning: pressure of the second measurement }
+  dP_3: { unit: Pa, meaning: pressure of the third measurement }
+  dP_4: { unit: Pa, meaning: pressure of the fourth measurement }
+  dP_5: { unit: Pa, meaning: pressure of the fifth measurement }
+  dP_6: { unit: Pa, meaning: 'pressure of the sixth measurement, also printed dPmax' }
+  Q_v1: { unit: m**3/h, meaning: 'mean flow at dP_1 of all vents of the duct together. So are the five that follow' }
+  Q_v2: { unit: m**3/h, meaning: flow at dP_2 }
+  Q_v3: { unit: m**3/h, meaning: flow at dP_3 }
+  Q_v4: { unit: m**3/h, meaning: flow at dP_4 }
+  Q_v5: { unit: m**3/h, meaning: flow at dP_5 }
+  Q_v6: { unit: m**3/h, meaning: 'flow at dP_6, also printed qv,max' }
+  A_cond: { unit: m**2, meaning: 'area of the wall of one duct, for the leaks (Table 65, p. 413). One duct, because Eq. 701 multiplies by N_id' }
+  K_res: { unit: m**3/(s*m**2*Pa**(667/1000)), meaning: 'leak of 1 m² of duct at 1 Pa, from Table 59 (p. 339): 0.0000675 if nothing is known' }
+  C_extr_1: { unit: '1', meaning: 'pressure coefficient of the cowl with 8 m/s of wind and no air in the duct (p. 420), negative when the wind draws air out. See the reading sign-of-the-coefficient. The seven that follow are those at the other speeds' }
+  C_extr_2: { unit: '1', meaning: the same with 0.5 m/s in the duct }
+  C_extr_3: { unit: '1', meaning: the same with 1 m/s in the duct }
+  C_extr_4: { unit: '1', meaning: the same with 1.5 m/s in the duct }
+  C_extr_5: { unit: '1', meaning: the same with 2 m/s in the duct }
+  C_extr_6: { unit: '1', meaning: the same with 3 m/s in the duct }
+  C_extr_7: { unit: '1', meaning: the same with 4 m/s in the duct }
+  C_extr_8: { unit: '1', meaning: the same with 8 m/s in the duct }
+  xi_extr: { unit: '1', meaning: 'loss coefficient of the cowl without wind (Table 65, p. 414)' }
+  Cdep: { unit: '1', meaning: 'excess of the real flow over the calculated one (Table 58, p. 338): 1.30 by default, 1.15 with certified self-regulating parts. See the reading excess-on-a-natural-flow' }
+
+state:
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: air temperature of the group at the end of the previous hour, initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour, initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+  P_ib: { unit: Pa, from: zone-air-balance, meaning: 'pressure in the zone in the previous hour. See the reading origin-of-the-pressure', initial: { is: 0, because: Not stated. See the reading pressure-of-the-first-hour } }
+  rho_ext_prev: { unit: kg/m**3, from: natural-draught-in-a-duct.rho_ext, meaning: 'density of the outdoor air in the previous hour, with which P_ib was found. The name is ours', initial: { is: rho_first, because: See the reading pressure-of-the-first-hour } }
+  rho_int_prev: { unit: kg/m**3, from: zone-air-balance.rho_int, collect: { own: group }, meaning: 'density of the air of the group with which P_ib was found in the previous hour. The name is ours', initial: { is: rho_first, because: See the reading pressure-of-the-first-hour } }
+
+functions:
+  rho_moist:
+    of: { theta: degC, omega: '1' }
+    unit: kg/m**3
+    eq: 131 and 132
+    page: 142
+    is: rho_ref * (T_0 + theta_ref) / (T_0 + theta) * ((1 + omega) / (1 + omega * (M_a / M_w)))
+    meaning: density of moist air, the two equations written once
+  leak:
+    of: { K: m**3/(s*m**2*Pa**(667/1000)), A: m**2, dP: Pa }
+    unit: m**3/h
+    eq: 675 and 678
+    page: 418, 419
+    is: s_per_h * K * A * dP**0.667
+    meaning: air through the leaks of the duct at a pressure difference
+  C_between:
+    of: { v: m/s, v_a: m/s, v_b: m/s, C_a: '1', C_b: '1' }
+    unit: '1'
+    eq: '694'
+    page: 422
+    is: C_a + (C_b - C_a) / (v_b - v_a) * (v - v_a)
+    meaning: straight line between two points of the cowl test
+  C_cowl:
+    of: { v: m/s, C1: '1', C2: '1', C3: '1', C4: '1', C5: '1', C6: '1', C7: '1', C8: '1' }
+    unit: '1'
+    eq: '694'
+    page: 422
+    is: >
+      C_between(v, v_1, v_2, C1, C2) if v <= v_2 else C_between(v, v_2, v_3, C2, C3) if v <= v_3
+      else C_between(v, v_3, v_4, C3, C4) if v <= v_4 else C_between(v, v_4, v_5, C4, C5) if v <= v_5
+      else C_between(v, v_5, v_6, C5, C6) if v <= v_6 else C_between(v, v_6, v_7, C6, C7) if v <= v_7
+      else C_between(v, v_7, v_8, C7, C8)
+    meaning: 'coefficient of the cowl at a corrected speed. The page finds the interval with a loop that starts at j = 2'
+  dP_cowl:
+    of: { v: m/s, V: m/s, rho_e: kg/m**3, rho_m: kg/m**3, xi: '1', lim1: m/s, lim2: m/s, dP_l1: Pa, dP_l2: Pa, C1: '1', C2: '1', C3: '1', C4: '1', C5: '1', C6: '1', C7: '1', C8: '1' }
+    unit: Pa
+    eq: 688 and 693 to 697
+    page: 420, 422
+    is: >
+      1 / 2 * rho_e * C1 * V**2 if v <= 0
+      else 1 / 2 * rho_m * xi * v**2 if V == 0 or v > lim2
+      else 1 / 2 * rho_e * C_cowl(v * (V_vent_ref / V), C1, C2, C3, C4, C5, C6, C7, C8) * V**2 if v <= lim1
+      else (v - lim1) / (lim2 - lim1) * (dP_l2 - dP_l1) + dP_l1
+    meaning: 'pressure that the cowl takes, negative when it draws air out: with air going down, where it takes nothing if there is no wind, without wind or with little of it, in the range of the test, and between the two'
+  dP_between:
+    of: { q: m**3/h, q_a: m**3/h, q_b: m**3/h, p_a: Pa, p_b: Pa }
+    unit: Pa
+    eq: '682'
+    page: 419
+    is: p_a + (p_b - p_a) / (q_b - q_a) * (q - q_a)
+    meaning: straight line between two measurements of a self-regulating vent
+  dP_vent:
+    of: { q: m**3/h, kind: choice, q_fixed: m**3/h, q1: m**3/h, q2: m**3/h, q3: m**3/h, q4: m**3/h, q5: m**3/h, q6: m**3/h, p1: Pa, p2: Pa, p3: Pa, p4: Pa, p5: Pa, p6: Pa }
+    unit: Pa
+    eq: 677 and 679 to 682
+    page: 418, 419
+    is: >
+      dP_ref * (q * abs(q) / q_fixed**2) if kind == 'fixed'
+      else p6 * (q / q6)**2 if q > q6
+      else -p1 * (q / q1)**2 if q <= 0
+      else p1 * (q / q1)**2 if q <= q1
+      else dP_between(q, q1, q2, p1, p2) if q <= q2 else dP_between(q, q2, q3, p2, p3) if q <= q3
+      else dP_between(q, q3, q4, p3, p4) if q <= q4 else dP_between(q, q4, q5, p4, p5) if q <= q5
+      else dP_between(q, q5, q6, p5, p6)
+    meaning: 'pressure that the vent takes, with the leaks counted as part of it. q1 to q6 include the leaks. Below the first measurement the words on p. 419 announce a straight line, and Eq. 681 prints a square'
+  dP_pipe:
+    of: { v: m/s, rho: kg/m**3, loss: '1' }
+    unit: Pa
+    eq: 686 and 687
+    page: 420
+    is: 0.5 * loss * rho * v * abs(v)
+    meaning: pressure that a loss coefficient takes at a speed
+  speed:
+    of: { q: m**3/h, A: m**2 }
+    unit: m/s
+    eq: '685'
+    page: 420
+    is: q / (A * s_per_h)
+    meaning: speed of a flow through a section
+
+equations:
+  rho_ext: { unit: kg/m**3, eq: '131', page: 142, is: 'rho_moist(theta_ext, we)', meaning: density of the outdoor air }
+  rho_int: { unit: kg/m**3, eq: '132', page: 142, is: 'rho_moist(theta_i_fin, omega_i_fin)', meaning: 'density of the air of the group, printed ρint and ρint,fin(h-1). The air in the duct has it too (p. 419). See the reading hour-of-the-indoor-density' }
+  rho_moyen: { unit: kg/m**3, eq: 692 and 697, page: '421, 422', is: (rho_int + rho_ext) / 2, meaning: 'mean density in the cowl. The name is ours' }
+  rho_vent: { unit: kg/m**3, eq: 676 and 701, page: '418, 424', is: rho_ref, meaning: 'density in the law of the vent, printed ρref. The name is ours. See the reading density-at-the-vent' }
+
+  A_boucheeq: { unit: m**2, eq: '674', page: 418, is: m2_per_cm2 * ((Dugd * A_sect_pointe + (h_week - Dugd) * A_sect_base) / h_week), meaning: 'opening of a fixed vent, the mean over the week. See the reading mean-opening' }
+  q_fuites_dPref: { unit: m**3/h, eq: '675', page: 418, is: 'leak(K_res, A_cond, dP_ref)', meaning: leaks at the reference pressure }
+  q_bouche_dPref: { unit: m**3/h, eq: '676', page: 418, is: s_per_h * C_d * A_boucheeq * (2 / rho_vent * dP_ref)**0.5, meaning: flow of the fixed vent at the reference pressure }
+  q_fuites_1: { unit: m**3/h, eq: '678', page: 419, is: 'leak(K_res, A_cond, dP_1)', meaning: 'leaks at dP_1, printed qv,fuites,dP1. So are the five that follow' }
+  q_fuites_2: { unit: m**3/h, eq: '678', page: 419, is: 'leak(K_res, A_cond, dP_2)', meaning: leaks at dP_2 }
+  q_fuites_3: { unit: m**3/h, eq: '678', page: 419, is: 'leak(K_res, A_cond, dP_3)', meaning: leaks at dP_3 }
+  q_fuites_4: { unit: m**3/h, eq: '678', page: 419, is: 'leak(K_res, A_cond, dP_4)', meaning: leaks at dP_4 }
+  q_fuites_5: { unit: m**3/h, eq: '678', page: 419, is: 'leak(K_res, A_cond, dP_5)', meaning: leaks at dP_5 }
+  q_fuites_6: { unit: m**3/h, eq: '678', page: 419, is: 'leak(K_res, A_cond, dP_6)', meaning: leaks at dP_6 }
+  q_total_fixe: { unit: m**3/h, eq: '677', page: 418, is: q_bouche_dPref + q_fuites_dPref, meaning: 'fixed vent and leaks at the reference pressure. The seven names in q_total are ours. The page prints the sums' }
+  q_total_1: { unit: m**3/h, eq: '681', page: 419, is: Q_v1 + q_fuites_1, meaning: self-regulating vent and leaks at dP_1. So are the five that follow }
+  q_total_2: { unit: m**3/h, eq: '682', page: 419, is: Q_v2 + q_fuites_2, meaning: the same at dP_2 }
+  q_total_3: { unit: m**3/h, eq: '682', page: 419, is: Q_v3 + q_fuites_3, meaning: the same at dP_3 }
+  q_total_4: { unit: m**3/h, eq: '682', page: 419, is: Q_v4 + q_fuites_4, meaning: the same at dP_4 }
+  q_total_5: { unit: m**3/h, eq: '682', page: 419, is: Q_v5 + q_fuites_5, meaning: the same at dP_5 }
+  q_total_6: { unit: m**3/h, eq: '679', page: 419, is: Q_v6 + q_fuites_6, meaning: the same at dP_6 }
+
+  A_section_cond: { unit: m**2, eq: '683', page: 420, is: Per_cond**2 / (4 * pi()), meaning: 'section of the duct. See the reading section-of-the-duct' }
+  D_cond: { unit: m, eq: '684', page: 420, is: 4 * A_section_cond / Per_cond, meaning: diameter of the duct }
+
+  v_cond_s_lim1: { unit: m/s, eq: '689', page: 421, is: v_8 * (V_vent_ref / V_ventc) if V_ventc > 0 else 0, meaning: 'speed in the duct up to which the test of the cowl counts. 0 without wind, where it is not used. See the reading end-of-the-test' }
+  dP_extr_lim1: { unit: Pa, eq: 690 and 691, page: 421, is: 1 / 2 * rho_ext * C_extr_8 * V_ventc**2, meaning: pressure of the cowl at that speed }
+  dP_extr_calme: { unit: Pa, eq: '692', page: 421, is: 1 / 2 * rho_moyen * xi_extr * v_cond_s_lim1**2, meaning: 'pressure that the cowl would take at that speed without wind. The condition on p. 421 has it times n². The name is ours' }
+  n_lim:
+    unit: '1'
+    eq: '692'
+    page: 421
+    is: >
+      n_first if n_first**2 * dP_extr_calme >= dP_extr_lim1
+      else n_last if (n_last - 1)**2 * dP_extr_calme < dP_extr_lim1
+      else -floor(-sqrt(dP_extr_lim1 / dP_extr_calme))
+    meaning: >
+      the smallest whole number n, from 2, for which n² × dP_extr_calme is not below dP_extr_lim1, and 20 if none below 20 will do. The page finds it with a loop: n starts at 2 and grows by 1 while the product is too small and n is below 20.
+      The last line is the square root rounded up to a whole number. With ordinary floating-point numbers use the loop, because a rounded root can end up beside a whole number. The name is ours
+  v_cond_s_lim2: { unit: m/s, eq: '692', page: 421, is: n_lim * v_cond_s_lim1, meaning: speed in the duct above which the wind no longer counts }
+  dP_extr_lim2: { unit: Pa, eq: '692', page: 421, is: 1 / 2 * rho_moyen * xi_extr * v_cond_s_lim2**2, meaning: pressure of the cowl at that speed }
+
+  h_mot: { unit: m, eq: 699 and 700, page: 423, is: "h_mot_projet if hauteur_de_tirage == 'project' else h_cond + h_2m if delta_permea_verticale == 0 else h_zone + h_2m", meaning: 'height over which the difference in weight counts, from where P_ib is taken to the top of the duct (p. 417). The words above Eq. 699 speak of half the height of the zone. The equation has nothing of the kind' }
+  P_ib_sol: { unit: Pa, eq: '698', page: 423, is: P_ib, meaning: 'pressure in the zone at its floor. The name is ours. The formula prints Pib. See the reading origin-of-the-pressure' }
+  dP_mot: { unit: Pa, eq: '698', page: 423, is: h_mot * g_n * (rho_ext - rho_int) + P_ib_sol, meaning: 'pressure that pushes the air up: the lightness of warm air and the pressure in the zone' }
+
+  dP_depart: { unit: Pa, basis: Ours. It only serves q_low and q_high., is: dP_mot - 1 / 2 * rho_ext * C_extr_1 * V_ventc**2, meaning: 'what is left to move air when none moves yet' }
+  rho_conduit: { unit: kg/m**3, eq: 686 and 687, page: 420, is: rho_int, meaning: 'density of the air in the duct. The equations print ρint. The name is ours. See the reading density-of-air-that-comes-down' }
+  pertes_lim1: { unit: Pa, basis: 'Ours, with Eqs. 686 and 687. It only serves the condition under which q_v_cond has one solution.', is: 'dP_pipe(v_cond_s_lim1, rho_conduit, chi_coude + lambda_cond * (h_cond / D_cond))', meaning: pressure lost in the duct and at the junctions at the end of the test of the cowl }
+  poussee_max: { unit: Pa, basis: Ours. It only serves q_high., is: 'max(abs(dP_depart), abs(dP_mot - dP_extr_lim2))', meaning: 'pressure that the vent takes at most, whether the cowl takes least without flow or at the second limit' }
+  q_low:
+    unit: m**3/h
+    basis: Ours. See the reason given with q_v_cond.
+    is: "-(q_total_fixe * sqrt((abs(dP_depart) + one_pascal) / dP_ref)) if type_bouche == 'fixed' else -(q_total_1 * sqrt((abs(dP_depart) + one_pascal) / dP_1))"
+    meaning: a flow that is certainly too low
+  q_high:
+    unit: m**3/h
+    basis: Ours. See the reason given with q_v_cond.
+    is: "q_total_fixe * sqrt((poussee_max + one_pascal) / dP_ref) if type_bouche == 'fixed' else q_total_6 * max(1, sqrt((poussee_max + one_pascal) / dP_6))"
+    meaning: a flow that is certainly too high
+  q_v_cond:
+    unit: m**3/h
+    eq: '673'
+    page: 418
+    zero: >
+      dP_cowl(speed(q_v_cond, A_section_cond), V_ventc, rho_ext, rho_moyen, xi_extr, v_cond_s_lim1, v_cond_s_lim2, dP_extr_lim1, dP_extr_lim2,
+        C_extr_1, C_extr_2, C_extr_3, C_extr_4, C_extr_5, C_extr_6, C_extr_7, C_extr_8)
+      + dP_pipe(speed(q_v_cond, A_section_cond), rho_conduit, lambda_cond * (h_cond / D_cond))
+      + dP_pipe(speed(q_v_cond, A_section_cond), rho_conduit, chi_coude)
+      + dP_vent(q_v_cond, type_bouche, q_total_fixe, q_total_1, q_total_2, q_total_3, q_total_4, q_total_5, q_total_6, dP_1, dP_2, dP_3, dP_4, dP_5, dP_6)
+      - dP_mot
+    between: [q_low, q_high]
+    direction: rises
+    solvable: C_extr_1 <= C_extr_2 and C_extr_2 <= C_extr_3 and C_extr_3 <= C_extr_4 and C_extr_4 <= C_extr_5 and C_extr_5 <= C_extr_6 and C_extr_6 <= C_extr_7 and C_extr_7 <= C_extr_8 and (dP_extr_lim1 - dP_extr_lim2 <= 2 * (n_lim - 1) * pertes_lim1 or dP_mot <= dP_extr_lim2 + n_lim * pertes_lim1)
+    because: >
+      Page 420 speaks of monotonic curves, and Figure 77 shows them rising. For the second limit see the reading weak-loss-in-the-cowl.
+      The losses of the duct, the bend and the vent are 0 without flow, continuous, and rise strictly with it. The pressure of the cowl is continuous. It never falls up to the first limit, because its coefficients do not fall (solvable demands it), nor above the second. Between the two it falls if dP_extr_lim2 is below dP_extr_lim1.
+      Per unit of speed it then falls by s = (dP_extr_lim1 − dP_extr_lim2) / ((n_lim − 1) × v_cond_s_lim1), while the duct and the bend rise by at least 2 × pertes_lim1 / v_cond_s_lim1. If s is not larger, the sum still rises: that is the last condition of solvable before the word or.
+      If s is larger, the sum has its lowest point above the first limit where the duct rises by s, or at the second limit. There cowl, duct and bend together take at least dP_extr_lim2 + n_lim × pertes_lim1, and the vent takes more. A push up to that value has only one flow, below the first limit, where the sum rises: that is the condition after or.
+      Without flow the sum is minus dP_depart. At q_high the vent alone takes at least 1 Pa more than poussee_max, so the sum is above 0, or it takes dP_6 where that is more. At q_low the vent takes 1 Pa more than the size of dP_depart in the other direction, and the sum is below 0.
+    meaning: 'air that goes up one duct, leaks included. Negative when it comes down. See the reading flow-in-the-duct for its other name'
+  v_cond_s: { unit: m/s, eq: '685', page: 420, is: 'speed(q_v_cond, A_section_cond)', meaning: speed in the duct }
+  dP_cond: { unit: Pa, eq: '686', page: 420, is: 'dP_pipe(v_cond_s, rho_conduit, lambda_cond * (h_cond / D_cond))', meaning: pressure lost along the duct }
+  dP_coude: { unit: Pa, eq: '687', page: 420, is: 'dP_pipe(v_cond_s, rho_conduit, chi_coude)', meaning: pressure lost at the junctions }
+  dP_bouche:
+    unit: Pa
+    eq: 677 and 679 to 682
+    page: 418, 419
+    is: 'dP_vent(q_v_cond, type_bouche, q_total_fixe, q_total_1, q_total_2, q_total_3, q_total_4, q_total_5, q_total_6, dP_1, dP_2, dP_3, dP_4, dP_5, dP_6)'
+    meaning: pressure lost at the vent
+  dP_extr:
+    unit: Pa
+    eq: 693 to 697
+    page: 422
+    is: >
+      dP_cowl(v_cond_s, V_ventc, rho_ext, rho_moyen, xi_extr, v_cond_s_lim1, v_cond_s_lim2, dP_extr_lim1, dP_extr_lim2,
+      C_extr_1, C_extr_2, C_extr_3, C_extr_4, C_extr_5, C_extr_6, C_extr_7, C_extr_8)
+    meaning: 'pressure that the cowl takes, negative when it draws air out'
+
+  part_fuites:
+    unit: '1'
+    eq: 701 and 704
+    page: 424
+    is: K_res * A_cond * abs(dP_bouche)**0.167 / (C_d * A_boucheeq * (2 / rho_vent)**0.5 + K_res * A_cond * abs(dP_bouche)**0.167)
+    meaning: 'share of the flow that passes the leaks of the duct. Both equations print this fraction. The name is ours. See the reading leaks-beside-a-self-regulating-vent'
+  q_rep_fuites: { unit: m**3/h, eq: 701 and 705, page: 424, is: -part_fuites * N_id * q_v_cond if q_v_cond >= 0 else 0, meaning: 'air drawn into the leaks of all identical ducts, inside and outside the heated volume. Negative, seen from the group' }
+  q_rep_dep: { unit: m**3/h, eq: 702 and 705, page: 424, is: -Cdep * Crdbnr * (N_id * q_v_cond + q_rep_fuites) if q_v_cond >= 0 else 0, meaning: air drawn out through all vents. Negative }
+  q_souf_fuites: { unit: m**3/h, eq: 703 and 704, page: 424, is: 0 if q_v_cond >= 0 else -part_fuites * N_id * q_v_cond, meaning: 'air that comes down the ducts and leaves them through the leaks. Positive' }
+  q_souf_dep: { unit: m**3/h, eq: 703 and 704, page: 424, is: 0 if q_v_cond >= 0 else -Cdep * Crdbnr * (N_id * q_v_cond + q_souf_fuites), meaning: 'air that comes down the ducts and enters through the vents. Positive' }
+
+outputs: [q_v_cond, dP_mot, dP_extr, dP_bouche, q_rep_dep, q_rep_fuites, q_souf_dep, q_souf_fuites, rho_ext, rho_int]
+
+readings:
+  calculations-that-use-it:
+    kind: contradiction
+    question: Which calculations use this sheet?
+    where: §6.6.2, p. 412, which says that its table serves the calculation of the Bbio, against sheet 6.1, p. 321
+    options:
+      consumption-and-summer:
+        says: Consumption (Th-C) and the summer indicator Th-D, with the installed system. Not the Bbio.
+      bbio-too:
+        says: The Bbio as well. No formula changes.
+        effect: elsewhere
+        in: caller
+    chosen: consumption-and-summer
+    because: >
+      The Bbio has an imaginary ventilation system that is the same for every project (sheet 6.1, see bbio-ventilation). Against it, p. 412 names the Bbio and no other calculation.
+      The table of sheet 6.7 names the Cep in the same sentence (p. 430). That Th-D has the installed system is the reading system-in-th-d of extract-ventilation-of-a-dwelling.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: bbio-too
+      against: 'Page 412 says that the table of this sheet serves the calculation of the Bbio, the indicator of the needs of the building, and names no other calculation.'
+  end-of-the-test:
+    kind: error
+    question: Up to which speed in the duct does the test of the cowl count?
+    where: Eq. 689, p. 421, against Eq. 688, p. 420
+    options:
+      as-printed:
+        says: 8 m/s × 8 / wind. In a wind below 8 m/s that is beyond the end of the test. The loop of Eq. 694 can then run past the table. Here the last straight line is extended, which no page says.
+        effect: as-printed
+      in-proportion-to-the-wind:
+        says: 8 m/s × wind / 8, the speed that Eq. 688 turns into the last one of the test.
+        sets:
+          v_cond_s_lim1: v_8 * (V_ventc / V_vent_ref) if V_ventc > 0 else 0
+    chosen: in-proportion-to-the-wind
+    because: >
+      Equation 688 multiplies the speed by 8 / wind before it looks in the table. The last point, 8 m/s, is then reached at 8 × wind / 8. Page 421 says that this limit corresponds to the last point of the test. In Figure 77 the last marked point lies near 180 m³/h with 2 m/s of wind and near 355 m³/h with 4 m/s, so in proportion to the wind.
+      As printed, the pressure would also jump at the limit when the wind is not 8 m/s. Both give the same at 8 m/s.
+    in_2012: Eq. 803, p. 449, is the same, beside the same figure.
+    status: Shown from the equations and the figure. No official correction known.
+  origin-of-the-pressure:
+    kind: contradiction
+    question: At which height is the pressure P_ib that Eq. 698 adds?
+    where: Eq. 698, p. 423, with pp. 412 and 417, against §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152
+    options:
+      as-printed:
+        says: At the floor of the zone. Eq. 698 takes it unchanged.
+        effect: as-printed
+      brought-to-the-floor:
+        says: At altitude 0, as sheet 5.6 calculates it. It is first brought to the floor, with the densities with which it was found.
+        sets:
+          P_ib_sol: P_ib + g_n * z_0 * (rho_ext_prev - rho_int_prev)
+      height-from-altitude-0:
+        says: At altitude 0. The height h_mot then also starts there.
+        sets:
+          P_ib_sol: P_ib + g_n * z_0 * (rho_ext - rho_int)
+    chosen: brought-to-the-floor
+    because: >
+      Page 417 measures h_mot from the point for which P_ib is calculated, and Eqs. 699 and 700 give a height from the floor. Table 65 places P_ib at the level of the "sol", and pp. 136 and 138 at that of the floor of the zone. All this speaks for the first option. But sheet 5.6 prints altitudes above sea level in the balance that gives P_ib, and zone-air-balance follows it (its reading origin-of-the-altitudes).
+      At 500 m, with 20 °C indoors and 5 °C outdoors, the two places differ by more than 300 Pa. The lightness of the air gives about 4 Pa, for a duct of 5 m and the 2 m of Eq. 699. So P_ib cannot be used unchanged with that sheet. With z_0 = 0 all three options agree, so whoever calculates P_ib from the floor gives 0.
+      The third option obeys p. 417 to the letter, but P_ib belongs to the air of the hour before. At 500 m, 1 K of change outdoors between two hours would then push with about 20 Pa.
+    in_2012: >
+      Eq. 812, p. 451, is the same as Eq. 698. Pages 184 and 188 have altitudes above sea level too.
+    status: Shown from the equations of both sheets. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: height-from-altitude-0
+      against: 'Page 417 measures the height that drives the draught from the point for which the indoor pressure is calculated. The sheet that calculates this pressure uses altitudes above sea level (pp. 149 and 152).'
+  pressure-of-the-first-hour:
+    kind: gap
+    question: Which pressure does the zone have before the first hour?
+    where: Eq. 698, p. 423, which takes Pib(h-1)
+    options:
+      none:
+        says: That of the air outdoors at the floor. No formula changes. The caller gives P_ib = 0 and rho_ext_prev = rho_int_prev.
+      from-the-balance:
+        says: That which the balance of the zone gives without the ducts. No formula changes. The caller runs zone-air-balance once before.
+        effect: elsewhere
+        in: caller
+    chosen: none
+    because: >
+      No page of the sheet gives a value. This choice needs no other calculation. Two programs must start alike if their first hours are compared.
+    status: No official answer known.
+  excess-on-a-natural-flow:
+    kind: contradiction
+    question: Does the coefficient Cdep also raise a natural flow?
+    where: Eqs. 702 and 704, p. 424, against the first paragraph of §6.6.3.2.1 on the same page
+    options:
+      as-printed:
+        says: Yes. The vents pass Cdep times what the balance gives them.
+      not-applied:
+        says: No. Vents and leaks together pass what goes up the duct.
+        sets:
+          q_rep_dep: -(N_id * q_v_cond + q_rep_fuites) if q_v_cond >= 0 else 0
+          q_souf_dep: 0 if q_v_cond >= 0 else -(N_id * q_v_cond + q_souf_fuites)
+    chosen: as-printed
+    because: >
+      Both equations print it, and p. 424 says to take it into account and where to find its value. Page 337 (note 2) calls the flow of natural ventilation a regulated flow that results from a calculation, and Eq. 412 (p. 338) multiplies regulated flows by Cdep.
+      Against it, p. 424 also demands that vents and leaks add up to the flow in the duct, which holds only with Cdep = 1. The zone still keeps its balance of air, because sheet 5.6 solves P_ib for any flow that it is given. Only the duct passes less than its vents and leaks together. Page 338 explains Cdep by the sizing and the spread of installed parts, and a flow that follows from pressures is not sized.
+      By default the choice makes the flow of the vents 30 % larger.
+    in_2012: Eqs. 816 and 818, p. 452, and the paragraph above them are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-applied
+      against: 'Page 424 demands that the air through vents and leaks adds up to the air in the duct. That holds only if the factor for excess flow is 1. By default it makes the flow of the vents 30 % larger.'
+  leaks-beside-a-self-regulating-vent:
+    kind: gap
+    question: How is the flow divided over vents and leaks when the vents are self-regulating?
+    where: Eqs. 701 and 704, p. 424, which use Aboucheeq, and §6.6.3.1.1, p. 418, which defines it for fixed vents only
+    options:
+      as-printed:
+        says: With Aboucheeq, for all vents. The caller must then give an opening for a self-regulating vent.
+        effect: as-printed
+      from-the-measurements:
+        says: With the flows and leaks of the measurements between which the vent works, as in Eqs. 679 to 682. Fixed vents follow the equation.
+        sets:
+          part_fuites: >
+            K_res * A_cond * abs(dP_bouche)**0.167 / (C_d * A_boucheeq * (2 / rho_vent)**0.5 + K_res * A_cond * abs(dP_bouche)**0.167) if type_bouche == 'fixed'
+            else q_fuites_1 / q_total_1 if q_v_cond <= q_total_1
+            else q_fuites_6 / q_total_6 if q_v_cond > q_total_6
+            else (q_fuites_1 + (q_fuites_2 - q_fuites_1) / (q_total_2 - q_total_1) * (q_v_cond - q_total_1)) / q_v_cond if q_v_cond <= q_total_2
+            else (q_fuites_2 + (q_fuites_3 - q_fuites_2) / (q_total_3 - q_total_2) * (q_v_cond - q_total_2)) / q_v_cond if q_v_cond <= q_total_3
+            else (q_fuites_3 + (q_fuites_4 - q_fuites_3) / (q_total_4 - q_total_3) * (q_v_cond - q_total_3)) / q_v_cond if q_v_cond <= q_total_4
+            else (q_fuites_4 + (q_fuites_5 - q_fuites_4) / (q_total_5 - q_total_4) * (q_v_cond - q_total_4)) / q_v_cond if q_v_cond <= q_total_5
+            else (q_fuites_5 + (q_fuites_6 - q_fuites_5) / (q_total_6 - q_total_5) * (q_v_cond - q_total_5)) / q_v_cond
+      own-law:
+        says: The leaks follow their own law, Eq. 678, at the pressure of the vent. The vents get the rest. Fixed vents follow the equation.
+        sets:
+          part_fuites: >
+            K_res * A_cond * abs(dP_bouche)**0.167 / (C_d * A_boucheeq * (2 / rho_vent)**0.5 + K_res * A_cond * abs(dP_bouche)**0.167) if type_bouche == 'fixed'
+            else 0 if q_v_cond == 0 else leak(K_res, A_cond, abs(dP_bouche)) / abs(q_v_cond)
+    chosen: from-the-measurements
+    because: >
+      For a self-regulating vent Aboucheeq has no value. Its only formula, Eq. 674, stands under the heading for fixed vents (p. 418), and Table 65 (p. 413) lists the two openings that it needs under fixed vents only. So Eqs. 701 and 704 cannot be calculated.
+      Table 65 lists pressures and flows under self-regulating vents, and Eq. 682 already draws a straight line between two sums of vent and leaks. Each part is here given its own straight line between the same points. The third option agrees at the measured points and differs elsewhere: a little between them, and more at a small pressure or with air that comes down, where its share of leaks goes towards 0.
+      Against it, Table 65 (p. 414) describes Aboucheeq as the opening of all vents of the system, and p. 424 makes no exception.
+    in_2012: Eqs. 815 and 818, p. 452, and Eq. 788, p. 446, are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: own-law
+      against: 'The sheet has a law for the flow through the leaks at a given pressure (Eq. 678). It could be used for them here too, with the rest of the air going through the vents.'
+  density-at-the-vent:
+    kind: gap
+    question: Which density is ρref in the law of the vent?
+    where: Eqs. 676, 701 and 704, pp. 418 and 424. Table 65 does not list it
+    options:
+      reference:
+        says: The 1.2 kg/m³ of Table 21, whatever the air.
+      indoor-air:
+        says: That of the air of the group, which passes the vent.
+        sets:
+          rho_vent: rho_int
+    chosen: reference
+    because: >
+      Table 21 (p. 141) has a ρref of 1.2 kg/m³. The other option would change the flow of the vent at a given pressure by about 1 % for 6 K.
+    in_2012: Eqs. 790 and 815, pp. 446 and 452, are the same.
+    status: No official answer known.
+  hour-of-the-indoor-density:
+    kind: contradiction
+    question: Is the indoor density that at the end of this hour or of the previous one?
+    where: Table 65, p. 412, whose name has h-1 and whose description has h, and Eqs. 692, 697 and 698
+    options:
+      previous-hour:
+        says: The previous one, from the temperature and the humidity at its end (Eq. 132). The ρint without an hour in Eqs. 686 and 687 is the same.
+      this-hour:
+        says: This one. Not calculated here, because the temperature of this hour depends on the ventilation.
+        effect: not-calculated
+    chosen: previous-hour
+    because: The table lists it among the results of the previous time step, and the equations print h-1. Page 419 gives the air in the duct the temperature of the group.
+    in_2012: Eqs. 806, 811 and 812, pp. 449 to 451, print h-1 too.
+    status: Settled by the equations.
+  humidity-in-the-indoor-density:
+    kind: contradiction
+    question: Does the density of the indoor air count its humidity?
+    where: ρi,fin(h-1) in Table 65, p. 412, with Eq. 132, p. 142, and Eq. 656, p. 408
+    options:
+      moist:
+        says: Yes, by Eq. 132.
+      dry:
+        says: No, by Eq. 656 of sheet 6.5, which prints the same symbol as Table 65.
+        sets:
+          rho_int: 'rho_moist(theta_i_fin, 0)'
+    chosen: moist
+    because: >
+      The draught is a small difference between two densities, and Eq. 131 gives the outdoor one with humidity. The indoor one must then have it too. zone-air-balance also has Eq. 132, and P_ib comes from there. Against it, Eq. 656 has the exact symbol of Table 65.
+      In winter the choice can change the flow by a few per cent.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: dry
+      against: 'Sheet 6.5 defines the density of indoor air with exactly the symbol that Table 65 (p. 412) uses here, and calculates it from the temperature alone (Eq. 656, p. 408).'
+  duct-of-several-groups:
+    kind: gap
+    question: Whose air is in a shared duct that serves several groups?
+    where: §6.6.3, p. 417, and Table 65, p. 412, which has the temperature of one group
+    options:
+      each-group-its-own:
+        says: The sheet runs for each group with its own air and the vents of that group. No formula changes.
+      mixed:
+        says: The mixed air of all groups on the duct. It is not calculated, because no page says how to mix it or how to divide the flow.
+        effect: not-calculated
+    chosen: each-group-its-own
+    because: Table 65 and the results on p. 416 are for one group. Against it, a real duct has one flow for all its vents, and the caller must decide how much of the duct each group gets.
+    status: No official answer known.
+  area-of-the-duct:
+    kind: gap
+    question: Which area of the duct counts for the leaks if the project gives none?
+    where: Table 65, p. 413, with Eqs. 421 and 424, pp. 339 and 340, and note 2 on p. 332
+    options:
+      default-values:
+        says: The default values of sheet 6.2, divided over the N_id ducts. In a house 0.05 m² per m² of living area. In collective housing 0.05 m² per m³/h of the high flow. The caller gives A_cond.
+      own-value-only:
+        says: None. The project must give the area. The caller gives A_cond.
+        effect: elsewhere
+        in: caller
+    chosen: default-values
+    because: >
+      Sheet 6.6 replaces sheet 6.2 (p. 417) and gives no default, so this is our extension. For collective housing it needs a high flow, which p. 332 calls "sans objet" with purely natural ventilation. Then only an own value is possible.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: own-value-only
+      against: 'Page 417 says that this sheet replaces sheet 6.2, from which we take the default areas. This sheet itself gives no default, so the project would have to enter the area.'
+  section-of-the-duct:
+    kind: contradiction
+    question: Is the section of a duct calculated from its perimeter, or the real one?
+    where: Eq. 683, p. 420, against p. 419, which keeps the real perimeter and section of a shared duct
+    options:
+      from-the-perimeter:
+        says: Calculated, as if every duct were round.
+      real:
+        says: The real one. Not calculated here, because Table 65 has no input for it.
+        effect: not-calculated
+    chosen: from-the-perimeter
+    because: >
+      The sentence above Eq. 683 applies it to natural and hybrid ventilation without exception, and Table 65 (p. 414) lists the section among the calculated values. Against it, a square duct has 21 % less section than a round one of the same perimeter, so the equation makes it wider than it is.
+    in_2012: Page 447 has the same sentence and Eq. 797 is the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: real
+      against: 'Page 419 keeps the real perimeter and the real cross-section of a shared duct. The calculated round section is too large for a square duct, whose real one is 21 % smaller.'
+  height-of-a-shared-duct:
+    kind: contradiction
+    question: Does the height of a shared duct include that of the vent above the floor?
+    where: §6.6.3, p. 417, against §6.6.3.1.3, p. 419
+    options:
+      without:
+        says: No. It is the height of the outlet above the mean height of the vents. No formula changes.
+      with:
+        says: Yes, the height of a vent above the floor is added. No formula changes. The caller gives a larger h_cond.
+        effect: elsewhere
+        in: caller
+    chosen: without
+    because: >
+      Page 417 has the plain difference in height. Equation 699 adds 2 m for the vent above the floor, so with the other option it would count twice in h_mot. Against it, p. 419 is the page that defines the input h_cond.
+      It also takes the mean of the highest and the lowest vent, where p. 417 takes the mean of all. With vents at equal distances the two means are equal.
+    in_2012: Page 447 has the same sentence as p. 419.
+    status: No official answer known.
+  height-of-the-zone:
+    kind: contradiction
+    question: Is h_zone in Eq. 700 the height of the zone, or that of its floor above the ground?
+    where: Table 65, p. 412, against the sentence below Eq. 700, p. 423, and Table 21, p. 138. No effect in homes, where Eq. 138 (p. 146) never leads to Eq. 700
+    options:
+      height-of-the-zone:
+        says: The height between the lowest and the highest point of the zone. No formula changes.
+      height-of-the-floor:
+        says: The height of the floor of the zone above the ground. No formula changes. The caller gives that height.
+        effect: elsewhere
+        in: caller
+      height-of-the-ceiling:
+        says: The height of the ceiling of the zone above the ground. No formula changes. The caller gives that height.
+        effect: elsewhere
+        in: caller
+    chosen: height-of-the-zone
+    because: >
+      Page 423 places the outlet 2 m above the ceiling of the zone, and h_mot starts at the floor. Only the height of the zone gives that. Table 21 defines h_zone in this way. With the second option a house on the ground would have a draught of 2 m, whatever its height. The third differs only for a zone above the ground, and there h_mot would start below the floor.
+    in_2012: Eq. 814 and the sentence below it, p. 451, are the same.
+    status: Shown from the sentence below the equation. No official correction known.
+  low-zones:
+    kind: wording
+    question: Does Eq. 700 also count for a zone of 3 m or less in which air can move between the storeys?
+    where: The words in brackets beside Eq. 700, p. 423, with Eq. 138, p. 146
+    options:
+      indicator-only:
+        says: Yes. Only δpermea_verticale decides.
+      above-3-m-only:
+        says: No. Such a zone follows Eq. 699.
+        sets:
+          h_mot: "h_mot_projet if hauteur_de_tirage == 'project' else h_cond + h_2m if delta_permea_verticale == 0 or h_zone <= h_3m else h_zone + h_2m"
+    chosen: indicator-only
+    because: The two cases on p. 423 are named by the indicator. The words in brackets explain when such movement of air matters. They are a condition for whoever sets the indicator. Equation 138 sets it to 0 below 3 m. It also sets it to 0 in every home, and this sheet is for homes only (p. 411). So with the official indicator Eq. 700 never applies, and the question has no effect.
+    in_2012: Page 451 has the same words.
+    status: Read in the sheet.
+  density-of-air-that-comes-down:
+    kind: gap
+    question: Which density has the air in the duct when it comes down from outdoors?
+    where: Eqs. 686 and 687, p. 420, with p. 419 and Eq. 713, p. 428
+    options:
+      as-printed:
+        says: That of the group, whichever way the air goes.
+      outdoors:
+        says: That of the outdoor air when it comes down.
+        sets:
+          rho_conduit: rho_int if dP_depart >= 0 else rho_ext
+    chosen: as-printed
+    because: >
+      The equations have ρint without a condition, and p. 419 gives the air in the duct the temperature of the group. Against it, Eq. 713 gives air that comes down the temperature outdoors. The loss in the duct changes by about 1 % for 3 K.
+    in_2012: Eqs. 800 and 801, p. 448, are the same.
+    status: No official answer known.
+  sign-of-the-coefficient:
+    kind: wording
+    question: Is the coefficient of the cowl negative when the wind draws air out?
+    where: §6.6.3.1.4.1, p. 420, which calls it a coefficient of "dépression", with Eq. 673 and Figure 77, pp. 418 and 421
+    options:
+      negative:
+        says: Yes. dP_extr is counted as a loss.
+      positive:
+        says: No. Suction is positive. The caller changes the sign before use.
+        effect: elsewhere
+        in: caller
+    chosen: negative
+    because: >
+      Equation 673 adds dP_extr to the losses, and Eq. 697 gives a positive value for a cowl that only slows the air down. Figure 77 shows values below 0 at small flows, where the wind helps. A test report could use the other sign, so check it.
+    in_2012: Eqs. 787 and 811 and Figure 71, pp. 446, 450 and 449, are the same.
+    status: Read in the equations and the figure.
+  speeds-of-the-test:
+    kind: contradiction
+    question: Are the speeds in the test of the cowl fixed, or do they come with the product?
+    where: The table on p. 420, against Table 65, p. 414, and the legend of Figure 77, p. 421
+    options:
+      fixed:
+        says: 'Fixed: a wind of 8 m/s, and 0, 0.5, 1, 1.5, 2, 3, 4 and 8 m/s in the duct.'
+      of-the-product:
+        says: Those of the test report. Not calculated here, because the speeds are constants.
+        effect: not-calculated
+    chosen: fixed
+    because: >
+      Page 420 says that the curve is measured with 8 m/s of wind and gives the eight speeds, and Table 65 gives 8 m/s as the conventional value. Against it, Table 65 lists the speeds as data with limits and without a conventional value, and the example in Figure 77 was measured at 7.9 m/s.
+    in_2012: Page 448 has the same table and p. 449 the same legend.
+    status: Read in the sheet. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-the-product
+      against: 'Table 65 (p. 414) lists the speeds of the test as data with limits and without a conventional value. The example in Figure 77 (p. 421) was measured at 7.9 m/s of wind, not 8.'
+  table-of-the-cowl:
+    kind: wording
+    question: To which table do the columns j in Eq. 694 belong?
+    where: Eq. 694, p. 422, which names Table 66
+    options:
+      cowl:
+        says: To the table of the cowl on p. 420, which has no number.
+      vent:
+        says: To Table 66, that of the self-regulating vents. Not calculated here, because it has neither speeds nor coefficients.
+        effect: not-calculated
+    chosen: cowl
+    because: The equation reads speeds and coefficients of the cowl, which only the table on p. 420 has.
+    in_2012: Eq. 808, p. 450, names a "tableau 2".
+    status: Settled by the equation.
+  weak-loss-in-the-cowl:
+    kind: gap
+    question: What if a cowl takes so little pressure without wind that 20 steps do not reach the end of the test?
+    where: The loop of Eq. 692, p. 421, which stops at n = 20
+    options:
+      refuse:
+        says: Refuse the data of the cowl.
+        effect: not-calculated
+      as-printed:
+        says: Go on with n = 20, where the loop ends. The pressure of the cowl can then fall while the flow rises.
+    chosen: as-printed
+    because: >
+      The loop ends at 20 on purpose, and gives the second limit for the n with which it ended. Page 421 describes this limit as the speed at which the cowl takes more without wind than in the test, which is then not reached. But the page calls the way to find it an approximation.
+      It needs a loss coefficient below about 1/400 of C_extr_8.
+      Where the pressure of the cowl falls faster than that of the duct rises, one push can have several flows. We found three, about 280, 540 and 2030 m³/h, with C_extr_8 = 200, no loss without wind, a wind of 4 m/s, a duct with a perimeter of 0.5 m and next to no height, a vent of 2000 cm² and a push of 1870 Pa.
+      The page has no rule to choose, so solvable refuses q_v_cond where that can happen. C_extr_8 must then be above 43, where the test of a cowl gives a few units, so it stops no real house.
+    in_2012: Eq. 806, p. 449, stops at 20 too.
+    status: No official answer known.
+  which-wind:
+    kind: contradiction
+    question: Is the wind at the cowl that of the weather file, or that corrected for the surroundings?
+    where: Table 65, p. 412, whose description names the weather files, with the symbol vvent,c, against §3.2.3.8, p. 41
+    options:
+      corrected:
+        says: The corrected wind, 0.9 times that of the file.
+      of-the-file:
+        says: That of the file. No formula changes. The caller gives the uncorrected speed.
+        effect: elsewhere
+        in: caller
+    chosen: corrected
+    because: >
+      The name has the c of the corrected wind Ventc. Against it, the description names the files. A pressure that grows with the square of the wind differs by 23 %.
+    in_2012: Page 450 has the same symbol.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: of-the-file
+      against: 'The description in Table 65 (p. 412) says that this wind speed comes from the weather files. The correction for the surroundings lowers the pressure of the wind by about a fifth.'
+  mean-opening:
+    kind: wording
+    question: Does a fixed vent have its large opening in the hours at the high flow only?
+    where: Eq. 674, p. 418, against Table 67, p. 425
+    options:
+      weekly-mean:
+        says: No. Every hour has the mean opening over the week.
+      hour-by-hour:
+        says: Yes, in the hours of Table 67. Not calculated here.
+        effect: not-calculated
+    chosen: weekly-mean
+    because: Equation 674 has no hour. Table 67 gives hours for hybrid ventilation only.
+    in_2012: Eq. 788, p. 446, and Table 68, p. 453, are the same.
+    status: Read in the equation.
+  end-of-the-measurements:
+    kind: wording
+    question: From which flow on does Eq. 679 replace the straight lines of a self-regulating vent?
+    where: The condition of Eq. 679 against the words in italics below Eq. 680, p. 419
+    options:
+      with-leaks:
+        says: From the largest measured flow plus the leaks at that pressure.
+      without-leaks:
+        says: From the largest measured flow. Not calculated here, because the pressure would then fall suddenly at that flow.
+        effect: not-calculated
+    chosen: with-leaks
+    because: The condition above Eq. 679 has the leaks, and the lines of Eq. 682 end there at the same pressure. The words in italics leave the leaks out.
+    in_2012: >
+      The conditions of Eqs. 793 and 795, p. 447, have no leaks. The 2020 text has them there and still not in the words.
+    status: Settled by the conditions.
+  flow-in-the-duct:
+    kind: wording
+    question: Is qv,rep,cond in Eq. 685 the flow of the balance, and does it count upwards?
+    where: Eq. 685, p. 420. Table 65 does not list the symbol
+    options:
+      upwards:
+        says: Yes, it is qv,cond of one duct, positive when the air goes up.
+      seen-from-the-group:
+        says: It is a flow drawn out of the group, so negative when the air goes up. Not calculated here, because the losses would then drive the air.
+        effect: not-calculated
+      all-ducts:
+        says: It is the flow of all identical ducts together. Not calculated here, because the section is that of one duct.
+        effect: not-calculated
+    chosen: upwards
+    because: >
+      Page 417 calls the flow positive in extraction, and p. 422 treats a speed below 0 as air that comes down. The change of sign on p. 424 concerns the flows with rep and souf in their names after the balance is solved.
+    in_2012: Eq. 799, p. 448, has the same symbol.
+    status: Settled by the text around it.
+
+domain:
+  - { require: theta_ext > -T_0 and theta_i_fin > -T_0, because: the density divides by the temperature in kelvins }
+  - { require: we > -(M_w / M_a) and omega_i_fin > -(M_w / M_a), because: 'the density divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because the outdoor air can have one' }
+  - { require: V_ventc >= 0, because: a speed of wind has no sign }
+  - { require: rho_ext_prev > 0 and rho_int_prev > 0, because: a density is positive }
+  - { require: h_cond >= 0 and h_mot_projet >= 0 and h_zone >= 0, because: 'Table 65 (pp. 412 and 413) has the lower bound 0' }
+  - { require: delta_permea_verticale == 0 or delta_permea_verticale == 1, because: it is a yes or no }
+  - { require: Per_cond > 0, because: Eq. 684 divides by it }
+  - { require: N_id >= 1, because: 'Table 65 (p. 412) has the lower bound 1' }
+  - { require: A_sect_base >= 0 and A_sect_pointe >= 0, because: 'Table 65 (p. 413) has the lower bound 0' }
+  - { require: Dugd >= 0 and Dugd <= h_week, because: a week has 168 hours }
+  - { require: A_boucheeq > 0 or type_bouche == 'self-regulating', because: 'without an opening the fixed vent passes nothing, and Eq. 701 has no value without flow' }
+  - { require: A_cond >= 0 and K_res >= 0, because: 'Table 65 (p. 413) has the lower bound 0' }
+  - { require: Q_v1 > 0 or type_bouche == 'fixed', because: 'Eqs. 680 and 681 divide by the first flow with its leaks, and a vent passes some air' }
+  - { require: Q_v2 >= 0 and Q_v3 >= 0 and Q_v4 >= 0 and Q_v5 >= 0 and Q_v6 >= 0 or type_bouche == 'fixed', because: 'Table 65 (p. 413) has the lower bound 0' }
+  - { require: 0 < dP_1 and dP_1 < dP_2 and dP_2 < dP_3 and dP_3 < dP_4 and dP_4 < dP_5 and dP_5 < dP_6 or type_bouche == 'fixed', because: 'the measurements go from 0 to dPmax (Table 66, p. 418)' }
+  - { require: q_total_1 < q_total_2 and q_total_2 < q_total_3 and q_total_3 < q_total_4 and q_total_4 < q_total_5 and q_total_5 < q_total_6 or type_bouche == 'fixed', because: 'Eq. 682 divides by the differences. The flow of the vent alone may fall a little between two measurements, but less than the leaks grow' }
+  - { require: xi_extr >= 0, because: 'Table 65 (p. 414) has the lower bound 0' }
+  - { require: Cdep >= 0 and Cdep <= 1.5, because: 'Table 65 (p. 413) gives these limits' }
+
+properties:
+  - name: the losses take exactly what pushes the air
+    zero: dP_extr + dP_cond + dP_coude + dP_bouche - dP_mot
+  - name: the air goes the way in which it is pushed when it stands still
+    true: q_v_cond * (dP_mot - 1 / 2 * rho_ext * C_extr_1 * V_ventc**2) >= 0 and q_v_cond * dP_depart >= 0
+  - name: from altitude 0 to the floor, the pressure in the zone changes by the difference in weight of the two columns of air
+    zero: (P_ib_sol - P_ib) / z_0 / g_n + rho_int_prev - rho_ext_prev
+    when: z_0 > 0
+  - name: the end of the test is matched by the smallest whole number that will do
+    when: V_ventc > 0 and n_lim > 2
+    true: rho_moyen * xi_extr * ((n_lim - 1) * v_cond_s_lim1)**2 < rho_ext * C_extr_8 * V_ventc**2
+  - name: every loss works against the flow
+    true: q_v_cond * dP_bouche >= 0 and q_v_cond * dP_cond >= 0 and q_v_cond * dP_coude >= 0
+  - name: more pressure in the zone never sends less air up
+    rises: { by: '3', of: [P_ib], outputs: [q_v_cond] }
+  - name: a cowl that draws better never sends less air up
+    rises: { by: '-0.1', of: [C_extr_1, C_extr_2, C_extr_3, C_extr_4, C_extr_5, C_extr_6, C_extr_7, C_extr_8], outputs: [q_v_cond] }
+  - name: twice the ducts take twice the air, and each works as before
+    scale: { by: '2', of: [N_id], grows: [q_rep_dep, q_rep_fuites, q_souf_dep, q_souf_fuites] }
+  - name: leaving out the excess, vents and leaks together pass what goes through the ducts
+    when: Cdep > 0
+    zero: (q_rep_dep + q_souf_dep) / Cdep + q_rep_fuites + q_souf_fuites + N_id * q_v_cond
+  - name: air goes up or comes down, not both
+    true: q_rep_dep <= 0 and q_rep_fuites <= 0 and q_souf_dep >= 0 and q_souf_fuites >= 0 and (q_rep_dep == 0 and q_rep_fuites == 0 or q_souf_dep == 0 and q_souf_fuites == 0)
+  - name: a duct without leaks loses nothing on the way
+    when: K_res == 0 or A_cond == 0
+    zero: q_rep_fuites + q_souf_fuites
+  - name: without leaks a fixed vent follows the law of Bernoulli
+    when: type_bouche == 'fixed' and K_res * A_cond == 0 and q_v_cond > 0
+    zero: rho_ref * (q_v_cond / s_per_h)**2 - 2 * dP_bouche * (C_d * m2_per_cm2 * (A_sect_base + Dugd / h_week * (A_sect_pointe - A_sect_base)))**2
+  - name: at one pressure, leaks and a fixed vent divide the flow by their own laws
+    when: type_bouche == 'fixed' and q_v_cond > 0
+    zero: -q_rep_fuites * C_d * A_boucheeq * (2 / rho_ref * dP_bouche)**0.5 - (N_id * q_v_cond + q_rep_fuites) * K_res * A_cond * dP_bouche**0.667
+  - name: in a round duct the loss along the wall is the friction on that wall
+    zero: dP_cond * Per_cond / pi() - lambda_cond * h_cond * rho_int * v_cond_s * abs(v_cond_s) / 2
+  - name: the flow is the speed times the section of a round duct
+    zero: q_v_cond - s_per_h * v_cond_s * pi() * (Per_cond / (2 * pi()))**2
+  - name: with wind, a cowl in the range of its test stays between its first and its last coefficient
+    when: V_ventc > 0 and v_cond_s <= V_ventc
+    true: 1 / 2 * rho_ext * C_extr_1 * V_ventc**2 - one_pascal / 10**9 <= dP_extr and dP_extr <= 1 / 2 * rho_ext * C_extr_8 * V_ventc**2 + one_pascal / 10**9
+  - name: without wind a cowl only slows the air down
+    when: V_ventc == 0
+    true: dP_extr >= 0
+  - name: with the same air everywhere, no wind and no pressure in the zone, no air moves
+    when: V_ventc == 0 and theta_ext == theta_i_fin and we == omega_i_fin and rho_ext_prev == rho_int_prev and P_ib == 0
+    zero: q_v_cond
+  - name: at the same pressure a volume holds as many moles of moist air as of dry air
+    zero: rho_int / (1 + omega_i_fin) * (1 / M_a + omega_i_fin / M_w) * (T_0 + theta_i_fin) - rho_ref / M_a * (T_0 + theta_ref)
+
+accuracy:
+  absolute: '1e-5'
+  relative: 'yes'
+  basis: >
+    Find q_v_cond to 1e-7 m³/h or better, and stop on a small change of the flow and not only on a small rest of the balance. Where almost nothing pushes the air, the flow follows the square root of the push. An ordinary rounding of the pressures can then change a flow of 0 by some 1e-6 m³/h, which the tolerance allows.

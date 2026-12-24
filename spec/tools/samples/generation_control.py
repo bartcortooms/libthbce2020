@@ -10,15 +10,16 @@ def draw(rng):
         'Q_sys': [rng.choice(['0', pick(rng, 1, 6000), pick(rng, 1, 6000)]) for _ in range(rng.choice([1, 1, 1, 2, 3]))],
         'Aut_ch': rng.choice(['0', '1', '1']),
         'id_encl': rng.choice(['0', '1', '1']),
+        'i_a_refroidi': rng.choice(['0', '1']),
         'Q_req_tot_ar_1': asked,
         'Q_fou_1': given,
         'Q_req_1': rng.choice([asked, str(round(float(asked) * rng.random(), 1))]),
     }
 
 
-RADIATORS = {'id_fonction': 'heating', 'Q_sys': ['1830.5'], 'Aut_ch': '1', 'id_encl': '1', 'Q_req_tot_ar_1': '1750', 'Q_fou_1': '1750', 'Q_req_1': '1750'}
+RADIATORS = {'i_a_refroidi': '0', 'id_fonction': 'heating', 'Q_sys': ['1830.5'], 'Aut_ch': '1', 'id_encl': '1', 'Q_req_tot_ar_1': '1750', 'Q_fou_1': '1750', 'Q_req_1': '1750'}
 TOO_WEAK = {**RADIATORS, 'Q_sys': ['5200'], 'Q_req_tot_ar_1': '7500', 'Q_fou_1': '6000', 'Q_req_1': '6800'}
-WATER = {'id_fonction': 'hot-water', 'Q_sys': ['640.5'], 'Aut_ch': '0', 'id_encl': '1', 'Q_req_tot_ar_1': '410', 'Q_fou_1': '410', 'Q_req_1': '410'}
+WATER = {'i_a_refroidi': '0', 'id_fonction': 'hot-water', 'Q_sys': ['640.5'], 'Aut_ch': '0', 'id_encl': '1', 'Q_req_tot_ar_1': '410', 'Q_fou_1': '410', 'Q_req_1': '410'}
 FIRST = {'Q_req_tot_ar_1': '0', 'Q_fou_1': '0', 'Q_req_1': '0'}
 
 # Cases chosen for a reason. The name says which.
@@ -37,11 +38,17 @@ NAMED = {
     'hot-water-that-was-too-slow': {**WATER, 'Q_req_tot_ar_1': '3100', 'Q_fou_1': '2400', 'Q_req_1': '3100'},
     'hot-water-for-two-emitters': {**WATER, 'Q_sys': ['420.5', '95.25']},
     'day-without-hot-water': {**WATER, 'id_encl': '0', 'Aut_ch': '1', 'Q_sys': ['0'], 'Q_req_tot_ar_1': '300', 'Q_fou_1': '0', 'Q_req_1': '0'},
+    # What a sum of floats does: nothing is left, and not -0.000001
+    'heat-pump-and-backup-with-a-remainder-of-rounding': {**RADIATORS, 'Q_fou_1': '1750.000001'},
+    'refused-more-than-a-remainder-of-rounding': {**RADIATORS, 'Q_fou_1': '1750.000002'},
     'refused-more-heat-than-asked': {**RADIATORS, 'Q_fou_1': '1750.5'},
     'refused-negative-demand': {**RADIATORS, 'Q_sys': ['-1']},
     'refused-one-negative-demand': {**WATER, 'Q_sys': ['400', '-20']},
     'refused-negative-heat': {**RADIATORS, 'Q_fou_1': '-5'},
     'refused-negative-earlier-demand': {**RADIATORS, 'Q_req_1': '-5'},
+    'reversible-machine-that-cools-in-this-hour': {**TOO_WEAK, 'i_a_refroidi': '1'},
+    'hot-water-of-a-machine-that-cools': {**WATER, 'i_a_refroidi': '1'},
+    'refused-half-a-flag': {**RADIATORS, 'i_a_refroidi': '0.5'},
     'refused-half-a-season': {**RADIATORS, 'Aut_ch': '0.5'},
     'refused-half-a-day-of-hot-water': {**WATER, 'id_encl': '0.5'},
 }

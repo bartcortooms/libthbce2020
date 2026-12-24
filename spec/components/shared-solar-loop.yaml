@@ -1,0 +1,114 @@
+id: shared-solar-loop
+title: One solar loop shared by the tanks of several homes
+version: 0.1.5
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.16.3.2, step 2
+  sheet: 9.16 S1_GEN_CESCI
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In a block of flats one field of collectors on the roof can warm a tank of water in each home. This is the collective solar water heater, not that of a single house. The solar loop is calculated once for all tanks together.
+  This component gives the loop one average temperature of the tanks, and then divides the heat of the loop among them.
+how_often: { is: hour }
+how_to_use: >
+  Run it twice per hour. The loop needs the average temperature first, and gives the heat to divide afterwards. The runs are listed under runs.
+  The order of the hour: draw the hot water from every tank (p. 1184), run before-the-loop, solar-loop, run after-the-loop, then tank-zones for one tank of each set, in the run heating, or base if the tank has a backup inside, with Q_sol_unit as Q_inj_1 (step 3, p. 1187).
+  Tanks are grouped in sets. All tanks of a set are identical and treated alike (p. 1177), so each set is calculated for one tank. Give the sets the same order everywhere. A single house with its own collectors and one tank does not need this component: with one tank everything passes unchanged.
+  In solar-loop, the area, the pipes and the pump are those of the whole installation, UA_hx is that of all exchangers together, and the control is irradiance (Eq. 1981, p. 1179). Its electricity and its losses are not divided here: the sheet gives the electricity to the groups by their hot water (Eq. 2024, p. 1193) and the losses by their floor area (Eq. 2062, p. 1196). demand-on-shared-solar-tanks has these shares, the demand on each tank, and the order of the whole hour.
+
+indexes:
+  ensemble: { meaning: 'one set of identical tanks, printed {B}' }
+
+inputs:
+  V_z_base: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of the lowest zone of one tank of the set, printed Vz_base. The exchanger of the loop is there (Eq. 1980, p. 1179). The link holds for a tank with four equal zones. With a backup heater inside the tank and f_aux other than 0.5, it is (1 − f_aux) / 2 of the tank instead (p. 1091). See the reading which-volume' }
+  nb_sto: { unit: '1', per: ensemble, meaning: 'number of tanks in the set, printed nb_sto^B (Table 294, p. 1172)' }
+  theta_b_moy_ech_sto: { unit: degC, per: ensemble, from: tank-temperature-at-the-exchanger.theta_b_moy_ech, run: base, meaning: 'average temperature of one tank of the set at the exchanger, after the draws of this hour, printed θb_moy_ech with sto,base. If the exchanger lies in the lowest zone only, it is the mean of theta_b1 of tank-zones at the end of the hour before and after draw-4 (Eqs. 1783 and 1785, pp. 1096–1097)' }
+  Q_sol: { unit: Wh, from: solar-loop, serves: { solar-loop: after-the-loop }, meaning: 'heat that the loop gives to all tanks together in this hour. The link holds for after-the-loop. Pass 0 in before-the-loop. It can be negative. Table 294 (p. 1175) gives it in W, over one hour' }
+
+runs:
+  before-the-loop: { page: 1186, meaning: 'Q_sol is 0. Only theta_b_moy_ech counts, and it goes to solar-loop' }
+  after-the-loop: { page: 1186, meaning: 'with Q_sol of the loop. Q_sol_unit goes to the tanks. The names of the runs are ours' }
+
+equations:
+  V_base: { unit: L, basis: 'The denominator of Eqs. 2007 and 2008, p. 1186. The name is ours', is: 'sum_over(ensemble, V_z_base * nb_sto)', meaning: volume of the lowest zones of all tanks }
+  theta_b_moy_ech: { unit: degC, eq: '2007', page: 1186, is: 'sum_over(ensemble, V_z_base * nb_sto * theta_b_moy_ech_sto) / V_base', meaning: 'average temperature that the loop sees, printed with CESCI above it. The page adds over the tanks of a set. They are identical, so that is a multiplication by their number' }
+  Q_sol_ens: { unit: Wh, per: ensemble, eq: '2008', page: 1186, is: Q_sol * (V_z_base * nb_sto / V_base), meaning: 'heat for all tanks of the set. The temperatures play no part: a cold tank gets as much as a warm one of the same size' }
+  Q_sol_unit: { unit: Wh, per: ensemble, eq: '2009', page: 1186, is: Q_sol_ens / nb_sto, meaning: heat for one tank of the set }
+
+outputs: [theta_b_moy_ech, Q_sol_ens, Q_sol_unit]
+
+readings:
+  which-volume:
+    kind: wording
+    question: By which volume are the temperatures averaged and the heat divided?
+    where: The sentence above Eq. 2008 and Eqs. 2007 and 2008, p. 1186, with p. 1179
+    options:
+      lowest-zone:
+        says: The volume of the lowest zone, as the equations print.
+      whole-tank:
+        says: The volume of the whole tank, as the sentence can be read. Pass that volume.
+        effect: elsewhere
+        in: caller
+      zones-of-the-exchanger:
+        says: The volume of all zones that the exchanger covers. Pass that volume.
+        effect: elsewhere
+        in: caller
+    chosen: lowest-zone
+    because: >
+      Both equations print the volume of the zone z_base, and Eq. 1980 sets z_base to 1. Against it, the sentence speaks only of the volumes of the sets, the title above Eq. 2007 and p. 1179 speak of lower zones in the plural, and an exchanger can cover more than one zone (Eq. 1784, p. 1097).
+      If all tanks are divided alike, for example in four equal zones, all three give the same. They differ if a backup heater takes another share of the tank in one set than in another. The input decides, so no formula changes.
+    in_2012: Eqs. 1622 and 1623, p. 1075, and the sentence are the same.
+    status: The equations settle it.
+  tank-that-is-full:
+    kind: gap
+    question: Does a tank that has reached its highest temperature still get its share?
+    where: The first sentences of step 2 and Eq. 2008, p. 1186
+    options:
+      yes-it-does:
+        says: Yes. The tank sheds what is too much (Eq. 1779 in tank-zones), and the heat is lost.
+      the-others-take-it:
+        says: No. The other tanks share it. Not calculated here, because the page has no formula for it.
+        effect: not-calculated
+    chosen: yes-it-does
+    because: >
+      Eq. 2008 has no condition. The page says that the loop supplies heat as long as the tank or the tanks do not pass their highest temperature. It does not say what happens if one does and another does not. The loop as a whole stops when the average of the tanks has reached that temperature: see the reading tank-at-its-highest-temperature of solar-loop.
+    in_2012: Page 1075 has the same sentence and the same equation.
+    status: No official answer known.
+
+domain:
+  - { require: count(ensemble) >= 1, because: 'without a tank there is nothing to average. Table 294 (p. 1172) allows 0 sets' }
+  - { require: V_z_base > 0, per: ensemble, because: a zone holds water }
+  - { require: nb_sto >= 1 and floor(nb_sto) == nb_sto, per: ensemble, because: 'it is a number of tanks. Table 294 allows 0, but Eq. 2009 divides by it. Leave out a set without tanks' }
+
+properties:
+  - name: the tanks together get all the heat of the loop
+    zero: Q_sol - sum_over(ensemble, nb_sto * Q_sol_unit)
+  - name: the sets together get all the heat of the loop
+    zero: Q_sol - sum_over(ensemble, Q_sol_ens)
+  - name: every litre in a lowest zone gets the same heat
+    per: ensemble
+    zero: Q_sol_unit * V_base - Q_sol * V_z_base
+  - name: the average lies between the coldest and the warmest tank
+    true: theta_b_moy_ech >= min_over(ensemble, theta_b_moy_ech_sto) and theta_b_moy_ech <= max_over(ensemble, theta_b_moy_ech_sto)
+  - name: with one set the loop sees its temperature
+    when: count(ensemble) == 1
+    zero: theta_b_moy_ech - max_over(ensemble, theta_b_moy_ech_sto)
+  - name: mixing the lowest zones of all tanks would give the average
+    zero: sum_over(ensemble, V_z_base * nb_sto * (theta_b_moy_ech_sto - theta_b_moy_ech))
+  - name: only differences of temperature matter for the heat
+    shift: { by: '7', of: [theta_b_moy_ech_sto], outputs: [theta_b_moy_ech] }
+  - name: twice the heat is twice the share of each
+    scale: { by: '2', of: [Q_sol], grows: [Q_sol_ens, Q_sol_unit] }
+  - name: tanks twice as large get the same heat
+    scale: { by: '2', of: [V_z_base] }
+  - name: twice as many tanks get half as much each
+    scale: { by: '2', of: [nb_sto], grows: [Q_sol_unit], grows_by: '1/2' }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

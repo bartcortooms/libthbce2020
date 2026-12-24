@@ -1,0 +1,198 @@
+id: hours-at-each-load
+title: Hours that a heater or cooler spends at each load in a year
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.29.3.8.2.1 to 8.29.3.8.2.3, Eqs. 1522 to 1524 with the loads printed below them
+  sheet: 8.29, the generation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heater that is too large works at a small part of its power most of the time. This component counts the hours of a year in ten bands of load, from 0 to 10 % up to 90 to 100 %.
+  It also counts the hours without load and the hours in which the service is switched off for the season.
+how_often: { is: year-end, because: Ours. It counts the hours of the year }
+how_to_use: >
+  Run it once per heater and service, with all hours of the year. A boiler for heating and hot water has two runs. The machine of a run must have that service.
+  tau_charge is the load of the whole hour for all services together, not that of one service. For a heat pump it is tau_charge_gnr of source-electricity-by-use, and for a boiler tau_charge of combustion-boiler. The tau_charge of heat-pump-in-an-hour is that of one run: do not give it for a machine with several services.
+  A reversible machine that works the other way in an hour counts as without load in that hour, not as out of season (p. 957).
+  A value for several equal heaters is that of each of them, so the hours are not multiplied by their number.
+  Give a load that rounding leaves just below 0, or just below the part of hot water, as that part itself. Otherwise the hour is in no band.
+
+indexes:
+  hour: { meaning: one hour of the year, window: year }
+
+runs:
+  heating: { page: 956, meaning: 'for heating. Results printed with _ch' }
+  cooling: { page: 957, meaning: 'for cooling. Results printed with _fr' }
+  hot-water: { page: 958, meaning: 'for hot water. Results printed with _ecs' }
+
+constants:
+  tau_10: { unit: '1', value: '0.1', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 10 %. The name is ours' }
+  tau_20: { unit: '1', value: '0.2', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 20 %. The name is ours' }
+  tau_30: { unit: '1', value: '0.3', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 30 %. The name is ours' }
+  tau_40: { unit: '1', value: '0.4', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 40 %. The name is ours' }
+  tau_50: { unit: '1', value: '0.5', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 50 %. The name is ours' }
+  tau_60: { unit: '1', value: '0.6', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 60 %. The name is ours' }
+  tau_70: { unit: '1', value: '0.7', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 70 %. The name is ours' }
+  tau_80: { unit: '1', value: '0.8', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 80 %. The name is ours' }
+  tau_90: { unit: '1', value: '0.9', eq: '1522 to 1524', page: '956 to 958', meaning: 'limit of 90 %. The name is ours' }
+
+inputs:
+  id_fonction: { unit: choice, one_of: [heating, cooling, hot-water], meaning: 'the service of this run: 1, 2 or 3 of p. 657' }
+  id_fougen: { unit: choice, one_of: [heating, cooling, hot-water, heating-and-hot-water, heating-and-cooling, all-three], meaning: 'what the machine can do: 1, 2, 3, 4 or 5 (Table 110, p. 657). The table has no number for a machine with all three services: see the reading machine-with-three-services' }
+  en_service: { unit: '1', per: hour, from: [season-of-a-generation.Aut_ch, season-of-a-generation.Aut_fr, hot-water-pipes-between-groups.id_encl, zone-schedules.i_ecs], take: one, serves: { season-of-a-generation.Aut_ch: heating, season-of-a-generation.Aut_fr: cooling, hot-water-pipes-between-groups.id_encl: hot-water, zone-schedules.i_ecs: hot-water }, meaning: '1 in an hour of a day on which the generation may work for this service, otherwise 0: Autch(j), Autfr(j) or Idencl(j). The name is ours. Without pipes between groups take i_ecs' }
+  tau_charge: { unit: '1', per: hour, from: [source-electricity-by-use.tau_charge_gnr, combustion-boiler.tau_charge, joule-generator.tau_charge, wood-stove.tau_charge, gas-water-heater.tau_charge, gas-radiator.tau_charge, district-network-substation.tau_charge], take: one, serves: { wood-stove.tau_charge: heating, gas-radiator.tau_charge: heating, gas-water-heater.tau_charge: hot-water }, meaning: 'load of the machine in the whole hour, for all its services, as a part of 1, printed with gnr above. A load of 50 % is 0.5' }
+  R_fonc_ECS: { unit: '1', per: hour, from: [heat-pump-hot-water-before-heating.tau_charge, heat-pump-in-an-hour.tau_charge, combustion-boiler.R_fonctecs], take: one, serves: {}, run: { heat-pump-hot-water-before-heating: hot-water, heat-pump-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'part of the hour that hot water took at full power, also R_fonctecs in source-electricity-by-use. Used only for a machine with hot water and another service. Otherwise 0' }
+  i_a_refroidi: { unit: '1', per: hour, from: demand-on-a-machine-that-cools, only_with: cools-rooms, meaning: '1 if the machine worked for cooling in this hour, otherwise 0. Used only for a machine that heats and cools' }
+
+equations:
+  tau_charge_x:
+    unit: '1'
+    per: hour
+    basis: The lines after Eqs. 1522 to 1524, printed without a number, pp. 957 and 958
+    is: >
+      (R_fonc_ECS if id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three' else tau_charge) if id_fonction == 'hot-water'
+      else (0 if (id_fougen == 'heating-and-cooling' or id_fougen == 'all-three') and i_a_refroidi != (1 if id_fonction == 'cooling' else 0)
+      else ((tau_charge - R_fonc_ECS) / (1 - R_fonc_ECS) if id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three' else tau_charge))
+    meaning: 'load for the service of this run, printed τcharge_ch, τcharge_fr or τcharge_ecs with gnr above. For heating beside hot water it is the part used of the time that hot water left'
+  nbh_charge_HF: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 0 if en_service == 1 else 1)', meaning: 'hours in which the service is off for the season. The names of the results leave out ch, fr or ecs' }
+  nbh_charge_0: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x == 0 else 0)', meaning: 'hours without load in the season. See the reading hours-without-load' }
+  nbh_charge_0_10: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= 0 and tau_charge_x < tau_10 else 0)', meaning: 'hours with a load below 10 %. The hours without load are in it too' }
+  nbh_charge_10_20: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_10 and tau_charge_x < tau_20 else 0)', meaning: 'hours with a load from 10 % to just below 20 %' }
+  nbh_charge_20_30: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_20 and tau_charge_x < tau_30 else 0)', meaning: 'hours with a load from 20 % to just below 30 %' }
+  nbh_charge_30_40: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_30 and tau_charge_x < tau_40 else 0)', meaning: 'hours with a load from 30 % to just below 40 %' }
+  nbh_charge_40_50: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_40 and tau_charge_x < tau_50 else 0)', meaning: 'hours with a load from 40 % to just below 50 %' }
+  nbh_charge_50_60: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_50 and tau_charge_x < tau_60 else 0)', meaning: 'hours with a load from 50 % to just below 60 %' }
+  nbh_charge_60_70: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_60 and tau_charge_x < tau_70 else 0)', meaning: 'hours with a load from 60 % to just below 70 %' }
+  nbh_charge_70_80: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_70 and tau_charge_x < tau_80 else 0)', meaning: 'hours with a load from 70 % to just below 80 %' }
+  nbh_charge_80_90: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_80 and tau_charge_x < tau_90 else 0)', meaning: 'hours with a load from 80 % to just below 90 %' }
+  nbh_charge_90_100: { unit: '1', eq: '1522 to 1524', page: '956 to 958', is: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x >= tau_90 else 0)', meaning: 'hours with a load of 90 % or more' }
+
+outputs: [tau_charge_x, nbh_charge_HF, nbh_charge_0, nbh_charge_0_10, nbh_charge_10_20, nbh_charge_20_30, nbh_charge_30_40, nbh_charge_40_50, nbh_charge_50_60, nbh_charge_60_70, nbh_charge_70_80, nbh_charge_80_90, nbh_charge_90_100]
+
+readings:
+  hours-without-load:
+    kind: wording
+    question: Does an hour without load count in the band from 0 to 10 % too?
+    where: Eqs. 1522 to 1524, pp. 956 to 958
+    options:
+      in-both:
+        says: Yes, in both. The band has the sign ≤ at 0 %.
+      apart:
+        says: No. The band begins above 0.
+        sets:
+          nbh_charge_0_10: 'sum_over(hour, 1 if en_service == 1 and tau_charge_x > 0 and tau_charge_x < tau_10 else 0)'
+    chosen: in-both
+    because: >
+      All three equations print it so, and an hour is tested against every line. The ten bands and the hours out of season then add up to the year, and the hours without load are a part of the first band. Adding all twelve results counts them twice.
+    in_2012: The same signs in Eqs. 1358 to 1360, pp. 903 to 905.
+    status: Settled by the equations.
+  no-time-left:
+    kind: gap
+    question: What is the load for heating or cooling in an hour that hot water takes whole?
+    where: The lines after Eq. 1522, p. 957, which then divide 0 by 0
+    options:
+      as-printed:
+        says: Undefined.
+        effect: as-printed
+      zero:
+        says: 0.
+        sets:
+          tau_charge_x: >
+            (R_fonc_ECS if id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three' else tau_charge) if id_fonction == 'hot-water'
+            else (0 if (id_fougen == 'heating-and-cooling' or id_fougen == 'all-three') and i_a_refroidi != (1 if id_fonction == 'cooling' else 0)
+            else ((0 if R_fonc_ECS == 1 else (tau_charge - R_fonc_ECS) / (1 - R_fonc_ECS)) if id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three' else tau_charge))
+    chosen: zero
+    because: >
+      The formula cannot be calculated. The machine gave the rooms nothing in that hour, so the hour counts as one without load. It happens in cold weeks with a small machine. The counts change and no energy does.
+    in_2012: The same formula, p. 903.
+    status: No official answer known.
+  when-the-service-is-on:
+    kind: gap
+    question: On which days does an hour count as out of season?
+    where: Eqs. 1522 to 1524, pp. 956 to 958. Autch(j), Autfr(j) and Idencl(j) are not in the tables of symbols, pp. 942 to 947
+    options:
+      of-the-generation:
+        says: When the generation may not work for the service. For heating and cooling these are Autch and Autfr with gen above, for hot water Idencl with gen above. Without pipes between groups it is i_ecs of the zone.
+      months-of-the-water-heater-too:
+        says: Also in the months in which a heater for hot water alone is switched off by idhivernal.
+        effect: elsewhere
+        in: caller
+      season-of-a-group:
+        says: When the group may not be heated or cooled by its own season.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-generation
+    because: >
+      Heaters belong to a generation, and pp. 670, 676 and 677 use these three indicators for it. Eq. 1007 (p. 670) gives Idencl for the generation from the pipes between groups. Taking i_ecs without such pipes is our choice, from the same rule.
+      The page does not name idhivernal (pp. 657 and 675). Months in which that switches a water heater off count as hours without load. This moves hours between two results and no energy.
+    in_2012: The same symbols, pp. 903 to 905.
+    status: No official answer known.
+  machine-with-three-services:
+    kind: gap
+    question: What are the loads of a machine that heats, cools and makes hot water?
+    where: The lines after Eqs. 1522 to 1524, pp. 957 and 958, with Table 110, p. 657
+    options:
+      none:
+        says: None. The table and the formulas do not know such a machine.
+        effect: not-calculated
+      both-rules:
+        says: The rule for heating and hot water and the rule for heating and cooling together. In an hour the machine works for the rooms either for heating or for cooling, in the time that hot water left. Its load for hot water is the part R_fonc_ECS, as on p. 958 for a machine that heats too.
+    chosen: both-rules
+    because: >
+      The pages have no line for it. The updates of the load on pp. 675 to 677 multiply the load for heating and that for cooling by the part that hot water left, so this is their inverse. Page 667 goes further: if a machine is asked for cold and for heat in the same hour, only the cold is given. The part for hot water is then 0, and the formulas are the same. It changes nothing for the machines in the table.
+    status: No official answer known.
+  load-of-one-service:
+    kind: wording
+    question: Is the load that is given that of the machine or that of one service?
+    where: The nomenclature, p. 942, with pp. 675 to 677
+    options:
+      of-the-machine:
+        says: That of the machine in the whole hour.
+      of-the-service:
+        says: That of the service alone.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-machine
+    because: >
+      The pages on demand add the load of each call, multiplied by the time that was left for it, to one load of the machine. The formulas after Eqs. 1522 and 1524 take it apart again. For a machine with one service both are the same.
+    status: Settled by pp. 675 to 677.
+
+domain:
+  - { require: "id_fonction != 'heating' or (id_fougen != 'cooling' and id_fougen != 'hot-water')", because: 'the page gives no load for heating for such a machine (p. 957)' }
+  - { require: "id_fonction != 'cooling' or id_fougen == 'cooling' or id_fougen == 'heating-and-cooling' or id_fougen == 'all-three'", because: 'the page gives no load for cooling for such a machine (p. 957)' }
+  - { require: "id_fonction != 'hot-water' or id_fougen == 'hot-water' or id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three'", because: 'the page gives no load for hot water for such a machine (p. 958)' }
+  - { require: en_service == 0 or en_service == 1, per: hour, because: it is an indicator }
+  - { require: i_a_refroidi == 0 or i_a_refroidi == 1, per: hour, because: it is an indicator }
+  - { require: tau_charge >= 0, per: hour, because: 'no band holds a load below 0. A load above 1 is allowed: the last band has no upper limit' }
+  - { require: R_fonc_ECS <= 1, per: hour, because: it is a part of the hour }
+  - { require: R_fonc_ECS >= 0 and R_fonc_ECS <= tau_charge, per: hour, because: hot water cannot take more than the whole load }
+  - { require: "R_fonc_ECS == 0 or id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three'", per: hour, because: 'only a machine with hot water and another service divides its hours. For a machine for hot water alone the load is tau_charge' }
+  - { require: "i_a_refroidi == 0 or id_fougen == 'heating-and-cooling' or id_fougen == 'all-three' or id_fougen == 'cooling'", per: hour, because: a machine that cannot cool does not work for cooling }
+
+properties:
+  - name: the ten bands and the hours out of season are all hours
+    zero: nbh_charge_HF + nbh_charge_0_10 + nbh_charge_10_20 + nbh_charge_20_30 + nbh_charge_30_40 + nbh_charge_40_50 + nbh_charge_50_60 + nbh_charge_60_70 + nbh_charge_70_80 + nbh_charge_80_90 + nbh_charge_90_100 - count(hour)
+  - name: the hours without load are a part of the first band
+    true: nbh_charge_0 <= nbh_charge_0_10
+  - name: the load of a service is a part of 1
+    per: hour
+    when: tau_charge <= 1
+    true: tau_charge_x >= 0 and tau_charge_x <= 1
+  - name: the services together make the load of the machine
+    per: hour
+    when: R_fonc_ECS < 1 and id_fonction != 'hot-water' and (id_fougen == 'heating' or id_fougen == 'heating-and-hot-water' or id_fougen == 'cooling' or i_a_refroidi == (1 if id_fonction == 'cooling' else 0))
+    zero: R_fonc_ECS + (1 - R_fonc_ECS) * tau_charge_x - tau_charge
+  - name: a machine that works the other way has no load for this service
+    per: hour
+    when: (id_fougen == 'heating-and-cooling' or id_fougen == 'all-three') and id_fonction != 'hot-water' and i_a_refroidi != (1 if id_fonction == 'cooling' else 0)
+    zero: tau_charge_x
+
+accuracy:
+  absolute: '1e-9'
+  basis: >
+    The results are whole numbers of hours. The load of heating beside hot water is a quotient. A program with ordinary floating-point numbers can place an hour that lies exactly on a limit in the band beside it.
+    When hot water takes almost the whole hour, R_fonc_ECS just below 1, the quotient loses its digits. Take 0 for the load if both sides of the division are only rounding.

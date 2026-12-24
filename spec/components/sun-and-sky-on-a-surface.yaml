@@ -1,6 +1,6 @@
 id: sun-and-sky-on-a-surface
 title: Sun and sky on an unshaded surface
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   A surface has a slope and a direction. From the weather of one hour, this component returns the sunlight that reaches
   it directly, from the sky and from the ground, first as energy and then as visible light. It also returns the heat
   exchanged with the cold sky, and the height of the sun as seen by the slats of a blind.
+how_often: { is: hour }
 how_to_use: >
   Run it once per surface and per hour. Nothing shades the surface here. Shading (Eqs. 19 to 26) is another calculation.
   It multiplies Drp, Dfp and Rrp, and Erp, Efp and Errp, by reduction factors (p. 51). The results are the Drp*, Dfp*,
@@ -93,12 +94,12 @@ equations:
   Dfp: { unit: W/m**2, eq: '9', page: 40, is: I_di * 0.5 * (1 + cos(beta_rad)), meaning: diffuse solar irradiance from the sky }
   I_Dh: { unit: W/m**2, eq: '11', page: 41, is: I_Dn * sin(gamma), meaning: direct solar irradiance on the horizontal ground }
   Rrp: { unit: W/m**2, eq: '10', page: 40, is: (I_Dh + I_di) * alb * 0.5 * (1 - abs(cos(beta_rad))), meaning: solar irradiance reflected by the ground. See the reading ground-seen-from-below }
-  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: height of the sun in the unit that this formula wants }
+  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: 'height of the sun in the unit that this formula takes: radians, as Table 1 gives it' }
   K_Dn:
     unit: lm/W
     basis: The factor of IDn in the formula printed without a number in §3.1.3, p. 32
     is: c_6 * gamma_E ** 6 + c_5 * gamma_E ** 5 + c_4 * gamma_E ** 4 + c_3 * gamma_E ** 3 + c_2 * gamma_E ** 2 + c_1 * gamma_E + c_0
-    meaning: visible light in one watt of direct sunlight
+    meaning: 'visible light in one watt of direct sunlight. With γ in radians only 2.4 to 20.4 lm/W, much less than in diffuse sunlight. See the reading unit-of-the-sun-height-in-the-illuminance'
   E_Dn: { unit: lx, basis: 'Printed without a number in §3.1.3, p. 32', is: I_Dn * K_Dn, meaning: direct illuminance on a plane facing the sun }
   K_di:
     unit: lm/W
@@ -132,14 +133,20 @@ readings:
         says: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
         sets:
           gamma_E: gamma * 180 / pi()
-    chosen: degrees
+    chosen: radians
     because: >
-      The same page gives 116 to 128 lm/W for diffuse light. Direct sunlight carries roughly 100 lm/W when the sun is
-      high. Only degrees give that order. Against it, the text never says degrees here, and the drop between 70° and
-      90° has no physical reason that we know. It may be an effect of fitting a polynomial. Page 34 even says that all angles are in radians, but for sheet 3.2 and
-      not for this one.
+      Table 1 gives γ in radians, and nothing in the text says degrees. The formula can be calculated with it and gives a possible value, so we follow the print.
+      Degrees were probably meant. The same page gives 116 to 128 lm/W for diffuse light, direct sunlight carries roughly 100 lm/W when the sun is high, and only degrees give that
+      order. But an unlikely result is not a contradiction. The drop between 70° and 90° that degrees give has no physical reason that we know either.
+      With radians rooms get much less light from direct sun, so lamps burn longer and blinds that follow the light close less often. In seven invented houses degrees instead of radians
+      change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9.
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: degrees
+      against: 'With radians, direct sunlight gives at most about 20 lumens per watt. Real high sun gives roughly 100, and the same page (p. 32) has 116 to 128 for diffuse light. Only degrees give that order.'
   sun-behind-a-window:
     kind: contradiction
     question: What is the corrected height of the sun when it is behind a window?
@@ -147,17 +154,16 @@ readings:
     options:
       as-printed:
         says: Eq. 6 has no condition. The cosine is negative, so the result lies between −90 and 0 degrees. With the sun exactly in the plane of the window, the equation divides by zero.
+        effect: as-printed
       as-eq-4:
         says: Use 90 degrees, as Eq. 4 does for any part of the envelope.
         sets:
           gamma_p_b: gamma_p_k
     chosen: as-eq-4
     because: >
-      The two passages define the same quantity in nearly the same words, and a window is a part of the envelope. A
-      negative height has no meaning for a sun above the horizon, and the tables of p. 236 that use the angle go from
-      0 to 75 degrees. Against it, Eq. 6 is the equation written for windows. The direct light on a
-      vertical window is 0 in both cases. The choice can still count for a blind that follows the sun, because its slats are set to 90° minus
-      this angle for diffuse light too (p. 234).
+      Pages 39 and 40 define the same quantity twice, in nearly the same words, once for any part of the envelope and once for windows, which are parts of it. Eq. 4 gives 90 degrees when the sun is behind, and Eq. 6 a negative angle, so they contradict each other. Eq. 6 has no value when the sun is exactly in the plane of the window.
+      Its negative angles cannot be used either. The slats of a blind that follows the sun would stand at 90° minus the angle (p. 234), more than 90°, and the tables on p. 236 end at 90° for the slats and at 0° for the sun.
+      Against it, Eq. 6 is the equation written for windows. The direct light on a vertical window is 0 in both cases. The choice can still count for a blind that follows the sun, because its slats are set by this angle for diffuse light too.
     in_2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
     status: No official answer known.
   difference-of-two-azimuths:
@@ -171,6 +177,7 @@ readings:
           summer day) and a wall that faces north (180°), it is −300°, and Eq. 4
           treats the sun as behind the wall. For a wall that faces exactly north the text also leaves open whether its
           azimuth is −180° or 180°, and here the first would give 60°.
+        effect: as-printed
       brought-back:
         says: Bring the difference back too. The same sun is then at 60° from the direction of the wall, and in front of it.
         sets:
@@ -193,6 +200,7 @@ readings:
         says: >
           The list of outputs of Table 1 calls ψ the hour angle, counted from noon. The azimuth would then follow from the
           hour angle, the latitude and the date. The text prints no formula for that, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: azimuth
     because: Eq. 7 is the angle between two directions only if ψ and α are both azimuths. Three other places describe an azimuth.
     in_2012: The same two descriptions, pp. 39 and 40, and the azimuth in Table 2, p. 44. It does not help.
@@ -208,6 +216,7 @@ readings:
         says: >
           Calculate the position for a chosen moment, such as the middle of the hour. Table 1 has a latitude and a longitude
           but the sheet prints no formula, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: as-given
     because: >
       Table 1 lists γ and ψ among the data that come with the weather, and p. 31 passes such data on unchanged. The two
@@ -225,14 +234,17 @@ readings:
         says: Calculate with a negative height if there is no direct sunlight in that hour, and refuse the hour if there is.
       refuse:
         says: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+        effect: not-calculated
       as-printed:
         says: >
           No equation tests the height. A negative one with direct sunlight would light a surface from below, make I_Dh
           negative and, below −0.19°, E_Dn too. The domain excludes it, so this option cannot be calculated here.
+        effect: not-calculated
       no-direct-sunlight:
         says: >
           Take the direct terms and I_Dh as 0 when the sun is down. The text does not print this. The domain excludes the
           case, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: only-without-direct-sunlight
     because: >
       A calculated height is negative at night. The other case of Eq. 18 gives a sensible answer for it, and
@@ -251,6 +263,7 @@ readings:
         says: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring both back into −π to π.
       table-only:
         says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+        effect: not-calculated
     chosen: any-way-of-counting
     because: >
       Page 278 defines a window that faces south by an azimuth from −45 to 45 degrees, so the text itself uses negative ones. Page
@@ -278,6 +291,11 @@ readings:
       exactly the share of the sky that a slope sees. The text gives no reason. The two options agree up to 90°.
     in_2012: Eqs. 4 and 9, p. 49, print the same absolute values.
     status: No official answer known. Two editions print it.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: share-of-the-view
+      against: 'As printed (pp. 40 and 41), a surface that faces straight down receives nothing from the ground, although it sees only ground. The matching formula for the sky (p. 40) follows the geometry exactly.'
   vertical-surfaces-and-the-sky:
     kind: contradiction
     question: Does a vertical surface exchange heat with the sky?
@@ -304,6 +322,7 @@ readings:
         says: The sky temperature minus the air temperature. A colder sky gives a negative value.
       as-the-table:
         says: Table 2 describes a flux from outdoors towards the sky. That would be positive under a cold sky.
+        with: { opaque-walls: { sign-of-the-sky-exchange: as-the-table }, thermal-bridges: { sign-of-the-sky-exchange: as-the-table }, window-heat-and-light: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           Q_er: h_re * (T_e - T_eciel) * max(cos(beta_rad), 0)
     chosen: as-eq-17
@@ -323,6 +342,8 @@ readings:
         says: >
           The list of outputs of Table 1 gives K. Subtracting an air temperature in degrees Celsius from it would then
           be wrong by 273.15. A caller with a sky temperature in kelvins must convert it first.
+        effect: elsewhere
+        in: caller
     chosen: celsius
     because: Eq. 17 subtracts the air temperature, which every table gives in degrees Celsius.
     in_2012: K on p. 40, and degrees Celsius on pp. 39, 44 and 45, as in 2020.
@@ -374,9 +395,12 @@ properties:
     zero: Errp * alb * (I_di + I_Dh) - Rrp * alb_ecl * (E_di + E_Dh)
   - name: light on the ground is direct light at a slant
     zero: E_Dh * I_Dn - I_Dh * E_Dn
-  - name: with a sun well above the horizon, direct light is about as bright per watt as diffuse light
-    when: gamma > 0.25 and I_Dn > 0 and I_di > 0
-    true: E_Dn / I_Dn > 0.5 * (E_di / I_di) and E_Dn / I_Dn < E_di / I_di
+  - name: direct light carries between 2.3 and 20.5 lumens per watt while the sun is up
+    when: gamma >= 0
+    true: E_Dn >= k_low * I_Dn * 0.0185 and E_Dn <= k_low * I_Dn * 0.1654
+  - name: a higher sun never gives less light per watt
+    when: gamma >= 0 and gamma <= 1.45
+    rises: { by: '0.1', of: [gamma], outputs: [E_Dn] }
   - name: diffuse light always carries between 116 and 128 lumens per watt
     true: E_di >= k_mid * I_di and E_di <= k_high * I_di
   - name: a vertical surface, and one that faces down, exchange nothing with the sky

@@ -1,0 +1,7600 @@
+{
+ "component": "yearly-energy-of-a-generation",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-ordinary-gen",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     5200,
+     900,
+     1300,
+     1400,
+     1700
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6100,
+    "C_ep_ch": 7270,
+    "C_ef_fr": 1400,
+    "C_ep_fr": 3220,
+    "C_ef_ecs": 3000,
+    "C_ep_ecs": 3000,
+    "C_ef_gaz": 8200,
+    "C_ep_gaz": 8200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2300,
+    "C_ep_ele": 5290,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-01-ordinary-gen-A",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     3380,
+     585,
+     585,
+     420,
+     425
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3965,
+    "C_ep_ch": 4725.5,
+    "C_ef_fr": 420,
+    "C_ep_fr": 966,
+    "C_ef_ecs": 1010,
+    "C_ep_ecs": 1010,
+    "C_ef_gaz": 4390,
+    "C_ep_gaz": 4390,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1005,
+    "C_ep_ele": 2311.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-01-ordinary-gen-B",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     1820,
+     315,
+     715,
+     980,
+     1275
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2135,
+    "C_ep_ch": 2544.5,
+    "C_ef_fr": 980,
+    "C_ep_fr": 2254,
+    "C_ef_ecs": 1990,
+    "C_ep_ecs": 1990,
+    "C_ef_gaz": 3810,
+    "C_ep_gaz": 3810,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1295,
+    "C_ep_ele": 2978.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-01-ordinary-boiler",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     5200,
+     1300,
+     1700
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 5200,
+    "C_ep_ch": 5200,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 3000,
+    "C_ep_ecs": 3000,
+    "C_ef_gaz": 8200,
+    "C_ep_gaz": 8200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-01-ordinary-hp",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "poste": [
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     900,
+     1400
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 900,
+    "C_ep_ch": 2070,
+    "C_ef_fr": 1400,
+    "C_ep_fr": 3220,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2300,
+    "C_ep_ele": 5290,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-gen",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "elec",
+     "reseau",
+     "reseau",
+     "fioul",
+     "reseau"
+    ],
+    "Q_cef": [
+     2100,
+     3700,
+     55,
+     2600,
+     1100,
+     400,
+     900
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 8455,
+    "C_ep_ch": 8526.5,
+    "C_ef_fr": 1100,
+    "C_ep_fr": 1100,
+    "C_ef_ecs": 1300,
+    "C_ep_ecs": 1300,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 2500,
+    "C_ep_fod": 2500,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 3700,
+    "C_ep_boi": 3700,
+    "C_ef_ele": 55,
+    "C_ep_ele": 126.5,
+    "C_ef_rdc": 4600,
+    "C_ep_rdc": 4600
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-gen-A",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "elec",
+     "reseau",
+     "reseau",
+     "fioul",
+     "reseau"
+    ],
+    "Q_cef": [
+     1365,
+     2405,
+     35.75,
+     1690,
+     220,
+     180,
+     405
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 5495.75,
+    "C_ep_ch": 5542.225,
+    "C_ef_fr": 220,
+    "C_ep_fr": 220,
+    "C_ef_ecs": 585,
+    "C_ep_ecs": 585,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 1545,
+    "C_ep_fod": 1545,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 2405,
+    "C_ep_boi": 2405,
+    "C_ef_ele": 35.75,
+    "C_ep_ele": 82.225,
+    "C_ef_rdc": 2315,
+    "C_ep_rdc": 2315,
+    "C_ef_rdch": 2095,
+    "C_ef_rdfr": 220,
+    "C_ep_rdch": 2095,
+    "C_ep_rdfr": 220
+   }
+  },
+  {
+   "id": "reader-04-network-column-2-by-use-only-gen",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "elec",
+     "reseau",
+     "reseau",
+     "fioul",
+     "reseau"
+    ],
+    "Q_cef": [
+     2100,
+     3700,
+     55,
+     2600,
+     1100,
+     400,
+     900
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 8455,
+    "C_ep_ch": 6966.5,
+    "C_ef_fr": 1100,
+    "C_ep_fr": 1100,
+    "C_ef_ecs": 1300,
+    "C_ep_ecs": 760,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 2500,
+    "C_ep_fod": 2500,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 3700,
+    "C_ep_boi": 3700,
+    "C_ef_ele": 55,
+    "C_ep_ele": 126.5,
+    "C_ef_rdc": 4600,
+    "C_ep_rdc": 4600
+   },
+   "readings": {
+    "which-column": "second-for-the-uses"
+   }
+  },
+  {
+   "id": "reader-04-network-column-2-by-use-only-gen-A",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "elec",
+     "reseau",
+     "reseau",
+     "fioul",
+     "reseau"
+    ],
+    "Q_cef": [
+     1365,
+     2405,
+     35.75,
+     1690,
+     220,
+     180,
+     405
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 5495.75,
+    "C_ep_ch": 4528.225,
+    "C_ef_fr": 220,
+    "C_ep_fr": 220,
+    "C_ef_ecs": 585,
+    "C_ep_ecs": 342,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 1545,
+    "C_ep_fod": 1545,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 2405,
+    "C_ep_boi": 2405,
+    "C_ef_ele": 35.75,
+    "C_ep_ele": 82.225,
+    "C_ef_rdc": 2315,
+    "C_ep_rdc": 2315,
+    "C_ef_rdch": 2095,
+    "C_ef_rdfr": 220,
+    "C_ep_rdch": 2095,
+    "C_ep_rdfr": 220
+   },
+   "readings": {
+    "which-column": "second-for-the-uses"
+   }
+  },
+  {
+   "id": "reader-05-network-column-2-gen",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "elec",
+     "reseau",
+     "reseau",
+     "fioul",
+     "reseau"
+    ],
+    "Q_cef": [
+     2100,
+     3700,
+     55,
+     2600,
+     1100,
+     400,
+     900
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 8455,
+    "C_ep_ch": 6966.5,
+    "C_ef_fr": 1100,
+    "C_ep_fr": 1100,
+    "C_ef_ecs": 1300,
+    "C_ep_ecs": 760,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 2500,
+    "C_ep_fod": 2500,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 3700,
+    "C_ep_boi": 3700,
+    "C_ef_ele": 55,
+    "C_ep_ele": 126.5,
+    "C_ef_rdc": 4600,
+    "C_ep_rdc": 2500
+   },
+   "readings": {
+    "which-column": "second"
+   }
+  },
+  {
+   "id": "reader-05-network-column-2-gen-A",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "elec",
+     "reseau",
+     "reseau",
+     "fioul",
+     "reseau"
+    ],
+    "Q_cef": [
+     1365,
+     2405,
+     35.75,
+     1690,
+     220,
+     180,
+     405
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 5495.75,
+    "C_ep_ch": 4528.225,
+    "C_ef_fr": 220,
+    "C_ep_fr": 220,
+    "C_ef_ecs": 585,
+    "C_ep_ecs": 342,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 1545,
+    "C_ep_fod": 1545,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 2405,
+    "C_ep_boi": 2405,
+    "C_ef_ele": 35.75,
+    "C_ep_ele": 82.225,
+    "C_ef_rdc": 2315,
+    "C_ep_rdc": 1058,
+    "C_ef_rdch": 2095,
+    "C_ef_rdfr": 220,
+    "C_ep_rdch": 838,
+    "C_ep_rdfr": 220
+   },
+   "readings": {
+    "which-column": "second"
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-gen",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "charbon",
+     "gaz"
+    ],
+    "Q_cef": [
+     700,
+     2800,
+     350
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3500,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 350,
+    "C_ep_ecs": 350,
+    "C_ef_gaz": 1050,
+    "C_ep_gaz": 1050,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 2800,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-gen-A",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "charbon",
+     "gaz"
+    ],
+    "Q_cef": [
+     455,
+     1820,
+     157.5
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2275,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 157.5,
+    "C_ep_ecs": 157.5,
+    "C_ef_gaz": 612.5,
+    "C_ep_gaz": 612.5,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 1820,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-gen-B",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "charbon",
+     "gaz"
+    ],
+    "Q_cef": [
+     245,
+     980,
+     192.5
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1225,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 192.5,
+    "C_ep_ecs": 192.5,
+    "C_ef_gaz": 437.5,
+    "C_ep_gaz": 437.5,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 980,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-coal",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "charbon"
+    ],
+    "Q_cef": [
+     2800
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2800,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 2800,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-boiler",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     700,
+     350
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 700,
+    "C_ep_ch": 700,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 350,
+    "C_ep_ecs": 350,
+    "C_ef_gaz": 1050,
+    "C_ep_gaz": 1050,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-07-coal-one-gen",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "charbon",
+     "gaz"
+    ],
+    "Q_cef": [
+     700,
+     2800,
+     350
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3500,
+    "C_ep_ch": 3500,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 350,
+    "C_ep_ecs": 350,
+    "C_ef_gaz": 1050,
+    "C_ep_gaz": 1050,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 2800,
+    "C_ep_cha": 2800,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-07-coal-one-gen-A",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "charbon",
+     "gaz"
+    ],
+    "Q_cef": [
+     455,
+     1820,
+     157.5
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2275,
+    "C_ep_ch": 2275,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 157.5,
+    "C_ep_ecs": 157.5,
+    "C_ef_gaz": 612.5,
+    "C_ep_gaz": 612.5,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 1820,
+    "C_ep_cha": 1820,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-08-water-loop-gen",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     4000,
+     730,
+     800,
+     40,
+     800,
+     500
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 4770,
+    "C_ep_ch": 5771,
+    "C_ef_fr": 800,
+    "C_ep_fr": 1840,
+    "C_ef_ecs": 1300,
+    "C_ep_ecs": 1300,
+    "C_ef_gaz": 5300,
+    "C_ep_gaz": 5300,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1570,
+    "C_ep_ele": 3611,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-08-water-loop-gen-A",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     2600,
+     310,
+     360,
+     420,
+     325
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2910,
+    "C_ep_ch": 3313,
+    "C_ef_fr": 420,
+    "C_ep_fr": 966,
+    "C_ef_ecs": 685,
+    "C_ep_ecs": 685,
+    "C_ef_gaz": 3285,
+    "C_ep_gaz": 3285,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 730,
+    "C_ep_ele": 1679,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-10-only-water-loop-gen",
+   "origin": "independent-reading",
+   "why": "Bracket of 1484 is zero: the ratios have no influence",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "elec"
+    ],
+    "Q_cef": [
+     800
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 800,
+    "C_ep_ch": 1840,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 800,
+    "C_ep_ele": 1840,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-10-only-water-loop-gen-A",
+   "origin": "independent-reading",
+   "why": "Bracket of 1484 is zero: the ratios have no influence",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "elec"
+    ],
+    "Q_cef": [
+     600
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 600,
+    "C_ep_ch": 1380,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 600,
+    "C_ep_ele": 1380,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-12-loop-hot-water-printed-gen",
+   "origin": "independent-reading",
+   "why": "Water loop generator that makes hot water",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     1000,
+     300,
+     900,
+     240
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1300,
+    "C_ep_ch": 1690,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 1140,
+    "C_ep_ecs": 1452,
+    "C_ef_gaz": 1900,
+    "C_ep_gaz": 1900,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 540,
+    "C_ep_ele": 1242,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-12-loop-hot-water-printed-gen-A",
+   "origin": "independent-reading",
+   "why": "Water loop generator that makes hot water",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     650,
+     300,
+     405,
+     108
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 950,
+    "C_ep_ch": 1340,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 513,
+    "C_ep_ecs": 653.4,
+    "C_ef_gaz": 1055,
+    "C_ep_gaz": 1055,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 408,
+    "C_ep_ele": 938.4,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-13-loop-hot-water-printed-ratio-gen",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     1000,
+     300,
+     900,
+     240
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1300,
+    "C_ep_ch": 1690,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 1140,
+    "C_ep_ecs": 1452,
+    "C_ef_gaz": 1900,
+    "C_ep_gaz": 1900,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 540,
+    "C_ep_ele": 1242,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-13-loop-hot-water-printed-ratio-gen-A",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     650,
+     300,
+     405,
+     108
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 950,
+    "C_ep_ch": 1340,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 513,
+    "C_ep_ecs": 653.4,
+    "C_ef_gaz": 1055,
+    "C_ep_gaz": 1055,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 408,
+    "C_ep_ele": 938.4,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-14-loop-hot-water-own-group-gen",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     1000,
+     300,
+     900,
+     240
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1300,
+    "C_ep_ch": 1690,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 1140,
+    "C_ep_ecs": 1452,
+    "C_ef_gaz": 1900,
+    "C_ep_gaz": 1900,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 540,
+    "C_ep_ele": 1242,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-14-loop-hot-water-own-group-gen-A",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     650,
+     300,
+     405,
+     240
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 950,
+    "C_ep_ch": 1340,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 645,
+    "C_ep_ecs": 957,
+    "C_ef_gaz": 1055,
+    "C_ep_gaz": 1055,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 540,
+    "C_ep_ele": 1242,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-16-no-need-ratios-one-gen",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     80,
+     500,
+     2000,
+     300
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2080,
+    "C_ep_ch": 2080,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 800,
+    "C_ep_ecs": 800,
+    "C_ef_gaz": 2880,
+    "C_ep_gaz": 2880,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-16-no-need-ratios-one-gen-A",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     32,
+     225,
+     1300,
+     135
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1332,
+    "C_ep_ch": 1332,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 360,
+    "C_ep_ecs": 360,
+    "C_ef_gaz": 1692,
+    "C_ep_gaz": 1692,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-gen",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     5200,
+     900,
+     1300,
+     1400,
+     1700
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6100,
+    "C_ep_ch": 7270,
+    "C_ef_fr": 1400,
+    "C_ep_fr": 3220,
+    "C_ef_ecs": 3000,
+    "C_ep_ecs": 3000,
+    "C_ef_gaz": 8200,
+    "C_ep_gaz": 8200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2300,
+    "C_ep_ele": 5290,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-gen-A",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     5200,
+     900,
+     1300,
+     1400,
+     1700
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6100,
+    "C_ep_ch": 7270,
+    "C_ef_fr": 1400,
+    "C_ep_fr": 3220,
+    "C_ef_ecs": 3000,
+    "C_ep_ecs": 3000,
+    "C_ef_gaz": 8200,
+    "C_ep_gaz": 8200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2300,
+    "C_ep_ele": 5290,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-18-hot-water-heating-row-gen",
+   "origin": "independent-reading",
+   "why": "Data of case 01; 1511 and 1513 print Q_cef_ch(3;en)",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     5200,
+     900,
+     1300,
+     1400,
+     1700
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6100,
+    "C_ep_ch": 7270,
+    "C_ef_fr": 1400,
+    "C_ep_fr": 3220,
+    "C_ef_ecs": 3000,
+    "C_ep_ecs": 7270,
+    "C_ef_gaz": 8200,
+    "C_ep_gaz": 8200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2300,
+    "C_ep_ele": 5290,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   },
+   "readings": {
+    "name-of-the-hot-water-cell": "another"
+   }
+  },
+  {
+   "id": "reader-18-hot-water-heating-row-gen-A",
+   "origin": "independent-reading",
+   "why": "Data of case 01; 1511 and 1513 print Q_cef_ch(3;en)",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     3380,
+     585,
+     585,
+     420,
+     425
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3965,
+    "C_ep_ch": 4725.5,
+    "C_ef_fr": 420,
+    "C_ep_fr": 966,
+    "C_ef_ecs": 1010,
+    "C_ep_ecs": 4725.5,
+    "C_ef_gaz": 4390,
+    "C_ep_gaz": 4390,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1005,
+    "C_ep_ele": 2311.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   },
+   "readings": {
+    "name-of-the-hot-water-cell": "another"
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-gen",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     1500,
+     140,
+     200,
+     1800,
+     190,
+     260
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3630,
+    "C_ep_ch": 4059,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 460,
+    "C_ep_ecs": 460,
+    "C_ef_gaz": 3760,
+    "C_ep_gaz": 3760,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 330,
+    "C_ep_ele": 759,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-gen-A",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     975,
+     91,
+     90,
+     810,
+     85.5,
+     169
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1961.5,
+    "C_ep_ch": 2190.95,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 259,
+    "C_ep_ecs": 259,
+    "C_ef_gaz": 2044,
+    "C_ep_gaz": 2044,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 176.5,
+    "C_ep_ele": 405.95,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-gen",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     5200,
+     900,
+     1300,
+     350,
+     1400,
+     1700,
+     290
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6100,
+    "C_ep_ch": 7270,
+    "C_ef_fr": 1400,
+    "C_ep_fr": 3220,
+    "C_ef_ecs": 3640,
+    "C_ep_ecs": 4472,
+    "C_ef_gaz": 8200,
+    "C_ep_gaz": 8200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2940,
+    "C_ep_ele": 6762,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-gen-A",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     3380,
+     585,
+     585,
+     157.5,
+     420,
+     425,
+     72.5
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3965,
+    "C_ep_ch": 4725.5,
+    "C_ef_fr": 420,
+    "C_ep_fr": 966,
+    "C_ef_ecs": 1240,
+    "C_ep_ecs": 1539,
+    "C_ef_gaz": 4390,
+    "C_ep_gaz": 4390,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1235,
+    "C_ep_ele": 2840.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-23-auxiliaries-gen",
+   "origin": "independent-reading",
+   "why": "Auxiliaries in two months: they stay with the generator and reach no generation or group total",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     1000,
+     400,
+     800,
+     250
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1000,
+    "C_ep_ch": 2300,
+    "C_ef_fr": 800,
+    "C_ep_fr": 1840,
+    "C_ef_ecs": 650,
+    "C_ep_ecs": 1495,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 2450,
+    "C_ep_ele": 5635,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-23-auxiliaries-gen-A",
+   "origin": "independent-reading",
+   "why": "Auxiliaries in two months: they stay with the generator and reach no generation or group total",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     650,
+     180,
+     160,
+     112.5
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 650,
+    "C_ep_ch": 1495,
+    "C_ef_fr": 160,
+    "C_ep_fr": 368,
+    "C_ef_ecs": 292.5,
+    "C_ep_ecs": 672.75,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1102.5,
+    "C_ep_ele": 2535.75,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-24-efficiency-without-consumption-gen",
+   "origin": "independent-reading",
+   "why": "Idle generator and uses without consumption",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "gaz"
+    ],
+    "Q_cef": [
+     1200
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1200,
+    "C_ep_ch": 1200,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 1200,
+    "C_ep_gaz": 1200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-24-efficiency-without-consumption-gen-A",
+   "origin": "independent-reading",
+   "why": "Idle generator and uses without consumption",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "gaz"
+    ],
+    "Q_cef": [
+     780
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 780,
+    "C_ep_ch": 780,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 780,
+    "C_ep_gaz": 780,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-25-ratios-change-by-hour-gen",
+   "origin": "independent-reading",
+   "why": "Sharing hour by hour: A gets 1200 Wh, not half of 4000",
+   "given": {
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     1000,
+     3000
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 4000,
+    "C_ep_ch": 4000,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 4000,
+    "C_ep_gaz": 4000,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0
+   }
+  },
+  {
+   "id": "reader-25-ratios-change-by-hour-gen-A",
+   "origin": "independent-reading",
+   "why": "Sharing hour by hour: A gets 1200 Wh, not half of 4000",
+   "given": {
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     900,
+     300
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1200,
+    "C_ep_ch": 1200,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 1200,
+    "C_ep_gaz": 1200,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdch": 0,
+    "C_ep_rdfr": 0
+   }
+  },
+  {
+   "id": "reader-02-month-1",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     4100,
+     30,
+     600
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 4130,
+    "C_ep_ch": 4169,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 600,
+    "C_ep_ecs": 600
+   }
+  },
+  {
+   "id": "reader-02-month-2",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     3300,
+     25,
+     750
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3325,
+    "C_ep_ch": 3357.5,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 750,
+    "C_ep_ecs": 750
+   }
+  },
+  {
+   "id": "nothing",
+   "origin": "evaluator",
+   "given": {
+    "poste": [],
+    "energie": [],
+    "Q_cef": [],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": []
+   }
+  },
+  {
+   "id": "gas-boiler",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     9000,
+     3000,
+     100,
+     50
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 9100,
+    "C_ep_ch": 9230,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 3050,
+    "C_ep_ecs": 3115,
+    "C_ef_gaz": 12000,
+    "C_ep_gaz": 12000,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 150,
+    "C_ep_ele": 345,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "two-hours-of-the-same-cell",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     700,
+     300
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 1000,
+    "C_ep_ch": 1000,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 1000,
+    "C_ep_gaz": 1000,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "heat-pump-that-also-cools",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     2000,
+     400,
+     1000
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2000,
+    "C_ep_ch": 4600,
+    "C_ef_fr": 400,
+    "C_ep_fr": 920,
+    "C_ef_ecs": 1000,
+    "C_ep_ecs": 2300,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 3400,
+    "C_ep_ele": 7820,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "district-networks",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "reseau",
+     "reseau",
+     "reseau"
+    ],
+    "Q_cef": [
+     5000,
+     2000,
+     700
+    ],
+    "RatENR_rdch": 0.6
+   },
+   "expect": {
+    "C_ef_ch": 5000,
+    "C_ep_ch": 5000,
+    "C_ef_fr": 700,
+    "C_ep_fr": 700,
+    "C_ef_ecs": 2000,
+    "C_ep_ecs": 2000,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 7700,
+    "C_ep_rdc": 7700,
+    "C_ef_rdch": 7000,
+    "C_ep_rdch": 7000,
+    "C_ef_rdfr": 700,
+    "C_ep_rdfr": 700
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "every-cell",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "fioul",
+     "charbon",
+     "bois",
+     "elec",
+     "reseau",
+     "gaz",
+     "fioul",
+     "charbon",
+     "bois",
+     "elec",
+     "reseau",
+     "gaz",
+     "fioul",
+     "charbon",
+     "bois",
+     "elec",
+     "reseau"
+    ],
+    "Q_cef": [
+     1,
+     2,
+     4,
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096,
+     8192,
+     16384,
+     32768,
+     65536,
+     131072
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 63,
+    "C_ep_ch": 83.8,
+    "C_ef_fr": 4032,
+    "C_ep_fr": 5363.2,
+    "C_ef_ecs": 258048,
+    "C_ep_ecs": 343244.8,
+    "C_ef_gaz": 4161,
+    "C_ep_gaz": 4161,
+    "C_ef_fod": 8322,
+    "C_ep_fod": 8322,
+    "C_ef_cha": 16644,
+    "C_ep_cha": 16644,
+    "C_ef_boi": 33288,
+    "C_ep_boi": 33288,
+    "C_ef_ele": 66576,
+    "C_ep_ele": 153124.8,
+    "C_ef_rdc": 133152,
+    "C_ep_rdc": 133152,
+    "C_ef_rdch": 131104,
+    "C_ep_rdch": 131104,
+    "C_ef_rdfr": 2048,
+    "C_ep_rdfr": 2048
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     2.3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2.3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-energy",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "gaz"
+    ],
+    "Q_cef": [
+     -1
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-1",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "reseau"
+    ],
+    "Q_cef": [
+     1
+    ],
+    "RatENR_rdch": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "reseau"
+    ],
+    "Q_cef": [
+     1
+    ],
+    "RatENR_rdch": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "elec",
+     "gaz",
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     605,
+     5337,
+     7531,
+     5304,
+     0,
+     8419,
+     2727
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 2727,
+    "C_ep_fr": 6272.1,
+    "C_ef_ecs": 27196,
+    "C_ep_ecs": 45822.4,
+    "C_ef_gaz": 12868,
+    "C_ep_gaz": 12868,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 17055,
+    "C_ep_ele": 39226.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     2.3,
+     1,
+     1,
+     2.3,
+     1,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "gaz",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     5922,
+     0,
+     0,
+     0,
+     0,
+     6541,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 6541,
+    "C_ep_ch": 15044.3,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 5922,
+    "C_ep_ecs": 5922,
+    "C_ef_gaz": 5922,
+    "C_ep_gaz": 5922,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 6541,
+    "C_ep_ele": 15044.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "gaz",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     0,
+     534,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 534,
+    "C_ep_fr": 534,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 534,
+    "C_ep_gaz": 534,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "bois",
+     "fioul",
+     "fioul",
+     "fioul",
+     "elec"
+    ],
+    "Q_cef": [
+     3871,
+     0,
+     5933,
+     2167,
+     3656
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 9804,
+    "C_ep_ch": 9804,
+    "C_ef_fr": 3656,
+    "C_ep_fr": 8408.8,
+    "C_ef_ecs": 2167,
+    "C_ep_ecs": 2167,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 8100,
+    "C_ep_fod": 8100,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 3871,
+    "C_ep_boi": 3871,
+    "C_ef_ele": 3656,
+    "C_ep_ele": 8408.8,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "gaz",
+     "elec",
+     "elec",
+     "elec",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     2040,
+     0,
+     3572,
+     5190,
+     8153,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 2040,
+    "C_ep_ch": 2040,
+    "C_ef_fr": 8153,
+    "C_ep_fr": 18751.9,
+    "C_ef_ecs": 8762,
+    "C_ep_ecs": 20152.6,
+    "C_ef_gaz": 2040,
+    "C_ep_gaz": 2040,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 16915,
+    "C_ep_ele": 38904.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3,
+     2.3,
+     2.3,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "charbon",
+     "bois",
+     "charbon",
+     "bois",
+     "fioul",
+     "reseau",
+     "charbon",
+     "gaz",
+     "charbon"
+    ],
+    "Q_cef": [
+     4416,
+     1070,
+     2375,
+     3986,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 8402,
+    "C_ep_fr": 8402,
+    "C_ef_ecs": 3445,
+    "C_ep_ecs": 3445,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 6791,
+    "C_ep_cha": 6791,
+    "C_ef_boi": 5056,
+    "C_ep_boi": 5056,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     6164,
+     1981,
+     0,
+     0,
+     0,
+     5915
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 14060,
+    "C_ep_ecs": 32338,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 14060,
+    "C_ep_ele": 32338,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr"
+    ],
+    "energie": [
+     "reseau"
+    ],
+    "Q_cef": [
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     3703,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 3703,
+    "C_ep_ch": 3703,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 3703,
+    "C_ep_gaz": 3703,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "reseau",
+     "gaz",
+     "reseau",
+     "reseau",
+     "reseau",
+     "gaz"
+    ],
+    "Q_cef": [
+     70,
+     8937,
+     130,
+     7281,
+     0,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 16288,
+    "C_ep_ch": 16288,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 130,
+    "C_ep_ecs": 130,
+    "C_ef_gaz": 8937,
+    "C_ep_gaz": 8937,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 7481,
+    "C_ep_rdc": 7481,
+    "C_ef_rdch": 7481,
+    "C_ep_rdch": 7481,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "bois"
+    ],
+    "Q_cef": [
+     4748,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 4748,
+    "C_ep_ch": 4748,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 4748,
+    "C_ep_gaz": 4748,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "fr",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     1125,
+     0,
+     4709,
+     7258
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 4709,
+    "C_ep_ch": 4709,
+    "C_ef_fr": 1125,
+    "C_ep_fr": 2587.5,
+    "C_ef_ecs": 7258,
+    "C_ep_ecs": 7258,
+    "C_ef_gaz": 11967,
+    "C_ep_gaz": 11967,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1125,
+    "C_ep_ele": 2587.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ch",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     4674,
+     892,
+     10,
+     3760,
+     0,
+     3585,
+     8129,
+     1089,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 10110,
+    "C_ep_ch": 23253,
+    "C_ef_fr": 7355,
+    "C_ep_fr": 16916.5,
+    "C_ef_ecs": 4674,
+    "C_ep_ecs": 10750.2,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 22139,
+    "C_ep_ele": 50919.7,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "fioul",
+     "gaz",
+     "reseau",
+     "elec",
+     "elec",
+     "bois",
+     "charbon"
+    ],
+    "Q_cef": [
+     8448,
+     0,
+     0,
+     0,
+     8863,
+     0,
+     6185
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 8863,
+    "C_ep_ch": 20384.9,
+    "C_ef_fr": 14633,
+    "C_ep_fr": 14633,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 8448,
+    "C_ep_fod": 8448,
+    "C_ef_cha": 6185,
+    "C_ep_cha": 6185,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 8863,
+    "C_ep_ele": 20384.9,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3,
+     2.3,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "reseau",
+     "charbon",
+     "elec",
+     "elec",
+     "elec",
+     "gaz",
+     "reseau",
+     "charbon"
+    ],
+    "Q_cef": [
+     3266,
+     0,
+     0,
+     0,
+     0,
+     1883,
+     6369,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 11518,
+    "C_ep_ch": 11518,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 1883,
+    "C_ep_gaz": 1883,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 9635,
+    "C_ep_rdc": 9635,
+    "C_ef_rdch": 9635,
+    "C_ep_rdch": 9635,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     2.3,
+     2.3,
+     2.3,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "fioul",
+     "charbon",
+     "reseau",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     6831,
+     0,
+     0,
+     0,
+     0,
+     5265
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6831,
+    "C_ep_ch": 15711.3,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 5265,
+    "C_ep_ecs": 5265,
+    "C_ef_gaz": 5265,
+    "C_ep_gaz": 5265,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 6831,
+    "C_ep_ele": 15711.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     1,
+     1,
+     1,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "reseau",
+     "reseau",
+     "reseau",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     4429,
+     0,
+     1673,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 1673,
+    "C_ep_ch": 1673,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 4429,
+    "C_ep_ecs": 4429,
+    "C_ef_gaz": 4429,
+    "C_ep_gaz": 4429,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 1673,
+    "C_ep_rdc": 1673,
+    "C_ef_rdch": 1673,
+    "C_ep_rdch": 1673,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     858,
+     0,
+     3403,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 3403,
+    "C_ep_fr": 7826.9,
+    "C_ef_ecs": 858,
+    "C_ep_ecs": 1973.4,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 4261,
+    "C_ep_ele": 9800.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     6806,
+     5722,
+     1408,
+     1805
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 12528,
+    "C_ep_ch": 28814.4,
+    "C_ef_fr": 3213,
+    "C_ep_fr": 7389.9,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 15741,
+    "C_ep_ele": 36204.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "bois",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "fr",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "fioul",
+     "gaz",
+     "elec",
+     "charbon",
+     "bois"
+    ],
+    "Q_cef": [
+     1488,
+     0,
+     3958,
+     5862,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 3958,
+    "C_ep_ch": 3958,
+    "C_ef_fr": 5862,
+    "C_ep_fr": 13482.6,
+    "C_ef_ecs": 1488,
+    "C_ep_ecs": 1488,
+    "C_ef_gaz": 5446,
+    "C_ep_gaz": 5446,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 5862,
+    "C_ep_ele": 13482.6,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     3170,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 3170,
+    "C_ep_ch": 7291,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 3170,
+    "C_ep_ele": 7291,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "energie": [
+     "bois",
+     "elec",
+     "reseau",
+     "gaz",
+     "bois",
+     "elec",
+     "charbon"
+    ],
+    "Q_cef": [
+     4696,
+     0,
+     8410,
+     2939,
+     1787,
+     0,
+     6653
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 16075,
+    "C_ep_ch": 16075,
+    "C_ef_fr": 8410,
+    "C_ep_fr": 8410,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 2939,
+    "C_ep_gaz": 2939,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 6653,
+    "C_ep_cha": 6653,
+    "C_ef_boi": 6483,
+    "C_ep_boi": 6483,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 8410,
+    "C_ep_rdc": 8410,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 8410,
+    "C_ep_rdfr": 8410
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     1,
+     1,
+     1,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "elec",
+     "gaz",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     7735,
+     3997,
+     2438,
+     570,
+     2187,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 16927,
+    "C_ep_fr": 25292.5,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 10492,
+    "C_ep_gaz": 10492,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 6435,
+    "C_ep_ele": 14800.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     1,
+     2.3,
+     2.3,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     7974,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 7974,
+    "C_ep_fr": 7974,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 7974,
+    "C_ep_gaz": 7974,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     0,
+     7326
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 7326,
+    "C_ep_ecs": 16849.8,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 7326,
+    "C_ep_ele": 16849.8,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "fioul",
+     "gaz"
+    ],
+    "Q_cef": [
+     8263,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 8263,
+    "C_ep_ecs": 8263,
+    "C_ef_gaz": 8263,
+    "C_ep_gaz": 8263,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "reseau",
+     "gaz",
+     "gaz",
+     "gaz",
+     "reseau",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     6887,
+     0,
+     0,
+     8124,
+     0,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 8124,
+    "C_ep_ch": 8124,
+    "C_ef_fr": 6887,
+    "C_ep_fr": 6887,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 15011,
+    "C_ep_gaz": 15011,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "gaz",
+     "bois"
+    ],
+    "Q_cef": [
+     0,
+     610,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 610,
+    "C_ep_ch": 1403,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 610,
+    "C_ep_ele": 1403,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "reseau",
+     "reseau",
+     "gaz",
+     "reseau",
+     "reseau",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     5058,
+     6749,
+     2807,
+     613,
+     7273,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 5671,
+    "C_ep_ch": 5671,
+    "C_ef_fr": 9556,
+    "C_ep_fr": 9556,
+    "C_ef_ecs": 7273,
+    "C_ep_ecs": 7273,
+    "C_ef_gaz": 14022,
+    "C_ep_gaz": 14022,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 8478,
+    "C_ep_rdc": 8478,
+    "C_ef_rdch": 5671,
+    "C_ep_rdch": 5671,
+    "C_ef_rdfr": 2807,
+    "C_ep_rdfr": 2807
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     7250,
+     0,
+     0,
+     0,
+     0,
+     3781
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 11031,
+    "C_ep_ecs": 25371.3,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 11031,
+    "C_ep_ele": 25371.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "fr",
+     "ecs",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "fioul",
+     "fioul",
+     "charbon",
+     "elec",
+     "charbon",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     4021,
+     1135,
+     0,
+     2505,
+     7875,
+     3926
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 2505,
+    "C_ep_ch": 2505,
+    "C_ef_fr": 16957,
+    "C_ep_fr": 32298.3,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 4021,
+    "C_ep_fod": 4021,
+    "C_ef_cha": 3640,
+    "C_ep_cha": 3640,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 11801,
+    "C_ep_ele": 27142.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3,
+     1,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     2435,
+     846,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 3281,
+    "C_ep_ecs": 4380.8,
+    "C_ef_gaz": 2435,
+    "C_ep_gaz": 2435,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 846,
+    "C_ep_ele": 1945.8,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "elec",
+     "gaz",
+     "gaz",
+     "elec",
+     "gaz",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     8871,
+     5030,
+     0,
+     8710,
+     0,
+     1949,
+     7111,
+     7077,
+     5950
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 8871,
+    "C_ep_ch": 8871,
+    "C_ef_fr": 5030,
+    "C_ep_fr": 11569,
+    "C_ef_ecs": 30797,
+    "C_ep_ecs": 41065.7,
+    "C_ef_gaz": 31769,
+    "C_ep_gaz": 31769,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 12929,
+    "C_ep_ele": 29736.7,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     2.3,
+     1,
+     1,
+     2.3,
+     1,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     82,
+     971
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 971,
+    "C_ep_ch": 2233.3,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 82,
+    "C_ep_ecs": 188.6,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 1053,
+    "C_ep_ele": 2421.9,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "poste": [],
+    "energie": [],
+    "Q_cef": [],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": []
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "fioul",
+     "bois",
+     "fioul",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     656,
+     7252,
+     6013
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 7908,
+    "C_ep_ch": 7908,
+    "C_ef_fr": 6013,
+    "C_ep_fr": 13829.9,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 7252,
+    "C_ep_fod": 7252,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 656,
+    "C_ep_boi": 656,
+    "C_ef_ele": 6013,
+    "C_ep_ele": 13829.9,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "fr",
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "gaz",
+     "gaz",
+     "gaz",
+     "elec",
+     "gaz",
+     "elec",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     127,
+     0,
+     7510,
+     3878,
+     6847,
+     0,
+     8507,
+     631,
+     8920
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 9138,
+    "C_ep_ch": 21017.4,
+    "C_ef_fr": 16557,
+    "C_ep_fr": 16722.1,
+    "C_ef_ecs": 10725,
+    "C_ep_ecs": 19626.1,
+    "C_ef_gaz": 20308,
+    "C_ep_gaz": 20308,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 16112,
+    "C_ep_ele": 37057.6,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     1,
+     1,
+     1,
+     2.3,
+     1,
+     2.3,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "reseau",
+     "gaz",
+     "reseau",
+     "gaz",
+     "reseau"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     0,
+     4381,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 4381,
+    "C_ep_ch": 4381,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 4381,
+    "C_ep_gaz": 4381,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs"
+    ],
+    "energie": [
+     "elec"
+    ],
+    "Q_cef": [
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "charbon",
+     "gaz",
+     "fioul",
+     "bois",
+     "reseau"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     0,
+     7107,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 7107,
+    "C_ep_ecs": 7107,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 7107,
+    "C_ep_boi": 7107,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "charbon",
+     "charbon"
+    ],
+    "Q_cef": [
+     5622,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 5622,
+    "C_ep_fr": 5622,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 5622,
+    "C_ep_cha": 5622,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs"
+    ],
+    "energie": [
+     "gaz"
+    ],
+    "Q_cef": [
+     7530
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 7530,
+    "C_ep_ecs": 7530,
+    "C_ef_gaz": 7530,
+    "C_ep_gaz": 7530,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     6310,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 6310,
+    "C_ep_fr": 14513,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 6310,
+    "C_ep_ele": 14513,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "charbon"
+    ],
+    "Q_cef": [
+     0,
+     5595,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 5595,
+    "C_ep_ch": 5595,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 5595,
+    "C_ep_gaz": 5595,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "reseau",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     8838,
+     4773,
+     474
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 9312,
+    "C_ep_fr": 9312,
+    "C_ef_ecs": 4773,
+    "C_ep_ecs": 4773,
+    "C_ef_gaz": 9312,
+    "C_ep_gaz": 9312,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 4773,
+    "C_ep_rdc": 4773,
+    "C_ef_rdch": 4773,
+    "C_ep_rdch": 4773,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "charbon",
+     "bois",
+     "fioul",
+     "elec",
+     "fioul",
+     "gaz",
+     "fioul"
+    ],
+    "Q_cef": [
+     0,
+     6734,
+     8511,
+     8477,
+     5527,
+     0,
+     1791
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 1791,
+    "C_ep_ch": 1791,
+    "C_ef_fr": 15211,
+    "C_ep_fr": 26231.1,
+    "C_ef_ecs": 14038,
+    "C_ep_ecs": 14038,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 15829,
+    "C_ep_fod": 15829,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 6734,
+    "C_ep_boi": 6734,
+    "C_ef_ele": 8477,
+    "C_ep_ele": 19497.1,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     2.3,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "ecs",
+     "fr",
+     "fr",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     5673,
+     2580,
+     3685,
+     0,
+     4468,
+     3365,
+     7055,
+     2970,
+     4310
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 19383,
+    "C_ep_ch": 44580.9,
+    "C_ef_fr": 10413,
+    "C_ep_fr": 23949.9,
+    "C_ef_ecs": 4310,
+    "C_ep_ecs": 9913,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 34106,
+    "C_ep_ele": 78443.8,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "ecs",
+     "ch",
+     "fr",
+     "ch",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     3153,
+     0,
+     2459,
+     0,
+     270,
+     6985,
+     5704,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 6985,
+    "C_ep_ch": 16065.5,
+    "C_ef_fr": 9127,
+    "C_ep_fr": 13576.9,
+    "C_ef_ecs": 2459,
+    "C_ep_ecs": 5655.7,
+    "C_ef_gaz": 5704,
+    "C_ep_gaz": 5704,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 12867,
+    "C_ep_ele": 29594.1,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr",
+     "ch",
+     "ecs",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "gaz",
+     "gaz",
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     7341,
+     1390,
+     2784,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 7341,
+    "C_ep_ch": 7341,
+    "C_ef_fr": 2784,
+    "C_ep_fr": 2784,
+    "C_ef_ecs": 1390,
+    "C_ep_ecs": 1390,
+    "C_ef_gaz": 11515,
+    "C_ep_gaz": 11515,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     1,
+     1,
+     1,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     3464,
+     8363,
+     0,
+     0,
+     6494,
+     0,
+     6304
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 6494,
+    "C_ep_ch": 14936.2,
+    "C_ef_fr": 6304,
+    "C_ep_fr": 14499.2,
+    "C_ef_ecs": 11827,
+    "C_ep_ecs": 22698.9,
+    "C_ef_gaz": 3464,
+    "C_ep_gaz": 3464,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 21161,
+    "C_ep_ele": 48670.3,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch"
+    ],
+    "energie": [
+     "reseau"
+    ],
+    "Q_cef": [
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     6116,
+     7597,
+     7723,
+     7122
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 7723,
+    "C_ep_ch": 17762.9,
+    "C_ef_fr": 7122,
+    "C_ep_fr": 16380.6,
+    "C_ef_ecs": 13713,
+    "C_ep_ecs": 31539.9,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 28558,
+    "C_ep_ele": 65683.4,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ecs",
+     "fr",
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "elec",
+     "gaz",
+     "gaz",
+     "gaz",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     6477,
+     5326,
+     8068,
+     7106,
+     5514,
+     0,
+     0,
+     6047
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 18038,
+    "C_ep_ch": 25899.1,
+    "C_ef_fr": 12432,
+    "C_ep_fr": 19355.8,
+    "C_ef_ecs": 8068,
+    "C_ep_ecs": 8068,
+    "C_ef_gaz": 27165,
+    "C_ep_gaz": 27165,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 11373,
+    "C_ep_ele": 26157.9,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     1,
+     1,
+     1,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     5622,
+     7134,
+     0,
+     0,
+     7411,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 7411,
+    "C_ep_ch": 17045.3,
+    "C_ef_fr": 5622,
+    "C_ep_fr": 12930.6,
+    "C_ef_ecs": 7134,
+    "C_ep_ecs": 16408.2,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 20167,
+    "C_ep_ele": 46384.1,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "ch",
+     "fr",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "charbon",
+     "charbon",
+     "reseau",
+     "reseau",
+     "elec",
+     "elec",
+     "gaz",
+     "elec",
+     "bois"
+    ],
+    "Q_cef": [
+     7281,
+     294,
+     0,
+     25,
+     2967,
+     3096,
+     6109,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 3096,
+    "C_ep_ch": 7120.8,
+    "C_ef_fr": 7600,
+    "C_ep_fr": 7600,
+    "C_ef_ecs": 9076,
+    "C_ep_ecs": 12933.1,
+    "C_ef_gaz": 6109,
+    "C_ep_gaz": 6109,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 7575,
+    "C_ep_cha": 7575,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 6063,
+    "C_ep_ele": 13944.9,
+    "C_ef_rdc": 25,
+    "C_ep_rdc": 25,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 25,
+    "C_ep_rdfr": 25
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     2.3,
+     2.3,
+     1,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     7234,
+     0,
+     2088,
+     0,
+     7256,
+     6228,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 16578,
+    "C_ep_ch": 38129.4,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 6228,
+    "C_ep_ecs": 14324.4,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 22806,
+    "C_ep_ele": 52453.8,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "fr",
+     "ch",
+     "ecs",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "bois",
+     "elec",
+     "gaz",
+     "reseau",
+     "gaz",
+     "reseau",
+     "gaz",
+     "gaz",
+     "charbon"
+    ],
+    "Q_cef": [
+     0,
+     3638,
+     3937,
+     2032,
+     0,
+     0,
+     708,
+     988,
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 2032,
+    "C_ep_ch": 2032,
+    "C_ef_fr": 3937,
+    "C_ep_fr": 3937,
+    "C_ef_ecs": 5334,
+    "C_ep_ecs": 10063.4,
+    "C_ef_gaz": 5633,
+    "C_ep_gaz": 5633,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 3638,
+    "C_ep_ele": 8367.4,
+    "C_ef_rdc": 2032,
+    "C_ep_rdc": 2032,
+    "C_ef_rdch": 2032,
+    "C_ep_rdch": 2032,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr"
+    ],
+    "energie": [
+     "bois"
+    ],
+    "Q_cef": [
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr"
+    ],
+    "energie": [
+     "elec"
+    ],
+    "Q_cef": [
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "fioul",
+     "reseau",
+     "charbon"
+    ],
+    "Q_cef": [
+     0,
+     2463,
+     1154
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 3617,
+    "C_ep_ch": 3617,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 1154,
+    "C_ep_cha": 1154,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 2463,
+    "C_ep_rdc": 2463,
+    "C_ef_rdch": 2463,
+    "C_ep_rdch": 2463,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "fr",
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "gaz",
+     "reseau",
+     "reseau",
+     "gaz",
+     "reseau",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     469,
+     0,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 469,
+    "C_ep_ch": 469,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 469,
+    "C_ep_rdc": 469,
+    "C_ef_rdch": 469,
+    "C_ep_rdch": 469,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "reseau",
+     "elec",
+     "gaz"
+    ],
+    "Q_cef": [
+     5701,
+     0,
+     4790
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 4790,
+    "C_ep_fr": 4790,
+    "C_ef_ecs": 5701,
+    "C_ep_ecs": 5701,
+    "C_ef_gaz": 4790,
+    "C_ep_gaz": 4790,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 5701,
+    "C_ep_rdc": 5701,
+    "C_ef_rdch": 5701,
+    "C_ep_rdch": 5701,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "fr"
+    ],
+    "energie": [
+     "fioul",
+     "charbon"
+    ],
+    "Q_cef": [
+     4571,
+     638
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 638,
+    "C_ep_fr": 638,
+    "C_ef_ecs": 4571,
+    "C_ep_ecs": 4571,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 4571,
+    "C_ep_fod": 4571,
+    "C_ef_cha": 638,
+    "C_ep_cha": 638,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "reseau",
+     "reseau"
+    ],
+    "Q_cef": [
+     132,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 132,
+    "C_ep_ecs": 132,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 132,
+    "C_ep_rdc": 132,
+    "C_ef_rdch": 132,
+    "C_ep_rdch": 132,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "poste": [],
+    "energie": [],
+    "Q_cef": [],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": []
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "reseau"
+    ],
+    "Q_cef": [
+     0,
+     5528
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 5528,
+    "C_ep_ch": 5528,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 5528,
+    "C_ep_rdc": 5528,
+    "C_ef_rdch": 5528,
+    "C_ep_rdch": 5528,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr"
+    ],
+    "energie": [
+     "reseau"
+    ],
+    "Q_cef": [
+     2797
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 2797,
+    "C_ep_fr": 2797,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 2797,
+    "C_ep_rdc": 2797,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 2797,
+    "C_ep_rdfr": 2797
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "fr"
+    ],
+    "energie": [
+     "reseau",
+     "reseau",
+     "reseau",
+     "gaz"
+    ],
+    "Q_cef": [
+     6256,
+     0,
+     6857,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 13113,
+    "C_ep_ch": 13113,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 13113,
+    "C_ep_rdc": 13113,
+    "C_ef_rdch": 13113,
+    "C_ep_rdch": 13113,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs",
+     "ecs",
+     "ecs",
+     "fr",
+     "fr",
+     "ch",
+     "ecs"
+    ],
+    "energie": [
+     "gaz",
+     "gaz",
+     "reseau",
+     "reseau",
+     "gaz",
+     "gaz",
+     "gaz",
+     "gaz"
+    ],
+    "Q_cef": [
+     1799,
+     0,
+     2389,
+     0,
+     0,
+     0,
+     7611,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 7611,
+    "C_ep_ch": 7611,
+    "C_ef_fr": 1799,
+    "C_ep_fr": 1799,
+    "C_ef_ecs": 2389,
+    "C_ep_ecs": 2389,
+    "C_ef_gaz": 9410,
+    "C_ep_gaz": 9410,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 2389,
+    "C_ep_rdc": 2389,
+    "C_ef_rdch": 2389,
+    "C_ep_rdch": 2389,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ecs",
+     "ecs",
+     "fr",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     0,
+     395,
+     5196,
+     1127,
+     8540,
+     2101
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 10641,
+    "C_ep_ch": 24474.3,
+    "C_ef_fr": 5196,
+    "C_ep_fr": 11950.8,
+    "C_ef_ecs": 1522,
+    "C_ep_ecs": 3500.6,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 17359,
+    "C_ep_ele": 39925.7,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "poste": [],
+    "energie": [],
+    "Q_cef": [],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": []
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ecs",
+     "ecs",
+     "fr",
+     "ch",
+     "ch"
+    ],
+    "energie": [
+     "reseau",
+     "reseau",
+     "gaz",
+     "gaz",
+     "reseau"
+    ],
+    "Q_cef": [
+     0,
+     8452,
+     5983,
+     0,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 5983,
+    "C_ep_fr": 5983,
+    "C_ef_ecs": 8452,
+    "C_ep_ecs": 8452,
+    "C_ef_gaz": 5983,
+    "C_ep_gaz": 5983,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 8452,
+    "C_ep_rdc": 8452,
+    "C_ef_rdch": 8452,
+    "C_ep_rdch": 8452,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ch",
+     "ch",
+     "ecs",
+     "fr",
+     "fr",
+     "fr"
+    ],
+    "energie": [
+     "elec",
+     "charbon",
+     "reseau",
+     "fioul",
+     "reseau",
+     "gaz",
+     "gaz",
+     "reseau"
+    ],
+    "Q_cef": [
+     0,
+     5829,
+     4521,
+     1978,
+     7767,
+     487,
+     0,
+     188
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 6499,
+    "C_ep_ch": 6499,
+    "C_ef_fr": 6504,
+    "C_ep_fr": 6504,
+    "C_ef_ecs": 7767,
+    "C_ep_ecs": 7767,
+    "C_ef_gaz": 487,
+    "C_ep_gaz": 487,
+    "C_ef_fod": 1978,
+    "C_ep_fod": 1978,
+    "C_ef_cha": 5829,
+    "C_ep_cha": 5829,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 12476,
+    "C_ep_rdc": 12476,
+    "C_ef_rdch": 12288,
+    "C_ep_rdch": 12288,
+    "C_ef_rdfr": 188,
+    "C_ep_rdfr": 188
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "fr",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "energie": [
+     "fioul",
+     "charbon",
+     "elec",
+     "fioul",
+     "elec",
+     "reseau"
+    ],
+    "Q_cef": [
+     0,
+     6849,
+     0,
+     0,
+     0,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 6849,
+    "C_ep_fr": 6849,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 6849,
+    "C_ep_cha": 6849,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     2.3,
+     1,
+     2.3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "ch",
+     "fr",
+     "ecs",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "fioul",
+     "reseau",
+     "charbon",
+     "bois"
+    ],
+    "Q_cef": [
+     492,
+     0,
+     0,
+     7122,
+     6752
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 7244,
+    "C_ep_ch": 7883.6,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 7122,
+    "C_ep_ecs": 7122,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 7122,
+    "C_ep_cha": 7122,
+    "C_ef_boi": 6752,
+    "C_ep_boi": 6752,
+    "C_ef_ele": 492,
+    "C_ep_ele": 1131.6,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr"
+    ],
+    "energie": [
+     "reseau"
+    ],
+    "Q_cef": [
+     0
+    ],
+    "RatENR_rdch": 0.5
+   },
+   "expect": {
+    "C_ef_ch": 0,
+    "C_ep_ch": 0,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "elec",
+     "elec",
+     "elec"
+    ],
+    "Q_cef": [
+     6460,
+     0,
+     0
+    ],
+    "RatENR_rdch": 1
+   },
+   "expect": {
+    "C_ef_ch": 6460,
+    "C_ep_ch": 14858,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 6460,
+    "C_ep_ele": 14858,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     2.3,
+     2.3,
+     2.3
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "ch",
+     "fr",
+     "ecs",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "reseau",
+     "reseau",
+     "reseau"
+    ],
+    "Q_cef": [
+     7789,
+     3341,
+     0,
+     0
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 7789,
+    "C_ep_ch": 7789,
+    "C_ef_fr": 3341,
+    "C_ep_fr": 3341,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 7789,
+    "C_ep_gaz": 7789,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 0,
+    "C_ep_ele": 0,
+    "C_ef_rdc": 3341,
+    "C_ep_rdc": 3341,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 3341,
+    "C_ep_rdfr": 3341
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "poste": [
+     "fr",
+     "ch"
+    ],
+    "energie": [
+     "gaz",
+     "elec"
+    ],
+    "Q_cef": [
+     0,
+     4555
+    ],
+    "RatENR_rdch": 0
+   },
+   "expect": {
+    "C_ef_ch": 4555,
+    "C_ep_ch": 10476.5,
+    "C_ef_fr": 0,
+    "C_ep_fr": 0,
+    "C_ef_ecs": 0,
+    "C_ep_ecs": 0,
+    "C_ef_gaz": 0,
+    "C_ep_gaz": 0,
+    "C_ef_fod": 0,
+    "C_ep_fod": 0,
+    "C_ef_cha": 0,
+    "C_ep_cha": 0,
+    "C_ef_boi": 0,
+    "C_ep_boi": 0,
+    "C_ef_ele": 4555,
+    "C_ep_ele": 10476.5,
+    "C_ef_rdc": 0,
+    "C_ep_rdc": 0,
+    "C_ef_rdch": 0,
+    "C_ep_rdch": 0,
+    "C_ef_rdfr": 0,
+    "C_ep_rdfr": 0
+   },
+   "intermediate": {
+    "CoefEP_reseau_ch": 1,
+    "Coef_ep": [
+     1,
+     2.3
+    ]
+   }
+  }
+ ]
+}

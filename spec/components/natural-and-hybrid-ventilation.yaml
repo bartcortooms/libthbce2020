@@ -1,0 +1,452 @@
+id: natural-and-hybrid-ventilation
+title: Air that natural or hybrid ventilation moves, and the fan that helps it
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.6.3.2.2 to 6.6.3.4, Eqs. 706 to 714 with Table 67, and 5.6.3.4.6, Eq. 165
+  sheet: 6.6 C_VEN_Ventilation naturelle et hybride par conduits
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A home with natural ventilation relies on the draught of its ducts. Hybrid ventilation adds a fan that starts at the hours of cooking, or when the wind is weak and the outdoor air is warm, so that the draught would not be enough.
+  This component chooses between the two for one hour. It gives the air that leaves or enters the group, the electricity of the fan and the temperature of the air at the top of the duct.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each kind of duct of a group, after natural-draught-in-a-duct, which gives the flows without a fan. For purely natural ventilation choose natural: the inputs of the fan then have no effect, but must be given.
+  The lists of thresholds may be empty: one power is then enough. Pass q_m_spec_repris and q_m_spec_souffle to zone-air-balance, and the second one also to air-entering-a-group with T_air_souffle and omega_air_souffle. Add up the flows of all kinds of ducts.
+  Cvent is electricity for ventilation in the consumption (Th-C). The Bbio takes nothing from here: see the reading calculations-that-use-it of natural-draught-in-a-duct.
+
+constants:
+  h_day: { unit: h, value: '24', basis: Hours in a day. Only the domain uses it., meaning: hours in a day }
+  h_week: { unit: h, value: '168', eq: '706', page: 426, meaning: 'the printed 168, hours in a week. The name is ours' }
+  s_per_h: { unit: s/h, value: '3600', eq: 706 and 165, page: '426, 156', meaning: 'the printed 3600, seconds in an hour. The name is ours' }
+  dP_ref: { unit: Pa, value: '20', table: '65', page: '413, 426', meaning: pressure in the ducts when the fan runs }
+  Crdbnr: { unit: '1', value: '1', table: '65', page: '413, 425', meaning: reduction of the flow by a control. 1 in every home }
+  c_air: { unit: Wh/(m**3*K), value: '0.34', eq: '709', page: 428, meaning: 'the printed 0.34, heat that warms 1 m³ of air by 1 K. The page gives no unit. The name is ours' }
+  R_surface: { unit: m**2*K/W, value: '0.02', eq: '711', page: 428, meaning: 'the printed 0.02, added to the resistance of the duct. The name is ours' }
+
+inputs:
+  type_vent: { unit: choice, one_of: [natural, hybrid], meaning: 'kind of ventilation, printed idtype_vent 1 or 2 (Table 65, p. 413)' }
+  Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. The sheet is for no other use (p. 411)' }
+  Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, printed hleg. See the reading hours-of-the-high-flow' }
+  Dugd: { unit: h, meaning: 'hours per week at the high flow: 14 in a house, 28 in collective housing (second Table 57, p. 336), 0 if there is no high flow (Table 67)' }
+  V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'wind speed in this hour, printed vvent,c. See the reading which-wind of natural-draught-in-a-duct' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext' }
+  V_lim_hyb: { unit: m/s, meaning: 'the fan runs only in a wind below this speed, printed vvent,c,lim,hyb' }
+  theta_lim_hyb: { unit: degC, meaning: 'the fan runs only when it is warmer outdoors than this, printed θext,lim,hyb' }
+  q_v_cond: { unit: m**3/h, from: natural-draught-in-a-duct, meaning: 'air that goes up one duct without a fan, negative when it comes down (Eq. 673)' }
+  q_rep_dep_nat: { unit: m**3/h, from: natural-draught-in-a-duct.q_rep_dep, meaning: 'air drawn out through the vents without a fan, negative (Eqs. 702 and 705). The page prints the four names in _nat without that ending' }
+  q_rep_fuites_nat: { unit: m**3/h, from: natural-draught-in-a-duct.q_rep_fuites, meaning: 'air drawn into the leaks of the ducts without a fan, negative (Eqs. 701 and 705)' }
+  q_souf_dep_nat: { unit: m**3/h, from: natural-draught-in-a-duct.q_souf_dep, meaning: 'air that comes down and enters through the vents, positive (Eqs. 703 and 704)' }
+  q_souf_fuites_nat: { unit: m**3/h, from: natural-draught-in-a-duct.q_souf_fuites, meaning: 'air that comes down and leaves through the leaks of the ducts, positive (Eqs. 703 and 704)' }
+  q_spec_rep_conv_pointe: { unit: m**3/h, meaning: 'high flow that the fan must reach, not negative (Table 65, p. 413): that of the rules on hygiene (p. 332). See the reading flow-of-identical-ducts' }
+  q_spec_rep_conv_base: { unit: m**3/h, meaning: 'normal flow that the fan must reach, not negative (Table 65, p. 413)' }
+  Cdep: { unit: '1', meaning: 'excess of the real flow (Table 58, p. 338)' }
+  N_id: { unit: '1', meaning: 'number of identical sets of vent, duct and cowl (Table 65, p. 412)' }
+  K_res: { unit: m**3/(s*m**2*Pa**(667/1000)), meaning: 'leak of 1 m² of duct at 1 Pa, from Table 59 (p. 339)' }
+  A_cond: { unit: m**2, meaning: 'area of the wall of one duct. See the reading area-that-loses-heat' }
+  Ratfuitevc: { unit: '1', meaning: 'share of the leaks inside the heated volume, 0 to 1. By default 0.25 in a house and 0.5 in collective housing (Table 60, p. 340)' }
+  R_rep: { unit: m**2*K/W, meaning: 'thermal resistance of the duct outside the heated volume (Table 65, p. 413). Eq. 711 prints R' }
+  b: { unit: '1', meaning: 'how cold the surroundings of this part are: 0 as warm as the group, 1 as cold as outdoors (Table 63, p. 397). Table 65 does not list it' }
+  P_vent_pointe: { unit: W, meaning: power of the fan in the hours at the high flow }
+  v_vent_reg: { unit: m/s, per: wind_step, meaning: 'wind speeds at which the fan changes its power, vvent,reg,1 first and then falling. See the reading steps-of-the-fan' }
+  theta_ext_reg: { unit: degC, per: temperature_step, meaning: 'outdoor temperatures at which the fan changes its power, θext,reg,1 first and then rising. Page 426 demands the order of both lists, and nothing here checks it. Table 65 (p. 414) prints m/s and a lower bound of 0 for it, which fit a wind only' }
+  P_vent: { unit: W, per: regime, meaning: 'power of the fan for one pair of k and l, printed Pvent,k,l. One entry for each cell of the table on p. 427. With the chosen option of steps-of-the-fan, a row or column beyond the number of thresholds is never used' }
+  k_regime: { unit: '1', per: regime, meaning: 'row k of that cell, from 1. The name is ours' }
+  l_regime: { unit: '1', per: regime, meaning: 'column l of that cell, from 1. The name is ours' }
+  rho_ext: { unit: kg/m**3, from: natural-draught-in-a-duct, meaning: density of the outdoor air in this hour (Eq. 131) }
+  rho_int: { unit: kg/m**3, from: natural-draught-in-a-duct, meaning: density of the air of the group at the end of the previous hour (Eq. 132) }
+
+state:
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, printed θi,g,fin(h-1)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+
+indexes:
+  wind_step: { meaning: a wind speed at which the fan changes its power }
+  temperature_step: { meaning: an outdoor temperature at which the fan changes its power }
+  regime: { meaning: a cell of the table of powers }
+
+tables:
+  T67:
+    unit: h
+    by: [bound, Usage_number]
+    table: '67'
+    page: 425
+    meaning: 'start and end of the two periods at the high flow, printed hgd,1,deb, hgd,1,fin, hgd,2,deb and hgd,2,fin'
+    values:
+      deb_1: { '1': '11', '2': '11' }
+      fin_1: { '1': '12', '2': '13' }
+      deb_2: { '1': '18', '2': '18' }
+      fin_2: { '1': '19', '2': '20' }
+
+equations:
+  plage_horaire:
+    unit: choice
+    one_of: ['yes', 'no']
+    eq: 706 and 708
+    page: '425 to 427'
+    is: "'yes' if (T67['deb_1', Usage_number] <= Hleg and Hleg <= T67['fin_1', Usage_number] or T67['deb_2', Usage_number] <= Hleg and Hleg <= T67['fin_2', Usage_number]) else 'no'"
+    meaning: 'whether this hour lies in one of the two periods of Table 67. The name is ours'
+  grand_debit:
+    unit: choice
+    one_of: ['yes', 'no']
+    eq: 706 and 708, with Table 67
+    page: '425 to 427'
+    is: "'yes' if Dugd > 0 and plage_horaire == 'yes' else 'no'"
+    meaning: 'whether the kitchen has its high flow in this hour. The name is ours. See the reading no-high-flow'
+  assistance:
+    unit: choice
+    one_of: ['yes', 'no']
+    eq: 706 and 708
+    page: '426, 427'
+    is: "'yes' if type_vent == 'hybrid' and (grand_debit == 'yes' or V_ventc < V_lim_hyb and theta_ext > theta_lim_hyb) else 'no'"
+    meaning: 'whether the fan runs in this hour. The name is ours'
+
+  q_rep_dep: { unit: m**3/h, eq: '706', page: 426, is: "-Cdep * Crdbnr * ((q_spec_rep_conv_pointe * Dugd + q_spec_rep_conv_base * (h_week - Dugd)) / h_week) if assistance == 'yes' else q_rep_dep_nat", meaning: 'air drawn out through all vents, negative. See the reading flow-of-the-fan' }
+  q_rep_fuites: { unit: m**3/h, eq: '706', page: 426, is: "-N_id * s_per_h * K_res * A_cond * dP_ref**0.667 if assistance == 'yes' else q_rep_fuites_nat", meaning: 'air drawn into the leaks of all identical ducts, negative' }
+  q_souf_dep: { unit: m**3/h, eq: '706', page: 426, is: "0 if assistance == 'yes' else q_souf_dep_nat", meaning: air that comes down and enters through the vents }
+  q_souf_fuites: { unit: m**3/h, eq: '706', page: 426, is: "0 if assistance == 'yes' else q_souf_fuites_nat", meaning: air that comes down and leaves through the leaks }
+  q_v_spec_rep: { unit: m**3/h, eq: '707', page: 426, is: q_rep_dep + Ratfuitevc * q_rep_fuites, meaning: 'air drawn out of the group: through the vents, and through the leaks inside the heated volume. Negative' }
+  q_v_spec_souf:
+    unit: m**3/h
+    basis: 'Table 65 (p. 416) has it as an output and no equation gives it. This is Eq. 707 for the other direction, as Eq. 429 (p. 341) has it for other systems. See the reading air-that-comes-down'
+    is: q_souf_dep + Ratfuitevc * q_souf_fuites
+    meaning: 'air that comes down the ducts into the group. Positive'
+  q_m_spec_repris: { unit: kg/s, eq: '165', page: 156, is: rho_int * s_per_h**(-1) * q_v_spec_rep, meaning: 'mass flow drawn out of the group, never positive' }
+  q_m_spec_souffle:
+    unit: kg/s
+    basis: 'No equation gives it for this system. This is Eq. 162 (p. 156), for open windows, with outdoor air. See the reading air-that-comes-down'
+    is: rho_ext * s_per_h**(-1) * q_v_spec_souf
+    meaning: mass flow that comes down into the group
+
+  k: { unit: '1', eq: '708', page: 427, is: 'max(1, sum_over(wind_step, 1 if V_ventc < v_vent_reg else 0))', meaning: 'row of the table of powers. The page finds it with a loop: k starts at 1 and grows by 1 while the wind is below vvent,reg,k+1 and k is below the number of speeds. As the speeds fall, that is the number of speeds above the wind, and at least 1' }
+  l: { unit: '1', eq: '708', page: 427, is: 'max(1, sum_over(temperature_step, 1 if theta_ext > theta_ext_reg else 0))', meaning: 'column of that table: the number of temperatures below that outdoors, and at least 1' }
+  P_vent_kl: { unit: W, eq: '708', page: 427, is: 'sum_over(regime, P_vent if k_regime == k and l_regime == l else 0)', meaning: 'power in that cell. The name is ours' }
+  Cvent: { unit: W, eq: '708', page: 427, is: "0 if assistance == 'no' else P_vent_pointe if grand_debit == 'yes' else P_vent_kl", meaning: 'electricity of the fan. See the readings power-or-energy and power-of-identical-fans' }
+
+  theta_et: { unit: degC, eq: '710', page: 428, is: (1 - b) * theta_i_fin + b * theta_ext, meaning: 'temperature around the part of the duct outside the heated volume. See the reading hour-of-the-room-temperature' }
+  A_cond_rep_ext: { unit: m**2, eq: '712', page: 428, is: (1 - Ratfuitevc) * A_cond, meaning: 'area of one duct outside the heated volume. The page prints Acond,rep. It uses Ratfuitevc, which Table 65 (p. 413) calls a ratio of the leaks and Table 60 (p. 340) a share of the duct in the heated volume' }
+  H_cond_rep_ext: { unit: W/K, eq: '711', page: 428, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that one duct loses per kelvin }
+  q_conduit: { unit: m**3/h, eq: '709', page: 428, is: q_v_cond, meaning: 'air that goes up one duct. The name is ours. The formula prints qv,cond. See the reading flow-that-cools' }
+  T_extr1:
+    unit: degC
+    eq: '709'
+    page: 428
+    is: theta_i_fin - (theta_i_fin - theta_et) * (1 - exp(-(H_cond_rep_ext / (c_air * abs(q_conduit)))))
+    meaning: 'temperature of the extracted air at the top of the duct. In an hour in which air comes down it describes no real air. Unlike Eq. 623 of sheet 6.4, it does not mix in the air of the leaks first, and no equation adds the heat of the fan. Table 65 (p. 416) gives it as an output'
+  T_air_souffle: { unit: degC, eq: '713', page: 428, is: theta_ext, meaning: 'temperature of the air that comes down. Without such air it has no use' }
+  omega_air_souffle: { unit: '1', eq: '714', page: 428, is: we, meaning: 'kg of water vapour per kg of dry air in the air that comes down' }
+
+outputs: [assistance, q_v_spec_rep, q_v_spec_souf, q_m_spec_repris, q_m_spec_souffle, Cvent, T_extr1, T_air_souffle, omega_air_souffle]
+
+readings:
+  hours-of-the-high-flow:
+    kind: contradiction
+    question: Does a period from 11 h to 12 h hold one hour or two?
+    where: Table 67, p. 425, and the closed intervals in Eqs. 706 and 708, pp. 426 and 427, against the second Table 57, p. 336
+    options:
+      as-printed:
+        says: Two in a house and three in collective housing, because both ends count. The legal time is that at the end of the hour.
+        effect: as-printed
+      hours-between-the-ends:
+        says: One in a house and two in collective housing. An hour counts if it lies between the two times.
+        sets:
+          plage_horaire: "'yes' if (T67['deb_1', Usage_number] < Hleg and Hleg <= T67['fin_1', Usage_number] or T67['deb_2', Usage_number] < Hleg and Hleg <= T67['fin_2', Usage_number]) else 'no'"
+      hours-by-their-start:
+        says: One in a house and two in collective housing, with the legal time at the start of each hour. The end does not count.
+        sets:
+          plage_horaire: "'yes' if (T67['deb_1', Usage_number] <= Hleg and Hleg < T67['fin_1', Usage_number] or T67['deb_2', Usage_number] <= Hleg and Hleg < T67['fin_2', Usage_number]) else 'no'"
+    chosen: hours-between-the-ends
+    because: >
+      Table 57 gives natural and hybrid ventilation 14 hours per week in a house and 28 in collective housing. That is 2 and 4 hours a day, the sum of the two periods between their ends. With both ends counted it would be 4 and 6 hours, and the fan would run at its high power that much longer.
+      The third option fits this as well. It would be right if hleg were the start of the hour, but legal-time gives its end (its reading start-or-end-of-the-hour). Against both, the equations print closed intervals, and page 427 repeats them.
+    in_2012: Eqs. 820 and 822 and Table 68, pp. 453 to 455, are the same. Page 453 also allowed other durations from a technical assessment. The 2020 text dropped that.
+    status: Shown from the two tables. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Equations 706 and 708 (pp. 426 and 427) print intervals that include both end times, and p. 427 repeats them. A period from 11 h to 12 h then holds two hours.'
+  no-high-flow:
+    kind: contradiction
+    question: Does the fan also run at the hours of Table 67 in a home without a high flow?
+    where: The first line of Table 67, p. 425, against Eqs. 706 and 708, pp. 426 and 427
+    options:
+      no-hours:
+        says: No. With Dugd = 0 the hours do not apply.
+      as-in-the-equations:
+        says: Yes. The equations look at the hour only.
+        sets:
+          grand_debit: plage_horaire
+    chosen: no-hours
+    because: The table says "Non appliqué" for Dugd = 0, and is there to give the equations their hours. Without a high flow there is no Pvent,pointe either.
+    in_2012: Table 68 and Eqs. 820 and 822, pp. 453 to 455, are the same.
+    status: Read in the table.
+  wind-and-temperature:
+    kind: wording
+    question: Must the wind be weak and the outdoor air warm, or is one of them enough?
+    where: The two dashes on p. 425, which no word connects, with Eq. 706, p. 426
+    options:
+      both:
+        says: Both.
+      one-of-them:
+        says: One is enough.
+        sets:
+          assistance: "'yes' if type_vent == 'hybrid' and (grand_debit == 'yes' or V_ventc < V_lim_hyb or theta_ext > theta_lim_hyb) else 'no'"
+    chosen: both
+    because: Equations 706 and 708 print "et". Either of them alone can still give a draught.
+    in_2012: Eqs. 820 and 822, pp. 454 and 455, print it too.
+    status: Settled by the equations.
+  flow-of-the-fan:
+    kind: contradiction
+    question: Which flow does the fan give, the weekly mean in every hour, or the high and the normal flow in turn?
+    where: Eq. 706, p. 426, against p. 425
+    options:
+      weekly-mean:
+        says: The weekly mean in every hour in which it runs.
+      in-turn:
+        says: The high flow in the hours of Table 67, the normal flow in the others.
+        sets:
+          q_rep_dep: "(-Cdep * Crdbnr * q_spec_rep_conv_pointe if grand_debit == 'yes' else -Cdep * Crdbnr * q_spec_rep_conv_base) if assistance == 'yes' else q_rep_dep_nat"
+    chosen: weekly-mean
+    because: >
+      Equation 706 prints the mean, and p. 425 says that the flow is calculated as for an ordinary extract system, which has the mean too (Eq. 403, p. 336). Against it, p. 425 says that the fan imposes the normal flow outside these hours, Eq. 708 gives them a power of their own, and Eqs. 404 and 405 (p. 337) let the two flows alternate by the hour.
+      With a mean in place of the high flow, the flow and the power of the fan do not belong together.
+    in_2012: Eq. 820, p. 454, and the words on p. 453 are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: in-turn
+      against: 'Page 425 gives fixed hours for the high flow and says that the fan imposes the normal flow outside them. Page 427 gives the fan a power of its own in the hours of high flow, which does not fit one mean flow.'
+  flow-of-identical-ducts:
+    kind: gap
+    question: Do the flows that the fan must reach count for one duct or for all identical ones?
+    where: Eq. 706, p. 426, which multiplies the leaks by Nid and not the flow of the vents
+    options:
+      all:
+        says: For all of them together.
+      each:
+        says: For each duct. The flow of the vents is then multiplied as well.
+        sets:
+          q_rep_dep: "-N_id * Cdep * Crdbnr * ((q_spec_rep_conv_pointe * Dugd + q_spec_rep_conv_base * (h_week - Dugd)) / h_week) if assistance == 'yes' else q_rep_dep_nat"
+    chosen: all
+    because: >
+      The two lines of the equation stand together, and only that of the leaks has Nid. Against it, the other data of the vents and the ducts in Table 65 describe one set. No effect with one duct.
+    in_2012: Eq. 820, p. 454, is the same.
+    status: No official answer known.
+  air-that-comes-down:
+    kind: contradiction
+    question: Where does the air that comes down the ducts enter the balance of the group?
+    where: The note below Eq. 707, p. 426, against Eqs. 704 and 705, p. 424, and Table 65, p. 416
+    options:
+      as-supplied-air:
+        says: As air blown in, with the temperature and the humidity outdoors.
+      as-extraction-above-0:
+        says: As a flow drawn out that is positive, as the note says. Eq. 165 then gives it the density of the group, and it does not count as supplied air.
+        sets:
+          q_v_spec_rep: q_rep_dep + q_souf_dep + Ratfuitevc * (q_rep_fuites + q_souf_fuites)
+          q_v_spec_souf: 0
+      not-at-all:
+        says: Nowhere. Eq. 707 is then 0 and no other equation has the air.
+        sets:
+          q_v_spec_souf: 0
+    chosen: as-supplied-air
+    because: >
+      Table 65 has an output for air blown in when it comes down, and Eqs. 713 and 714 give it a temperature and a humidity, which only supplied air has. The page gives no equation for it. Equation 429 (p. 341) adds the leaks inside the heated volume in the same way for supply systems.
+      Against it, the note says that the flow drawn out can be positive. But Eq. 705 makes its two terms 0 when the air comes down, so it never is.
+    in_2012: Eqs. 818, 819 and 821, pp. 452 and 454, the note, and Eqs. 827 and 828, p. 456, are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-extraction-above-0
+      against: 'The note below Eq. 707 (p. 426) says that the flow drawn out of the rooms can be positive. That would describe air coming down the duct as a reversed extraction, not as supplied air.'
+  steps-of-the-fan:
+    kind: contradiction
+    question: Between which thresholds does each power of the fan count?
+    where: The loops of Eq. 708, p. 427, against Figure 78 on the same page and Table 65, p. 414
+    options:
+      as-printed:
+        says: Power k from threshold k + 1 up to threshold k. Power 1 counts from threshold 2 up to the limit of the fan. Threshold 1 then has no effect.
+      between-the-rows:
+        says: Power k from threshold k up to threshold k - 1, as the figure draws it. Power 1 counts from threshold 1 up to the limit of the fan. There is one power more than thresholds.
+        sets:
+          k: '1 + sum_over(wind_step, 1 if V_ventc < v_vent_reg else 0)'
+          l: '1 + sum_over(temperature_step, 1 if theta_ext > theta_ext_reg else 0)'
+      as-in-2012:
+        says: The same, but the last row is that of the number of thresholds, so that the last threshold has no effect.
+        sets:
+          k: 'max(1, min(count(wind_step), 1 + sum_over(wind_step, 1 if V_ventc < v_vent_reg else 0)))'
+          l: 'max(1, min(count(temperature_step), 1 + sum_over(temperature_step, 1 if theta_ext > theta_ext_reg else 0)))'
+    chosen: as-printed
+    because: >
+      The loops are explicit. Page 426 asks for the thresholds only with more than one power, and says that the numbers of thresholds are kmax and lmax, which end the loops. It also asks for k × l powers with k and l thresholds, not one more. Against it, Eq. 708 refers to the indices of its figure, printed « figure 3 », which can only be Figure 78. That figure draws nine thresholds beside ten powers, with each threshold at the line between two rows, and p. 426 demands that threshold 1 lies beyond the limit of the fan, which has no purpose if it has no effect.
+      Whoever has data in the form of the figure must check this first. With one power the question has no effect.
+    in_2012: >
+      Eq. 822, p. 455, compares with threshold k and not k + 1, beside the same figure. So the 2020 text changed the loops.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: between-the-rows
+      against: 'Figure 78 (p. 427) puts each threshold on the line between two powers, one row away from what the equation does. Page 426 also places threshold 1 beyond the limit of the fan, which is pointless if it has no effect.'
+  flow-that-cools:
+    kind: gap
+    question: Which flow cools in the duct when the fan runs?
+    where: qv,cond in Eq. 709, p. 428, which only the natural balance gives
+    options:
+      as-printed:
+        says: That of the natural balance, also in these hours.
+        effect: as-printed
+      flow-of-the-fan:
+        says: 'That which the fan moves through one duct: vents and all leaks, divided by the number of ducts.'
+        sets:
+          q_conduit: "-(q_rep_dep + q_rep_fuites) / N_id if assistance == 'yes' else q_v_cond"
+    chosen: flow-of-the-fan
+    because: >
+      Page 426 applies the natural balance only when the fan does not run, so in the other hours qv,cond has no value. In sheet 6.4 the same formula takes the flow of the fan with all leaks (Eq. 622, p. 399). We found no equation that uses the result in a home without a machine that works on this air.
+    in_2012: Eq. 823, p. 456, is the same.
+    status: No official answer known.
+  duct-without-air:
+    kind: gap
+    question: Which temperature has the air at the top of a duct in which nothing moves?
+    where: Eq. 709, p. 428
+    options:
+      as-printed:
+        says: The formula divides by the flow and has no value.
+        effect: as-printed
+      surroundings:
+        says: That of the surroundings of the duct, which the formula approaches when the flow becomes small. Without an area that loses heat it stays that of the group.
+        sets:
+          T_extr1: theta_i_fin - (theta_i_fin - theta_et) * (1 - (exp(-(H_cond_rep_ext / (c_air * abs(q_conduit)))) if q_conduit != 0 else 1 if H_cond_rep_ext == 0 else 0))
+    chosen: surroundings
+    because: No air carries this temperature, so nothing depends on it. A value lets the hour be calculated.
+    in_2012: Eq. 823, p. 456, is the same.
+    status: Algebra.
+  hour-of-the-room-temperature:
+    kind: contradiction
+    question: Do the surroundings of the duct follow the room at the end of this hour or of the previous one?
+    where: Eq. 710, p. 428, which prints θi,g,fin(h), against Eq. 709, which prints h-1
+    options:
+      previous-hour:
+        says: The previous one.
+      this-hour:
+        says: This one, as printed. Not calculated here, because the temperature of this hour depends on the ventilation.
+        effect: not-calculated
+    chosen: previous-hour
+    because: Table 65 (p. 412) lists the temperature at the end of the previous hour only. The hour is calculated after the ventilation.
+    in_2012: Eqs. 823 and 824, p. 456, are the same.
+    status: Read in the table of inputs. No official correction known.
+  area-that-loses-heat:
+    kind: gap
+    question: Is Acond,rep in Eq. 712 the area of one duct or of all identical ones?
+    where: Eq. 712, p. 428. Table 65 does not list Acond,rep
+    options:
+      one-duct:
+        says: That of one duct, the Acond of the leaks.
+      all-ducts:
+        says: That of all identical ducts.
+        sets:
+          A_cond_rep_ext: (1 - Ratfuitevc) * (N_id * A_cond)
+    chosen: one-duct
+    because: The flow in Eq. 709 is that of one duct, so its area must be that of one duct as well. The only area of a duct in Table 65 is Acond (p. 413), which it gives for the leaks. The perimeter times the height would leave out the branches.
+    in_2012: Eq. 826, p. 456, is the same.
+    status: Settled by Eq. 709.
+  power-of-identical-fans:
+    kind: gap
+    question: Is the power that of one fan, or of all fans of identical ducts?
+    where: Eq. 708, p. 427, which has no Nid, with Table 65, pp. 414 and 416
+    options:
+      all:
+        says: That of all of them together.
+      each:
+        says: That of one fan, so it is multiplied by the number of ducts.
+        sets:
+          Cvent: "0 if assistance == 'no' else N_id * (P_vent_pointe if grand_debit == 'yes' else P_vent_kl)"
+    chosen: all
+    because: >
+      The equation has no factor, and Table 65 describes the result as that of the fan or fans of the group. Against it, p. 417 gives each duct its own cowl, so one could also expect a fan for each. No effect with one duct.
+    in_2012: Eq. 822, p. 455, is the same.
+    status: No official answer known.
+  power-or-energy:
+    kind: wording
+    question: Is Cvent a power in W or an energy in Wh?
+    where: Table 65, p. 416, and the last line of Eq. 708, p. 427, which have Wh, against the powers in the same equation
+    options:
+      power:
+        says: The mean power over the hour, in W.
+      energy:
+        says: The energy of the hour, in Wh. The number is the same. No formula changes.
+        effect: none
+    chosen: power
+    because: Equation 708 sets it equal to a power. One hour at 1 W uses 1 Wh. extract-fan has the same unit.
+    in_2012: Eq. 822, p. 455, is the same.
+    status: No effect with steps of one hour.
+
+domain:
+  - { require: Hleg >= 0 and Hleg <= h_day, because: it is a time of the day }
+  - { require: Dugd >= 0 and Dugd <= h_week, because: a week has 168 hours }
+  - { require: V_ventc >= 0 and V_lim_hyb >= 0, because: a speed of wind has no sign }
+  - { require: q_rep_dep_nat <= 0 and q_rep_fuites_nat <= 0 and q_souf_dep_nat >= 0 and q_souf_fuites_nat >= 0, because: 'what leaves the group is negative and what enters is positive (p. 424)' }
+  - { require: q_spec_rep_conv_pointe >= 0 and q_spec_rep_conv_base >= 0, because: 'Table 65 (p. 413) has the lower bound 0' }
+  - { require: Cdep >= 0 and Cdep <= 1.5, because: 'Table 65 (p. 413) gives these limits' }
+  - { require: N_id >= 1, because: 'Table 65 (p. 412) has the lower bound 1' }
+  - { require: K_res >= 0 and A_cond >= 0 and R_rep >= 0, because: 'Table 65 (p. 413) has the lower bound 0' }
+  - { require: Ratfuitevc >= 0 and Ratfuitevc <= 1, because: 'it is a share. Table 65 (p. 413) prints 0 and 1 for it, one column to the left of Min and Max' }
+  - { require: b >= 0 and b <= 1, because: 'Table 63 (p. 397) gives these limits' }
+  - { require: P_vent_pointe >= 0, because: 'Table 65 (p. 414) has the lower bound 0' }
+  - { require: P_vent >= 0, per: regime, because: 'Table 65 (p. 414) has the lower bound 0' }
+  - { require: v_vent_reg >= 0 and v_vent_reg < V_lim_hyb or type_vent == 'natural', per: wind_step, because: 'page 426 demands it' }
+  - { require: theta_ext_reg > theta_lim_hyb or type_vent == 'natural', per: temperature_step, because: 'page 426 demands it' }
+  - { require: "type_vent == 'natural' or sum_over(regime, 1 if k_regime == k and l_regime == l else 0) == 1", because: 'the table must have exactly one power for the wind and the temperature of the hour. Without steps that is Pvent,1,1, which p. 426 always demands' }
+  - { require: rho_ext > 0 and rho_int > 0, because: a density is positive }
+
+properties:
+  - name: air leaves with the minus sign and enters with the plus sign
+    true: q_v_spec_rep <= 0 and q_m_spec_repris <= 0 and q_v_spec_souf >= 0 and q_m_spec_souffle >= 0
+  - name: while the fan runs no air comes down
+    when: assistance == 'yes'
+    true: q_v_spec_souf == 0 and q_m_spec_souffle == 0
+  - name: natural ventilation uses no electricity
+    when: type_vent == 'natural'
+    true: Cvent == 0 and assistance == 'no'
+  - name: the fan rests in wind or cold outside the hours at the high flow
+    when: (V_ventc >= V_lim_hyb or theta_ext <= theta_lim_hyb) and grand_debit == 'no'
+    true: assistance == 'no' and Cvent == 0
+  - name: over a week the fan draws the high flow in its hours and the normal flow in the others
+    when: assistance == 'yes' and K_res * A_cond == 0
+    zero: q_v_spec_rep * h_week + Cdep * (Dugd * q_spec_rep_conv_pointe + (h_week - Dugd) * q_spec_rep_conv_base)
+  - name: the fan has the power of one cell, or that of the high flow
+    when: assistance == 'yes'
+    true: 'Cvent == P_vent_pointe or sum_over(regime, 1 if P_vent == Cvent else 0) >= 1'
+  - name: without a high flow the fan never has the power for it
+    when: Dugd == 0 and assistance == 'yes'
+    zero: Cvent - P_vent_kl
+  - name: two kinds of the same ducts take twice the air, and each cools as before
+    scale:
+      by: '2'
+      of: [N_id, q_rep_dep_nat, q_rep_fuites_nat, q_souf_dep_nat, q_souf_fuites_nat, q_spec_rep_conv_pointe, q_spec_rep_conv_base]
+      grows: [q_v_spec_rep, q_v_spec_souf, q_m_spec_repris, q_m_spec_souffle]
+  - name: only differences of temperature matter
+    shift: { by: '4', of: [theta_ext, theta_i_fin, theta_lim_hyb, theta_ext_reg], outputs: [T_extr1, T_air_souffle] }
+  - name: the air in the duct cools towards its surroundings and not beyond
+    true: min(theta_i_fin, theta_ext) <= T_extr1 and T_extr1 <= max(theta_i_fin, theta_ext)
+  - name: a duct inside the heated volume does not cool the air
+    when: Ratfuitevc == 1
+    zero: T_extr1 - theta_i_fin
+  - name: the duct loses the heat that its insulation lets through, over its length
+    when: q_v_cond != 0 and assistance == 'no' and b * (theta_i_fin - theta_ext) != 0 and (1 - Ratfuitevc) * A_cond / (R_rep + R_surface) < 20 * c_air * abs(q_v_cond)
+    zero: c_air * abs(q_v_cond) * log(b * (theta_i_fin - theta_ext) / (T_extr1 - theta_i_fin + b * (theta_i_fin - theta_ext))) * (R_rep + R_surface) - (1 - Ratfuitevc) * A_cond
+  - name: the masses are those of the volumes
+    zero: q_m_spec_repris * s_per_h / rho_int + q_m_spec_souffle * s_per_h / rho_ext - q_v_spec_rep - q_v_spec_souf
+  - name: air that comes down is outdoor air
+    true: T_air_souffle == theta_ext and omega_air_souffle == we
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, a few quotients, one power and one exponential. Nothing is rounded.

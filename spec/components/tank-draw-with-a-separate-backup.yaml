@@ -1,0 +1,330 @@
+id: tank-draw-with-a-separate-backup
+title: Water drawn from a tank that a separate heater completes
+version: 0.2.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.10.3.1.2, 9.14.3.2.2 (Eqs. 1952, 1953 and 1956), 9.16.3.1.6.6 and steps 1 and 4 of 9.16.3.2
+  sheet: 9.10 C_STO_Gestion/régulation du ballon, 9.14 S2_GEN_Assemblage de ballons et de générateurs, and 9.16 S1_GEN_CESCI
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some storage tanks only preheat the water for the taps or the radiators, for example in a solar water heater. A heater behind the tank, which heats the water as it flows, adds what is missing. Lukewarm water from the tank is then useful too.
+  Like tank-draw, this component takes the water of one hour in up to four passes and does one of them. It says how much water leaves the tank, how much energy is still missing, and what the heater behind the tank must supply.
+how_often: { is: hour }
+how_to_use: >
+  Use it in the place of tank-draw for a tank followed by an instantaneous heater. The text describes that twice, and installation says which. one-tank is the solar water heater of a single house: Type_prod_stockage 3 of sheet 9.14 (p. 1155), with the equations of sheet 9.10. shared-loop is the collective one, with shared collectors and a tank in each home: Type_PCAD 2 of sheet 9.16 (Eq. 1979, p. 1178). For a backup heater inside the tank use neither.
+  A tank that serves the heating does the runs rooms-1 to rooms-4 with heating as service, after draw-1 to draw-4 or in their place, as in tank-draw. Only one-tank does that. After rooms-4, tank-totals gives Q_rest_CH, what the tanks leave to the heater behind them: demand-on-one-of-several-heaters takes it, with the tank before that heater in the cascade.
+  Run it four times per hour and service, each time followed by the run of the same name of tank-zones, which gives the temperatures after the pass. No heat and no losses count yet (pp. 1159 and 1184). All four passes can always be done: once the loop has been left, or nothing is missing, a pass draws nothing.
+  After draw-4, Q_w_sto_unit_report is what one tank leaves to the heater behind it in this hour, and Q_rest_ECS the same for all the tanks together. After the other passes neither is final. Give a heater with its own power the first, and multiply its results by the number of tanks (note on p. 1190). Or give the second to all these heaters as one, with the power of all of them, and do not multiply.
+  A heater that is too weak leaves a rest of its own, which this component does not see. For shared-loop, add the rest of the heater in the hour before to Q_w_sto_unit_report when you ask it for heat. Otherwise that heat is lost. generation-control does this if it gets Q_rest_ECS as the demand, see demand-on-shared-solar-tanks. For one-tank do not add it: it is in Q_req_ECS already. See the reading rest-of-the-heater.
+  Then the sun warms the tank: solar-loop, and tank-zones in the run heating.
+  All results but Q_rest_ECS are for one tank.
+  The first pass for the heating starts from what the hot water has left, see first-pass-for-the-heating in tank-draw. What serves only the other service must still be given, as there.
+  Left out: a tank with an exchanger for the hot water (p. 1108) and shared networks with a loop (Eq. 1951, p. 1159).
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '294', page: 1176, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '294', page: 1176, meaning: specific heat of water }
+
+inputs:
+  installation: { unit: choice, one_of: [one-tank, shared-loop], meaning: 'one-tank: the solar water heater of a single house, or any tank of sheet 9.14 with a separate instantaneous backup. shared-loop: shared collectors with a tank in each home, sheet 9.16. Table 294 (p. 1172) describes the value 2 of Type_PCAD for it, beside a maximum of 1. In the formulas it counts only exactly at a limit, see the reading exactly-at-a-limit. It also decides who gets the rest of the heater. The name is ours' }
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours' }
+  service: { unit: choice, one_of: [hot-water, heating], meaning: 'what this pass draws for: hot-water in the runs draw-1 to draw-4, heating in rooms-1 to rooms-4. The name and the words are ours, as in tank-draw' }
+  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, serves: { generation-control.Q_req: [rooms-1, rooms-2, rooms-3, rooms-4] }, only_with: not-on-a-shared-solar-loop, meaning: 'heat for the rooms asked of all the identical tanks together in this hour (Eq. 1956, p. 1160). No effect for hot water or in a later pass, for example 0' }
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, only_with: not-on-a-shared-solar-loop, meaning: 'heat for hot water asked of all the identical tanks together in this hour. The link holds for one-tank (Eq. 1952, p. 1159). For shared-loop it is the sum in Eq. 1985 (p. 1180): Q_w_2nd_e of hot-water-pipes-of-a-group, over the pipes that these tanks feed, without anything left over from earlier hours. See the reading rest-of-the-heater. No effect in a later pass' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater, printed Nb_assemblage in Eq. 1952, nb_sto^B in Eq. 1985 and nb_assembl in Eq. 2010. 1 in a house with one tank. See the reading two-names-for-the-number' }
+  theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that enters the tank. For heating it is the water that comes back from the networks (Eq. 1792, p. 1105). For hot water without a loop it is the cold water (p. 1159), also behind a heat exchanger for waste water: only tank-zones takes the preheated water then (see need-from-the-cold-water in grey-water-recovery). In sheet 9.16 it is always the cold water (Eq. 1986, p. 1180), printed θcw in Eqs. 2000 to 2006' }
+  theta_depart_aval_ECS: { unit: degC, meaning: 'temperature that the hot water must have for the pipes, printed θmax^gen in Eqs. 2000 to 2005. It is θecs_max^gen of Eq. 1976 (p. 1178), the temperature of the pipes in the home, and not the one for heating in Eq. 1977. Sheet 9.10 calls it θcons,sortie. Pass the value of the project, or 53 if it gives none. No effect for heating. See the reading temperature-to-deliver' }
+  theta_depart_aval_ch: { unit: degC, from: heating-water-at-a-tank, meaning: 'temperature that the water must have when it leaves for the heating networks, printed θdépart,aval,ch (Eq. 1792, p. 1105). No effect for hot water' }
+  z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch, as in tank-draw. No effect for hot water, for example 4' }
+  V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone. See the reading zones-of-a-tank-for-preheating' }
+  Q_report_before: { unit: Wh, from: tank-draw-with-a-separate-backup.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+  V_p_before: { unit: L, from: tank-draw-with-a-separate-backup.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
+  boucle_before: { unit: choice, one_of: [goes-on, left], from: tank-draw-with-a-separate-backup.boucle, run: draw-1, step: run, meaning: 'whether an earlier pass has left the loop, in the same way. No effect in the first pass. The name is ours' }
+
+runs:
+  draw-1: { page: 1184, meaning: 'the first pass. passage is first, and the top of the tank is as it was at the end of the previous hour' }
+  draw-2: { page: 1185, meaning: 'the second. passage is later, and the top of the tank is as draw-1 of tank-zones left it' }
+  draw-3: { page: 1185, meaning: the third in the same way }
+  draw-4: { page: '1157, 1185', meaning: 'the fourth and last, because Nb_iter_vp is 4 for a separate instantaneous backup (Eq. 1950). The names of the runs are ours, and those of tank-zones' }
+  rooms-1: { page: '1106, 1160', meaning: 'only for a tank that serves the heating: the first pass for it. passage is first. It starts from the temperatures that draw-4 left, or from the end of the previous hour if the tank makes no hot water' }
+  rooms-2: { page: '1107, 1160', meaning: 'the second pass for the heating. passage is later' }
+  rooms-3: { page: '1107, 1160', meaning: the third in the same way }
+  rooms-4: { page: '1107, 1160', meaning: the fourth and last }
+
+state:
+  theta_b1_before: { unit: degC, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: [draw-1, rooms-1] }, run: heating, step: run, meaning: 'temperature of zone 1, at the bottom, before this pass. It counts only if the heating takes its water there. The links are as for zone 4', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_before: { unit: degC, from: tank-zones.theta_b2, serves: { tank-zones.theta_b2: [draw-1, rooms-1] }, run: heating, step: run, meaning: 'the same for zone 2', initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_before: { unit: degC, from: tank-zones.theta_b3, serves: { tank-zones.theta_b3: [draw-1, rooms-1] }, run: heating, step: run, meaning: 'the same for zone 3', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, serves: { tank-zones.theta_b4: [draw-1, rooms-1] }, run: heating, step: run, meaning: 'temperature of the top zone before this pass, where hot water is drawn. The link holds for draw-1, and for rooms-1 if the tank makes no hot water. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
+
+equations:
+  z_p: { unit: '1', eq: '1791, 1792', page: 1105, is: "4 if service == 'hot-water' else z_p_ch", meaning: 'zone from which the water is drawn, printed zp(i). Hot water leaves at the top' }
+  theta_cons_sortie: { unit: degC, eq: '1791, 1792', page: 1105, is: "theta_depart_aval_ECS if service == 'hot-water' else theta_depart_aval_ch", meaning: 'temperature that the water must have when it leaves, printed θcons,sortie(i)' }
+  theta_bzp_before: { unit: degC, basis: 'θb,zp(h−1) and θb,zp(i−1) of Eqs. 1801 to 1806, pp. 1106 and 1107', is: theta_b4_before if z_p == 4 else (theta_b3_before if z_p == 3 else (theta_b2_before if z_p == 2 else theta_b1_before)), meaning: temperature of the zone from which the water is drawn }
+  plus_chaude: { unit: '1', eq: '1801, 1805', page: '1106, 1107', is: '1', meaning: '1 if warm water may be drawn. The page has no such condition. See the reading networks-at-rest. The name is ours' }
+  Q_w_sto_unit_h: { unit: Wh, eq: '1952, 1956, 1985', page: '1159, 1160, 1180', is: "(Q_req_ECS if service == 'hot-water' else Q_req_CH) / Nb_assembl", meaning: 'energy asked of one tank in this hour, printed Qw_sto_unit-e' }
+  Q_w_sto_unit: { unit: Wh, eq: '1800, 1804, 1999, 2003', page: '1106, 1107, 1184, 1185', is: Q_w_sto_unit_h if passage == 'first' else Q_report_before, meaning: 'energy to draw in this pass, printed Q_w_sto_unit(i)' }
+  eau:
+    unit: choice
+    one_of: [warm, lukewarm, not-drawn]
+    eq: 1801 to 1803, 1805 to 1807, 2000 to 2002 and 2004 to 2006
+    page: '1106, 1107, 1184, 1185'
+    is: >
+      'not-drawn' if passage == 'later' and boucle_before == 'left'
+      else (('warm' if theta_bzp_before >= theta_cons_sortie and plus_chaude == 1
+      else ('lukewarm' if theta_bzp_before > theta_entrant else 'not-drawn')) if installation == 'one-tank'
+      else ('warm' if theta_bzp_before > theta_cons_sortie
+      else ('lukewarm' if theta_entrant <= theta_bzp_before and theta_bzp_before <= theta_cons_sortie else 'not-drawn')))
+    meaning: 'which of the three printed cases applies. warm: the water needs no heater, and the tank alone suffices unless its warm water runs out. lukewarm: the heater must help. not-drawn: the top is colder than the mains, or the loop has been left. The name is ours. See the readings leaving-the-loop, exactly-at-a-limit and networks-at-rest'
+  V_p:
+    unit: L
+    eq: 1801 to 1803, 1805 to 1807, 2000 to 2002 and 2004 to 2006
+    page: '1106, 1107, 1184, 1185'
+    is: >
+      min(Q_w_sto_unit / (rho_w * c_w * (theta_bzp_before - theta_entrant)), V_z) if eau == 'warm'
+      else (min(Q_w_sto_unit / (rho_w * c_w * (theta_cons_sortie - theta_entrant)), V_z) if eau == 'lukewarm' else 0 * V_z)
+    meaning: 'water drawn in this pass. Lukewarm water is drawn in the volume that would suffice if it had the temperature to deliver, because the same water then passes through the heater (Figure 201, p. 1186)'
+  Q_w_sto_unit_report:
+    unit: Wh
+    eq: 1801 to 1803, 1805 to 1807, 2000 to 2002 and 2004 to 2006
+    page: '1106, 1107, 1184, 1185'
+    is: Q_w_sto_unit - rho_w * c_w * V_p * (theta_bzp_before - theta_entrant)
+    meaning: 'energy still missing after this pass. The energy drawn counts with the real temperature of the zone, also for lukewarm water. Eqs. 2002 and 2006 print it for a draw of nothing: all of Q_w_sto_unit'
+  V_p_h: { unit: L, eq: '1799', page: 1106, is: V_p if passage == 'first' else V_p_before + V_p, meaning: 'water drawn in this hour so far, for this service. After draw-4 it is Vp(h), the sum over the passes. Sheet 9.16 does not print this sum' }
+  boucle:
+    unit: choice
+    one_of: [goes-on, left]
+    basis: 'The words under Eqs. 1802 and 1806, p. 1107, and under Eqs. 2001 and 2005, p. 1185'
+    is: "'left' if eau == 'lukewarm' or (passage == 'later' and boucle_before == 'left') else 'goes-on'"
+    meaning: 'whether the loop has been left. The page also stops it as soon as nothing is missing. Then this stays goes-on, and the next pass draws nothing anyway. The name is ours'
+  Q_rest_ECS: { unit: Wh, eq: '1953, 2010', page: '1159, 1187', is: "Nb_assembl * Q_w_sto_unit_report if service == 'hot-water' else 0 * Q_w_sto_unit_report", meaning: 'energy for hot water that all the tanks together leave to their heaters, printed Qrest_ecs. Eq. 1953 prints it without the number of tanks. See the reading two-names-for-the-number. Take it from draw-4. 0 in a run for the heating' }
+
+outputs: [V_p, Q_w_sto_unit_report, V_p_h, boucle, Q_rest_ECS]
+
+readings:
+  leaving-the-loop:
+    kind: contradiction
+    question: Does the draw go on after a pass with lukewarm water?
+    where: The words under Eqs. 2001 and 2005, p. 1185, against pp. 1184 and 1185
+    options:
+      stops:
+        says: No. The heater supplies all that is still missing, also if the pass took only one zone of a larger draw.
+      goes-on:
+        says: Yes, until nothing is missing or four passes are done.
+        sets:
+          boucle: "'goes-on'"
+      until-the-water-has-passed:
+        says: It goes on only if the zone was too small, and then only for the rest of the water. Not calculated here. It would need the water that still has to pass as one more result, and the text counts only the energy that is left.
+        effect: not-calculated
+    chosen: stops
+    because: >
+      Under both equations for lukewarm water stands “Sortie de la boucle de puisage” (p. 1185), and p. 1107 says twice “la boucle itérative est interrompue”. Against it, p. 1184 says that the loop stops when all the energy has been drawn, and the condition above Eq. 2003 names only the number of passes and the energy left. (It prints the energy left after pass i, which must be that of the pass before.)
+      When the zone is large enough, stopping is right: all the water that is needed has passed, and only its temperature is too low. Figures 185 (p. 1108) and 201 (p. 1186) show this: below the temperature to deliver, the volume is constant. Going on would draw more water than anybody uses.
+      When the zone is too small, stopping has a price, and the figures speak rather for until-the-water-has-passed. With zones of 50 L, water at 40 °C, cold water at 10 °C and a demand of 80 L at 53 °C, the tank supplies 50 L and the heater warms the other 30 L from cold, although the tank still holds warm water.
+    in_2012: 'Eqs. 1598 and 1602 (pp. 1062 and 1063) are the same, but the words are missing. There the loop went on. The 2020 text added them.'
+    status: No official answer known. Two sheets print the words.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: goes-on
+      against: 'Page 1184 says that the draws stop when all the energy has been drawn. The condition for another pass names only the number of passes and the energy left, not lukewarm water.'
+  exactly-at-a-limit:
+    kind: contradiction
+    question: What happens if the top zone is exactly as warm as the water to deliver, or as the cold water?
+    where: Eqs. 2000 to 2006, pp. 1184–1185, against Eqs. 1801 to 1807, pp. 1106–1107
+    options:
+      each-sheet:
+        says: With sheet 9.10, water at the temperature to deliver is warm and the loop goes on, and water as cold as the mains is not drawn. With sheet 9.16, both count as lukewarm.
+      sheet-9-10-for-both:
+        says: As sheet 9.10, also for shared collectors.
+        sets:
+          eau: >
+            'not-drawn' if passage == 'later' and boucle_before == 'left'
+            else ('warm' if theta_bzp_before >= theta_cons_sortie and plus_chaude == 1
+            else ('lukewarm' if theta_bzp_before > theta_entrant else 'not-drawn'))
+    chosen: each-sheet
+    because: >
+      Each installation has a sheet of its own, and each sheet is clear. Sheet 9.16 says that its equations replace those of the control sheet (p. 1184). Against it, nothing explains why the two should differ, and sheet 9.10 makes more sense. The words on p. 1185 say that the tank can supply everything unless the top is colder than the water to deliver, and a draw of water as cold as the mains saves nothing.
+      The energy drawn in the pass is the same in both. At the upper limit the options differ only if more than one zone is needed. At the lower limit only the volume differs.
+    in_2012: Eqs. 1597 to 1603, pp. 1062–1063, have the signs of sheet 9.16.
+    status: No official answer known.
+  networks-at-rest:
+    kind: error
+    question: What is drawn for heating networks that need water exactly as warm as it comes back, from a zone of the same temperature?
+    where: Eqs. 1801 and 1805, pp. 1106 and 1107
+    options:
+      nothing-drawn:
+        says: Nothing. That water gives the networks no heat.
+        sets:
+          plus_chaude: 1 if theta_bzp_before > theta_entrant else 0
+      as-printed:
+        says: The zone reaches the temperature to deliver, so Eq. 1801 is used. It divides by 0, and the calculation stops.
+        effect: as-printed
+    chosen: nothing-drawn
+    because: >
+      Equation 1801 divides by the difference between the zone and the water that comes back, which is 0 here. The page has a case in which nothing is drawn, for a zone no warmer than that water (Eq. 1803), but its first condition catches this one before it. It can only happen in pipes at rest, or in an hour without a demand. Hot water always leaves warmer than the mains.
+      Against it, the smaller of an endless volume and one zone would be a zone. That water would leave without giving heat, and colder water would rise in the tank. For the heater behind the tank both are the same.
+    status: No official answer known. The equation as printed cannot be calculated.
+  rest-of-the-heater:
+    kind: contradiction
+    question: If the heater behind the tank could not supply everything in the hour before, does the tank have to supply it now?
+    where: Eq. 1952, p. 1159, and p. 1106, with p. 1162. Eq. 1985, p. 1180, Eq. 2011, p. 1187, and p. 1196, against p. 1195
+    options:
+      heater-only:
+        says: No. Q_req_ECS is the demand of this hour alone. The caller adds what the heater left over to what the tank leaves it now.
+        effect: elsewhere
+        in: caller
+      tank-first:
+        says: Yes. Q_req_ECS is the demand with what was left over, as Q_req of generation-control gives it.
+        effect: elsewhere
+        in: caller
+      by-installation:
+        says: The first for shared-loop, the second for one-tank.
+    chosen: by-installation
+    because: >
+      Two rests must be kept apart: what the tank leaves, which the heater supplies in the same hour, and what the heater then still lacks. Only the second goes to the next hour.
+      For one tank, the demand comes from the control of the generation (Eq. 1952, p. 1159). There the rest of a heater is added to the next demand (Eqs. 1014 and 1016, p. 673). Page 1162 agrees: for this assembly, whether the heater is strong enough is checked only in that control. Against it, no page says in so many words that the tank gets this rest again. And p. 1106 carries over what the tank leaves. That is for the general case, and would here count heat twice.
+      For shared collectors, Eq. 1985 adds nothing to the demand of the hour, Eq. 2011 says that the tank carries nothing over, and p. 1196 carries over the rest at the heater. Against it, p. 1196 refers to the principles of the control of the generation, which would add the rest before the tank. And p. 1195 says that the rest is handled in the draw from the tank, for a separate backup too. But that sentence stands under the heading for a backup inside the tank, and leads to Eq. 2058 for it. The page prints no formula for the sum. For heating, Eq. 1998 (p. 1182) has one at the heater.
+      It matters only if the heater is too weak. The input decides, so no formula changes.
+    in_2012: >
+      The sheet for one tank with a separate heater says that carrying the energy over into the tank makes no sense, and sets what the tank leaves to 0 (Eq. 1607, p. 1065). It then gives the heater the rest, on the principles of the control of the generation. So it excludes carrying over what the tank leaves. It has no formula for what the heater still lacks, and does not decide between the options. The 2020 sheet for one tank does not repeat Eq. 1607.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: tank-first
+      against: 'Page 1195 says that the energy still missing is handled in the draw from the tank, also with a separate backup heater. For shared collectors our choice leaves it to the heater.'
+  temperature-to-deliver:
+    kind: contradiction
+    question: Which temperature must the water have, and is it fixed?
+    where: Eqs. 1762, p. 1085, and 1976, p. 1178, with Table 278, p. 1069, against Table 271, p. 1044
+    options:
+      entered:
+        says: The temperature that the user enters for the pipes. Pass that value, or 53 if the project gives none.
+      fifty-three:
+        says: Always 53 °C, the value of the sheet on the pipes. Pass 53.
+        effect: elsewhere
+        in: caller
+      forty-eight:
+        says: 48 °C, the value of the sheet on the taps. Pass 48.
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: >
+      Eq. 1976 takes the temperature of the pipes in the home. Table 294 (p. 1173) also names an operating temperature for hot water with a separate heater, θwm_ECS, but the equations of the draw print θmax^gen. The user defines that temperature (p. 1070), and Eq. 1762 (p. 1085) looks for the highest of several, which has a use only if they can differ. It is the same choice as in hot-water-pipes-of-a-group, in the reading temperature-of-the-pipes, with the reasons there. Use one value in all these components.
+      If the project gives no temperature, enter the 53 °C of Table 278 (p. 1069). With 48 °C a tank delivers water for longer before it counts as too cold. The input decides, so no formula changes.
+      The report GE7 of 11 March 2019 (p. 37), a proposal from before the text, wants a fixed value, « autour de 48 ou 50°C ».
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: fifty-three
+      against: 'Table 278 (p. 1069), in the sheet on the pipes, lists the temperature among the constants with 53 °C as its conventional value.'
+  two-names-for-the-number:
+    kind: wording
+    question: Which number multiplies the energy that is left?
+    where: Eq. 2010, p. 1187, against Eq. 1985, p. 1180, and Table 294, p. 1172. Eq. 1953, p. 1159
+    options:
+      tanks-of-the-set:
+        says: The number of tanks of the set, by which Eq. 1985 divided.
+      one-heater:
+        says: 1, because each heater sees one tank. Q_rest_ECS is then for one tank too.
+        sets:
+          Q_rest_ECS: "Q_w_sto_unit_report if service == 'hot-water' else 0 * Q_w_sto_unit_report"
+    chosen: tanks-of-the-set
+    because: >
+      Table 294 has no nb_assembl. Sheet 9.14 uses that name for the number of identical tanks (Table 290, p. 1153). Only this number gives back the whole demand if the tanks supply nothing. For one-tank, Eq. 1953 prints no number at all. The reading several-tanks of tank-totals shows that this cannot be right with several tanks, and this component follows it. Against the choice, the note on p. 1190 says that consumption is calculated for one heater and multiplied afterwards (Eq. 2022, p. 1192). So this product is a total and not what one heater is asked for. For that take Q_w_sto_unit_report. With one tank both are the same.
+    in_2012: Eq. 1605, p. 1064, has the same name, in the sheet for a single assembly.
+    status: No official answer known.
+  zones-of-a-tank-for-preheating:
+    kind: gap
+    question: Are the four zones equal if the backup heater stands outside the tank?
+    where: The list on p. 1091, with Eq. 1950, p. 1157
+    options:
+      equal:
+        says: Yes. Pass V_z of tank-losses, a quarter of the tank.
+      two-sizes:
+        says: No. The two upper zones share f_aux of the tank and the two lower ones the rest. Pass the smallest of the two volumes. tank-zones covers only equal zones.
+        effect: not-calculated
+    chosen: equal
+    because: >
+      The first item of the list is for a tank into which only one power goes, and the heater behind the tank puts nothing into it. Eq. 1950 agrees: for this tank it gives four passes, as for a tank with one heater. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same. The input decides, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: two-sizes
+      against: 'The second item of the list on p. 1091, for zones of two sizes, says only a backup heating system. It does not say that the backup must stand inside the tank.'
+
+domain:
+  - { require: V_z > 0, because: a zone holds water }
+  - { require: Q_req_ECS >= 0 and Q_req_CH >= 0, because: a tank is asked for heat and not for cold }
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: 'it is a number of tanks. Table 290 (p. 1153) starts at 1. Table 294 (p. 1172) allows 0, but Eq. 1985 divides by it' }
+  - { require: "service == 'heating' or theta_entrant < theta_depart_aval_ECS", because: 'the water is heated. Eqs. 2001 and 2005 divide by the difference' }
+  - { require: "service == 'hot-water' or theta_entrant <= theta_depart_aval_ch", because: 'networks that heat send back water that is not warmer than what they got. Both are equal in pipes at rest' }
+  - { require: "service == 'hot-water' or installation == 'one-tank'", because: 'the tanks on shared collectors make hot water. For heating sheet 9.16 has no draw like this' }
+  - { require: z_p_ch == 1 or z_p_ch == 2 or z_p_ch == 3 or z_p_ch == 4, because: the tank has four zones }
+  - { require: Q_report_before >= 0, because: a pass never gives more than what is asked }
+  - { require: V_p_before >= 0, because: water leaves the tank and does not come back }
+
+properties:
+  - name: energy is either given with the water or still missing
+    zero: Q_w_sto_unit - Q_w_sto_unit_report - rho_w * c_w * V_p * (theta_bzp_before - theta_entrant)
+  - name: a pass draws at most one zone and never gives too much
+    true: V_p >= 0 and V_p <= V_z and Q_w_sto_unit_report >= 0 and Q_w_sto_unit_report <= Q_w_sto_unit
+  - name: water that is warm enough leaves nothing to the heater unless the zone is empty
+    when: theta_bzp_before > theta_cons_sortie and (passage == 'first' or boucle_before == 'goes-on')
+    true: (Q_w_sto_unit_report == 0 or V_p == V_z) and boucle == 'goes-on'
+  - name: lukewarm water from a zone that is large enough is all the water needed, and the heater brings it to the temperature to deliver
+    when: theta_bzp_before > theta_entrant and theta_bzp_before < theta_cons_sortie and (passage == 'first' or boucle_before == 'goes-on') and V_p < V_z
+    zero: Q_w_sto_unit_report - rho_w * c_w * V_p * (theta_cons_sortie - theta_bzp_before)
+  - name: lukewarm water ends the draw
+    when: theta_bzp_before > theta_entrant and theta_bzp_before < theta_cons_sortie
+    true: boucle == 'left'
+  - name: water colder than the mains is not drawn
+    when: theta_bzp_before < theta_entrant
+    true: V_p == 0 and Q_w_sto_unit_report == Q_w_sto_unit
+  - name: after the loop has been left nothing is drawn
+    when: passage == 'later' and boucle_before == 'left'
+    true: V_p == 0 and Q_w_sto_unit_report == Q_report_before and V_p_h == V_p_before and boucle == 'left'
+  - name: a later pass with nothing left draws nothing
+    when: passage == 'later' and Q_report_before == 0
+    true: V_p == 0 and V_p_h == V_p_before and Q_rest_ECS == 0
+  - name: the first pass forgets the passes of the previous hour
+    when: passage == 'first'
+    true: "V_p_h == V_p and Q_w_sto_unit * Nb_assembl == (Q_req_ECS if service == 'hot-water' else Q_req_CH)"
+  - name: a later pass adds its water to that of the passes before
+    when: passage == 'later'
+    zero: V_p_h - V_p - V_p_before
+  - name: the tanks and their heaters together supply the demand
+    when: passage == 'first' and service == 'hot-water'
+    zero: Q_req_ECS - Q_rest_ECS - Nb_assembl * rho_w * c_w * V_p * (theta_b4_before - theta_entrant)
+  - name: hot water comes from the top, whatever the heating does
+    when: service == 'hot-water'
+    scale: { by: '0.5', of: [Q_req_CH, theta_depart_aval_ch, theta_b1_before, theta_b2_before, theta_b3_before] }
+  - name: the heating does not depend on the hot water
+    when: service == 'heating'
+    scale: { by: '0.5', of: [Q_req_ECS, theta_depart_aval_ECS] }
+  - name: water for the heating comes from its own zone
+    when: service == 'heating'
+    true: (z_p_ch != 1 or theta_bzp_before == theta_b1_before) and (z_p_ch != 2 or theta_bzp_before == theta_b2_before) and (z_p_ch != 3 or theta_bzp_before == theta_b3_before) and (z_p_ch != 4 or theta_bzp_before == theta_b4_before)
+  - name: twice the tank and twice the energy is twice the water
+    scale: { by: '2', of: [V_z, Q_req_ECS, Q_req_CH, Q_report_before, V_p_before], grows: [V_p, V_p_h, Q_w_sto_unit_report, Q_rest_ECS] }
+  - name: twice the tanks for twice the energy change nothing for one tank
+    when: passage == 'first'
+    scale: { by: '2', of: [Nb_assembl, Q_req_ECS, Q_req_CH], grows: [Q_rest_ECS] }
+  - name: only differences of temperature matter
+    shift: { by: '-5', of: [theta_b1_before, theta_b2_before, theta_b3_before, theta_b4_before, theta_entrant, theta_depart_aval_ECS, theta_depart_aval_ch], outputs: [] }
+  - name: a larger demand never means less water or less for the heater
+    rises: { by: '500', of: [Q_req_ECS, Q_req_CH, Q_report_before], outputs: [V_p, Q_w_sto_unit_report, V_p_h, Q_rest_ECS] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. A program that subtracts in double precision may leave a rest of 1e-12 Wh, or of -1e-12 Wh, where the exact rest is 0. The next pass refuses a negative one. So the program that calls the passes sets a negative Q_w_sto_unit_report to 0 before it hands it on, if it is no further below 0 than 1e-9 Wh or 1e-12 of Q_w_sto_unit, whichever is more. A rest further below 0 is an error in the program.
+    A positive rest of that size can stay: it changes nothing that matters in the next pass. Within 1e-12 °C of the temperature to deliver, rounding decides whether the loop goes on. No test case depends on it.

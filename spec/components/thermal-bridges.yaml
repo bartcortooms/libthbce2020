@@ -1,6 +1,6 @@
 id: thermal-bridges
 title: Thermal bridges of a group
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   A thermal bridge is a line where the insulation is weaker, such as the edge of a floor. For each bridge of one group
   and one hour, this component returns the conductance to outdoors, the solar heat that enters through it and the heat
   exchanged with the sky. It then adds them up for the group.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, with every thermal bridge of the group. The irradiances and Q_er_l already take
   account of the orientation, the slope and the shading (§3.2). A bridge entered in the simplified way (sheet 5.18,
@@ -39,7 +40,7 @@ inputs:
     one_of: [Th-B, Th-C, Th-D]
     meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
   is_confort_adaptatif:
-    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
+    { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: 'the value of this day: 1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
   other_side:
     unit: choice
     one_of: [outdoors, buffer]
@@ -56,8 +57,8 @@ inputs:
   Rrp_l: { unit: W/m**2, per: bridge, from: shading-by-masks.Rrp_ev, meaning: reflected solar irradiance on the bridge after shading (Rrp*) }
   Q_er_l: { unit: W/m**2, per: bridge, from: sun-and-sky-on-a-surface.Q_er, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
   b_therm_l:
-    { unit: '1', per: bridge, meaning: 'reduction of the heat loss by a buffer space (Eqs. 110 and 111, or Eq. 126). Either can make it negative, and Eqs. 110 and 111 can also bring it above 1. 1 without a buffer space' }
-  b_solaire_l: { unit: '1', per: bridge, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
+    { unit: '1', per: bridge, from: [unglazed-buffer-space.b_therm, glazed-buffer-space.b_therm], take: one, meaning: 'reduction of the heat loss by a buffer space (Eqs. 110 and 111, or Eq. 126). Either can make it negative, and Eqs. 110 and 111 can also bring it above 1. 1 without a buffer space' }
+  b_solaire_l: { unit: '1', per: bridge, from: [unglazed-buffer-space.b_solaire, glazed-buffer-space.b_solaire], take: one, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
 
 equations:
   I_sr_l: { unit: W/m**2, per: bridge, eq: '299', page: 301, is: Drp_l + Dfp_l + Rrp_l, meaning: 'total solar irradiance on the bridge. Table 50 (p. 300) gives its unit as W/m, a misprint: the three terms are in W/m². It even gives that unit to the index l' }
@@ -92,6 +93,7 @@ readings:
     options:
       per-metre:
         says: Table 50 gives m⁻¹ for the three solar factors. Eq. 300 would then give W/m² and not W, so this option cannot be calculated here.
+        effect: not-calculated
       metre:
         says: The factor is in metres, a width that receives the sun. The number is used as it is.
     chosen: metre
@@ -141,6 +143,11 @@ readings:
       Eq. 460, p. 346, selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text
       replaced this equation by Eqs. 301 to 303 and kept the parameter in its table.
     status: No official answer known for 2020. The previous official text prints the other option, in an equation that 2020 replaced.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: kind-of-calculation
+      against: 'Table 50 (p. 299) has a parameter for the kind of calculation. It calls one solar factor that for consumption and the other that for summer comfort.'
   sky-without-a-buffer:
     kind: gap
     question: What are the reduction coefficients of a bridge that leads outdoors?
@@ -148,10 +155,12 @@ readings:
     options:
       as-printed:
         says: The only value printed is 0. Taken for every bridge, no bridge would ever exchange heat with the sky.
+        effect: as-printed
       zero-in-the-detailed-calculation:
         says: >
           The heading limits the paragraph to the detailed calculation, so 0 could hold for every detailed bridge and 1 for
           the simplified ones. Those are vertical and Eq. 17 gives them no exchange, so the results are those of as-printed.
+        effect: as-printed
       one-without-a-buffer:
         says: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
         sets:
@@ -173,6 +182,7 @@ readings:
     options:
       as-printed:
         says: Both equations define HTh,l, and Eq. 305 is the value to use when there is no buffer space. HTh_set,l has no formula then, and HTh,l keeps its value because b_therm is 1.
+        effect: not-calculated
       replaces-eq-304:
         says: Taken one after the other, Eq. 305 replaces Eq. 304 for every bridge. b_therm then has no effect.
         sets:
@@ -198,6 +208,7 @@ readings:
         says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 306 a negative heat.
       as-the-table:
         says: Table 50 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 306 would need a minus sign.
+        with: { opaque-walls: { sign-of-the-sky-exchange: as-the-table }, sun-and-sky-on-a-surface: { sign-of-the-sky-exchange: as-the-table }, window-heat-and-light: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           phi_sh_vc_l: -(l_l * b_voute_l * (Q_er_l * Psi_l / h_e))
     chosen: as-eq-17
@@ -217,6 +228,7 @@ readings:
         says: >
           Drp *l is Drp × l. This gives I_sr,l the unit W/m that Table 50 prints. Eq. 300 would then contain the length
           twice, and Eq. 306 would give W·m. The option cannot be calculated here, because its units do not close.
+        effect: not-calculated
     chosen: part-of-the-name
     because: Table 50 lists Drp*l, Dfp*l, Rrp*l and Qer*l as names, and the figure on p. 297 prints l as a subscript.
     in_2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
@@ -232,10 +244,12 @@ readings:
         says: >
           Table 49 describes the length of the vertical bridges that lose heat, and gives it in m². Table 50 calls
           Psi_l that of a vertical bridge. The sheets give no test for "vertical", so this option cannot be calculated here.
+        effect: not-calculated
       heat-losing-only:
         says: >
           Tables 49 and 51 both speak of bridges that lose heat. The sheets do not define them, nor say whether a bridge
           behind a buffer space is one, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: all
     because: >
       Eq. 310 sums without a condition. Its heading and the introduction of the sheet (p. 303) say total length. Table 51

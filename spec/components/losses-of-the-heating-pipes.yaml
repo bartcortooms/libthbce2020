@@ -1,6 +1,6 @@
 id: losses-of-the-heating-pipes
 title: Heat lost by the heating pipes of a group, and electricity of their pump
-version: 0.3.1
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,12 +13,13 @@ source:
 summary: >
   The pipes that bring hot water to radiators or a heated floor lose heat on the way, inside and outside the heated volume, and their pump uses electricity. This component gives both for one
   hour and one network. The heat source must supply what the emitters ask for plus all the losses.
+how_often: { is: hour }
 how_to_use: >
   Run it after temperatures-of-the-heating-pipes, once per hour for each network. Do not run it for heaters without water pipes: their losses and electricity are 0, and their demand goes on
   unchanged (Eqs. 872 and 873, p. 585). phi_pertes_vc_ds and phi_aux_vc_ds go to recovered-losses, which gives part of that heat back to the group in the next hour. W_aux_ds goes to
   energy-use-of-a-zone-or-building. Q_sys_ch_ds goes to pipes-between-groups, for the pipes shared by several groups (sheets 8.9 and 8.10). A house with its own boiler or heat pump has none. The text then describes them as pipes of
   length 0 without pumps (note on p. 595), and not as a network without water (note on p. 607). Eq. 928 (p. 608) then adds nothing. So run pipes-between-groups for such a house too. Its Q_sys_ch is what generation-control takes.
-  This component leaves out cooling (Eqs. 881 to 887, p. 587). The heading on p. 586 gives heating pipes the type 0, but Table 98 (p. 585) and Table 97 (p. 583) give them 1.
+  losses-of-the-cooling-pipes has the cooling (Eqs. 881 to 887, p. 587). The heading on p. 586 gives heating pipes the type 0, but Table 98 (p. 585) and Table 97 (p. 583) give them 1.
 indexes:
   emitter: heating emitters of the group that this network supplies (index em)
 
@@ -34,7 +35,7 @@ inputs:
   Mod_circ: { unit: '1', from: temperatures-of-the-heating-pipes, meaning: part of its power that the pump uses on average in this hour }
   theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy. See the reading temperature-of-the-room' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  b_therm: { unit: '1', meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space, or 1 outdoors. Table 97 (p. 582) speaks of a space without solar gains. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space warmer than the group, if it is colder outdoors than in the group. See the reading several-spaces-outside' }
+  b_therm: { unit: '1', from: unglazed-buffer-space, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space, or 1 outdoors. Table 97 (p. 582) speaks of a space without solar gains. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space warmer than the group, if it is colder outdoors than in the group. See the reading several-spaces-outside' }
   L_vc: { unit: m, meaning: 'length of the pipes inside the heated volume, supply and return together. It has no default. See the readings supply-and-return and pipes-in-a-heated-floor' }
   L_hvc: { unit: m, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_ch: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume. It has no default' }
@@ -80,14 +81,37 @@ readings:
           theta_i: theta_i_mean
       end-of-the-hour:
         says: The temperature at the end of the hour, theta_i_end of group-heat-balance. Use it for theta_i.
+        effect: not-calculated
       seen-by-the-space:
         says: The indoor temperature that the space sees, theta_i_eq of buffer-space-heated-side. Use it for theta_i. The pipes are then exactly as cold as theta_et of unglazed-buffer-space.
+        effect: not-calculated
     chosen: average
     because: >
       Table 97 lists only the average. Eq. 876 prints θi without a mark, and nothing explains it. The same calculation for shared pipes uses one temperature in both places (Eqs. 923 and 924, p. 608). Against it, Eq. 114 (p. 124) gives the
       temperature of the space with the same b_therm and with θi_eq, which can differ if several groups touch the space. The choice has no effect on pipes outdoors, where b_therm is 1.
     in_2012: The same two symbols (Eqs. 938 and 939, p. 570) and the same single entry in the table (p. 566).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: seen-by-the-space
+      against: 'Equation 876 (p. 586) prints an indoor temperature without saying which. The equation for the unheated space itself (Eq. 114, p. 124) has the same reduction factor and uses the indoor temperature that this space sees.'
+  each-pipe-or-the-average:
+    kind: wording
+    question: Is it the average temperature of the water that must be above that of the surroundings, or the temperature in each of the two pipes?
+    where: Eqs. 874, 875 and 877, p. 586
+    options:
+      average:
+        says: The average. Supply and return are taken together.
+      each-pipe:
+        says: Each pipe by itself, with half of the length. A return pipe colder than its surroundings then no longer makes up for the heat that the supply pipe loses.
+        sets:
+          phi_pertes_vc_ds: 'Mod_pertes * U_moyen_vc_ch * L_vc * (max(0, theta_dep - theta_i_mean) + max(0, theta_ret - theta_i_mean)) / 2 * one_hour'
+          phi_pertes_hvc_ds: 'Mod_pertes * U_moyen_hvc_ch * L_hvc * (max(0, theta_dep - theta_hvc) + max(0, theta_ret - theta_hvc)) / 2 * one_hour'
+    chosen: average
+    because: Eqs. 875 and 877 print the average inside the MAX. The options differ only if the surroundings are colder than the departure and warmer than the return.
+    in_2012: The same equations (Eqs. 937, 938 and 940, p. 570).
+    status: The text settles it.
   losses-over-one-hour:
     kind: wording
     question: How can a heat flow in W give a loss in Wh?
@@ -97,6 +121,7 @@ readings:
         says: Multiply by the length of the time step.
       as-printed:
         says: Calculate with the numbers as they are. The result is the same.
+        effect: none
     chosen: over-one-hour
     because: Length, loss per metre and difference in temperature give W, and the table gives Wh. Eq. 878 prints the hour for the pump. The time step is one hour, so the number does not change.
     in_2012: The same equations (Eqs. 938 and 940, p. 570) and Wh in the table (p. 567).
@@ -125,6 +150,7 @@ readings:
         says: It is always one half.
       entered:
         says: The user can enter it. This component has no input for it, so P_circ_vc would have to be replaced.
+        effect: not-calculated
     chosen: fixed
     because: Page 586 fixes 50 % by convention, and the table gives 0.5 as its conventional value. Against it, the table lists it among the parameters, with limits from 0 to infinity. Those limits do not suit a part of something.
     in_2012: The same table (p. 567) and the same sentence (p. 570).
@@ -145,8 +171,9 @@ readings:
     because: >
       The table speaks of the length of the network. Eqs. 875 and 877 use one length with the average of the two temperatures, and the text justifies that average with supply and return of equal length. That fits a length that holds
       both. The text never says so outright.
+      FAQ RE2020 048 of the ministry (last changed on 19 June 2024) says it outright, for heating and cooling: « la longueur à saisir pour les réseaux est la longueur totale du réseau, soit l’aller et le retour ».
     in_2012: The same words (pp. 566 and 570).
-    status: No official answer known.
+    status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
   pipes-in-a-heated-floor:
     kind: gap
     question: Do the pipes inside a heated floor count in the length?
@@ -156,6 +183,8 @@ readings:
         says: No. Count the pipes up to the floor, for example up to its manifold.
       counted:
         says: Yes. Add them to L_vc.
+        effect: elsewhere
+        in: caller
     chosen: not-counted
     because: >
       The text calls these networks the pipes in contact with the emitters, and does not mention this case. A heated floor is an emitter (p. 569), and the heat of its pipes is what Q_sys_ch_em already asks for. Counting them would
@@ -186,6 +215,8 @@ readings:
         says: The average of the values of the spaces, weighted by the length of the pipes in each. Outdoors counts as 1.
       coldest-space:
         says: That of the space with the highest b_therm, for all pipes. This overstates the losses while it is colder outdoors than in the group.
+        effect: elsewhere
+        in: caller
     chosen: average-by-length
     because: >
       The text has one length, one loss per metre and one b_therm for all pipes outside, and does not mention the case. With the same loss per metre, the average gives the same result as adding up the spaces, as long as the water is warmer than each of them. If the pipes differ, weigh by length times loss per metre. The input decides, so no formula changes.
@@ -200,6 +231,8 @@ readings:
         says: Yes. Half of its electricity counts, wherever it stands.
       only-inside:
         says: No. Outside, pass 0 for phi_aux_vc_ds to recovered-losses.
+        effect: elsewhere
+        in: caller
     chosen: always-half
     because: The page fixes the half by convention and names no condition. There is no input for the place of the pump. The pump of shared pipes gives 0 by convention, also without a condition (p. 608).
     in_2012: The same sentence (p. 570) and the same table (p. 567).

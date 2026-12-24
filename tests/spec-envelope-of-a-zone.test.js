@@ -47,7 +47,6 @@ describe('the areas, windows and air tightness of a zone', () => {
       else if (leak.status === 'available') close(leak.effectiveQ4PaSurf, wanted.Q4Pa_surf_zn, 'Q4Pa_surf_zn')
       // For a whole building the sheet defines only that one.
       if (!('A_op_zn' in wanted)) return
-      // The library leaves out the ratio of all opaque walls, because the page prints another one in its place.
       close(recap.opaque.areaM2, wanted.A_op_zn, 'A_op_zn')
       const areas = { A_opv: recap.verticalOpaque, A_ophh: recap.upperOpaque, A_ophb: recap.lowerOpaque, A_T: recap.envelope, A_baies: recap.bays }
       for (const [name, { total, perReferenceSurface }] of Object.entries(areas)) {

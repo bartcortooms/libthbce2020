@@ -76,8 +76,7 @@ const asleep = g => homes(g) && (g.Hleg_deb >= 22 || g.Hleg_deb < 7)
 const halfOpen = (g, wanted) => wanted.Rouv_et_req === 0.5 && g.i_occ_zone_previous.every(one => one === 0) && g.Rouv_et_req_previous !== 0.5
 /** The options that the library follows, where they are not those that the specification chooses. */
 const library = {
-  'falling-temperature': 'unchanged', 'while-people-sleep': 'goes-on', 'share-open-at-night': 'all', 'start-or-end-of-the-hour': 'end',
-  'which-opening-is-kept': 'wanted'
+  'falling-temperature': 'unchanged', 'while-people-sleep': 'goes-on', 'share-open-at-night': 'all', 'start-or-end-of-the-hour': 'end', 'which-opening-is-kept': 'wanted'
 }
 
 describe('blinds and openings of a glazed space', () => {

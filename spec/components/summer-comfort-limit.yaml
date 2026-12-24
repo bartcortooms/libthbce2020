@@ -1,6 +1,6 @@
 id: summer-comfort-limit
 title: Summer comfort limit of one hour
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   People accept a warmer room after some warm days. This component gives the temperature above which a room counts as too warm in
   one hour. It follows the running mean of the outdoor temperature between the cooling setpoint and 2 °C above it. In homes it
   does not adapt at night. Fans and the like raise it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour. The limit before the correction is the same for all groups of a zone (p. 1401). The correction, and so
   theta_op_conf_ch_corr, belongs to a group. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
@@ -59,7 +60,7 @@ inputs:
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour. Only one option of the reading start-or-end-of-the-hour uses it' }
   theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 1, p. 32)' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Only one option of the reading outside-the-period uses it' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 on a day in the adaptive comfort period, otherwise 0. See the reading outside-the-period' }
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. It holds in every hour, also when the zone is empty and the setpoint of the hour is another (Eq. 30, p. 59). Printed θiifr+' }
   dtheta_corr_syst: { unit: K, from: ceiling-fans.dtheta_op_BA, meaning: 'how much warmer people accept it in this hour because of fans or other systems that change what they feel, 0 without them. A negative number says that they accept less, which damper air could cause. See the reading sign-of-the-correction. For fans it is the Δθop^BA of their sheet (Eq. 1661, p. 1001). See the reading what-the-correction-contains' }
 
@@ -116,8 +117,10 @@ readings:
       and Table 339 has that constant for no other use. Both names are in what is printed. The third option would make Eq. 2543 useless.
       With a setpoint of 26 °C the maximum is reached at a running mean of 21.8 °C. The footnote gives 25 °C as the reason for a maximum, which
       is another temperature, but it only explains and prints no condition.
+      The guide of the ministries describes the same maximum above the setpoint of 26 °C: « capacité d’adaptation plafonnée à + 2°C »
+      (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73).
     in_2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
-    status: The words of the page. No official answer known.
+    status: The words of the page, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73. No official correction known.
   start-or-end-of-the-hour:
     kind: gap
     question: Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
@@ -137,8 +140,11 @@ readings:
       last free hour ends at 23 h. Eq. 52 (p. 62) looks for absences by day in the hours numbered 7 to 22, and p. 56 numbers an hour by its end:
       the same 6 to 22 h. Against it, p. 462 defines hleg at the start of the hour, p. 31 wants it below 24, and p. 1112, on a
       heat pump, says that hour 4 runs from 4 to 5 h. None of them is about this sheet. The choice moves the limit in two hours of each day, 6 to 7 and 22 to 23 h, by up to 2 °C.
+      The guide of the ministries draws an example. Its limit is raised in the hours numbered 7 to 22, and an absence « de 9h à 17h » covers the hours
+      numbered 10 to 17, so a number there is the end of an hour (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, and p. 74). That is 6 to 22 h. Its text says « 7h-22h », which differs in the
+      morning and agrees in the evening.
     in_2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
-    status: No official answer known.
+    status: No official answer known. The example in the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73, speaks for the choice, its text only in part.
   uses-with-a-night:
     kind: wording
     question: In which uses does the limit stop adapting at night?
@@ -160,8 +166,9 @@ readings:
       else falls under the other uses, for which Eq. 2545 has no night. Against it, people sleep in uses 8, 9 and 20 too,
       Table 4 marks them as lodging with 19, and the sheet on fans treats all six alike at night (p. 1000).
       The paragraph on the minimum just above speaks only of homes.
+      FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) does not count hotels or health establishments among the « bâtiments à usage d’habitation ». So it agrees on uses 8, 9 and 20, and differs from p. 1401 on use 19. An answer does not replace the text, so both stand.
     in_2012: The limit does not depend on the use.
-    status: The list as printed. No official answer known.
+    status: The list as printed. No official answer known on this sheet. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) differs from it on use 19, and both stand.
   same-as-the-comfort-indicators:
     kind: contradiction
     question: Is the limit that of sheet 4.5?
@@ -181,6 +188,11 @@ readings:
       no equation gives. The text names NF EN 16798-1. Nothing depends on this.
     in_2012: 'Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).'
     status: The more specific text. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: sheet-4-5
+      against: 'The note on p. 1400 says that these calculations are strictly identical to those of the sheet on comfort indicators. The limit there (p. 76) has neither a maximum nor a rule for the night.'
   gap-in-other-modes:
     kind: gap
     question: What is Δθconf_adapt outside the summer comfort calculation?
@@ -199,6 +211,11 @@ readings:
       nothing is added where the text defines nothing. It is our convention.
     in_2012: The method has no such gap.
     status: A convention. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: same-formula
+      against: 'The sheets on windows (p. 262) and fans (p. 998) add this gap without any condition on the kind of calculation. Page 993 has fans in the consumption calculation too, so a value is expected there.'
   outside-the-period:
     kind: contradiction
     question: Is the gap 0 outside the adaptive comfort period?
@@ -206,18 +223,23 @@ readings:
     options:
       as-calculated:
         says: Not always. The formula is used as it is on every day.
+        effect: as-printed
       forced-to-zero:
         says: Yes, as the page says. It is set to 0 there.
         sets:
           ecart_2546: 'max(0, theta_op_conf_ch - theta_iifr_plus) if is_confort_adaptatif == 1 else 0'
-    chosen: as-calculated
+    chosen: forced-to-zero
     because: >
-      The page says that it is 0 by construction, so it describes the formula and does not ask for another step. The description is
-      nearly right for a setpoint of 26 °C: the formula gives up to 0.08 K for a running mean between 15.76 and 16 °C. It is wrong for a lower
-      setpoint: at 24 °C and a running mean of 15 °C, outside the period, the gap is 1.75 K. The degree-hours are not affected, since they count the period only. Windows
-      and fans are.
+      Right under Eq. 2546 the page says that the gap is zero outside the adaptive comfort period, by construction. The equation does not give that. At a setpoint of 26 °C it gives up to 0.08 K for a running mean between 15.76 and 16 °C, and at 24 °C and a running mean of 15 °C it gives 1.75 K. So the print contradicts itself, and the sentence speaks of exactly this case. Page 32 has the same idea of the period: the days on which the limit lies above the setpoint.
+      We set the gap to 0 there and change nothing else. The degree-hours count the period only, so they feel this only through windows and fans.
+      The words "by construction" can also be read as a remark on the result of the equation. But then the remark is not true. Two judges who saw only the page chose the 0 apart from each other, 65 and 74 % sure.
     in_2012: The method has neither the gap nor the period.
-    status: The equation. No official answer known.
+    status: The words of the page. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-calculated
+      against: 'Equation 2546 (p. 1402) has only the condition that the calculation is Th-D and does not ask for the period. The words beside it can be a remark on its result.'
   sign-of-the-correction:
     kind: wording
     question: Do fans raise the limit or lower the temperature that people feel?
@@ -246,6 +268,7 @@ readings:
         says: That of the fans alone, Δθop^BA. It is a matter of which number is passed.
       air-speed-and-humidity:
         says: That of the fans and one of humidity together. No page gives the second or says how to join them, so this option is not calculated.
+        effect: not-calculated
     chosen: fans-only
     because: >
       Only the sheet on fans gives such a number, and Figure 215 sends it here. The figure also has a box for humidity that feeds the same
@@ -279,6 +302,8 @@ readings:
         says: That of the day in UTC, for which running-mean-outdoor-temperature gives it.
       legal-day:
         says: That of the new legal day. It is only a matter of which number is passed as theta_rm, so this option is not calculated.
+        effect: elsewhere
+        in: caller
     chosen: utc-day
     because: >
       Eq. 1 (p. 32) and Eq. 57 (p. 76) calculate the mean from the days of the weather file and hold it for the 24 hours. No page
@@ -322,8 +347,11 @@ properties:
     rises: { by: '1.5', of: [theta_rm], outputs: [theta_op_inc_max_C1, theta_op_conf_ch, theta_op_conf_ch_corr, dtheta_conf_adapt] }
   - name: the categories are never in another order
     true: theta_op_inc_max_C1 <= theta_op_inc_max_C2 and theta_op_inc_max_C2 <= theta_op_inc_max_C3
-  - name: in Th-D the gap added to the setpoint gives the limit back
-    when: calculation == 'Th-D'
+  - name: outside the adaptive comfort period there is no gap, whatever the setpoint
+    when: is_confort_adaptatif == 0
+    zero: dtheta_conf_adapt
+  - name: in Th-D the gap added to the setpoint gives the limit back within the period
+    when: calculation == 'Th-D' and is_confort_adaptatif == 1
     zero: theta_iifr_plus + dtheta_conf_adapt - theta_op_conf_ch
 
 accuracy:

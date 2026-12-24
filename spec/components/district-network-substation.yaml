@@ -1,6 +1,6 @@
 id: district-network-substation
 title: Substation that takes heat or cold from a district network
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,12 +13,13 @@ source:
 summary: >
   A building can take its heat or cold from a network in the street. A heat exchanger, the substation, passes it to the building. It gives what is asked, up to its power, and a heat
   substation loses some heat on the way. This component returns the heat or cold given, the losses, the energy taken from the network, and what is still missing.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per use, for a substation or a number of equal ones. A heat network (type 600) serves heating, hot water or both. A cold network (type 601) only cools, and is a generator of its own (p. 937).
   With both uses, run hot water first (p. 674). Its R_fonctecs leaves 1 − R_fonctecs of the hour for heating (p. 677). If that is 0, do not run heating: its results are 0.
   Otherwise run heating in every hour of the heating season, also without demand, because the substation still loses heat. See the reading loss-without-demand. Run hot water when there is a demand, and also without one if id_ECS_seule is 1 and the substation works for hot water in this month (i_ecs_fonction = 1, p. 675). One that serves the whole year always does. The page writes “demand, or hot water only and in its months” without brackets: see the reading water-heater-of-the-whole-year of generation-control. Outside its season a use has no run, and its results are 0.
   Over the two runs of one hour the losses are those of one whole hour, if both have the same water temperature.
-  Q_req comes from generation-control, as for joule-generator. That component does not cover cooling, so there the demand comes from the control of the generation in sheet 8.17. Keep Q_fou for the next hour. Do not add up the power of equal substations: P_Ess is that of one, and R_dim counts them.
+  Q_req comes from generation-control, as for joule-generator. For cooling it comes from demand-on-a-machine-that-cools. Keep Q_fou for the next hour. Do not add up the power of equal substations: P_Ess is that of one, and R_dim counts them.
   Q_cef_1_60, Q_cef_2_60 and Q_cef_3_60 go to energy-use-of-a-zone-or-building with energie reseau, for ch, fr and ecs. What the network itself loses in the street, and how it makes its heat, is not part of the sheet (p. 937).
   With several substations, rounding can leave a Q_rest just above or below 0. See accuracy.
   The sheet spells some names in several ways, such as Rpuisdispo and Rpuis_dispo, or Qssact and Qss_act. They are the same.
@@ -32,10 +33,10 @@ constants:
 
 inputs:
   id_fonction: { unit: choice, one_of: [heating, cooling, hot-water], meaning: 'what the energy of this run is for: rooms (1), cooling (2) or hot water (3). Cooling means a cold network, the other two a heat network (p. 937)' }
-  Q_req: { unit: Wh, meaning: 'heat or cold asked of all these substations in this hour, with what was left from earlier. For heat it is Q_req of generation-control. For cold it follows from Eq. 994 (p. 668), which makes the demand positive. See the reading sign-of-the-cold' }
-  R_puis_dispo: { unit: '1', meaning: 'part of the hour that is left at full power. 1 for hot water (p. 675), and 1 − R_fonctecs of the hot water run for heating (p. 677). 1 for a cold network, which makes no hot water (p. 676). See the reading no-time-left' }
+  Q_req: { unit: Wh, from: [heater-that-takes-turns, generation-control, demand-on-a-machine-that-cools], take: one, run: { generation-control: heating, heater-that-takes-turns: cooling }, serves: { generation-control: heating, demand-on-a-machine-that-cools: cooling, heater-that-takes-turns: cooling }, meaning: 'heat or cold asked of all these substations in this hour, with what was left from earlier. For heat it is Q_req of generation-control, for hot water that of its run hot-water. For cold it is Q_req of demand-on-a-machine-that-cools, which counts for nothing else, or of heater-that-takes-turns if the machines for cold take turns. Eq. 994 (p. 668) makes the demand positive. See the reading sign-of-the-cold' }
+  R_puis_dispo: { unit: '1', from: demand-on-one-of-several-heaters.R_pui_dispo, run: heating, serves: { demand-on-one-of-several-heaters.R_pui_dispo: heating }, meaning: 'part of the hour that is left at full power. 1 for hot water (p. 675), and 1 − R_fonctecs of the hot water run for heating (p. 677). 1 for a cold network, which makes no hot water (p. 676). See the reading no-time-left' }
   id_ECS_seule: { unit: '1', meaning: '1 if the substation gives only hot water today: it never heats rooms, or it is outside the heating season (p. 675). Table 246 does not list it. No effect on heating and cooling' }
-  theta_aval: { unit: degC, meaning: 'average temperature of the water in the building at the substation, from the control of the generation (Eqs. 1009 and 1010, pp. 671–672). No effect on cooling' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs], take: one, serves: { temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water }, meaning: 'average temperature of the water in the building at the substation, from the control of the generation (Eqs. 1009 and 1010, pp. 671–672). No effect on cooling, for example theta_aval_fr of demand-and-temperature-for-cooling' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the substation. No effect on cooling' }
   type_reseau: { unit: choice, one_of: [low-temperature-water, high-temperature-water, low-pressure-steam, high-pressure-steam], meaning: 'kind of heat network (Tables 247 and 248). No effect on cooling. See the reading other-networks' }
   isolation_secondaire: { unit: choice, one_of: ['4', '3', '2', '1'], meaning: 'insulation class, by EN ISO 12241, of the parts on the side of the building. The side of the network is always one class better (p. 937). The sheet has no default. No effect on cooling' }
@@ -113,6 +114,11 @@ readings:
       The list of symbols of EN 15316-4-5:2007 has heat power in kW, but the exchange coefficient in kWh/K and not in W/K. We have not seen its formula, so we do not know for what length of time that holds.
     in_2012: Eq. 1310, p. 885, and Table 193, p. 883, are the same.
     status: No official answer known. The chosen option follows the print, and leaves the losses ten times smaller than the other. Judged by the physics alone, one of our readers found the larger ones more likely.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: power-in-watts
+      against: 'One of our readers found the larger losses more likely. The equation on p. 938 divides by 1000 a power that Table 246 (p. 936) already gives in kilowatts, which has no clear purpose.'
   power-over-one-hour:
     kind: wording
     question: How can an energy be compared with a power, and a loss in Wh follow from W/K?
@@ -121,7 +127,8 @@ readings:
       one-hour:
         says: Each holds for one hour. A substation of 10 kW gives at most 10000 Wh in a time step.
       as-printed:
-        says: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+        says: 'Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step lasts one hour, so a power in W and its energy in Wh have the same number.'
+        effect: none
     chosen: one-hour
     because: A time step is one hour (p. 28), so both give the same numbers.
     in_2012: Eqs. 1305, 1307 (p. 884), 1308 (p. 885) and 1319 (p. 887) leave it out too.
@@ -135,6 +142,8 @@ readings:
         says: Of one. All together give R_dim times as much.
       of-all:
         says: Of all. Pass P_Ess / R_dim.
+        effect: elsewhere
+        in: caller
     chosen: of-one
     because: >
       Page 938 describes it as the power of one substation. Eqs. 1467 and 1468 divide the demand by the number and then compare it with this power. The table speaks of the boiler room (chaufferie). With one substation there is no difference. The input decides, so no formula changes.
@@ -149,6 +158,7 @@ readings:
         says: A whole number of equal substations.
       ratio:
         says: Any number of at least 1. The formulas would work, but the domain excludes this.
+        effect: not-calculated
     chosen: whole-number
     because: Page 937 calls it the number of equal substations, and the table gives it the type of a whole number. The same table describes it as a ratio of dimensions.
     in_2012: Table 193, p. 882, and p. 884 are the same.
@@ -180,6 +190,8 @@ readings:
         says: No. phi_vc is 0 wherever it stands, as printed.
       if-inside:
         says: Yes. Pass Q_ss on as phi_vc then. The sheet has no formula for it, so it is not calculated here.
+        effect: elsewhere
+        in: generation-totals
     chosen: never
     because: >
       The page sets it to 0 by convention, twice, and takes all losses to be outside the heated volume. Against it, the table lists the position and describes phi_vc as losses that reach the heated rooms. No formula of the sheet uses the position. It still counts for the air around the substation, in air-around-the-generation.
@@ -192,6 +204,7 @@ readings:
     options:
       as-printed:
         says: Zero divided by zero. There is no result.
+        effect: as-printed
       zero:
         says: '0.'
         sets:
@@ -215,6 +228,7 @@ readings:
         says: No. The kind of network and the class of insulation decide the three values.
       own-values:
         says: Yes. Table 246 lists the three as parameters with limits of 0 and infinity. This component has no input for them.
+        effect: not-calculated
     chosen: tables-only
     because: >
       Page 938 gives the values of Bss by class and kind of network, and Table 248 does so for the other two. The sheet never says that a measured or declared value may replace them, and its column for conventional values is empty. Against it, a network of cooler water has no line of its own. It must then be taken as low-temperature water,
@@ -230,6 +244,7 @@ readings:
         says: There is no run. The formula divides by 0.
       load-of-zero:
         says: The load and all energies are 0, and the whole demand is left over. This is not calculated here.
+        effect: not-calculated
     chosen: refused
     because: Page 677 runs the heating only if some of the hour is left. Page 668 sets the results to 0 before, so both options give the same energies. The rest is then found by the control (Eq. 1028, p. 677).
     in_2012: Eq. 1307, p. 884, divides by it too.
@@ -243,6 +258,7 @@ readings:
         says: Yes. It is the size of the need.
       negative:
         says: No. The minimum then lets any demand through, also above the power of the substation. The domain excludes this.
+        effect: not-calculated
     chosen: size
     because: Eq. 994 gives the generation minus the sum of the cooling needs. These are zero or negative (Eq. 810, p. 524), so the demand is zero or positive. Page 676 tests it with > 0. The sheet itself does not mention a sign.
     in_2012: Page 887 has the same sentence.

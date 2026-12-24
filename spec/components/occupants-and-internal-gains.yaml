@@ -14,6 +14,7 @@ summary: >
   People and appliances warm a building and add moisture to its air. In homes the number of people follows from the floor area, counted in adults of
   whom a further one in a large home counts for less. In other uses each kind of room has its own number per m². A timetable says how many of them are there, awake or active. This component gives the heat
   and moisture of one hour for one group of a zone.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. A local is a kind of room, not a room: offices, meeting rooms, corridors. Each is a share of the whole zone, and every
   group gets its part of the zone's total by its floor area, whatever rooms it really has. The shares, the densities, the heat per person and the factors come from the workbook to which p. 1409
@@ -93,10 +94,8 @@ readings:
           A_hab: A_z
     chosen: dwelling-rooms
     because: >
-      Eq. 33 multiplies by the share of the dwelling rooms, and the sentence above it calls the result the habitable area, to which p. 19 also ties the number of people. The sheet on hot water calls its own
-      calculation identical, but says that the area and the number of dwellings are those of its emitter, and it takes the useful area with the halls.
-      The two sheets then count different people in the same building: with 10 % circulation and flats of 60 m², 3.8 % more for hot water. hot-water-needs follows its
-      sheet and this component follows this one. In a house both agree if one emitter serves the whole zone.
+      Equation 33 multiplies by the share of the dwelling rooms, and the sentence above it calls the result the habitable area, to which p. 19 also ties the number of people. The sheet on hot water calls its own calculation identical, but the same sentence says that the area and the number of dwellings are those of its emitter, and it takes the useful area with the halls. It says nothing about the area of this sheet.
+      The two sheets then count different numbers in the same building: with 10 % circulation and flats of 60 m², 3.8 % more for hot water. They need not agree, since each prints its own area: hot-water-needs follows its sheet and this component follows this one. In a house both agree if one emitter serves the whole zone.
     in_2012: Eqs. 25 and 26, p. 66, are the same.
     status: The equations of this sheet. No official answer known on why the two differ.
   formula-of-houses-and-of-flats:
@@ -117,6 +116,11 @@ readings:
       its use, and Figure 5 (p. 21) shows the 171 W of 1.9 adults for a house of 90 m². The figure would give 2.17 adults. Its legend is probably swapped.
     in_2012: 'Eqs. 24 and 27, p. 66, are divided in the same way, and there the figure agrees with them: on p. 24 collective housing has the higher points.'
     status: The equations, supported by Figure 5 and by the figure of 2012. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-in-the-figure
+      against: 'The legend of Figure 3 (p. 19) puts the names the other way round. Its points for houses follow the formula printed for flats, and its points for flats follow the formula printed for houses.'
   useful-or-habitable-area-of-a-house:
     kind: wording
     question: Which area of a house counts for the number of adults?
@@ -143,6 +147,8 @@ readings:
         says: All the dwellings in the zone.
       one-if-not-attached:
         says: One, if the building counts as a detached house, even if it holds two dwellings. To calculate it, pass 1.
+        effect: elsewhere
+        in: caller
     chosen: as-many-as-there-are
     because: >
       Eq. 32 divides the area of the zone by this number to get an average dwelling, and is for all houses. Against it, Table 3 defines the number only for collective
@@ -150,6 +156,11 @@ readings:
       or 2.125.
     in_2012: Eq. 24, p. 66, has no number of dwellings for houses.
     status: The purpose of the formula. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: one-if-not-attached
+      against: 'Table 3 (p. 53) defines the number of dwellings only for collective housing and attached houses. Figure 11 (p. 66) counts two dwellings one above the other as a detached house.'
   share-of-the-zone-or-of-the-group:
     kind: contradiction
     question: Is the share of a kind of room taken of the zone or of the group?
@@ -161,12 +172,18 @@ readings:
         says: >
           Of the group, which can have its own mix. To calculate it, pass the shares of the group: in uses other than homes the zone's area cancels out,
           and the result is right for that group. In collective housing the number of adults would still need the share in the zone.
+        effect: not-calculated
     chosen: zone
     because: >
       Table 3 defines it so, and Eq. 29 multiplies it by the area of the zone. Eq. 42 then gives each group its part of the zone's total.
-      Against it, p. 69 and the notes in the workbook speak of the useful area of the group, and the notes ask that the shares of a group add up to 1. If every group keeps the default shares, both agree.
+      Against it, p. 69 and the notes in the workbook speak of the useful area of the group, and the notes ask that the shares of a group add up to 1. If every group keeps the default shares, both agree. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 11), a proposal from before the text, wants to move the shares from the zone to the group. Page 69 can be a trace of that, but Table 3 and Eq. 29 still have the zone.
     in_2012: Eqs. 20 to 22, p. 64, and Eq. 34, p. 67, are the same.
     status: The equations. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: group
+      against: 'Page 69 speaks of the useful area of the group. The notes in the official workbook do too, and ask that the shares of the rooms in a group add up to 1.'
   people-of-a-group:
     kind: gap
     question: How many of the people of a zone are in a group?
@@ -210,6 +227,7 @@ readings:
         says: Yes, any value from 0 to 1.
       zero-or-one:
         says: 'No, only 0 or 1, as p. 59 says. A half would have to become one of them, and nothing says which. To calculate it, pass 0 or 1.'
+        effect: not-calculated
     chosen: any-value
     because: Table 3 calls them real numbers from 0 to 1, and the workbook has 0.5 in some weeks for half of the uses, for example offices.
     in_2012: Page 65 has the same words.
@@ -223,12 +241,19 @@ readings:
         says: No. The factor of the week is 0, as in the workbook.
       as-when-people-are-out:
         says: 'Yes, 1.1 W/m² instead of 5.7, as when people are out. To calculate it, pass 1 for t_a_ch and 0.2 for t_s_ch.'
+        effect: elsewhere
+        in: caller
     chosen: none
     because: >
       The workbook is the data to which the text refers. Against it, p. 21 gives 1.1 W/m² when people sleep or are out, and p. 22 lists refrigeration as running all the time. Neither page
       mentions holidays. The input decides, so no formula changes.
     in_2012: Page 25 has the same 5.7 and 1.1 W/m². Its timetables were not looked at.
     status: The official workbook. No official answer known on why it differs from the text.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-when-people-are-out
+      against: 'Page 21 gives 1.1 W/m² for appliances when people sleep or are out, and p. 22 says that refrigeration runs all the time. Neither page makes an exception for holidays.'
 
   last-day-of-the-year:
     kind: gap
@@ -239,12 +264,19 @@ readings:
         says: Week 1 of month 1, as if the count started again. Pass its factors as the t_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
       last-week-of-december:
         says: Week 4 of month 12, as if that week were longer. Pass its factors.
+        effect: elsewhere
+        in: caller
     chosen: first-week-of-january
     because: >
       The table has 52 weeks and legal-time gives no month or week after them, see its reading days-after-week-52. Page 56 obtains the month and the week by counting on from the first hour, and after the last week of a cycle comes the first.
       Against it, these hours are still in December. In the workbook the last week of December is one of absence in houses and flats and week 1 of January an ordinary one, so the choice decides whether anyone is there. The same reading is in zone-schedules: take the same answer in both.
     in_2012: Page 62 has the same table and is silent too.
     status: Ours. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: last-week-of-december
+      against: 'The calendar on p. 56 has only 52 weeks and leaves the last 25 hours without one. These hours are still in December, whose last week is one of absence in homes.'
 
 domain:
   - { require: A_z > 0 * A_z and A_gr >= 0 * A_z and A_gr <= A_z, because: a group is a part of its zone }

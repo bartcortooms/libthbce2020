@@ -89,7 +89,8 @@ const evaluate = g => hour(house({
 })
 
 // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
-const done = cases.filter(item => item.expect !== 'refused' && !item.readings)
+// It has no tank for the heating and no other setpoint.
+const done = cases.filter(({ expect, readings, given }) => expect !== 'refused' && !readings && given.id_fou_sto === 'hot-water' && given.theta_c_base === 55)
 const possible = done.filter(({ given: g }) => g.Q_w_sto_unit_report === 0 || g.theta_b4 <= 55)
 // The library stops the calculation where the page gives a message.
 const stops = possible.filter(item => item.expect.alerte_insuff === 1)

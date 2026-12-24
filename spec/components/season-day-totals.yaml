@@ -1,6 +1,6 @@
 id: season-day-totals
 title: Needs and discomfort of one day, for the seasons
-version: 0.1.2
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,13 +13,14 @@ source:
 summary: >
   The method does not fix the dates of the heating and cooling seasons. Each morning at nine it looks back over up to four weeks: was it too cold or too warm in the
   rooms without heating and cooling, and how much heat or cold did they need? This component adds up one such day, from nine to nine.
+how_often: { is: day-at-nine, page: 86 }
 how_to_use: >
   Run it once per group and per day, when the hour that ends at 9 h legal time is finished, with the hours since 9 h the day before. Keep the results: season-running-sums needs
   those of the last 29 days. The first such day starts at 9 h on day 1. The hours before it enter no sum.
   The gaps come from sheet 4.5 (Eqs. 60 and 61, p. 77). comfort-gaps calculates them. It also has the reading on the factor in Eq. 61, which as printed halves the warm gaps. Do not halve them here. They are those of a group without any heating or cooling in this hour. The needs are the ones before the season is applied (Table 8, p. 81): Q_sys_ch_brut and Q_sys_fr_brut of heating-and-cooling-need, not its Q_sys_ch and Q_sys_fr.
 
 indexes:
-  hour: { meaning: 'one hour between 9 h on the day before and 9 h today, in legal time' }
+  hour: { meaning: 'one hour between 9 h on the day before and 9 h today, in legal time', window: nine-to-nine }
 
 constants:
   one_hour: { unit: h, value: '1', table: '8', page: '82, 83', meaning: 'length of a time step. The equations add degrees and indicators, and Table 8 gives the sums in °C.h and h' }
@@ -32,8 +33,8 @@ inputs:
   dtheta_op_inc_C1_fr: { unit: K, per: hour, from: comfort-gaps, meaning: 'the same above the comfort limit of category 1 (Eq. 61, p. 77)' }
   Q_sys_ch: { unit: Wh, per: hour, from: heating-and-cooling-need.Q_sys_ch_brut, meaning: 'heat that the group needs from its emitters in this hour, before the season is applied (Table 8, p. 81). The same name means two things: Q_sys_ch of heating-and-cooling-need comes after the season and is not this one. Used in Th-B' }
   Q_sys_fr: { unit: Wh, per: hour, from: heating-and-cooling-need.Q_sys_fr_brut, meaning: 'the same for cooling, and Q_sys_fr there is another quantity too. Eq. 810 (p. 524) makes it zero or negative. Used in Th-B' }
-  Q_req_gen_ch: { unit: Wh, per: hour, meaning: 'heat that the group asks of the generators, with the losses of the pipes (Eq. 2499, p. 1389). Used in Th-C and Th-D' }
-  Q_req_gen_fr: { unit: Wh, per: hour, meaning: 'the same for cooling. Used in Th-C and Th-D' }
+  Q_req_gen_ch: { unit: Wh, per: hour, from: demand-of-a-group-on-the-generators, meaning: 'heat that the group asks of all its generators, with the losses of the pipes and without what was left over (Eqs. 1002, p. 669, and 2499, p. 1389). It is 0 while the heating is off for the season, see the reading needs-before-or-after-the-season. Used in Th-C and Th-D. With one group and one generation it is also Q_req_tot_sr of the heating run of generation-control' }
+  Q_req_gen_fr: { unit: Wh, per: hour, from: demand-of-a-group-on-the-generators, meaning: 'the same for cooling. Eq. 994 (p. 668) makes it zero or positive, unlike Q_sys_fr. The other sign gives the same result. Used in Th-C and Th-D' }
 
 equations:
   dtheta_op_inc_fr: { unit: K, per: hour, eq: '82, 83, 84', page: '91, 92', is: dtheta_op_inc_cons_fr, meaning: 'gap that counts as too warm. Eqs. 82 to 84 print Δθop_inc_cons,fr. See the reading limit-of-the-hot-gap' }
@@ -55,6 +56,7 @@ readings:
     options:
       setpoint:
         says: Above the cooling setpoint, as Eqs. 82 to 84 print it.
+        effect: as-printed
       category-1:
         says: Above the comfort limit of category 1. Table 9 gives that gap for Cat_amb = 1, and Table 10 gives Cat_amb = 1 for every use.
         sets:
@@ -67,6 +69,11 @@ readings:
       With a setpoint of 26 °C the two agree up to a running mean of 15.76 °C.
     in_2012: Eqs. 70 to 72, p. 89, print Δθop_inc,fr, without "cons". Table 10, p. 89, has category 3 for homes and 1 for other uses.
     status: No official answer known. The previous official text supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: setpoint
+      against: 'Three equations (Eqs. 82 to 84, pp. 91 and 92) print the gap above the cooling set temperature. We use the comfort limit of category 1 instead.'
   sign-of-the-cooling-need:
     kind: error
     question: Is the cooling need a positive number here?
@@ -74,15 +81,16 @@ readings:
     options:
       as-printed:
         says: The need as Eq. 810 gives it, which is never above 0.
+        effect: as-printed
       size:
         says: The size of the need, without its sign.
         sets:
           B_fr: "abs(Q_sys_fr) if calculation == 'Th-B' else abs(Q_req_gen_fr)"
     chosen: size
     because: >
-      Cooling ends when the mean need falls to 2 Wh/m² or less (Eq. 90, p. 93). A mean of negative numbers always meets that, so every cooling season would end on day 246, in Th-B in every building,
-      and the four-week mean would decide nothing. Table 8 (p. 83) gives the threshold a lowest value of 0. Pages 356 and 390 also test the cooling need with < 0. We found no page that prints the sign of the
-      need at the generator. The size is right with either sign.
+      Cooling ends when the mean need falls to 2 Wh/m² or less (Eq. 90, p. 93). A mean of negative numbers always meets that, so in Th-B every cooling season would end on day 246, in every building,
+      and the four-week mean would decide nothing. Table 8 (p. 83) gives the threshold a lowest value of 0. Pages 356 and 390 also test the cooling need with < 0. At the generators Eq. 994 (p. 668) turns the sign, and the need is a positive number.
+      So the fault is only in Th-B. The size is right with either sign.
     in_2012: Eqs. 73 to 76 and 80, pp. 90–91, print the same sums and the same test. Eq. 874, p. 522, also gives a negative need.
     status: Shown from the equations. No official answer known.
   needs-before-or-after-the-season:
@@ -91,15 +99,22 @@ readings:
     where: Table 8, p. 81, against Eqs. 809 and 810, p. 524, and p. 80
     options:
       before:
-        says: Before, as Table 8 says of the needs at the emitters. For those at the generators, take them as the generators see them. Table 8 does not say it of them.
+        says: Before, as Table 8 says of the needs at the emitters. For those at the generators Table 8 does not say it. Take them as the generators see them, so after the season, which means 0 while the heating is off.
       after:
         says: After. The need is then 0 on a day without the season. To calculate it, pass Q_sys_ch and Q_sys_fr of heating-and-cooling-need.
+        effect: elsewhere
+        in: caller
     chosen: before
     because: >
       Table 8 says it in words. Eq. 809 makes the power 0 when the effective season is off, and Eq. 810 gives the result the same name. In Th-B and Th-C the choice changes no season: with the chosen readings a mean only covers days on which the
       season of the group was on. In Th-D it can: the first mean, on day 57, may cover days in the adaptive comfort period.
     in_2012: Table 8, p. 80, has the same words.
     status: The text of Table 8 for the emitters. Nothing is said for the generators.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: after
+      against: 'Eq. 809 (p. 524) sets heating and cooling to 0 outside the season. Eq. 810 gives the resulting need the very name that the sheet on seasons takes as its input.'
   unit-of-the-needs:
     kind: contradiction
     question: Are the needs of the emitters in Wh or kWh?
@@ -109,6 +124,8 @@ readings:
         says: In Wh, as p. 510 lists them and as the threshold of 2 Wh/m² needs them.
       kilowatt-hours:
         says: In kWh. Multiply by 1000 before passing them here. Compared with 2 Wh/m² without that, they would be a thousand times too small.
+        effect: elsewhere
+        in: caller
     chosen: watt-hours
     because: >
       Table 8 gives kWh for Qsys and Wh for Qreq,gen, and p. 87 puts the second in the place of the first without a factor. The running means are in Wh/m² (p. 83). The sheet that
@@ -126,13 +143,18 @@ readings:
         says: The one at the emitters, as in Th-B.
         sets:
           B_ch: "Q_req_gen_ch if calculation == 'Th-C' else Q_sys_ch"
-          B_fr: "Q_req_gen_fr if calculation == 'Th-C' else Q_sys_fr"
+          B_fr: "abs(Q_req_gen_fr) if calculation == 'Th-C' else abs(Q_sys_fr)"
     chosen: at-the-generators
     because: >
       The sections on the emitters are only for Bbio, as pp. 86 and 92 say. The other two are for the calculation of energy use, which Th-D is not either. The first exclusion is
       the stronger one. The two needs differ by the losses of the pipes, so heating can stop some days later in spring with this choice.
     in_2012: Pages 85, 86 and 90 reserve each section for one of two calculations. Its comfort calculation, Th-E, needed neither, because its seasons were fixed (Eqs. 82 and 83, p. 92).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: at-the-emitters
+      against: 'Pages 87 and 92 reserve the needs at the generators for the calculation of energy use, which the summer comfort calculation is not. The needs at the emitters are reserved for another calculation too.'
   whose-generators:
     kind: contradiction
     question: Is the need at the generators that of the group or that of the whole project?
@@ -142,6 +164,8 @@ readings:
         says: The part that belongs to the group.
       of-the-project:
         says: The sum over all generators of the project. To calculate it, pass that sum. Divided by the floor of one group it is too large as soon as there are several.
+        effect: elsewhere
+        in: caller
     chosen: of-the-group
     because: Page 87 says that these needs are brought back to the group, and the equations divide by the floor of the group. Table 8 speaks of the generators of the project. Eq. 2499 (p. 1389) adds up the needs that each generator has for this group, and says that they serve to find the seasons.
     in_2012: Table 8, p. 80, has the same words.
@@ -155,8 +179,11 @@ readings:
         says: To one of them. A day is the time between nine o'clock and nine o'clock, 24 hours.
       twenty-five-terms:
         says: To both, as both limits are printed. The hour then counts twice in a sum built up day by day, and Eqs. 71 and 85 have 673 terms. To calculate it, pass 25 hours. On the day in autumn with 25 hours that makes 26, which is refused.
+        effect: not-calculated
       eight-to-eight:
         says: To the day that starts, if hleg = 9 is the hour that ends at 9 h. The test at that hour then sees the time from 8 to 8 h. To calculate it, pass those 24 hours.
+        effect: elsewhere
+        in: caller
     chosen: nine-to-nine
     because: >
       Table 8 counts 672 steps in 28 days, Eq. 74 adds 24 hours per day, and Eqs. 71 and 85 divide by 672. With both ends 28 days would have 673 terms.
@@ -173,6 +200,8 @@ readings:
         says: From nine to nine, legal time. The test for day j is made at 9 h of that day.
       from-midnight:
         says: From midnight to midnight, days j − 28 to j − 1, with the test at the start of day j. To calculate it, pass those hours.
+        effect: elsewhere
+        in: caller
     chosen: from-nine
     because: Every equation says 9 h, and so do the sentences on pp. 86, 88, 91 and 92. The table and the introduction have the same words as in 2012, when the day started at midnight.
     in_2012: Pages 79, 80 and 84 to 91 use whole days and a test at the first step of the day.

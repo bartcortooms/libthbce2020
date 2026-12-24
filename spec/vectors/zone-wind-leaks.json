@@ -1,6 +1,6 @@
 {
  "component": "zone-wind-leaks",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "cases": [
   {
@@ -35,6 +35,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -98,6 +102,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -161,6 +169,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -224,6 +236,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -287,6 +303,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -350,6 +370,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -413,6 +437,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -471,6 +499,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -528,6 +559,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -594,6 +629,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -662,6 +701,11 @@
      0,
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -716,6 +760,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -782,6 +830,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -845,6 +897,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -911,6 +967,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -974,6 +1034,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1040,6 +1104,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1103,6 +1171,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1142,6 +1214,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1181,6 +1257,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1220,6 +1300,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1259,6 +1343,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1298,6 +1386,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1337,6 +1429,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1376,6 +1472,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1415,6 +1515,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1454,6 +1558,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1493,6 +1601,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1532,6 +1644,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1571,6 +1687,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1638,6 +1758,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1702,6 +1826,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1769,6 +1897,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1838,6 +1970,11 @@
      0,
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1916,6 +2053,11 @@
      0,
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -1986,6 +2128,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2053,6 +2199,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2117,6 +2267,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2169,6 +2323,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2224,6 +2382,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2276,6 +2438,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2328,6 +2494,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2380,6 +2550,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2432,6 +2606,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2487,6 +2665,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2543,6 +2725,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2595,6 +2781,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2650,6 +2840,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2702,6 +2896,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2757,6 +2955,10 @@
     "A_baies_h": [
      0,
      0
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ]
    },
    "expect": {
@@ -2804,6 +3006,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -2839,6 +3044,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -2874,6 +3082,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -2909,6 +3120,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -2944,6 +3158,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -2979,6 +3196,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3017,6 +3237,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3053,6 +3276,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3088,6 +3314,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3124,6 +3353,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3160,6 +3392,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3196,6 +3431,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3232,6 +3470,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3268,6 +3509,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3304,6 +3548,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3340,6 +3587,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3376,6 +3626,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3412,6 +3665,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3448,6 +3704,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3484,6 +3743,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3520,6 +3782,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3556,6 +3821,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3592,6 +3860,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3628,6 +3899,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3664,6 +3938,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3700,6 +3977,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3736,6 +4016,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3772,6 +4055,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3808,6 +4094,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3844,6 +4133,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3880,6 +4172,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3916,6 +4211,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3952,6 +4250,9 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
@@ -3988,12 +4289,220 @@
     ],
     "A_baies_h": [
      0
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ]
    },
    "expect": {
     "delta_trav_zone": 1,
     "Q_4Pa_surf": [
      1.7
+    ]
+   }
+  },
+  {
+   "id": "real-slope-steep-roof",
+   "origin": "evaluator",
+   "why": "up to 15 m with normal shelter, 30° to 60°",
+   "readings": {
+    "slope-of-the-roof": "real-slope"
+   },
+   "given": {
+    "Usage_number": "1",
+    "i_hebergement": 1,
+    "logements_traversants_ete": 1,
+    "portes_detalonnees": 1,
+    "h_zone": 5.5,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "travaux_restants": 0,
+    "Q_4Pa_mesure": [
+     0.4
+    ],
+    "inclinaison_toit": [
+     "30-60"
+    ],
+    "A_gr_opv": [
+     90
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_baies_v": [
+     20
+    ],
+    "A_baies_h": [
+     2
+    ]
+   },
+   "expect": {
+    "Cp_t": [
+     -0.2
+    ]
+   }
+  },
+  {
+   "id": "real-slope-gentle-roof",
+   "origin": "evaluator",
+   "why": "60° to 80°",
+   "readings": {
+    "slope-of-the-roof": "real-slope"
+   },
+   "given": {
+    "Usage_number": "1",
+    "i_hebergement": 1,
+    "logements_traversants_ete": 1,
+    "portes_detalonnees": 1,
+    "h_zone": 5.5,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "travaux_restants": 0,
+    "Q_4Pa_mesure": [
+     0.4
+    ],
+    "inclinaison_toit": [
+     "60-80"
+    ],
+    "A_gr_opv": [
+     90
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_baies_v": [
+     20
+    ],
+    "A_baies_h": [
+     2
+    ]
+   },
+   "expect": {
+    "Cp_t": [
+     -0.5
+    ]
+   }
+  },
+  {
+   "id": "real-slope-flat-roof",
+   "origin": "evaluator",
+   "why": "above 80°, as in the chosen option",
+   "readings": {
+    "slope-of-the-roof": "real-slope"
+   },
+   "given": {
+    "Usage_number": "1",
+    "i_hebergement": 1,
+    "logements_traversants_ete": 1,
+    "portes_detalonnees": 1,
+    "h_zone": 5.5,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "travaux_restants": 0,
+    "Q_4Pa_mesure": [
+     0.4
+    ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
+    "A_gr_opv": [
+     90
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_baies_v": [
+     20
+    ],
+    "A_baies_h": [
+     2
+    ]
+   },
+   "expect": {
+    "Cp_t": [
+     -0.6
+    ]
+   }
+  },
+  {
+   "id": "real-slope-above-50-m",
+   "origin": "evaluator",
+   "why": "above 50 m only the open row",
+   "readings": {
+    "slope-of-the-roof": "real-slope"
+   },
+   "given": {
+    "Usage_number": "3",
+    "i_hebergement": 0,
+    "logements_traversants_ete": 1,
+    "portes_detalonnees": 1,
+    "h_zone": 60,
+    "h_plancher": 20.1,
+    "origine_Q_4Pa": "measured",
+    "travaux_restants": 0,
+    "Q_4Pa_mesure": [
+     1.2
+    ],
+    "inclinaison_toit": [
+     "60-80"
+    ],
+    "A_gr_opv": [
+     120
+    ],
+    "A_gr_ophh": [
+     50
+    ],
+    "A_baies_v": [
+     60
+    ],
+    "A_baies_h": [
+     0
+    ]
+   },
+   "expect": {
+    "Cp_t": [
+     -0.6
+    ]
+   }
+  },
+  {
+   "id": "real-slope-that-air-cannot-cross",
+   "origin": "evaluator",
+   "why": "Table 24 has no slope",
+   "readings": {
+    "slope-of-the-roof": "real-slope"
+   },
+   "given": {
+    "Usage_number": "8",
+    "i_hebergement": 1,
+    "logements_traversants_ete": 1,
+    "portes_detalonnees": 1,
+    "h_zone": 12,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "travaux_restants": 0,
+    "Q_4Pa_mesure": [
+     1.2
+    ],
+    "inclinaison_toit": [
+     "30-60"
+    ],
+    "A_gr_opv": [
+     120
+    ],
+    "A_gr_ophh": [
+     50
+    ],
+    "A_baies_v": [
+     60
+    ],
+    "A_baies_h": [
+     0
+    ]
+   },
+   "expect": {
+    "Cp_t": [
+     0
     ]
    }
   },
@@ -4011,6 +4520,9 @@
     "travaux_restants": 0,
     "Q_4Pa_mesure": [
      0.4
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ],
     "A_gr_opv": [
      90
@@ -4089,6 +4601,9 @@
     "Q_4Pa_mesure": [
      0.4
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      90
     ],
@@ -4165,6 +4680,9 @@
     "travaux_restants": 0,
     "Q_4Pa_mesure": [
      0.4
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ],
     "A_gr_opv": [
      90
@@ -4243,6 +4761,9 @@
     "Q_4Pa_mesure": [
      0.4
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      90
     ],
@@ -4319,6 +4840,9 @@
     "travaux_restants": 1,
     "Q_4Pa_mesure": [
      0.4
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ],
     "A_gr_opv": [
      90
@@ -4397,6 +4921,9 @@
     "Q_4Pa_mesure": [
      0.4
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      90
     ],
@@ -4474,6 +5001,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -4568,6 +5099,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -4660,6 +5195,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -4754,6 +5293,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -4846,6 +5389,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -4940,6 +5487,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -5032,6 +5583,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -5126,6 +5681,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -5218,6 +5777,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -5312,6 +5875,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -5404,6 +5971,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -5498,6 +6069,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -5590,6 +6165,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -5684,6 +6263,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -5776,6 +6359,9 @@
     "Q_4Pa_mesure": [
      1.7
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      0
     ],
@@ -5853,6 +6439,10 @@
     "Q_4Pa_mesure": [
      1.7,
      1.7
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      100,
@@ -5947,6 +6537,10 @@
      0.8,
      2.4
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      100,
      60
@@ -6039,6 +6633,9 @@
     "Q_4Pa_mesure": [
      0
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      100
     ],
@@ -6116,6 +6713,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -6210,6 +6811,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -6302,6 +6907,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -6396,6 +7005,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -6488,6 +7101,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -6582,6 +7199,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -6674,6 +7295,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -6768,6 +7393,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -6860,6 +7489,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -6954,6 +7587,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -7046,6 +7683,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -7140,6 +7781,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -7232,6 +7877,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -7326,6 +7975,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -7418,6 +8071,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -7512,6 +8169,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -7604,6 +8265,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -7698,6 +8363,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -7790,6 +8459,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -7884,6 +8557,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -7976,6 +8653,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -8070,6 +8751,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -8162,6 +8847,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -8256,6 +8945,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -8348,6 +9041,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -8442,6 +9139,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -8534,6 +9235,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -8628,6 +9333,10 @@
      1.2,
      1.2
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      120,
      80
@@ -8662,6 +9371,9 @@
     "Q_4Pa_mesure": [
      1
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      -1
     ],
@@ -8691,6 +9403,9 @@
     "travaux_restants": 0,
     "Q_4Pa_mesure": [
      -0.1
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ],
     "A_gr_opv": [
      100
@@ -8722,6 +9437,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -8757,6 +9476,10 @@
     "Q_4Pa_mesure": [
      1.2,
      1.2
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      120,
@@ -8851,6 +9574,11 @@
      1.55,
      1.55,
      1.55
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      32.3,
@@ -8961,6 +9689,11 @@
      0.92,
      0.92
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      141.2,
      180.7,
@@ -9068,6 +9801,9 @@
     "Q_4Pa_mesure": [
      1.77
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      246.8
     ],
@@ -9145,6 +9881,10 @@
     "Q_4Pa_mesure": [
      0.27,
      0.27
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      22.5,
@@ -9238,6 +9978,9 @@
     "Q_4Pa_mesure": [
      1.58
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      168.8
     ],
@@ -9315,6 +10058,10 @@
     "Q_4Pa_mesure": [
      0.94,
      1.07
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      225.4,
@@ -9409,6 +10156,11 @@
      0.95,
      0.95,
      0.95
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      90.3,
@@ -9519,6 +10271,11 @@
      0.91,
      0.91
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      271.5,
      130.5,
@@ -9627,6 +10384,11 @@
      1.74,
      2.87,
      0.32
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      133.7,
@@ -9737,6 +10499,11 @@
      0.53,
      0.53
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      173.2,
      141.9,
@@ -9846,6 +10613,11 @@
      2.85,
      1.08
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      47.8,
      26.6,
@@ -9953,6 +10725,9 @@
     "Q_4Pa_mesure": [
      0.38
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      0
     ],
@@ -10031,6 +10806,11 @@
      0.78,
      0.78,
      0.78
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      158.8,
@@ -10139,6 +10919,9 @@
     "Q_4Pa_mesure": [
      1.73
     ],
+    "inclinaison_toit": [
+     "above-80"
+    ],
     "A_gr_opv": [
      299.8
     ],
@@ -10216,6 +10999,10 @@
     "Q_4Pa_mesure": [
      0.16,
      0.16
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      26.1,
@@ -10310,6 +11097,11 @@
      0.77,
      0.77,
      0.77
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      271.5,
@@ -10420,6 +11212,11 @@
      2.46,
      1.33
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      6.3,
      0,
@@ -10529,6 +11326,12 @@
      1.66,
      1.66,
      1.66
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      0,
@@ -10655,6 +11458,12 @@
      0.98,
      0.37
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      290.8,
      156.2,
@@ -10778,6 +11587,10 @@
      1.61,
      0.85
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      169.1,
      92.3
@@ -10871,6 +11684,11 @@
      2.23,
      2.01,
      2.84
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      65,
@@ -10981,6 +11799,11 @@
      0.22,
      1.39
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      71.2,
      210.5,
@@ -11090,6 +11913,12 @@
      1.41,
      2.32,
      1.95
+    ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80",
+     "above-80"
     ],
     "A_gr_opv": [
      94.4,
@@ -11216,6 +12045,12 @@
      1.5,
      1.5
     ],
+    "inclinaison_toit": [
+     "above-80",
+     "above-80",
+     "above-80",
+     "above-80"
+    ],
     "A_gr_opv": [
      88.1,
      0,
@@ -11337,6 +12172,9 @@
     "travaux_restants": 0,
     "Q_4Pa_mesure": [
      1.56
+    ],
+    "inclinaison_toit": [
+     "above-80"
     ],
     "A_gr_opv": [
      252.4

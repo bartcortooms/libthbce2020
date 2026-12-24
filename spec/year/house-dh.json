@@ -1,0 +1,140 @@
+{
+ "about": "Invented data of the house and the weather for the summer comfort (Th-D), by component: the names are those of its inputs. Everything not named here is that of house.json, scenarios.json and weather.json. The solar factors under conditions e are those of house.json.",
+ "arrangements": {
+  "about": "Only for the house without pipes and a tank. With them the lists are those of house-cep.json and of the file of the home.",
+  "house": ["emitters-without-pipes"]
+ },
+ "weather": {
+  "about": "weather.json with a hot spell.",
+  "new_equation": {
+   "spell": "sin(pi() * (day - 203) / 18) ** 2 if day >= 203 and day <= 221 else 0"
+  },
+  "changed_equations": {
+   "c": "0.1 if spell > 0.05 else cloud[day - 11 * floor(day / 11)]",
+   "mean": "11.5 + 8 * season + 3 * sin(2 * pi() * day / 9.3) + 2 * sin(2 * pi() * day / 23) + 9 * spell"
+  },
+  "order": "spell stands before c. All other equations and the rounding stay as they are, and use the changed c and mean",
+  "outputs_that_change": ["Te0", "we0", "T_eciel_0", "RdirnDn", "Rdiff"],
+  "outputs_that_stay": ["Teau0", "Vent", "gamma", "psi"]
+ },
+ "replaced": {
+  "about": "In place of the values of the Bbio in house.json. dtheta_corr_syst is new: no ceiling fans.",
+  "calculation": "Th-D",
+  "i_clim": 0,
+  "dtheta_corr_syst": 0
+ },
+ "house": {
+  "extract-ventilation-of-a-dwelling": {
+   "q_spec_rep_conv_pointe": [120, 30, 15],
+   "debit_de_base": ["hygiene", "hygiene", "hygiene"],
+   "q_base_hygiene": [45, 30, 15],
+   "Qvarep_spec": [0, 0, 0],
+   "n_manual": [1, 1, 1],
+   "n_timed": [0, 0, 0],
+   "composants": ["self-regulating", "self-regulating", "self-regulating"],
+   "Cdep_eval": [1, 1, 1],
+   "Cletres": "DEF",
+   "pression": "high",
+   "Is_surf_cond_def": "1",
+   "A_cond_projet": 0,
+   "Ratfuitevc_projet": 0
+  },
+  "zone-air-balance": {
+   "regulation": "self-regulating",
+   "M": [120],
+   "M_prime": [60],
+   "dP_1": 20,
+   "dP_2": 100,
+   "r": [1]
+  },
+  "long-heat-storage": {
+   "inertia_seq": "light",
+   "A_ms_surf": 2,
+   "inertia_ann": "default",
+   "A_ma_surf": 2,
+   "C_ms_surf_custom": 0,
+   "C_ma_surf_custom": 0
+  },
+  "hot-water-taps": {
+   "Usage_zone": "house",
+   "part_melangeur": [1],
+   "part_mitigeur": [0],
+   "part_temporisateur": [0],
+   "App_ecs": ["standard-bath"]
+  },
+  "hot-water-needs": {
+   "Rat_eme": [1],
+   "Nb_lgt_e": [1],
+   "Usage_zone": "house"
+  },
+  "hot-water-pipes-of-a-group": {
+   "b_therm": [1],
+   "theta_2nd_e": [53],
+   "D_int_2nd_e": [0.014],
+   "delta_lvc": [0],
+   "L_vc_saisie": [0],
+   "L_hvc_2nd_e": [0],
+   "nb_dist_2nd_e": [1]
+  },
+  "equivalent-emitter-of-a-group": {
+   "Rat_s_ch": [1],
+   "Rat_t_ch": [1],
+   "appliance": ["joule"],
+   "convection": ["radiant-on-wall"],
+   "spatial_source": ["class"],
+   "class_em": ["B3"],
+   "h_sp": [2.5],
+   "levels": ["1"],
+   "delta_vs_own": [0],
+   "temporal_source": ["default"],
+   "full_stop": ["yes"],
+   "stove_control": ["room-thermostat"],
+   "delta_vt_own": [0],
+   "Id_detection_presence": [0],
+   "loses_behind": ["no"],
+   "R_i": [0],
+   "U_e": [0]
+  }
+ },
+ "not_there": {
+  "about": "What says that something is absent, and values without effect here.",
+  "house": {
+   "extract-ventilation-of-a-dwelling": {
+    "i_rafnoc_active": 0,
+    "q_rep_rafnoc": 0
+   },
+   "heating-and-cooling-need": {
+    "id_em_froid": [0]
+   },
+   "demand-of-a-group-on-the-generators": {
+    "id_fonction": ["heating"],
+    "Rat_surf_dess": [1]
+   },
+   "running-season-of-a-group": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": []
+   },
+   "recovered-losses": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_dec_vc_gnr": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_vc_tot": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": [],
+    "Rat_surf_gen": [],
+    "phi_dec_vc_sto": []
+   }
+  }
+ }
+}

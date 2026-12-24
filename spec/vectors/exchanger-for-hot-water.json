@@ -1,0 +1,1365 @@
+{
+ "component": "exchanger-for-hot-water",
+ "version": "0.1.1",
+ "absolute": 1e-06,
+ "relative": true,
+ "cases": [
+  {
+   "id": "plate-P1-k1",
+   "origin": "independent-reading",
+   "why": "One home, more flow on the tank side",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.8,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.61540597470583,
+    "UA_ech": 2975.91958066746
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.769257468382287,
+    "NUT_nom": 4.16628741293444
+   }
+  },
+  {
+   "id": "plate-P2-k1",
+   "origin": "independent-reading",
+   "why": "One home, much more flow on the tank side",
+   "given": {
+    "P_ech_ecs": 18.0,
+    "qv_prim_nom": 1.5,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.443092301788197,
+    "UA_ech": 1299.50075375475
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.295394867858798,
+    "NUT_nom": 2.52680702118979
+   }
+  },
+  {
+   "id": "plate-P3-k1",
+   "origin": "independent-reading",
+   "why": "Several homes, more flow on the tank side",
+   "given": {
+    "P_ech_ecs": 60.0,
+    "qv_prim_nom": 1.6,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60.0,
+    "qv_ecs_nom": 1.29235254688224,
+    "UA_ech": 7266.52412617832
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.888888888888889,
+    "R_d_nom": 0.807720341801402,
+    "NUT_nom": 4.84434941745221
+   }
+  },
+  {
+   "id": "plate-P4-k1-printed",
+   "origin": "independent-reading",
+   "why": "One home, less flow on the tank side (0.9 of the other side or so)",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.56,
+    "Type_Application": "one-home"
+   },
+   "readings": {
+    "fraction-turned-over": "as-printed"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.61540597470583,
+    "UA_ech": 2176.10611092714
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.796222364,
+    "R_d_nom": 0.909968416,
+    "NUT_nom": 3.34797175564608
+   }
+  },
+  {
+   "id": "plate-P4-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "One home, less flow on the tank side (0.9 of the other side or so)",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.56,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.61540597470583,
+    "UA_ech": 8515.49387384678
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.961571835477859,
+    "R_d_nom": 0.909968416,
+    "NUT_nom": 13.1012145188405
+   }
+  },
+  {
+   "id": "plate-P5-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "One home, clearly less flow on the tank side",
+   "given": {
+    "P_ech_ecs": 30.0,
+    "qv_prim_nom": 0.55,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "plate-P6-k1-printed",
+   "origin": "independent-reading",
+   "why": "Several homes, less flow on the tank side",
+   "given": {
+    "P_ech_ecs": 80.0,
+    "qv_prim_nom": 1.6,
+    "Type_Application": "several-homes"
+   },
+   "readings": {
+    "fraction-turned-over": "as-printed"
+   },
+   "expect": {
+    "theta_cons": 60.0,
+    "qv_ecs_nom": 1.72313672917632,
+    "UA_ech": 7561.99439637397
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.825368177777778,
+    "R_d_nom": 0.9285392,
+    "NUT_nom": 4.07198446569298
+   }
+  },
+  {
+   "id": "plate-P6-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "Several homes, less flow on the tank side",
+   "given": {
+    "P_ech_ecs": 80.0,
+    "qv_prim_nom": 1.6,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60.0,
+    "qv_ecs_nom": 1.72313672917632,
+    "UA_ech": 24851.4439676323
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.957298182875735,
+    "R_d_nom": 0.9285392,
+    "NUT_nom": 13.3820112105296
+   }
+  },
+  {
+   "id": "plate-P10-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "Flow on the tank side at about 0.82 of the other: the start value already meets the tolerance with factor 1",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.505,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "plate-equal",
+   "origin": "independent-reading",
+   "why": "Equal flows on both sides in the test: Eq. 1881 is 0/0, and UA is 200 W/K per kW",
+   "given": {
+    "P_ech_ecs": 40.62359,
+    "qv_prim_nom": 1,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1,
+    "UA_ech": 8124.718
+   },
+   "intermediate": {
+    "NUT_nom": 7,
+    "R_d_nom": 1
+   }
+  },
+  {
+   "id": "exchanger-of-a-home",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 30,
+    "qv_prim_nom": 1.2,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.7384871696469958,
+    "UA_ech": 2911.146536731761
+   },
+   "intermediate": {
+    "qv_min_nom": 0.7384871696469958,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.6154059747058298,
+    "NUT_nom": 3.3963376261870546
+   }
+  },
+  {
+   "id": "less-flow-on-the-side-of-the-tank",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 30,
+    "qv_prim_nom": 0.7,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.7384871696469958,
+    "UA_ech": 7575.372475014101
+   },
+   "intermediate": {
+    "qv_min_nom": 0.7,
+    "eps_eff_nom": 0.9231089620587447,
+    "R_d_nom": 0.9478837666666666,
+    "NUT_nom": 9.323858963491533
+   }
+  },
+  {
+   "id": "exchanger-of-a-building",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 120,
+    "qv_prim_nom": 4,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.584705093764485,
+    "UA_ech": 11387.185385489956
+   },
+   "intermediate": {
+    "qv_min_nom": 2.584705093764485,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.6461762734411213,
+    "NUT_nom": 3.7957284618299854
+   }
+  },
+  {
+   "id": "equal-flows",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 40.62359,
+    "qv_prim_nom": 1,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1,
+    "UA_ech": 8124.718
+   },
+   "intermediate": {
+    "qv_min_nom": 1,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 1,
+    "NUT_nom": 7
+   }
+  },
+  {
+   "id": "refused-no-power",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 0,
+    "qv_prim_nom": 1.2,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-flow",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 30,
+    "qv_prim_nom": 0,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-too-little-flow",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 40.62359,
+    "qv_prim_nom": 0.875,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 30.2,
+    "qv_prim_nom": 1.408,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.7434104174446424,
+    "UA_ech": 2668.1493102456475
+   },
+   "intermediate": {
+    "qv_min_nom": 0.7434104174446424,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5279903532987517,
+    "NUT_nom": 3.0922260218078694
+   }
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 134.4,
+    "qv_prim_nom": 7.045,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 3.308422520018541,
+    "UA_ech": 11223.896341558206
+   },
+   "intermediate": {
+    "qv_min_nom": 3.308422520018541,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4696128488315885,
+    "NUT_nom": 2.9228896722807827
+   }
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 129.4,
+    "qv_prim_nom": 3.703,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.7871736594427032,
+    "UA_ech": 14276.272455343968
+   },
+   "intermediate": {
+    "qv_min_nom": 2.7871736594427032,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.7526798972300035,
+    "NUT_nom": 4.4130672195808245
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 146.4,
+    "qv_prim_nom": 4.588,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 3.6038173878773394,
+    "UA_ech": 17879.468549265734
+   },
+   "intermediate": {
+    "qv_min_nom": 3.6038173878773394,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.7854876608276676,
+    "NUT_nom": 4.274463109455605
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 61.9,
+    "qv_prim_nom": 1.449,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.3332770442001802,
+    "UA_ech": 9572.716515761087
+   },
+   "intermediate": {
+    "qv_min_nom": 1.3332770442001802,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.9201359863355281,
+    "NUT_nom": 6.185923435063708
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 44.7,
+    "qv_prim_nom": 2.656,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.1003458827740236,
+    "UA_ech": 3552.5426281758605
+   },
+   "intermediate": {
+    "qv_min_nom": 1.1003458827740236,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4142868534540752,
+    "NUT_nom": 2.7816329303390406
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 68.9,
+    "qv_prim_nom": 2.717,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.4840515080031085,
+    "UA_ech": 5817.552480649946
+   },
+   "intermediate": {
+    "qv_min_nom": 1.4840515080031085,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5462096091288585,
+    "NUT_nom": 3.3773889582873413
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 94.8,
+    "qv_prim_nom": 3.874,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.041917024073943,
+    "UA_ech": 7843.606887489339
+   },
+   "intermediate": {
+    "qv_min_nom": 2.041917024073943,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5270823500449001,
+    "NUT_nom": 3.3095387710925483
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 106.7,
+    "qv_prim_nom": 5.128,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.2982336125389216,
+    "UA_ech": 8165.025491243029
+   },
+   "intermediate": {
+    "qv_min_nom": 2.2982336125389216,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.44817348138434504,
+    "NUT_nom": 3.0609280192101327
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 25.9,
+    "qv_prim_nom": 1.336,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 0.5578655160708347,
+    "UA_ech": 1926.9643433139213
+   },
+   "intermediate": {
+    "qv_min_nom": 0.5578655160708347,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.4175640090350559,
+    "NUT_nom": 2.976006707820728
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 107.8,
+    "qv_prim_nom": 5.671,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.653630562931538,
+    "UA_ech": 8988.477570389103
+   },
+   "intermediate": {
+    "qv_min_nom": 2.653630562931538,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4679299176391356,
+    "NUT_nom": 2.9183368735029553
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 38.9,
+    "qv_prim_nom": 1.409,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.9575716966422712,
+    "UA_ech": 4080.974168821634
+   },
+   "intermediate": {
+    "qv_min_nom": 0.9575716966422712,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.6796108563820236,
+    "NUT_nom": 3.671827658322807
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 77.4,
+    "qv_prim_nom": 3.358,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.905296897689249,
+    "UA_ech": 7122.504118761336
+   },
+   "intermediate": {
+    "qv_min_nom": 1.905296897689249,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5673903804911403,
+    "NUT_nom": 3.220770596339105
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 76.5,
+    "qv_prim_nom": 3.263,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.6477494972748592,
+    "UA_ech": 6187.1236332332555
+   },
+   "intermediate": {
+    "qv_min_nom": 1.6477494972748592,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5049799256128897,
+    "NUT_nom": 3.235097324566408
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 76.8,
+    "qv_prim_nom": 3.377,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.6542112600092704,
+    "UA_ech": 6117.886778386678
+   },
+   "intermediate": {
+    "qv_min_nom": 1.6542112600092704,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.4898463902899824,
+    "NUT_nom": 3.1863993637430617
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 89.7,
+    "qv_prim_nom": 4.553,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.2080766372445173,
+    "UA_ech": 7599.503062858911
+   },
+   "intermediate": {
+    "qv_min_nom": 2.2080766372445173,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.48497180699418346,
+    "NUT_nom": 2.9652464570798425
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 59.7,
+    "qv_prim_nom": 3.085,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.4695894675975216,
+    "UA_ech": 5017.073467853945
+   },
+   "intermediate": {
+    "qv_min_nom": 1.4695894675975216,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.47636611591491784,
+    "NUT_nom": 2.9413328538507217
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 47.1,
+    "qv_prim_nom": 1.39,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.1594248563457834,
+    "UA_ech": 6251.901933346056
+   },
+   "intermediate": {
+    "qv_min_nom": 1.1594248563457834,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.8341186016876139,
+    "NUT_nom": 4.645786999301739
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 148.2,
+    "qv_prim_nom": 5.005,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 3.192110790799139,
+    "UA_ech": 13915.071281358227
+   },
+   "intermediate": {
+    "qv_min_nom": 3.192110790799139,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.6377843737860418,
+    "NUT_nom": 3.7557547318105873
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 93.1,
+    "qv_prim_nom": 2.893,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.0053003685789466,
+    "UA_ech": 9403.86574031562
+   },
+   "intermediate": {
+    "qv_min_nom": 2.0053003685789466,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.6931560209398363,
+    "NUT_nom": 4.040328996913264
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 69.5,
+    "qv_prim_nom": 2.946,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.496975033471931,
+    "UA_ech": 5639.034155599613
+   },
+   "intermediate": {
+    "qv_min_nom": 1.496975033471931,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5081381647902006,
+    "NUT_nom": 3.245487283798338
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 27.7,
+    "qv_prim_nom": 1.14,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.6818698199740594,
+    "UA_ech": 2635.8803753594575
+   },
+   "intermediate": {
+    "qv_min_nom": 0.6818698199740594,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5981314210298767,
+    "NUT_nom": 3.330534770309784
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 68.7,
+    "qv_prim_nom": 2.927,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.6911356184916202,
+    "UA_ech": 6392.714950444206
+   },
+   "intermediate": {
+    "qv_min_nom": 1.6911356184916202,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5777709663449335,
+    "NUT_nom": 3.256841677810003
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 45.6,
+    "qv_prim_nom": 2.226,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.1225004978634336,
+    "UA_ech": 3935.4313731853167
+   },
+   "intermediate": {
+    "qv_min_nom": 1.1225004978634336,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5042679684921085,
+    "NUT_nom": 3.0206161855589055
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 95,
+    "qv_prim_nom": 4.163,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.046224865896884,
+    "UA_ech": 7580.332239742762
+   },
+   "intermediate": {
+    "qv_min_nom": 2.046224865896884,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.49152651114505985,
+    "NUT_nom": 3.191718837786426
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 30.8,
+    "qv_prim_nom": 1.388,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 0.6634076407328845,
+    "UA_ech": 2425.0094344490044
+   },
+   "intermediate": {
+    "qv_min_nom": 0.6634076407328845,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.47795939534069487,
+    "NUT_nom": 3.149362901881824
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 112.6,
+    "qv_prim_nom": 3.596,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.771788510075057,
+    "UA_ech": 13435.62641665983
+   },
+   "intermediate": {
+    "qv_min_nom": 2.771788510075057,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.7707976946816066,
+    "NUT_nom": 4.1762604314662
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 119.6,
+    "qv_prim_nom": 6.27,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.94410218299269,
+    "UA_ech": 9987.384497166278
+   },
+   "intermediate": {
+    "qv_min_nom": 2.94410218299269,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.46955377719181657,
+    "NUT_nom": 2.922729576929931
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 91.9,
+    "qv_prim_nom": 3.796,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.2622323630186303,
+    "UA_ech": 8723.807054190087
+   },
+   "intermediate": {
+    "qv_min_nom": 2.2622323630186303,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5959516235560143,
+    "NUT_nom": 3.3224509999635807
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 72.5,
+    "qv_prim_nom": 3.48,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.7846773266469065,
+    "UA_ech": 6309.614280517974
+   },
+   "intermediate": {
+    "qv_min_nom": 1.7846773266469065,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5128383122548582,
+    "NUT_nom": 3.0460206871466085
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 122.9,
+    "qv_prim_nom": 5.893,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.647168800197127,
+    "UA_ech": 9413.811786222543
+   },
+   "intermediate": {
+    "qv_min_nom": 2.647168800197127,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.44920563383626794,
+    "NUT_nom": 3.0638931769642124
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 23.6,
+    "qv_prim_nom": 1.085,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.5809432401223034,
+    "UA_ech": 2100.7684388280322
+   },
+   "intermediate": {
+    "qv_min_nom": 0.5809432401223034,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5354315577164086,
+    "NUT_nom": 3.1155464135161495
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 133.2,
+    "qv_prim_nom": 6.18,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.8690226540785786,
+    "UA_ech": 10349.266385935798
+   },
+   "intermediate": {
+    "qv_min_nom": 2.8690226540785786,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.4642431479091551,
+    "NUT_nom": 3.107887803584324
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 130.3,
+    "qv_prim_nom": 7.081,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 3.207495940166785,
+    "UA_ech": 10716.653574968564
+   },
+   "intermediate": {
+    "qv_min_nom": 3.207495940166785,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4529721706209271,
+    "NUT_nom": 2.878609939554104
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 110.6,
+    "qv_prim_nom": 6.6,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.722556032098591,
+    "UA_ech": 8776.46554035943
+   },
+   "intermediate": {
+    "qv_min_nom": 2.722556032098591,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.41250848971190773,
+    "NUT_nom": 2.7773625127719717
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 15.6,
+    "qv_prim_nom": 0.524,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.3840133282164378,
+    "UA_ech": 1759.047749228999
+   },
+   "intermediate": {
+    "qv_min_nom": 0.3840133282164378,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.7328498630084691,
+    "NUT_nom": 3.946581488654805
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 113,
+    "qv_prim_nom": 4.277,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.7816350056703505,
+    "UA_ech": 11428.532585941182
+   },
+   "intermediate": {
+    "qv_min_nom": 2.7816350056703505,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.6503705881857261,
+    "NUT_nom": 3.539810977946384
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 106.8,
+    "qv_prim_nom": 2.793,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.3003875334503916,
+    "UA_ech": 13322.271961439086
+   },
+   "intermediate": {
+    "qv_min_nom": 2.3003875334503916,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.8236260413356218,
+    "NUT_nom": 4.989614966831119
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 139.5,
+    "qv_prim_nom": 5.8,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 3.004719671501214,
+    "UA_ech": 11434.260430967872
+   },
+   "intermediate": {
+    "qv_min_nom": 3.004719671501214,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5180551157760713,
+    "NUT_nom": 3.2786409837900705
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 101.1,
+    "qv_prim_nom": 3.664,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 2.177614041496579,
+    "UA_ech": 9008.095128162102
+   },
+   "intermediate": {
+    "qv_min_nom": 2.177614041496579,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5943269763909876,
+    "NUT_nom": 3.5640336807763013
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 40.1,
+    "qv_prim_nom": 2.282,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.987111183428151,
+    "UA_ech": 3238.310672952733
+   },
+   "intermediate": {
+    "qv_min_nom": 0.987111183428151,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4325640593462537,
+    "NUT_nom": 2.8264556995846797
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 15.6,
+    "qv_prim_nom": 0.55,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 0.33601166218938305,
+    "UA_ech": 1417.426220139406
+   },
+   "intermediate": {
+    "qv_min_nom": 0.33601166218938305,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.6109302948897873,
+    "NUT_nom": 3.6344262054856564
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 87.4,
+    "qv_prim_nom": 3.574,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.8825268766251333,
+    "UA_ech": 7228.665348670242
+   },
+   "intermediate": {
+    "qv_min_nom": 1.8825268766251333,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5267282810926506,
+    "NUT_nom": 3.308313660718646
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 148.3,
+    "qv_prim_nom": 6.506,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 3.650588241954982,
+    "UA_ech": 13556.388158713637
+   },
+   "intermediate": {
+    "qv_min_nom": 3.650588241954982,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.5611110116746053,
+    "NUT_nom": 3.199417299763839
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 32.9,
+    "qv_prim_nom": 1.705,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.809874262712872,
+    "UA_ech": 2761.323481030718
+   },
+   "intermediate": {
+    "qv_min_nom": 0.809874262712872,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.47499956757353196,
+    "NUT_nom": 2.9375781713092746
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 58.7,
+    "qv_prim_nom": 2.958,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.2643515750331273,
+    "UA_ech": 4406.565857342668
+   },
+   "intermediate": {
+    "qv_min_nom": 1.2643515750331273,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.4274346095446678,
+    "NUT_nom": 3.002770601255651
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 112.1,
+    "qv_prim_nom": 4.12,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 2.759480390580941,
+    "UA_ech": 11613.858437007517
+   },
+   "intermediate": {
+    "qv_min_nom": 2.759480390580941,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.6697767938303254,
+    "NUT_nom": 3.626093178369876
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 46,
+    "qv_prim_nom": 1.857,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.132346993458727,
+    "UA_ech": 4435.097398753707
+   },
+   "intermediate": {
+    "qv_min_nom": 1.132346993458727,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.6097722097246778,
+    "NUT_nom": 3.3745306294865167
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 48.6,
+    "qv_prim_nom": 2.07,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60,
+    "qv_ecs_nom": 1.0468055629746165,
+    "UA_ech": 3933.5255450418626
+   },
+   "intermediate": {
+    "qv_min_nom": 1.0468055629746165,
+    "eps_eff_nom": 0.8888888888888888,
+    "R_d_nom": 0.5057031705191384,
+    "NUT_nom": 3.237469584396595
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 148.1,
+    "qv_prim_nom": 6.877,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 3.6456649941573356,
+    "UA_ech": 13112.649042321967
+   },
+   "intermediate": {
+    "qv_min_nom": 3.6456649941573356,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.530124326618778,
+    "NUT_nom": 3.0988704691510387
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 17.5,
+    "qv_prim_nom": 0.906,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.43078418229408083,
+    "UA_ech": 1469.4473789814558
+   },
+   "intermediate": {
+    "qv_min_nom": 0.43078418229408083,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4754792299051665,
+    "NUT_nom": 2.9388947579629114
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 37.7,
+    "qv_prim_nom": 2.004,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 0.9280322098563913,
+    "UA_ech": 3129.464153704863
+   },
+   "intermediate": {
+    "qv_min_nom": 0.9280322098563913,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.4630899250780396,
+    "NUT_nom": 2.905338073731305
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_ech_ecs": 67.7,
+    "qv_prim_nom": 2.061,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1.666519379503387,
+    "UA_ech": 8590.712459462513
+   },
+   "intermediate": {
+    "qv_min_nom": 1.666519379503387,
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.808597467007951,
+    "NUT_nom": 4.44128413709288
+   }
+  }
+ ]
+}

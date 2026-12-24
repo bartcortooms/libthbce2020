@@ -1,0 +1,277 @@
+id: energy-by-use-and-kind
+title: Energy in one month or in the year, by use and by kind of energy
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.2.3.3 to 13.2.3.5, Eqs. 2416, 2417, 2421 to 2425, 2430 to 2432, 2441 to 2443, 2445, 2446, 2456, 2462 to 2464, 2473 to 2475, 2477, 2478 and 2487, and Eqs. 2494 to 2496 of sheet 13.3
+  sheet: 13.2, the outputs of the Th-C calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The results of the calculation are given as a table. Its rows are the uses, such as heating, hot water and light. Its columns are the kinds of energy, such as gas, wood and electricity. Each cell holds the final energy of one month, or of the year, per square metre of floor.
+  This component fills the table for a group of rooms, a zone or a whole building, and adds up its rows and columns. It is what to compare first when two programs give different results.
+how_often: { is: year-end, because: Ours. It adds up the hours of a month or of the year. For a month it can run at its end }
+how_to_use: >
+  Run it once for each month, with the hours of that month and a lump sum of 0, and once for the year, with all hours and the lump sum. The twelve months and the lump sum add up to the year. An hour belongs to the month IMOIS of legal-time.
+  A zone and a building have two tables. The run `imported` holds what comes from outside, and leads to Cep. The run `used` holds what the devices take, whatever its origin. The two differ only in electricity, and only if the building makes some itself. The pages ask for the second table for electricity alone (Eqs. 2432 and 2464).
+  The other kinds are then the same in both, so give them in both runs. A group has only the run `used`: no equation calculates what one group imports, although Eq. 2494 (p. 1385) and the note on p. 1373 use the word.
+  Nothing here says which run or which period it is: only the amounts differ. A lump sum given with a month is added to it.
+  Every cell is final energy, in kWh per m² of the group, zone or building that the table is for. It is not primary energy, and fuel is on the lower heating value (p. 721).
+  Give the electricity of heaters and coolers once: as W_elec_cons_ch, W_elec_cons_fr and W_elec_cons_ecs, not as the cells Q_cef_ch_elec, Q_cef_fr_elec and Q_cef_ecs_elec as well. The electricity that a boiler takes for its fan is in heating or hot water, in the column of electricity.
+  Electricity made on site and sold is in no cell. It is a result of own-electricity-by-month.
+  The pages give no primary energy for a month. For the year cep-of-a-building gives Cep and Cep,nr of a zone or a building from the same amounts. For a group give it the energy used: Eqs. 2425 and 2426 (p. 1372) are the same sums. The pages give a group no Cep,nr.
+  Wood by kind of stove or boiler is in wood-by-heater-and-fuel, and the needs are in monthly-needs-with-equipment.
+
+indexes:
+  amount: { meaning: 'the energy of one hour, or a subtotal, for one use and of one kind. Several may have the same use and kind: they add up. Without any, all results are 0 but for the lump sum' }
+
+runs:
+  imported: { meaning: 'the energy that comes from outside. For a zone or a building' }
+  used: { meaning: 'the energy that the devices use, whatever its origin. For a group, a zone or a building' }
+
+constants:
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '2416 to 2464', page: '1371 to 1376', meaning: 'the factor that the equations leave out. See the reading watt-hours-or-kilowatt-hours' }
+
+inputs:
+  niveau: { unit: choice, one_of: [group, zone, building], meaning: 'what the table is for' }
+  SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the zone or the building (Eqs. 2414 and 2415, p. 1371). For a group it is its SREF_gr: living area for houses and flats, useful area for other uses (Eqs. 2412 and 2413)' }
+  poste: { unit: choice, per: amount, one_of: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier], meaning: 'what the energy is for, with the words of p. 1366: heating, cooling, hot water, light, fans, pumps, lifts with escalators, and plug loads' }
+  energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy, with the words of p. 1366: gas, fuel oil, wood, electricity and district network. Coal is added: see the reading coal' }
+  Q: { unit: Wh, per: amount, from: [own-electricity-of-a-building.W_elec_IMP, energy-use-of-a-zone-or-building.W_elec_cons_ch, energy-use-of-a-zone-or-building.W_elec_cons_fr, energy-use-of-a-zone-or-building.W_elec_cons_ecs, energy-use-of-a-zone-or-building.W_elec_cons_ecl, energy-use-of-a-zone-or-building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building.W_elec_cons_depl, electricity-of-appliances.W_cef_mobilier, energy-use-of-a-zone-or-building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building.Q_cef_ch_bois, energy-use-of-a-zone-or-building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building.Q_cef_fr_bois, energy-use-of-a-zone-or-building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building.Q_cef_ecs_reseau], take: all, collect: { each: use }, serves: { own-electricity-of-a-building.W_elec_IMP: imported, energy-use-of-a-zone-or-building.W_elec_cons_ch: used, energy-use-of-a-zone-or-building.W_elec_cons_fr: used, energy-use-of-a-zone-or-building.W_elec_cons_ecs: used, energy-use-of-a-zone-or-building.W_elec_cons_ecl: used, energy-use-of-a-zone-or-building.W_elec_cons_auxvent: used, energy-use-of-a-zone-or-building.W_elec_cons_auxdist: used, energy-use-of-a-zone-or-building.W_elec_cons_depl: used, electricity-of-appliances.W_cef_mobilier: used }, meaning: 'final energy. In the run imported the electricity is Welec-imp of each use. In the run used it is Welec-cons. Every other kind is Qcef in both runs (Table 332, p. 1366). For a group or a zone take the results of energy-use-of-a-zone-or-building for that group or zone. The name is ours' }
+  Cef_fr_elec_refroidissement: { unit: kWh/m**2, from: cooling-lump-sum.Cef_fr_elec_refroidissement_bat, only_with: whole-year, meaning: 'lump sum for cooling of the group, the zone or the building, in the run for the year. That of a group is Cef_fr_elec_refroidissement of the same component. For a zone add those of its groups, each times the area of the group, and divide by the area of the zone (Eq. 2495, p. 1385). For the building Eq. 2496 prints another area: see area-in-the-sum-for-the-building in cooling-lump-sum. 0 for a month. It counts in both tables (p. 1385)' }
+
+equations:
+  Wh_par_unite: { unit: Wh/kWh, eq: '2416 to 2464', page: '1371 to 1376', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
+  O_Cef_ch_gaz: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ch' and energie == 'gaz' else 0 * Q) / SREF / Wh_par_unite", meaning: 'gas for heating. The names of the results leave out what the page adds to them: imp or cons, and mois or annuel' }
+  O_Cef_ch_fioul: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ch' and energie == 'fioul' else 0 * Q) / SREF / Wh_par_unite", meaning: 'fuel oil for heating' }
+  O_Cef_ch_charbon: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ch' and energie == 'charbon' else 0 * Q) / SREF / Wh_par_unite", meaning: 'coal for heating. See the reading coal' }
+  O_Cef_ch_bois: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ch' and energie == 'bois' else 0 * Q) / SREF / Wh_par_unite", meaning: 'wood for heating' }
+  O_Cef_ch_elec: { unit: kWh/m**2, eq: '2421, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ch' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for heating' }
+  O_Cef_ch_reseau: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ch' and energie == 'reseau' else 0 * Q) / SREF / Wh_par_unite", meaning: 'district network for heating' }
+  O_Cef_fr_gaz: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'fr' and energie == 'gaz' else 0 * Q) / SREF / Wh_par_unite", meaning: 'gas for cooling' }
+  O_Cef_fr_fioul: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'fr' and energie == 'fioul' else 0 * Q) / SREF / Wh_par_unite", meaning: 'fuel oil for cooling' }
+  O_Cef_fr_charbon: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'fr' and energie == 'charbon' else 0 * Q) / SREF / Wh_par_unite", meaning: 'coal for cooling' }
+  O_Cef_fr_bois: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'fr' and energie == 'bois' else 0 * Q) / SREF / Wh_par_unite", meaning: 'wood for cooling' }
+  O_Cef_fr_elec: { unit: kWh/m**2, eq: '2421, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'fr' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for cooling. See the reading lump-sum-in-a-month' }
+  O_Cef_fr_reseau: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'fr' and energie == 'reseau' else 0 * Q) / SREF / Wh_par_unite", meaning: 'district network for cooling' }
+  O_Cef_ecs_gaz: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecs' and energie == 'gaz' else 0 * Q) / SREF / Wh_par_unite", meaning: 'gas for hot water' }
+  O_Cef_ecs_fioul: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecs' and energie == 'fioul' else 0 * Q) / SREF / Wh_par_unite", meaning: 'fuel oil for hot water' }
+  O_Cef_ecs_charbon: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecs' and energie == 'charbon' else 0 * Q) / SREF / Wh_par_unite", meaning: 'coal for hot water' }
+  O_Cef_ecs_bois: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecs' and energie == 'bois' else 0 * Q) / SREF / Wh_par_unite", meaning: 'wood for hot water' }
+  O_Cef_ecs_elec: { unit: kWh/m**2, eq: '2421, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecs' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for hot water' }
+  O_Cef_ecs_reseau: { unit: kWh/m**2, eq: '2421, 2430, 2441, 2462, 2473', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecs' and energie == 'reseau' else 0 * Q) / SREF / Wh_par_unite", meaning: 'district network for hot water' }
+  O_Cef_ecl_elec: { unit: kWh/m**2, eq: '2417, 2422, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecl' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for artificial light' }
+  O_Cef_auxvent_elec: { unit: kWh/m**2, eq: '2417, 2422, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'auxvent' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for fans of the ventilation' }
+  O_Cef_auxdist_elec: { unit: kWh/m**2, eq: '2417, 2422, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'auxdist' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for pumps of the distribution' }
+  O_Cef_deplacement_elec: { unit: kWh/m**2, eq: '2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1373 to 1376', is: "sum_over(amount, Q if poste == 'deplacement' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for lifts and escalators. A group has none' }
+  O_Cef_mobilier_elec: { unit: kWh/m**2, eq: '2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1373 to 1376', is: "sum_over(amount, Q if poste == 'mobilier' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for plug loads. A group has none' }
+  O_Cef_ch: { unit: kWh/m**2, eq: '2416, 2423, 2445, 2477', page: '1371, 1372, 1374, 1377', is: O_Cef_ch_gaz + O_Cef_ch_fioul + O_Cef_ch_charbon + O_Cef_ch_bois + O_Cef_ch_elec + O_Cef_ch_reseau, meaning: 'all energy for heating' }
+  O_Cef_fr: { unit: kWh/m**2, eq: '2416, 2423, 2445, 2477', page: '1371, 1372, 1374, 1377', is: O_Cef_fr_gaz + O_Cef_fr_fioul + O_Cef_fr_charbon + O_Cef_fr_bois + O_Cef_fr_elec + O_Cef_fr_reseau, meaning: 'all energy for cooling' }
+  O_Cef_ecs: { unit: kWh/m**2, eq: '2416, 2423, 2445, 2477', page: '1371, 1372, 1374, 1377', is: O_Cef_ecs_gaz + O_Cef_ecs_fioul + O_Cef_ecs_charbon + O_Cef_ecs_bois + O_Cef_ecs_elec + O_Cef_ecs_reseau, meaning: 'all energy for hot water' }
+  O_Cef_ecl: { unit: kWh/m**2, eq: '2417, 2423, 2445, 2477', page: '1372, 1374, 1377', is: O_Cef_ecl_elec, meaning: 'all energy for artificial light' }
+  O_Cef_auxvent: { unit: kWh/m**2, eq: '2417, 2423, 2445, 2477', page: '1372, 1374, 1377', is: O_Cef_auxvent_elec, meaning: 'all energy for fans of the ventilation' }
+  O_Cef_auxdist: { unit: kWh/m**2, eq: '2417, 2423, 2445, 2477', page: '1372, 1374, 1377', is: O_Cef_auxdist_elec, meaning: 'all energy for pumps of the distribution' }
+  O_Cef_deplacement: { unit: kWh/m**2, eq: '2445, 2477', page: '1374, 1377', is: O_Cef_deplacement_elec, meaning: 'all energy for lifts and escalators' }
+  O_Cef_mobilier: { unit: kWh/m**2, eq: '2445, 2477', page: '1374, 1377', is: O_Cef_mobilier_elec, meaning: 'all energy for plug loads. In no total below' }
+  O_Cef_gaz: { unit: kWh/m**2, eq: '2424, 2446, 2478', page: '1372, 1374, 1377', is: O_Cef_ch_gaz + O_Cef_fr_gaz + O_Cef_ecs_gaz, meaning: 'all gas for the uses that the regulation counts, without plug loads' }
+  O_Cef_fioul: { unit: kWh/m**2, eq: '2424, 2446, 2478', page: '1372, 1374, 1377', is: O_Cef_ch_fioul + O_Cef_fr_fioul + O_Cef_ecs_fioul, meaning: 'all fuel oil for the uses that the regulation counts, without plug loads' }
+  O_Cef_charbon: { unit: kWh/m**2, eq: '2424, 2446, 2478', page: '1372, 1374, 1377', is: O_Cef_ch_charbon + O_Cef_fr_charbon + O_Cef_ecs_charbon, meaning: 'all coal for the uses that the regulation counts, without plug loads' }
+  O_Cef_bois: { unit: kWh/m**2, eq: '2424, 2446, 2478', page: '1372, 1374, 1377', is: O_Cef_ch_bois + O_Cef_fr_bois + O_Cef_ecs_bois, meaning: 'all wood for the uses that the regulation counts, without plug loads' }
+  O_Cef_elec: { unit: kWh/m**2, eq: '2424, 2446, 2478', page: '1372, 1374, 1377', is: O_Cef_ch_elec + O_Cef_fr_elec + O_Cef_ecs_elec + O_Cef_ecl_elec + O_Cef_auxvent_elec + O_Cef_auxdist_elec + O_Cef_deplacement_elec, meaning: 'all electricity for the uses that the regulation counts, without plug loads' }
+  O_Cef_reseau: { unit: kWh/m**2, eq: '2424, 2446, 2478', page: '1372, 1374, 1377', is: O_Cef_ch_reseau + O_Cef_fr_reseau + O_Cef_ecs_reseau, meaning: 'all district network for the uses that the regulation counts, without plug loads' }
+  O_Cef: { unit: kWh/m**2, eq: '2425, 2456, 2487', page: '1372, 1375, 1377', is: O_Cef_gaz + O_Cef_fioul + O_Cef_charbon + O_Cef_bois + O_Cef_elec + O_Cef_reseau, meaning: 'final energy, all kinds together, without plug loads. For the year it is Cef' }
+
+outputs: [O_Cef_ch_gaz, O_Cef_ch_fioul, O_Cef_ch_charbon, O_Cef_ch_bois, O_Cef_ch_elec, O_Cef_ch_reseau, O_Cef_fr_gaz, O_Cef_fr_fioul, O_Cef_fr_charbon, O_Cef_fr_bois, O_Cef_fr_elec, O_Cef_fr_reseau, O_Cef_ecs_gaz, O_Cef_ecs_fioul, O_Cef_ecs_charbon, O_Cef_ecs_bois, O_Cef_ecs_elec, O_Cef_ecs_reseau, O_Cef_ecl_elec, O_Cef_auxvent_elec, O_Cef_auxdist_elec, O_Cef_deplacement_elec, O_Cef_mobilier_elec, O_Cef_ch, O_Cef_fr, O_Cef_ecs, O_Cef_ecl, O_Cef_auxvent, O_Cef_auxdist, O_Cef_deplacement, O_Cef_mobilier, O_Cef_gaz, O_Cef_fioul, O_Cef_charbon, O_Cef_bois, O_Cef_elec, O_Cef_reseau, O_Cef]
+
+readings:
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit are the energies that are added?
+    where: Eqs. 2416, 2417, 2421, 2422, 2430 to 2432 and 2462 to 2464, pp. 1371 to 1376, against Table 332, pp. 1366 to 1370
+    options:
+      as-printed:
+        says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
+        with: { cep-of-a-building: { watt-hours-or-kilowatt-hours: as-printed } }
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: >
+      Broken units: Table 332 gives the hourly energies in Wh and the results in kWh per m², and the equations have no factor between them. The lump sum that is added to them (pp. 1384 and 1385) is in kWh per m² too.
+    in_2012: Page 1155 says that energies are in Wh/m² inside the calculation and are shown in kWh/m².
+    status: Settled by Table 332.
+  lump-sum-in-a-month:
+    kind: wording
+    question: Which results contain the lump sum for cooling of a building without cooling?
+    where: Pages 1384 and 1385, Eqs. 2494 to 2496
+    options:
+      as-printed:
+        says: None. The equations of this sheet do not have it.
+        effect: as-printed
+        with: { cep-of-a-building: { lump-sum-for-cooling: as-printed } }
+      year-only:
+        says: The results of the year, for cooling, for electricity and for electricity for cooling, once in each. Those of the months do not. Give 0 for a month.
+        sets:
+          O_Cef_fr_elec: "sum_over(amount, Q if poste == 'fr' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite + Cef_fr_elec_refroidissement"
+      spread-over-the-months:
+        says: Those of the months too, a part in each. The page gives no way to divide it.
+        effect: not-calculated
+    chosen: year-only
+    because: >
+      Page 1384 says that the lump sum is for a year, cannot be added to monthly values, and joins the sum of the months, for electricity and for cooling. Page 1385 names the three results and adds that both the energy imported and the energy used receive it. So twelve monthly results do not add up to the year in a building that has one.
+      It is added here to one cell, and reaches the row and the column through their sums, so that a total holds it once. See lump-sum-for-cooling in cep-of-a-building for the other way to read p. 1385.
+    in_2012: Nothing comparable was found.
+    status: Settled by pp. 1384 and 1385.
+  which-month:
+    kind: gap
+    question: Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+    where: Eqs. 2416 to 2420, 2430 to 2436 and 2462 to 2468, pp. 1371 to 1376, which only write that the hour is in the month
+    options:
+      calendar:
+        says: Those of the calendar, IMOIS of legal-time.
+      scenarios:
+        says: Those of the scenarios. Give the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+        effect: elsewhere
+        in: caller
+        with: { monthly-needs-of-a-group: { which-month: scenarios } }
+    chosen: calendar
+    because: >
+      Page 1366 speaks of the months of the year and does not say more. The sheet with the outputs for Bbio uses the number of the month in Table 1 (p. 28) for its winter means (p. 1362). Neither says by which clock an hour at the edge of a month is placed. IMOIS follows UTC: see its reading clock-of-the-month.
+      Against it, p. 56 calls the months of the scenarios the months of the year too, and p. 81 uses them in the sheet on seasons. The months of the scenarios end on other days: 31 January is in the second.
+    in_2012: Page 1155 lists monthly results and does not say it either.
+    status: No official answer known. It moves energy between months and changes nothing in the year.
+  unit-of-a-month:
+    kind: contradiction
+    question: Is a monthly result the energy of that month, or a rate per year?
+    where: Table 332, p. 1370, which gives the monthly result of a group in kWh/(m².an), against pp. 1368 and 1369
+    options:
+      of-one-month:
+        says: The energy of that month. Twelve of them add up to the year.
+      yearly-rate:
+        says: A rate per year, twelve times as high.
+        effect: not-calculated
+    chosen: of-one-month
+    because: Eq. 2423 adds the months to get the year. The table gives the same result in kWh/m², without a year, for a zone and a building.
+    in_2012: Page 1156 gives the monthly results of a group in kWh/m² per month.
+    status: Settled by Eq. 2423.
+  coal:
+    kind: contradiction
+    question: Is coal one of the columns?
+    where: The list of kinds of energy on p. 1366, against Table 338, p. 1389
+    options:
+      a-column:
+        says: Yes.
+      not-in-the-list:
+        says: No. Its energy is in no result.
+        with: { cep-of-a-building: { coal: not-in-the-list } }
+        sets:
+          O_Cef_ch_charbon: '0'
+          O_Cef_fr_charbon: '0'
+          O_Cef_ecs_charbon: '0'
+    chosen: a-column
+    because: >
+      Table 338 fills this sheet and has a column for coal, as Table 252 (p. 948) has for a generation, and Table 333 (p. 1371) has a factor for all fossil energy. Without the column a coal boiler would heat for nothing. Against it, neither the list on p. 1366 nor the descriptions in Table 332 name coal, and Table 251 (p. 948) has no factor for it. The reading coal of cep-of-a-building makes the same choice.
+    in_2012: Table 33, p. 223, has a column for coal.
+    status: No official answer known for 2020.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-in-the-list
+      against: 'The list of energies on page 1366 has no coal, and the descriptions on that page leave it out too.'
+  light-and-fans-of-a-zone:
+    kind: contradiction
+    question: Does the light of a zone contain that of shared halls and stairs?
+    where: The note on p. 1373, against Eq. 2510, p. 1391
+    options:
+      with:
+        says: Yes, beside the light of the groups and the car parks.
+      without:
+        says: No. The light of a zone is that of its groups and car parks, as the note says. Leave the shared parts out of the amounts.
+        effect: elsewhere
+        in: energy-use-of-a-zone-or-building
+    chosen: with
+    because: >
+      Eq. 2510 calculates the electricity for light of a zone and adds the shared halls and stairs, which Table 337 (p. 1386) also lists. The note only explains why a zone is more than its groups. In both, the light and the fans of car parks belong to the zone and not to a group.
+    in_2012: Nothing comparable was looked for.
+    status: Settled by Eq. 2510.
+  imported-or-used:
+    kind: wording
+    question: Is the column of a kind of energy, O_Cef_[énergie]_annuel, the energy imported or the energy used?
+    where: Eqs. 2424, 2446 and 2478, pp. 1372, 1374 and 1377, which give three results one name
+    options:
+      by-level:
+        says: For a group the energy used, for a zone and a building the energy imported. The two runs keep them apart.
+      always-used:
+        says: The energy used at every level.
+        effect: elsewhere
+        in: caller
+    chosen: by-level
+    because: >
+      Eq. 2424 adds results without imp, and Eqs. 2446 and 2478 add results with imp. Table 332 describes them so (pp. 1368 and 1370). So the electricity of the groups adds up to more than that of their zone if the building makes some itself, and to less if the zone has lifts, shared light or car parks.
+    status: Settled by the equations.
+
+  electricity-from-which-list:
+    kind: contradiction
+    question: Does the electricity for heating come from the table of energies Qcef or from the list of electricity Welec?
+    where: Eq. 2430 against Eqs. 2431 and 2432, p. 1373, and Eq. 2416, p. 1371
+    options:
+      the-list:
+        says: From the list, Welec-imp or Welec-cons.
+      the-table:
+        says: From the table Qcef. In a zone or a building this is what is used, not what is imported.
+        effect: elsewhere
+        in: caller
+      both:
+        says: From both, added up.
+        effect: elsewhere
+        in: caller
+    chosen: the-list
+    because: >
+      Both equations give a result with the name O_Cef_imp_[poste]_elec_mois, and electricity is one of the kinds in the table. The line above Eq. 2430 says that it is meant without electricity. With both, the electricity would count twice.
+      For a group Eq. 2416 adds the whole table, electricity too. The list holds the same number there (Eqs. 2501 to 2503, p. 1390, whose print would add it six times: see electricity-six-times in energy-use-of-a-zone-or-building).
+    status: Settled by p. 1373.
+
+domain:
+  - { require: SREF > 0, because: the results are per square metre }
+  - { require: Q >= 0, per: amount, because: 'nothing uses or imports a negative amount. What is exported is counted elsewhere (Eq. 2469, p. 1376)' }
+  - { require: energie == 'elec' or poste == 'ch' or poste == 'fr' or poste == 'ecs', per: amount, because: 'the other uses take electricity only (pp. 1372 and 1375)' }
+  - { require: niveau != 'group' or (poste != 'deplacement' and poste != 'mobilier'), per: amount, because: 'they are not defined for a group (p. 1371)' }
+  - { require: Cef_fr_elec_refroidissement >= 0, because: 'Eq. 2493 takes the larger of 0 and a difference' }
+
+properties:
+  - name: the rows and the columns add up to the same total
+    zero: O_Cef_ch + O_Cef_fr + O_Cef_ecs + O_Cef_ecl + O_Cef_auxvent + O_Cef_auxdist + O_Cef_deplacement - O_Cef
+  - name: every watt-hour is in one cell
+    zero: (O_Cef + O_Cef_mobilier - Cef_fr_elec_refroidissement) * SREF * Wh_per_kWh - sum_over(amount, Q)
+  - name: a row holds all energy of its use
+    zero: >
+      abs(O_Cef_ch * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'ch' else 0 * Q)) + abs(O_Cef_ecs * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'ecs' else 0 * Q))
+      + abs((O_Cef_fr - Cef_fr_elec_refroidissement) * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'fr' else 0 * Q)) + abs(O_Cef_ecl * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'ecl' else 0 * Q))
+      + abs(O_Cef_auxvent * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'auxvent' else 0 * Q)) + abs(O_Cef_auxdist * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'auxdist' else 0 * Q))
+      + abs(O_Cef_deplacement * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'deplacement' else 0 * Q)) + abs(O_Cef_mobilier * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'mobilier' else 0 * Q))
+  - name: a column of fuel holds all energy of its kind
+    zero: >
+      abs(O_Cef_gaz * SREF * Wh_per_kWh - sum_over(amount, Q if energie == 'gaz' else 0 * Q)) + abs(O_Cef_fioul * SREF * Wh_per_kWh - sum_over(amount, Q if energie == 'fioul' else 0 * Q))
+      + abs(O_Cef_charbon * SREF * Wh_per_kWh - sum_over(amount, Q if energie == 'charbon' else 0 * Q)) + abs(O_Cef_bois * SREF * Wh_per_kWh - sum_over(amount, Q if energie == 'bois' else 0 * Q))
+      + abs(O_Cef_reseau * SREF * Wh_per_kWh - sum_over(amount, Q if energie == 'reseau' else 0 * Q))
+  - name: plug loads are in no total
+    when: "sum_over(amount, 0 if poste == 'mobilier' else 1) == 0"
+    zero: O_Cef - Cef_fr_elec_refroidissement
+  - name: a group has no lifts and no plug loads
+    when: niveau == 'group'
+    zero: O_Cef_deplacement + O_Cef_mobilier
+  - name: twice the building with twice the energy has the same results per square metre
+    scale: { by: '2', of: [SREF, Q] }
+  - name: more energy never lowers a result
+    rises: { by: '700', of: [Q] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of a sum of up to a year of hours. Nothing is subtracted.

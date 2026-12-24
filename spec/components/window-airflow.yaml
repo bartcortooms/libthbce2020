@@ -14,6 +14,7 @@ summary: >
   Outdoor air that comes in through the windows of a group when people open them against the heat. A shutter in front of a window lets less
   air through. The flow then follows from the open area, the wind and the difference in temperature. Where air can cross from one side
   of the building to another, the directions that the windows face count too.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group, after window-opening, window-factors and the shutters. Give one entry for each window on the outdoors that can open. Page 255
   leaves out "portes d'accès ou de communication avec d'autres locaux" and does not say whether a glazed door to a garden is one of them.
@@ -77,7 +78,7 @@ inputs:
   q_m_aeration: { unit: kg/s, per: system, meaning: 'mass flow of outdoor air from airing the group by opening windows. Printed qm,aération^gr,s. An empty list if the group is not aired in this way' }
 
 state:
-  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value }
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: { is: theta_i_first, because: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value } }
 
 functions:
   in_group:
@@ -142,6 +143,7 @@ readings:
     options:
       as-eq-253:
         says: Those with a slope below 60°, in roofs.
+        effect: as-printed
       facades:
         says: Those with a slope of 60° or more, in façades.
         sets:
@@ -173,6 +175,7 @@ readings:
     options:
       as-printed:
         says: To none in the first way of grouping, whose groups run from −45° to 315°. The same holds for negative angles below −45°, and for all of them in the second way.
+        effect: as-printed
       by-direction:
         says: To the group of its real direction, so to the south in the first way. An angle and the same one plus 360° are equal.
         sets:
@@ -182,8 +185,9 @@ readings:
     because: >
       Page 269 groups the windows by ±45° around the four points of the compass, which leaves no gap. Table 41 counts the directions up to 270° for the east, so 330° is a usual
       value. As printed, turning a building would change the flow.
+      FAQ RE2020 086 of the ministry (last changed on 20 June 2024) says that a program needs the real direction: « on doit décrire l’orientation réelle des parois ». It does not give the bounds of the groups.
     in_2012: Eq. 421, p. 318, prints the same bounds.
-    status: No official answer known. Two editions agree on the bounds.
+    status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Two editions agree on the bounds.
   windows-in-one-group:
     kind: gap
     question: What is Sors if fewer than two groups have open windows?
@@ -191,6 +195,7 @@ readings:
     options:
       outside-the-method:
         says: It is not defined. Eq. 252 divides by 0, and the note under it assumes at least two groups. The hour then has no result, so this option is not calculated here.
+        effect: not-calculated
       no-wind:
         says: 0. The wind does not drive air through the group, and only the difference in temperature counts. This holds too for a group with open windows in the roof only, or with none.
         sets:
@@ -211,6 +216,11 @@ readings:
     in_2012: >
       With one group C_corr is 1 (Eq. 420, p. 317), and Eq. 422 (p. 318) is then the same as Eq. 418 (p. 316). Both add the effects of wind and temperature, where 2020 takes the larger.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-not-crossed
+      against: 'The box on p. 270 gives a single group a correction factor of 1. In the 2012 method that factor led to the flow of rooms that air cannot cross.'
   four-directions-or-open-ones:
     kind: wording
     question: Is the factor 1/4 fixed, or is it 1 over the number of groups with open windows?
@@ -247,6 +257,11 @@ readings:
       the table fits neither.
     in_2012: Eqs. 420 and 421, pp. 317–318, print the formula that the table describes.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: table-41
+      against: 'Table 41 (p. 258) describes this area as the square root of the sum of the products of the open areas, two by two, which is another formula.'
   tall-buildings-and-windy-sites:
     kind: gap
     question: Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
@@ -256,6 +271,7 @@ readings:
         says: 0.75 as well.
       another-value:
         says: Another one. The text gives none, so this option is not calculated here.
+        effect: not-calculated
     chosen: always-this-value
     because: The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259).
     in_2012: The method has no such coefficient.
@@ -269,8 +285,12 @@ readings:
         says: That of the house where it is smallest. If it is 4 m or less there, the general 1.5 m holds.
       whole-group:
         says: That between the lowest and the highest opening of all the houses together.
+        effect: elsewhere
+        in: caller
       one-group-each:
         says: None. Such houses must be separate groups.
+        effect: elsewhere
+        in: caller
     chosen: smallest
     because: >
       The exception holds only if the difference is above 4 m in each dwelling, and the text then speaks of "cette valeur" as if there were one. For tall rooms it names the smallest. The options
@@ -287,6 +307,8 @@ readings:
         says: Most of them.
       all:
         says: All of them.
+        effect: elsewhere
+        in: caller
     chosen: mostly
     because: >
       Table 41 defines the entry that decides, and says "majoritairement". Page 266 speaks of groups made up of tall rooms, which does not exclude a small room beside them. The options are a
@@ -302,11 +324,18 @@ readings:
         says: Of this hour, as window-opening has just calculated it.
       previous-hour:
         says: Of the previous hour. The caller then gives that value as Rouv_b.
+        effect: elsewhere
+        in: caller
     chosen: this-hour
     because: >
       Eq. 248 prints Rouv(h), and p. 265 calculates the flow once the opening of each window is known. Table 41 calls the same Rouv(h) an output of the previous step.
     in_2012: Table 44, p. 312, describes it as the opening at hour h.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: previous-hour
+      against: 'Table 41 (p. 258) describes the opening that enters this calculation as an output of the previous time step.'
   two-shares-of-a-window:
     kind: gap
     question: Which closing ratio counts if the shutter stands differently in the two shares of a window?
@@ -317,6 +346,7 @@ readings:
       each-share:
         says: >
           Each its own. Eqs. 239, 248 and 249 then run for each share, and the two open areas are added. This needs the two ratios and the shares, which are no inputs here, so it is not calculated.
+        effect: not-calculated
     chosen: average
     because: >
       Sheet 5.12 has one Rprot for each window (Table 39, p. 252), and Eq. 209 is where the text makes one ratio out of two. The choice matters because of the minimum in Eq. 248. With one share shut

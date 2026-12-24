@@ -1,9 +1,406 @@
 {
  "component": "heat-pump-part-load-data",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
+  {
+   "id": "reader-cooling-Y01a",
+   "why": "cooling only, status of Taux 0, continuous certified, emitter 3",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 7.4,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.013,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.35,
+    "Ccp": 1.12,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.013,
+    "W_aux_0": 96.2,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 0.35,
+    "Ccp_util": 1.12
+   }
+  },
+  {
+   "id": "reader-cooling-Y02a",
+   "why": "cooling only, everything justified, emitter 2",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 5.35,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "justified",
+    "Taux": 0.024,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "justified",
+    "LRcontmin": 0.28,
+    "Ccp": 1.08,
+    "Typo_emetteur": "2"
+   },
+   "expect": {
+    "Taux_util": 0.0264,
+    "W_aux_0": 141.24,
+    "D_eq": 0.5,
+    "D_fou0": 19,
+    "LRcontmin_util": 0.33,
+    "Ccp_util": 0.972
+   }
+  },
+  {
+   "id": "reader-cooling-Y03a",
+   "why": "cooling only, everything by default, emitter 4; entered values without effect",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 1.85,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "default",
+    "Taux": 0.017,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "default",
+    "LRcontmin": 0.22,
+    "Ccp": 1.3,
+    "Typo_emetteur": "4"
+   },
+   "expect": {
+    "Taux_util": 0.01,
+    "W_aux_0": 18.5,
+    "D_eq": 0.5,
+    "D_fou0": 2,
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1
+   }
+  },
+  {
+   "id": "reader-cooling-Y04a",
+   "why": "reversible, default Taux, emitter 1",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "yes",
+    "Pabs_pivot_usage": 8.2,
+    "Pabs_pivot_ch": 6.7,
+    "Statut_taux": "default",
+    "Taux": 0.03,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.45,
+    "Ccp": 0.96,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "Taux_util": 0.02,
+    "W_aux_0": 134,
+    "D_eq": 0.5,
+    "D_fou0": 32,
+    "LRcontmin_util": 0.45,
+    "Ccp_util": 0.96
+   }
+  },
+  {
+   "id": "reader-cooling-Y05",
+   "why": "reversible, justified Taux, heating pivot",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "yes",
+    "Pabs_pivot_usage": 3.3,
+    "Pabs_pivot_ch": 3.9,
+    "Statut_taux": "justified",
+    "Taux": 0.015,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "justified",
+    "LRcontmin": 0.31,
+    "Ccp": 1.2,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.0165,
+    "W_aux_0": 64.35,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 0.36,
+    "Ccp_util": 1.08
+   }
+  },
+  {
+   "id": "reader-cooling-Y06a",
+   "why": "on/off machine with a very high certified Taux",
+   "origin": "independent-reading",
+   "readings": {
+    "check-of-an-on-off-machine": "only-if-it-can-slow-down"
+   },
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 2.9,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.35,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "on-off",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.5,
+    "Ccp": 1.1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.35,
+    "W_aux_0": 1015,
+    "D_eq": 0.5,
+    "D_fou0": 6
+   }
+  },
+  {
+   "id": "reader-cooling-Y06b",
+   "why": "on/off machine with a very high certified Taux",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 2.9,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.35,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "on-off",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.5,
+    "Ccp": 1.1,
+    "Typo_emetteur": "3"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-cooling-Y07",
+   "why": "(1282) exactly equal: 0.4 x 0.3 = 1 x 0.12, accepted",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 4.1,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.12,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "default",
+    "LRcontmin": 0.35,
+    "Ccp": 1.12,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.12,
+    "W_aux_0": 492,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1
+   }
+  },
+  {
+   "id": "reader-cooling-Y08",
+   "why": "(1282) just exceeded",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 4.1,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.1201,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "default",
+    "LRcontmin": 0.35,
+    "Ccp": 1.12,
+    "Typo_emetteur": "3"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-cooling-Y09a",
+   "why": "(1282) passes with entered, fails with corrected values",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 4.1,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "justified",
+    "Taux": 0.11,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.4,
+    "Ccp": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-cooling-Y09b",
+   "why": "(1282) passes with entered, fails with corrected values",
+   "origin": "independent-reading",
+   "readings": {
+    "values-in-the-check": "as-entered"
+   },
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 4.1,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "justified",
+    "Taux": 0.11,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.4,
+    "Ccp": 1,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.121,
+    "W_aux_0": 496.1,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1
+   }
+  },
+  {
+   "id": "reader-cooling-Y10",
+   "why": "triple service, certified Taux, heating pivot",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "cooling",
+    "several_uses": "yes",
+    "Pabs_pivot_usage": 7.7,
+    "Pabs_pivot_ch": 9.3,
+    "Statut_taux": "certified",
+    "Taux": 0.018,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.3,
+    "Ccp": 1.15,
+    "Typo_emetteur": "1"
+   },
+   "expect": {
+    "Taux_util": 0.018,
+    "W_aux_0": 167.4,
+    "D_eq": 0.5,
+    "D_fou0": 32,
+    "LRcontmin_util": 0.3,
+    "Ccp_util": 1.15
+   }
+  },
+  {
+   "id": "reader-cooling-Y11a",
+   "why": "justified LRcontmin above 0.95",
+   "origin": "independent-reading",
+   "readings": {
+    "minimum-load-above-full-load": "as-calculated"
+   },
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 3.6,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.013,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "justified",
+    "LRcontmin": 0.97,
+    "Ccp": 1.02,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.013,
+    "W_aux_0": 46.8,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 1.02,
+    "Ccp_util": 0.918
+   }
+  },
+  {
+   "id": "reader-cooling-Y11b",
+   "why": "justified LRcontmin above 0.95",
+   "origin": "independent-reading",
+   "readings": {
+    "minimum-load-above-full-load": "at-most-1"
+   },
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 3.6,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.013,
+    "Statut_fonct_part": "declared",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "justified",
+    "LRcontmin": 0.97,
+    "Ccp": 1.02,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.013,
+    "W_aux_0": 46.8,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 1,
+    "Ccp_util": 0.918
+   }
+  },
+  {
+   "id": "reader-cooling-Y12a",
+   "why": "Statut_fonct_part = 0 with certified values",
+   "origin": "independent-reading",
+   "readings": {
+    "nothing-known-about-part-load": "as-a-continuous-default"
+   },
+   "given": {
+    "usage": "cooling",
+    "several_uses": "no",
+    "Pabs_pivot_usage": 3.6,
+    "Pabs_pivot_ch": 6.2,
+    "Statut_taux": "certified",
+    "Taux": 0.013,
+    "Statut_fonct_part": "default",
+    "Fonc_compr": "continuous",
+    "Statut_fonct_continu": "certified",
+    "LRcontmin": 0.27,
+    "Ccp": 1.17,
+    "Typo_emetteur": "3"
+   },
+   "expect": {
+    "Taux_util": 0.013,
+    "W_aux_0": 46.8,
+    "D_eq": 0.5,
+    "D_fou0": 6,
+    "LRcontmin_util": 0.27,
+    "Ccp_util": 1.17
+   }
+  },
   {
    "id": "reader-T01",
    "why": "on a point of the table, on/off (baseline)",

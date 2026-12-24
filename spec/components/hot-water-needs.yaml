@@ -15,6 +15,7 @@ summary: >
   water at 40 °C per week. Economical taps and showers reduce it, and a timetable spreads it over the hours of the week.
   From the floor area and the number of dwellings, this component returns the water drawn in one hour and the heat
   needed to warm it from the temperature of the cold water to 40 °C. Losses of pipes, tanks and heaters are not included.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. The weekly volumes do not change during the year, so they can be calculated once.
   An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group that one
@@ -110,6 +111,7 @@ readings:
           Eq. 1689 begins with N_max where Eq. 1685 begins with Nu. N_max then equals a formula of itself, and nothing
           gives Nu, which Eq. 1691 needs. Solved as an equation in one unknown, it gives no usable number: any
           value up to 1.75 for one dwelling, 0 or 6.125 for two, and only 0 from four on. It is not calculated here.
+        effect: not-calculated
     chosen: number-of-units
     because: >
       Pages 1053 and 1055 say that in both uses the number of units is the number of adult equivalents. As printed the
@@ -149,17 +151,17 @@ readings:
           No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the
           dwelling room. To calculate it, pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and
           sheet 9.7 may need the whole area.
+        effect: elsewhere
+        in: caller
     chosen: whole-group
     because: >
-      The equations and the table of names agree on the useful area of the group, and p. 1055 says that the areas of this
-      sheet are defined per emitter. Against it, p. 1055 also calls the calculation identical to that of the scenarios,
-      which leaves circulation out. Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no
-      equation uses. A group of flats of 60 m² with 10 % circulation has 3.8 % more adults this way.
-      In a house both options agree.
+      Equation 1682 (p. 1055) and Table 276 (p. 1050) take the useful area of the group, and p. 1045 insists that the areas served by the emitters of a group add up to that useful area. Page 1055 does call the calculation of the adults identical to that of the scenarios, but the same sentence makes an exception for the area and the number of dwellings, which are those of the emitter. So it does not carry over the habitable area of p. 60.
+      The two sheets need not agree. occupants-and-internal-gains counts the people whose heat warms the flats, by Eqs. 33 and 34, and this sheet a number that only sets the hot water. Each prints its own area. A group of flats of 60 m² with 10 % circulation has 3.8 % more adults this way. In a house both options agree.
+      Against it, Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no equation uses.
     in_2012: >
       The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the
       habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
-    status: No official answer known. Open for collective housing whose group contains circulation areas.
+    status: The equations of this sheet. No official answer known on why the two sheets differ. No effect unless the group contains circulation areas.
   dwelling-with-two-systems:
     kind: gap
     question: How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
@@ -173,6 +175,8 @@ readings:
         says: >
           Divide the dwelling over its emitters in proportion to the area, for example 0.5 and 0.5. The adults and the
           water are then those of the whole house. Pass these numbers as Nb_lgt_e.
+        effect: elsewhere
+        in: caller
     chosen: count-it-for-each
     because: >
       Table 276 asks for the number of dwellings that the emitter serves, and gives 1 as its lowest value, so 0.5 is not allowed there.
@@ -181,6 +185,11 @@ readings:
       the lowest value.
     in_2012: Pages 942 and 937 give the same description and the same minimum, and no example.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: count-it-once
+      against: 'Counted for each system, a house of 100 m² with two equal systems needs 39 % more hot water, although the same people live there. The table on p. 1043 allows a number of dwellings below 1.'
   factors-or-indicators:
     kind: contradiction
     question: Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?
@@ -192,6 +201,8 @@ readings:
         says: >
           0 or 1, as p. 53 prints for both, and × is the logical AND of Table 6. The whole weekly volume would then be drawn in every hour in which hot water is used.
           Only the inputs change, not the formula.
+        effect: elsewhere
+        in: caller
     chosen: real-factors
     because: >
       Page 62 says that their product gives each time step a percentage of the weekly needs. The workbook has
@@ -208,6 +219,8 @@ readings:
         says: No. Table 276 lists I_occ_zone among the inputs, and no formula of the sheet uses it.
       applied:
         says: Yes. Multiply ah by the indicator. To calculate it, pass 0 as p_s_ECS in an hour without occupants.
+        effect: elsewhere
+        in: caller
     chosen: not-applied
     because: >
       Every formula is printed without it. Page 1057 says that the timetable ah already agrees with the occupancy scenario.
@@ -223,6 +236,8 @@ readings:
         says: Use the values of the workbook as they are.
       scaled:
         says: Divide each value by the total of its week before passing it as p_s_ECS.
+        effect: elsewhere
+        in: caller
     chosen: as-given
     because: >
       The text calls them a percentage of the weekly needs that spreads the weekly volume, so one expects a total of 1.
@@ -242,6 +257,8 @@ readings:
         says: Yes. Pass Teau, which is the value of the weather file less 0.5, 2.5 or 4.5 K depending on the altitude (pp. 31–32).
       as-in-the-file:
         says: No. Pass Teau0, the value at sea level.
+        effect: elsewhere
+        in: caller
     chosen: corrected
     because: >
       The weather sheet delivers Teau and keeps Teau0 as its own input (pp. 28–29). It calls Teau the supply temperature

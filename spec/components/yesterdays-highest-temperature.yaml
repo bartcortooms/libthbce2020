@@ -13,6 +13,7 @@ source:
 summary: >
   People close their shutters further on the day after a hot one. This component keeps the highest operative temperature of the
   day so far and hands it over at the end of the day.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per group, before shutter-closing, which takes Topj_1_max. Pass both results to the next hour. The value handed over holds for the
   24 hours of the new day.
@@ -22,9 +23,9 @@ inputs:
   IHJ: { unit: h, from: legal-time, meaning: 'hour of that day, 1 to 24. The day number goes up in hour 1' }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1), which is theta_op_end of group-heat-balance', initial: 'Not stated in this sheet. See the reading first-hour' }
-  Topjmax_previous: { unit: degC, from: yesterdays-highest-temperature.Topjmax, meaning: Topjmax of the previous hour, initial: 'Not stated. See the reading first-hour' }
-  Topj_1_max_previous: { unit: degC, from: yesterdays-highest-temperature.Topj_1_max, meaning: Topj_1_max of the previous hour, initial: 'Not used on day 1. Give any finite number' }
+  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  Topjmax_previous: { unit: degC, from: yesterdays-highest-temperature.Topjmax, meaning: Topjmax of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Topj_1_max_previous: { unit: degC, from: yesterdays-highest-temperature.Topj_1_max, meaning: Topj_1_max of the previous hour, initial: { is: 0, because: Not used on day 1. Give any finite number } }
 
 constants:
   first_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: number of the first hour of a day }
@@ -91,6 +92,8 @@ readings:
         says: At midnight UTC.
       legal:
         says: At midnight legal time, one or two hours earlier. The caller then gives j_leg as j and h_jour as IHJ. The formulas stay the same. The last hour then falls on day 366, which the domain must allow.
+        effect: elsewhere
+        in: caller
     chosen: utc
     because: >
       Table 1 (p. 28) gives the number of the day, 1 to 365, and starts and ends the time steps in UTC. Page 29 gives the hour of the day in UTC. In legal time the last hour of the year falls on day 366.
@@ -107,6 +110,8 @@ readings:
         says: Topjmax_previous is 0 °C, as at the start of every other day, and theta_op_1 is the temperature with which the group starts.
       only-the-year:
         says: The same, but theta_op_1 is 0 °C, so that the start does not count as a temperature of day 1.
+        effect: elsewhere
+        in: caller
     chosen: start-again-at-zero
     because: >
       The note gives a value for the day before only. Page 187 sets the running maximum to 0 at every change of day. The two options differ on day 2 at most, and only if the group

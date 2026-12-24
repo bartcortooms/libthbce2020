@@ -10,7 +10,7 @@ def draw(rng):
     air = water[0] if rng.random() < 0.1 else pick(rng, -5, 30)
     return {
         'V_tot': rng.choice([pick(rng, 10, 74, 0), '75', pick(rng, 76, 500, 0)]), 'Statut_UA': rng.choice(['certified', 'justified', 'default']),
-        'UA_S': pick(rng, 0.5, 4, 2), 'position': rng.choice(['horizontal', 'vertical']), 'theta_amb': air,
+        'UA_S': pick(rng, 0.5, 4, 2), 'position': rng.choice(['horizontal', 'vertical', 'other-tank']), 'theta_amb': air,
         **dict(zip(ZONES, water)),
     }
 
@@ -32,6 +32,8 @@ NAMED = {
     'default-of-27-litres': {**DEFAULT, 'V_tot': '27'},
     'default-horizontal': {**DEFAULT, 'position': 'horizontal'},
     'default-horizontal-below-75-litres': {**DEFAULT, 'position': 'horizontal', 'V_tot': '50'},
+    'default-of-a-buffer-of-100-litres': {**DEFAULT, 'position': 'other-tank', 'V_tot': '100'},
+    'default-of-a-buffer-of-50-litres': {**DEFAULT, 'position': 'other-tank', 'V_tot': '50'},
     'default-ignores-the-entered-value': {**DEFAULT, 'UA_S': '3'},
     'first-hour-of-the-year': {**ORDINARY, **FIRST},
     'default-tank-45-K-warmer-than-the-air': {**DEFAULT, **FIRST, 'theta_amb': '5'},

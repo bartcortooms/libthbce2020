@@ -1,0 +1,176 @@
+id: yearly-energy-of-a-generation
+title: Final and primary energy of a boiler room by use and by kind of energy
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.29.3.1.1, 8.29.3.3 to 8.29.3.5 and 8.29.3.9, Table 251, Eqs. 1494 to 1514 and 1529 to 1568
+  sheet: 8.29 C_GEN_Calculs génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  This component adds up what a heater, a whole boiler room, or the part of one group in it uses in a month or a year. It gives the totals by use (heating, cooling, hot water) and by kind of energy.
+  It also gives primary energy, in which one kWh of electricity counts for 2.3 and one of any other energy for 1. These are results to show. Cep is calculated elsewhere.
+how_often: { is: year-end, because: Ours. It adds up the hours of the year. For a month it can run at its end }
+how_to_use: >
+  The sheet prints the same rule for four things: a heater, a heat pump and one group, a generation (heaters that work together, p. 653), and a generation and one group. Run it once for each that you want to show, with the hourly energies of that thing. For a month give the hours of that month: the year is the sum of its months.
+  The text asks for less than this component gives: by kind of energy only for the year, and for a heat pump and one group only primary energy of the year.
+  The primary energy here is not Cep. It is not divided by a floor area, it has no light, fans and pumps, and electricity that the building makes itself is not taken off. Cep comes from cep-of-a-building.
+  The results are in Wh. Table 250 (pp. 946 and 947) writes Whep for some primary energies, which is the same unit.
+  Left out: the electricity of a cogeneration unit (Eqs. 1515 to 1519), and solar loops (Eq. 1520). The heat delivered, the yearly efficiency and the auxiliaries of a heater (Eqs. 1521 and 1525 to 1528) are in yearly-efficiency-of-a-heater, and the hours at each load (Eqs. 1522 to 1524) in hours-at-each-load.
+
+indexes:
+  amount: { meaning: 'the energy of one hour, or a subtotal, for one use and of one kind. Several may have the same use and kind: they add up. Without any, all results are 0' }
+
+constants:
+  CoefEP_gaz: { unit: '1', value: '1', table: '251', page: 948, meaning: 'primary energy for 1 kWh of gas, number 10' }
+  CoefEP_fioul: { unit: '1', value: '1', table: '251', page: 948, meaning: 'the same for fuel oil, number 20' }
+  CoefEP_charbon: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for coal, number 30. Table 251 has no line for it, and this is the value for fossil energy. See the reading factor-of-coal' }
+  CoefEP_bois: { unit: '1', value: '1', table: '251', page: 948, meaning: 'the same for wood, number 40' }
+  CoefEP_elec: { unit: '1', value: '2.3', table: '251', page: 948, meaning: 'the same for electricity, number 50' }
+  CoefEP_reseau: { unit: '1', value: '1', table: '251', page: 948, meaning: 'the same for district heating and cooling networks, number 60' }
+
+inputs:
+  poste: { unit: choice, per: amount, one_of: [ch, fr, ecs], meaning: 'what the energy is for: heating, cooling or hot water. Lines 1, 2 and 3 of Table 252 (p. 948)' }
+  energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy: gas, fuel oil, coal, wood, electricity or district network. Columns 10 to 60 of the table' }
+  Q_cef: { unit: Wh, per: amount, meaning: 'final energy used, printed Qcef(poste;énergie). For one generation and one group it is Q_cef_gen_gr of energy-of-a-generation-by-group, from all its runs: ch, fr and ecs are heating, cooling and hot-water there. For a whole generation it is Q_cef_gen of the same component, and for one heater its own results' }
+  RatENR_rdch: { unit: '1', meaning: 'renewable and recovered share of the energy of the district heating network, from 0 to 1, as in cep-of-a-building. Used only by one option of the reading which-column. Otherwise pass 0' }
+
+equations:
+  CoefEP_reseau_ch: { unit: '1', basis: 'Table 251, p. 948', is: CoefEP_reseau, meaning: 'primary energy for 1 kWh from a district heating network. See the reading which-column' }
+  Coef_ep:
+    unit: '1'
+    per: amount
+    basis: 'Table 251, p. 948, and Table 333, p. 1371, for coal'
+    is: >
+      CoefEP_gaz if energie == 'gaz' else (CoefEP_fioul if energie == 'fioul' else (CoefEP_charbon if energie == 'charbon' else (CoefEP_bois if energie == 'bois'
+      else (CoefEP_elec if energie == 'elec' else (CoefEP_reseau if poste == 'fr' else CoefEP_reseau_ch)))))
+    meaning: primary energy for 1 kWh of this amount
+  C_ef_ch: { unit: Wh, eq: '1494 to 1500', page: '951, 952', is: "sum_over(amount, Q_cef if poste == 'ch' else 0 * Q_cef)", meaning: 'final energy for heating' }
+  C_ep_ch: { unit: Wh, eq: '1494 to 1500', page: '951, 952', is: "sum_over(amount, Q_cef * Coef_ep if poste == 'ch' else 0 * Q_cef)", meaning: 'primary energy for heating' }
+  C_ef_fr: { unit: Wh, eq: '1501 to 1507', page: '952, 953', is: "sum_over(amount, Q_cef if poste == 'fr' else 0 * Q_cef)", meaning: 'final energy for cooling' }
+  C_ep_fr: { unit: Wh, eq: '1501 to 1507', page: '952, 953', is: "sum_over(amount, Q_cef * Coef_ep if poste == 'fr' else 0 * Q_cef)", meaning: 'primary energy for cooling' }
+  C_ef_ecs: { unit: Wh, eq: '1508 to 1514', page: '953, 954', is: "sum_over(amount, Q_cef if poste == 'ecs' else 0 * Q_cef)", meaning: 'final energy for hot water' }
+  C_ep_ecs: { unit: Wh, eq: '1508 to 1514', page: '953, 954', is: "sum_over(amount, Q_cef * Coef_ep if poste == 'ecs' else 0 * Q_cef)", meaning: 'primary energy for hot water. See the reading name-of-the-hot-water-cell' }
+  C_ef_gaz: { unit: Wh, eq: '1529, 1541, 1553', page: '960, 961', is: "sum_over(amount, Q_cef if energie == 'gaz' else 0 * Q_cef)", meaning: 'final energy as gas' }
+  C_ep_gaz: { unit: Wh, eq: '1535, 1547, 1559', page: '960, 961', is: CoefEP_gaz * C_ef_gaz, meaning: 'primary energy as gas' }
+  C_ef_fod: { unit: Wh, eq: '1530, 1542, 1554', page: '960, 961', is: "sum_over(amount, Q_cef if energie == 'fioul' else 0 * Q_cef)", meaning: 'final energy as fuel oil' }
+  C_ep_fod: { unit: Wh, eq: '1536, 1548, 1560', page: '960, 961', is: CoefEP_fioul * C_ef_fod, meaning: 'primary energy as fuel oil' }
+  C_ef_cha: { unit: Wh, eq: '1531, 1543, 1555', page: '960, 961', is: "sum_over(amount, Q_cef if energie == 'charbon' else 0 * Q_cef)", meaning: 'final energy as coal' }
+  C_ep_cha: { unit: Wh, eq: '1537, 1549, 1561', page: '960, 961', is: CoefEP_charbon * C_ef_cha, meaning: 'primary energy as coal' }
+  C_ef_boi: { unit: Wh, eq: '1532, 1544, 1556', page: '960, 961', is: "sum_over(amount, Q_cef if energie == 'bois' else 0 * Q_cef)", meaning: 'final energy as wood' }
+  C_ep_boi: { unit: Wh, eq: '1538, 1550, 1562', page: '960, 961', is: CoefEP_bois * C_ef_boi, meaning: 'primary energy as wood' }
+  C_ef_ele: { unit: Wh, eq: '1533, 1545, 1557', page: '960, 961', is: "sum_over(amount, Q_cef if energie == 'elec' else 0 * Q_cef)", meaning: 'final energy as electricity' }
+  C_ep_ele: { unit: Wh, eq: '1539, 1551, 1563', page: '960, 961, 962', is: CoefEP_elec * C_ef_ele, meaning: 'primary energy as electricity' }
+  C_ef_rdc: { unit: Wh, eq: '1534, 1546, 1558', page: '960, 961', is: "sum_over(amount, Q_cef if energie == 'reseau' else 0 * Q_cef)", meaning: 'final energy as heat and cold from district networks' }
+  C_ef_rdch: { unit: Wh, eq: '1565', page: 962, is: "sum_over(amount, Q_cef if energie == 'reseau' and (poste == 'ch' or poste == 'ecs') else 0 * Q_cef)", meaning: 'final energy from a district heating network' }
+  C_ef_rdfr: { unit: Wh, eq: '1566', page: 962, is: "sum_over(amount, Q_cef if energie == 'reseau' and poste == 'fr' else 0 * Q_cef)", meaning: 'final energy from a district cooling network' }
+  C_ep_rdch: { unit: Wh, eq: '1567', page: 962, is: CoefEP_reseau_ch * C_ef_rdch, meaning: 'primary energy from a district heating network' }
+  C_ep_rdfr: { unit: Wh, eq: '1568', page: 962, is: CoefEP_reseau * C_ef_rdfr, meaning: 'primary energy from a district cooling network' }
+  C_ep_rdc: { unit: Wh, eq: '1540, 1552, 1564', page: '960, 961, 962', is: C_ep_rdch + C_ep_rdfr, meaning: 'primary energy as heat and cold from district networks. The page multiplies C_ef_rdc by the factor 60, which is one for both, so the result is the same. Written as a sum for the reading which-column' }
+
+outputs: [C_ef_ch, C_ep_ch, C_ef_fr, C_ep_fr, C_ef_ecs, C_ep_ecs, C_ef_gaz, C_ep_gaz, C_ef_fod, C_ep_fod, C_ef_cha, C_ep_cha, C_ef_boi, C_ep_boi, C_ef_ele, C_ep_ele, C_ef_rdc, C_ep_rdc, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr]
+
+readings:
+  factor-of-coal:
+    kind: gap
+    question: With which factor does coal count as primary energy?
+    where: Table 251, p. 948, which has no line 30, against Table 252, p. 948, and Eqs. 1537, 1549 and 1561, pp. 960 and 961
+    options:
+      as-fossil-energy:
+        says: With 1, the factor of fossil energy.
+      no-factor:
+        says: It has none. Primary energy cannot be calculated for a coal boiler.
+        effect: not-calculated
+    chosen: as-fossil-energy
+    because: >
+      The three equations use a factor for number 30, and Table 252 has a column for coal, so a value is needed. Table 333 (p. 1371) gives 1 to fossil energy. Against it, that table does not name coal, and Table 111 (p. 666) has no kind of coal boiler.
+      The reading coal of cep-of-a-building makes the same choice.
+    in_2012: Table 198, p. 895, has a line for coal, with 1.
+    status: No official answer known for 2020.
+  which-column:
+    kind: contradiction
+    question: Which of the two columns of Table 251 holds?
+    where: Table 251, p. 948, whose columns have the same heading, with Eqs. 1494 to 1514 and 1535 to 1568
+    options:
+      first:
+        says: The first. Energy from a district heating network counts for 1.
+      second:
+        says: The second. Its renewable part does not count.
+        sets:
+          CoefEP_reseau_ch: 1 - RatENR_rdch
+      second-for-the-uses:
+        says: The second in the equations by use, which print no index for the column, and the first in the equations by kind of energy. The two totals then differ.
+        sets:
+          Coef_ep: >
+            CoefEP_gaz if energie == 'gaz' else (CoefEP_fioul if energie == 'fioul' else (CoefEP_charbon if energie == 'charbon' else (CoefEP_bois if energie == 'bois'
+            else (CoefEP_elec if energie == 'elec' else (CoefEP_reseau if poste == 'fr' else 1 - RatENR_rdch)))))
+    chosen: first
+    because: >
+      Eqs. 1535 to 1568 print the index 1 after the number of the energy, and nothing in the sheet has an index 2. The columns differ only for district heating. There the second has the entry that Table 333 (p. 1371) gives for primary energy that is not renewable, and this sheet calculates total primary energy.
+      It is not the whole column for that either: it counts wood for 1, and Table 333 gives 0. Against the first, both columns carry the index 1, and the equations by use print no index.
+    in_2012: The table has one column, with 1 for networks (Table 198, p. 895).
+    status: No official answer known. These results do not enter Cep.
+  hours-from-zero:
+    kind: error
+    question: Do the sums over the year have 8760 or 8761 hours?
+    where: Eqs. 1529 to 1534, 1541 to 1546, 1553 to 1558, 1565 and 1566, pp. 960 to 962, against Eqs. 1496, 1503 and 1510, pp. 951, 952 and 954
+    options:
+      as-the-year-has:
+        says: 8760. Give each hour once.
+      as-printed:
+        says: 8761, from h = 0 to 8760. Give also an hour before the first one.
+        effect: elsewhere
+        in: caller
+    chosen: as-the-year-has
+    because: >
+      The sums by use run from 1 to 8760. With one hour more, the kinds of energy would not add up to the uses, although both add up the same table. The input decides, so no formula changes.
+    in_2012: The same sums from 0 (Eqs. 1365 to 1370, p. 907) and from 1 (Eq. 1332, p. 897).
+    status: Shown from the other equations of the sheet.
+  name-of-the-hot-water-cell:
+    kind: wording
+    question: Eqs. 1511 and 1513 print Qcef_ch(3;en) in the primary energy for hot water. Is it another quantity?
+    where: Eqs. 1511 and 1513, p. 954
+    options:
+      the-same:
+        says: No. It is the energy for hot water, line 3 of the table.
+      another:
+        says: Yes. It is the energy for heating, as the letters ch say.
+        sets:
+          C_ep_ecs: "sum_over(amount, Q_cef * Coef_ep if poste == 'ch' else 0 * Q_cef)"
+    chosen: the-same
+    because: The number 3 is hot water (Table 252, p. 948). Eq. 1508 prints Qcef(3;en) in the same place, and so do the first lines of Eqs. 1511 and 1513. No table has a Qcef_ch. With the energy for heating the uses would not add up to the kinds of energy.
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_cef >= 0, per: amount, because: a heater does not use a negative amount of energy }
+  - { require: RatENR_rdch >= 0 and RatENR_rdch <= 1, because: 'it is a share, from 0 to 1 (Table 332, p. 1367)' }
+
+properties:
+  - name: the uses add up to all energy
+    zero: 'C_ef_ch + C_ef_fr + C_ef_ecs - sum_over(amount, Q_cef)'
+  - name: the kinds of energy add up to all energy
+    zero: 'C_ef_gaz + C_ef_fod + C_ef_cha + C_ef_boi + C_ef_ele + C_ef_rdc - sum_over(amount, Q_cef)'
+  - name: uses and kinds give the same primary energy
+    zero: C_ep_ch + C_ep_fr + C_ep_ecs - C_ep_gaz - C_ep_fod - C_ep_cha - C_ep_boi - C_ep_ele - C_ep_rdc
+  - name: only electricity counts for more than itself, by 1.3 per kWh
+    zero: 'C_ep_ch + C_ep_fr + C_ep_ecs - sum_over(amount, Q_cef) - 1.3 * C_ef_ele'
+  - name: networks bring heat or cold
+    zero: abs(C_ef_rdc - C_ef_rdch - C_ef_rdfr) + abs(C_ep_rdc - C_ep_rdch - C_ep_rdfr)
+  - name: without electricity primary energy is final energy
+    when: "sum_over(amount, 1 if energie == 'elec' else 0) == 0"
+    zero: abs(C_ep_ch - C_ef_ch) + abs(C_ep_fr - C_ef_fr) + abs(C_ep_ecs - C_ef_ecs)
+  - name: with only electricity every use counts for 2.3 times itself
+    when: "sum_over(amount, 0 if energie == 'elec' else 1) == 0"
+    zero: abs(C_ep_ch - 2.3 * C_ef_ch) + abs(C_ep_fr - 2.3 * C_ef_fr) + abs(C_ep_ecs - 2.3 * C_ef_ecs)
+  - name: a cooling network serves cooling, and a heating network the rest
+    true: C_ef_rdfr <= C_ef_fr and C_ef_rdch <= C_ef_ch + C_ef_ecs
+  - name: twice the energy is twice every result
+    scale: { by: '2', of: [Q_cef], grows: [C_ef_ch, C_ep_ch, C_ef_fr, C_ep_fr, C_ef_ecs, C_ep_ecs, C_ef_gaz, C_ep_gaz, C_ef_fod, C_ep_fod, C_ef_cha, C_ep_cha, C_ef_boi, C_ep_boi, C_ef_ele, C_ep_ele, C_ef_rdc, C_ep_rdc, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

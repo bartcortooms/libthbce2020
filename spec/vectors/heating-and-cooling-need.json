@@ -1,6 +1,6 @@
 {
  "component": "heating-and-cooling-need",
- "version": "0.3.0",
+ "version": "0.3.2",
  "absolute": 1e-08,
  "relative": true,
  "cases": [
@@ -94,7 +94,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 1266.55251141553,
@@ -207,7 +209,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 14.4748858447489,
@@ -323,7 +327,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 1266.55251141553,
@@ -439,7 +445,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 1266.55251141553,
@@ -552,7 +560,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 1266.55251141553,
@@ -665,7 +675,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 1219.37751004016,
@@ -778,7 +790,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 1206.62100456621,
@@ -891,7 +905,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1004,7 +1020,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1117,7 +1135,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1230,7 +1250,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1346,7 +1368,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1459,7 +1483,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1572,7 +1598,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1685,7 +1713,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1798,7 +1828,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -1911,7 +1943,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -2024,7 +2058,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -2137,7 +2173,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -2250,7 +2288,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -2363,7 +2403,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 63.9269406392694,
@@ -2476,7 +2518,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -2589,7 +2633,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 18.655737704918,
@@ -2702,7 +2748,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 46.6393442622951,
@@ -2818,7 +2866,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 2250348.36065574,
@@ -2931,7 +2981,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 46.6393442622951,
@@ -3047,7 +3099,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -3160,7 +3214,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 28444.0573770492,
@@ -3273,7 +3329,9 @@
      "other",
      "other",
      "other"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch": 0,
@@ -3364,7 +3422,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch_em": [
@@ -3458,7 +3518,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch_em": [
@@ -3549,7 +3611,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_fr_em": [
@@ -3643,7 +3707,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_fr_em": [
@@ -3734,7 +3800,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_fr_em": [
@@ -3825,7 +3893,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch_em": [
@@ -3905,7 +3975,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_fr_em": [
@@ -3980,7 +4052,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch_em": [
@@ -4054,7 +4128,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_fr_em": [
@@ -4128,7 +4204,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch_em": [
@@ -4202,7 +4280,9 @@
     "temperature_kind": [
      "other",
      "operative"
-    ]
+    ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19
    },
    "expect": {
     "Q_sys_ch_em": [
@@ -4211,6 +4291,414 @@
     ],
     "Q_sys_ch": 1609.83981693364,
     "Q_sys_ch_brut": 1500
+   }
+  },
+  {
+   "id": "start-warm-enough",
+   "origin": "evaluator",
+   "why": "the hour starts at (19.4 + 19) / 2 = 19.2 °C, above 19, so nothing is asked although the mean without power is 18 °C",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 19.4,
+    "theta_rm_fin": 19,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 18,
+    "theta_rm_moy_0_0": 18,
+    "theta_0_0": [
+     18,
+     18,
+     18
+    ],
+    "theta_i_moy_10_0": 19,
+    "theta_rm_moy_10_0": 19,
+    "theta_10_0": [
+     19,
+     19,
+     19
+    ],
+    "theta_i_moy_0_10": 19,
+    "theta_rm_moy_0_10": 19,
+    "theta_0_10": [
+     19,
+     19,
+     19
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_ch_brut": 0,
+    "Q_sys_fr": 0,
+    "phi_sys_conv": 0,
+    "theta": [
+     18,
+     18,
+     18
+    ],
+    "id_bch": 0
+   }
+  },
+  {
+   "id": "start-too-cold",
+   "origin": "evaluator",
+   "why": "the hour starts at 18.8 °C. The mean without power is 18 °C, and 1000 W warm it by 1 K, so 1000 W bring it to 19 °C",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 18.8,
+    "theta_rm_fin": 18.8,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 18,
+    "theta_rm_moy_0_0": 18,
+    "theta_0_0": [
+     18,
+     18,
+     18
+    ],
+    "theta_i_moy_10_0": 19,
+    "theta_rm_moy_10_0": 19,
+    "theta_10_0": [
+     19,
+     19,
+     19
+    ],
+    "theta_i_moy_0_10": 19,
+    "theta_rm_moy_0_10": 19,
+    "theta_0_10": [
+     19,
+     19,
+     19
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 1000,
+    "Q_sys_ch_brut": 1000,
+    "Q_sys_fr": 0,
+    "phi_sys_conv": 500,
+    "phi_sys_rad": 500,
+    "theta": [
+     19,
+     19,
+     19
+    ],
+    "id_bch": 1
+   }
+  },
+  {
+   "id": "start-too-cold-but-warming-by-itself",
+   "origin": "evaluator",
+   "why": "the hour starts at 18.8 °C, but its mean without power is 20 °C. No heat is needed, and none is taken away",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 18.8,
+    "theta_rm_fin": 18.8,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 20,
+    "theta_rm_moy_0_0": 20,
+    "theta_0_0": [
+     20,
+     20,
+     20
+    ],
+    "theta_i_moy_10_0": 21,
+    "theta_rm_moy_10_0": 21,
+    "theta_10_0": [
+     21,
+     21,
+     21
+    ],
+    "theta_i_moy_0_10": 21,
+    "theta_rm_moy_0_10": 21,
+    "theta_0_10": [
+     21,
+     21,
+     21
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "phi_sys_conv": 0,
+    "theta": [
+     20,
+     20,
+     20
+    ],
+    "id_bch": 0,
+    "id_bfr": 0
+   }
+  },
+  {
+   "id": "start-too-warm",
+   "origin": "evaluator",
+   "why": "the hour starts at 26.5 °C. The mean without power is 28 °C: 2 K too warm, so −2000 W",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 26.4,
+    "theta_rm_fin": 26.6,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 28,
+    "theta_rm_moy_0_0": 28,
+    "theta_0_0": [
+     28,
+     28,
+     28
+    ],
+    "theta_i_moy_10_0": 29,
+    "theta_rm_moy_10_0": 29,
+    "theta_10_0": [
+     29,
+     29,
+     29
+    ],
+    "theta_i_moy_0_10": 29,
+    "theta_rm_moy_0_10": 29,
+    "theta_0_10": [
+     29,
+     29,
+     29
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2000,
+    "Q_sys_fr_brut": -2000,
+    "phi_sys_conv": -1000,
+    "theta": [
+     26,
+     26,
+     26
+    ],
+    "id_bfr": 1
+   }
+  },
+  {
+   "id": "start-not-yet-too-warm",
+   "origin": "evaluator",
+   "why": "the hour starts at 25.9 °C, so nothing is cooled although its mean is 28 °C",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 25.9,
+    "theta_rm_fin": 25.9,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 28,
+    "theta_rm_moy_0_0": 28,
+    "theta_0_0": [
+     28,
+     28,
+     28
+    ],
+    "theta_i_moy_10_0": 29,
+    "theta_rm_moy_10_0": 29,
+    "theta_10_0": [
+     29,
+     29,
+     29
+    ],
+    "theta_i_moy_0_10": 29,
+    "theta_rm_moy_0_10": 29,
+    "theta_0_10": [
+     29,
+     29,
+     29
+    ]
+   },
+   "expect": {
+    "Q_sys_fr": 0,
+    "theta": [
+     28,
+     28,
+     28
+    ],
+    "id_bfr": 0
    }
   },
   {
@@ -4249,6 +4737,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -4358,6 +4848,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -4467,6 +4959,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -4576,6 +5070,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -4685,6 +5181,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -4794,6 +5292,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -4903,6 +5403,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5012,6 +5514,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5121,6 +5625,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5230,6 +5736,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5339,6 +5847,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5448,6 +5958,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5557,6 +6069,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5666,6 +6180,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other"
@@ -5770,6 +6286,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -5879,6 +6397,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [],
     "theta_i_moy_0_0": 16,
     "theta_rm_moy_0_0": 16.4,
@@ -5973,6 +6493,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6089,6 +6611,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6205,6 +6729,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6321,6 +6847,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6437,6 +6965,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6553,6 +7083,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6669,6 +7201,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6785,6 +7319,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -6901,6 +7437,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7017,6 +7555,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7133,6 +7673,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7249,6 +7791,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7365,6 +7909,8 @@
      0.2,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7481,6 +8027,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7551,6 +8099,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7606,6 +8156,8 @@
     "Rat_eff_ch": [],
     "Rat_eff_fr": [],
     "P_per": [],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7676,6 +8228,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7777,6 +8331,8 @@
     "Rat_eff_ch": [],
     "Rat_eff_fr": [],
     "P_per": [],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -7887,6 +8443,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8003,6 +8561,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8119,6 +8679,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8235,6 +8797,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8351,6 +8915,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8467,6 +9033,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8583,6 +9151,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8699,6 +9269,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8815,6 +9387,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -8931,6 +9505,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9047,6 +9623,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9158,6 +9736,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9223,6 +9803,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9288,6 +9870,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9353,6 +9937,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9418,6 +10004,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9483,6 +10071,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9548,6 +10138,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9618,6 +10210,8 @@
      1,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9688,6 +10282,8 @@
      -0.1,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9758,6 +10354,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9828,6 +10426,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9898,6 +10498,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -9968,6 +10570,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10038,6 +10642,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10108,6 +10714,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10178,6 +10786,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10248,6 +10858,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10318,6 +10930,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10388,6 +11002,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10458,6 +11074,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10528,6 +11146,8 @@
      0.08,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10598,6 +11218,8 @@
      0,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10729,6 +11351,8 @@
      0.17,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10855,6 +11479,8 @@
      0,
      0.28
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -10981,6 +11607,8 @@
     "P_per": [
      0.12
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11110,6 +11738,8 @@
      0,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11236,6 +11866,8 @@
      0,
      0.2
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11357,6 +11989,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11486,6 +12120,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11615,6 +12251,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11749,6 +12387,8 @@
      0,
      0.27
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11880,6 +12520,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -11999,6 +12641,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12123,6 +12767,8 @@
     "P_per": [
      0.18
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12242,6 +12888,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12371,6 +13019,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12495,6 +13145,8 @@
     "P_per": [
      0.07
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12619,6 +13271,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12748,6 +13402,8 @@
      0,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12879,6 +13535,8 @@
     "P_per": [
      0.08
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -12998,6 +13656,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13127,6 +13787,8 @@
      0.28,
      0.23
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13263,6 +13925,8 @@
      0.13,
      0.04
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13389,6 +14053,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13518,6 +14184,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13637,6 +14305,8 @@
     "P_per": [
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13771,6 +14441,8 @@
      0,
      0.09
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -13907,6 +14579,8 @@
      0.29,
      0.24
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -14043,6 +14717,8 @@
      0,
      0.28
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -14169,6 +14845,8 @@
     "P_per": [
      0.27
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -14308,6 +14986,8 @@
      0.27,
      0.12
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -14451,6 +15131,8 @@
      0.02,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",
@@ -14584,6 +15266,8 @@
      0,
      0
     ],
+    "theta_i_fin": 19,
+    "theta_rm_fin": 19,
     "temperature_kind": [
      "other",
      "other",

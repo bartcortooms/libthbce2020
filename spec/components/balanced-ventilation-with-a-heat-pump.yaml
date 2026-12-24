@@ -1,0 +1,730 @@
+id: balanced-ventilation-with-a-heat-pump
+title: Air of a ventilation unit with a heat pump, after the demand of the hour is known
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.18.4 and 16.18.5 without recirculation, Eqs. 3183 to 3199 and 3211 to 3240, and 8.10, Eq. 899
+  sheet: 16.18, heat-recovery ventilation with a heat pump (double-flux thermodynamique)
+summary: >
+  Some ventilation units hold a small heat pump. It takes heat from the stale air that leaves the dwelling and gives it to the fresh air that is blown in. When the dwelling needs heat, the unit may move more air than for ventilation alone. The method first
+  calculates the hour as if the unit only ventilated. Once the demand is known, this component calculates the air again with the flow for heating or cooling. It corrects the demand for the extra outdoor air, and gives the electricity of the fans and the two temperatures between which the heat pump works.
+how_often: { is: hour }
+how_to_use: >
+  Only for homes (pp. 1701 and 1703), and for units that do not blow air of the rooms back into them. Three arrangements are covered: a heat pump alone, a heat pump behind a heat exchanger, and one whose exchanger is passed while it heats (pp. 1705 and 1706). For the last, give 0 for epsilon_modeCH_saisi. Units that recirculate air (Eqs. 3200 to 3210 and 3241 to 3268) are not covered.
+  Order of the hour: balanced-ventilation-of-a-dwelling, then the heat balance and the need of the groups, then this component, then the heat pump. The rooms keep the temperatures of the first calculation. What the air of the second calculation takes more is added to the demand.
+  Pass on the results with _recalcule in place of those of the first calculation. Q_sys_ch_recalcule replaces the need of the emitter in pipes-between-groups, and Q_sys_fr_recalcule in cooling-pipes-between-groups. W_aux_v_gr_recalcule replaces W_aux_v_gr in energy-use-of-a-zone-or-building: count one of the two. theta_i_aval_eq goes to temperature-of-a-generation, or to demand-and-temperature-for-cooling, in place of the value from the pipes, because the heat pump warms the supply air and not the air of the rooms.
+  T_air_extrait_recalcule goes to heat-pump-air-source, with extracted air as source, and q_m_air_extrait_recalcule to heat-pump-extract-air-limit.
+  The heat pump itself is a machine from extracted air to fresh air if nothing stands between the rooms and the machine (Sys_Thermo_Ch = 3, p. 1705), also in the third arrangement. Behind an exchanger it is entered as a machine from outdoor air to room air (Sys_Thermo_Ch = 2, pp. 1705 and 1706), with values that heat-pump-of-a-ventilation-unit gives. The fans are counted here, so give the machine no fan power of its own (Pvent_gaine = 0).
+  The powers of the fans for ventilation alone are not needed here. Page 1717 repeats their equation, and prints the power of the extract fan in the line for the supply fan (Eq. 3185). Sheet 6.3 has it right (Eq. 391, p. 360), and balanced-ventilation-of-a-dwelling uses that.
+  The emitter of the group blows warm air and has no fan of its own. Its networks are fictitious and lose nothing (p. 1704). If the measured control of its temperature is justified and not certified, its variation in time gets 0.5 K more (p. 1704).
+
+indexes:
+  group: { meaning: a group of rooms that the unit serves }
+
+constants:
+  R_surface: { unit: m**2*K/W, value: '0.02', eq: '3187', page: 1717, meaning: 'the printed 0.02, added to the resistance of the duct. The name is ours' }
+  c_justifie: { unit: '1', value: '0.9', eq: '3198', page: 1719, meaning: 'the printed 0.9, for an efficiency that an accredited laboratory has measured. The name is ours' }
+  c_declare: { unit: '1', value: '0.8', eq: '3199', page: 1719, meaning: 'the printed 0.8, for an efficiency that the manufacturer only declares. The name is ours' }
+  epsilon_utile_max: { unit: '1', value: '0.5', table: '401', page: 1715, meaning: highest efficiency without a certificate or a test }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '401', page: 1715, meaning: specific heat of air }
+  p_el: { unit: '1', value: '0.8', table: '401', page: 1715, meaning: 'share of the power of a fan that warms the air, printed Pel' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '401', page: 1715, meaning: reference density of air }
+  theta_ref: { unit: degC, value: '20', table: '401', page: 1715, meaning: temperature at which air has that density }
+  T_0: { unit: K, value: '273', eq: '3233', page: 1724, meaning: 'the printed 273 that turns °C into kelvins. Not 273.15' }
+  s_per_h: { unit: s/h, value: '3600', eq: 3219 and 3237, page: '1723, 1725', meaning: seconds in an hour }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
+  part_nulle: { unit: '1', value: '1e-9', basis: Ours, meaning: 'part of the demand that counts as nothing left over, for rounding. The name is ours' }
+
+inputs:
+  Idfonction: { unit: choice, one_of: [heating, heating-and-cooling], meaning: 'what the unit can do besides ventilating (Table 401, p. 1712): 1 heating, 2 heating and cooling' }
+  Aut_ch: { unit: '1', from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Printed Autch,eff (Table 401, p. 1709)' }
+  Aut_fr: { unit: '1', from: season-of-a-network, meaning: 'the same for cooling. No effect for a unit that only heats' }
+  Q_sys_ch: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_ch_em, collect: { own: emitter }, meaning: 'heat that the emitter on this unit needs in the group, with its back losses, zero or positive (Eq. 810, p. 524)' }
+  Q_sys_fr: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_fr_em, collect: { own: emitter }, meaning: 'cold that it needs, zero or negative. No effect for a unit that only heats' }
+  theta_i_mean: { unit: degC, per: group, from: group-heat-balance, run: real-power, meaning: 'mean temperature of the air of the group in this hour, printed θi,moy' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  b_et: { unit: '1', meaning: 'how cold the place with the ducts is: 0 as warm as the group, 1 as cold as outdoors. The same as in balanced-ventilation-of-a-dwelling' }
+  q_dep_rep: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_dep, run: extract, meaning: 'air drawn out through the outlets of the group for ventilation, without leaks, negative as in sheet 6.2. Sheet 16.18 counts it as positive, so the formulas here take its size. Printed qrep,dep,occ there' }
+  q_dep_sou: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_dep, run: supply, meaning: 'the same for the air blown in, positive' }
+  q_fuites_rep: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_fuites, run: extract, meaning: 'air that leaks into the extract ducts of the group, negative (Eq. 419, p. 339). They keep this size when the unit moves more air' }
+  q_fuites_sou: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_fuites, run: supply, meaning: 'air that leaks out of its supply ducts, positive (Eq. 420, p. 339)' }
+  A_cond_rep: { unit: m**2, per: group, from: balanced-ventilation-flows.A_cond, run: extract, meaning: 'area of the extract ducts of the group, inside and outside the heated volume. A group has one set of ducts on each side' }
+  A_cond_souffle: { unit: m**2, per: group, from: balanced-ventilation-flows.A_cond, run: supply, meaning: the same for the supply ducts }
+  Ratfuitevc_rep: { unit: '1', per: group, from: balanced-ventilation-flows.Ratfuitevc, run: extract, meaning: 'share of the extract ducts in the heated volume, 0 to 1. Table 401 (p. 1710) speaks of the share of the leaks, and Eq. 3186 uses the same number for the area' }
+  Ratfuitevc_souffle: { unit: '1', per: group, from: balanced-ventilation-flows.Ratfuitevc, run: supply, meaning: the same for the supply ducts }
+  R_rep: { unit: m**2*K/W, per: group, meaning: thermal resistance of the extract ducts outside the heated volume }
+  R_sou: { unit: m**2*K/W, per: group, meaning: the same for the supply ducts }
+  q_rep_modeCH_dep: { unit: m**3/h, meaning: 'air drawn out through all outlets while the unit heats, a positive number (Table 401, p. 1711)' }
+  q_sou_modeCH_dep: { unit: m**3/h, meaning: air blown in through all inlets while the unit heats }
+  q_rep_modeFR_dep: { unit: m**3/h, meaning: 'air drawn out while it cools. No effect for a unit that only heats, for example 0' }
+  q_sou_modeFR_dep: { unit: m**3/h, meaning: air blown in while it cools. The same holds }
+  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the two coils of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705). The pages give an estimate for that part: volume flow in m³/s × pressure drop of the coil / 0.3' }
+  Pvent_sou_modeCH: { unit: W, meaning: the same for the supply fan }
+  Pvent_rep_modeFR: { unit: W, meaning: power of the extract fan while it cools. No effect for a unit that only heats }
+  Pvent_sou_modeFR: { unit: W, meaning: the same for the supply fan }
+  epsilon_modeCH_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, at the flow for heating, 0 to 1 (Table 401, p. 1712). 0 if there is no exchanger, or if the unit leads the air past it while it heats (p. 1706)' }
+  epsilon_modeFR_saisi: { unit: '1', meaning: 'the same for cooling. No effect for a unit that only heats' }
+  statut_echangeur_CH: { unit: choice, one_of: [declared, justified, certified], meaning: 'what supports the value for heating. Printed idstatut_echangeur_CH 0, 1 and 2' }
+  statut_echangeur_FR: { unit: choice, one_of: [declared, justified, certified], meaning: the same for cooling }
+  delta_bypass: { unit: '1', from: balanced-ventilation-of-a-dwelling, meaning: '1 if the fresh air goes past the exchanger in this hour, otherwise 0 (Eqs. 494 and 495, p. 378)' }
+  T_air_souffle: { unit: degC, per: group, from: balanced-ventilation-of-a-dwelling, meaning: 'temperature of the air blown into the group in the first calculation, printed θair_souffle' }
+  q_m_spec_souffle: { unit: kg/s, per: group, from: balanced-ventilation-of-a-dwelling, meaning: 'mass flow blown into the group in the first calculation, printed qm,sou_spec. It is the flow that the heat balance of the group used' }
+  theta_souf2: { unit: degC, from: balanced-ventilation-of-a-dwelling, meaning: temperature behind the supply fan in the first calculation }
+  T_air_extrait: { unit: degC, from: balanced-ventilation-of-a-dwelling, meaning: temperature of the air that the unit throws out in the first calculation }
+  q_m_air_extrait: { unit: kg/s, from: balanced-ventilation-of-a-dwelling, meaning: 'its mass flow, a positive number' }
+  W_vent: { unit: W, from: balanced-ventilation-of-a-dwelling, meaning: electricity of the fans in the first calculation }
+  W_aux_v_gr: { unit: W, per: group, from: balanced-ventilation-of-a-dwelling, meaning: 'electricity of the unit for each group in the first calculation, with the motor of a rotary exchanger' }
+
+state:
+  Q_req_tot_ar_ch_1: { unit: Wh, from: generation-control.Q_req_tot_ar, run: heating, meaning: 'heat asked of the generation in the hour before, with what was left over then', initial: { is: 0, because: Before the first hour nothing was asked } }
+  Q_fou_ch_1: { unit: Wh, from: [heat-of-several-heaters.Q_fou_tot, heat-pump-in-an-hour.Q_fou], take: one, run: heating, meaning: heat that the generation gave in the hour before, initial: { is: 0, because: Before the first hour nothing was given } }
+  Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: 'the same as the first for cold, a positive number. 0 for a unit that only heats', initial: { is: 0, because: Before the first hour nothing was asked } }
+  Q_fou_fr_1: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: cooling, meaning: 'cold that the machine gave in the hour before, a positive number', initial: { is: 0, because: Before the first hour nothing was given } }
+  rho_air_souffle_recalcule_1: { unit: kg/m**3, from: balanced-ventilation-with-a-heat-pump.rho_air_souffle_recalcule, meaning: 'density of the air behind the supply fan in the hour before, printed ρair_souffle(recalculé)(h−1)', initial: { is: 1.2, because: 'The note at Eq. 3231 (p. 1724) gives the reference density as first value' } }
+
+functions:
+  rho_dry:
+    of: { theta: degC }
+    unit: kg/m**3
+    eq: '3233, and Figure 229'
+    page: '1724, 1722'
+    is: rho_ref * (T_0 + theta_ref) / (T_0 + theta)
+    meaning: density of air without regard to its humidity
+
+equations:
+  isreport_ch: { unit: '1', basis: 'Table 401, p. 1709, describes it without a formula. The remainder is that of Eq. 1028, p. 677', is: 1 if Q_req_tot_ar_ch_1 - Q_fou_ch_1 > part_nulle * Q_req_tot_ar_ch_1 else 0, meaning: '1 if heat of the hour before is still missing, printed Isreport_ch(h−1)' }
+  isreport_fr: { unit: '1', basis: The same for cold, is: 1 if Q_req_tot_ar_fr_1 - Q_fou_fr_1 > part_nulle * Q_req_tot_ar_fr_1 else 0, meaning: '1 if cold of the hour before is still missing' }
+  refroidit: { unit: '1', basis: 'Figure 229, p. 1722, does not ask it', is: 1, meaning: '1 if the unit can cool. See the reading unit-that-only-heats. The name is ours' }
+  saison_ch: { unit: '1', basis: 'Figure 229, p. 1722', is: 1 if Aut_ch == 1 or (Aut_fr == 1 and refroidit == 1) else 0, meaning: '1 if the unit may heat today. See the reading season-of-each-mode. The name is ours' }
+  saison_fr: { unit: '1', basis: 'Figure 229, p. 1722', is: 1 if Aut_ch == 1 or Aut_fr == 1 else 0, meaning: '1 if it may cool today' }
+  id_fr: { unit: '1', basis: 'Figure 229, p. 1722', is: "1 if saison_fr == 1 and refroidit == 1 and (sum_over(group, Q_sys_fr) < 0 or isreport_fr == 1) else 0", meaning: '1 if the unit cools for this whole hour. Cooling comes first if both are asked (p. 1722). See the reading unit-that-only-heats. The name is ours' }
+  id_ch: { unit: '1', basis: 'Figure 229, p. 1722', is: '1 if saison_ch == 1 and id_fr == 0 and (sum_over(group, Q_sys_ch) > 0 or isreport_ch == 1) else 0', meaning: '1 if it heats for this whole hour. See the reading small-demand. The name is ours' }
+  q_rep_mode_dep: { unit: m**3/h, eq: 3188 and 3193, page: 1718, is: q_rep_modeFR_dep if id_fr == 1 else q_rep_modeCH_dep, meaning: 'flow through all outlets while the unit heats or cools. The page prints these equations twice, for CH and for FR. We write them once, with mode in the name' }
+  q_sou_mode_dep: { unit: m**3/h, eq: 3188 and 3193, page: 1718, is: q_sou_modeFR_dep if id_fr == 1 else q_sou_modeCH_dep, meaning: the same for all inlets }
+  q_rep_occ: { unit: m**3/h, basis: 'The sum in Eqs. 3191, 3196 and 3211', is: 'sum_over(group, q_dep_rep)', meaning: 'air drawn out of all groups for ventilation, negative. The name is ours' }
+  q_sou_occ: { unit: m**3/h, basis: 'The sum in Eqs. 3192, 3197 and 3212', is: 'sum_over(group, q_dep_sou)', meaning: 'the same for the air blown in, positive' }
+  q_rep_mode_spec_g:
+    unit: m**3/h
+    per: group
+    eq: '3183, 3191 and 3196'
+    page: '1717, 1718'
+    is: q_rep_mode_dep / q_rep_occ * q_dep_rep + Ratfuitevc_rep * abs(q_fuites_rep)
+    meaning: 'air drawn out of the group, with the leaks in the heated volume. The group keeps the share that it has in the ventilation'
+  q_sou_mode_spec_g: { unit: m**3/h, per: group, eq: '3183, 3192 and 3197', page: '1717, 1718, 1719', is: 'q_sou_mode_dep / q_sou_occ * q_dep_sou + Ratfuitevc_souffle * q_fuites_sou', meaning: the same for the air blown in }
+  q_sou_mode_spec_tot: { unit: m**3/h, basis: Ours. Only a property uses it, is: 'sum_over(group, q_sou_mode_spec_g)', meaning: the sum of these }
+  q_rep_mode_cond_g: { unit: m**3/h, per: group, eq: '3184, 3191 and 3196', page: '1717, 1718', is: q_rep_mode_spec_g + (1 - Ratfuitevc_rep) * abs(q_fuites_rep), meaning: 'the same with all leaks, as it passes the fan' }
+  q_sou_mode_cond_g: { unit: m**3/h, per: group, eq: '3184, 3192 and 3197', page: '1717, 1718, 1719', is: q_sou_mode_spec_g + (1 - Ratfuitevc_souffle) * q_fuites_sou, meaning: the same for the air blown in }
+  q_sou_mode_cond: { unit: m**3/h, eq: 3190 and 3195, page: 1718, is: 'q_rep_mode_dep + sum_over(group, q_fuites_sou)', meaning: air that passes the supply fan for all groups. See the reading flow-of-the-supply-fan }
+  H_cond_rep_ext: { unit: W/K, per: group, eq: 3186 and 3187, page: 1717, is: (1 - Ratfuitevc_rep) * A_cond_rep / (R_rep + R_surface), meaning: heat that the extract ducts outside the heated volume lose per kelvin }
+  H_cond_sou_ext: { unit: W/K, per: group, eq: 3186 and 3187, page: 1717, is: (1 - Ratfuitevc_souffle) * A_cond_souffle / (R_sou + R_surface), meaning: the same for the supply ducts }
+  epsilon_modeCH:
+    unit: '1'
+    eq: 3198 and 3199
+    page: 1719
+    is: "epsilon_modeCH_saisi if statut_echangeur_CH == 'certified' else (c_justifie * epsilon_modeCH_saisi if statut_echangeur_CH == 'justified' else min(c_declare * epsilon_modeCH_saisi, epsilon_utile_max))"
+    meaning: efficiency that the calculation uses while the unit heats
+  epsilon_modeFR:
+    unit: '1'
+    eq: 3198 and 3199
+    page: 1719
+    is: "epsilon_modeFR_saisi if statut_echangeur_FR == 'certified' else (c_justifie * epsilon_modeFR_saisi if statut_echangeur_FR == 'justified' else min(c_declare * epsilon_modeFR_saisi, epsilon_utile_max))"
+    meaning: the same while it cools
+  rho_i_moy: { unit: kg/m**3, per: group, basis: 'Figure 229, p. 1722', is: rho_dry(theta_i_mean), meaning: density of the air of the group }
+  q_m_rep_cond_g: { unit: kg/s, per: group, eq: '3219', page: 1723, is: 1 / s_per_h * rho_i_moy * q_rep_mode_cond_g, meaning: 'mass that passes the extract fan for this group. The name is ours' }
+  q_m_rep_cond: { unit: kg/s, eq: '3219', page: 1723, is: 'sum_over(group, q_m_rep_cond_g)', meaning: 'mass that passes the extract fan, a positive number here' }
+  Pvent_rep: { unit: W, eq: '3221', page: 1723, is: Pvent_rep_modeFR if id_fr == 1 else Pvent_rep_modeCH, meaning: power of the extract fan in this mode }
+  Pvent_sou: { unit: W, eq: '3221', page: 1723, is: Pvent_sou_modeFR if id_fr == 1 else Pvent_sou_modeCH, meaning: the same for the supply fan }
+  T_lnc: { unit: degC, per: group, eq: '3223', page: 1723, is: (1 - b_et) * theta_i_mean + b_et * theta_ext, meaning: temperature around the ducts outside the heated volume }
+  theta_i_cond:
+    unit: degC
+    per: group
+    eq: '3224'
+    page: 1723
+    is: (q_rep_mode_spec_g * theta_i_mean + (1 - Ratfuitevc_rep) * abs(q_fuites_rep) * T_lnc) / q_rep_mode_cond_g
+    meaning: 'temperature in the extract ducts after the leaks, which bring air at Tlnc'
+  theta_extr1_g:
+    unit: degC
+    per: group
+    eq: '3225'
+    page: 1724
+    is: theta_i_cond - (theta_i_cond - T_lnc) * (1 - exp(-(H_cond_rep_ext / (C_pa * q_m_rep_cond))))
+    meaning: temperature at the end of the extract ducts of the group. See the reading flow-in-the-extract-duct
+  theta_extr1: { unit: degC, eq: '3226', page: 1724, is: 'sum_over(group, theta_extr1_g * rho_i_moy * q_rep_mode_cond_g) / (s_per_h * q_m_rep_cond)', meaning: temperature of the stale air where it enters the unit }
+  theta_extr2: { unit: degC, eq: '3227', page: 1724, is: theta_extr1 + p_el * Pvent_rep / (C_pa * q_m_rep_cond), meaning: the same after the extract fan }
+  epsilon_recalcule: { unit: '1', eq: '3228', page: 1724, is: delta_bypass * (epsilon_modeFR if id_fr == 1 else epsilon_modeCH), meaning: efficiency of the exchanger in this hour. See the reading open-bypass }
+  q_m_sou_cond: { unit: kg/s, eq: '3231', page: 1724, is: 1 / s_per_h * rho_air_souffle_recalcule_1 * q_sou_mode_cond, meaning: 'mass that passes the supply fan, with the density of the hour before. It is a part of Eq. 3231' }
+  epsilon_echange: { unit: '1', basis: 'Ours. The page has the efficiency before it at all flows', is: epsilon_recalcule, meaning: 'the same, but not more than the stale air can give. See the reading unequal-flows' }
+  theta_souf1: { unit: degC, eq: '3229', page: 1724, is: theta_ext + epsilon_echange * (theta_extr2 - theta_ext), meaning: 'fresh air behind the exchanger. Figure 229 makes θan the outdoor temperature' }
+  theta_extr3: { unit: degC, eq: '3230', page: 1724, is: theta_extr2 - epsilon_echange * (theta_extr2 - theta_ext), meaning: stale air behind the exchanger. See the reading unequal-flows }
+  theta_souf2_mode: { unit: degC, eq: '3231', page: 1724, is: theta_souf1 + p_el * Pvent_sou / (C_pa * q_m_sou_cond), meaning: 'fresh air behind the supply fan, printed θsouf2(recalculé)' }
+  theta_souffle: { unit: degC, eq: '3232', page: 1724, is: theta_souf2_mode if id_ch == 1 or id_fr == 1 else theta_souf2, meaning: 'temperature at which the air leaves the unit, printed θair_souffle(recalculé) without a group. See the reading density-after-an-hour-without-demand' }
+  rho_air_souffle_recalcule: { unit: kg/m**3, eq: '3233', page: 1724, is: rho_dry(theta_souffle), meaning: density of that air }
+  q_mh_sou_spec_g: { unit: kg/h, per: group, eq: '3236', page: 1724, is: rho_air_souffle_recalcule * q_sou_mode_spec_g, meaning: 'mass blown into the group. The h in the name is ours. See the reading unit-of-the-mass-flow' }
+  q_mh_sou_cond_g: { unit: kg/h, per: group, eq: '3236', page: '1724, 1725', is: rho_air_souffle_recalcule * q_sou_mode_cond_g, meaning: 'the same with all leaks' }
+  T_air_souffle_mode:
+    unit: degC
+    per: group
+    eq: '3237'
+    page: 1725
+    is: theta_souffle - (theta_souffle - T_lnc) * (1 - exp(-(s_per_h * H_cond_sou_ext / (C_pa * q_mh_sou_cond_g))))
+    meaning: temperature at which the air reaches the group while the unit heats or cools
+  T_air_souffle_recalcule: { unit: degC, per: group, eq: 3216 and 3237, page: '1722, 1725', is: T_air_souffle_mode if id_ch == 1 or id_fr == 1 else T_air_souffle, meaning: 'temperature of the air for the group in this hour, before the heat pump warms or cools it' }
+  q_m_spec_souffle_recalcule: { unit: kg/s, per: group, eq: 3216 and 3236, page: '1722, 1724', is: q_mh_sou_spec_g / s_per_h if id_ch == 1 or id_fr == 1 else q_m_spec_souffle, meaning: its mass flow }
+  Phi_air:
+    unit: W
+    per: group
+    eq: 3238 and 3240
+    page: 1725
+    is: C_pa * (q_m_spec_souffle_recalcule * (theta_i_mean - T_air_souffle_recalcule) - q_m_spec_souffle * (theta_i_mean - T_air_souffle))
+    meaning: 'heat that the air blown in now takes from the group beyond that of the first calculation. It is a part of both equations. The name is ours'
+  Q_sys_ch_recalcule: { unit: Wh, per: group, eq: '3215, 3238 and 3240', page: '1722, 1725', is: 'Q_sys_ch + max(0, Phi_air) * one_hour if id_ch == 1 else Q_sys_ch', meaning: heat asked of the unit for this group. See the reading less-heat-for-warmer-air }
+  Q_sys_fr_recalcule: { unit: Wh, per: group, eq: '3215, 3238 and 3240', page: '1722, 1725', is: 'min(0 * Q_sys_fr, Q_sys_fr + Phi_air * one_hour) if id_fr == 1 else Q_sys_fr', meaning: 'cold asked of it, zero or negative. Outdoor air that is cooler than the rooms makes it smaller' }
+  W_vent_recalcule: { unit: W, eq: 3218 and 3222, page: 1723, is: Pvent_rep + Pvent_sou if id_ch == 1 or id_fr == 1 else W_vent, meaning: 'electricity of the fans. The table has Wh, the same number for one hour. See the reading motor-of-the-exchanger' }
+  q_m_tot: { unit: kg/s, basis: The sum in Eqs. 3239 and 899, is: 'sum_over(group, q_m_spec_souffle_recalcule)', meaning: mass blown into all groups. The name is ours }
+  W_aux_v_gr_recalcule:
+    unit: W
+    per: group
+    eq: 3218 and 3239
+    page: '1723, 1725'
+    is: W_vent_recalcule * q_m_spec_souffle_recalcule / q_m_tot if id_ch == 1 or id_fr == 1 else W_aux_v_gr
+    meaning: 'the part of each group in the electricity of the unit, by the air blown in'
+  T_air_extrait_recalcule: { unit: degC, eq: 3217 and 3235, page: '1722, 1724', is: theta_extr3 if id_ch == 1 or id_fr == 1 else T_air_extrait, meaning: temperature of the stale air that reaches the heat pump }
+  q_m_air_extrait_recalcule: { unit: kg/s, eq: 3217 and 3220, page: '1722, 1723', is: q_m_rep_cond if id_ch == 1 or id_fr == 1 else q_m_air_extrait, meaning: 'its mass flow, a positive number' }
+  theta_i_aval_eq:
+    unit: degC
+    eq: '899'
+    page: 596
+    is: sum_over(group, q_m_spec_souffle_recalcule * T_air_souffle_recalcule) / q_m_tot
+    meaning: 'temperature of the air that the heat pump warms or cools, printed θi,aval,eq. See the reading air-before-the-condenser'
+
+outputs: [id_ch, id_fr, Q_sys_ch_recalcule, Q_sys_fr_recalcule, T_air_souffle_recalcule, q_m_spec_souffle_recalcule, T_air_extrait_recalcule, q_m_air_extrait_recalcule, W_vent_recalcule, W_aux_v_gr_recalcule, rho_air_souffle_recalcule, theta_i_aval_eq]
+
+readings:
+  open-bypass:
+    kind: contradiction
+    question: Does the exchanger work while its bypass is open, or while it is closed?
+    where: Eq. 3228, p. 1724, against Table 401, p. 1715, and Eqs. 494 to 496, p. 378
+    options:
+      as-printed:
+        says: While it is open. The efficiency is multiplied by δbypass, which is 1 then. With a closed bypass nothing is recovered.
+        effect: as-printed
+      closed:
+        says: While it is closed. An open bypass leads the fresh air past the exchanger.
+        sets:
+          epsilon_recalcule: (1 - delta_bypass) * (epsilon_modeFR if id_fr == 1 else epsilon_modeCH)
+    chosen: closed
+    because: >
+      Another official passage contradicts the print. Table 401 calls δbypass the indicator that the bypass is active, and the first calculation of the same hour follows sheet 6.3 (p. 1716). There δbypass is 1 when the bypass is open, and the efficiency is then 0 (Eqs. 494 to 496, p. 378).
+      As printed, the exchanger would do nothing in winter and work only in mild weather. Against it, the equation is explicit, and Eq. 3254 (p. 1727) prints the same product for recirculated air.
+    status: Shown from the two sheets. No official correction known.
+  unequal-flows:
+    kind: error
+    question: How warm is the stale air behind the exchanger if the two flows are not equal?
+    where: Eq. 3230 next to Eq. 3229, p. 1724
+    options:
+      as-printed:
+        says: It loses as many kelvins as the fresh air gains.
+        effect: as-printed
+      same-heat:
+        says: It loses as much heat as the fresh air gains, without a limit.
+        sets:
+          theta_extr3: theta_extr2 - epsilon_echange * (theta_extr2 - theta_ext) * q_m_sou_cond / q_m_rep_cond
+      same-heat-with-a-limit:
+        says: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters.
+        sets:
+          epsilon_echange: min(epsilon_recalcule, q_m_rep_cond / q_m_sou_cond)
+          theta_extr3: theta_extr2 - epsilon_echange * (theta_extr2 - theta_ext) * q_m_sou_cond / q_m_rep_cond
+    chosen: same-heat-with-a-limit
+    because: >
+      As printed, energy appears or disappears in the exchanger if the two mass flows differ. This is Eq. 513 (p. 380) again, and the reading unequal-flows of balanced-ventilation-of-a-dwelling gives the reasons. The two calculations of one hour should not differ in this. The flow of fresh air is that of Eq. 3231, with the density of the hour before.
+      The heat has a limit too. No exchanger can cool the stale air below the temperature of the fresh air that enters it. So the heat for each kelvin between the two entering airs is the smaller of two: the efficiency times the heat capacity flow of the fresh air, and that of the stale air. With equal flows this changes nothing.
+      An efficiency of 0.8 reaches the limit with a quarter more fresh air than stale air.
+      Our confidence is medium. Two readers who saw only the question and the pages also chose equal heat with a limit, 63 % and 65 to 70 % sure. Against it, both equations are explicit, and the sheet gives no limit. Equation 505 (p. 379) lowers the efficiency for more fresh air, but in the detailed method of sheet 6.3.
+    status: Shown from the equations. No official correction known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Equations 3229 and 3230 (p. 1724) are explicit and have no weights for the flows, and the sheet gives no limit.'
+  flow-of-the-supply-fan:
+    kind: error
+    question: Which flow passes the supply fan?
+    where: Eq. 3190 and its twin Eq. 3195, p. 1718, against Eqs. 3192 and 3197, pp. 1718 and 1719
+    options:
+      as-printed:
+        says: The air drawn out of the outlets, plus the leaks of the supply ducts.
+        effect: as-printed
+      air-blown-in:
+        says: The air blown in through the inlets, plus those leaks.
+        sets:
+          q_sou_mode_cond: q_sou_mode_dep + sum_over(group, q_fuites_sou)
+    chosen: air-blown-in
+    because: >
+      The next equation gives the same flow for each group, and starts from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost if the two sides differ. With equal flows on both sides nothing changes.
+    status: Shown from the equations. No official correction known.
+  flow-in-the-extract-duct:
+    kind: contradiction
+    question: Which flow cools in the extract ducts of one group?
+    where: Eq. 3225, p. 1724, against Eq. 469, p. 374, and Eq. 3237, p. 1725
+    options:
+      as-printed:
+        says: That of the whole unit, because the symbol has no index.
+        effect: as-printed
+      flow-of-the-group:
+        says: That of the group whose ducts they are.
+        sets:
+          theta_extr1_g: theta_i_cond if q_rep_mode_cond_g == 0 else theta_i_cond - (theta_i_cond - T_lnc) * (1 - exp(-(H_cond_rep_ext / (C_pa * q_m_rep_cond_g))))
+    chosen: flow-of-the-group
+    because: >
+      The area of the ducts in this formula is that of one group, so the flow must be too. Otherwise the ducts of a small group would lose far too little: only the flow of the group brings heat into them. Eq. 469 is the same formula in sheet 6.3 and has the flow of the group, and Eq. 3237 has it for the supply ducts. With one group the options are equal.
+    status: No official answer known. It matters only for a unit that serves several groups.
+  group-without-air:
+    kind: gap
+    question: What do the equations give for a group that the unit only supplies, or only extracts from?
+    where: Eq. 3224, p. 1723, and Eq. 3237, p. 1725
+    options:
+      as-printed:
+        says: They divide by the flow and have no value.
+        effect: as-printed
+      does-not-count:
+        says: Without extraction the group adds nothing to the stale air. Without supply its supplied air has the temperature behind the fan, and there is none of it.
+        sets:
+          theta_i_cond: theta_i_mean if q_rep_mode_cond_g == 0 else (q_rep_mode_spec_g * theta_i_mean + (1 - Ratfuitevc_rep) * abs(q_fuites_rep) * T_lnc) / q_rep_mode_cond_g
+          T_air_souffle_mode: theta_souffle if q_mh_sou_cond_g == 0 else theta_souffle - (theta_souffle - T_lnc) * (1 - exp(-(s_per_h * H_cond_sou_ext / (C_pa * q_mh_sou_cond_g))))
+    chosen: does-not-count
+    because: >
+      The reading of the same name in balanced-ventilation-of-a-dwelling makes the same choice. A temperature of a flow of 0 has no effect on the mixture or on the demand.
+    status: Algebra.
+  small-demand:
+    kind: contradiction
+    question: Does the unit go to the flow for heating at any demand, however small?
+    where: Figure 229 against the text below it, p. 1722
+    options:
+      any-demand:
+        says: Yes, for the whole hour, as soon as the demand is above 0 or heat was left over.
+      small-demand-at-the-usual-flow:
+        says: No. A small demand is met at the flow for ventilation, and nothing is calculated again.
+        effect: not-calculated
+    chosen: any-demand
+    because: >
+      The figure gives the test, and it is demand above 0. The text speaks of small needs that do not require more air, but gives no limit, and its next line writes a demand of 0 Wh. Without a limit the second option cannot be calculated. It would mean less electricity for the fans in mild hours, and less outdoor air to heat.
+    status: No official answer known.
+  unit-of-the-mass-flow:
+    kind: contradiction
+    question: Is the mass flow of Eq. 3236 per second or per hour?
+    where: Eqs. 3236 to 3238, pp. 1724 and 1725, against Table 401, p. 1714
+    options:
+      per-hour-then-per-second:
+        says: Eq. 3236 gives kg/h, and Eq. 3237 needs that. In Eq. 3238, and as a result, it is kg/s.
+      per-second-throughout:
+        says: Take 1/3600 in Eq. 3236 and leave out the 3600 of Eq. 3237. The results are the same.
+        effect: none
+      as-printed-in-the-demand:
+        says: The number of kg/h goes into Eq. 3238 as it is. The extra demand is then 3600 times too large.
+        effect: not-calculated
+    chosen: per-hour-then-per-second
+    because: >
+      A density times a flow in m³/h is a mass per hour. Equation 3237 has 3600 in the exponent, which fits that. Equation 3238 subtracts the flow of the first calculation, which is in kg/s, and Table 401 gives kg/s for both. The equations for recirculated air have the factor 1/3600 (Eqs. 3264 and 3265, p. 1728).
+    status: Shown from the units.
+  less-heat-for-warmer-air:
+    kind: wording
+    question: Can the second calculation make the demand for heat smaller?
+    where: Eq. 3238 against Eq. 3240, p. 1725
+    options:
+      never:
+        says: No. If the air now takes less heat from the group than in the first calculation, nothing is subtracted.
+      yes:
+        says: Yes, down to 0, as Eq. 3240 does for cold.
+        sets:
+          Q_sys_ch_recalcule: max(0 * Q_sys_ch, Q_sys_ch + Phi_air * one_hour) if id_ch == 1 else Q_sys_ch
+    chosen: never
+    because: >
+      Equation 3238 puts the largest of 0 and the difference around the extra heat only. Equation 3240 puts the smallest of 0 around the whole demand. Both are clear, so we follow them. The two differ if the second calculation blows in warmer air, for instance with a better exchanger at the flow for heating or a warmer fan. A small part is not physical: the first
+      calculation finds the mass with moist air at 19 °C (sheet 5.6), the second with dry air at 20 °C, which is about 0.3 % more. So the demand rises by a few Wh even if the unit changes nothing while it heats.
+    status: Settled by the print.
+  extra-heat-without-a-demand:
+    kind: gap
+    question: Does a group that asks for no heat pay for the extra outdoor air that the unit blows in for another group, or for what was left over?
+    where: Eq. 3238, p. 1725, with Figure 229, p. 1722
+    options:
+      every-group:
+        says: Yes. The equation holds for every group as soon as the unit heats.
+      only-groups-that-ask:
+        says: No. Only a group that asks for heat itself gets it.
+        sets:
+          Q_sys_ch_recalcule: Q_sys_ch + max(0, Phi_air) * one_hour if id_ch == 1 and Q_sys_ch > 0 else Q_sys_ch
+    chosen: every-group
+    because: >
+      The equation has no condition on the group. The extra outdoor air really enters the group and cools it, and nothing else in the hour counts that.
+    status: Settled by the print.
+  whole-hour-at-the-flow-for-heating:
+    kind: gap
+    question: Does the unit run at the flow for heating for the whole hour, or only for the part that the demand needs?
+    where: Figure 229, p. 1722, and Eq. 3221, p. 1723, against Eqs. 588 and 593, p. 391
+    options:
+      whole-hour:
+        says: For the whole hour.
+      part-of-the-hour:
+        says: For the part of the hour that the demand needs. Sheet 6.3 does this for an active system of another kind.
+        effect: not-calculated
+    chosen: whole-hour
+    because: >
+      The figure and the equations have one mode for the hour and the full power of the fans, and no equation for a part of it. The other way would give less electricity for the fans in mild hours.
+    status: Settled by the print.
+  temperature-of-the-rooms:
+    kind: contradiction
+    question: Does the second calculation start from the mean temperature of the rooms in this hour, or from that at the end of the hour before?
+    where: Eqs. 3219, 3223 and 3224, against Figure 230, all on p. 1723
+    options:
+      mean-of-the-hour:
+        says: From the mean of this hour, as in the equations.
+      end-of-the-hour-before:
+        says: From the end of the hour before, as in the figure and in the first calculation (Eqs. 470 and 471, p. 374).
+        effect: elsewhere
+        in: caller
+    chosen: mean-of-the-hour
+    because: >
+      Three equations name it, and the heat balance has given it by then. The figure only sums up the order. The two calculations of an hour then start from slightly different temperatures, also in Eq. 3238.
+    status: The equations settle it.
+  leaks-into-the-extract-ducts:
+    kind: contradiction
+    question: Are the air of the group and the leaks weighed by volume or by mass?
+    where: Eq. 3224, p. 1723, against Eq. 470, p. 374
+    options:
+      by-volume:
+        says: By volume.
+      by-mass:
+        says: By mass, as in sheet 6.3.
+        effect: not-calculated
+    chosen: by-volume
+    because: >
+      The equation is clear. The two differ little: 100 m³/h at 20 °C with 10 m³/h at 0 °C gives 18.2 °C by volume and 18.1 °C by mass.
+    status: Settled by the print.
+  fresh-air-from-a-ground-duct:
+    kind: gap
+    question: Which temperature has the fresh air if it comes through a duct in the ground?
+    where: Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
+    options:
+      outdoor-air:
+        says: That of the outdoor air. A ground duct counts in the first calculation only.
+      behind-the-duct:
+        says: That behind the duct, as in sheet 6.3.
+        effect: not-calculated
+    chosen: outdoor-air
+    because: >
+      The figure sets the temperature of the fresh air equal to that outdoors, and sheet 16.18 never names such a duct.
+    status: No official answer known. It has no effect for a unit without a ground duct.
+  motor-of-the-exchanger:
+    kind: gap
+    question: Is the motor of a rotary exchanger counted while the unit heats or cools?
+    where: Eq. 3222, p. 1723, against Eq. 497, p. 378
+    options:
+      not-counted:
+        says: No. Only the two fans.
+      counted:
+        says: Yes, as in the first calculation. Add P_ech to Pvent_rep_modeCH, but then it also warms the air.
+        effect: not-calculated
+    chosen: not-counted
+    because: >
+      Equation 3222 adds the two fans and nothing else, and Table 401 lists no power for the exchanger. It calls the exchanger static, which has no motor. For a unit with a rotary one, the electricity of the motor is then missing in the hours in which it heats.
+    status: No official answer known. It does not matter for a plate exchanger.
+  frost:
+    kind: gap
+    question: Does the exchanger stop for frost while the unit heats?
+    where: Eq. 3228, p. 1724, against Eqs. 506 and 509, p. 379, and p. 389
+    options:
+      no-check:
+        says: No. The efficiency of the mode holds at every outdoor temperature.
+      as-in-the-first-calculation:
+        says: Yes, below the same outdoor temperature as in sheet 6.3.
+        effect: not-calculated
+      warmed-first:
+        says: It keeps working, but a unit with a coil against frost first warms the fresh air, as in sheet 6.3 (Eqs. 507 and 508, p. 379).
+        effect: not-calculated
+    chosen: no-check
+    because: >
+      The equations for the second calculation name the bypass and not the frost, and Table 401 lists the limits for the bypass and none for the frost. Against it, the first calculation of the same hour does stop the exchanger, and sheet 6.3 repeats its check in its own second calculation (p. 389). In an hour with frost the exchanger then stands still in the first calculation and works in the second.
+      The check on p. 389 is for units of another kind (types 3 and 4, p. 387), and p. 1716 makes only the first calculation the same as sheet 6.3.
+      The stale air can then leave the exchanger below 0 °C and go to the heat pump like that.
+    status: No official answer known. It matters in many cold hours. With stale air at 20 °C and the default limit of 5 °C, sheet 6.3 stops the exchanger below 20 − 15 / ε outdoors. That is −3 °C for an efficiency of 0.65, and 1 °C for 0.8.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-in-the-first-calculation
+      against: 'Sheet 6.3 checks for frost in both of its calculations (pp. 379 and 389).'
+  density-after-an-hour-without-demand:
+    kind: gap
+    question: Which density counts as that of the hour before, if the unit only ventilated then?
+    where: Eq. 3231, p. 1724, and Eqs. 3215 to 3218, pp. 1722 and 1723
+    options:
+      air-of-the-first-calculation:
+        says: That of the air behind the supply fan in the first calculation, because the recalculated values are then equal to those.
+      last-hour-with-demand:
+        says: The last one that Eq. 3233 gave.
+        sets:
+          rho_air_souffle_recalcule: rho_dry(theta_souffle) if id_ch == 1 or id_fr == 1 else rho_air_souffle_recalcule_1
+    chosen: air-of-the-first-calculation
+    because: >
+      Page 1722 says that all recalculated variables equal those of the first calculation in such an hour. The list below it does not name this density. It matters only for the warming by the supply fan, by a few hundredths of a kelvin.
+    status: No official answer known. It hardly matters.
+  air-before-the-condenser:
+    kind: gap
+    question: Which air does Eq. 899 take for a unit that calculates its hour twice?
+    where: Eq. 899, p. 596, and p. 758
+    options:
+      second-calculation:
+        says: The air of the second calculation, which is the air that really passes the machine.
+      first-calculation:
+        says: The air of the first.
+        sets:
+          theta_i_aval_eq: sum_over(group, q_m_spec_souffle * T_air_souffle) / sum_over(group, q_m_spec_souffle)
+    chosen: second-calculation
+    because: >
+      Page 758 defines the downstream temperature as that of the air that enters the machine. While the unit heats, that is the air of the second calculation, and p. 1712 lists it as the result to use for the systems. Equation 899 itself prints no mark for either.
+      The equation takes the air at the inlets of the rooms, behind the ducts, although the machine stands before them. We follow it. With ducts in the heated volume there is no difference.
+    status: No official answer known. Without an exchanger the two differ by the warming of the fan only.
+  season-of-each-mode:
+    kind: wording
+    question: Can the unit cool on a day of its heating season, or heat on a day of its cooling season?
+    where: The first test of Figure 229, p. 1722
+    options:
+      either-season:
+        says: Yes. One test asks for either season, and then the demand decides.
+      own-season:
+        says: No. Each mode needs its own season.
+        sets:
+          saison_ch: 1 if Aut_ch == 1 else 0
+          saison_fr: 1 if Aut_fr == 1 else 0
+    chosen: either-season
+    because: >
+      The figure has one test with both seasons, joined by "or". The needs of the groups are already 0 outside their own season (Eq. 810, p. 524), so the two differ only if something was left over from the last hour of a season.
+    status: Settled by the figure.
+  unit-that-only-heats:
+    kind: gap
+    question: Does a demand for cold start the cooling mode of a unit that cannot cool?
+    where: Figure 229, p. 1722, against Idfonction in Table 401, p. 1712
+    options:
+      as-drawn:
+        says: Yes. The figure does not ask what the unit can do.
+        effect: as-printed
+      never:
+        says: No.
+        sets:
+          refroidit: "1 if Idfonction == 'heating-and-cooling' else 0"
+    chosen: never
+    because: >
+      Table 401 has an input that says what the unit does, and a unit that only heats has no flow or fan power for cooling. The demand of its own emitter for cold is 0 in any case.
+    status: No official answer known. It has no effect if only the demand of the emitter on this unit is passed.
+  cooling-like-which-heating:
+    kind: contradiction
+    question: Does cooling without recirculation follow the equations for heating without it, or with it?
+    where: The sentence above Eq. 3240, p. 1725, against the title of its section and Eqs. 3193 to 3197, pp. 1718 and 1719
+    options:
+      without-recirculation:
+        says: Without it, Eqs. 3219 to 3237 with the values for cooling.
+      with-recirculation:
+        says: With it, Eqs. 3241 to 3265 with a recirculated flow of 0. The unit then keeps the flow for ventilation while it cools.
+        effect: not-calculated
+    chosen: without-recirculation
+    because: >
+      The section is about cooling without recirculation. Pages 1718 and 1719 prepare the flows and the efficiency for it, and the second option would leave them without use. The same sentence stands on p. 1728 for cooling with recirculation, where it fits.
+    status: Settled by the pages around it.
+
+domain:
+  - { require: 'Aut_ch * (1 - Aut_ch) == 0 and Aut_fr * (1 - Aut_fr) == 0 and delta_bypass * (1 - delta_bypass) == 0', because: each says yes or no }
+  - { require: Q_sys_ch >= 0 and Q_sys_fr <= 0, per: group, because: 'a need for heat is zero or positive, one for cold zero or negative (Eq. 810, p. 524)' }
+  - { require: q_dep_rep <= 0 and q_fuites_rep <= 0, per: group, because: sheet 6.2 counts what leaves as negative }
+  - { require: q_dep_sou >= 0 and q_fuites_sou >= 0, per: group, because: it counts supply as positive }
+  - { require: 'sum_over(group, q_dep_rep) < 0 and sum_over(group, q_dep_sou) > 0', because: Eqs. 3191 and 3192 divide by these sums }
+  - { require: 'q_rep_modeCH_dep >= abs(sum_over(group, q_dep_rep)) * (1 - part_nulle)', because: 'the error message of Eq. 3211 (p. 1721): the flow for heating is at least that for ventilation. The billionth is ours, for rounding' }
+  - { require: 'q_sou_modeCH_dep >= sum_over(group, q_dep_sou) * (1 - part_nulle)', because: 'Eq. 3212 (p. 1721) says the same for the air blown in' }
+  - { require: "Idfonction == 'heating' or q_rep_modeFR_dep >= abs(sum_over(group, q_dep_rep)) * (1 - part_nulle)", because: 'Eq. 3213 (p. 1721), for cooling' }
+  - { require: "Idfonction == 'heating' or q_sou_modeFR_dep >= sum_over(group, q_dep_sou) * (1 - part_nulle)", because: 'Eq. 3214 (p. 1721)' }
+  - { require: A_cond_rep >= 0 and A_cond_souffle >= 0 and R_rep >= 0 and R_sou >= 0, per: group, because: areas and resistances are not negative }
+  - { require: Ratfuitevc_rep >= 0 and Ratfuitevc_rep <= 1 and Ratfuitevc_souffle >= 0 and Ratfuitevc_souffle <= 1, per: group, because: they are shares }
+  - { require: Pvent_rep_modeCH >= 0 and Pvent_sou_modeCH >= 0 and Pvent_rep_modeFR >= 0 and Pvent_sou_modeFR >= 0, because: 'Table 401 (p. 1711) has the lower bound 0' }
+  - { require: epsilon_modeCH_saisi >= 0 and epsilon_modeCH_saisi <= 1 and epsilon_modeFR_saisi >= 0 and epsilon_modeFR_saisi <= 1, because: 'Table 401 (p. 1712) gives these limits' }
+  - { require: b_et >= 0 and b_et <= 1, because: the temperature around the ducts lies between that of the group and that outdoors }
+  - { require: theta_ext > -T_0 and theta_souf2 > -T_0, because: temperatures are above absolute zero }
+  - { require: theta_i_mean > -T_0, per: group, because: the density divides by the temperature in kelvins }
+  - { require: q_m_spec_souffle >= 0, per: group, because: supply is counted positive }
+  - { require: 'sum_over(group, q_m_spec_souffle) > 0 and q_m_air_extrait >= 0', because: the unit ventilates }
+  - { require: rho_air_souffle_recalcule_1 > 0, because: it is a density }
+  - { require: Q_fou_ch_1 >= 0 and Q_fou_ch_1 <= Q_req_tot_ar_ch_1 * (1 + part_nulle) and Q_fou_fr_1 >= 0 and Q_fou_fr_1 <= Q_req_tot_ar_fr_1 * (1 + part_nulle), because: 'a machine gives at most what it is asked. The billionth is ours, for rounding' }
+  - { require: theta_souffle > -T_0, because: 'the density divides by the temperature in kelvins' }
+
+properties:
+  - name: the unit never heats and cools in the same hour
+    true: id_ch * id_fr == 0
+  - name: cooling comes first
+    when: "Idfonction == 'heating-and-cooling' and Aut_fr == 1 and sum_over(group, Q_sys_fr) < 0"
+    true: id_fr == 1 and id_ch == 0
+  - name: outside both seasons the unit only ventilates
+    when: Aut_ch == 0 and Aut_fr == 0
+    true: id_ch == 0 and id_fr == 0
+  - name: without a demand and with nothing left over it only ventilates
+    when: sum_over(group, Q_sys_ch) == 0 and sum_over(group, Q_sys_fr) == 0 and Q_fou_ch_1 == Q_req_tot_ar_ch_1 and Q_fou_fr_1 == Q_req_tot_ar_fr_1
+    true: id_ch == 0 and id_fr == 0
+  - name: heat that is still missing from the hour before keeps it heating
+    when: Aut_ch == 1 and Idfonction == 'heating' and Q_fou_ch_1 < 0.99 * Q_req_tot_ar_ch_1
+    true: id_ch == 1
+  - name: and cold keeps it cooling
+    when: Aut_fr == 1 and Idfonction == 'heating-and-cooling' and Q_fou_fr_1 < 0.99 * Q_req_tot_ar_fr_1
+    true: id_fr == 1
+  - name: a unit that only heats never cools
+    when: Idfonction == 'heating'
+    true: id_fr == 0 and id_ch == (1 if Aut_ch == 1 and (sum_over(group, Q_sys_ch) > 0 or isreport_ch == 1) else 0)
+  - name: nothing is left over if the machine gave all that was asked, and something if it gave nothing
+    true: >
+      (Q_fou_ch_1 != Q_req_tot_ar_ch_1 or isreport_ch == 0) and (Q_fou_fr_1 != Q_req_tot_ar_fr_1 or isreport_fr == 0)
+      and (Q_fou_ch_1 > 0 or isreport_ch == (1 if Q_req_tot_ar_ch_1 > 0 else 0)) and (Q_fou_fr_1 > 0 or isreport_fr == (1 if Q_req_tot_ar_fr_1 > 0 else 0))
+  - name: an hour of ventilation alone keeps the results of the first calculation
+    per: group
+    when: id_ch == 0 and id_fr == 0
+    true: >
+      T_air_souffle_recalcule == T_air_souffle and q_m_spec_souffle_recalcule == q_m_spec_souffle and W_aux_v_gr_recalcule == W_aux_v_gr
+      and W_vent_recalcule == W_vent and T_air_extrait_recalcule == T_air_extrait and q_m_air_extrait_recalcule == q_m_air_extrait
+      and Q_sys_ch_recalcule == Q_sys_ch and Q_sys_fr_recalcule == Q_sys_fr
+  - name: an hour of heating or cooling gives those of the second one
+    per: group
+    when: id_ch == 1 or id_fr == 1
+    true: >
+      T_air_souffle_recalcule == T_air_souffle_mode and s_per_h * q_m_spec_souffle_recalcule * (1 + part_nulle) >= q_mh_sou_spec_g and s_per_h * q_m_spec_souffle_recalcule <= q_mh_sou_spec_g * (1 + part_nulle)
+      and T_air_extrait_recalcule == theta_extr3 and q_m_air_extrait_recalcule == q_m_rep_cond and W_vent_recalcule == Pvent_rep + Pvent_sou
+  - name: the air leaves the unit as the calculation that counts has it
+    true: theta_souffle == (theta_souf2 if id_ch + id_fr == 0 else theta_souf2_mode)
+  - name: the groups together draw out the flow of the mode and the leaks of all ducts
+    zero: sum_over(group, q_rep_mode_cond_g) - q_rep_mode_dep - sum_over(group, abs(q_fuites_rep))
+  - name: and so for the air blown in
+    zero: sum_over(group, q_sou_mode_cond_g) - q_sou_mode_dep - sum_over(group, q_fuites_sou)
+  - name: the supply fan moves the air of all groups
+    zero: q_sou_mode_cond - sum_over(group, q_sou_mode_cond_g)
+  - name: the mass at the supply fan has the density of the hour before, and that for the groups the density of this hour
+    per: group
+    true: >
+      abs(q_m_sou_cond * s_per_h - rho_air_souffle_recalcule_1 * q_sou_mode_cond) <= part_nulle * q_m_sou_cond * s_per_h
+      and abs(q_mh_sou_cond_g * (T_0 + theta_souffle) - q_sou_mode_cond_g * rho_ref * (T_0 + theta_ref)) <= part_nulle * q_mh_sou_cond_g * (T_0 + theta_souffle)
+  - name: a group takes part in the flow of the mode as it does in the ventilation
+    per: group
+    zero: (q_rep_mode_spec_g - Ratfuitevc_rep * abs(q_fuites_rep)) * abs(q_rep_occ) - q_rep_mode_dep * abs(q_dep_rep)
+  - name: and for the air blown in
+    per: group
+    zero: (q_sou_mode_spec_g - Ratfuitevc_souffle * q_fuites_sou) * q_sou_occ - q_sou_mode_dep * q_dep_sou
+  - name: the leaks and the air of the group mix by volume
+    per: group
+    zero: q_rep_mode_cond_g * (theta_i_cond - T_lnc) - q_rep_mode_spec_g * (theta_i_mean - T_lnc)
+  - name: the ducts never bring the air past the temperature around them
+    per: group
+    true: >
+      min(theta_i_mean, T_lnc) <= theta_extr1_g and theta_extr1_g <= max(theta_i_mean, T_lnc)
+      and min(theta_souffle, T_lnc) <= T_air_souffle_mode and T_air_souffle_mode <= max(theta_souffle, T_lnc)
+  - name: along the extract ducts the difference with the surroundings falls by the same fraction on every metre
+    per: group
+    when: q_rep_mode_cond_g > 0 and (theta_i_cond - T_lnc) * (theta_extr1_g - T_lnc) > 0 and H_cond_rep_ext < 20 * C_pa * q_m_rep_cond_g
+    zero: C_pa * q_m_rep_cond_g * log((theta_i_cond - T_lnc) / (theta_extr1_g - T_lnc)) * (R_rep + R_surface) - A_cond_rep * (1 - Ratfuitevc_rep)
+  - name: and along the supply ducts
+    per: group
+    when: q_mh_sou_cond_g > 0 and (theta_souffle - T_lnc) * (T_air_souffle_mode - T_lnc) > 0 and s_per_h * H_cond_sou_ext < 20 * C_pa * q_mh_sou_cond_g
+    zero: C_pa * q_mh_sou_cond_g / s_per_h * log((theta_souffle - T_lnc) / (T_air_souffle_mode - T_lnc)) * (R_sou + R_surface) - A_cond_souffle * (1 - Ratfuitevc_souffle)
+  - name: the ducts lose no more heat than they would with the temperature of their inlet all along
+    per: group
+    true: >
+      C_pa * q_m_rep_cond_g * abs(theta_i_cond - theta_extr1_g) <= A_cond_rep * (1 - Ratfuitevc_rep) / (R_rep + R_surface) * abs(theta_i_cond - T_lnc) * (1 + part_nulle)
+      and C_pa * q_mh_sou_cond_g / s_per_h * abs(theta_souffle - T_air_souffle_mode) <= A_cond_souffle * (1 - Ratfuitevc_souffle) / (R_sou + R_surface) * abs(theta_souffle - T_lnc) * (1 + part_nulle)
+  - name: ducts in surroundings as warm as the group lose no heat of the stale air
+    per: group
+    when: b_et == 0
+    zero: theta_extr1_g - theta_i_mean
+  - name: ducts outdoors have the outdoor air around them
+    per: group
+    when: b_et == 1
+    zero: T_lnc - theta_ext
+  - name: the groups keep their heat when their air mixes
+    zero: q_m_rep_cond * theta_extr1 - sum_over(group, q_m_rep_cond_g * theta_extr1_g)
+  - name: the extract fan warms the stale air with 80 % of its electricity
+    zero: q_m_rep_cond * C_pa * (theta_extr2 - theta_extr1) - 0.8 * (Pvent_rep_modeFR if id_fr == 1 else Pvent_rep_modeCH)
+  - name: the supply fan does the same for the fresh air
+    zero: q_m_sou_cond * C_pa * (theta_souf2_mode - theta_souf1) - 0.8 * (Pvent_sou_modeFR if id_fr == 1 else Pvent_sou_modeCH)
+  - name: the fresh air gains as much heat in the exchanger as the stale air loses
+    zero: q_m_sou_cond * (theta_souf1 - theta_ext) - q_m_rep_cond * (theta_extr2 - theta_extr3)
+  - name: the fresh air gains its usual share, or all that the stale air can give
+    zero: q_m_sou_cond * (theta_souf1 - theta_ext) - min(epsilon_recalcule * q_m_sou_cond, q_m_rep_cond) * (theta_extr2 - theta_ext)
+  - name: the stale air never passes the temperature at which the fresh air enters
+    true: >
+      T_0 + theta_extr3 >= (T_0 + min(theta_ext, theta_extr2)) * (1 - part_nulle)
+      and T_0 + theta_extr3 <= (T_0 + max(theta_ext, theta_extr2)) * (1 + part_nulle)
+  - name: an open bypass leaves both airs as they were
+    when: delta_bypass == 1
+    true: theta_souf1 == theta_ext and theta_extr3 == theta_extr2
+  - name: a certified exchanger that heats recovers its documented share
+    when: delta_bypass == 0 and id_ch == 1 and statut_echangeur_CH == 'certified' and epsilon_modeCH_saisi * q_m_sou_cond <= q_m_rep_cond
+    zero: theta_souf1 - theta_ext - epsilon_modeCH_saisi * (theta_extr2 - theta_ext)
+  - name: a justified one loses a tenth of its efficiency, and a declared one a fifth without ever counting for more than half
+    true: >
+      (statut_echangeur_CH != 'justified' or abs(10 * epsilon_modeCH - 9 * epsilon_modeCH_saisi) <= part_nulle)
+      and (statut_echangeur_CH != 'declared' or abs(10 * epsilon_modeCH - min(8 * epsilon_modeCH_saisi, 5)) <= part_nulle)
+  - name: the same for cooling
+    true: >
+      (statut_echangeur_FR != 'justified' or abs(10 * epsilon_modeFR - 9 * epsilon_modeFR_saisi) <= part_nulle)
+      and (statut_echangeur_FR != 'declared' or abs(10 * epsilon_modeFR - min(8 * epsilon_modeFR_saisi, 5)) <= part_nulle)
+      and (statut_echangeur_FR != 'certified' or epsilon_modeFR == epsilon_modeFR_saisi)
+  - name: with a closed bypass the exchanger works at the efficiency of the mode
+    when: delta_bypass == 0
+    true: epsilon_recalcule == (epsilon_modeFR if id_fr == 1 else epsilon_modeCH)
+  - name: the groups together pay for the fans, no more and no less
+    when: id_ch == 1 or id_fr == 1
+    zero: sum_over(group, W_aux_v_gr_recalcule) - Pvent_rep - Pvent_sou
+  - name: each group pays in proportion to the air that it gets
+    per: group
+    when: id_ch == 1 or id_fr == 1
+    zero: W_aux_v_gr_recalcule * q_sou_mode_spec_tot - W_vent_recalcule * q_sou_mode_spec_g
+  - name: heating covers the need and all that the air now takes more
+    per: group
+    when: id_ch == 1
+    true: Q_sys_ch_recalcule >= Q_sys_ch and Q_sys_ch_recalcule >= Q_sys_ch + Phi_air * one_hour
+  - name: the demand rises by nothing or by exactly that
+    per: group
+    when: id_ch == 1
+    true: Q_sys_ch_recalcule == Q_sys_ch or Phi_air > 0 * Phi_air
+  - name: the two calculations of the air differ by the heat that the demand gets
+    per: group
+    when: id_ch == 1 and Phi_air > 0 * Phi_air
+    zero: >
+      (Q_sys_ch_recalcule - Q_sys_ch) / one_hour + C_pa * q_m_spec_souffle * (theta_i_mean - T_air_souffle)
+      - C_pa * q_m_spec_souffle_recalcule * (theta_i_mean - T_air_souffle_recalcule)
+  - name: and for cold, until there is none to ask
+    per: group
+    when: id_fr == 1 and Q_sys_fr_recalcule < 0
+    zero: >
+      (Q_sys_fr_recalcule - Q_sys_fr) / one_hour + C_pa * q_m_spec_souffle * (theta_i_mean - T_air_souffle)
+      - C_pa * q_m_spec_souffle_recalcule * (theta_i_mean - T_air_souffle_recalcule)
+  - name: an hour of heating leaves the need for cold as it is, and an hour of cooling that for heat
+    per: group
+    true: (id_fr == 1 or Q_sys_fr_recalcule == Q_sys_fr) and (id_ch == 1 or Q_sys_ch_recalcule == Q_sys_ch) and Q_sys_fr_recalcule <= 0
+  - name: the air at 20 °C weighs 1.2 kg/m³, and the same mass takes room in proportion to its temperature
+    zero: rho_air_souffle_recalcule * (T_0 + theta_souffle) - rho_ref * (T_0 + theta_ref)
+  - name: so does the air of the group
+    per: group
+    zero: q_m_rep_cond_g * s_per_h * (T_0 + theta_i_mean) - q_rep_mode_cond_g * rho_ref * (T_0 + theta_ref)
+  - name: the air before the machine is a mixture of that for the groups
+    true: >
+      T_0 + theta_i_aval_eq >= (T_0 + min_over(group, T_air_souffle_recalcule)) * (1 - 0.000000000001)
+      and T_0 + theta_i_aval_eq <= (T_0 + max_over(group, T_air_souffle_recalcule)) * (1 + 0.000000000001)
+  - name: and has its heat
+    zero: sum_over(group, q_m_spec_souffle_recalcule * (T_air_souffle_recalcule - theta_i_aval_eq))
+  - name: a unit that only heats does not look at its values for cooling
+    when: Idfonction == 'heating'
+    scale: { by: '3', of: [q_rep_modeFR_dep, q_sou_modeFR_dep, Pvent_rep_modeFR, Pvent_sou_modeFR, Q_sys_fr, Q_req_tot_ar_fr_1, Q_fou_fr_1], grows: [Q_sys_fr_recalcule] }
+  - name: without air blown in, the air of a group has the temperature behind the fan
+    per: group
+    when: q_mh_sou_cond_g == 0
+    true: T_air_souffle_mode == theta_souffle
+  - name: more demand asks for as much more heat
+    when: id_ch == 1
+    shift: { by: '100', of: [Q_sys_ch], outputs: [Q_sys_ch_recalcule] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Sums, products, quotients and exponentials. Nothing is rounded'

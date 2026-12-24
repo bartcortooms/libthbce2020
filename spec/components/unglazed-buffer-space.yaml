@@ -1,6 +1,6 @@
 id: unglazed-buffer-space
 title: Unheated space without glass
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   A garage, cellar or attic is warmer than outdoors in winter, so a wall towards it loses less heat than an outer wall. A factor
   worked out beforehand says how much less. A water heater that takes its heat from the air of the space cools it, and the
   factor then changes every hour. No sun and no light pass through such a space.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each such space, after buffer-space-heated-side. Give b_therm and b_solaire to every wall and bridge that faces the
   space: opaque-walls calls them b_therm_k and b_solaire_k, and thermal-bridges b_therm_l and b_solaire_l. window-heat-and-light takes
@@ -29,7 +30,8 @@ inputs:
   H_et_th_int_eq: { unit: W/K, from: buffer-space-heated-side, meaning: 'conductance between the heated rooms and the space (Eq. 107, p. 123)' }
   b_et_ns:
     unit: '1'
-    from: unheated-space-factor
+    from: [unheated-space-factor, unheated-space-factor-default]
+    take: one
     meaning: >
       the factor worked out beforehand with the Th-Bat rules: 0 if the space is as warm as the rooms, 1 if it is as cold as outdoors. Without known losses it comes from unheated-space-factor-default.
       See the reading range-of-the-factor
@@ -38,10 +40,13 @@ state:
   Phi_rejet_gnr_previous:
     unit: W
     per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    take: all
+    collect: { sum: run }
     meaning: >
       heat that this generator gave to the air of the space in the previous hour. A water heater takes heat, so the number is negative. It is positive while the generator
       cools rooms. See the readings sign-of-the-heat and which-heat-counts. Eq. 1338 (p. 821) gives it in Wh for the hour, the same number
-    initial: '0 W (Table 19, p. 119)'
+    initial: { is: 0, because: 'Table 19, p. 119' }
 
 equations:
   Phi_rejet: { unit: W, eq: '109', page: 124, is: 'sum_over(generator, Phi_rejet_gnr_previous)', meaning: heat given to the space by all generators. Negative when they take heat }
@@ -73,6 +78,8 @@ readings:
         says: Negative. In winter Eq. 110 then raises the factor, and the space becomes colder.
       positive:
         says: Positive. The formulas stay the same, and the water heater then warms the space.
+        effect: elsewhere
+        in: caller
     chosen: negative
     because: >
       The sheet of the heat pumps counts heat exchanged with the source as negative for heating and hot water (p. 820, Eq. 1333). With that sign, Eqs. 110 to 114
@@ -91,8 +98,12 @@ readings:
         says: All heat of a generator that makes hot water, also when it heats or cools rooms. Cooling gives heat to the space, a positive number.
       hot-water:
         says: Only the part for hot water, Eq. 1333.
+        effect: elsewhere
+        in: caller
       every-generator:
         says: All heat of every generator that draws on the space, also one that makes no hot water.
+        effect: elsewhere
+        in: caller
     chosen: all-of-a-water-heater
     because: >
       Eq. 109 adds φrejet of each generator, and Eq. 1338 gives that name to the sum over heating, hot water and cooling. Page 124 and Table 19 name only generators that make hot
@@ -125,6 +136,7 @@ readings:
             else (theta_i_eq - theta_ext - (1 - b_et_ns) / b_et_ns * (Phi_rejet / H_et_th_int_eq)) / (theta_i_eq - theta_ext)
       refuse:
         says: There is no result.
+        effect: as-printed
     chosen: from-the-heat-balance
     because: >
       The text gives no value, and a calculation of a whole year must go on. Elsewhere Eqs. 110, 111 and 114 together give theta_et = b_et_ns θext + (1 − b_et_ns) (θi_eq + Φrejet / Het_th_int_eq). That has a value here too, and
@@ -161,6 +173,7 @@ readings:
         says: Yes, down to −5.
       from-0:
         says: No, it lies between 0 and 1.
+        effect: not-calculated
     chosen: from-minus-5
     because: >
       Table 19 belongs to the sheet that uses the factor. It is also the wider range, and the formulas hold in both. In winter a negative factor means a space warmer than the

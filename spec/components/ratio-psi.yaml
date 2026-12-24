@@ -1,6 +1,6 @@
 id: ratio-psi
 title: Heat lost through the thermal bridges per square metre of floor
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,6 +13,7 @@ source:
 summary: >
   Where a floor meets an outside wall, or a wall a window, heat finds a shorter way out. Ratio_psi adds up these thermal bridges for the whole building and divides them by the floor area. It does not enter Bbio, which counts the
   bridges hour by hour.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per building, with the linear bridges of all its groups. The Th-Bat rules, which Annexe IV of the same arrêté approves (edition of 29 April 2026), want the result shown with two significant figures (§1.4.1, p. 19).
   We leave it unrounded. The sheet prints no limit beside it.
@@ -23,8 +24,8 @@ indexes:
 inputs:
   Psi_l: { unit: W/(m*K), per: bridge, meaning: 'linear thermal transmittance (Table 331, p. 1356), the input Psi_l of thermal-bridges' }
   l_l: { unit: m, per: bridge, meaning: 'length, the input l_l of thermal-bridges' }
-  b_l: { unit: '1', per: bridge, meaning: 'fixed reduction of the loss by the unheated space beside the bridge. It is 1 if at least one of the walls touches the outdoors, the ground, a crawl space or an unheated cellar, and follows §1.5 of the Th-Bat rules (p. 21) otherwise. It is not b_therm_l. See the reading which-reduction' }
-  SREF: { unit: m**2, from: bbio-of-a-zone-or-building, meaning: 'reference area of the building (Eq. 2378). The Th-Bat rules also write SRT in a sentence on p. 19, but their formula and p. 1362 have the reference area' }
+  b_l: { unit: '1', per: bridge, from: [unheated-space-factor.b_et_ns, unheated-space-factor-default.b_et_ns], take: one, meaning: 'fixed reduction of the loss by the unheated space beside the bridge. It is 1 if at least one of the walls touches the outdoors, the ground, a crawl space or an unheated cellar, and follows §1.5 of the Th-Bat rules (p. 21) otherwise. It is not b_therm_l. See the reading which-reduction' }
+  SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the building (Eq. 2378). The Th-Bat rules also write SRT in a sentence on p. 19, but their formula and p. 1362 have the reference area' }
 
 equations:
   H_psi: { unit: W/K, basis: 'Eq. 440, p. 1362, prints Σ over the groups of ψl · b · l_PT^gr, where l_PT^gr is the total length of the group. No ψl or b belongs to a whole group, so that sum cannot be calculated. This is the sum of Formula 1 of the Th-Bat rules, p. 19', is: 'sum_over(bridge, Psi_l * b_l * l_l)', meaning: 'the part above the line, heat lost through all bridges per kelvin. The name is ours. See the reading sum-over-the-bridges' }
@@ -42,6 +43,7 @@ readings:
         says: Over every bridge of every group, each with its own length.
       total-length:
         says: Over the groups. Each has one ψ, one b and its total length, which works only if all bridges of a group are alike. Not calculated here.
+        effect: not-calculated
     chosen: every-bridge
     because: The Th-Bat rules, to which the text above the equation refers, print ψ × b × l of the bridge concerned under one sum (§1.4.1, Formula 1, p. 19).
     in_2012: Eq. 86, p. 108, leaves the same l free.
@@ -55,12 +57,20 @@ readings:
         says: Yes, every junction between walls or floors.
       without-the-smallest:
         says: No. Those below 0.03 W/(m·K) may be neglected. To calculate it, leave them out.
+        effect: elsewhere
+        in: caller
     chosen: all-junctions
     because: >
       Page 1362 speaks of all thermal bridges of the junctions. The Th-Bat rules allow the small ones to be neglected and do not require it. With them the ratio is never lower. Bridges inside a wall, such as studs and
       fixings, do not count in either option: they belong to the U of that wall (p. 20). Nor do bridges at a point, which have no length.
+      FAQ RE2020 017 of the ministry (last changed on 19 June 2024) asks for « tous les ponts thermiques de liaisons entre au moins deux parois, dont l’une au moins est en contact avec l’extérieur ou un local non chauffé », and leaves out those inside a wall. It does not mention the small ones.
     in_2012: Page 108 also speaks of all thermal bridges.
-    status: Both are allowed by the Th-Bat rules.
+    status: Both are allowed by the Th-Bat rules. FAQ RE2020 017 of the ministry (last changed on 19 June 2024) is evidence for the choice, not an answer on the small ones.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: without-the-smallest
+      against: 'The Th-Bat rules (§1.3.4, p. 16) allow thermal bridges below 0.03 W/(m·K) to be neglected.'
   which-reduction:
     kind: wording
     question: Is b the reduction factor that the calculation finds for each hour?
@@ -70,6 +80,7 @@ readings:
         says: No. It is the fixed factor of the Th-Bat rules.
       hourly:
         says: Yes. The ratio would then change from hour to hour, and the text names no hour. Not calculated here.
+        effect: not-calculated
     chosen: fixed
     because: >
       The Th-Bat rules define b below their Formula 1 (§1.4.1, p. 19). A bridge with a wall that touches the outdoors, a crawl space or an unheated cellar has 1. For other unheated spaces p. 19 refers to a part 0, which does not exist. For the same sentence p. 20 has part 1.5, which gives the factor (p. 21).
@@ -85,10 +96,14 @@ readings:
         says: All.
       vertical:
         says: Only vertical ones. To calculate it, leave out the others.
+        effect: elsewhere
+        in: caller
     chosen: all
-    because: Page 1362 speaks of all thermal bridges. The Th-Bat rules (§1.4.1, p. 19) make no difference between vertical and horizontal ones.
+    because: >
+      Page 1362 speaks of all thermal bridges. The Th-Bat rules (§1.4.1, p. 19) make no difference between vertical and horizontal ones.
+      FAQ RE2020 017 of the ministry (last changed on 19 June 2024) also says « tous les ponts thermiques de liaisons ».
     in_2012: Page 108 also says all.
-    status: Settled by p. 1362.
+    status: Settled by p. 1362. FAQ RE2020 017 of the ministry (last changed on 19 June 2024) confirms it.
 
 domain:
   - { require: SREF > 0, because: the loss is divided by it }

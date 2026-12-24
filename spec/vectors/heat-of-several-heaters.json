@@ -1,0 +1,7660 @@
+{
+ "component": "heat-of-several-heaters",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-m1-both-uses-hour-1-hot-water",
+   "why": "Shares by nominal power, both uses, two networks each, nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1600,
+    "Q_fou": [
+     666.666666666667,
+     933.333333333333
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1600
+   }
+  },
+  {
+   "id": "reader-m1-both-uses-hour-1-heating",
+   "why": "Shares by nominal power, both uses, two networks each, nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3600,
+    "Q_fou": [
+     1500,
+     2100
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3600
+   }
+  },
+  {
+   "id": "reader-m1-identical-heaters-hour-1-hot-water",
+   "why": "Rat_dim = 2 for the first heater; E is that of the pair",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1700,
+    "Q_fou": [
+     1000,
+     700
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1700
+   }
+  },
+  {
+   "id": "reader-m1-identical-heaters-hour-1-heating",
+   "why": "Rat_dim = 2 for the first heater; E is that of the pair",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 6100,
+    "Q_fou": [
+     3588.23529411765,
+     2511.76470588235
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 6100
+   }
+  },
+  {
+   "id": "reader-m1-one-limited-hour-1-hot-water",
+   "why": "First heater at its limit while the second has room: heat is carried all the same",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2400,
+    "Q_fou": [
+     1000,
+     1400
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 2400
+   }
+  },
+  {
+   "id": "reader-m1-one-limited-hour-1-heating",
+   "why": "First heater at its limit while the second has room: heat is carried all the same",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9600,
+    "Q_fou": [
+     2347.82608695652,
+     5600
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1652.17391304348,
+    "Q_fou_tot": 7947.82608695652
+   }
+  },
+  {
+   "id": "reader-m1-exact-limit-hour-1-hot-water",
+   "why": "Asked exactly what the first heater can give: nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m1-exact-limit-hour-1-heating",
+   "why": "Asked exactly what the first heater can give: nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 6000,
+    "Q_fou": [
+     2500,
+     3500
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 6000
+   }
+  },
+  {
+   "id": "reader-m1-one-use-only-hour-1-hot-water",
+   "why": "One heater for heating only, one for hot water only, one for both",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 4000,
+    "Q_fou": [
+     2800,
+     1200
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4000
+   }
+  },
+  {
+   "id": "reader-m1-one-use-only-hour-1-heating",
+   "why": "One heater for heating only, one for hot water only, one for both",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 6400,
+    "Q_fou": [
+     4000,
+     1846.55172413793
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 553.448275862069,
+    "Q_fou_tot": 5846.55172413793
+   }
+  },
+  {
+   "id": "reader-m1-full-hour-of-hot-water-hour-1-heating",
+   "why": "First heater spends its whole hour on hot water: R_pui_dispo = 0, no heating from it, its share is carried",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 6000,
+    "Q_fou": [
+     0,
+     3500
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 2500,
+    "Q_fou_tot": 3500
+   }
+  },
+  {
+   "id": "reader-m1-carried-in-hour-1-hot-water",
+   "why": "Carry-over of both uses added before sharing",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1540,
+    "Q_fou": [
+     641.666666666667,
+     898.333333333333
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1540
+   }
+  },
+  {
+   "id": "reader-m1-carried-in-hour-1-heating",
+   "why": "Carry-over of both uses added before sharing",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 4950,
+    "Q_fou": [
+     2062.5,
+     2887.5
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4950
+   }
+  },
+  {
+   "id": "reader-m1-only-carry-over-base-hour-1-hot-water",
+   "why": "No demand this hour, only a carry-over; hot water test in mode 1; temperature of h-1 kept",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 360,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 360,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m1-only-carry-over-base-hour-1-heating",
+   "why": "No demand this hour, only a carry-over; hot water test in mode 1; temperature of h-1 kept",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 700,
+    "Q_fou": [
+     291.666666666667,
+     408.333333333333
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 700
+   }
+  },
+  {
+   "id": "reader-m1-only-carry-over-Qreq-hour-1-hot-water",
+   "why": "No demand this hour, only a carry-over; hot water test in mode 1; temperature of h-1 kept",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 360,
+    "Q_fou": [
+     150,
+     210
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 360
+   }
+  },
+  {
+   "id": "reader-m1-winter-heater-in-july-base-hour-1-hot-water",
+   "why": "Winter heater outside its season: its share",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3600,
+    "Q_fou": [
+     0,
+     2100
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1500,
+    "Q_fou_tot": 2100
+   }
+  },
+  {
+   "id": "reader-m1-winter-heater-in-july-base-hour-1-heating",
+   "why": "Winter heater outside its season: its share",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m1-winter-heater-in-july-and_first-hour-1-hot-water",
+   "why": "Winter heater outside its season: its share",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3600,
+    "Q_fou": [
+     1500,
+     2100
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3600
+   }
+  },
+  {
+   "id": "reader-m1-may-both-seasons-hour-1-heating",
+   "why": "May belongs to both seasons: both heaters work",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3
+    ],
+    "Q_req_tot_ar": 1200,
+    "Q_fou": [
+     1200
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1200
+   }
+  },
+  {
+   "id": "reader-m1-heating-off-base-hour-1-hot-water",
+   "why": "Outside the heating season with a rest of the last season; hot water goes on",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1500,
+    "Q_fou": [
+     625,
+     875
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1500
+   }
+  },
+  {
+   "id": "reader-m1-heating-off-base-hour-1-heating",
+   "why": "Outside the heating season with a rest of the last season; hot water goes on",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 640,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 640,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m1-heating-off-base-hour-2-hot-water",
+   "why": "Outside the heating season with a rest of the last season; hot water goes on",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 900,
+    "Q_fou": [
+     375,
+     525
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 900
+   }
+  },
+  {
+   "id": "reader-m1-heating-off-base-hour-2-heating",
+   "why": "Outside the heating season with a rest of the last season; hot water goes on",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 940,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 940,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-first-enough-hour-1-hot-water",
+   "why": "First heater serves both uses; the second is not called for hot water, and called with 0 for heating",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1150,
+    "Q_fou": [
+     1150,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1150
+   }
+  },
+  {
+   "id": "reader-m2-first-enough-hour-1-heating",
+   "why": "First heater serves both uses; the second is not called for hot water, and called with 0 for heating",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3100,
+    "Q_fou": [
+     3100,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3100
+   }
+  },
+  {
+   "id": "reader-m2-both-needed-hour-1-hot-water",
+   "why": "First heater at its limit in both uses in turn; second takes the rest; nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2300,
+    "Q_fou": [
+     2300,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 2300
+   }
+  },
+  {
+   "id": "reader-m2-both-needed-hour-1-heating",
+   "why": "First heater at its limit in both uses in turn; second takes the rest; nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 5700,
+    "Q_fou": [
+     2600,
+     3100
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 5700
+   }
+  },
+  {
+   "id": "reader-m2-exact-limit-hour-1-heating",
+   "why": "Heating asked = exactly what is left of the first heater: second called with 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2600,
+    "Q_fou": [
+     2600,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 2600
+   }
+  },
+  {
+   "id": "reader-m2-three-left-over-hour-1-hot-water",
+   "why": "Three heaters, all at their limit, rest to the next hour, then a light hour that takes it up",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 5000,
+    "Q_fou": [
+     4600,
+     400,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 5000
+   }
+  },
+  {
+   "id": "reader-m2-three-left-over-hour-1-heating",
+   "why": "Three heaters, all at their limit, rest to the next hour, then a light hour that takes it up",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 17000,
+    "Q_fou": [
+     0,
+     6850.76923076923,
+     3150
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 6999.23076923077,
+    "Q_fou_tot": 10000.7692307692
+   }
+  },
+  {
+   "id": "reader-m2-three-left-over-hour-2-hot-water",
+   "why": "Three heaters, all at their limit, rest to the next hour, then a light hour that takes it up",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 800,
+    "Q_fou": [
+     800,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 800
+   }
+  },
+  {
+   "id": "reader-m2-three-left-over-hour-2-heating",
+   "why": "Three heaters, all at their limit, rest to the next hour, then a light hour that takes it up",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 9999.23076923077,
+    "Q_fou": [
+     4295.65217391304,
+     5703.57859531773,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 9999.23076923077
+   }
+  },
+  {
+   "id": "reader-m2-full-hour-of-hot-water-hour-1-hot-water",
+   "why": "Hot water fills the first heater: it is passed over in heating, rest goes to the second",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 5100,
+    "Q_fou": [
+     4600,
+     500
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 5100
+   }
+  },
+  {
+   "id": "reader-m2-full-hour-of-hot-water-hour-1-heating",
+   "why": "Hot water fills the first heater: it is passed over in heating, rest goes to the second",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3900,
+    "Q_fou": [
+     0,
+     3900
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3900
+   }
+  },
+  {
+   "id": "reader-m2-hot-water-more-than-all-hour-1-hot-water",
+   "why": "Hot water beyond both heaters: no time for heating, both carried",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 12000,
+    "Q_fou": [
+     4600,
+     6500
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 900,
+    "Q_fou_tot": 11100
+   }
+  },
+  {
+   "id": "reader-m2-hot-water-more-than-all-hour-1-heating",
+   "why": "Hot water beyond both heaters: no time for heating, both carried",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2500,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 2500,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-other-order-per-use-hour-1-hot-water",
+   "why": "Order for hot water is the reverse of that for heating",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     2,
+     1
+    ],
+    "Q_req_tot_ar": 4100,
+    "Q_fou": [
+     0,
+     1200,
+     2900
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4100
+   }
+  },
+  {
+   "id": "reader-m2-other-order-per-use-hour-1-heating",
+   "why": "Order for hot water is the reverse of that for heating",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 9000,
+    "Q_fou": [
+     5200,
+     3800,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 9000
+   }
+  },
+  {
+   "id": "reader-m2-one-use-only-hour-1-hot-water",
+   "why": "First heater for heating only, second for hot water only, third for both",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2000,
+     1000
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3000
+   }
+  },
+  {
+   "id": "reader-m2-one-use-only-hour-1-heating",
+   "why": "First heater for heating only, second for hot water only, third for both",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 7000,
+    "Q_fou": [
+     5200,
+     1800
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 7000
+   }
+  },
+  {
+   "id": "reader-m2-carried-in-base-hour-1-hot-water",
+   "why": "Carry-over; what (1014)/(1016) and (1029) mean",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1540,
+    "Q_fou": [
+     1540,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1540
+   }
+  },
+  {
+   "id": "reader-m2-carried-in-base-hour-1-heating",
+   "why": "Carry-over; what (1014)/(1016) and (1029) mean",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9950,
+    "Q_fou": [
+     3459.13043478261,
+     6490.86956521739
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 9950
+   }
+  },
+  {
+   "id": "reader-m2-only-carry-over-hour-1-hot-water",
+   "why": "Only a carry-over: the cascade calls the heater for hot water; temperature of h-1",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 360,
+    "Q_fou": [
+     360,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 360
+   }
+  },
+  {
+   "id": "reader-m2-only-carry-over-hour-1-heating",
+   "why": "Only a carry-over: the cascade calls the heater for hot water; temperature of h-1",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 700,
+    "Q_fou": [
+     700,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 700
+   }
+  },
+  {
+   "id": "reader-m2-passing-on-base-hour-1-hot-water",
+   "why": "R_req = R_rest: passed on or not",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 5000,
+    "Q_fou": [
+     4600,
+     400
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 5000
+   }
+  },
+  {
+   "id": "reader-m2-passing-on-base-hour-1-heating",
+   "why": "R_req = R_rest: passed on or not",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 6000,
+    "Q_fou": [
+     0,
+     6000
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 6000
+   }
+  },
+  {
+   "id": "reader-m2-one-variable-base-hour-1-hot-water",
+   "why": "(1034) once at the end, or per use",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 1900,
+    "Q_fou": [
+     1500
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 400,
+    "Q_fou_tot": 1500
+   }
+  },
+  {
+   "id": "reader-m2-one-variable-base-hour-1-heating",
+   "why": "(1034) once at the end, or per use",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2
+    ],
+    "Q_req_tot_ar": 5300,
+    "Q_fou": [
+     4000
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1300,
+    "Q_fou_tot": 4000
+   }
+  },
+  {
+   "id": "reader-m2-season-july-base-hour-1-hot-water",
+   "why": "Winter heater first, summer heater second, in July",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3600,
+    "Q_fou": [
+     0,
+     3600
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3600
+   }
+  },
+  {
+   "id": "reader-m2-season-july-base-hour-1-heating",
+   "why": "Winter heater first, summer heater second, in July",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-season-july-and_first-hour-1-hot-water",
+   "why": "Winter heater first, summer heater second, in July",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3600,
+    "Q_fou": [
+     3600,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3600
+   }
+  },
+  {
+   "id": "reader-m2-season-january-hour-1-hot-water",
+   "why": "Same heaters in January, hot water beyond the winter heater: the summer heater may not help",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 5200,
+    "Q_fou": [
+     4600,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 600,
+    "Q_fou_tot": 4600
+   }
+  },
+  {
+   "id": "reader-m2-season-january-hour-1-heating",
+   "why": "Same heaters in January, hot water beyond the winter heater: the summer heater may not help",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3
+    ],
+    "Q_req_tot_ar": 1900,
+    "Q_fou": [
+     1900
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1900
+   }
+  },
+  {
+   "id": "reader-m2-season-october-hour-1-hot-water",
+   "why": "October is in both seasons: the second takes the rest",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 5200,
+    "Q_fou": [
+     4600,
+     600
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 5200
+   }
+  },
+  {
+   "id": "reader-m2-codes-of-the-table-table_meaning-hour-1-hot-water",
+   "why": "Table codes: A = 2 winter, B = 3 summer, C = 1 all year; January",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 5200,
+    "Q_fou": [
+     4600,
+     0,
+     600
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 5200
+   }
+  },
+  {
+   "id": "reader-m2-codes-of-the-table-table_literal-hour-1-hot-water",
+   "why": "Table codes: A = 2 winter, B = 3 summer, C = 1 all year; January",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 5200,
+    "Q_fou": [
+     0,
+     0,
+     2900
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 2300,
+    "Q_fou_tot": 2900
+   }
+  },
+  {
+   "id": "reader-m2-season-of-a-double-heater-none-hour-1-hot-water",
+   "why": "Season code is not defined for a heater of both uses",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 5200,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 5200,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-season-of-a-double-heater-none-hour-1-heating",
+   "why": "Season code is not defined for a heater of both uses",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1900,
+    "Q_fou": [
+     1900,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1900
+   }
+  },
+  {
+   "id": "reader-m2-season-of-a-double-heater-none-and_first-hour-1-heating",
+   "why": "Season code is not defined for a heater of both uses",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1900,
+    "Q_fou": [
+     0,
+     1900
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1900
+   }
+  },
+  {
+   "id": "reader-m2-hot-water-off-hour-1-hot-water",
+   "why": "Hot water outside its period (id_encl = 0): demand and rest all carried",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 650,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 650,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-heating-off-base-hour-1-hot-water",
+   "why": "Heating rest at the end of the season: kept until the season returns, or dropped",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1200,
+    "Q_fou": [
+     1200,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1200
+   }
+  },
+  {
+   "id": "reader-m2-heating-off-base-hour-1-heating",
+   "why": "Heating rest at the end of the season: kept until the season returns, or dropped",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1900,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1900,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-heating-off-base-hour-2-hot-water",
+   "why": "Heating rest at the end of the season: kept until the season returns, or dropped",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 700,
+    "Q_fou": [
+     700,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 700
+   }
+  },
+  {
+   "id": "reader-m2-heating-off-base-hour-2-heating",
+   "why": "Heating rest at the end of the season: kept until the season returns, or dropped",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2100,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 2100,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-heating-off-base-hour-3-heating",
+   "why": "Heating rest at the end of the season: kept until the season returns, or dropped",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     3000,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3000
+   }
+  },
+  {
+   "id": "reader-m2-restart-base-hour-1-hot-water",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 1840,
+    "Q_fou": [
+     1840,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1840
+   }
+  },
+  {
+   "id": "reader-m2-restart-base-hour-1-heating",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 14000,
+    "Q_fou": [
+     3120,
+     7300,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 3580,
+    "Q_fou_tot": 10420
+   }
+  },
+  {
+   "id": "reader-m2-restart-base-hour-2-hot-water",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 500,
+    "Q_fou": [
+     500,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 500
+   }
+  },
+  {
+   "id": "reader-m2-restart-base-hour-2-heating",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 7580,
+    "Q_fou": [
+     4634.78260869565,
+     2945.21739130435,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 7580
+   }
+  },
+  {
+   "id": "reader-m2-restart-not_counted-hour-1-hot-water",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 1840,
+    "Q_fou": [
+     1840,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1840
+   },
+   "readings": {
+    "demand-in-a-restart": "given-for-nothing"
+   }
+  },
+  {
+   "id": "reader-m2-restart-not_counted-hour-1-heating",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 14000,
+    "Q_fou": [
+     3120,
+     7300,
+     3150
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 430,
+    "Q_fou_tot": 10420
+   },
+   "readings": {
+    "demand-in-a-restart": "given-for-nothing"
+   }
+  },
+  {
+   "id": "reader-m2-restart-not_counted-hour-2-hot-water",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 500,
+    "Q_fou": [
+     500,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 500
+   },
+   "readings": {
+    "demand-in-a-restart": "given-for-nothing"
+   }
+  },
+  {
+   "id": "reader-m2-restart-not_counted-hour-2-heating",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 4430,
+    "Q_fou": [
+     4430,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4430
+   },
+   "readings": {
+    "demand-in-a-restart": "given-for-nothing"
+   }
+  },
+  {
+   "id": "reader-m2-restart-skip_first-hour-1-hot-water",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 1840,
+    "Q_fou": [
+     1840,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1840
+   },
+   "readings": {
+    "highest-number-or-highest-priority": "the-first"
+   }
+  },
+  {
+   "id": "reader-m2-restart-skip_first-hour-1-heating",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 14000,
+    "Q_fou": [
+     0,
+     7300,
+     3150
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 3550,
+    "Q_fou_tot": 10450
+   },
+   "readings": {
+    "highest-number-or-highest-priority": "the-first"
+   }
+  },
+  {
+   "id": "reader-m2-restart-skip_first-hour-2-hot-water",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 500,
+    "Q_fou": [
+     500,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 500
+   },
+   "readings": {
+    "highest-number-or-highest-priority": "the-first"
+   }
+  },
+  {
+   "id": "reader-m2-restart-skip_first-hour-2-heating",
+   "why": "Restart hour, three heaters, then a normal hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 7550,
+    "Q_fou": [
+     4634.78260869565,
+     2915.21739130435,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 7550
+   },
+   "readings": {
+    "highest-number-or-highest-priority": "the-first"
+   }
+  },
+  {
+   "id": "reader-m2-restart-single-heater-hour-1-hot-water",
+   "why": "Restart with one heater for heating: no heating at all under this reading",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 1840,
+    "Q_fou": [
+     1840
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1840
+   }
+  },
+  {
+   "id": "reader-m2-restart-single-heater-hour-1-heating",
+   "why": "Restart with one heater for heating: no heating at all under this reading",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     0
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 3000,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-no-index-one-base-hour-1-hot-water",
+   "why": "No heater for hot water has index 1 (the heater with 1 does heating only)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     3000,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3000
+   }
+  },
+  {
+   "id": "reader-m2-no-index-one-base-hour-1-heating",
+   "why": "No heater for hot water has index 1 (the heater with 1 does heating only)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 4000,
+    "Q_fou": [
+     4000,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4000
+   }
+  },
+  {
+   "id": "reader-m2-undersized-5-to-6-base-hour-1-hot-water",
+   "why": "Counter of undersizing at its threshold",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1000,
+    "Q_fou": [
+     1000,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1000
+   }
+  },
+  {
+   "id": "reader-m2-undersized-5-to-6-base-hour-1-heating",
+   "why": "Counter of undersizing at its threshold",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 12800,
+    "Q_fou": [
+     4069.5652173913,
+     7300
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1430.4347826087,
+    "Q_fou_tot": 11369.5652173913
+   }
+  },
+  {
+   "id": "reader-m2-restart-resets-counter-base-hour-1-hot-water",
+   "why": "A restart hour sets the counter to 0 although heat is carried; the alert stays",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 1000,
+    "Q_fou": [
+     1000,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 1000
+   }
+  },
+  {
+   "id": "reader-m2-restart-resets-counter-base-hour-1-heating",
+   "why": "A restart hour sets the counter to 0 although heat is carried; the alert stays",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 12800,
+    "Q_fou": [
+     4069.5652173913,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 8730.4347826087,
+    "Q_fou_tot": 4069.5652173913
+   }
+  },
+  {
+   "id": "reader-m1-no-demand-hour-1-heating",
+   "why": "No demand and no carry-over: who is still called (idle consumption), heating season then summer",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m1-months-at-the-edges-hour-1-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     1250,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1750,
+    "Q_fou_tot": 1250
+   }
+  },
+  {
+   "id": "reader-m1-months-at-the-edges-hour-2-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 4750,
+    "Q_fou": [
+     1979.16666666667,
+     2770.83333333333
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4750
+   }
+  },
+  {
+   "id": "reader-m1-months-at-the-edges-hour-3-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     0,
+     1750
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1250,
+    "Q_fou_tot": 1750
+   }
+  },
+  {
+   "id": "reader-m1-months-at-the-edges-hour-4-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 4250,
+    "Q_fou": [
+     0,
+     2479.16666666667
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1770.83333333333,
+    "Q_fou_tot": 2479.16666666667
+   }
+  },
+  {
+   "id": "reader-m1-months-at-the-edges-hour-5-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 4770.83333333333,
+    "Q_fou": [
+     1987.84722222222,
+     2782.98611111111
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 4770.83333333333
+   }
+  },
+  {
+   "id": "reader-m2-no-demand-hour-1-hot-water",
+   "why": "No demand and no carry-over: who is still called (idle consumption), heating season then summer",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-no-demand-hour-1-heating",
+   "why": "No demand and no carry-over: who is still called (idle consumption), heating season then summer",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 0
+   }
+  },
+  {
+   "id": "reader-m2-months-at-the-edges-hour-1-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     3000,
+     0
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3000
+   }
+  },
+  {
+   "id": "reader-m2-months-at-the-edges-hour-3-hot-water",
+   "why": "Winter and summer heater in April, May, June, September, October, November (each hour starts with the rest of the one listed before)",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     0,
+     3000
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 3000
+   }
+  },
+  {
+   "id": "reader-m1-restart-hour-1-hot-water",
+   "why": "Restart in mode 1: no heater left out; temperature at its maximum; counter to 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2400,
+    "Q_fou": [
+     1000,
+     1400
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 0,
+    "Q_fou_tot": 2400
+   }
+  },
+  {
+   "id": "reader-m1-restart-hour-1-heating",
+   "why": "Restart in mode 1: no heater left out; temperature at its maximum; counter to 0",
+   "origin": "independent-reading",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9600,
+    "Q_fou": [
+     2347.82608695652,
+     5600
+    ],
+    "Q_cef_50": [
+     0,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 1652.17391304348,
+    "Q_fou_tot": 7947.82608695652
+   }
+  },
+  {
+   "id": "single-heater-restart-given-for-nothing",
+   "origin": "evaluator",
+   "why": "only the 500 Wh that it could not give are asked again",
+   "readings": {
+    "demand-in-a-restart": "given-for-nothing"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 500,
+    "Q_fou_tot": 0,
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "single-heater-that-counts-in-a-restart",
+   "origin": "evaluator",
+   "why": "the 2500 Wh count, so 500 are asked again",
+   "readings": {
+    "only-heater-in-a-restart": "not-for-a-single-heater"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 500,
+    "Q_fou_tot": 2500,
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     2500
+    ],
+    "Q_cef_50_compte": [
+     1000
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "single-heater-without-a-restart",
+   "origin": "evaluator",
+   "why": "without a restart all counts",
+   "readings": {
+    "only-heater-in-a-restart": "not-for-a-single-heater"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 500,
+    "Q_fou_tot": 2500,
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     2500
+    ],
+    "Q_cef_50_compte": [
+     1000
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "cold-hour-with-heat-still-missing",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8250.5,
+    "Q_rep": 949.5
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8250.5
+   }
+  },
+  {
+   "id": "boiler-as-backup-named-first",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     1
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     3949.5,
+     5250.5
+    ],
+    "Q_cef_50": [
+     35,
+     1700
+    ],
+    "Q_cef_engen": [
+     4200,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3949.5,
+     5250.5
+    ],
+    "Q_cef_50_compte": [
+     35,
+     1700
+    ],
+    "Q_cef_engen_compte": [
+     4200,
+     0
+    ],
+    "Q_fou_tot": 9200,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 9200
+   }
+  },
+  {
+   "id": "restart-with-an-electric-backup",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 5250.5,
+    "Q_rep": 3949.5
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8250.5
+   }
+  },
+  {
+   "id": "restart-with-a-boiler",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     1
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     3949.5,
+     5250.5
+    ],
+    "Q_cef_50": [
+     35,
+     1700
+    ],
+    "Q_cef_engen": [
+     4200,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     5250.5
+    ],
+    "Q_cef_50_compte": [
+     0,
+     1700
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 5250.5,
+    "Q_rep": 3949.5
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 9200
+   }
+  },
+  {
+   "id": "restart-of-three",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     3,
+     9,
+     4
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     2000,
+     1500,
+     2500.5
+    ],
+    "Q_cef_50": [
+     600,
+     1500,
+     900
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     10
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     2000,
+     0,
+     2500.5
+    ],
+    "Q_cef_50_compte": [
+     600,
+     0,
+     900
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     10
+    ],
+    "Q_fou_tot": 4500.5,
+    "Q_rep": 4699.5
+   },
+   "intermediate": {
+    "id_exclu": 9,
+    "Q_fou_physique": 6000.5
+   }
+  },
+  {
+   "id": "restart-of-a-single-heater",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5
+    ],
+    "Q_cef_50": [
+     1700
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 9200
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 5250.5
+   }
+  },
+  {
+   "id": "single-heater-restart-asked-again",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 3000
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 2500
+   }
+  },
+  {
+   "id": "restart-without-priority",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8250.5,
+    "Q_rep": 949.5
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8250.5
+   }
+  },
+  {
+   "id": "same-number-without-priority",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     1
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8250.5,
+    "Q_rep": 949.5
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 8250.5
+   }
+  },
+  {
+   "id": "hot-water-during-a-restart",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 8250.5,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8250.5,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8250.5
+   }
+  },
+  {
+   "id": "everything-given",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 8250.5,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8250.5,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8250.5
+   }
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     12,
+     0
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     12,
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "refused-no-heater",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [],
+    "Q_cef_50": [],
+    "Q_cef_engen": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-two-last-heaters",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "a-remainder-of-rounding",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 8250.5,
+    "Q_fou": [
+     5250.5,
+     3000.000000001
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5250.5,
+     3000.000000001
+    ],
+    "Q_cef_50_compte": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8250.500000001,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8250.500000001
+   }
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": -1,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 8250,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     -1
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     -1,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-fuel",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-restart",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0.5,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-number-0",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     0,
+     1
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-number",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1.5,
+     2
+    ],
+    "Q_req_tot_ar": 9200,
+    "Q_fou": [
+     5250.5,
+     3000
+    ],
+    "Q_cef_50": [
+     1700,
+     3000
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 13386,
+    "Q_fou": [
+     4142,
+     4487,
+     4757
+    ],
+    "Q_cef_50": [
+     4147,
+     4492,
+     1432.1
+    ],
+    "Q_cef_engen": [
+     4556.2,
+     4935.7,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     4142,
+     4487,
+     4757
+    ],
+    "Q_cef_50_compte": [
+     4147,
+     4492,
+     1432.1
+    ],
+    "Q_cef_engen_compte": [
+     4556.2,
+     4935.7,
+     0
+    ],
+    "Q_fou_tot": 13386,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 13386
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     5,
+     3
+    ],
+    "Q_req_tot_ar": 12462.8,
+    "Q_fou": [
+     4737,
+     3104,
+     3301
+    ],
+    "Q_cef_50": [
+     4742,
+     936.2,
+     995.3
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     3631.1
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     4737,
+     3104,
+     3301
+    ],
+    "Q_cef_50_compte": [
+     4742,
+     936.2,
+     995.3
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     3631.1
+    ],
+    "Q_fou_tot": 11142,
+    "Q_rep": 1320.8
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 11142
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     5
+    ],
+    "Q_req_tot_ar": 4804,
+    "Q_fou": [
+     1261,
+     3543
+    ],
+    "Q_cef_50": [
+     1266,
+     3548
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     1261,
+     3543
+    ],
+    "Q_cef_50_compte": [
+     1266,
+     3548
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 4804,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 4804
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     1
+    ],
+    "Q_req_tot_ar": 1230.7,
+    "Q_fou": [
+     0,
+     503
+    ],
+    "Q_cef_50": [
+     5,
+     155.9
+    ],
+    "Q_cef_engen": [
+     0,
+     553.3
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     503
+    ],
+    "Q_cef_50_compte": [
+     5,
+     155.9
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     553.3
+    ],
+    "Q_fou_tot": 503,
+    "Q_rep": 727.7
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 503
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     5
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     1
+    ],
+    "Q_req_tot_ar": 1672,
+    "Q_fou": [
+     49,
+     1623
+    ],
+    "Q_cef_50": [
+     19.7,
+     1628
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     49,
+     1623
+    ],
+    "Q_cef_50_compte": [
+     19.7,
+     1628
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 1672,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 1672
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     3,
+     5,
+     2
+    ],
+    "Q_req_tot_ar": 4819,
+    "Q_fou": [
+     479,
+     4340,
+     0
+    ],
+    "Q_cef_50": [
+     148.7,
+     1307,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     4774,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     479,
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     148.7,
+     0,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_tot": 479,
+    "Q_rep": 4340
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 4819
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     2
+    ],
+    "Q_req_tot_ar": 5191,
+    "Q_fou": [
+     2729,
+     2462
+    ],
+    "Q_cef_50": [
+     823.7,
+     2467
+    ],
+    "Q_cef_engen": [
+     0,
+     2708.2
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     2729,
+     2462
+    ],
+    "Q_cef_50_compte": [
+     823.7,
+     2467
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     2708.2
+    ],
+    "Q_fou_tot": 5191,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 5191
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     4,
+     3
+    ],
+    "Q_req_tot_ar": 2319,
+    "Q_fou": [
+     1105,
+     0,
+     1214
+    ],
+    "Q_cef_50": [
+     336.5,
+     5,
+     369.2
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     1105,
+     0,
+     1214
+    ],
+    "Q_cef_50_compte": [
+     336.5,
+     5,
+     369.2
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_tot": 2319,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 2319
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     5
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     5,
+     4,
+     3
+    ],
+    "Q_req_tot_ar": 4307,
+    "Q_fou": [
+     678,
+     1043,
+     2586
+    ],
+    "Q_cef_50": [
+     208.4,
+     1048,
+     780.8
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     2844.6
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     678,
+     1043,
+     2586
+    ],
+    "Q_cef_50_compte": [
+     208.4,
+     1048,
+     780.8
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     2844.6
+    ],
+    "Q_fou_tot": 4307,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 4307
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4,
+     3
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     5,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     0,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     4,
+     3
+    ],
+    "Q_req_tot_ar": 4417.9,
+    "Q_fou": [
+     1719,
+     0
+    ],
+    "Q_cef_50": [
+     1724,
+     5
+    ],
+    "Q_cef_engen": [
+     1890.9,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     1719,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1724,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     1890.9,
+     0
+    ],
+    "Q_fou_tot": 1719,
+    "Q_rep": 2698.9
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 1719
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4
+    ],
+    "Q_req_tot_ar": 6296.8,
+    "Q_fou": [
+     5615
+    ],
+    "Q_cef_50": [
+     1689.5
+    ],
+    "Q_cef_engen": [
+     6176.5
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 6296.8
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 5615
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     4
+    ],
+    "Q_req_tot_ar": 288,
+    "Q_fou": [
+     0,
+     288
+    ],
+    "Q_cef_50": [
+     5,
+     293
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     288
+    ],
+    "Q_cef_50_compte": [
+     5,
+     293
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 288,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 288
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 5550,
+    "Q_fou": [
+     5550
+    ],
+    "Q_cef_50": [
+     5555
+    ],
+    "Q_cef_engen": [
+     6105
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 5550
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 5550
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5
+    ],
+    "Q_req_tot_ar": 4653.6,
+    "Q_fou": [
+     2288
+    ],
+    "Q_cef_50": [
+     2293
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     2288
+    ],
+    "Q_cef_50_compte": [
+     2293
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 2288,
+    "Q_rep": 2365.6
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 2288
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0
+    ],
+    "Q_cef_50": [
+     5
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     4,
+     5
+    ],
+    "Q_req_tot_ar": 7932,
+    "Q_fou": [
+     2792,
+     2216,
+     2495
+    ],
+    "Q_cef_50": [
+     2797,
+     669.8,
+     2500
+    ],
+    "Q_cef_engen": [
+     0,
+     2437.6,
+     2744.5
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     2792,
+     2216,
+     2495
+    ],
+    "Q_cef_50_compte": [
+     2797,
+     669.8,
+     2500
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     2437.6,
+     2744.5
+    ],
+    "Q_fou_tot": 7503,
+    "Q_rep": 429
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 7503
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     5
+    ],
+    "Q_req_tot_ar": 4142,
+    "Q_fou": [
+     3361,
+     0
+    ],
+    "Q_cef_50": [
+     1013.3,
+     5
+    ],
+    "Q_cef_engen": [
+     3697.1,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3361,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1013.3,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     3697.1,
+     0
+    ],
+    "Q_fou_tot": 3361,
+    "Q_rep": 781
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 3361
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     5,
+     2
+    ],
+    "Q_req_tot_ar": 11809.5,
+    "Q_fou": [
+     2070,
+     5605,
+     3324
+    ],
+    "Q_cef_50": [
+     2075,
+     5610,
+     1002.2
+    ],
+    "Q_cef_engen": [
+     2277,
+     6165.5,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     2070,
+     0,
+     3324
+    ],
+    "Q_cef_50_compte": [
+     2075,
+     0,
+     1002.2
+    ],
+    "Q_cef_engen_compte": [
+     2277,
+     0,
+     0
+    ],
+    "Q_fou_tot": 5394,
+    "Q_rep": 6415.5
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 10999
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 9863.6,
+    "Q_fou": [
+     5104,
+     3453
+    ],
+    "Q_cef_50": [
+     5109,
+     3458
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5104,
+     3453
+    ],
+    "Q_cef_50_compte": [
+     5109,
+     3458
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8557,
+    "Q_rep": 1306.6
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 8557
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     5
+    ],
+    "Q_req_tot_ar": 2032,
+    "Q_fou": [
+     2032,
+     0
+    ],
+    "Q_cef_50": [
+     614.6,
+     5
+    ],
+    "Q_cef_engen": [
+     2235.2,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     2032,
+     0
+    ],
+    "Q_cef_50_compte": [
+     614.6,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     2235.2,
+     0
+    ],
+    "Q_fou_tot": 2032,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 2032
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3,
+     2
+    ],
+    "Q_req_tot_ar": 3137,
+    "Q_fou": [
+     2370,
+     0,
+     767
+    ],
+    "Q_cef_50": [
+     2375,
+     5,
+     235.1
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     843.7
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     2370,
+     0,
+     767
+    ],
+    "Q_cef_50_compte": [
+     2375,
+     5,
+     235.1
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     843.7
+    ],
+    "Q_fou_tot": 3137,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 3137
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     2
+    ],
+    "Q_req_tot_ar": 1316,
+    "Q_fou": [
+     0,
+     1316
+    ],
+    "Q_cef_50": [
+     5,
+     399.8
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     1316
+    ],
+    "Q_cef_50_compte": [
+     0,
+     399.8
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 1316,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 1316
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3
+    ],
+    "Q_req_tot_ar": 2255.1,
+    "Q_fou": [
+     494
+    ],
+    "Q_cef_50": [
+     153.2
+    ],
+    "Q_cef_engen": [
+     543.4
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     494
+    ],
+    "Q_cef_50_compte": [
+     153.2
+    ],
+    "Q_cef_engen_compte": [
+     543.4
+    ],
+    "Q_fou_tot": 494,
+    "Q_rep": 1761.1
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 494
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     5,
+     1
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     5,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     5,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     3,
+     2
+    ],
+    "Q_req_tot_ar": 3596,
+    "Q_fou": [
+     1200,
+     2396
+    ],
+    "Q_cef_50": [
+     1205,
+     723.8
+    ],
+    "Q_cef_engen": [
+     1320,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     2396
+    ],
+    "Q_cef_50_compte": [
+     0,
+     723.8
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 2396,
+    "Q_rep": 1200
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 3596
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     4,
+     3
+    ],
+    "Q_req_tot_ar": 9518.5,
+    "Q_fou": [
+     0,
+     4376,
+     4255
+    ],
+    "Q_cef_50": [
+     5,
+     4381,
+     1281.5
+    ],
+    "Q_cef_engen": [
+     0,
+     4813.6,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     4376,
+     4255
+    ],
+    "Q_cef_50_compte": [
+     5,
+     4381,
+     1281.5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     4813.6,
+     0
+    ],
+    "Q_fou_tot": 8631,
+    "Q_rep": 887.5
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 8631
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     4
+    ],
+    "Q_req_tot_ar": 7324.3,
+    "Q_fou": [
+     1850,
+     4751
+    ],
+    "Q_cef_50": [
+     560,
+     4756
+    ],
+    "Q_cef_engen": [
+     2035,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1
+    ],
+    "Q_fou_compte": [
+     1850,
+     0
+    ],
+    "Q_cef_50_compte": [
+     560,
+     0
+    ],
+    "Q_cef_engen_compte": [
+     2035,
+     0
+    ],
+    "Q_fou_tot": 1850,
+    "Q_rep": 5474.3
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 6601
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     4,
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 8929.4,
+    "Q_fou": [
+     4558,
+     0,
+     2877
+    ],
+    "Q_cef_50": [
+     4563,
+     5,
+     2882
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     3164.7
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     4558,
+     0,
+     2877
+    ],
+    "Q_cef_50_compte": [
+     4563,
+     5,
+     2882
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     3164.7
+    ],
+    "Q_fou_tot": 7435,
+    "Q_rep": 1494.4
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 7435
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     3,
+     2
+    ],
+    "Q_req_tot_ar": 10279,
+    "Q_fou": [
+     3878,
+     3977,
+     2424
+    ],
+    "Q_cef_50": [
+     1168.4,
+     1198.1,
+     732.2
+    ],
+    "Q_cef_engen": [
+     4265.8,
+     0,
+     2666.4
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     3878,
+     0,
+     2424
+    ],
+    "Q_cef_50_compte": [
+     1168.4,
+     0,
+     732.2
+    ],
+    "Q_cef_engen_compte": [
+     4265.8,
+     0,
+     2666.4
+    ],
+    "Q_fou_tot": 6302,
+    "Q_rep": 3977
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 10279
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4,
+     3
+    ],
+    "Q_req_tot_ar": 3601,
+    "Q_fou": [
+     3601,
+     0
+    ],
+    "Q_cef_50": [
+     1085.3,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     0,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 3601
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 3601
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     4,
+     1
+    ],
+    "Q_req_tot_ar": 1040,
+    "Q_fou": [
+     0,
+     0,
+     1040
+    ],
+    "Q_cef_50": [
+     5,
+     5,
+     1045
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     1144
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0,
+     1040
+    ],
+    "Q_cef_50_compte": [
+     0,
+     5,
+     1045
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     1144
+    ],
+    "Q_fou_tot": 1040,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 1040
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     3,
+     5,
+     2
+    ],
+    "Q_req_tot_ar": 15130.2,
+    "Q_fou": [
+     5565,
+     4675,
+     2376
+    ],
+    "Q_cef_50": [
+     1674.5,
+     4680,
+     2381
+    ],
+    "Q_cef_engen": [
+     0,
+     5142.5,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5565,
+     4675,
+     2376
+    ],
+    "Q_cef_50_compte": [
+     1674.5,
+     4680,
+     2381
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     5142.5,
+     0
+    ],
+    "Q_fou_tot": 12616,
+    "Q_rep": 2514.2
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 12616
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3,
+     4
+    ],
+    "Q_req_tot_ar": 9112,
+    "Q_fou": [
+     4511,
+     4601,
+     0
+    ],
+    "Q_cef_50": [
+     1358.3,
+     1385.3,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     4511,
+     4601,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1358.3,
+     1385.3,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_tot": 9112,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 9112
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 6584,
+    "Q_fou": [
+     0,
+     4545
+    ],
+    "Q_cef_50": [
+     5,
+     1368.5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     4545
+    ],
+    "Q_cef_50_compte": [
+     5,
+     1368.5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 4545,
+    "Q_rep": 2039
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 4545
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 3538,
+    "Q_fou": [
+     1177,
+     1067,
+     1294
+    ],
+    "Q_cef_50": [
+     1182,
+     1072,
+     1299
+    ],
+    "Q_cef_engen": [
+     1294.7,
+     0,
+     1423.4
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     1067,
+     1294
+    ],
+    "Q_cef_50_compte": [
+     0,
+     1072,
+     1299
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     1423.4
+    ],
+    "Q_fou_tot": 2361,
+    "Q_rep": 1177
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 3538
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     3
+    ],
+    "Q_req_tot_ar": 6549,
+    "Q_fou": [
+     3200,
+     1392
+    ],
+    "Q_cef_50": [
+     965,
+     422.6
+    ],
+    "Q_cef_engen": [
+     0,
+     1531.2
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3200,
+     1392
+    ],
+    "Q_cef_50_compte": [
+     965,
+     422.6
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     1531.2
+    ],
+    "Q_fou_tot": 4592,
+    "Q_rep": 1957
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 4592
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4,
+     1
+    ],
+    "Q_req_tot_ar": 6723.1,
+    "Q_fou": [
+     4943,
+     0
+    ],
+    "Q_cef_50": [
+     1487.9,
+     5
+    ],
+    "Q_cef_engen": [
+     5437.3,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     0,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 6723.1
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 4943
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3064,
+    "Q_fou": [
+     3064
+    ],
+    "Q_cef_50": [
+     3069
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     3064
+    ],
+    "Q_cef_50_compte": [
+     3069
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 3064,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 1,
+    "Q_fou_physique": 3064
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2
+    ],
+    "Q_req_tot_ar": 5185.2,
+    "Q_fou": [
+     3921
+    ],
+    "Q_cef_50": [
+     3926
+    ],
+    "Q_cef_engen": [
+     4313.1
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     3921
+    ],
+    "Q_cef_50_compte": [
+     3926
+    ],
+    "Q_cef_engen_compte": [
+     4313.1
+    ],
+    "Q_fou_tot": 3921,
+    "Q_rep": 1264.2
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 3921
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2
+    ],
+    "Q_req_tot_ar": 3106.6,
+    "Q_fou": [
+     2562
+    ],
+    "Q_cef_50": [
+     2567
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     2562
+    ],
+    "Q_cef_50_compte": [
+     2567
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ],
+    "Q_fou_tot": 2562,
+    "Q_rep": 544.6
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 2562
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     1,
+     2
+    ],
+    "Q_req_tot_ar": 2368,
+    "Q_fou": [
+     0,
+     0,
+     2368
+    ],
+    "Q_cef_50": [
+     5,
+     5,
+     715.4
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     2604.8
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0,
+     2368
+    ],
+    "Q_cef_50_compte": [
+     5,
+     5,
+     715.4
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     2604.8
+    ],
+    "Q_fou_tot": 2368,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 2368
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     4
+    ],
+    "Q_req_tot_ar": 3969,
+    "Q_fou": [
+     0,
+     3969
+    ],
+    "Q_cef_50": [
+     5,
+     1195.7
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     5,
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 3969
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 3969
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     4,
+     2,
+     1
+    ],
+    "Q_req_tot_ar": 3516,
+    "Q_fou": [
+     0,
+     65,
+     3451
+    ],
+    "Q_cef_50": [
+     5,
+     24.5,
+     1040.3
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     65,
+     3451
+    ],
+    "Q_cef_50_compte": [
+     5,
+     24.5,
+     1040.3
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_tot": 3516,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 3516
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 3555,
+    "Q_fou": [
+     3555,
+     0
+    ],
+    "Q_cef_50": [
+     1071.5,
+     5
+    ],
+    "Q_cef_engen": [
+     3910.5,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3555,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1071.5,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     3910.5,
+     0
+    ],
+    "Q_fou_tot": 3555,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 3555
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     4,
+     5
+    ],
+    "Q_req_tot_ar": 12203.8,
+    "Q_fou": [
+     5723,
+     5524,
+     511
+    ],
+    "Q_cef_50": [
+     5728,
+     5529,
+     516
+    ],
+    "Q_cef_engen": [
+     6295.3,
+     6076.4,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5723,
+     5524,
+     511
+    ],
+    "Q_cef_50_compte": [
+     5728,
+     5529,
+     516
+    ],
+    "Q_cef_engen_compte": [
+     6295.3,
+     6076.4,
+     0
+    ],
+    "Q_fou_tot": 11758,
+    "Q_rep": 445.8
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 11758
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     5,
+     4
+    ],
+    "Q_req_tot_ar": 5661,
+    "Q_fou": [
+     3929,
+     0
+    ],
+    "Q_cef_50": [
+     3934,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3929,
+     0
+    ],
+    "Q_cef_50_compte": [
+     3934,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 3929,
+    "Q_rep": 1732
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 3929
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2
+    ],
+    "Q_req_tot_ar": 754,
+    "Q_fou": [
+     754
+    ],
+    "Q_cef_50": [
+     759
+    ],
+    "Q_cef_engen": [
+     829.4
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     754
+    ],
+    "Q_cef_50_compte": [
+     759
+    ],
+    "Q_cef_engen_compte": [
+     829.4
+    ],
+    "Q_fou_tot": 754,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 754
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     1
+    ],
+    "Q_req_tot_ar": 1633,
+    "Q_fou": [
+     1633,
+     0
+    ],
+    "Q_cef_50": [
+     1638,
+     5
+    ],
+    "Q_cef_engen": [
+     1796.3,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     1633,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1638,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     1796.3,
+     0
+    ],
+    "Q_fou_tot": 1633,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 1633
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     5
+    ],
+    "Q_req_tot_ar": 9375.8,
+    "Q_fou": [
+     5789,
+     2639
+    ],
+    "Q_cef_50": [
+     1741.7,
+     796.7
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5789,
+     2639
+    ],
+    "Q_cef_50_compte": [
+     1741.7,
+     796.7
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 8428,
+    "Q_rep": 947.8
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 8428
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 2824,
+    "Q_fou": [
+     2824,
+     0
+    ],
+    "Q_cef_50": [
+     2829,
+     5
+    ],
+    "Q_cef_engen": [
+     3106.4,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     1
+    ],
+    "Q_fou_compte": [
+     2824,
+     0
+    ],
+    "Q_cef_50_compte": [
+     2829,
+     0
+    ],
+    "Q_cef_engen_compte": [
+     3106.4,
+     0
+    ],
+    "Q_fou_tot": 2824,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 2824
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     5
+    ],
+    "Q_req_tot_ar": 4950,
+    "Q_fou": [
+     3249,
+     1701
+    ],
+    "Q_cef_50": [
+     3254,
+     1706
+    ],
+    "Q_cef_engen": [
+     3573.9,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3249,
+     1701
+    ],
+    "Q_cef_50_compte": [
+     3254,
+     1706
+    ],
+    "Q_cef_engen_compte": [
+     3573.9,
+     0
+    ],
+    "Q_fou_tot": 4950,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 4950
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3
+    ],
+    "Q_req_tot_ar": 2138,
+    "Q_fou": [
+     0,
+     2138
+    ],
+    "Q_cef_50": [
+     5,
+     2143
+    ],
+    "Q_cef_engen": [
+     0,
+     2351.8
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     2138
+    ],
+    "Q_cef_50_compte": [
+     5,
+     2143
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     2351.8
+    ],
+    "Q_fou_tot": 2138,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 2138
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1,
+     2,
+     3
+    ],
+    "Q_req_tot_ar": 4149.9,
+    "Q_fou": [
+     908,
+     0,
+     1168
+    ],
+    "Q_cef_50": [
+     913,
+     5,
+     1173
+    ],
+    "Q_cef_engen": [
+     998.8,
+     0,
+     1284.8
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     908,
+     0,
+     1168
+    ],
+    "Q_cef_50_compte": [
+     913,
+     5,
+     1173
+    ],
+    "Q_cef_engen_compte": [
+     998.8,
+     0,
+     1284.8
+    ],
+    "Q_fou_tot": 2076,
+    "Q_rep": 2073.9
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 2076
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     4,
+     1
+    ],
+    "Q_req_tot_ar": 7840,
+    "Q_fou": [
+     3831,
+     0,
+     4009
+    ],
+    "Q_cef_50": [
+     1154.3,
+     5,
+     1207.7
+    ],
+    "Q_cef_engen": [
+     4214.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     3831,
+     0,
+     4009
+    ],
+    "Q_cef_50_compte": [
+     1154.3,
+     5,
+     1207.7
+    ],
+    "Q_cef_engen_compte": [
+     4214.1,
+     0,
+     0
+    ],
+    "Q_fou_tot": 7840,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 7840
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4,
+     2
+    ],
+    "Q_req_tot_ar": 6167.9,
+    "Q_fou": [
+     0,
+     3889
+    ],
+    "Q_cef_50": [
+     5,
+     3894
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     1,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     3889
+    ],
+    "Q_cef_50_compte": [
+     0,
+     3894
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 3889,
+    "Q_rep": 2278.9
+   },
+   "intermediate": {
+    "id_exclu": 4,
+    "Q_fou_physique": 3889
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     3,
+     2
+    ],
+    "Q_req_tot_ar": 1143,
+    "Q_fou": [
+     0,
+     1143
+    ],
+    "Q_cef_50": [
+     5,
+     347.9
+    ],
+    "Q_cef_engen": [
+     0,
+     1257.3
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     1143
+    ],
+    "Q_cef_50_compte": [
+     5,
+     347.9
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     1257.3
+    ],
+    "Q_fou_tot": 1143,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 1143
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     2
+    ],
+    "Q_req_tot_ar": 3338,
+    "Q_fou": [
+     2948,
+     390
+    ],
+    "Q_cef_50": [
+     889.4,
+     395
+    ],
+    "Q_cef_engen": [
+     3242.8,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     2948,
+     390
+    ],
+    "Q_cef_50_compte": [
+     889.4,
+     395
+    ],
+    "Q_cef_engen_compte": [
+     3242.8,
+     0
+    ],
+    "Q_fou_tot": 3338,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 3338
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     3,
+     1
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     5,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     5,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 3,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     4,
+     1,
+     5
+    ],
+    "Q_req_tot_ar": 6379,
+    "Q_fou": [
+     2841,
+     3538,
+     0
+    ],
+    "Q_cef_50": [
+     2846,
+     3543,
+     5
+    ],
+    "Q_cef_engen": [
+     3125.1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     2841,
+     3538,
+     0
+    ],
+    "Q_cef_50_compte": [
+     2846,
+     3543,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     3125.1,
+     0,
+     0
+    ],
+    "Q_fou_tot": 6379,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 6379
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     3,
+     5
+    ],
+    "Q_req_tot_ar": 10048.6,
+    "Q_fou": [
+     131,
+     3745,
+     4652
+    ],
+    "Q_cef_50": [
+     44.3,
+     1128.5,
+     4657
+    ],
+    "Q_cef_engen": [
+     144.1,
+     4119.5,
+     5117.2
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     131,
+     3745,
+     4652
+    ],
+    "Q_cef_50_compte": [
+     44.3,
+     1128.5,
+     4657
+    ],
+    "Q_cef_engen_compte": [
+     144.1,
+     4119.5,
+     5117.2
+    ],
+    "Q_fou_tot": 8528,
+    "Q_rep": 1520.6
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 8528
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1,
+     5
+    ],
+    "Q_req_tot_ar": 0,
+    "Q_fou": [
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     5,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     5,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 0,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     5,
+     1
+    ],
+    "Q_req_tot_ar": 3266.4,
+    "Q_fou": [
+     1129,
+     922,
+     0
+    ],
+    "Q_cef_50": [
+     1134,
+     927,
+     5
+    ],
+    "Q_cef_engen": [
+     1241.9,
+     1014.2,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     1129,
+     922,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1134,
+     927,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     1241.9,
+     1014.2,
+     0
+    ],
+    "Q_fou_tot": 2051,
+    "Q_rep": 1215.4
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 2051
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     4,
+     5,
+     3
+    ],
+    "Q_req_tot_ar": 1904,
+    "Q_fou": [
+     1904,
+     0,
+     0
+    ],
+    "Q_cef_50": [
+     1909,
+     5,
+     5
+    ],
+    "Q_cef_engen": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     1904,
+     0,
+     0
+    ],
+    "Q_cef_50_compte": [
+     1909,
+     5,
+     5
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_tot": 1904,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 1904
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "id_type_priorite": "without-priority",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     5,
+     4,
+     2
+    ],
+    "Q_req_tot_ar": 8971,
+    "Q_fou": [
+     5445,
+     0,
+     3526
+    ],
+    "Q_cef_50": [
+     5450,
+     5,
+     1062.8
+    ],
+    "Q_cef_engen": [
+     5989.5,
+     0,
+     3878.6
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5445,
+     0,
+     3526
+    ],
+    "Q_cef_50_compte": [
+     5450,
+     5,
+     1062.8
+    ],
+    "Q_cef_engen_compte": [
+     5989.5,
+     0,
+     3878.6
+    ],
+    "Q_fou_tot": 8971,
+    "Q_rep": 0
+   },
+   "intermediate": {
+    "id_exclu": 5,
+    "Q_fou_physique": 8971
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     2,
+     1
+    ],
+    "Q_req_tot_ar": 8657.6,
+    "Q_fou": [
+     5912,
+     1496
+    ],
+    "Q_cef_50": [
+     5917,
+     453.8
+    ],
+    "Q_cef_engen": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "hors_compte": [
+     0,
+     0
+    ],
+    "Q_fou_compte": [
+     5912,
+     1496
+    ],
+    "Q_cef_50_compte": [
+     5917,
+     453.8
+    ],
+    "Q_cef_engen_compte": [
+     0,
+     0
+    ],
+    "Q_fou_tot": 7408,
+    "Q_rep": 1249.6
+   },
+   "intermediate": {
+    "id_exclu": 2,
+    "Q_fou_physique": 7408
+   }
+  }
+ ]
+}

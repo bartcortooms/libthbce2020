@@ -1,6 +1,6 @@
 id: shutter-closing
 title: How far shutters and roller blinds are closed
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   For one window and one hour, how far the shutter or roller blind is closed. The calculation splits the window in two shares:
   rooms where someone operates it by hand, and the other rooms. Tables give the closing ratio for each share from the use of the building, the season, day or
   night, and whether the day before was hot. In occupied rooms by day, people close it further as more light falls on the window.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a shutter or a roller blind as its first protection, before
   window-heat-and-light, which takes the three results with the same names. Venetian blinds follow other tables, and the second
@@ -214,7 +215,7 @@ tables:
 
 inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
-  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone. The component hot-water-needs names two of these uses in words. This is the number in Figure 34 (pp. 195 and 196): 1 houses, 2 flats, 3 offices, and so on. See the reading uses-without-a-row' }
   protection: { unit: choice, one_of: [shutter, roller-blind], meaning: 'the first movable protection. Printed as Type-PM, 1 and 2' }
   side: { unit: choice, one_of: [outside, inside], meaning: 'where it hangs. Printed as Protext. No effect for a shutter' }
@@ -222,11 +223,11 @@ inputs:
   drive: { unit: choice, one_of: [by-hand, motor], meaning: 'type-GPM 2 (moved by hand) or 3 (by a motor that a person switches). No effect with automatic management' }
   presence_detector: { unit: choice, one_of: [absent, present], meaning: 'printed as detec_pres. No effect with manual management' }
   second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window also has an inside screen against glare. Printed as PM2' }
-  Saison_gr: { unit: '1', from: season-of-the-day, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180)' }
+  Saison_gr: { unit: '1', from: season-of-the-day, step: run, initial: { is: 3, because: 'the season of day 1, for the hours before 9 h' }, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180)' }
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
   i_occ_gpm: { unit: '1', from: occupancy-for-shutters, meaning: 'the same for movable protections: 1 occupied, 0 empty during the day, −1 empty at night or in holidays (Eq. 53, p. 62). No effect with automatic management. See the reading two-indicators-of-occupancy' }
   Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }
-  b_ecl_b: { unit: '1', meaning: 'reduction of the light by a buffer space (Eq. 113, p. 124, or Eq. 129, p. 127). 1 without a buffer space. See the reading several-buffer-spaces' }
+  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction of the light by a buffer space (Eq. 113, p. 124, or Eq. 129, p. 127). 1 without a buffer space. See the reading several-buffer-spaces' }
   V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'corrected wind speed, as the equations print. See the reading which-wind-speed' }
   Topj_1_max: { unit: degC, from: yesterdays-highest-temperature, meaning: 'highest operative temperature of the group on the day before (Eq. 175, p. 187), from the values at the end of each hour. 0 on the first day of the year. See the reading highest-or-mean' }
   Jour_auto: { unit: '1', from: shutter-automation, meaning: '1 by day and 0 at night, according to the clock of the automatic control (Eq. 182, p. 191). No effect with manual management' }
@@ -347,6 +348,11 @@ readings:
       so the omission looks deliberate: nobody is there to raise the blind. Against it, Eq. 192 also raises the blinds of the empty rooms of an occupied zone, and no page gives this reason.
     in_2012: Page 282 prints Eqs. 370 and 371 with the same difference, and pp. 279 and 281 the same sentences.
     status: No official answer known. The previous official text has the same contradiction.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: always
+      against: 'The sentences on pp. 209 and 211 say that the blinds are raised above the wind limit, without an exception for an empty zone. Only the equation leaves the wind out.'
   the-wind-and-in-all-cases:
     kind: wording
     question: In an occupied zone, does strong wind raise the manual blinds of the empty rooms as well?
@@ -373,10 +379,17 @@ readings:
         says: No. People raise theirs from Vventlim_manu_se and the control raises the others from Vventlim_auto.
       one:
         says: Yes. The paragraph has one conventional limit and sets both ratios to 0. The caller then gives 10 m/s as Vventlim_auto. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: two
     because: The equations name two limits, and Table 33 lists both. It gives a conventional value for the manual one only.
     in_2012: Page 279 has the same paragraph, and Table 39, p. 251, the same two limits.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one
+      against: 'The paragraph below Figure 51 (p. 209) gives one conventional wind limit and sets both closing ratios to 0 above it. The equations use two limits.'
   shutters-in-the-wind:
     kind: contradiction
     question: Does strong wind also open shutters?
@@ -394,6 +407,11 @@ readings:
       shutter withstands wind, which may be the reason, but no page says so.
     in_2012: The paragraph on p. 279 and Table 39, p. 251, are the same, and Eqs. 364 and 365 (p. 276) have no wind either.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: like-blinds
+      against: 'Table 33 (p. 181) gives one wind limit, above which an automatic control raises the protection, for shutters and roller blinds together. Page 206 lists the wind among what an automatic control depends on. Only the shutter formulas leave it out.'
   which-wind-speed:
     kind: contradiction
     question: Is the limit compared with the corrected wind speed?
@@ -403,6 +421,8 @@ readings:
         says: Yes, V_ventc.
       not-corrected:
         says: No, with the real speed. The caller then gives the speed before the correction. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: corrected
     because: The equations, the list of inputs and the list on p. 206 all name the corrected speed. The word real may only set the speed against the limit.
     in_2012: Page 279 has the same word, and Table 39, p. 250, and p. 275 the corrected speed.
@@ -447,10 +467,17 @@ readings:
         says: The highest.
       mean:
         says: The mean, as the table describes the limit. The caller then gives the mean as Topj_1_max. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: highest
     because: Eq. 175 calculates a maximum, all conditions print the index max, and p. 183 calls it the maximum. Only the description of the limit speaks of a mean.
     in_2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353, p. 257, calculates the maximum.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: mean
+      against: 'Table 33 (p. 181) describes the limit of 26.5 °C as one for the mean temperature of the day before.'
   season-two-and-four:
     kind: wording
     question: Can the season be 2 and 4 at the same time?
@@ -471,6 +498,8 @@ readings:
         says: i_occ_gpm decides between day and night. i_occ_zone decides everything else.
       only-gpm:
         says: Use i_occ_gpm for both. The caller then gives i_occ_zone = 1 exactly when i_occ_gpm = 1. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: each-as-printed
     because: >
       Each equation names its indicator. Table 33 describes both as following the conventional scenarios, so they should agree. If the zone were
@@ -523,6 +552,8 @@ readings:
         says: The method treats a window as lying behind one space at most. Give the value of that space.
       product:
         says: The light passes through all of them. The caller gives the product of their values. The formulas stay the same.
+        effect: elsewhere
+        in: caller
     chosen: one-space
     because: >
       Eq. 176 has one value for the window, and p. 118 applies the value of a space to each window between it and the heated rooms. Against it, Table 33 has a value for each space and window,
@@ -566,6 +597,11 @@ readings:
       But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM.
     in_2012: Page 287 has another rule for summer comfort, without seasons or hot days.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: with-the-hot-summer-row
+      against: 'Page 216 speaks of a new row in the tables after a hot day, and such rows stand under summer only. It also calls the comfort period itself a season.'
   motor-in-table-34:
     kind: wording
     question: Is Type_GPM = 3 in Table 34 a protection with a motor or one moved by hand?
@@ -594,6 +630,7 @@ readings:
           night that is 20 % without a detector and 15 % with it.
       not-at-all:
         says: No, as the list says. Both cases would then need one row, and no page says which. Not calculated here.
+        effect: not-calculated
     chosen: through-the-ordinary-values
     because: Table 34 itself makes no difference for the detector, but it refers to the ordinary values, and the light limits are kept. Both depend on it.
     in_2012: The method has no such table.
@@ -613,6 +650,11 @@ readings:
     because: The section says that much the same principle holds as in the other calculations, and names what differs. The wind is not among it. Neither Eq. 204 nor Table 34 mentions it.
     in_2012: Page 287 does not mention the wind for summer comfort either.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: not-raised
+      against: 'Neither Eq. 204 (p. 217) nor Table 34 (p. 218) mentions the wind when they give the closing ratio after a hot day.'
   only-the-ratio-in-the-dark:
     kind: contradiction
     question: After a hot day in the summer comfort calculation, do the ratios at night and in empty rooms change too?

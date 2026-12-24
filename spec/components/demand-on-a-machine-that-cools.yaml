@@ -1,0 +1,324 @@
+id: demand-on-a-machine-that-cools
+title: What one machine is asked to cool in one hour, and whether it still may heat
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.4, 8.17.3.7.1, 8.17.3.7.2.1 and 8.17.3.7.2.2
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  This component says, for one air conditioner or another machine that cools and for one hour, whether it is switched on, how much cold it is asked for, and which part of the hour it has for that. Several machines work one after the other, or share the demand by their power.
+  A machine that can heat and cool does not do both in the same hour. If it is asked for cold, it gives no heat to the rooms. The component gives the mark that says so.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each machine that cools, also for a machine that works alone, in the energy calculation (Th-C). First comes demand-and-temperature-for-cooling, which adds up the demand and what was left over.
+  The order of an hour (pp. 674 to 681): the tank, if there is one, and hot water, then cooling, then heating. So run this after the hot water of the machine and before its heating. See the reading hot-water-and-cooling-in-one-hour.
+  Give the machine Q_req, R_pui_dispo and appel, which says whether it is in service. If appel is 0, all its results for cooling are 0 (p. 668), and what it was asked goes on to the next machine of a cascade. Calculate the machine before the next run of this component, because the next one is asked for what this one could not give. After the last machine, demand-and-temperature-for-cooling adds up the cold in the next hour.
+  Give i_a_refroidi to generation-control or demand-on-one-of-several-heaters, in their run for heating, and to source-electricity-by-use. The heat that was asked in such an hour is not lost: it is asked again in the next one (Eq. 1028, p. 677).
+  The nominal power for cooling is a value of its own, not that for heating (p. 674).
+  A machine for heating, cooling and hot water counts here as one that heats and cools. See the reading machine-for-three-services.
+  An input that has no effect must still be within the limits of the domain.
+  Left out: tanks of cold water, which come first in a cascade (p. 673), machines that take turns (mode 3, pp. 681 to 687), which are in heater-that-takes-turns, machines that move heat from one room to another (types 508 and 509, note on p. 677), water loops, and the sharing among groups.
+
+indexes:
+  autre: every other machine of the generation that cools. The list is empty for a machine alone
+
+constants:
+  P_ngen_min: { unit: W, value: '1', table: '110', page: 658, meaning: 'smallest nominal power that the table allows. The name is ours' }
+
+inputs:
+  id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the machines work together (Table 110, p. 658): 1, they share the demand by their power, or 2, one after the other. No effect on a machine alone' }
+  id_fougen: { unit: choice, one_of: [cooling, heating-and-cooling], meaning: 'what this machine can do (Table 110, p. 657): 2 or 5' }
+  id_priorite_fr: { unit: '1', meaning: 'place of this machine in the order for cooling, a whole number from 1 (p. 657). No effect without priority' }
+  id_priorite_fr_autre: { unit: '1', per: autre, meaning: the same for each other machine }
+  R_dim: { unit: '1', meaning: 'number of equal machines that count as this one (Table 110, p. 658). In a cascade it counts for Rat_pngen_fr alone' }
+  P_ngen_fr: { unit: W, meaning: 'nominal power of one of them for cooling (Table 110, p. 658). In a cascade it counts for Rat_pngen_fr alone' }
+  R_dim_autre: { unit: '1', per: autre, meaning: number of equal machines that count as the other one }
+  P_ngen_fr_autre: { unit: W, per: autre, meaning: nominal power for cooling of one of them }
+  Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of the generation' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in its heating season. Both can be 1' }
+  Q_req_tot_ar_fr: { unit: Wh, from: demand-and-temperature-for-cooling, meaning: 'cold asked of the generation, with what was left over from the hour before, zero or positive (Eq. 1015, p. 673)' }
+  Q_rest_prec: { unit: Wh, from: [heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, serves: {}, run: { heat-pump-in-an-hour: cooling }, only_with: heater-before-this-one, meaning: 'in a cascade, what the machine just before this one could not give in this hour. If that machine was not switched on, take Q_dem of its run instead. See the reading machine-that-is-passed-over. No effect on the first machine or without priority, for example 0' }
+  R_fonctecs: { unit: '1', from: [heat-pump-hot-water-before-heating.tau_charge, heat-pump-in-an-hour.tau_charge], take: one, run: { heat-pump-hot-water-before-heating: hot-water, heat-pump-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'part of this hour that this machine needed at full power for hot water, printed Rfonct_ecs, the same as in demand-on-one-of-several-heaters. 0 if it made none, as for every air conditioner' }
+
+equations:
+  n_avant: { unit: '1', basis: 'The loop on pp. 679 and 680 begins with number 1 and goes on with the next higher one. The name is ours', is: 'sum_over(autre, 1 if id_priorite_fr_autre < id_priorite_fr else 0)', meaning: 'number of machines that come before this one. 0 for the first. See the reading order-that-does-not-begin-with-1' }
+  P_ngen_tot_fr: { unit: W, eq: '1017', page: 674, is: 'R_dim * P_ngen_fr + sum_over(autre, R_dim_autre * P_ngen_fr_autre)', meaning: nominal power of all machines for cooling }
+  Rat_pngen_fr: { unit: '1', eq: '1018', page: 674, is: R_dim * P_ngen_fr / P_ngen_tot_fr, meaning: 'part of this machine in that power. Eq. 1023 divides it once more by the sum of all parts, which is 1' }
+  Q_debut: { unit: Wh, eq: '1029, 1030', page: 678, is: Q_req_tot_ar_fr, meaning: 'demand with which a cascade begins. The page prints Qrep_tot_ar. The name is ours. See the reading name-in-the-first-step' }
+  Q_dem:
+    unit: Wh
+    eq: '1023'
+    page: 676
+    is: >
+      Rat_pngen_fr * Q_req_tot_ar_fr if id_type_priorite == 'without-priority'
+      else (Q_debut if n_avant == 0 else Q_rest_prec)
+    meaning: 'cold that this machine finds when its turn comes, printed Qreq. The equation is for machines without priority. The cascade is Figure 108 (p. 654). See the reading what-the-next-machine-is-asked'
+  en_saison: { unit: '1', basis: 'The words on pp. 676 and 679: outside the cooling season the machines are switched off. The name is ours', is: Aut_fr, meaning: 1 if the machine may cool today }
+  comptee_en_froid: { unit: '1', basis: 'Condition before the call of the machine, printed without a number, pp. 676 and 679. The name is ours', is: "1 if Q_dem > 0 or id_fougen != 'heating-and-cooling' or Aut_ch != 1 else 0", meaning: '1 if the machine belongs to cooling in this hour: it is asked for cold, or it cannot heat today. See the reading reversible-machine-at-rest' }
+  R_pui_dispo: { unit: '1', basis: 'Printed without a number, pp. 676 and 679', is: 1 - R_fonctecs, meaning: 'part of the hour that hot water has left. The time to change over from hot water to cooling (Eq. 1294, p. 814) is not taken off here' }
+  appel: { unit: '1', basis: 'The conditions before the call of the machine, pp. 676 and 679. The name is ours', is: 1 if en_saison == 1 and comptee_en_froid == 1 and R_pui_dispo > 0 else 0, meaning: '1 if the sheet of this machine is calculated for cooling in this hour' }
+  i_a_refroidi: { unit: '1', basis: 'Lines after that condition, printed without a number, pp. 676 and 679', is: 1 if en_saison == 1 and comptee_en_froid == 1 and Q_dem > 0 else 0, meaning: '1 if the machine is asked for cold in this hour. It then gives no heat to the rooms in this hour (p. 667). See the reading asked-for-cold-or-gave-it' }
+  Q_req: { unit: Wh, basis: 'Input of the function AppelGenerateur, pp. 676 and 679', is: Q_dem if appel == 1 else 0 * Q_dem, meaning: 'cold that this machine is asked for, zero or positive: all R_dim equal machines together. The 0 for a machine that is not switched on is ours' }
+
+outputs: [Rat_pngen_fr, Q_dem, i_a_refroidi, R_pui_dispo, appel, Q_req]
+
+readings:
+  hot-water-and-cooling-in-one-hour:
+    kind: contradiction
+    question: Which comes first for a machine that cools and makes hot water, and can it do both in one hour?
+    where: pp. 675, 676, 678 and 679 and pp. 811 to 814, against p. 667 with Figure 110, and p. 668
+    options:
+      hot-water-first:
+        says: Hot water first. Cooling has the part of the hour that is left.
+      cooling-alone:
+        says: Cooling first. In an hour with a demand for cold the machine makes no hot water at once. Run this component before the hot water, and pass 0 for R_fonctecs. If i_a_refroidi is 1, do not call the machine for hot water.
+        effect: elsewhere
+        in: caller
+    chosen: hot-water-first
+    because: >
+      The steps on pp. 674 to 681 call hot water before cooling, and give cooling 1 − Rfonct_ecs of the hour. Pages 811, 813 and 814, in the sheet of the machine itself, say that hot water comes before heating and cooling, and give a rule for an hour with both.
+      Against it, p. 667 says that only the demand for cold is met if both arrive, and counts hot water as heat. Figure 110 (p. 667) draws the cooling first. And the calls for hot water (Eq. 1020, pp. 675 and 678) test whether the machine has cooled, which cannot be known yet in that order.
+      A tank comes before both in the figure too, so with hot water from a tank even the figure leaves cooling what the tank has left. heat-pump-in-an-hour has the same choice. An air conditioner or a machine for heating and cooling makes no hot water, and then there is no difference.
+    in_2012: Cooling comes first and has the whole hour (pp. 654, 655 and 658). The order of the steps has changed since.
+    status: No official answer known.
+  machine-for-three-services:
+    kind: gap
+    question: How does a machine count that heats, cools and makes hot water?
+    where: Table 110, p. 657, with the condition on pp. 676 and 679, and pp. 813 and 819
+    options:
+      as-heating-and-cooling:
+        says: As a machine for heating and cooling. Without a demand for cold it belongs to heating while heating is in season.
+      as-another-machine:
+        says: As one that is not of kind 5. It is then called for cooling in every hour of the cooling season, also in an hour in which it heats. Pass cooling as id_fougen.
+        effect: elsewhere
+        in: caller
+    chosen: as-heating-and-cooling
+    because: >
+      Table 110 has no number for three services, and sheet 8.23 has such machines (p. 813). Page 819 counts the power at rest for one service only: hot water outside the heating season, heating in the heating season, and cooling in the cooling season. As another machine it would use that power twice on days when heating and cooling are both in season. The input decides, so no formula changes.
+      In summer the page names two services for it, hot water and cooling, and the calls on pp. 675 and 676 make both. This component calls the machine for cooling then. So that the power counts once, the caller enters 0 for i_ecs_seule of heat-pump-hot-water-before-heating in the cooling season, as p. 819 writes for cooling.
+      Against it, the condition names the number 5 alone.
+    in_2012: The same numbers (p. 635) and the same condition (p. 654).
+    status: No official answer known.
+  reversible-machine-at-rest:
+    kind: contradiction
+    question: Without any demand, does the electricity of a machine for heating and cooling count under cooling or under heating?
+    where: The condition on pp. 676 and 679, with p. 819, against p. 668
+    options:
+      by-the-season:
+        says: Under heating while heating is in season, and otherwise under cooling.
+      always-heating:
+        says: Under heating, also outside the heating season. The machine is then not called for cooling without a demand.
+        sets:
+          comptee_en_froid: "1 if Q_dem > 0 or id_fougen != 'heating-and-cooling' else 0"
+    chosen: by-the-season
+    because: >
+      The condition tests the heating season, the words in brackets on p. 679 explain it, and p. 819 says the same. Page 668 says in one sentence that what is used without any demand goes to heating, and does not speak of the seasons. With always-heating the electricity at rest would be lost in summer, because outside its season heating calls no machine (p. 677).
+    in_2012: The same condition and the same words (p. 658).
+    status: The text itself settles it.
+  asked-for-cold-or-gave-it:
+    kind: contradiction
+    question: Is a machine marked as having cooled if it was asked for cold but gave none?
+    where: The lines after the condition on pp. 676 and 679, with Table 110, p. 662, against the names on pp. 675, 677 and 680
+    options:
+      asked:
+        says: Yes. The demand decides. A machine that finds it too hot outside, or has no time left, is marked too and gives no heat to the rooms either.
+      switched-on:
+        says: Only if it was also called, so not if hot water took the whole hour.
+        sets:
+          i_a_refroidi: 1 if appel == 1 and Q_dem > 0 else 0
+      gave-cold:
+        says: Only if it gave cold. This needs the result of the machine and is not calculated here.
+        effect: not-calculated
+    chosen: asked
+    because: >
+      The lines set the mark as soon as something is asked, before they test the time that is left. Pages 813 and 814 also name the demand alone. Table 110 describes the mark as whether the machine was called for cooling, and pp. 675, 677 and 680 explain it as a machine that has not cooled.
+      A machine without time left gives no heat in either option. switched-on changes only the shares of machines without priority and the electricity at the source.
+    in_2012: The same line (p. 654). The machine always had the whole hour.
+    status: No official answer known.
+  what-the-next-machine-is-asked:
+    kind: error
+    question: What is the next machine of a cascade asked for?
+    where: The line Rreq = Rrest, p. 679, against Figure 108, p. 654
+    options:
+      what-is-left:
+        says: What the machine before it could not give.
+      whole-demand-again:
+        says: The whole demand again. The page sets Rreq, a name that nothing uses, so Qreq keeps its value.
+        sets:
+          Q_dem: "Rat_pngen_fr * Q_req_tot_ar_fr if id_type_priorite == 'without-priority' else Q_debut"
+    chosen: what-is-left
+    because: >
+      This departs from the print, because Figure 108 contradicts it: it prints Qreq = Qrest from each machine to the next, and p. 654 says that the power that remains goes to the next one. With the whole demand again the house would be cooled twice. The same choice as for heating.
+    in_2012: Page 658 prints Qreq = Qrest.
+    status: No official answer known. The 2012 text agrees.
+  machine-that-is-passed-over:
+    kind: wording
+    question: What becomes of the demand on a machine of a cascade that is not switched on?
+    where: The line Rreq = Rrest, p. 679, which stands inside the condition for the call
+    options:
+      passes-on-whole:
+        says: The next machine finds the same demand. Pass Q_dem of the machine that was passed over as Q_rest_prec.
+      is-left-until-the-next-hour:
+        says: The next machine gets nothing of it. Pass 0.
+        effect: elsewhere
+        in: caller
+    chosen: passes-on-whole
+    because: >
+      Without a call nothing changes Qreq and Qrest, so both still hold the demand when the next machine has its turn. This happens only if hot water took the whole hour. The input decides, so no formula changes. The same choice as for heating.
+    in_2012: The same place in the loop (p. 658).
+    status: The text itself settles it.
+  name-in-the-first-step:
+    kind: error
+    question: Does a cascade begin with the whole demand or only with what was left over from the hour before?
+    where: Eqs. 1029 and 1030, p. 678, against Figure 108, p. 654
+    options:
+      whole-demand:
+        says: With the whole demand, with what was left over.
+      what-was-left:
+        says: With what was left over, because the page prints the name Qrep. This is not calculated here.
+        effect: not-calculated
+    chosen: whole-demand
+    because: >
+      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
+    in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
+    status: No official answer known. The 2012 text agrees.
+  one-start-for-all-services:
+    kind: gap
+    question: Does the cascade for cooling begin with its own demand, or with what the hot water left?
+    where: Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
+    options:
+      its-own-demand:
+        says: With its own demand. The step is done again for each service.
+      what-hot-water-left:
+        says: With what the last heater of the loop for hot water left, because the step is printed only once. This is not calculated here.
+        effect: not-calculated
+    chosen: its-own-demand
+    because: The equations have a place for the service in their names, so they are meant for each one. Hot water that is missing is no demand for cold.
+    status: The text itself settles it.
+  part-of-the-demand-or-of-the-power:
+    kind: contradiction
+    question: Without priority, is a machine asked for its part of the demand or of the total power?
+    where: Eq. 1023, p. 676, against Figure 107, p. 654
+    options:
+      of-the-demand:
+        says: Of the demand.
+      of-the-power:
+        says: Of the total nominal power, as Figure 107 prints. This is not calculated here.
+        effect: not-calculated
+    chosen: of-the-demand
+    because: The equation and the sentence above the figure divide the demand. The total power times the part of a machine is its own nominal power, whatever the demand. The same choice as for heating.
+    in_2012: Eq. 1066 (p. 654) divides the demand too.
+    status: The text itself settles it.
+  part-of-a-machine-that-is-too-weak:
+    kind: gap
+    question: Without priority, who gives the part of a machine that is too weak in this hour or has no time left?
+    where: Eq. 1023, p. 676, with Eq. 1028, p. 677
+    options:
+      nobody:
+        says: Nobody in this hour. It is asked again in the next one.
+      the-others:
+        says: The other machines, by their power. This is not calculated here.
+        effect: not-calculated
+    chosen: nobody
+    because: The parts depend only on the nominal powers, and nothing passes on what one machine leaves. The same choice as for heating.
+    in_2012: The same equations (Eqs. 1066 and 1071, pp. 654 and 657).
+    status: No official answer known.
+  order-that-does-not-begin-with-1:
+    kind: gap
+    question: What is the order if no machine has number 1?
+    where: The first line of the loop, p. 679
+    options:
+      lowest-first:
+        says: The machine with the lowest number comes first.
+      nobody-works:
+        says: The loop begins with number 1, so without it no machine is called. This is not calculated here.
+        effect: not-calculated
+    chosen: lowest-first
+    because: The next machine is always the one with the next higher number (p. 680), so gaps in the numbers do no harm. The same choice as for heating.
+    in_2012: The same line (p. 658).
+    status: No official answer known.
+  two-machines-with-the-same-number:
+    kind: gap
+    question: What happens in a cascade if two different machines have the same number?
+    where: The last line of the loop, p. 680
+    options:
+      refused:
+        says: It is refused. Give them different numbers.
+      one-is-passed-over:
+        says: The loop goes on with the next higher number, so one of the two never works. This is not calculated here.
+        effect: not-calculated
+    chosen: refused
+    because: The page does not say which of the two would work. Equal machines count as one here, with their number in R_dim. The domain decides, so no formula changes.
+    status: No official answer known.
+
+domain:
+  - { require: Aut_fr == 0 or Aut_fr == 1, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: id_priorite_fr >= 1 and floor(id_priorite_fr) == id_priorite_fr, because: 'it is a whole number from 1 (p. 657)' }
+  - { require: id_priorite_fr_autre >= 1 and floor(id_priorite_fr_autre) == id_priorite_fr_autre, per: autre, because: 'it is a whole number from 1 (p. 657)' }
+  - { require: id_type_priorite == 'without-priority' or id_priorite_fr_autre != id_priorite_fr, per: autre, because: 'in a cascade each machine has its own place. See the reading two-machines-with-the-same-number' }
+  - { require: R_dim >= 1, because: 'Table 110 starts at 1 (p. 658)' }
+  - { require: R_dim_autre >= 1, per: autre, because: 'Table 110 starts at 1 (p. 658)' }
+  - { require: P_ngen_fr >= P_ngen_min, because: 'Table 110 starts at 1 W (p. 658)' }
+  - { require: P_ngen_fr_autre >= P_ngen_min, per: autre, because: 'Table 110 starts at 1 W (p. 658)' }
+  - { require: Q_req_tot_ar_fr >= 0, because: 'cold is counted above 0 here (Eq. 994, p. 668)' }
+  - { require: Q_rest_prec >= 0 and Q_rest_prec <= Q_req_tot_ar_fr, because: 'no machine leaves more than was asked, or less than nothing' }
+  - { require: R_fonctecs >= 0 and R_fonctecs <= 1, because: it is a part of an hour }
+
+properties:
+  - name: no machine is asked for more than the whole demand
+    true: Q_req >= 0 and Q_dem <= Q_req_tot_ar_fr
+  - name: a machine that is switched off is asked for nothing
+    when: appel == 0
+    true: Q_req == 0
+  - name: outside the cooling season no machine cools, and heating is free
+    when: Aut_fr == 0
+    true: appel == 0 and i_a_refroidi == 0
+  - name: a machine alone finds the whole demand in both modes
+    when: count(autre) == 0
+    zero: Q_dem - Q_req_tot_ar_fr
+  - name: the first machine of a cascade finds the whole demand
+    when: "id_type_priorite == 'cascade' and sum_over(autre, 1 if id_priorite_fr_autre > id_priorite_fr else 0) == count(autre)"
+    zero: Q_dem - Q_req_tot_ar_fr
+  - name: a later machine of a cascade is not asked when the ones before it gave everything
+    when: "id_type_priorite == 'cascade' and Q_rest_prec == 0 and sum_over(autre, 1 if id_priorite_fr_autre < id_priorite_fr else 0) > 0"
+    true: Q_req == 0 and i_a_refroidi == 0
+  - name: without priority the machine gives its part of the power
+    when: "id_type_priorite == 'without-priority'"
+    zero: Q_dem * (R_dim * P_ngen_fr + sum_over(autre, R_dim_autre * P_ngen_fr_autre)) - Q_req_tot_ar_fr * R_dim * P_ngen_fr
+  - name: a machine that is asked for cold is marked
+    when: Q_req > 0
+    true: i_a_refroidi == 1 and appel == 1
+  - name: without a demand no machine is marked
+    when: Q_req_tot_ar_fr == 0
+    true: i_a_refroidi == 0
+  - name: on a day with both seasons, a reversible machine without a demand is left to heating
+    when: "id_fougen == 'heating-and-cooling' and Aut_ch == 1 and Q_req_tot_ar_fr == 0"
+    true: appel == 0
+  - name: a machine that only cools is switched on in every hour of its season, if it has time
+    when: "id_fougen == 'cooling' and Aut_fr == 1 and R_fonctecs < 1"
+    true: appel == 1
+  - name: outside the heating season a reversible machine is one that cools
+    when: Aut_fr == 1 and Aut_ch == 0 and R_fonctecs < 1
+    true: appel == 1
+  - name: hot water and cooling together never take more than the hour
+    zero: R_pui_dispo + R_fonctecs - 1
+  - name: a machine that made hot water all the time does not cool
+    when: R_fonctecs == 1
+    true: appel == 0
+  - name: twice the cold everywhere is twice the demand on each machine
+    scale: { by: '2', of: [Q_req_tot_ar_fr, Q_rest_prec], grows: [Q_dem, Q_req] }
+  - name: only the proportions of the powers count
+    scale: { by: '3', of: [P_ngen_fr, P_ngen_fr_autre] }
+  - name: a stronger machine never gets less
+    rises: { by: '500', of: [P_ngen_fr], outputs: [Rat_pngen_fr, Q_dem, Q_req] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

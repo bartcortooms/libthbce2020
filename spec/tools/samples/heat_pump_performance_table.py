@@ -1,17 +1,26 @@
 from samples import pick
 
 # The rows of each printed table, and the order in which rows and columns are entered (the pivot first).
+TO_WATER = ('heating-water', 'heating-ground-water-to-water', 'heating-brine-to-water', 'heating-soil-to-water')
+TO_AIR = ('heating-air', 'heating-ground-water-to-air', 'heating-loop-to-air')
+TAPS = ('dhw-outdoor', 'dhw-extract', 'dhw-ambient', 'dhw-ground-water', 'dhw-soil', 'dhw-brine')
 ROWS = {
-    'heating-water': ['23.5', '32.5', '42.5', '51', '60'], 'heating-air': ['5', '10', '15', '20', '25'],
-    **{water: ['5', '15', '25', '35', '45', '55', '65'] for water in ('dhw-outdoor', 'dhw-extract', 'dhw-ambient')},
+    **{system: ['23.5', '32.5', '42.5', '51', '60'] for system in TO_WATER}, **{system: ['5', '10', '15', '20', '25'] for system in TO_AIR},
+    **{system: ['5', '15', '25', '35', '45', '55', '65'] for system in TAPS}, 'heating-soil-to-soil': ['35'],
+    'heating-extract-to-air': ['-15', '-7', '2', '7', '20'],
 }
 FIRST_ROWS = {
-    'heating-water': ['32.5', '42.5', '51', '23.5', '60'], 'heating-air': ['20', '15', '25', '10', '5'],
-    **{water: ['45', '35', '25', '55', '15', '65', '5'] for water in ('dhw-outdoor', 'dhw-extract', 'dhw-ambient')},
+    **{system: ['32.5', '42.5', '51', '23.5', '60'] for system in TO_WATER}, **{system: ['20', '15', '25', '10', '5'] for system in TO_AIR},
+    **{system: ['45', '35', '25', '55', '15', '65', '5'] for system in TAPS}, 'heating-soil-to-soil': ['35'],
+    'heating-extract-to-air': ['7', '-7', '2', '20', '-15'],
 }
 FIRST_COLUMNS = {
     'heating-water': [4, 2, 3, 5, 1], 'heating-air': [4, 2, 3, 5, 1], 'dhw-outdoor': [3, 2, 4, 1, 5],
     'dhw-extract': [4, 3, 5, 2, 6, 1], 'dhw-ambient': [3, 4, 2, 5, 6, 1],
+    **{system: [2, 1, 3, 4] for system in ('heating-ground-water-to-water', 'heating-ground-water-to-air', 'dhw-ground-water')},
+    **{system: [2, 3, 4, 1, 5] for system in ('heating-brine-to-water', 'dhw-brine')}, 'heating-loop-to-air': [3, 2, 4, 1, 5],
+    **{system: [3, 2, 1, 4] for system in ('heating-soil-to-water', 'heating-soil-to-soil', 'dhw-soil')},
+    'heating-extract-to-air': [4, 3, 5, 2, 1],
 }
 
 
@@ -69,13 +78,19 @@ def heating_power(cop, power):
 NAMED = {
     **{f'default-{system}': machine(system) for system in ROWS},
     **{f'all-cells-entered-{system}': machine(system, invented, len(ROWS[system]), len(FIRST_COLUMNS[system])) for system in ROWS},
-    **{f'some-cells-entered-{system}': machine(system, invented, 2, 2) for system in ROWS},
+    **{f'some-cells-entered-{system}': machine(system, invented, min(2, len(ROWS[system])), 2) for system in ROWS},
     'heating-three-rows-and-three-columns': HEATING,
     'heating-only-the-pivot': PIVOT_ONLY,
     'heating-only-a-justified-pivot': changed(PIVOT_ONLY, 'COR_4', '32.5', 'justified'),
     'heating-row-51-starts-from-an-entered-row': machine('heating-water', invented, 2, 1),
     'heating-row-60-starts-from-an-entered-row': machine('heating-water', invented, 4, 1),
     'heating-minus-15-starts-from-an-entered-column': machine('heating-water', invented, 1, 4),
+    'extract-to-fresh-air-three-rows-and-four-columns': machine('heating-extract-to-air', invented, 3, 4),
+    'extract-to-fresh-air-only-the-pivot': machine('heating-extract-to-air', invented, 1, 1),
+    'extract-to-fresh-air-declared-exactly-at-the-cap': machine('heating-extract-to-air', Statut_val_pivot='declared', Val_COP='3.125'),
+    'extract-to-fresh-air-declared-above-the-cap': machine('heating-extract-to-air', Statut_val_pivot='declared', Val_COP='4'),
+    'extract-to-fresh-air-above-100-kW': machine('heating-extract-to-air', Val_Pabs='60'),
+    'refused-extract-to-fresh-air-with-a-sixth-column': {**machine('heating-extract-to-air', invented, 5, 5), 'M_amont': '6'},
     'heating-to-air-three-columns': machine('heating-air', invented, 1, 3),
     'extract-air-five-columns': machine('dhw-extract', invented, 1, 5),
     'heating-rows-in-another-order': machine('heating-water', invented, 3, 3, ['60', '32.5', '23.5', '51', '42.5']),
@@ -91,6 +106,19 @@ NAMED = {
     'heating-justified-below-100-kW-only-after-correction': changed(heating_power('4', '26'), 'COR_4', '32.5', 'justified'),
     'heating-above-100-kW-with-an-entered-column': machine('heating-water', lambda row, column: ('3.9', 'certified', '40'), 1, 2),
     'hot-water-above-100-kW': machine('dhw-outdoor', Val_Pabs='60'),
+    'brine-three-columns': machine('heating-brine-to-water', invented, 1, 3),
+    'brine-hot-water-three-columns': machine('dhw-brine', invented, 1, 3),
+    'loop-three-columns': machine('heating-loop-to-air', invented, 1, 3),
+    'soil-three-rows': machine('heating-soil-to-water', invented, 3, 1),
+    'ground-water-to-air-three-rows': machine('heating-ground-water-to-air', invented, 3, 1),
+    'ground-water-above-100-kW': machine('heating-ground-water-to-water', Val_Pabs='40'),
+    'ground-water-only-the-pivot': machine('heating-ground-water-to-water', invented, 1, 1),
+    'ground-water-declared-exactly-at-the-cap': machine('heating-ground-water-to-water', Statut_val_pivot='declared', Val_COP='5.875'),
+    'ground-water-declared-above-the-cap': machine('heating-ground-water-to-water', Statut_val_pivot='declared', Val_COP='6'),
+    'refused-soil-to-soil-with-a-second-row': {**machine('heating-soil-to-soil', invented, 1, 4), 'M_aval': '2'},
+    'refused-soil-with-a-fifth-column-counted': {**machine('heating-soil-to-water', invented, 5, 4), 'M_amont': '5'},
+    'refused-soil-with-a-cop-in-a-fifth-column': changed(machine('heating-soil-to-water', invented, 5, 4), 'Performance_5', '32.5', '4'),
+    'refused-soil-to-soil-at-another-temperature': {**machine('heating-soil-to-soil', invented, 1, 4), 'theta_aval': ['32.5']},
     'refused-a-row-is-missing': {name: value[:-1] if isinstance(value, list) else value for name, value in PIVOT_ONLY.items()},
     'refused-a-row-twice': {**PIVOT_ONLY, 'theta_aval': ['23.5', '32.5', '42.5', '51', '51']},
     'refused-a-row-of-another-table': {**PIVOT_ONLY, 'theta_aval': ['23.5', '32.5', '42.5', '55', '60']},

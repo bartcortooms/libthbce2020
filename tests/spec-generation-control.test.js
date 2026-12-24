@@ -63,9 +63,9 @@ function twoHours (given) {
   return { before, now }
 }
 
-// The library follows the chosen reading of every ambiguity, so it is not compared with the others. It adds what is left of the
+// The library follows the chosen reading of every ambiguity, so it is not compared with the others. Its radiators never cool. It adds what is left of the
 // hot water only inside the hour of a whole house, so these cases are not compared either.
-const comparable = cases.filter(item => !item.readings && item.given.id_fonction === 'heating')
+const comparable = cases.filter(item => !item.readings && item.given.id_fonction === 'heating' && !item.given.i_a_refroidi)
 
 describe('the demand on one heater', () => {
   it.each(comparable.filter(item => item.expect !== 'refused'))('agrees on $id', ({ given, expect: wanted }) => {

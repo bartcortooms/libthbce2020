@@ -14,6 +14,7 @@ summary: >
   A mask is anything that keeps sunlight from a surface. Fins beside a vertical surface and an overhang above it shade a
   part of it. A distant building hides the sun from the whole surface or not at all. For one surface and one hour, this component returns the
   share of the sunlight that is left, and the sunlight and visible light that reach the surface.
+how_often: { is: hour }
 how_to_use: >
   Run it once per surface and per hour, with the same gamma, psi, alpha and beta as in sun-and-sky-on-a-surface. For a
   mask that is absent, give a depth of 0 (d_vg, d_vd, d_hm), a height of 0 (hp_E) or a factor of 1 (F_E_Az_dir,
@@ -26,7 +27,7 @@ how_to_use: >
   sky (Q_er) or the light reflected by the ground. Distant masks
   apply to walls, windows, thermal bridges, buffer spaces and solar collectors, at any slope. Fins and overhangs apply to the same surfaces
   if they are vertical, but not to collectors (pp. 34, 42 and 44). This component cannot tell a collector from a wall, so give
-  depths of 0 for a collector. Fins and overhangs count as endless (p. 34). Page 50 says that the calculation suits a loggia. It is
+  depths of 0 for a collector. Fins and overhangs count as endless (p. 34). Their depth beside a window includes its reveal, and a reveal alone is no mask here: see window-factors. Page 50 says that the calculation suits a loggia. It is
   exact if the fins and the overhang meet and are equally deep. If one sticks out further than the other, sun can in reality pass beyond the end of the
   deeper one, and this calculation leaves that out. A distant plane has no width in Eq. 22: even a narrow building shades from every
   direction in front of the surface. Horizons given by sectors of 10° and deciduous trees (§3.2.3.14 and
@@ -218,6 +219,7 @@ readings:
         says: >
           Use the direction of the mask in phi_E for every slope. A building behind the ridge could then shade a sloping roof. The
           text has no input for this direction unless the surface is horizontal, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: direction-of-the-surface
     because: >
       Table 2 makes alpha the direction of the mask only for a horizontal surface, and Eq. 22 is printed for every slope. Against it,
@@ -234,10 +236,17 @@ readings:
         says: Pages 42 and 44 name the walls of a buffer space without more.
       glazing-only:
         says: Page 34 names only the glazed ones. Give depths of 0 for the opaque ones. The formulas are the same.
+        effect: elsewhere
+        in: caller
     chosen: every-wall
     because: The two sections that hold the formulas say so. Against it, page 34 is the more precise. Page 34 is an introduction and may use another word without intent.
     in_2012: The same difference, p. 43 against pp. 50 and 52.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: glazing-only
+      against: 'Page 34 names only the glazed walls of a buffer space as shaded by fins and overhangs. The later sections name its walls without this limit.'
   ray-through-the-centre:
     kind: gap
     question: Is the surface lit when the ray over the distant plane meets its centre exactly?
@@ -267,6 +276,7 @@ readings:
         says: >
           One factor for the part with a blind (hp1 in Figure 8) and one for the rest (hp2). The figures draw the two parts,
           and p. 50 speaks of the protected part. No equation or list of inputs has hp1 or hp2, so this option cannot be calculated here.
+        effect: not-calculated
     chosen: whole-surface
     because: >
       Eqs. 19 to 21 use l_p and h_p, which Table 2 calls the width and height of the surface. The sheet on windows takes one
@@ -305,6 +315,8 @@ readings:
       one-of-each:
         says: >
           Pages 34 and 39 count six types and page 50 names six. Refuse a second mask of the same kind. The formulas are the same.
+        effect: elsewhere
+        in: caller
     chosen: any-list
     because: >
       Table 2 allows seven masks, one more than there are kinds, and Eqs. 23 and 24 multiply over a list. Multiplying is exact
@@ -338,6 +350,7 @@ readings:
         says: Calculate with a negative height if the direct irradiance and illuminance are 0, and refuse the hour if they are not.
       refuse:
         says: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+        effect: not-calculated
     chosen: only-without-direct-sunlight
     because: >
       The same choice as in sun-and-sky-on-a-surface, which supplies the irradiances. A calculated height is negative at
@@ -354,6 +367,7 @@ readings:
         says: Accept −180 to 360 degrees for the surface and any azimuth for the sun.
       table-only:
         says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+        effect: not-calculated
     chosen: any-way-of-counting
     because: >
       The same choice as in sun-and-sky-on-a-surface. Page 278 uses negative azimuths for windows, and page 39 brings both

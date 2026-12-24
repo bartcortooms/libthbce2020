@@ -12,9 +12,10 @@ source:
     pages: pages of the PDF
 summary: >
   Pipes that serve several groups, and an air handling unit with its pipes, stay in season as long as one of the groups that they serve is heated or cooled. This component gives their heating season and their cooling season.
+how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per network between groups, or once per air handling unit, and per day, after running-season-of-a-group for each group that it serves and at the same moment, the first hour of the day (p. 554). See the reading hour-of-the-change of season-of-a-generation. The page prints the same formula twice, Eq. 842 for the network and Eq. 843 for the unit. An air handling unit has pipes of its own, apart from the other networks (p. 568). They take the season of the unit. With one group the results are those of the group.
-  For a unit, Aut_ch is its heating season (Eq. 409, p. 363) and goes to balanced-ventilation-of-a-dwelling. Aut_fr is its cooling season if at least one of its groups is cooled (Eq. 410). If none is, see the reading unit-without-a-cooled-group.
+  For a unit, Aut_ch is its heating season (Eq. 409, p. 363) and goes to balanced-ventilation-of-a-dwelling. Aut_fr is its cooling season if at least one of its groups is cooled (Eq. 410). If none is, the unit has an equivalent cooling season for passive cooling (Eq. 411), which this component does not give: run season-of-the-day once more for its groups with i_clim = 1, and take the largest Aut_fr_pro. See the reading unit-without-a-cooled-group.
   A network inside a group has no season in this sheet. Figure 95 (p. 566) gives it that of the group.
   Page 554 limits the sheet to the energy calculation (Th-C). In Th-B there are no such networks and units. For Th-D the reading summer-comfort of running-season-of-a-group decides which seasons the groups have: pass those.
 
@@ -41,6 +42,8 @@ readings:
         says: Those in which they are really heated and cooled, Aut_ch_eff and Aut_fr_eff, as printed.
       own:
         says: Their own. Pass Aut_ch_pro and Aut_fr_pro instead.
+        effect: elsewhere
+        in: caller
     chosen: running
     because: >
       Both equations print them. Page 551 says that the principle is the same as for the generation, whose rule takes the own seasons. But then a group that is kept in season by others could be heated while its pipes are off. The input decides, so no formula changes.
@@ -56,6 +59,7 @@ readings:
         says: Yes, by name. The value for the service that it does not have must then not be used.
       only-its-function:
         says: No. Multiply the results by idfonction_ch and idfonction_fr of the network, but not those of an air handling unit itself. This option is not calculated.
+        effect: not-calculated
     chosen: as-printed
     because: >
       The equations have no such factor, although the functions of networks are inputs of this sheet. Networks between groups and the pipes of a unit are described with one function each: heating only or cooling only (pp. 588, 590 and 617). Then only one of the two values has a meaning.
@@ -72,6 +76,7 @@ readings:
         says: Yes. A group has one season for all its networks, whichever generation gave it.
       by-its-own-generation:
         says: No. A network follows its own generation. If that generation can shut it off, only the own seasons of its groups count. This option is not calculated.
+        effect: not-calculated
     chosen: as-printed
     because: >
       Eq. 842 takes the season of the group and does not look at the generation behind the network. Against it, p. 551 says that networks which can be shut off have their own dates. Take a group on boiler A, always connected and kept on by other groups, and on boiler B, which can be shut off.
@@ -84,16 +89,19 @@ readings:
     where: Eq. 411, p. 363, against p. 90
     options:
       never:
-        says: No. Both Eq. 843 and Eq. 411 give 0 all year.
+        says: No. Both Eq. 843 and Eq. 411 give 0 all year. Pass 0.
+        effect: elsewhere
+        in: caller
       equivalent-season:
         says: >
           Yes, for passive cooling only. Run season-of-the-day once more for its groups with i_clim = 1, and give the largest Aut_fr_pro of these runs to the ventilation in the place of Aut_fr.
-    chosen: never
+    chosen: equivalent-season
     because: >
-      Eq. 411 takes the largest Aut_fr_pro of the groups, and p. 90 makes Aut_fr_pro 0 all year in a group without a cooling system. Following both gives 0. Against it, p. 363 says that this equation is there to give such a unit an equivalent season for passive cooling, and it can never do so if p. 90 holds.
-      The season decides whether adiabatic cooling may run (p. 363). A unit without it is not affected. The caller decides, so no formula changes.
+      Page 363 speaks of exactly this case, a unit that serves no cooled group. It says that such a unit gets an equivalent cooling season for passive cooling, and gives Eq. 411 for it, the largest Aut_fr_pro of the groups. Page 90 makes Aut_fr_pro 0 all year in a group without a cooling system. Together they would always give 0, and p. 363 would say something that is never so. Two passages contradict each other, and p. 363 is the more specific one, so p. 90 gives way here and nowhere else.
+      No page says how to find such a season. We leave out only the sentence on p. 90 and keep the rest of the rules, so the groups count as cooled in Eqs. 87 to 90. The season serves passive cooling only (p. 363), such as adiabatic cooling. A unit without it is not affected. The caller decides, so no formula changes here.
+      Ceiling fans (p. 999) and extra ventilation (p. 466) have no sentence that promises them such a season, so those sheets keep to p. 90.
     in_2012: Page 88 makes the same exception for a group without cooling. The sheet on ventilation was not looked up.
-    status: No official answer known. Uncertain.
+    status: No official answer known on how the season is found. That there is one is printed.
 
 domain:
   - { require: count(gr) >= 1, because: 'the equations take the largest value of the groups that are served, and a network or unit serves at least one' }

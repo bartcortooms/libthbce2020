@@ -1,0 +1,6524 @@
+{
+ "component": "heat-pump-source-pumps",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-probe-heating-variable",
+   "why": "Two machines heating on a probe, variable-speed pump, load above 0.3",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.75
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.65,
+    "W_aux_am": 273.0,
+    "W_aux_am_gnr": [
+     109.2,
+     163.8
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 273.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-cooling-variable",
+   "why": "Heat rejected into the probe: positive sign, summer",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     5200.0,
+     8300.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.66,
+    "W_aux_am": 277.2,
+    "W_aux_am_gnr": [
+     106.773333333333,
+     170.426666666667
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 277.2,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-load-below",
+   "why": "Weighted load around 0.3 (0.296, 0.3, 0.305), just above 0 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.36
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.296,
+    "W_aux_am": 126.0,
+    "W_aux_am_gnr": [
+     50.4,
+     75.6
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-load-at",
+   "why": "Weighted load around 0.3 (0.296, 0.3, 0.305), just above 0 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 126.0,
+    "W_aux_am_gnr": [
+     50.4,
+     75.6
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-load-above",
+   "why": "Weighted load around 0.3 (0.296, 0.3, 0.305), just above 0 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.35,
+     0.275
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.305,
+    "W_aux_am": 128.1,
+    "W_aux_am_gnr": [
+     51.24,
+     76.86
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 128.1,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-load-tiny",
+   "why": "Weighted load around 0.3 (0.296, 0.3, 0.305), just above 0 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.001
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0006,
+    "W_aux_am": 126.0,
+    "W_aux_am_gnr": [
+     50.4,
+     75.6
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-load-zero",
+   "why": "Weighted load around 0.3 (0.296, 0.3, 0.305), just above 0 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 0.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-on-off-1",
+   "why": "Pump on demand, on/off: full power at small load, nothing at zero load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.1,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.04,
+    "W_aux_am": 420.0,
+    "W_aux_am_gnr": [
+     168.0,
+     252.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-on-off-2",
+   "why": "Pump on demand, on/off: full power at small load, nothing at zero load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 0.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-on-off-3",
+   "why": "Pump on demand, on/off: full power at small load, nothing at zero load Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.24,
+    "W_aux_am": 420.0,
+    "W_aux_am_gnr": [
+     168.0,
+     252.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-permanent-1",
+   "why": "Permanent pump: full power also in an hour without load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.28,
+    "W_aux_am": 420.0,
+    "W_aux_am_gnr": [
+     168.0,
+     252.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-permanent-2",
+   "why": "Permanent pump: full power also in an hour without load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -2400.0,
+     -1900.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 420.0,
+    "W_aux_am_gnr": [
+     234.418604651163,
+     185.581395348837
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-zero-mode-2",
+   "why": "No heat exchanged in the hour before: sign of Dtheta_cond not printed. Work, stop, first hour after the stop Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5,
+    "W_aux_am": 210.0,
+    "W_aux_am_gnr": [
+     84.0,
+     126.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 210.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-mode-1",
+   "why": "First two hours of the year and of the season Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.86,
+    "W_aux_am": 361.2,
+    "W_aux_am_gnr": [
+     144.48,
+     216.72
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 361.2,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-mode-2",
+   "why": "First two hours of the year and of the season Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.76,
+    "W_aux_am": 319.2,
+    "W_aux_am_gnr": [
+     121.832061068702,
+     197.367938931298
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 319.2,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-cooling-mode-1",
+   "why": "First hour of a cooling season Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.42,
+    "W_aux_am": 176.4,
+    "W_aux_am_gnr": [
+     70.56,
+     105.84
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 176.4,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-cooling-mode-2",
+   "why": "First hour of a cooling season Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     3000.0,
+     6500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.46,
+    "W_aux_am": 193.2,
+    "W_aux_am_gnr": [
+     61.0105263157895,
+     132.189473684211
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 193.2,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-constant-ground",
+   "why": "theta_min = theta_max: constant temperature (note p. 920)",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.52,
+    "W_aux_am": 218.4,
+    "W_aux_am_gnr": [
+     87.36,
+     131.04
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 218.4,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-months-2",
+   "why": "Lowest month December: December, January, March, June, December Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -5000.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.52,
+    "W_aux_am": 218.4,
+    "W_aux_am_gnr": [
+     81.9,
+     136.5
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 218.4,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-signed-1",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-in-both-directions": "as-printed"
+   },
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     7000.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.44,
+    "W_aux_am": 184.8,
+    "W_aux_am_gnr": [
+     -138.6,
+     323.4
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 184.8,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-signed-2",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-in-both-directions": "as-printed"
+   },
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     4000.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.38,
+    "W_aux_am": 159.6,
+    "W_aux_am_gnr": [
+     63.84,
+     95.76
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 159.6,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-absolute-1",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     7000.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.44,
+    "W_aux_am": 184.8,
+    "W_aux_am_gnr": [
+     55.44,
+     129.36
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 184.8,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-absolute-2",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     4000.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.38,
+    "W_aux_am": 159.6,
+    "W_aux_am_gnr": [
+     79.8,
+     79.8
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 159.6,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-management-3-variable",
+   "why": "id_gest_captage = 3, allowed by the table and not described Number 3 read as on demand with variable speed.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.25
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.35,
+    "W_aux_am": 147.0,
+    "W_aux_am_gnr": [
+     58.8,
+     88.2
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 147.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-groundwater-heating",
+   "why": "Type 5: the rejected heat does not change theta_f",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0.65
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.75,
+    "W_aux_am": 315.0,
+    "W_aux_am_gnr": [
+     126.0,
+     189.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 315.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-groundwater-cooling",
+   "why": "Type 5, cooling, on/off",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.55,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     4000.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.22,
+    "W_aux_am": 420.0,
+    "W_aux_am_gnr": [
+     420.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.62,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.72,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     222.178217821782,
+     457.821782178218
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.34,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     232.478632478632,
+     447.521367521368
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-1",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     4000.0,
+     6500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     259.047619047619,
+     420.952380952381
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-2",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     4300.0,
+     7800.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     241.652892561983,
+     438.347107438017
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-3",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.24,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-density-water-1",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.62,
+    "W_aux_am": 421.6,
+    "W_aux_am_gnr": [
+     168.64,
+     252.96
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 260.4,
+    "W_pompes_inter": 161.2
+   }
+  },
+  {
+   "id": "reader-exchanger-density-water-2",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.2,
+    "W_aux_am": 204.0,
+    "W_aux_am_gnr": [
+     66.6534653465347,
+     137.346534653465
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 78.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-1",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.36
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.296,
+    "W_aux_am": 204.0,
+    "W_aux_am_gnr": [
+     81.6,
+     122.4
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 78.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-2",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -1200.0,
+     -3500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 204.0,
+    "W_aux_am_gnr": [
+     52.0851063829787,
+     151.914893617021
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 78.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-3",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.35,
+     0.275
+    ],
+    "phi_rejet_gnr_previous": [
+     -1900.0,
+     -2900.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.305,
+    "W_aux_am": 207.4,
+    "W_aux_am_gnr": [
+     82.0958333333333,
+     125.304166666667
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 128.1,
+    "W_pompes_inter": 79.3
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-printed-1",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "second-pump-at-variable-speed": "nothing-new"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.36
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.296,
+    "W_aux_am": 126.0,
+    "W_aux_am_gnr": [
+     50.4,
+     75.6
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-printed-2",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "second-pump-at-variable-speed": "nothing-new"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -1200.0,
+     -3500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 126.0,
+    "W_aux_am_gnr": [
+     32.1702127659574,
+     93.8297872340426
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 126.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-printed-3",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "second-pump-at-variable-speed": "nothing-new"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.35,
+     0.275
+    ],
+    "phi_rejet_gnr_previous": [
+     -1900.0,
+     -2900.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.305,
+    "W_aux_am": 128.1,
+    "W_aux_am_gnr": [
+     50.70625,
+     77.39375
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 128.1,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-1",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.9,
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.9,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-2",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.1,
+     0.2
+    ],
+    "phi_rejet_gnr_previous": [
+     -5800.0,
+     -8700.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.16,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-3",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     -1900.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     183.076923076923,
+     496.923076923077
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-2",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 0.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-3",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 0.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-4",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 4.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.52,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-1",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.86,
+    "W_aux_am": 584.8,
+    "W_aux_am_gnr": [
+     233.92,
+     350.88
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 361.2,
+    "W_pompes_inter": 223.6
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-2",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 0.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-3",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.44,
+    "W_aux_am": 299.2,
+    "W_aux_am_gnr": [
+     119.68,
+     179.52
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 184.8,
+    "W_pompes_inter": 114.4
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-1",
+   "why": "First three hours of the season: where the 12 degC applies Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     0.9
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.86,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-2",
+   "why": "First three hours of the season: where the 12 degC applies Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.76,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     259.541984732824,
+     420.458015267176
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-3",
+   "why": "First three hours of the season: where the 12 degC applies Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     -4400.0,
+     -7300.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.72,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     255.726495726496,
+     424.273504273504
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-1",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.26,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-2",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.36,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-3",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     2700.0,
+     5400.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.4,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     226.666666666667,
+     453.333333333333
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-exchanger-heating-hot-water",
+   "why": "Hot water machine (id_fougen 3) after a stop",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 420.0,
+    "P_pompes_inter": 260.0,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.2,
+    "W_aux_am": 680.0,
+    "W_aux_am_gnr": [
+     272.0,
+     408.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 420.0,
+    "W_pompes_inter": 260.0
+   }
+  },
+  {
+   "id": "reader-loop-heating-loop",
+   "why": "Water loop: which minimum and maximum in (1438)",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 350.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.65
+    ],
+    "phi_rejet_gnr_previous": [
+     -2500.0,
+     -5200.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.55,
+    "W_aux_am": 192.5,
+    "W_aux_am_gnr": [
+     62.5,
+     130.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 192.5,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-loop-cooling",
+   "why": "Water loop, cooling, permanent pump",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 350.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.45,
+     0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     3100.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.24,
+    "W_aux_am": 350.0,
+    "W_aux_am_gnr": [
+     350.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 350.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-loop-zero-mode",
+   "why": "Water loop, no heat exchanged in the hour before, no load now",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 350.0,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     8000.0,
+     12000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   },
+   "intermediate": {
+    "W_pompes_captage": 0.0,
+    "W_pompes_inter": 0.0
+   }
+  },
+  {
+   "id": "reader-ground-heating-1",
+   "why": "Two machines on ground coils; theta_f in the segment -5..0 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -2100.0,
+     -3400.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-heating-2",
+   "why": "Two machines on ground coils; theta_f in the segment -5..0 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.4,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -2300.0,
+     -3900.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.4,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-first-hours-1",
+   "why": "First hours of the year: no heat before (8.27 does not say so itself) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.8,
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.74,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-first-hours-2",
+   "why": "First hours of the year: no heat before (8.27 does not say so itself) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.7,
+     0.7
+    ],
+    "phi_rejet_gnr_previous": [
+     -3600.0,
+     -4700.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.7,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-minus5-below-clamp",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -3604.0,
+     -5406.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-minus5-at",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -3600.0,
+     -5400.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-minus5-above",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -3596.0,
+     -5394.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-0-below",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -1604.0,
+     -2406.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-0-at",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -1600.0,
+     -2400.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-0-above",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -1596.0,
+     -2394.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-5-below",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     396.0,
+     594.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-5-at",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     400.0,
+     600.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-5-above",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     404.0,
+     606.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-10-below",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     2396.0,
+     3594.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-10-at",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     2400.0,
+     3600.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-table-10-above-clamp",
+   "why": "theta_f 0.01 K below, exactly at, or 0.01 K above a point of Tableau 245. Positive heat only serves to reach the point: the sheet covers heating and hot water",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     2404.0,
+     3606.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.56,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-warm-summer-clamp",
+   "why": "Hot water in August with little heat taken: theta_f above 10 without any cooling",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.2,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     -900.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.08,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-ground-no-operation",
+   "why": "An hour without operation after an hour without heat",
+   "origin": "independent-reading",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 200,
+    "P_ngen": [
+     6000.0,
+     9000.0
+    ],
+    "tau_charge_gnr": [
+     0.0,
+     0.0
+    ],
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0,
+    "W_aux_am": 0.0,
+    "W_aux_am_gnr": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "probes-always-on",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 150,
+    "W_aux_am_gnr": [
+     150
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "probes-always-on-without-load",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 150,
+    "W_aux_am_gnr": [
+     150
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "probes-on-demand",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.05
+    ],
+    "phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.05,
+    "W_aux_am": 150,
+    "W_aux_am_gnr": [
+     150
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -400,
+    "phi_rejet_abs": 400,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "probes-on-demand-without-load",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "probes-at-variable-speed",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 90,
+    "W_aux_am_gnr": [
+     90
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 90,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "variable-speed-exactly-at-its-least",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 45,
+    "W_aux_am_gnr": [
+     45
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 45,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "variable-speed-just-above-its-least",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.31
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.31,
+    "W_aux_am": 46.5,
+    "W_aux_am_gnr": [
+     46.5
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 46.5,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "variable-speed-below-its-least",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.1,
+    "W_aux_am": 45,
+    "W_aux_am_gnr": [
+     45
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 45,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "variable-speed-without-load",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "variable-speed-at-full-load",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 230,
+    "W_aux_am_gnr": [
+     230
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 80
+   }
+  },
+  {
+   "id": "water-loop",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 90,
+    "W_aux_am_gnr": [
+     90
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 90,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "ground-water",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 90,
+    "W_aux_am_gnr": [
+     90
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 90,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "exchanger-always-on",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 230,
+    "W_aux_am_gnr": [
+     230
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 80
+   }
+  },
+  {
+   "id": "exchanger-on-demand",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 230,
+    "W_aux_am_gnr": [
+     230
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 80
+   }
+  },
+  {
+   "id": "exchanger-on-demand-without-load",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "exchanger-at-variable-speed",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 138,
+    "W_aux_am_gnr": [
+     138
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 90,
+    "W_pompes_inter": 48
+   }
+  },
+  {
+   "id": "pipes-in-the-soil",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "two-machines",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -3000,
+     -1000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.625,
+    "W_aux_am": 143.75,
+    "W_aux_am_gnr": [
+     107.8125,
+     35.9375
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     0.75,
+     0.25
+    ],
+    "W_pompes_captage": 93.75,
+    "W_pompes_inter": 50
+   }
+  },
+  {
+   "id": "two-machines-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.625,
+    "W_aux_am": 93.75,
+    "W_aux_am_gnr": [
+     70.3125,
+     23.4375
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "W_pompes_captage": 93.75,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "one-of-two-machines-works",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -1000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.25,
+    "W_aux_am": 45,
+    "W_aux_am_gnr": [
+     0,
+     45
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -1000,
+    "phi_rejet_abs": 1000,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "W_pompes_captage": 45,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "one-heated-and-one-cooled",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 100,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     200,
+     -300
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.625,
+    "W_aux_am": 100,
+    "W_aux_am_gnr": [
+     40,
+     60
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": -100,
+    "phi_rejet_abs": 500,
+    "Rat_Phirejet": [
+     0.4,
+     0.6
+    ],
+    "W_pompes_captage": 100,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "heating-and-cooling-cancel",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 100,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     6000,
+     2000
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     300,
+     -300
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.625,
+    "W_aux_am": 100,
+    "W_aux_am_gnr": [
+     50,
+     50
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     0.75,
+     0.25
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 600,
+    "Rat_Phirejet": [
+     0.5,
+     0.5
+    ],
+    "W_pompes_captage": 100,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "pumps-without-power",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 0,
+    "P_pompes_inter": 0,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -4000,
+    "phi_rejet_abs": 4000,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "machine-without-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     6000,
+     0
+    ],
+    "tau_charge_gnr": [
+     0.5,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5,
+    "W_aux_am": 75,
+    "W_aux_am_gnr": [
+     75,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6000,
+    "Rat_Pngen": [
+     1,
+     0
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "W_pompes_captage": 75,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "refused-negative-power-of-the-first-pump",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": -1,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-of-the-second-pump",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": -1,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000,
+     -500
+    ],
+    "tau_charge_gnr": [
+     0.6,
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000,
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     0
+    ],
+    "tau_charge_gnr": [
+     0.4
+    ],
+    "phi_rejet_gnr_previous": [
+     -1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [],
+    "tau_charge_gnr": [],
+    "phi_rejet_gnr_previous": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     -0.1
+    ],
+    "phi_rejet_gnr_previous": [
+     -4000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 43,
+    "P_pompes_inter": 77,
+    "P_ngen": [
+     1600
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 120,
+    "W_aux_am_gnr": [
+     120
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1600,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 43,
+    "W_pompes_inter": 77
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 244,
+    "P_pompes_inter": 140,
+    "P_ngen": [
+     7400
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -570
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 384,
+    "W_aux_am_gnr": [
+     384
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -570,
+    "phi_rejet_abs": 570,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 244,
+    "W_pompes_inter": 140
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 32,
+    "P_pompes_inter": 195,
+    "P_ngen": [
+     2000
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     1297
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 1297,
+    "phi_rejet_abs": 1297,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 397,
+    "P_pompes_inter": 114,
+    "P_ngen": [
+     1700
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -914
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 511,
+    "W_aux_am_gnr": [
+     511
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -914,
+    "phi_rejet_abs": 914,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 397,
+    "W_pompes_inter": 114
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 246,
+    "P_pompes_inter": 18,
+    "P_ngen": [
+     5600,
+     4600,
+     5000
+    ],
+    "tau_charge_gnr": [
+     0.67,
+     0.25,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -1238,
+     3315,
+     -4960
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6514473684210527,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 15200,
+    "Rat_Pngen": [
+     0.3684210526315789,
+     0.3026315789473684,
+     0.32894736842105265
+    ],
+    "phi_rejet": -2883,
+    "phi_rejet_abs": 9513,
+    "Rat_Phirejet": [
+     0.1301377062966467,
+     0.34847051403342794,
+     0.5213917796699253
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 142,
+    "P_pompes_inter": 59,
+    "P_ngen": [
+     3600,
+     8400
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.15
+    ],
+    "phi_rejet_gnr_previous": [
+     3448,
+     4488
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.105,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 12000,
+    "Rat_Pngen": [
+     0.3,
+     0.7
+    ],
+    "phi_rejet": 7936,
+    "phi_rejet_abs": 7936,
+    "Rat_Phirejet": [
+     0.4344758064516129,
+     0.5655241935483871
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 24,
+    "P_pompes_inter": 192,
+    "P_ngen": [
+     4800,
+     5100,
+     4200
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.76,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     -1810,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5131914893617021,
+    "W_aux_am": 110.84936170212767,
+    "W_aux_am_gnr": [
+     110.84936170212767,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14100,
+    "Rat_Pngen": [
+     0.3404255319148936,
+     0.3617021276595745,
+     0.2978723404255319
+    ],
+    "phi_rejet": -1810,
+    "phi_rejet_abs": 1810,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "W_pompes_captage": 12.316595744680852,
+    "W_pompes_inter": 98.53276595744681
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 35,
+    "P_pompes_inter": 184,
+    "P_ngen": [
+     8200,
+     8200,
+     5500
+    ],
+    "tau_charge_gnr": [
+     1,
+     0,
+     0.69
+    ],
+    "phi_rejet_gnr_previous": [
+     -262,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5477168949771689,
+    "W_aux_am": 19.170091324200914,
+    "W_aux_am_gnr": [
+     19.170091324200914,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 21900,
+    "Rat_Pngen": [
+     0.3744292237442922,
+     0.3744292237442922,
+     0.2511415525114155
+    ],
+    "phi_rejet": -262,
+    "phi_rejet_abs": 262,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "W_pompes_captage": 19.170091324200914,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 304,
+    "P_pompes_inter": 41,
+    "P_ngen": [
+     6700
+    ],
+    "tau_charge_gnr": [
+     0.6
+    ],
+    "phi_rejet_gnr_previous": [
+     4044
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6,
+    "W_aux_am": 182.4,
+    "W_aux_am_gnr": [
+     182.4
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 4044,
+    "phi_rejet_abs": 4044,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 182.4,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 277,
+    "P_pompes_inter": 29,
+    "P_ngen": [
+     8900,
+     1100,
+     2600
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.05,
+     0.73
+    ],
+    "phi_rejet_gnr_previous": [
+     4268,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.155,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 12600,
+    "Rat_Pngen": [
+     0.7063492063492064,
+     0.0873015873015873,
+     0.20634920634920634
+    ],
+    "phi_rejet": 4268,
+    "phi_rejet_abs": 4268,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 187,
+    "P_pompes_inter": 199,
+    "P_ngen": [
+     2800
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 386,
+    "W_aux_am_gnr": [
+     386
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 187,
+    "W_pompes_inter": 199
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 58,
+    "P_pompes_inter": 161,
+    "P_ngen": [
+     7000
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 58,
+    "W_aux_am_gnr": [
+     58
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 58,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 68,
+    "P_pompes_inter": 158,
+    "P_ngen": [
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.91
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.91,
+    "W_aux_am": 61.88,
+    "W_aux_am_gnr": [
+     61.88
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 61.88,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 396,
+    "P_pompes_inter": 133,
+    "P_ngen": [
+     6600,
+     5900,
+     4300
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.32,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.11238095238095239,
+    "W_aux_am": 158.7,
+    "W_aux_am_gnr": [
+     62.34642857142857,
+     55.73392857142857,
+     40.61964285714286
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 16800,
+    "Rat_Pngen": [
+     0.39285714285714285,
+     0.35119047619047616,
+     0.25595238095238093
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0,
+     0
+    ],
+    "W_pompes_captage": 118.8,
+    "W_pompes_inter": 39.9
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 187,
+    "P_pompes_inter": 178,
+    "P_ngen": [
+     6800,
+     7400,
+     8800
+    ],
+    "tau_charge_gnr": [
+     1,
+     0.76,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -3757,
+     5393
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6549565217391304,
+    "W_aux_am": 122.47686956521738,
+    "W_aux_am_gnr": [
+     0,
+     50.289136497980515,
+     72.18773306723688
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 23000,
+    "Rat_Pngen": [
+     0.2956521739130435,
+     0.3217391304347826,
+     0.3826086956521739
+    ],
+    "phi_rejet": 1636,
+    "phi_rejet_abs": 9150,
+    "Rat_Phirejet": [
+     0,
+     0.41060109289617486,
+     0.5893989071038251
+    ],
+    "W_pompes_captage": 122.47686956521738,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 146,
+    "P_pompes_inter": 176,
+    "P_ngen": [
+     3700,
+     5400
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.39
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -5976
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3534065934065934,
+    "W_aux_am": 322,
+    "W_aux_am_gnr": [
+     0,
+     322
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 9100,
+    "Rat_Pngen": [
+     0.4065934065934066,
+     0.5934065934065934
+    ],
+    "phi_rejet": -5976,
+    "phi_rejet_abs": 5976,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "W_pompes_captage": 146,
+    "W_pompes_inter": 176
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 51,
+    "P_pompes_inter": 100,
+    "P_ngen": [
+     3900,
+     3500,
+     6200
+    ],
+    "tau_charge_gnr": [
+     0,
+     1,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     4954,
+     0,
+     4092
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3941176470588235,
+    "W_aux_am": 59.51176470588236,
+    "W_aux_am_gnr": [
+     32.59134228973482,
+     0,
+     26.920422416147535
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13600,
+    "Rat_Pngen": [
+     0.2867647058823529,
+     0.25735294117647056,
+     0.45588235294117646
+    ],
+    "phi_rejet": 9046,
+    "phi_rejet_abs": 9046,
+    "Rat_Phirejet": [
+     0.5476453681185054,
+     0,
+     0.4523546318814946
+    ],
+    "W_pompes_captage": 20.1,
+    "W_pompes_inter": 39.411764705882355
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 289,
+    "P_pompes_inter": 142,
+    "P_ngen": [
+     3200
+    ],
+    "tau_charge_gnr": [
+     0.16
+    ],
+    "phi_rejet_gnr_previous": [
+     2193
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.16,
+    "W_aux_am": 129.3,
+    "W_aux_am_gnr": [
+     129.3
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3200,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 2193,
+    "phi_rejet_abs": 2193,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 86.7,
+    "W_pompes_inter": 42.6
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 386,
+    "P_pompes_inter": 76,
+    "P_ngen": [
+     4300
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 462,
+    "W_aux_am_gnr": [
+     462
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 4300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 386,
+    "W_pompes_inter": 76
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 194,
+    "P_pompes_inter": 80,
+    "P_ngen": [
+     1900,
+     3700,
+     8000
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.55,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -4406,
+     0,
+     -336
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.19154411764705884,
+    "W_aux_am": 194,
+    "W_aux_am_gnr": [
+     180.2539013074652,
+     0,
+     13.746098692534796
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13600,
+    "Rat_Pngen": [
+     0.13970588235294118,
+     0.27205882352941174,
+     0.5882352941176471
+    ],
+    "phi_rejet": -4742,
+    "phi_rejet_abs": 4742,
+    "Rat_Phirejet": [
+     0.929143821172501,
+     0,
+     0.07085617882749895
+    ],
+    "W_pompes_captage": 194,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 257,
+    "P_pompes_inter": 33,
+    "P_ngen": [
+     6900,
+     4300,
+     3700
+    ],
+    "tau_charge_gnr": [
+     0.25,
+     1,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -4634,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.40436241610738255,
+    "W_aux_am": 117.26510067114094,
+    "W_aux_am_gnr": [
+     0,
+     117.26510067114094,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14900,
+    "Rat_Pngen": [
+     0.46308724832214765,
+     0.28859060402684567,
+     0.2483221476510067
+    ],
+    "phi_rejet": -4634,
+    "phi_rejet_abs": 4634,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "W_pompes_captage": 103.92114093959732,
+    "W_pompes_inter": 13.343959731543624
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 332,
+    "P_pompes_inter": 53,
+    "P_ngen": [
+     8500,
+     3000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     154,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.0782608695652174,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 11500,
+    "Rat_Pngen": [
+     0.7391304347826086,
+     0.2608695652173913
+    ],
+    "phi_rejet": 154,
+    "phi_rejet_abs": 154,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 323,
+    "P_pompes_inter": 78,
+    "P_ngen": [
+     3100,
+     5400,
+     8800
+    ],
+    "tau_charge_gnr": [
+     0.77,
+     0.39,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     1427,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.4123121387283237,
+    "W_aux_am": 165.3371676300578,
+    "W_aux_am_gnr": [
+     0,
+     165.3371676300578,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 17300,
+    "Rat_Pngen": [
+     0.1791907514450867,
+     0.31213872832369943,
+     0.5086705202312138
+    ],
+    "phi_rejet": 1427,
+    "phi_rejet_abs": 1427,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "W_pompes_captage": 133.17682080924857,
+    "W_pompes_inter": 32.160346820809245
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 369,
+    "P_pompes_inter": 64,
+    "P_ngen": [
+     6800
+    ],
+    "tau_charge_gnr": [
+     0.92
+    ],
+    "phi_rejet_gnr_previous": [
+     -1476
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.92,
+    "W_aux_am": 398.36,
+    "W_aux_am_gnr": [
+     398.36
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -1476,
+    "phi_rejet_abs": 1476,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 339.48,
+    "W_pompes_inter": 58.88
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 42,
+    "P_pompes_inter": 73,
+    "P_ngen": [
+     5300,
+     3700,
+     5500
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     1,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.36482758620689654,
+    "W_aux_am": 41.9551724137931,
+    "W_aux_am_gnr": [
+     15.335338882282997,
+     10.705802615933413,
+     15.914030915576694
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 14500,
+    "Rat_Pngen": [
+     0.36551724137931035,
+     0.25517241379310346,
+     0.3793103448275862
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0,
+     0
+    ],
+    "W_pompes_captage": 15.322758620689655,
+    "W_pompes_inter": 26.63241379310345
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 206,
+    "P_pompes_inter": 173,
+    "P_ngen": [
+     2400,
+     5300
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -1659
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.2064935064935065,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7700,
+    "Rat_Pngen": [
+     0.3116883116883117,
+     0.6883116883116883
+    ],
+    "phi_rejet": -1659,
+    "phi_rejet_abs": 1659,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 38,
+    "P_pompes_inter": 177,
+    "P_ngen": [
+     6300
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 38,
+    "W_aux_am_gnr": [
+     38
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 38,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 59,
+    "P_pompes_inter": 59,
+    "P_ngen": [
+     4000,
+     4100,
+     2800
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     1,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -3666,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.48623853211009177,
+    "W_aux_am": 59,
+    "W_aux_am_gnr": [
+     0,
+     59,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10900,
+    "Rat_Pngen": [
+     0.3669724770642202,
+     0.3761467889908257,
+     0.25688073394495414
+    ],
+    "phi_rejet": -3666,
+    "phi_rejet_abs": 3666,
+    "Rat_Phirejet": [
+     0,
+     1,
+     0
+    ],
+    "W_pompes_captage": 59,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 300,
+    "P_pompes_inter": 141,
+    "P_ngen": [
+     8900
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     4935
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 441,
+    "W_aux_am_gnr": [
+     441
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8900,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 4935,
+    "phi_rejet_abs": 4935,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 300,
+    "W_pompes_inter": 141
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 286,
+    "P_pompes_inter": 20,
+    "P_ngen": [
+     5000
+    ],
+    "tau_charge_gnr": [
+     0.5
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5,
+    "W_aux_am": 153,
+    "W_aux_am_gnr": [
+     153
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 5000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 143,
+    "W_pompes_inter": 10
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 124,
+    "P_pompes_inter": 139,
+    "P_ngen": [
+     6000
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 124,
+    "W_aux_am_gnr": [
+     124
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6000,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 124,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 227,
+    "P_pompes_inter": 168,
+    "P_ngen": [
+     6100
+    ],
+    "tau_charge_gnr": [
+     0.26
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.26,
+    "W_aux_am": 227,
+    "W_aux_am_gnr": [
+     227
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 6100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 227,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 277,
+    "P_pompes_inter": 15,
+    "P_ngen": [
+     3900
+    ],
+    "tau_charge_gnr": [
+     0.69
+    ],
+    "phi_rejet_gnr_previous": [
+     -3825
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.69,
+    "W_aux_am": 277,
+    "W_aux_am_gnr": [
+     277
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3900,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -3825,
+    "phi_rejet_abs": 3825,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 277,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 81,
+    "P_pompes_inter": 194,
+    "P_ngen": [
+     8300
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -2660
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 24.3,
+    "W_aux_am_gnr": [
+     24.3
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -2660,
+    "phi_rejet_abs": 2660,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 24.3,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 14,
+    "P_pompes_inter": 137,
+    "P_ngen": [
+     2700
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 150,
+    "P_pompes_inter": 184,
+    "P_ngen": [
+     3900
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -5652
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 334,
+    "W_aux_am_gnr": [
+     334
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3900,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5652,
+    "phi_rejet_abs": 5652,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 150,
+    "W_pompes_inter": 184
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 245,
+    "P_pompes_inter": 191,
+    "P_ngen": [
+     7900,
+     7900
+    ],
+    "tau_charge_gnr": [
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -4377,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 436,
+    "W_aux_am_gnr": [
+     436,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 15800,
+    "Rat_Pngen": [
+     0.5,
+     0.5
+    ],
+    "phi_rejet": -4377,
+    "phi_rejet_abs": 4377,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "W_pompes_captage": 245,
+    "W_pompes_inter": 191
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 194,
+    "P_pompes_inter": 15,
+    "P_ngen": [
+     6100,
+     6500,
+     5000
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.3,
+     0.65
+    ],
+    "phi_rejet_gnr_previous": [
+     5667,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.39943181818181817,
+    "W_aux_am": 83.48125,
+    "W_aux_am_gnr": [
+     83.48125,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 17600,
+    "Rat_Pngen": [
+     0.3465909090909091,
+     0.3693181818181818,
+     0.2840909090909091
+    ],
+    "phi_rejet": 5667,
+    "phi_rejet_abs": 5667,
+    "Rat_Phirejet": [
+     1,
+     0,
+     0
+    ],
+    "W_pompes_captage": 77.48977272727272,
+    "W_pompes_inter": 5.9914772727272725
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 289,
+    "P_pompes_inter": 137,
+    "P_ngen": [
+     2700
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -3750
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -3750,
+    "phi_rejet_abs": 3750,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 230,
+    "P_pompes_inter": 61,
+    "P_ngen": [
+     1400
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 317,
+    "P_pompes_inter": 131,
+    "P_ngen": [
+     7200,
+     8800
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.54
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     -4712
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.432,
+    "W_aux_am": 448,
+    "W_aux_am_gnr": [
+     0,
+     448
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 16000,
+    "Rat_Pngen": [
+     0.45,
+     0.55
+    ],
+    "phi_rejet": -4712,
+    "phi_rejet_abs": 4712,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "W_pompes_captage": 317,
+    "W_pompes_inter": 131
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 120,
+    "P_pompes_inter": 67,
+    "P_ngen": [
+     2700
+    ],
+    "tau_charge_gnr": [
+     0.71
+    ],
+    "phi_rejet_gnr_previous": [
+     969
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.71,
+    "W_aux_am": 85.2,
+    "W_aux_am_gnr": [
+     85.2
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2700,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 969,
+    "phi_rejet_abs": 969,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 85.2,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 193,
+    "P_pompes_inter": 98,
+    "P_ngen": [
+     7100
+    ],
+    "tau_charge_gnr": [
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 87.3,
+    "W_aux_am_gnr": [
+     87.3
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7100,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 57.9,
+    "W_pompes_inter": 29.4
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 139,
+    "P_pompes_inter": 72,
+    "P_ngen": [
+     7000,
+     3500
+    ],
+    "tau_charge_gnr": [
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10500,
+    "Rat_Pngen": [
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 275,
+    "P_pompes_inter": 39,
+    "P_ngen": [
+     1700,
+     7700
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -3280,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.3,
+    "W_aux_am": 275,
+    "W_aux_am_gnr": [
+     275,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 9400,
+    "Rat_Pngen": [
+     0.18085106382978725,
+     0.8191489361702128
+    ],
+    "phi_rejet": -3280,
+    "phi_rejet_abs": 3280,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "W_pompes_captage": 275,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 29,
+    "P_pompes_inter": 178,
+    "P_ngen": [
+     3400
+    ],
+    "tau_charge_gnr": [
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 29,
+    "W_aux_am_gnr": [
+     29
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3400,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0
+    ],
+    "W_pompes_captage": 29,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 77,
+    "P_pompes_inter": 46,
+    "P_ngen": [
+     4900,
+     8000
+    ],
+    "tau_charge_gnr": [
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     -2080,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 123,
+    "W_aux_am_gnr": [
+     123,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 12900,
+    "Rat_Pngen": [
+     0.3798449612403101,
+     0.6201550387596899
+    ],
+    "phi_rejet": -2080,
+    "phi_rejet_abs": 2080,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "W_pompes_captage": 77,
+    "W_pompes_inter": 46
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 42,
+    "P_pompes_inter": 25,
+    "P_ngen": [
+     5200,
+     2900
+    ],
+    "tau_charge_gnr": [
+     1,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 1,
+    "W_aux_am": 67,
+    "W_aux_am_gnr": [
+     43.01234567901235,
+     23.987654320987655
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8100,
+    "Rat_Pngen": [
+     0.6419753086419753,
+     0.35802469135802467
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "W_pompes_captage": 42,
+    "W_pompes_inter": 25
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 373,
+    "P_pompes_inter": 95,
+    "P_ngen": [
+     4600,
+     4000
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.41
+    ],
+    "phi_rejet_gnr_previous": [
+     -1084,
+     -2533
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.19069767441860466,
+    "W_aux_am": 140.4,
+    "W_aux_am_gnr": [
+     42.07730163118607,
+     98.32269836881393
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8600,
+    "Rat_Pngen": [
+     0.5348837209302325,
+     0.46511627906976744
+    ],
+    "phi_rejet": -3617,
+    "phi_rejet_abs": 3617,
+    "Rat_Phirejet": [
+     0.2996958805640033,
+     0.7003041194359967
+    ],
+    "W_pompes_captage": 111.9,
+    "W_pompes_inter": 28.5
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 284,
+    "P_pompes_inter": 57,
+    "P_ngen": [
+     6900,
+     1700,
+     8200
+    ],
+    "tau_charge_gnr": [
+     0.05,
+     0,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     356,
+     1718,
+     3536
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.1669642857142857,
+    "W_aux_am": 284,
+    "W_aux_am_gnr": [
+     18.02210338680927,
+     86.97183600713012,
+     179.0060606060606
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 16800,
+    "Rat_Pngen": [
+     0.4107142857142857,
+     0.10119047619047619,
+     0.4880952380952381
+    ],
+    "phi_rejet": 5610,
+    "phi_rejet_abs": 5610,
+    "Rat_Phirejet": [
+     0.06345811051693405,
+     0.3062388591800356,
+     0.6303030303030303
+    ],
+    "W_pompes_captage": 284,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 73,
+    "P_pompes_inter": 161,
+    "P_ngen": [
+     2800,
+     6100
+    ],
+    "tau_charge_gnr": [
+     1,
+     0.24
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     2119
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.4791011235955056,
+    "W_aux_am": 234,
+    "W_aux_am_gnr": [
+     0,
+     234
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8900,
+    "Rat_Pngen": [
+     0.3146067415730337,
+     0.6853932584269663
+    ],
+    "phi_rejet": 2119,
+    "phi_rejet_abs": 2119,
+    "Rat_Phirejet": [
+     0,
+     1
+    ],
+    "W_pompes_captage": 73,
+    "W_pompes_inter": 161
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 204,
+    "P_pompes_inter": 153,
+    "P_ngen": [
+     4700,
+     8800,
+     3500
+    ],
+    "tau_charge_gnr": [
+     0,
+     0,
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     3919
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 17000,
+    "Rat_Pngen": [
+     0.27647058823529413,
+     0.5176470588235295,
+     0.20588235294117646
+    ],
+    "phi_rejet": 3919,
+    "phi_rejet_abs": 3919,
+    "Rat_Phirejet": [
+     0,
+     0,
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 266,
+    "P_pompes_inter": 168,
+    "P_ngen": [
+     6500,
+     1100
+    ],
+    "tau_charge_gnr": [
+     0.52,
+     1
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.5894736842105263,
+    "W_aux_am": 255.83157894736843,
+    "W_aux_am_gnr": [
+     218.803324099723,
+     37.02825484764543
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 7600,
+    "Rat_Pngen": [
+     0.8552631578947368,
+     0.14473684210526316
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "W_pompes_captage": 156.8,
+    "W_pompes_inter": 99.03157894736842
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 223,
+    "P_pompes_inter": 21,
+    "P_ngen": [
+     2200
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -3132
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 2200,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -3132,
+    "phi_rejet_abs": 3132,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "source": "soil",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 58,
+    "P_pompes_inter": 113,
+    "P_ngen": [
+     4200,
+     6500
+    ],
+    "tau_charge_gnr": [
+     0.3,
+     0.8
+    ],
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6037383177570094,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 10700,
+    "Rat_Pngen": [
+     0.3925233644859813,
+     0.6074766355140186
+    ],
+    "phi_rejet": 0,
+    "phi_rejet_abs": 0,
+    "Rat_Phirejet": [
+     0,
+     0
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 301,
+    "P_pompes_inter": 120,
+    "P_ngen": [
+     5900,
+     2500,
+     8200
+    ],
+    "tau_charge_gnr": [
+     0,
+     0.3,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -2458,
+     2646,
+     -2726
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.19337349397590362,
+    "W_aux_am": 126.3,
+    "W_aux_am_gnr": [
+     39.648199233716475,
+     42.680689655172415,
+     43.971111111111114
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 16600,
+    "Rat_Pngen": [
+     0.35542168674698793,
+     0.15060240963855423,
+     0.4939759036144578
+    ],
+    "phi_rejet": -2538,
+    "phi_rejet_abs": 7830,
+    "Rat_Phirejet": [
+     0.3139208173690932,
+     0.33793103448275863,
+     0.34814814814814815
+    ],
+    "W_pompes_captage": 90.3,
+    "W_pompes_inter": 36
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 259,
+    "P_pompes_inter": 164,
+    "P_ngen": [
+     6500,
+     6800
+    ],
+    "tau_charge_gnr": [
+     1,
+     0.3
+    ],
+    "phi_rejet_gnr_previous": [
+     -3498,
+     0
+    ]
+   },
+   "expect": {
+    "tau_charge": 0.6421052631578947,
+    "W_aux_am": 423,
+    "W_aux_am_gnr": [
+     423,
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 13300,
+    "Rat_Pngen": [
+     0.48872180451127817,
+     0.5112781954887218
+    ],
+    "phi_rejet": -3498,
+    "phi_rejet_abs": 3498,
+    "Rat_Phirejet": [
+     1,
+     0
+    ],
+    "W_pompes_captage": 259,
+    "W_pompes_inter": 164
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 397,
+    "P_pompes_inter": 171,
+    "P_ngen": [
+     1800
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -5489
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 1800,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5489,
+    "phi_rejet_abs": 5489,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "P_pompes_captage": 352,
+    "P_pompes_inter": 57,
+    "P_ngen": [
+     3600
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     1946
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 3600,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": 1946,
+    "phi_rejet_abs": 1946,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "P_pompes_captage": 217,
+    "P_pompes_inter": 93,
+    "P_ngen": [
+     8300
+    ],
+    "tau_charge_gnr": [
+     0
+    ],
+    "phi_rejet_gnr_previous": [
+     -5887
+    ]
+   },
+   "expect": {
+    "tau_charge": 0,
+    "W_aux_am": 0,
+    "W_aux_am_gnr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "P_ngen_tot": 8300,
+    "Rat_Pngen": [
+     1
+    ],
+    "phi_rejet": -5887,
+    "phi_rejet_abs": 5887,
+    "Rat_Phirejet": [
+     1
+    ],
+    "W_pompes_captage": 0,
+    "W_pompes_inter": 0
+   }
+  }
+ ]
+}

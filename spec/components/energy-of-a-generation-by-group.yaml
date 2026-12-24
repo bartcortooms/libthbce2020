@@ -1,0 +1,145 @@
+id: energy-of-a-generation-by-group
+title: Energy of a boiler room, shared among the groups that it serves
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.29.3.1.2 to 8.29.3.1.4, Eqs. 1484 to 1491, with Eq. 1056 of 8.17.3.9
+  sheet: 8.29 C_GEN_Calculs génération, and 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A boiler, heat pump or heat network that serves several groups of rooms uses energy for all of them together. This component gives each group its part, in proportion to what it asked for in the hour.
+  Small heat pumps on a loop of water that runs through the building are the exception: each belongs to one group, which bears what that machine uses.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each generation (heaters or coolers that work together, p. 653), each of its uses and each kind of energy that it takes for that use. The formula is the same for every kind of energy, so the kind is not an input: do not mix two kinds in one run.
+  A gas boiler for rooms and water has four such cells of Table 252 (p. 948): gas and electricity for heating, and gas and electricity for hot water. A cell without energy needs no run.
+  Q_cef_gen_gr goes to energy-use-of-a-zone-or-building, for a zone or a building the elements of all its groups. With one group it is the whole energy, and this component can be left out.
+  The sum over the groups is the energy of the generation. So the Cep of a building does not depend on the shares if the generation serves this building alone. They count for the results of one zone or group, and if the generation serves several buildings.
+  For one heat pump instead of the whole generation (Eqs. 1487 to 1491, p. 950), give only the energy of that machine. If it stands on a water loop, give its energy as Q_cef_BE of its group too, and 0 for the others. The text wants this for the types 503 to 509 only, and only for a result to show.
+  Page 950 prints a damaged condition (“≠nr é”) for the first of its two cases. The second case is type 507 on a loop, so the first is every other type.
+  The auxiliaries of a heater (Waux, Eqs. 1527 and 1528, p. 959) are a result of their own and are not shared: what a heater uses of electricity is already in its Qcef. See the reading electricity-at-the-source-once of generation-totals.
+  Left out: the electricity that a cogeneration unit makes (Eqs. 1492 and 1493, p. 950), and the part of each group in the heat of a solar loop (Eq. 1520, p. 955).
+
+indexes:
+  gnr: { meaning: 'one heater, cooler or tank of the generation, or a subtotal of several' }
+  group: { meaning: 'one group of rooms that the generation serves' }
+
+inputs:
+  id_fonction: { unit: choice, one_of: [heating, cooling, hot-water], meaning: 'the use of this run, lines 1, 2 and 3 of Table 252' }
+  Q_cef: { unit: Wh, per: gnr, from: [generation-totals.Q_cef_gen_1_50, generation-totals.Q_cef_gen_2_50, generation-totals.Q_cef_gen_3_50, wood-stove.Q_cef_1_40, combustion-boiler.Q_cef_1_engen, combustion-boiler.Q_cef_3_engen, gas-water-heater.Q_cef_3_engen, gas-radiator.Q_cef_1_engen, district-network-substation.Q_cef_1_60, district-network-substation.Q_cef_2_60, district-network-substation.Q_cef_3_60, solar-loop.Q_cef_3_50, hot-water-substation-of-a-dwelling.C_aux_gene, demand-of-the-heat-modules-by-service.C_aux_ch, demand-of-the-heat-modules-by-service.C_aux_ecs, tank-totals.Q_cef_1_engen, tank-totals.Q_cef_3_engen, tank-totals-with-a-backup.Q_cef_1_engen_ap, tank-totals-with-a-backup.Q_cef_3_engen_ap], take: all, serves: { generation-totals.Q_cef_gen_2_50: cooling, generation-totals.Q_cef_gen_1_50: heating, generation-totals.Q_cef_gen_3_50: hot-water, wood-stove.Q_cef_1_40: heating, combustion-boiler.Q_cef_1_engen: heating, combustion-boiler.Q_cef_3_engen: hot-water, gas-water-heater.Q_cef_3_engen: hot-water, gas-radiator.Q_cef_1_engen: heating, district-network-substation.Q_cef_1_60: heating, district-network-substation.Q_cef_2_60: cooling, district-network-substation.Q_cef_3_60: hot-water, solar-loop.Q_cef_3_50: hot-water, hot-water-substation-of-a-dwelling.C_aux_gene: hot-water, demand-of-the-heat-modules-by-service.C_aux_ch: heating, demand-of-the-heat-modules-by-service.C_aux_ecs: hot-water, tank-totals.Q_cef_1_engen: heating, tank-totals.Q_cef_3_engen: hot-water, tank-totals-with-a-backup.Q_cef_1_engen_ap: heating, tank-totals-with-a-backup.Q_cef_3_engen_ap: hot-water }, only_with: { combustion-boiler.Q_cef_1_engen: [heater-without-a-tank, not-in-a-cascade], combustion-boiler.Q_cef_3_engen: [heater-without-a-tank, not-in-a-cascade], gas-water-heater.Q_cef_3_engen: not-in-a-cascade, tank-totals.Q_cef_1_engen: not-in-a-cascade, tank-totals.Q_cef_3_engen: not-in-a-cascade, tank-totals-with-a-backup.Q_cef_1_engen_ap: not-in-a-cascade, tank-totals-with-a-backup.Q_cef_3_engen_ap: not-in-a-cascade, hot-water-substation-of-a-dwelling.C_aux_gene: modules-for-hot-water-only }, meaning: 'energy of the kind of this run that the heater used for this use, printed Qcef(poste;énergie) with gnr above. Take only the sources that use this kind of energy. The electricity of all heaters together is Q_cef_gen_1_50, Q_cef_gen_2_50 or Q_cef_gen_3_50 of generation-totals, as one element: do not give theirs as well. With several boilers in a cascade take Q_cef_engen_compte of heat-of-several-heaters in the place of their own results, because a heater that does not count in a restart is left out. A value for several equal heaters is that of all of them together. For a heater in a tank that burns fuel take that of tank-totals in the place of its own, which is for one tank. For heat modules that also heat take the two results of demand-of-the-heat-modules-by-service, and not C_aux_gene of hot-water-substation-of-a-dwelling. Machines on a water loop are included. Without any element the energy is 0' }
+  Q_cef_BE: { unit: Wh, per: group, meaning: 'the part of that energy used by the heat pumps on a water loop that belong to this group (GBE, p. 948), with the electricity at their source if generation-totals has added it. 0 without a water loop. No effect for hot water, see the reading hot-water-from-a-water-loop' }
+  Rat_bes: { unit: '1', per: group, from: [demand-on-shared-solar-tanks, demand-shares-of-a-generation], take: one, serves: { demand-on-shared-solar-tanks: [heating, hot-water] }, run: same, collect: { sum: ensemble }, meaning: 'share of the group in what is asked of the generation for this use (Eqs. 999 to 1001, p. 669). Run that component for each group. For shared solar collectors with a backup in each home it is Rat_bes of demand-on-shared-solar-tanks, added up over the sets of tanks of the group (Eqs. 1984, 1989 and 2068). With a water loop it still holds the demand that the heat pumps on the loop meet: the page takes away their energy, not their demand' }
+
+runs:
+  heating: { page: 948, meaning: 'for heating. The names of the runs are ours' }
+  cooling: { page: 949, meaning: 'for cooling' }
+  hot-water: { page: 949, meaning: 'for hot water' }
+
+equations:
+  Q_cef_gen: { unit: Wh, eq: '1056', page: 688, is: 'sum_over(gnr, Q_cef)', meaning: 'energy of the whole generation for this use and of this kind, printed Qcef(po;en) with gen above' }
+  Q_cef_BE_tot: { unit: Wh, eq: '1484, 1485', page: '948, 949', is: 'sum_over(group, Q_cef_BE)', meaning: 'the part of all heat pumps on the water loop. The name is ours' }
+  Q_cef_gen_gr:
+    unit: Wh
+    per: group
+    eq: '1484 to 1491'
+    page: '948, 949, 950'
+    is: >
+      Q_cef_gen * Rat_bes if id_fonction == 'hot-water'
+      else (Q_cef_gen - Q_cef_BE_tot) * Rat_bes + Q_cef_BE
+    meaning: 'energy that the generation uses for the group, printed Qcef(poste;énergie) with gen,gr above. With a single heat pump in the list it is the one with gnr,gr above'
+
+outputs: [Q_cef_gen, Q_cef_gen_gr]
+
+readings:
+  loop-in-the-total:
+    kind: wording
+    question: Does the energy of the generation contain that of its heat pumps on the water loop?
+    where: The text above Eq. 1484, p. 948, with p. 637 and Eq. 1056, p. 688
+    options:
+      included:
+        says: Yes. Eqs. 1484 and 1485 take it out before they share the rest.
+      added-later:
+        says: No. Leave these machines out of Q_cef. The equations then take away energy that was never in it, and the groups together bear too little.
+        effect: elsewhere
+        in: caller
+    chosen: included
+    because: >
+      The text says that this energy is first deducted from that of the generation, and Eq. 1056 adds up all heaters. The heat pumps on the loop are part of the generation (p. 637). Against it, the sentence before calls their energy additional and says that it is added.
+    in_2012: The same words and equations (p. 895).
+    status: The text itself settles it.
+  heater-in-a-shared-loop:
+    kind: gap
+    question: A shared hot water loop can have an electric heater of its own. Who bears its electricity if the generation has several loops?
+    where: Eq. 1057, p. 688, with the sentence on p. 687, and Eq. 1486, p. 949
+    options:
+      all-groups:
+        says: All groups that get hot water from the generation, by their demand.
+      groups-on-that-loop:
+        says: Only the groups on that loop. The text does not say in which proportion.
+        effect: not-calculated
+    chosen: all-groups
+    because: >
+      Page 687 adds this electricity to the energy of the generation, and Eq. 1486 shares all of that by the demand for hot water. generation-totals does the first step. Against it, for the heat pumps on a water loop the page does keep apart what belongs to one group.
+      With one loop both give the energy to the same groups.
+    status: Follows from the two equations. No official answer known.
+  hot-water-from-a-water-loop:
+    kind: gap
+    question: Who bears the energy that a heat pump on a water loop uses for hot water?
+    where: Eq. 1486, p. 949, beside Eqs. 1484 and 1485, and Eqs. 1489 to 1491, p. 950
+    options:
+      shared:
+        says: All groups, by their demand for hot water, as Eq. 1486 has it for all hot water.
+      its-own-group:
+        says: The group to which the machine belongs, as for heating and cooling.
+        sets:
+          Q_cef_gen_gr: (Q_cef_gen - Q_cef_BE_tot) * Rat_bes + Q_cef_BE
+    chosen: shared
+    because: >
+      The page prints Eq. 1486 without the terms of the loop, and we follow it. The sheet on water loops lets these machines only heat or cool rooms (p. 637), so the case should not occur. Against it, p. 950 ties a machine on a loop directly to its group, without a word on the use, and prints no line for hot water there.
+    in_2012: The same three equations (Eqs. 1321 to 1323, p. 895).
+    status: No official answer known. No effect if these machines make no hot water.
+
+domain:
+  - { require: count(group) >= 1, because: a generation serves something }
+  - { require: Q_cef >= 0, per: gnr, because: a heater does not use a negative amount of energy }
+  - { require: Q_cef_BE >= 0, per: group, because: a heat pump does not use a negative amount of energy }
+  - { require: Q_cef_BE_tot <= Q_cef_gen * (1 + 1e-9), because: 'the heat pumps on the loop are a part of the generation (p. 637). The billionth is for rounding. A part can then lie as little below 0' }
+  - { require: Rat_bes >= 0 and Rat_bes <= 1 + 1e-9, per: group, because: it is a share }
+  - { require: 'abs(sum_over(group, Rat_bes) - 1) <= 1e-9', because: 'the shares of all groups make up the whole demand (Table 110, p. 659). If they do not, a group is missing or counts twice' }
+
+properties:
+  - name: the parts of the groups give back the energy of the generation
+    when: 'sum_over(group, Rat_bes) == 1'
+    zero: 'sum_over(group, Q_cef_gen_gr) - sum_over(gnr, Q_cef)'
+  - name: one group has everything
+    when: count(group) == 1 and max_over(group, Rat_bes) == 1
+    zero: 'sum_over(group, Q_cef_gen_gr) - sum_over(gnr, Q_cef)'
+  - name: a group that asks for nothing and has no machine on the loop bears nothing
+    per: group
+    when: Rat_bes == 0 and Q_cef_BE == 0
+    true: Q_cef_gen_gr == 0
+  - name: a group bears at least what its own machines on the loop use for its rooms
+    per: group
+    when: "id_fonction != 'hot-water' and Q_cef_BE_tot <= Q_cef_gen"
+    true: Q_cef_gen_gr >= Q_cef_BE
+  - name: if all machines stand on the loop, each group bears its own
+    per: group
+    when: "id_fonction != 'hot-water' and Q_cef_BE_tot == Q_cef_gen"
+    zero: Q_cef_gen_gr - Q_cef_BE
+  - name: without a loop the energy follows the demand
+    per: group
+    when: Q_cef_BE_tot == 0
+    zero: Q_cef_gen_gr - Rat_bes * Q_cef_gen
+  - name: twice the energy is twice the part of every group
+    scale: { by: '2', of: [Q_cef, Q_cef_BE], grows: [Q_cef_gen, Q_cef_gen_gr] }
+  - name: more energy of the generation lowers the part of no group
+    rises: { by: '100', of: [Q_cef] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

@@ -1,0 +1,4273 @@
+{
+ "component": "heat-pump-water-source",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-probe-heating-variable",
+   "why": "Two machines heating on a probe, variable-speed pump, load above 0.3",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 3.40192378864668,
+    "theta_amont": 1.40192378864668
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-probe-cooling-variable",
+   "why": "Heat rejected into the probe: positive sign, summer",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 13.5980762113533,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     5200.0,
+     8300.0
+    ]
+   },
+   "expect": {
+    "theta_f": 22.5980762113533,
+    "theta_amont": 25.5980762113533
+   },
+   "intermediate": {
+    "phi_rejet": 13500.0
+   }
+  },
+  {
+   "id": "reader-probe-on-off-2",
+   "why": "Pump on demand, on/off: full power at small load, nothing at zero load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.93525712198002,
+    "theta_amont": 5.93525712198002
+   },
+   "intermediate": {
+    "phi_rejet": -700.0
+   }
+  },
+  {
+   "id": "reader-probe-on-off-3",
+   "why": "Pump on demand, on/off: full power at small load, nothing at zero load Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "probes",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.40192378864668,
+    "theta_amont": 6.40192378864668
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-permanent-1",
+   "why": "Permanent pump: full power also in an hour without load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 11.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.0,
+    "theta_amont": 4.0
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-probe-permanent-2",
+   "why": "Permanent pump: full power also in an hour without load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 11.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -2400.0,
+     -1900.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.13333333333333,
+    "theta_amont": 6.13333333333333
+   },
+   "intermediate": {
+    "phi_rejet": -4300.0
+   }
+  },
+  {
+   "id": "reader-probe-zero-mode-1",
+   "why": "No heat exchanged in the hour before: sign of Dtheta_cond not printed. Work, stop, first hour after the stop Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 9.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 4.5,
+    "theta_amont": 2.5
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-probe-zero-mode-2",
+   "why": "No heat exchanged in the hour before: sign of Dtheta_cond not printed. Work, stop, first hour after the stop Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "probes",
+    "theta_b": 9.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.5,
+    "theta_amont": 7.5
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-zero-none-2",
+   "why": "No heat exchanged in the hour before: sign of Dtheta_cond not printed. Work, stop, first hour after the stop Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 9.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.5,
+    "theta_amont": 9.5
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-mode-2",
+   "why": "First two hours of the year and of the season Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ]
+   },
+   "expect": {
+    "theta_f": -0.331409544686649,
+    "theta_amont": -2.33140954468665
+   },
+   "intermediate": {
+    "phi_rejet": -13100.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-none-1",
+   "why": "First two hours of the year and of the season Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.40192378864668,
+    "theta_amont": 8.40192378864668
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-cooling-mode-1",
+   "why": "First hour of a cooling season Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-cooling"
+   },
+   "given": {
+    "source": "probes",
+    "theta_b": 12.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 12.5,
+    "theta_amont": 15.5
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-cooling-mode-2",
+   "why": "First hour of a cooling season Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 12.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     3000.0,
+     6500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 18.8333333333333,
+    "theta_amont": 21.8333333333333
+   },
+   "intermediate": {
+    "phi_rejet": 9500.0
+   }
+  },
+  {
+   "id": "reader-probe-constant-ground",
+   "why": "theta_min = theta_max: constant temperature (note p. 920)",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 3.0,
+    "theta_amont": 1.0
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-probe-months-2",
+   "why": "Lowest month December: December, January, March, June, December Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -5000.0
+    ]
+   },
+   "expect": {
+    "theta_f": 3.06859045531335,
+    "theta_amont": 1.06859045531335
+   },
+   "intermediate": {
+    "phi_rejet": -8000.0
+   }
+  },
+  {
+   "id": "reader-probe-months-3",
+   "why": "Lowest month December: December, January, March, June, December Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 11.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -5000.0
+    ]
+   },
+   "expect": {
+    "theta_f": 5.66666666666667,
+    "theta_amont": 3.66666666666667
+   },
+   "intermediate": {
+    "phi_rejet": -8000.0
+   }
+  },
+  {
+   "id": "reader-probe-months-4",
+   "why": "Lowest month December: December, January, March, June, December Hour 4.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 14.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -5000.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.66666666666667,
+    "theta_amont": 6.66666666666667
+   },
+   "intermediate": {
+    "phi_rejet": -8000.0
+   }
+  },
+  {
+   "id": "reader-probe-months-5",
+   "why": "Lowest month December: December, January, March, June, December Hour 5.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -5000.0
+    ]
+   },
+   "expect": {
+    "theta_f": 2.66666666666667,
+    "theta_amont": 0.666666666666667
+   },
+   "intermediate": {
+    "phi_rejet": -8000.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-signed-1",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "probes",
+    "theta_b": 9.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     7000.0
+    ]
+   },
+   "expect": {
+    "theta_f": 12.1666666666667,
+    "theta_amont": 15.1666666666667
+   },
+   "intermediate": {
+    "phi_rejet": 4000.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-signed-2",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "probes",
+    "theta_b": 9.5,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     4000.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.5,
+    "theta_amont": 7.5
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-groundwater-heating",
+   "why": "Type 5: the rejected heat does not change theta_f",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 8.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.0,
+    "theta_amont": 6.0
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-groundwater-cooling",
+   "why": "Type 5, cooling, on/off",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 14.0,
+    "T_retour_amont": 9,
+    "R_b": 0.12,
+    "L": 180.0,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     4000.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 14.0,
+    "theta_amont": 17.0
+   },
+   "intermediate": {
+    "phi_rejet": 4000.0
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.13129847933549,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.13129847933549,
+    "theta_amont": 6.13129847933549
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.55410597479977,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.55410597479977,
+    "theta_amont": 5.55410597479977
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.11515726252413,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.11515726252413,
+    "theta_amont": 5.11515726252413
+   },
+   "intermediate": {
+    "phi_rejet": -11700.0
+   }
+  },
+  {
+   "id": "reader-exchanger-parallel-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.00386024465181,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.00386024465181,
+    "theta_amont": 6.00386024465181
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-parallel-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.09862134215474,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.09862134215474,
+    "theta_amont": 5.09862134215474
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-parallel-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 6.3081873331929,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.3081873331929,
+    "theta_amont": 4.3081873331929
+   },
+   "intermediate": {
+    "phi_rejet": -11700.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cross-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.05432027516095,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.05432027516095,
+    "theta_amont": 6.05432027516095
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cross-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.28328026968971,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.28328026968971,
+    "theta_amont": 5.28328026968971
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cross-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 6.64476521085307,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.64476521085307,
+    "theta_amont": 4.64476521085307
+   },
+   "intermediate": {
+    "phi_rejet": -11700.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-1",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 13.5980762113533,
+    "T_retour_amont": 14.9188884594195,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     4000.0,
+     6500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 14.9188884594195,
+    "theta_amont": 17.9188884594195
+   },
+   "intermediate": {
+    "phi_rejet": 10500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-2",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 13.5980762113533,
+    "T_retour_amont": 15.067652505104,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     4300.0,
+     7800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 15.067652505104,
+    "theta_amont": 18.067652505104
+   },
+   "intermediate": {
+    "phi_rejet": 12100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-3",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-cooling"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 13.5980762113533,
+    "T_retour_amont": 15.2758343613453,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 15.2758343613453,
+    "theta_amont": 18.2758343613453
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-C-equals-1",
+   "why": "Counter-flow with C exactly 1: (1418)",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.00000039455893,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.00000039455893,
+    "theta_amont": 6.00000039455893
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-C-just-below-1",
+   "why": "C = 0.9999: (1419), close to the case with C = 1",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.00003653763747,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.00003653763747,
+    "theta_amont": 6.00003653763747
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-C-equals-1-parallel",
+   "why": "C exactly 1, no special branch",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.91349923944346,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.91349923944346,
+    "theta_amont": 5.91349923944346
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-C-equals-1-cross",
+   "why": "C exactly 1, no special branch",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.94960755283361,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.94960755283361,
+    "theta_amont": 5.94960755283361
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-outside-1",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.97878954177128,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.97878954177128,
+    "theta_amont": 5.97878954177128
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-outside-2",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.30443449734732,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.30443449734732,
+    "theta_amont": 5.30443449734732
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-printed-1",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9.0870796679502,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.0870796679502,
+    "theta_amont": 7.0870796679502
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-printed-2",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.93267488291992,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.93267488291992,
+    "theta_amont": 6.93267488291992
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-density-water-1",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.24836704348627,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.24836704348627,
+    "theta_amont": 6.24836704348627
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-density-water-2",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.1777798077691,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.1777798077691,
+    "theta_amont": 6.1777798077691
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-density-inter-1",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.23807602051893,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.23807602051893,
+    "theta_amont": 6.23807602051893
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-density-inter-2",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.1517204150326,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.1517204150326,
+    "theta_amont": 6.1517204150326
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-1",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.3559576677939,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.3559576677939,
+    "theta_amont": 6.3559576677939
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-2",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.95252387726129,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -1200.0,
+     -3500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.95252387726129,
+    "theta_amont": 5.95252387726129
+   },
+   "intermediate": {
+    "phi_rejet": -4700.0
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-3",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.08799111809971,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -1900.0,
+     -2900.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.08799111809971,
+    "theta_amont": 6.08799111809971
+   },
+   "intermediate": {
+    "phi_rejet": -4800.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-2",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.55410597479977,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5800.0,
+     -8700.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.55410597479977,
+    "theta_amont": 5.55410597479977
+   },
+   "intermediate": {
+    "phi_rejet": -14500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-3",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 6.6654093460804,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     -1900.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.6654093460804,
+    "theta_amont": 4.6654093460804
+   },
+   "intermediate": {
+    "phi_rejet": -2600.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-h-2",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 6.83859792591203,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5800.0,
+     -8700.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.83859792591203,
+    "theta_amont": 4.83859792591203
+   },
+   "intermediate": {
+    "phi_rejet": -14500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-h-3",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.66708239847072,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     -1900.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.66708239847072,
+    "theta_amont": 5.66708239847072
+   },
+   "intermediate": {
+    "phi_rejet": -2600.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-1",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 8.89989317785429,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.89989317785429,
+    "theta_amont": 6.89989317785429
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-2",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 8.89989317785429,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.89989317785429,
+    "theta_amont": 6.89989317785429
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-3",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 8.89989317785429,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.89989317785429,
+    "theta_amont": 6.89989317785429
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-4",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 4.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 8.55332013434165,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.55332013434165,
+    "theta_amont": 6.55332013434165
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-depart-2",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 6.34496216099175,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.34496216099175,
+    "theta_amont": 4.34496216099175
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-depart-3",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 6.34496216099175,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 6.34496216099175,
+    "theta_amont": 4.34496216099175
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-ground-2",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 9.5,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.5,
+    "theta_amont": 7.5
+   },
+   "intermediate": {
+    "phi_rejet": -10100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-ground-3",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 9.5,
+    "T_retour_amont": 9.5,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.5,
+    "theta_amont": 7.5
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-1",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.17812809514315,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.17812809514315,
+    "theta_amont": 6.17812809514315
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-2",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.17812809514315,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.17812809514315,
+    "theta_amont": 6.17812809514315
+   },
+   "intermediate": {
+    "phi_rejet": -13500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-3",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.06040829215328,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.06040829215328,
+    "theta_amont": 6.06040829215328
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-hminus1-1",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.25473598082188,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.25473598082188,
+    "theta_amont": 6.25473598082188
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-hminus1-2",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.27710585000945,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.27710585000945,
+    "theta_amont": 5.27710585000945
+   },
+   "intermediate": {
+    "phi_rejet": -13500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-hminus1-3",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.27710585000945,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.27710585000945,
+    "theta_amont": 5.27710585000945
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-1",
+   "why": "First three hours of the season: where the 12 degC applies Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9.48153882916334,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.48153882916334,
+    "theta_amont": 7.48153882916334
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-2",
+   "why": "First three hours of the season: where the 12 degC applies Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 8.72586596419926,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ]
+   },
+   "expect": {
+    "theta_f": 8.72586596419926,
+    "theta_amont": 6.72586596419926
+   },
+   "intermediate": {
+    "phi_rejet": -13100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-3",
+   "why": "First three hours of the season: where the 12 degC applies Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.16010153763596,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -4400.0,
+     -7300.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.16010153763596,
+    "theta_amont": 5.16010153763596
+   },
+   "intermediate": {
+    "phi_rejet": -11700.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-leaving-2",
+   "why": "First three hours of the season: where the 12 degC applies Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 9.48153882916334,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.48153882916334,
+    "theta_amont": 7.48153882916334
+   },
+   "intermediate": {
+    "phi_rejet": -13100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-leaving-3",
+   "why": "First three hours of the season: where the 12 degC applies Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8.40192378864668,
+    "T_retour_amont": 7.38684375842363,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -4400.0,
+     -7300.0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.38684375842363,
+    "theta_amont": 5.38684375842363
+   },
+   "intermediate": {
+    "phi_rejet": -11700.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-1",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 11.0,
+    "T_retour_amont": 9.94981306124501,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ]
+   },
+   "expect": {
+    "theta_f": 9.94981306124501,
+    "theta_amont": 7.94981306124501
+   },
+   "intermediate": {
+    "phi_rejet": -7500.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-2",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-cooling"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 11.0,
+    "T_retour_amont": 11.3000534110729,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 11.3000534110729,
+    "theta_amont": 14.3000534110729
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-3",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 11.0,
+    "T_retour_amont": 11.0900320494965,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     2700.0,
+     5400.0
+    ]
+   },
+   "expect": {
+    "theta_f": 11.0900320494965,
+    "theta_amont": 14.0900320494965
+   },
+   "intermediate": {
+    "phi_rejet": 8100.0
+   }
+  },
+  {
+   "id": "reader-exchanger-heating-hot-water",
+   "why": "Hot water machine (id_fougen 3) after a stop",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 12.5,
+    "T_retour_amont": 10.9997329446357,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 10.9997329446357,
+    "theta_amont": 8.99973294463573
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-loop-heating-loop",
+   "why": "Water loop: which minimum and maximum in (1438)",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 19.0,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -2500.0,
+     -5200.0
+    ]
+   },
+   "expect": {
+    "theta_f": 19.0,
+    "theta_amont": 17.0
+   },
+   "intermediate": {
+    "phi_rejet": -7700.0
+   }
+  },
+  {
+   "id": "reader-loop-heating-source",
+   "why": "Water loop: which minimum and maximum in (1438)",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 10.0,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     -2500.0,
+     -5200.0
+    ]
+   },
+   "expect": {
+    "theta_f": 10.0,
+    "theta_amont": 8.0
+   },
+   "intermediate": {
+    "phi_rejet": -7700.0
+   }
+  },
+  {
+   "id": "reader-loop-cooling",
+   "why": "Water loop, cooling, permanent pump",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 27.1961524227066,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     3100.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 27.1961524227066,
+    "theta_amont": 30.1961524227066
+   },
+   "intermediate": {
+    "phi_rejet": 3100.0
+   }
+  },
+  {
+   "id": "reader-loop-zero-mode",
+   "why": "Water loop, no heat exchanged in the hour before, no load now",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-after-an-hour-of-rest": "as-in-heating"
+   },
+   "given": {
+    "source": "water-loop",
+    "theta_b": 22.0,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 22.0,
+    "theta_amont": 20.0
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-loop-zero-none",
+   "why": "Water loop, no heat exchanged in the hour before, no load now",
+   "origin": "independent-reading",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 22.0,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 4.0,
+    "delta_theta_Cond_FR": 6.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "theta_f": 22.0,
+    "theta_amont": 22.0
+   },
+   "intermediate": {
+    "phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "probes-that-heat",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": {
+    "theta_f": 8,
+    "theta_amont": 5.5
+   },
+   "intermediate": {
+    "phi_rejet": -4500,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "probes-that-cool-a-house",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     3000
+    ]
+   },
+   "expect": {
+    "theta_f": 13,
+    "theta_amont": 15
+   },
+   "intermediate": {
+    "phi_rejet": 3000,
+    "delta_theta_cond": 4
+   }
+  },
+  {
+   "id": "probes-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 11
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "probes-with-two-machines",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 300,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500,
+     -1500
+    ]
+   },
+   "expect": {
+    "theta_f": 9,
+    "theta_amont": 6.5
+   },
+   "intermediate": {
+    "phi_rejet": -6000,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "one-heated-and-one-cooled-more",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -1000,
+     2500
+    ]
+   },
+   "expect": {
+    "theta_f": 12,
+    "theta_amont": 14.5
+   },
+   "intermediate": {
+    "phi_rejet": 1500,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "heating-and-cooling-cancel",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -1500,
+     1500
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 11
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "pipe-in-a-lake-without-resistance",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 6,
+    "T_retour_amont": 9,
+    "R_b": 0,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": {
+    "theta_f": 6,
+    "theta_amont": 3.5
+   },
+   "intermediate": {
+    "phi_rejet": -4500,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "ground-water",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 8.5
+   },
+   "intermediate": {
+    "phi_rejet": -4500,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "ground-water-that-cools-a-house",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     4500
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 13.5
+   },
+   "intermediate": {
+    "phi_rejet": 4500,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "ground-water-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 11
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "ground-water-with-another-difference",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 9.5
+   },
+   "intermediate": {
+    "phi_rejet": -4500,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "exchanger",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": {
+    "theta_f": 9,
+    "theta_amont": 6.5
+   },
+   "intermediate": {
+    "phi_rejet": -4500,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "exchanger-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 9,
+    "theta_amont": 9
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "water-loop",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 20,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -2000
+    ]
+   },
+   "expect": {
+    "theta_f": 20,
+    "theta_amont": 17.5
+   },
+   "intermediate": {
+    "phi_rejet": -2000,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "water-loop-that-cools",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 28,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     2000
+    ]
+   },
+   "expect": {
+    "theta_f": 28,
+    "theta_amont": 30.5
+   },
+   "intermediate": {
+    "phi_rejet": 2000,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "water-loop-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 20,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 20,
+    "theta_amont": 20
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "no-machine",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 11
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "no-difference-at-all",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 0,
+    "delta_theta_Cond_FR": 0,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": {
+    "theta_f": 11,
+    "theta_amont": 11
+   },
+   "intermediate": {
+    "phi_rejet": -4500,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "refused-negative-resistance",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": -0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-length",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 0,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-difference-in-heating",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": -5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-difference-in-cooling",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11,
+    "T_retour_amont": 9,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": -5,
+    "phi_rejet_gnr_previous": [
+     -4500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 22.1,
+    "T_retour_amont": 23.8,
+    "R_b": 0,
+    "L": 410,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -8398,
+     -1378
+    ]
+   },
+   "expect": {
+    "theta_f": 22.1,
+    "theta_amont": 20.6
+   },
+   "intermediate": {
+    "phi_rejet": -9776,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 12.4,
+    "T_retour_amont": 9.6,
+    "R_b": 0,
+    "L": 290,
+    "delta_theta_Evap_CH": 0.8,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -5483,
+     0,
+     4699
+    ]
+   },
+   "expect": {
+    "theta_f": 12.4,
+    "theta_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": -784,
+    "delta_theta_cond": -0.8
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 10.2,
+    "T_retour_amont": 15.1,
+    "R_b": 0.06,
+    "L": 200,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     6284
+    ]
+   },
+   "expect": {
+    "theta_f": 15.1,
+    "theta_amont": 17.6
+   },
+   "intermediate": {
+    "phi_rejet": 6284,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 2.1,
+    "T_retour_amont": 10.8,
+    "R_b": 0,
+    "L": 60,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -5110
+    ]
+   },
+   "expect": {
+    "theta_f": 2.1,
+    "theta_amont": 0.6
+   },
+   "intermediate": {
+    "phi_rejet": -5110,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 7.5,
+    "T_retour_amont": 16.2,
+    "R_b": 0.1,
+    "L": 410,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.5,
+    "theta_amont": 7.5
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11.6,
+    "T_retour_amont": 10.1,
+    "R_b": 0.06,
+    "L": 270,
+    "delta_theta_Evap_CH": 5.7,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -7206
+    ]
+   },
+   "expect": {
+    "theta_f": 9.998666666666667,
+    "theta_amont": 7.148666666666666
+   },
+   "intermediate": {
+    "phi_rejet": -7206,
+    "delta_theta_cond": -5.7
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 8.5,
+    "T_retour_amont": 15.2,
+    "R_b": 0,
+    "L": 220,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     -4350,
+     -7747
+    ]
+   },
+   "expect": {
+    "theta_f": 8.5,
+    "theta_amont": 7
+   },
+   "intermediate": {
+    "phi_rejet": -12097,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 11.3,
+    "T_retour_amont": 24.4,
+    "R_b": 0.1,
+    "L": 460,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 2.1,
+    "phi_rejet_gnr_previous": [
+     -8836,
+     -7346,
+     -2171
+    ]
+   },
+   "expect": {
+    "theta_f": 11.3,
+    "theta_amont": 8.8
+   },
+   "intermediate": {
+    "phi_rejet": -18353,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 20.9,
+    "T_retour_amont": 20.7,
+    "R_b": 0.1,
+    "L": 450,
+    "delta_theta_Evap_CH": 3.9,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 20.9,
+    "theta_amont": 20.9
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 13,
+    "T_retour_amont": 9.2,
+    "R_b": 0.07,
+    "L": 590,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     7957
+    ]
+   },
+   "expect": {
+    "theta_f": 13,
+    "theta_amont": 15.5
+   },
+   "intermediate": {
+    "phi_rejet": 7957,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 11.3,
+    "T_retour_amont": 18,
+    "R_b": 0.1,
+    "L": 580,
+    "delta_theta_Evap_CH": 6.2,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -4780
+    ]
+   },
+   "expect": {
+    "theta_f": 10.475862068965517,
+    "theta_amont": 7.375862068965517
+   },
+   "intermediate": {
+    "phi_rejet": -4780,
+    "delta_theta_cond": -6.2
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 16.9,
+    "T_retour_amont": 24.4,
+    "R_b": 0.1,
+    "L": 590,
+    "delta_theta_Evap_CH": 7.7,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0,
+     -1075
+    ]
+   },
+   "expect": {
+    "theta_f": 16.71779661016949,
+    "theta_amont": 12.867796610169492
+   },
+   "intermediate": {
+    "phi_rejet": -1075,
+    "delta_theta_cond": -7.7
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 19.5,
+    "T_retour_amont": 1.6,
+    "R_b": 0.1,
+    "L": 380,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     7262
+    ]
+   },
+   "expect": {
+    "theta_f": 21.411052631578947,
+    "theta_amont": 23.911052631578947
+   },
+   "intermediate": {
+    "phi_rejet": 7262,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 17.7,
+    "T_retour_amont": 12.3,
+    "R_b": 0.11,
+    "L": 320,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 17.7,
+    "theta_amont": 17.7
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 14.2,
+    "T_retour_amont": 16.2,
+    "R_b": 0,
+    "L": 520,
+    "delta_theta_Evap_CH": 2.1,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -5797,
+     3136
+    ]
+   },
+   "expect": {
+    "theta_f": 16.2,
+    "theta_amont": 15.15
+   },
+   "intermediate": {
+    "phi_rejet": -2661,
+    "delta_theta_cond": -2.1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 18.5,
+    "T_retour_amont": 1.5,
+    "R_b": 0,
+    "L": 300,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -1883
+    ]
+   },
+   "expect": {
+    "theta_f": 18.5,
+    "theta_amont": 17
+   },
+   "intermediate": {
+    "phi_rejet": -1883,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 16.9,
+    "T_retour_amont": 5.4,
+    "R_b": 0,
+    "L": 370,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -5253,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 16.9,
+    "theta_amont": 15.4
+   },
+   "intermediate": {
+    "phi_rejet": -5253,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 10.6,
+    "T_retour_amont": 25,
+    "R_b": 0.09,
+    "L": 410,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 1,
+    "phi_rejet_gnr_previous": [
+     4393,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 10.6,
+    "theta_amont": 11.1
+   },
+   "intermediate": {
+    "phi_rejet": 4393,
+    "delta_theta_cond": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 22.6,
+    "T_retour_amont": 20,
+    "R_b": 0,
+    "L": 390,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -508,
+     4166,
+     -4302
+    ]
+   },
+   "expect": {
+    "theta_f": 22.6,
+    "theta_amont": 21.1
+   },
+   "intermediate": {
+    "phi_rejet": -644,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 13.1,
+    "T_retour_amont": 2.4,
+    "R_b": 0.28,
+    "L": 70,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 13.1,
+    "theta_amont": 13.1
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 13.3,
+    "T_retour_amont": 3.5,
+    "R_b": 0,
+    "L": 540,
+    "delta_theta_Evap_CH": 2.5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0,
+     -1786,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 13.3,
+    "theta_amont": 12.05
+   },
+   "intermediate": {
+    "phi_rejet": -1786,
+    "delta_theta_cond": -2.5
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 3.9,
+    "T_retour_amont": 23.6,
+    "R_b": 0.1,
+    "L": 430,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     6523
+    ]
+   },
+   "expect": {
+    "theta_f": 5.416976744186046,
+    "theta_amont": 7.916976744186046
+   },
+   "intermediate": {
+    "phi_rejet": 6523,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 6.3,
+    "T_retour_amont": 10.8,
+    "R_b": 0,
+    "L": 420,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     5301
+    ]
+   },
+   "expect": {
+    "theta_f": 6.3,
+    "theta_amont": 8.8
+   },
+   "intermediate": {
+    "phi_rejet": 5301,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 21.3,
+    "T_retour_amont": 11.5,
+    "R_b": 0.04,
+    "L": 260,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -6033
+    ]
+   },
+   "expect": {
+    "theta_f": 21.3,
+    "theta_amont": 18.8
+   },
+   "intermediate": {
+    "phi_rejet": -6033,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 16.9,
+    "T_retour_amont": 5.7,
+    "R_b": 0.15,
+    "L": 360,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     7210
+    ]
+   },
+   "expect": {
+    "theta_f": 16.9,
+    "theta_amont": 19.4
+   },
+   "intermediate": {
+    "phi_rejet": 7210,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 17.2,
+    "T_retour_amont": 19.3,
+    "R_b": 0,
+    "L": 340,
+    "delta_theta_Evap_CH": 1.5,
+    "delta_theta_Cond_FR": 6.3,
+    "phi_rejet_gnr_previous": [
+     4188
+    ]
+   },
+   "expect": {
+    "theta_f": 17.2,
+    "theta_amont": 20.35
+   },
+   "intermediate": {
+    "phi_rejet": 4188,
+    "delta_theta_cond": 6.3
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 12.6,
+    "T_retour_amont": 20.8,
+    "R_b": 0,
+    "L": 470,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     6952,
+     -8807
+    ]
+   },
+   "expect": {
+    "theta_f": 20.8,
+    "theta_amont": 18.3
+   },
+   "intermediate": {
+    "phi_rejet": -1855,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 18.4,
+    "T_retour_amont": 21.2,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 0.5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 18.4,
+    "theta_amont": 18.4
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 14.1,
+    "T_retour_amont": 17.3,
+    "R_b": 0,
+    "L": 470,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5.2,
+    "phi_rejet_gnr_previous": [
+     7301,
+     3997
+    ]
+   },
+   "expect": {
+    "theta_f": 14.1,
+    "theta_amont": 16.7
+   },
+   "intermediate": {
+    "phi_rejet": 11298,
+    "delta_theta_cond": 5.2
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 25.9,
+    "T_retour_amont": 0.8,
+    "R_b": 0.1,
+    "L": 370,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     6279,
+     8793,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 29.973513513513513,
+    "theta_amont": 31.973513513513513
+   },
+   "intermediate": {
+    "phi_rejet": 15072,
+    "delta_theta_cond": 4
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 15.4,
+    "T_retour_amont": 4.8,
+    "R_b": 0.11,
+    "L": 150,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -3593,
+     -795
+    ]
+   },
+   "expect": {
+    "theta_f": 12.182133333333333,
+    "theta_amont": 10.682133333333333
+   },
+   "intermediate": {
+    "phi_rejet": -4388,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 23.1,
+    "T_retour_amont": 22.1,
+    "R_b": 0,
+    "L": 80,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -1453,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 23.1,
+    "theta_amont": 20.6
+   },
+   "intermediate": {
+    "phi_rejet": -1453,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 16.2,
+    "T_retour_amont": 7.4,
+    "R_b": 0.17,
+    "L": 470,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 16.2,
+    "theta_amont": 16.2
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 5.8,
+    "T_retour_amont": 15.6,
+    "R_b": 0.21,
+    "L": 210,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 1.4,
+    "phi_rejet_gnr_previous": [
+     1506,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 7.306,
+    "theta_amont": 8.006
+   },
+   "intermediate": {
+    "phi_rejet": 1506,
+    "delta_theta_cond": 1.4
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 17.4,
+    "T_retour_amont": 11.3,
+    "R_b": 0,
+    "L": 430,
+    "delta_theta_Evap_CH": 7.4,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -4005
+    ]
+   },
+   "expect": {
+    "theta_f": 17.4,
+    "theta_amont": 13.7
+   },
+   "intermediate": {
+    "phi_rejet": -4005,
+    "delta_theta_cond": -7.4
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 3.5,
+    "T_retour_amont": 2.2,
+    "R_b": 0.1,
+    "L": 130,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4.2,
+    "phi_rejet_gnr_previous": [
+     8437,
+     7755
+    ]
+   },
+   "expect": {
+    "theta_f": 3.5,
+    "theta_amont": 5.6
+   },
+   "intermediate": {
+    "phi_rejet": 16192,
+    "delta_theta_cond": 4.2
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 22.9,
+    "T_retour_amont": 10.5,
+    "R_b": 0.27,
+    "L": 270,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     5224
+    ]
+   },
+   "expect": {
+    "theta_f": 10.5,
+    "theta_amont": 12.5
+   },
+   "intermediate": {
+    "phi_rejet": 5224,
+    "delta_theta_cond": 4
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 2.3,
+    "T_retour_amont": 18.7,
+    "R_b": 0.1,
+    "L": 130,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -2076
+    ]
+   },
+   "expect": {
+    "theta_f": 0.703076923076923,
+    "theta_amont": -1.7969230769230768
+   },
+   "intermediate": {
+    "phi_rejet": -2076,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 29.3,
+    "T_retour_amont": 13.8,
+    "R_b": 0.12,
+    "L": 480,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -7048,
+     -6235
+    ]
+   },
+   "expect": {
+    "theta_f": 13.8,
+    "theta_amont": 12.3
+   },
+   "intermediate": {
+    "phi_rejet": -13283,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 25.9,
+    "T_retour_amont": 23.9,
+    "R_b": 0.1,
+    "L": 90,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 25.9,
+    "theta_amont": 25.9
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 26.4,
+    "T_retour_amont": 11.8,
+    "R_b": 0.11,
+    "L": 400,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -1863
+    ]
+   },
+   "expect": {
+    "theta_f": 25.887675,
+    "theta_amont": 24.387675
+   },
+   "intermediate": {
+    "phi_rejet": -1863,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 15.4,
+    "T_retour_amont": 24.1,
+    "R_b": 0.03,
+    "L": 310,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 2.6,
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 15.4,
+    "theta_amont": 15.4
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 26.2,
+    "T_retour_amont": 9.1,
+    "R_b": 0,
+    "L": 430,
+    "delta_theta_Evap_CH": 3.8,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -6204,
+     3758
+    ]
+   },
+   "expect": {
+    "theta_f": 9.1,
+    "theta_amont": 7.2
+   },
+   "intermediate": {
+    "phi_rejet": -2446,
+    "delta_theta_cond": -3.8
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 5.3,
+    "T_retour_amont": 14.6,
+    "R_b": 0.1,
+    "L": 140,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0,
+     -4754
+    ]
+   },
+   "expect": {
+    "theta_f": 14.6,
+    "theta_amont": 12.1
+   },
+   "intermediate": {
+    "phi_rejet": -4754,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 12.8,
+    "T_retour_amont": 2.5,
+    "R_b": 0.11,
+    "L": 290,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 3.8,
+    "phi_rejet_gnr_previous": [
+     5986,
+     -1477
+    ]
+   },
+   "expect": {
+    "theta_f": 12.8,
+    "theta_amont": 14.7
+   },
+   "intermediate": {
+    "phi_rejet": 4509,
+    "delta_theta_cond": 3.8
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 15.4,
+    "T_retour_amont": 8.9,
+    "R_b": 0.18,
+    "L": 120,
+    "delta_theta_Evap_CH": 1.1,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0,
+     5139
+    ]
+   },
+   "expect": {
+    "theta_f": 15.4,
+    "theta_amont": 17.4
+   },
+   "intermediate": {
+    "phi_rejet": 5139,
+    "delta_theta_cond": 4
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 22.3,
+    "T_retour_amont": 5.5,
+    "R_b": 0.23,
+    "L": 570,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4.7,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 22.3,
+    "theta_amont": 22.3
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 24.2,
+    "T_retour_amont": 1.9,
+    "R_b": 0.1,
+    "L": 560,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 0.1,
+    "phi_rejet_gnr_previous": [
+     654,
+     -3805
+    ]
+   },
+   "expect": {
+    "theta_f": 23.63732142857143,
+    "theta_amont": 21.13732142857143
+   },
+   "intermediate": {
+    "phi_rejet": -3151,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 24.3,
+    "T_retour_amont": 14.4,
+    "R_b": 0.18,
+    "L": 140,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 0.6,
+    "phi_rejet_gnr_previous": [
+     5681,
+     -2435,
+     3975
+    ]
+   },
+   "expect": {
+    "theta_f": 24.3,
+    "theta_amont": 24.6
+   },
+   "intermediate": {
+    "phi_rejet": 7221,
+    "delta_theta_cond": 0.6
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 7.4,
+    "T_retour_amont": 20.7,
+    "R_b": 0.15,
+    "L": 310,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     -4988,
+     -7999
+    ]
+   },
+   "expect": {
+    "theta_f": 1.1159677419354839,
+    "theta_amont": -0.38403225806451613
+   },
+   "intermediate": {
+    "phi_rejet": -12987,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 8,
+    "T_retour_amont": 8.3,
+    "R_b": 0.1,
+    "L": 90,
+    "delta_theta_Evap_CH": 0.5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -3286,
+     -960,
+     2218
+    ]
+   },
+   "expect": {
+    "theta_f": 8.3,
+    "theta_amont": 8.05
+   },
+   "intermediate": {
+    "phi_rejet": -2028,
+    "delta_theta_cond": -0.5
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 18.8,
+    "T_retour_amont": 11.7,
+    "R_b": 0.1,
+    "L": 220,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 4.3,
+    "phi_rejet_gnr_previous": [
+     289,
+     7596,
+     2798
+    ]
+   },
+   "expect": {
+    "theta_f": 18.8,
+    "theta_amont": 20.95
+   },
+   "intermediate": {
+    "phi_rejet": 10683,
+    "delta_theta_cond": 4.3
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 10.9,
+    "T_retour_amont": 22.5,
+    "R_b": 0.1,
+    "L": 150,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     -5590
+    ]
+   },
+   "expect": {
+    "theta_f": 10.9,
+    "theta_amont": 9.4
+   },
+   "intermediate": {
+    "phi_rejet": -5590,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 9.3,
+    "T_retour_amont": 20.1,
+    "R_b": 0.17,
+    "L": 350,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     8333
+    ]
+   },
+   "expect": {
+    "theta_f": 13.347457142857143,
+    "theta_amont": 15.847457142857143
+   },
+   "intermediate": {
+    "phi_rejet": 8333,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 20.9,
+    "T_retour_amont": 3,
+    "R_b": 0,
+    "L": 400,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     -7334,
+     -7260
+    ]
+   },
+   "expect": {
+    "theta_f": 20.9,
+    "theta_amont": 18.4
+   },
+   "intermediate": {
+    "phi_rejet": -14594,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 18.2,
+    "T_retour_amont": 18.7,
+    "R_b": 0.28,
+    "L": 370,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     7164
+    ]
+   },
+   "expect": {
+    "theta_f": 18.2,
+    "theta_amont": 20.7
+   },
+   "intermediate": {
+    "phi_rejet": 7164,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 27.6,
+    "T_retour_amont": 9.6,
+    "R_b": 0.19,
+    "L": 560,
+    "delta_theta_Evap_CH": 2.4,
+    "delta_theta_Cond_FR": 6.1,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 27.6,
+    "theta_amont": 27.6
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 10,
+    "T_retour_amont": 20.1,
+    "R_b": 0.1,
+    "L": 140,
+    "delta_theta_Evap_CH": 1.4,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -3259,
+     -4423,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 4.5128571428571425,
+    "theta_amont": 3.8128571428571427
+   },
+   "intermediate": {
+    "phi_rejet": -7682,
+    "delta_theta_cond": -1.4
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 13.3,
+    "T_retour_amont": 14.8,
+    "R_b": 0,
+    "L": 360,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     -5791
+    ]
+   },
+   "expect": {
+    "theta_f": 13.3,
+    "theta_amont": 11.8
+   },
+   "intermediate": {
+    "phi_rejet": -5791,
+    "delta_theta_cond": -3
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 18.7,
+    "T_retour_amont": 15.7,
+    "R_b": 0.1,
+    "L": 100,
+    "delta_theta_Evap_CH": 2.4,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 15.7,
+    "theta_amont": 15.7
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 6.8,
+    "T_retour_amont": 10.6,
+    "R_b": 0.1,
+    "L": 470,
+    "delta_theta_Evap_CH": 1.3,
+    "delta_theta_Cond_FR": 4,
+    "phi_rejet_gnr_previous": [
+     0,
+     -6407
+    ]
+   },
+   "expect": {
+    "theta_f": 5.436808510638298,
+    "theta_amont": 4.786808510638298
+   },
+   "intermediate": {
+    "phi_rejet": -6407,
+    "delta_theta_cond": -1.3
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 16.5,
+    "T_retour_amont": 20,
+    "R_b": 0.1,
+    "L": 160,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     6507,
+     -3223,
+     876
+    ]
+   },
+   "expect": {
+    "theta_f": 19.1,
+    "theta_amont": 21.6
+   },
+   "intermediate": {
+    "phi_rejet": 4160,
+    "delta_theta_cond": 5
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 21.6,
+    "T_retour_amont": 15.9,
+    "R_b": 0.18,
+    "L": 100,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     7195,
+     -2905,
+     -7260
+    ]
+   },
+   "expect": {
+    "theta_f": 16.254,
+    "theta_amont": 13.754
+   },
+   "intermediate": {
+    "phi_rejet": -2970,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 20.6,
+    "T_retour_amont": 12.2,
+    "R_b": 0.1,
+    "L": 340,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 6.6,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 20.6,
+    "theta_amont": 20.6
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "source": "probes",
+    "theta_b": 5.7,
+    "T_retour_amont": 8.3,
+    "R_b": 0.21,
+    "L": 350,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 7,
+    "phi_rejet_gnr_previous": [
+     0,
+     -333
+    ]
+   },
+   "expect": {
+    "theta_f": 5.5002,
+    "theta_amont": 3.0002
+   },
+   "intermediate": {
+    "phi_rejet": -333,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "source": "water-loop",
+    "theta_b": 4.7,
+    "T_retour_amont": 5.6,
+    "R_b": 0,
+    "L": 280,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     -3508,
+     -6891,
+     -3387
+    ]
+   },
+   "expect": {
+    "theta_f": 4.7,
+    "theta_amont": 2.2
+   },
+   "intermediate": {
+    "phi_rejet": -13786,
+    "delta_theta_cond": -5
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water-with-exchanger",
+    "theta_b": 5.2,
+    "T_retour_amont": 13.9,
+    "R_b": 0.16,
+    "L": 90,
+    "delta_theta_Evap_CH": 5,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_f": 13.9,
+    "theta_amont": 13.9
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "delta_theta_cond": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "source": "ground-water",
+    "theta_b": 13.2,
+    "T_retour_amont": 13.6,
+    "R_b": 0.05,
+    "L": 180,
+    "delta_theta_Evap_CH": 3,
+    "delta_theta_Cond_FR": 5,
+    "phi_rejet_gnr_previous": [
+     0,
+     0,
+     -8071
+    ]
+   },
+   "expect": {
+    "theta_f": 13.2,
+    "theta_amont": 11.7
+   },
+   "intermediate": {
+    "phi_rejet": -8071,
+    "delta_theta_cond": -3
+   }
+  }
+ ]
+}

@@ -37,7 +37,8 @@ function lossesOf (g) {
 
 describe('the losses of an electric hot water tank', () => {
   // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
-  it.each(cases.filter(item => item.expect !== 'refused' && !item.readings))('$id', ({ given, expect: wanted }) => {
+  // It has no default for a tank without an electric element.
+  it.each(cases.filter(item => item.expect !== 'refused' && !item.readings && (item.given.position !== 'other-tank' || item.given.Statut_UA !== 'default')))('$id', ({ given, expect: wanted }) => {
     const { tank, plan } = lossesOf(given)
     const found = {
       V_z: tank.zoneVolume, UA_S_util: tank.effectiveLossCoefficient, phi_pertes: plan.standingLoss,
@@ -47,7 +48,7 @@ describe('the losses of an electric hot water tank', () => {
     for (const [name, value] of Object.entries(found)) if (name in wanted) near(value, wanted[name], name)
   })
 
-  it.each(cases.filter(item => item.expect === 'refused'))('$id', ({ given }) => {
+  it.each(cases.filter(item => item.expect === 'refused' && item.given.position !== 'other-tank'))('$id', ({ given }) => {
     expect(() => lossesOf(given)).toThrow()
   })
 })

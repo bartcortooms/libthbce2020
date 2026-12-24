@@ -127,6 +127,6 @@ AT_THE_LIMIT = {
     'domain: theta_i_fin > -T_0 -> theta_i_fin >= -T_0': 'Refused either way: a density divides by the temperature in kelvins.',
     'domain: we > -(M_w / M_a) -> we >= -(M_w / M_a)': 'Refused either way: a density divides by 0.',
     'domain: omega_i_fin > -(M_w / M_a) -> omega_i_fin >= -(M_w / M_a)': 'Refused either way: a density divides by 0.',
-    'domain: sum_over(group, M) > 0 -> sum_over(group, M) >= 0': 'Refused either way: without leaks and inlets the balance divides by 0.',
+    'P_ib solvable: sum_over(group, M) > 0 -> sum_over(group, M) >= 0': 'Refused either way: without leaks and inlets the balance divides by 0.',
     'domain: dP_1 < dP_2 -> dP_1 <= dP_2': 'Refused either way: the straight piece divides by dP_2 − dP_1.',
 }

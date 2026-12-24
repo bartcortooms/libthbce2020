@@ -1,6 +1,6 @@
 id: glazed-buffer-space-control
 title: Blinds and openings of a veranda or other glazed space
-version: 0.1.2
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,7 +13,8 @@ source:
 summary: >
   People close the blinds of a veranda when it gets too warm, and open its outer walls to let the heat out. This component gives, for one hour,
   how far both are. Each has a temperature at which people start and a lower one at which they go back, so that nothing moves every hour. The temperatures depend on the season. In homes
-  the walls no longer move while people sleep: a part of them stays as it was in the evening, and the rest is shut.
+  the walls no longer move while people sleep: a part of them stays as people wanted it in the evening, and the rest is shut.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each glazed space, before glazed-buffer-space, which takes Rprot_et and Rouv_et_eff. Pass theta_et_regul, Rprot_et, Rouv_et_req, Rouv_veille and i_occ_zone to
   the next hour. A space without glass has no such control (p. 107). The text assumes that the walls can be opened (idsurv = 1, Eq. 101, p. 114). For a wall
@@ -54,13 +55,13 @@ inputs:
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. Used by options of that reading' }
 
 state:
-  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. See the reading temperature-of-the-rooms', initial: Not stated in this sheet. See the reading first-hour }
-  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of glazed-buffer-space in the previous hour, initial: '10 °C (Table 19, p. 119)' }
-  i_occ_zone_previous: { unit: '1', per: group, from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: Not stated. See the reading first-hour }
-  theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: Not stated. See the reading first-hour }
-  Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: Not stated. See the reading first-hour }
-  Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: Not stated. See the reading first-hour }
-  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: Not stated. See the reading first-hour }
+  theta_op_1: { unit: degC, per: group, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0. See the reading temperature-of-the-rooms', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of glazed-buffer-space in the previous hour, initial: { is: 10, because: 'Table 19, p. 119' } }
+  i_occ_zone_previous: { unit: '1', per: group, from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: { is: 1, because: Not stated. See the reading first-hour } }
+  theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: { is: 10, because: Not stated. See the reading first-hour } }
+  Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: 'Rouv_veille of the previous hour. It is the opening that stays at night. See the reading which-opening-is-kept', initial: { is: 0, because: Not stated. See the reading first-hour } }
 
 equations:
   chauffe: { unit: '1', basis: 'The first sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_ch_pro)', meaning: number of groups in their heating season }
@@ -118,7 +119,7 @@ equations:
   Rouv_et_eff: { unit: '1', eq: '105', page: 117, is: part_nuit * Rouv_et_req_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req, meaning: 'how far the walls really are open, as a share of what is possible' }
   Rouv_veille:
     unit: '1'
-    basis: The last opening while people are awake. Ours, for the reading which-opening-is-kept.
+    basis: The last opening while people are awake. Ours, for the sentence above Eq. 105, p. 117. See the reading which-opening-is-kept.
     is: Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
     meaning: 'Rouv_et_eff of the last hour in which people were awake'
 
@@ -132,6 +133,7 @@ readings:
     options:
       as-printed:
         says: Half open from fer1 up, and unchanged below it. The third line, for the values between fer2 and fer1, can never apply.
+        effect: as-printed
       half-open-after-an-absence:
         says: >
           Unchanged from fer1 up, except half open if every group was empty in the previous hour. Between fer2 and fer1 the opening closes along the branch on the left of the figure.
@@ -159,11 +161,16 @@ readings:
             else min((theta_et_regul - T18_fer2[Saison_et]) / (T18_fer1[Saison_et] - T18_fer2[Saison_et]), Rouv_et_req_previous)
     chosen: half-open-after-an-absence
     because: >
-      Two lines beginning with "sinon" follow one condition, so a condition is missing above the 0.5. The method of 2012 prints the same six lines for windows, and there the missing line stands: nobody in the previous hour.
-      Table 14 (p. 104) lists the occupation of the previous hour among the inputs of the buffer spaces, and no equation uses it. Against it, Table 15 (p. 109) does not list it, and the figure has
-      no half-open position. After an absence walls that were shut also go half open. That every group must have been empty is our assumption: the rule of 2012 knows one zone only.
+      The six lines are no formula: two "sinon" follow one "si" (p. 117), and the last case can never apply. So a condition is missing. Figure 17 (p. 115) closes the walls between fer1 and fer2, which settles the last line. It keeps the opening above fer1,
+      so the 0.5 needs a condition of its own. Table 14 (p. 104) lists the occupation of the hour before, which nothing uses. That the condition is an absence is our reading, with the method of 2012: it prints the same six lines for windows, and there the
+      missing line stands. Against it, Table 15 (p. 109) does not list that occupation, and the figure has no half-open position. It draws the option unchanged. After an absence walls that were shut also go half open. That every group must have been empty is our assumption: the rule of 2012 knows one zone only.
     in_2012: Eq. 143, p. 129, has the same gap for buffer spaces. Eq. 345, p. 244, prints the condition for windows opened by hand. Eq. 346, p. 245, for automatic windows, is the option unchanged.
     status: No official answer known for 2020. The previous official text prints the condition for windows.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: unchanged
+      against: 'Figure 17 (p. 115) draws the opening as unchanged while the temperature falls towards the upper closing limit. It has no half-open position, and Table 15 (p. 109) does not list the earlier absence that our rule needs.'
   while-people-sleep:
     kind: contradiction
     question: Does the opening that people want go on changing while they sleep?
@@ -175,30 +182,42 @@ readings:
           Rouv_et_req: Rouv_et_req_previous if i_per_sommeil == 1 else Rouv_104
       goes-on:
         says: Yes, by Eq. 104 in every hour. The real opening then follows one hour behind.
+        effect: as-printed
     chosen: stops
     because: >
       Page 112 says that the control is no longer active at night in homes, and p. 117 that the last opening of the evening is kept. Eq. 105 does that only if the
       value of the previous hour is not calculated anew in between. Against it, Eq. 104 prints no exception, and the sentence above it speaks of hours with and without people.
     in_2012: The same equations and sentences, on pp. 124, 129 and 130.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: goes-on
+      against: 'The equation for the wanted opening (Eq. 104, p. 117) prints no exception for the night, and the sentence above it speaks of hours with and without people.'
   which-opening-is-kept:
-    kind: contradiction
+    kind: wording
     question: Is it the opening that people wanted in the evening that is kept, or the one that was real?
     where: Eq. 105 against the sentence above it, p. 117, and Table 15
     options:
       wanted:
         says: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+        effect: as-printed
       real:
         says: The real one. Walls that were shut because of the weather stay shut.
         sets:
           Rouv_et_eff: part_nuit * Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
     chosen: real
     because: >
-      The sentence speaks of the last state of opening, under a heading about the real opening. Table 15 lists the real opening of the previous hour (as Rouvep_eff),
-      and no equation uses it. As printed, walls that were shut because of the weather would open when people go to bed. Against it, Eq. 105
-      names Rouv_et_req. This choice, stops and a-share follow the sentence together. The other three follow the equations. The two options differ when the weather kept the walls shut in the last hour before sleep.
+      The sentence above Eq. 105 (p. 117) keeps the last state of opening while the rooms were occupied, and stands under the heading of the real opening. Eq. 105 prints the wanted opening of the hour before. The two contradict each other: Eq. 104 goes on through the night with every change of temperature, so the wanted opening keeps no state. Table 15 (p. 111) lists the real opening of the hour before, and no equation uses it.
+      We keep the real opening of the last hour in which people were awake. Walls that were shut because of the weather then stay shut, where the print opens them when people go to bed. By day nothing changes.
+      Two judges who saw only the pages chose this apart from each other, 68 and 60 % sure.
     in_2012: The same sentence and the same equation (144), on p. 130.
-    status: No official answer known.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: wanted
+      against: 'Equation 105 (p. 117) clearly prints the wanted opening of the hour before, and can be calculated. Table 15 lists that quantity too.'
   share-open-at-night:
     kind: contradiction
     question: Do all open walls stay open at night, or only a share of them?
@@ -206,6 +225,7 @@ readings:
     options:
       all:
         says: All of them, as the equation prints.
+        effect: as-printed
       a-share:
         says: Only the share Part_ouv_et_inocc. The rest is shut.
         sets:
@@ -216,6 +236,11 @@ readings:
       Against it, Eq. 105 leaves it out, and so do Table 15 of this sheet and Figure 15 (p. 107). With a share of 1 both options agree.
     in_2012: The same sentence and the same equation (144), on p. 130.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: all
+      against: 'The equation for the night (Eq. 105, p. 117) keeps all open walls open and has no share in it. Table 15 and Figure 15 (p. 107) leave the share out too.'
   start-or-end-of-the-hour:
     kind: contradiction
     question: From when to when do people sleep?
@@ -223,6 +248,7 @@ readings:
     options:
       end:
         says: Eq. 103 looks at the end of the hour. People sleep from 22 to 6 h.
+        effect: as-printed
       start:
         says: It looks at the start. They sleep from 23 to 7 h.
         sets:
@@ -237,6 +263,11 @@ readings:
       explicit, and p. 31 gives the legal time at the end of the hour. The options differ in one or two hours of the day.
     in_2012: Eq. 142 and the sentence above it, p. 129, are the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: end
+      against: 'The equation for sleep (Eq. 103, p. 115) is explicit, and p. 31 gives the legal time at the end of the hour. Together they let people sleep from 22 to 6 h, not to 7 h.'
   sign-of-the-difference:
     kind: contradiction
     question: May the walls be open when it is warmer outdoors than inside?
@@ -265,11 +296,17 @@ readings:
         says: By the higher of the two, as Eq. 104 prints.
       theta_et:
         says: By that of the space, as the axis of the figure says. It would also need the temperature of the space two hours ago, which no table lists. Not calculated here.
+        effect: not-calculated
     chosen: theta_et_regul
     because: >
       The equation and p. 112 agree, and Figure 16 (p. 113) has theta_et_regul on the same axis for the blinds. Against it, §5.3.1 (p. 108) bases the control on the air temperature of the space.
     in_2012: The same figure and equation, on pp. 128 and 129.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: theta_et
+      against: 'The axis of Figure 17 (p. 115) shows the temperature of the glazed space alone, and p. 108 bases the control on the air temperature of that space.'
   temperature-of-the-rooms:
     kind: contradiction
     question: Do people react to the operative temperature of the rooms or to that of the air?
@@ -279,10 +316,17 @@ readings:
         says: To the operative temperature, theta_op_1.
       air:
         says: To the air temperature at the end of the previous hour. The caller gives that instead.
+        effect: elsewhere
+        in: caller
     chosen: operative
     because: Eq. 98 and Table 15 of this sheet name it. Table 14 and the figure belong to the sheet that puts the parts together. No formula changes.
     in_2012: The same. Table 14 (p. 116) lists the air temperature, Table 15 (p. 121) the operative one.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: air
+      against: 'Table 14 (p. 104) and Figure 15 (p. 107) give the air temperature of the rooms as the input of this control, not the operative temperature, which also counts the warmth of the surfaces.'
   wind-limit:
     kind: gap
     question: Which wind limit holds for outside blinds if the project gives none?
@@ -292,10 +336,17 @@ readings:
         says: 15 m/s.
       none:
         says: There is no default. The project must give a limit.
+        effect: elsewhere
+        in: caller
     chosen: as-in-2012
     because: Table 15 leaves the column of conventional values empty and says nothing about it. A matter for the caller. No formula changes.
     in_2012: Table 15, p. 122, prints 15 m/s as the conventional value.
     status: No official answer known for 2020. The previous official text prints 15 m/s.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: none
+      against: 'Table 15 (p. 110) leaves the column of conventional values empty for this wind limit. The 15 m/s that we use is printed only in the 2012 method.'
   blinds-at-dawn:
     kind: gap
     question: Do the blinds move while people sleep and it is already light?
@@ -315,6 +366,11 @@ readings:
       blinds. Against it, p. 112 says of the control as a whole that it is not active at night, and Figure 15 (p. 107) lists an Rprotet_inocc that no table or equation defines.
     in_2012: Eq. 139 (p. 126) and the sentence on p. 124 are the same.
     status: No official answer known. It matters on warm summer mornings and evenings, when it is light and people sleep.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-in-the-evening
+      against: 'Page 112 says of the control as a whole that it is not active at night in homes. Figure 15 (p. 107) also lists a blind position for times without activity, which no equation defines.'
   first-hour:
     kind: gap
     question: What do the state inputs hold in the first hour of the year?
@@ -324,6 +380,8 @@ readings:
         says: Walls shut (0), blinds open (0), nobody absent (1), and the temperature people react to equal to 10 °C, that of the space. The rooms have their own initial temperature.
       free:
         says: Whatever the caller likes.
+        effect: elsewhere
+        in: caller
     chosen: shut-and-open
     because: >
       Table 19 (p. 119) gives 10 °C for the space, and no table gives the other values. The year starts at 1 h legal time (p. 56), while people sleep in homes. The walls then keep their first position until
@@ -372,7 +430,7 @@ properties:
   - name: while people sleep nothing they want changes
     when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
     true: Rouv_et_req == Rouv_et_req_previous and Rouv_et_eff == Part_ouv_et_inocc * Rouv_veille_previous
-  - name: the last opening before sleep is remembered through the night
+  - name: the last real opening before sleep is remembered through the night
     when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
     true: Rouv_veille == Rouv_veille_previous
   - name: while people are awake it is the real opening

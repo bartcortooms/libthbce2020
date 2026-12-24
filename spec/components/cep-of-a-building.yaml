@@ -1,6 +1,6 @@
 id: cep-of-a-building
 title: Cep and Cep,nr of a building
-version: 0.1.1
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,12 +14,14 @@ summary: >
   Cep says how much primary energy a building uses in a year, per square metre of floor. Cep,nr counts only the part that is not renewable or recovered. Both add up the energy
   that the building takes in for heating, cooling, hot water, light, fans, pumps and lifts, and weigh each kind of energy. One kWh of electricity counts for 2.3, one of gas for 1. Wood counts for 1 in
   Cep and for 0 in Cep,nr.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Give one amount for each use, each kind of energy and each hour, or subtotals of them: the result is the same, because every formula is a sum. Use the energy that is
   imported. Electricity that the building makes and uses itself is already taken off (Annexe II, §5.2.2, page numbered 95). For a zone, give its groups, its own energy and its own lump sum: Eqs. 2430, 2431, 2441, 2442, 2445, 2446 and 2456 to 2458 print the same.
   For a month, give the hours of that month and no lump sum. SREF and O_Cef_imp go on to greenhouse-gas-of-energy. Give wood apart for each fuel and kind of stove or boiler if greenhouse-gas-of-energy
-  follows. The limits of the regulation, Cep max and Cep,nr max, are not part of this component. Nor are the needs (Eqs. 2470 to 2472 and 2490 to 2492), and the energy that the building makes
-  and its share in self-use (Eqs. 2465 to 2469 and 2479 to 2486). The readings cep-per-occupant and global-self-use-of-cogeneration are about two results that are not calculated here either.
+  follows. The limits of the regulation, Cep max and Cep,nr max, are not part of this component. Nor are the needs, which are in monthly-needs-with-equipment, and the energy that the building makes
+  and its share in self-use, which are in own-electricity-by-month. The table of uses and kinds of energy, for a month or the year and with the electricity used beside the electricity imported, is energy-by-use-and-kind.
+  The readings cep-per-occupant and global-self-use-of-cogeneration are about two results that are not calculated here either. The first is in the component cep-per-occupant, the second in own-electricity-by-month.
   The sheet does not say by which clock an hour belongs to a month. This has no effect on the year.
 
 indexes:
@@ -40,14 +42,14 @@ constants:
   CoefEPnr_froid: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for a district cooling network, as the table prints it' }
 
 inputs:
-  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376: living area for houses and flats, useful area for other uses' }
+  SREF_gr: { unit: m**2, per: group, from: reference-area, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376: living area for houses and flats, useful area for other uses' }
   poste:
     unit: choice
     per: amount
     one_of: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier]
     meaning: 'what the energy is for, with the words of p. 1366: heating, cooling, hot water, light, fans, pumps, lifts and plug loads. Lifts with escalators are deplacement here and depl in sheet 13.4 (Eq. 2513, p. 1391): the same use. The electricity that a generator uses beside its fuel belongs to the use that it serves (Annexe II, §5.2.2, page numbered 94). The light and fans of a car park are in ecl and auxvent on p. 1373, and in deplacement in Annexe II (page numbered 6). Cep is the same either way'
   energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy, with the words of p. 1366: gas, fuel oil, wood, electricity and district network. Coal is added: see the reading coal' }
-  Q_imp: { unit: Wh, per: amount, meaning: 'energy imported. For electricity it is Welec-imp of the building for each use, for the rest Qcef (Table 332, p. 1366). Both come from the energy balance, sheet 13.4: W_elec_IMP of own-electricity-of-a-building, and the results Q_cef of energy-use-of-a-zone-or-building. Qcef has electricity too, before self-use: do not give that as well. Fuel is on the lower heating value (p. 721)' }
+  Q_imp: { unit: Wh, per: amount, from: [own-electricity-of-a-building.W_elec_IMP, energy-use-of-a-zone-or-building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building.Q_cef_ch_bois, energy-use-of-a-zone-or-building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building.Q_cef_fr_bois, energy-use-of-a-zone-or-building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building.Q_cef_ecs_reseau], take: all, collect: { each: use }, meaning: 'energy imported. For electricity it is Welec-imp of the building for each use, for the rest Qcef (Table 332, p. 1366). Both come from the energy balance, sheet 13.4: W_elec_IMP of own-electricity-of-a-building, and the results Q_cef of energy-use-of-a-zone-or-building. Qcef has electricity too, before self-use: do not give that as well. Fuel is on the lower heating value (p. 721)' }
   Cef_fr_elec_refroidissement_bat: { unit: kWh/m**2, from: cooling-lump-sum, meaning: 'lump sum for cooling of the year. 0 for a month' }
   RatENR_rdch: { unit: '1', meaning: 'renewable and recovered share of the energy of the district heating network, from 0 to 1. 0 if there is none. Page 1371 refers to article 9 of the arrêté for it. The sheet has one share for the building and does not say what to do with two networks' }
   RatENR_rdfr: { unit: '1', meaning: 'the same for the district cooling network. Used only by one option of the reading renewable-share-of-a-cooling-network' }
@@ -103,6 +105,7 @@ readings:
     options:
       as-printed:
         says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
       kilowatt-hours:
         says: Divide by 1000.
         sets:
@@ -110,7 +113,7 @@ readings:
     chosen: kilowatt-hours
     because: >
       Table 332 lists the hourly energies in Wh and the results in kWh/(m².an). The equations have no factor between them. Page 1365 and Annexe II, §5.2.2 (page numbered 94), give Cep in kWh/m². The lump sum for cooling, which joins these
-      results, is in kWh/m² (Table 335, p. 1384, gives its coefficient in kWh/m² per degree-hour).
+      results, is in kWh/m² too: Table 335, p. 1384, gives its coefficient in kilowatt-hours of primary energy per m² and degree-hour, and it becomes final energy when it is divided by 2.3.
     in_2012: Eqs. 1766 and 1767, p. 1172, print the factor 1000 for other yearly energies per m². Page 1146 says that needs are in Wh/m² inside the calculation and are shown in kWh/m².
     status: Settled by Table 332 and Annexe II.
   lump-sum-for-cooling:
@@ -120,6 +123,7 @@ readings:
     options:
       as-printed:
         says: Not at all. The equations of this sheet have no such term. Eq. 2478 adds months, and the months have no part of the lump sum (p. 1384).
+        effect: as-printed
       added-once:
         says: Add it to the energy for cooling and to the electricity. Cep adds up kinds of energy, so it counts it once.
         sets:
@@ -145,6 +149,8 @@ readings:
         says: The energy imported. What the building makes and uses itself is left out. What it exports changes nothing.
       used:
         says: The energy used, whatever its origin. Give the energy used as Q_imp to calculate it.
+        effect: elsewhere
+        in: caller
     chosen: imported
     because: >
       Eq. 2478 adds the quantities marked imp. Table 332 (p. 1367) and Annexe II, §5.2.2 (page numbered 95), say it in words. For a single group Eqs. 2421 to 2426 (p. 1372) use the energy used, so with solar panels the Cep of a group is not
@@ -186,6 +192,11 @@ readings:
       Against it, no table of factors names coal: Table 251 (p. 948) and Table 11 of Annexe II (page numbered 95) have only gas, fuel oil and wood as fuels.
     in_2012: 'Table 198, p. 895, gives coal the factor 1. Eqs. 123 (p. 114) and 129 (p. 115) have a yearly result for it.'
     status: No official answer known for 2020. The previous official text prints the factor 1.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-in-the-list
+      against: 'The list of energies on page 1366 has no coal, and no table of conversion factors names it (page 948, and page 95 of Annexe II).'
   renewable-share-of-a-cooling-network:
     kind: contradiction
     question: Does the renewable share of a district cooling network lower Cep,nr?
@@ -201,8 +212,15 @@ readings:
     because: >
       Table 333, Table 251 (p. 948) and Table 11 of Annexe II (page numbered 95) all give 1. The sentence below Table 11 makes the factor depend on the share for heating and hot water only. Against it, the sentence below Table 333 lets the factor depend on the share and
       mentions a separate one for cooling, and Table 332 lists that share for cooling. No formula of this sheet uses it.
+      The guide of the ministries says it in words: « Concernant les réseaux froids, le coefficient de conversion en énergie primaire non
+      renouvelable est égal à 1 » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56).
     in_2012: Cep,nr does not exist. Eq. 1768, p. 1173, uses such a share for cooling networks in another indicator, the renewable part of the energy.
-    status: Three tables agree. No official answer known.
+    status: Three tables agree, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56, says the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: with-the-share
+      against: 'The sentence below the table on page 1371 lets the factor depend on the renewable share and mentions a separate share for cooling, which page 1367 also lists.'
   hot-water-from-a-network:
     kind: wording
     question: Which line of Table 333 holds for hot water from a district heating network?
@@ -235,18 +253,29 @@ readings:
       heating networks is the one of Cep,nr.
     in_2012: Cep,nr does not exist. Table 249, p. 1173, gives wood a renewable share of 1.
     status: Settled by Annexe II.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-table-251
+      against: 'The second column of factors in the table on page 948 gives wood 1 and not 0. Its entry for heating networks shows that this column is about non-renewable energy.'
   cep-per-occupant:
     kind: gap
     question: How is Cep per occupant calculated?
     where: O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
     options:
       whole-building:
-        says: Cep times the reference area, divided by the number of occupants. Not calculated here.
+        says: Cep times the reference area, divided by the number of occupants. Not calculated here, but in the component cep-per-occupant.
       as-the-unit:
         says: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
+        effect: not-calculated
     chosen: whole-building
     because: Eq. 130 of Annexe II (page numbered 95) prints it, and Eq. 131 starts the number of occupants. The unit in Table 332 does not fit it.
     status: Settled by Annexe II.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-the-unit
+      against: 'The table on page 1367 gives the result in kWh per m² and per occupant, so the energy per m² would be divided by the number of people.'
   global-self-use-of-cogeneration:
     kind: error
     question: What does the global rate of self-use of a cogeneration unit add up?
@@ -254,8 +283,9 @@ readings:
     options:
       as-printed:
         says: The fuel of the building in Wh and the electricity of the zone in kWh/m². Not calculated here.
+        effect: not-calculated
       same-unit-and-area:
-        says: Both for the building, in kWh/m². Not calculated here.
+        says: Both for the building, in kWh/m². Not calculated here, but in own-electricity-by-month.
     chosen: same-unit-and-area
     because: >
       The two terms have different units, so their sum means nothing. The fuel in watt-hours is so much the larger number that the rate would always be close to 100 %. The equation stands among those of a zone, while Table 332
@@ -269,8 +299,9 @@ readings:
     options:
       as-printed:
         says: The sum over the generators of their energy in one hour, in Wh. Not calculated here.
+        effect: not-calculated
       as-the-other-energies:
-        says: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
+        says: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result. wood-by-heater-and-fuel gives the twelve sums.
     chosen: as-the-other-energies
     because: >
       The result has the name of a yearly energy, but the equations have no sum over hours and no area. They also leave the kind of energy open, which can only be wood, and those of the building still speak of the zone. A generator that serves two zones would also enter each of them whole.

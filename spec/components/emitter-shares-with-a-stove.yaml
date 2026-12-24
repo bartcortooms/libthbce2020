@@ -1,6 +1,6 @@
 id: emitter-shares-with-a-stove
 title: Which part of a house a stove heats
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -9,13 +9,14 @@ source:
 summary: >
   A stove heats the room where it stands, and helps to heat the rooms around it. Other heaters do the rest. The method does not calculate this from the plan of the house. It gives fixed shares, which depend on the kind of stove and on whether a thermostat controls it.
   This component turns the floor areas into those shares, and says whether wood counts as the main heating.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per house. Nothing here changes during the year. The house is one group (pp. 533 and 534). The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
   the stove in part A (Rat_s_A, Rat_t_poele_A), the stove in part B (Rat_s_B, Rat_t_poele_B), the other emitter in part A (Rat_s_A, Rat_t_autre_A), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).
   If different emitters heat different rooms of one part, divide its Rat_s among them by floor area. The results for the group are sums, so it makes no difference that the stove appears twice.
   There, appliance is stove-or-insert, and stove_control is room-thermostat for wood-with-thermostat and gas, and manual for wood-by-hand. See the reading two-names-for-the-control.
   Part A is the day rooms around the stove, up to the first door. Part B is the other rooms that its heat can reach, without the bathrooms. A door that can be opened is enough for that (pp. 532 and 536). Page 533 has no part for halls, toilets or storerooms, so they are in part B if they are behind a door, and in part A if they are not. Bathrooms always need a heater of their own.
-  Left out: warm air units without ducts, which have the same kind of table with other shares for each climate (p. 532), two linked emitters in the same rooms (pp. 536–542), and the heat exchanger for a chimney (sheet 16.2, pp. 1417–1428), which takes over a part of the shares of the other emitters.
+  Left out: warm air units without ducts, which have the same kind of table with other shares for each climate (p. 532) and are in emitter-shares-with-an-air-unit, two linked emitters in the same rooms (pp. 536–542), which are in emitter-shares-of-linked-emitters, and the heat exchanger for a chimney (sheet 16.2, pp. 1417–1428), which takes over a part of the shares of the other emitters.
   We found no such rule in the 2012 method.
 
 constants:
@@ -79,6 +80,7 @@ readings:
           S_tot: S_A + S_B + S_SDB + S_hors
       as-printed:
         says: They are left out of the sum below the line. In a house with such rooms the shares then add up to more than 1.
+        effect: as-printed
     chosen: as-a-fourth-part
     because: >
       The tables have three parts, and a house above 100 m² has a fourth. Pages 532 and 536 say that its emitters provide all of its heat, which is a share of 1. Page 518 divides by the whole floor area of the group, and p. 533 makes the house one group.
@@ -93,13 +95,20 @@ readings:
         says: Every other room that the heat can reach, up to 100 m² with part A, without bathrooms.
       night-rooms:
         says: Only the night rooms, as the head of a column on p. 533 says. A kitchen or office behind a door then has no part.
+        effect: not-calculated
       every-other-room:
         says: All other rooms, however large the house. Above 100 m² with part A this is refused here.
+        effect: not-calculated
     chosen: every-room-in-reach
     because: >
       Pages 533 and 534 say all other rooms without the bathrooms, but call A and B together a part of at most 100 m², and p. 532 limits it to rooms connected by a door. The word night stands in the head of the table and in the sentence above it, and Tables 350 (p. 1424) and 354 (p. 1428) use it for zone B too. But the same tables divide the area of the whole of part B, and Table 354 names it part B for the stove.
       For gas, p. 535 speaks of adjoining rooms and p. 536 of all rooms connected by a door, with the same limit.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: night-rooms
+      against: 'The head of the column on p. 533 and the sentence above it speak of night rooms. The tables for a stove with a chimney exchanger (pp. 1424 and 1428) use the word night too.'
   more-than-100-m2-in-reach:
     kind: gap
     question: If more than 100 m² are in reach, which rooms does the stove serve?
@@ -109,6 +118,8 @@ readings:
         says: Whole rooms, up to 100 m² together with part A. Whoever describes the house chooses them, and passes the others as S_hors.
       by-area:
         says: Exactly 100 m². To calculate it, pass 100 m² less S_A as S_B, and the rest as S_hors.
+        effect: elsewhere
+        in: caller
     chosen: whole-rooms
     because: >
       Page 532 speaks of rooms that are not served and need emitters of their own, which fits whole rooms. It does not say who chooses them, nor whether a room may be divided. It does not cover a day room above 100 m² either: beside a wood stove with a thermostat
@@ -123,13 +134,21 @@ readings:
         says: All of the heat of those rooms. Pass their area as part of S_A.
       not-covered:
         says: The text gives no shares for such a house.
+        effect: not-calculated
       half-all-the-same:
         says: Half, as the table has for part B. The other half is then provided by nobody. To calculate it, leave that emitter out of equivalent-emitter-of-a-group.
+        effect: elsewhere
+        in: caller
     chosen: all-of-it
     because: >
       One thermostat may serve rooms of up to 100 m² (p. 533), and p. 532 allows rooms without a control of their own, so a stove without other heaters seems to be allowed, except in bathrooms. The table is for a house where another system heats part B too. Ratt is the share among several emitters that serve the same rooms (p. 531),
       and of one emitter that is 1. Against it, part A leaves out rooms behind a door, and no table shows such a house, so it may not be covered at all.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: not-covered
+      against: 'Page 533 leaves rooms behind a door out of the part that the stove heats alone, and its table has only houses where another system also heats those rooms.'
   kind-of-area:
     kind: contradiction
     question: Which floor area is meant?
@@ -137,10 +156,14 @@ readings:
     options:
       area-of-the-group:
         says: The one with which the area of the group is measured elsewhere, for all parts.
+        effect: elsewhere
+        in: caller
       living-area:
         says: The living area (surface habitable), as pp. 533 and 534 say for the group.
       useful-area:
         says: The useful area (surface utile), as pp. 518 and 531 say for the shares.
+        effect: elsewhere
+        in: caller
     chosen: living-area
     because: >
       Pages 533 and 534 say it for this very case, and Tables 350 (p. 1424) and 354 (p. 1428), for a wood stove with a chimney exchanger, divide by Shab. Against it, pp. 518 and 531 give the general rule with the useful area, and pp. 532 and 536 give the limit of 100 m² without a kind of area or as the actual area of the rooms.
@@ -155,8 +178,12 @@ readings:
         says: The room is then not part A, and the text gives no shares.
       shares-by-hand:
         says: Take the shares of a wood stove without a thermostat, for which p. 534 has another heater in part A. To calculate it, pass wood-by-hand.
+        effect: elsewhere
+        in: caller
       ignored:
         says: Take the shares of p. 533 all the same.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: Page 533 says that part A has no other emitter and nothing prepared for one. It does not say what follows if it has. This component cannot see it, so the caller must check.
     status: No official answer known.
@@ -169,8 +196,11 @@ readings:
         says: The shares stay the same, and wood is not the main energy.
       not-allowed:
         says: The table does not apply. The text gives no other one.
+        effect: not-calculated
       shares-by-hand:
         says: Take the shares of p. 534, where the stove is only a help. To calculate it, pass wood-by-hand.
+        effect: elsewhere
+        in: caller
     chosen: same-shares
     because: >
       Page 533 gives the condition for wood to count as the main energy, and the table stands in the next section, for every wood stove with a thermostat. Against it, the list that starts with this condition also defines parts A and B, on which the table rests, so the condition can be meant for the table too.
@@ -200,6 +230,7 @@ readings:
         says: Run the component for each stove, with the rooms of the other in S_hors. Use the shares of parts A and B of both runs, and count the bathrooms once.
       not-covered:
         says: The text gives no shares.
+        effect: not-calculated
     chosen: one-run-for-each
     because: >
       Pages 532 (wood) and 536 (gas, any other independent heater) allow it and have no table for it. Each stove then has parts A and B of its own, divided by the same whole area. Do not use Rat_ch_autres and bois_principal of such a run: they count the other stove among the other emitters. Add Rat_ch_poele of the two runs instead.
@@ -213,11 +244,18 @@ readings:
         says: Yes. The kind of stove gives both the shares here and the variation in time there.
       asked-apart:
         says: No. Page 532 also asks that the stove can be stopped by hand. A stove with a thermostat and without such a stop then has the shares of wood-by-hand, and still 2 K in Table 88. To calculate it, choose stove_control apart from poele.
+        effect: elsewhere
+        in: caller
     chosen: same
     because: >
       Both pages divide stoves in two by whether the indoor temperature controls them. Page 518 says that such a control measures the temperature of the room and adapts the heat to a setpoint. No page links the two wordings.
       Table 88 gives 2 K with a thermostat and 2.5 K by hand, so the answer changes the setpoint for the part of the heating that the stove provides.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: asked-apart
+      against: 'Page 532 counts a stove as automatic only if it can also be stopped by hand. Table 88 (p. 518) asks only for a room thermostat, and no page links the two descriptions.'
   limits-of-an-air-unit:
     kind: gap
     question: Do the limits for warm air units without ducts also hold for a stove?
@@ -227,11 +265,18 @@ readings:
         says: No. Only the limit of 100 m² holds, which the sections on stoves repeat.
       for-stoves-too:
         says: Yes. A stove then helps to heat at most one storey above its own, and must be able to give 1.3 times the need of part A at the design temperature, or it serves only its own room. To calculate it, move the other rooms to S_hors.
+        effect: elsewhere
+        in: caller
     chosen: not-for-stoves
     because: >
       Page 531 gives these limits for the air units of its own section. The sections on stoves repeat the 100 m² and the doors, but neither the storey nor the factor 1.3. For wood, p. 532 only asks for a sensible size.
       Against it, Table 83 (p. 514) goes no further than a stove that heats two storeys.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: for-stoves-too
+      against: 'Page 531 limits air units without ducts to one storey above their own and asks for 1.3 times the need. For stoves, Table 83 (p. 514) goes no further than two storeys.'
   wood-stove-in-a-flat:
     kind: gap
     question: Which shares does a wood stove have in a flat?
@@ -241,6 +286,8 @@ readings:
         says: The text gives none.
       shares-of-a-house:
         says: The same as in a house. To calculate it, run the component for the flat.
+        effect: elsewhere
+        in: caller
     chosen: not-covered
     because: The table on p. 530 and the first sentence of §8.2.4 name houses only for wood, while p. 530 names flats too for air units and gas stoves. No page forbids a wood stove in a flat, or says what to do then. This component cannot see it, so the caller must check.
     status: No official answer known.
@@ -253,9 +300,15 @@ readings:
         says: Yes, in houses and flats.
       houses-only:
         says: In houses only.
+        effect: not-calculated
     chosen: houses-and-flats
     because: The heading names houses only. The list of permitted uses on p. 535 and the table on p. 530 both name flats too.
     status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: houses-only
+      against: 'The heading and the first sentence of the section on gas stoves (p. 535) name houses only.'
 
 domain:
   - { require: S_A > 0, because: the stove stands in part A }
