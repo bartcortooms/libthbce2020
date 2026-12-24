@@ -19,7 +19,7 @@ export const untouched = ({ inputs, before, from }: House) =>
   !before && !from && !changesBetween(defaults, inputs).length
 export const nameOf = (house: House) =>
   house.origin === 'described'
-    ? L('Ma maison', 'My house')
+    ? L('Votre maison', 'Your house')
     : house.origin !== 'own'
       ? house.name
       : untouched(house)
@@ -28,7 +28,7 @@ export const nameOf = (house: House) =>
 /** The way back to a house, named after it. */
 export const backTo = (house: House) =>
   house.origin === 'described'
-    ? L('Revenir à ma maison', 'Back to my house')
+    ? L('Revenir à votre maison', 'Back to your house')
     : house.origin === 'link'
       ? L('Revenir à la maison du lien', 'Back to the house of the link')
       : house.origin !== 'own'

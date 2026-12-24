@@ -57,6 +57,7 @@ export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options
       for (const { flow } of halves) flow.grow(month, share)
     },
     hasPlan: first.hasPlan,
-    top: first.top
+    top: first.top,
+    moved: () => halves.some(({ flow }) => flow.moved())
   }
 }

@@ -131,6 +131,9 @@ function largestWords(run: NeedRun, part: Part, when: string) {
   ]
 }
 
+/** What the thin outlines are, for a picture that has some. */
+const formerKey = () => h('span.formerKey', h('i'), L('Contour : avant', 'Outline: before'))
+
 export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
@@ -180,7 +183,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
   if ('wider' in drawing) drawing.show(run, picked, before, others)
   else drawing.show(run, before, others)
   const // One line under the picture, on a small laptop too.
-    brief = narrow || W < 700,
+    brief = narrow || W < (drawing.moved() ? 1000 : 700),
     darkest = drawing.top(),
     wider = 'wider' in drawing ? drawing.wider() : 1
   return [
@@ -206,36 +209,40 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
               h('i', { style: { background: gradient(heat) } }),
               h('span', n(darkest, 0) + ' kWh/m²')
             ),
-        drawing.hasPlan()
-          ? h(
-              'span.turnHint',
-              wider > 1
-                ? L(
-                    `Jusqu’à un mois, bandes ${wider} fois plus larges que pour une saison.`,
-                    `Up to a month, bands ${wider} times wider than for a season.`
-                  )
-                : wider < 1
+        drawing.moved() ? formerKey() : null,
+        // A narrow column has no room for both lines.
+        drawing.moved() && W < 700 && wider === 1
+          ? null
+          : drawing.hasPlan()
+            ? h(
+                'span.turnHint',
+                wider > 1
                   ? L(
-                      `Bandes ${Math.round(1 / wider)} fois plus fines que pour une saison.`,
-                      `Bands ${Math.round(1 / wider)} times thinner than for a season.`
+                      `Jusqu’à un mois, bandes ${wider} fois plus larges que pour une saison.`,
+                      `Up to a month, bands ${wider} times wider than for a season.`
                     )
-                  : (whole || narrow ? L('En kWh. ', 'In kWh. ') : '') +
-                    (canPick('wall')
-                      ? brief
-                        ? L('Pivotez la maison, touchez une paroi.', 'Rotate the house, tap a surface.')
-                        : L(
-                            'Faites pivoter la maison ou sélectionnez une paroi.',
-                            'Drag to rotate or select a surface.'
-                          )
-                      : L('Faites pivoter la maison.', 'Drag to rotate the house.'))
-            )
-          : h(
-              'span.diagram',
-              L(
-                'Schéma : le fichier ne donne pas la forme de la maison.',
-                'Diagram: the file does not give the shape of the house.'
+                  : wider < 1
+                    ? L(
+                        `Bandes ${Math.round(1 / wider)} fois plus fines que pour une saison.`,
+                        `Bands ${Math.round(1 / wider)} times thinner than for a season.`
+                      )
+                    : (whole || narrow ? L('En kWh. ', 'In kWh. ') : '') +
+                      (canPick('wall')
+                        ? brief
+                          ? L('Pivotez la maison, touchez une paroi.', 'Rotate the house, tap a surface.')
+                          : L(
+                              'Faites pivoter la maison ou sélectionnez une paroi.',
+                              'Drag to rotate or select a surface.'
+                            )
+                        : L('Faites pivoter la maison.', 'Drag to rotate the house.'))
               )
-            )
+            : h(
+                'span.diagram',
+                L(
+                  'Schéma : le fichier ne donne pas la forme de la maison.',
+                  'Diagram: the file does not give the shape of the house.'
+                )
+              )
       )
     ),
     ...largestWords(run, whole ? monthsIn('winter') : picked, whole ? L('l’hiver, ', 'in winter, ') : ''),
@@ -383,6 +390,27 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         ` Its panels produce ${k(f.pv.produced)} kWh: ${k(f.pv.counted!)} serve these uses, ${k(f.pv.others!)} other appliances, ${k(f.pv.exported)} go to the [[pv|grid]].`
       )
     : ''
+  const svg = energyPicture({
+      W: narrow ? Math.min(560, W) : W,
+      run,
+      flows: f,
+      // The year, its seasons and the two houses share one scale.
+      full: most / wider,
+      before: before && read(before),
+      narrow
+    }),
+    notes = [
+      svg.querySelector('.former') ? formerKey() : null,
+      wider > 1
+        ? h(
+            'span.turnHint',
+            L(
+              `Jusqu’à un mois, bandes ${wider} fois plus larges que pour l’année.`,
+              `Up to a month, bands ${wider} times wider than for the year.`
+            )
+          )
+        : null
+    ].filter(note => note !== null)
   return [
     head(
       L('Ce qui est acheté, ce qui devient chaleur', 'What is bought, what becomes heat'),
@@ -394,27 +422,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         second +
         third
     ),
-    h(
-      'div.frame',
-      energyPicture({
-        W: narrow ? Math.min(560, W) : W,
-        run,
-        flows: f,
-        // The year, its seasons and the two houses share one scale.
-        full: most / wider,
-        before: before && read(before),
-        narrow
-      }),
-      wider > 1
-        ? h(
-            'p.legend.ofMonth',
-            L(
-              `Jusqu’à un mois, bandes ${wider} fois plus larges que pour l’année.`,
-              `Up to a month, bands ${wider} times wider than for the year.`
-            )
-          )
-        : null
-    ),
+    h('div.frame', svg, notes.length ? h('div.legend' + (wider > 1 ? '.ofMonth' : ''), notes) : null),
     total(run, before)
   ]
 }

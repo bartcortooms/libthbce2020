@@ -185,7 +185,7 @@ describe('The page keeps still', () => {
             expect(Math.abs(now - before), figure + ', ' + zoom).toBeLessThanOrEqual(2)
           }
           const under = await page.locator('#stage').evaluate(node => node.offsetHeight)
-          await page.locator('.layers button').nth(1).click()
+          await page.locator('#series').selectOption({ index: 1 })
           expect(
             Math.abs((await page.locator('#stage').evaluate(node => node.offsetHeight)) - under),
             figure + ', another series'
@@ -394,7 +394,6 @@ describe('The example and the house of the visitor', () => {
     await swap(page)
     expect(await value(page)).toBe(mine)
     expect(await page.locator('.trial').count()).toBe(1)
-    expect(await page.locator('#verdict .changes li').count()).toBe(1)
     expect(await focused(page)).toBe('headline')
     expect(await other(page)).toBe('Revenir à une.xml')
     // The same study is not opened twice.
@@ -433,7 +432,7 @@ describe('The example and the house of the visitor', () => {
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant \([\s\S]+a été remplacée/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
-    expect(await headline(page)).toMatch(/^Ma maison/)
+    expect(await headline(page)).toMatch(/^Estimation\s: /)
     expect(errors).toEqual([])
     await close()
   })
@@ -908,11 +907,13 @@ describe('The visitor’s own house', () => {
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
-    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*28\s% trop bas.*DH de 12\s% trop bas/)
+    expect(await page.locator('.honest').innerText()).toMatch(
+      /Près d’un plafond.*28\s% trop bas.*le DH de 12\s% trop bas/
+    )
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()
-    expect(await page.locator('.verdictLine .changes').count()).toBe(0)
+    expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
     expect(await other(page)).toBe('Revenir à l’exemple')
     // One answer of its own: the place. The rest is counted as assumed.
@@ -988,14 +989,14 @@ describe('A reload', () => {
     // It is still on trial: kept, it joins the change before it.
     await page.locator('[data-key="keep"]').click()
     await calculated(page)
-    await expect.poll(() => page.locator('#verdict .changes li').count()).toBe(2)
+    await expect.poll(() => page.locator('.changes li').count()).toBe(2)
     expect(errors).toEqual([])
     await close()
   })
 
   it('brings a change on trial back as a question, with what was kept before it', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    const changes = page.locator('#verdict .changes li'),
+    const changes = page.locator('.changes li'),
       again = async () => {
         await page.waitForTimeout(600)
         await page.reload()
@@ -1025,15 +1026,15 @@ describe('A reload', () => {
       await again()
       expect(await value(page)).toBe(both)
       // One change is on trial, measured from the house it was tried on.
-      expect(await changes.count()).toBe(1)
+      expect(await page.locator('.trialOf').count()).toBe(1)
+      expect(await changes.count()).toBe(0)
       await page.locator(`[data-key="${key}"]`).click()
       await calculated(page)
       expect(await value(page), key).toBe(figure)
-      await expect.poll(() => page.locator('#verdict .changes li').count(), key).toBe(left)
-      if (key === 'giveback') {
-        await page.getByRole('radio').first().click()
-        await calculated(page)
-      }
+      // The choices of one setting stay up after a cancel. What was changed stands over the list.
+      if (key === 'giveback') await page.locator('button.back').click()
+      await expect.poll(() => page.locator('.changes li').count(), key).toBe(left)
+      if (key === 'giveback') await choose(page, 'roof', 0)
     }
     expect(errors).toEqual([])
     await close()
@@ -1053,7 +1054,7 @@ describe('A reload', () => {
     expect(await page.locator('.twoBars').innerText()).toMatch(/72,0/)
     await swap(page)
     expect(await value(page)).toBe(mine)
-    expect(await page.locator('#verdict .changes li').count()).toBe(1)
+    expect(await page.locator('.trialOf').count()).toBe(1)
     const tab = await page.context().newPage()
     await tab.goto(address)
     await calculated(tab)
@@ -1147,7 +1148,7 @@ describe('A reload', () => {
     await page.goto(address + first)
     await calculated(page)
     // The house of a link that starts from the example is the example, changed.
-    const changed = page.locator('#verdict .changes li')
+    const changed = page.locator('.changes li')
     expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Murs/)])
     await page.evaluate(hash => (location.hash = hash), second)
     // A change on trial is measured from the house just before it, which had the walls already.
@@ -1190,6 +1191,7 @@ describe('Nothing changes or misleads unannounced', () => {
   it('keeps the time chosen from one figure to the next', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3]),
       time = () => page.locator('.timeHead h2').innerText()
+    await page.getByRole('button', { name: 'Pic de froid' }).click()
     for (const zoom of zooms.fr) {
       await page.locator('#tab-bbio').click()
       await page.getByRole('button', { name: zoom, exact: true }).click()
@@ -1199,12 +1201,43 @@ describe('Nothing changes or misleads unannounced', () => {
         expect(await time(), figure).toBe(chosen)
       }
     }
-    // A winter hour stays on screen, and the page says that DH does not count it.
-    expect(await time()).toMatch(/décembre|janvier|février/)
-    await page.locator('#tab-dh').click()
-    expect(await page.locator('.stageHead').innerText()).toMatch(/ne compte|hors|compte pas/)
     await close()
   })
+  for (const size of [widths[0], [1280, 720]])
+    it(
+      size[0] + ' px: goes from a time that DH does not count to its peak, says so and comes back',
+      { timeout: 60000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          time = () => page.locator('.timeHead h2').innerText(),
+          zoom = name => page.getByRole('button', { name, exact: true }).click(),
+          note = page.locator('.movedNote')
+        for (const name of ['Une heure', 'Trois jours', 'Un mois']) {
+          await page.locator('#tab-bbio').click()
+          await zoom('L’année')
+          await page.getByRole('button', { name: 'Pic de chauffage' }).click()
+          await zoom(name)
+          const chosen = await time()
+          expect(chosen, name).toMatch(/décembre|janvier|février|hiver/i)
+          await page.locator('#tab-dh').click()
+          expect(await time(), name).toMatch(/juin|juillet|août|septembre/i)
+          expect(await note.innerText()).toMatch(/Le DH ne compte rien .*\s: voici le pic d’inconfort/)
+          expect(await page.locator('.stageHead h2').innerText()).not.toMatch(/ne compte rien/)
+          await page.locator('#tab-cep').click()
+          expect(await time(), name).toBe(chosen)
+          expect(await note.count()).toBe(0)
+        }
+        // Another time that is chosen in DH stays with the other figures.
+        await page.locator('#tab-bbio').click()
+        await zoom('Un mois')
+        await page.locator('#tab-dh').click()
+        await zoom('L’année')
+        await page.locator('#tab-bbio').click()
+        expect(await time()).toBe('L’année entière')
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 describe('Before the picture is ready', () => {
@@ -1403,7 +1436,7 @@ describe('The words of the pictures', () => {
           await page.locator('#tab-' + figure).click()
           await page.getByRole('button', { name: zoom, exact: true }).click()
           // The widest watts of the network of Bbio are those of the hour that needs most cooling.
-          if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .chip').nth(1).click()
+          if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .jump').nth(1).click()
           const seen = {}
           for (const width of [360, 390, 600, 860, 910, 960, 1024, 1181, 1280, 1440, 1920, 2560]) {
             await page.setViewportSize({ width, height: 900 })
@@ -1485,7 +1518,7 @@ describe('The first screen of a laptop', () => {
             return {
               at: document.querySelector('#image .frame').getBoundingClientRect().top,
               // A name is whole or it is not there.
-              cut: [...document.querySelectorAll('.peaks .chip, .place > span')]
+              cut: [...document.querySelectorAll('.peaks .jump, .place > span')]
                 .filter(node => node.scrollWidth > node.clientWidth + 1)
                 .map(node => node.textContent),
               foot: strip.bottom,
@@ -1670,7 +1703,7 @@ describe('One choice changes one thing', () => {
       const settings = async but => {
         if (phone) await openSettings(page)
         const rows = await page
-          .locator('.lever, .context .chip')
+          .locator('.lever, .context .setting')
           .evaluateAll(list =>
             list.map(n => [n.dataset.key, n.querySelector('.leverNow')?.textContent ?? n.textContent]).sort()
           )
@@ -1723,23 +1756,27 @@ describe('At the edges', () => {
       await close()
     }
   )
-  it('four exceeded ceilings leave room for the changes beside the headline', { timeout: 60000 }, async () => {
-    for (const size of [widths[2], widths[3]]) {
-      const { page, close } = await visit(size)
-      await choose(page, 'shutters', 1)
-      await page.locator('button.back').click()
-      await choose(page, 'heat', 6)
-      expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
-      const parts = await page.evaluate(() =>
-        [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')]
-          .map(part => part.getBoundingClientRect())
-          .map(({ left, right }) => [left, right])
-      )
-      for (let i = 1; i < parts.length; i++)
-        expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
-      await close()
+  it(
+    'four exceeded ceilings leave room for the changes and margins beside the headline',
+    { timeout: 60000 },
+    async () => {
+      for (const size of [widths[2], widths[3]]) {
+        const { page, close } = await visit(size)
+        await choose(page, 'shutters', 1)
+        await page.locator('button.back').click()
+        await choose(page, 'heat', 6)
+        expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
+        const parts = await page.evaluate(() =>
+          [...document.querySelectorAll('.verdictLine h1, .verdictLine > details > summary')]
+            .map(part => part.getBoundingClientRect())
+            .map(({ left, right }) => [left, right])
+        )
+        for (let i = 1; i < parts.length; i++)
+          expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
+        await close()
+      }
     }
-  })
+  )
 })
 
 describe('A change on trial', () => {
@@ -1846,22 +1883,102 @@ describe('A changed figure', () => {
     }
     await close()
   })
-  it('leaves what was changed whole beside a long headline', { timeout: 60000 }, async () => {
+  it('stands whole with the settings, and over the picture where they are closed', { timeout: 120000 }, async () => {
+    /** What stands outside its own line or block. */
+    const cut = page =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll('.verdictLine h1, .changes li, .changes button')].filter(node => {
+            const own = node.getBoundingClientRect(),
+              around = node.closest('.changes, .verdictLine').getBoundingClientRect()
+            return (
+              own.left < around.left - 1 ||
+              own.right > around.right + 1 ||
+              own.top < around.top - 4 ||
+              own.bottom > around.bottom + 4
+            )
+          }).length
+      )
     for (const size of [[1181, 800], ...desktop]) {
       const { page, close } = await visit(size)
       await choose(page, 'future', 1)
-      await page.locator('.back').click()
-      const cut = await page.evaluate(() => {
-        const line = document.querySelector('.verdictLine').getBoundingClientRect()
-        return [...document.querySelectorAll('.verdictLine h1, .changes li, .changes li button')].filter(node => {
-          const { left, right, top, bottom } = node.getBoundingClientRect(),
-            list = node.closest('.changes ul')?.getBoundingClientRect() ?? line
-          return left < list.left - 1 || right > list.right + 1 || top < line.top - 4 || bottom > line.bottom + 4
-        }).length
-      })
-      expect(cut, size[0] + ' px').toBe(0)
+      await page.locator('[data-key="keep"]').click()
+      await calculated(page)
+      expect(await page.locator('#aside .changes li').count()).toBe(1)
+      expect(await page.locator('#verdict .changes, .stageHead .changes').count()).toBe(0)
+      expect(await cut(page), size[0] + ' px').toBe(0)
+      await page.locator('#aside .close').click()
+      expect(await page.locator('.stageHead .changes li').count()).toBe(1)
+      // It takes no height of its own: the year stays on the first screen.
+      const foot = await page.locator('.strip').evaluate(node => node.getBoundingClientRect().bottom)
+      expect(foot, size[0] + ' px').toBeLessThanOrEqual(size[1] + 1)
+      expect(await cut(page), size[0] + ' px, closed').toBe(0)
       await close()
     }
+  })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: shows the house before and after, and says which`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      if (isPhone(size[0])) await openSettings(page)
+      await choose(page, 'wall', 3)
+      await page.locator('[data-key="keep"]:visible').click()
+      await calculated(page)
+      if (isPhone(size[0])) await page.locator('#aside .close').click()
+      else await page.locator('#aside .close').click()
+      const values = () => page.locator('.tabValue b').allInnerTexts(),
+        after = await values()
+      await page.locator('[data-key="side-before"]:visible').click()
+      expect(await values()).not.toEqual(after)
+      expect(await headline(page)).toMatch(/^La maison d’exemple /)
+      expect(await page.locator('.movedNote').innerText()).toMatch(/avant votre changement/)
+      await page.locator('[data-key="side-after"]:visible').click()
+      expect(await values()).toEqual(after)
+      expect(await page.locator('.movedNote').count()).toBe(0)
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('has the former width of a band that moved clearly, and of no other', { timeout: 120000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    expect(await page.locator('.former, .formerKey').count()).toBe(0)
+    await choose(page, 'wall', 3)
+    // The walls, the heating and the air in winter, the walls in summer.
+    expect(await page.locator('#image path.former').count()).toBeGreaterThanOrEqual(3)
+    expect(await page.locator('#image path.former').count()).toBeLessThan(8)
+    expect(await page.locator('.formerKey').count()).toBe(1)
+    await page.locator('#tab-cep').click()
+    expect(await page.locator('#image path.former').count()).toBeGreaterThan(0)
+    // The house before the change has nothing to be compared with.
+    await page.locator('[data-key="side-before"]:visible').click()
+    expect(await page.locator('.former, .formerKey').count()).toBe(0)
+    await close()
+  })
+})
+
+describe('What a figure judges', () => {
+  for (const size of widths)
+    for (const language of ['fr', 'en'])
+      it(`is said whole at ${size[0]} px, ${language}`, { timeout: 60000 }, async () => {
+        const { page, close } = await visit(size, language)
+        for (const fig of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + fig).click()
+          const told = page.locator(isPhone(size[0]) ? '.judgesHere' : `#tab-${fig} .judges`)
+          expect(await told.innerText()).toMatch(language === 'fr' ? / juge / : / judges /)
+          expect(await told.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+        }
+        await close()
+      })
+})
+
+describe('An estimate', () => {
+  it('concludes nothing from what is assumed, in the headline or in the tabs', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.locator('[data-key="entry"]').click()
+    await calculated(page)
+    expect(await headline(page)).toMatch(/^Estimation\s: trop de valeurs supposées pour conclure$/)
+    for (const words of await page.locator('.tab .standing').allInnerTexts())
+      expect(words).toMatch(/^Sous ou au-dessus (du plafond )?de /)
+    expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)
+    await close()
   })
 })
 
@@ -1923,7 +2040,7 @@ describe('The year chooses the time', () => {
     // No name of a peak is cut beside a long date.
     expect(
       await page
-        .locator('.peaks .chip')
+        .locator('.peaks .jump')
         .evaluateAll(all => all.filter(chip => chip.scrollWidth > chip.clientWidth + 1).length)
     ).toBe(0)
     // The frame moves with its length: 83 days.
@@ -1989,12 +2106,16 @@ describe('The year chooses the time', () => {
     await pull(page, 'end', 120, 17)
     await becomes(page, 'Du 15 novembre au 17 janvier')
     const need = await said(page, /^Du 15 novembre au 17 janvier/)
-    for (const figure of ['dh', 'cep']) {
+    // DH counts nothing in these days: it goes to its peak, over as many days. The other figures come back to them.
+    for (const [figure, words] of [
+      ['dh', 'Du 4 juillet au 5 septembre'],
+      ['cep', 'Du 15 novembre au 17 janvier'],
+      ['bbio', 'Du 15 novembre au 17 janvier']
+    ]) {
       await page.locator('#tab-' + figure).click()
-      expect(await shown(page)).toBe('Du 15 novembre au 17 janvier')
+      await becomes(page, words)
       await sound(page, figure)
     }
-    await page.locator('#tab-bbio').click()
     const link = await copiedLink(page)
     await close()
     const { page: again, close: end } = await visit(widths[2], 'fr', 'reduce', link)

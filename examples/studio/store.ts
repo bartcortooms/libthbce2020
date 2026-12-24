@@ -49,7 +49,7 @@ export const state: State = {
 }
 
 /** What the page tells its parts, and what goes with it. */
-type Signal = 'draw' | 'progress' | 'day' | 'figures' | 'hour' | 'language'
+type Signal = 'draw' | 'figure' | 'progress' | 'day' | 'figures' | 'hour' | 'language'
 const listeners = new Map<Signal, Set<(detail?: unknown) => void>>()
 export function on(event: Signal, listener: () => void) {
   if (!listeners.has(event)) listeners.set(event, new Set())
@@ -531,6 +531,8 @@ export function go(patch: Partial<View>) {
   if (patch.fig || patch.near !== undefined || patch.describing === false) hush()
   Object.assign(state, other ? { layer: '' } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
+  // Another figure may not count the time on screen. A time that is asked for with it stays.
+  if (other && patch.near === undefined && patch.period === undefined && patch.hour === undefined) emit('figure')
   needDay()
   draw()
 }
