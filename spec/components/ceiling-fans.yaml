@@ -70,7 +70,7 @@ tables:
 
 inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort. Fans exist in the last two only (p. 993). In Th-B nothing is refused and all results are 0' }
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 257 and in Table 4 (p. 57): 1 houses, 2 flats, 3 offices' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 257 and in Table 4 (p. 57): 1 houses, 2 flats, 3 offices' }
   i_hebergement: { unit: '1', from: zone-schedules, meaning: '1 in a use where people stay the night: homes, hotels and health establishments with beds (Table 4, p. 57)' }
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }

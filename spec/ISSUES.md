@@ -9,9 +9,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 953 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1075 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 693 |
+| Contradictions | Two places in the text disagree | 960 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1087 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 696 |
 
 ## Errors
 
@@ -4131,6 +4131,24 @@ Status: No official answer known.
 - `cooling-alone`: Cooling, and the unit then makes no hot water in that hour. This is not calculated here.
 
 Status: Page 1748 settles it for this unit. No official answer known.
+
+### Do two homes that share exactly 15 m² of wall stand against each other?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `exactly-fifteen` · §4.3.3, p. 69, against the heads of the table on pp. 67 and 68
+
+- `at-least` **(chosen)**: Yes, from 15 m².
+- `more-than`: No, only above 15 m².
+
+Status: No official answer known. It matters at exactly 15 m² only. Two judges who saw only the pages chose it too, 65 and 72 % sure.
+
+### Which contact makes one building of two blocks of flats?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `two-blocks-of-flats` · §4.3.3, p. 69, against §4.2.4, p. 65, and the table on pp. 67 and 68
+
+- `as-other-buildings` **(chosen)**: 50 m², all shared walls between the two blocks together, or all shared floors. Below that they are two buildings.
+- `as-homes`: 15 m² between a flat of the one and a flat of the other. Enter two-homes for each such pair.
+
+Status: No official answer known. Uncertain. It decides whether the requirements are set for one building or for two.
 
 ### Is 0.8 the part of the air that the coil cools, or the part that passes it by?
 
@@ -8260,6 +8278,33 @@ In 2012: Table 107, p. 644, and p. 674 print the same types.
 
 Status: No official answer known.
 
+### Is a building of three or more homes with one entrance for all collective housing if at most two of them stand on each other?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `three-homes-with-one-door` · Figure 11, p. 66, against the definitions on p. 64
+
+- `collective` **(chosen)**: Yes.
+- `attached-houses`: No. Only homes on top of each other make collective housing, more than two of them.
+
+Status: No official answer known.
+
+### Is a building collective housing if one home stands on two others that stand beside each other?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `one-home-over-two` · The definitions of attached houses and of collective housing, p. 64, with Figure 11, p. 66
+
+- `collective` **(chosen)**: Yes. All three stand on or under another, and three is more than two.
+- `attached-houses`: No. Only one home stands on others, and that is allowed in attached houses. Enter 2 for N_superposes.
+
+Status: No official answer known.
+
+### What are two homes that share both a wall and a floor of more than 15 m², each with its own door?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `two-homes-beside-and-on-top` · Figure 11, p. 66, against the definitions of attached houses on p. 64
+
+- `house` **(chosen)**: A house (« maison individuelle »).
+- `attached-houses`: Attached houses. Enter 0 for N_superposes.
+
+Status: No official answer known. Usage_number is 1 both ways. But pp. 53, 1043 and 1050 speak of a number of homes above 1 for attached houses, so what is entered there can differ.
+
 ### What is the legal time when the sum passes 24?
 
 [Legal time and the calendar of the scenarios](components/legal-time.yaml), `below-24-hours` · The formula on p. 31 and the sentences above it, against pp. 174, 180 and 1330
@@ -9401,6 +9446,15 @@ Status: No official answer known. Uncertain.
 - `repeated`: Yes. Calculate again with Aut_ch_eff and Aut_fr_eff of the groups in the place of Aut_ch_pro and Aut_fr_pro, until nothing changes.
 
 In 2012: The same sentences (p. 535) and formulas (p. 538).
+
+Status: No official answer known.
+
+### Do all groups of a building share one heating season and one cooling season?
+
+[Days on which the heaters or coolers may run](components/season-of-a-generation.yaml), `one-season-for-the-building` · Page 102 against sheet 8.4, pp. 551 to 554
+
+- `by-generation` **(chosen)**: No. Each generation has the season of the groups that it serves, and a group can keep its own if its network can be shut off.
+- `whole-building`: Yes. Enter all groups of the building as groups of every generation, with a permanent connection.
 
 Status: No official answer known.
 
@@ -12059,6 +12113,15 @@ In 2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same 
 
 Status: No official answer known. The previous official text prints the same.
 
+### Which timetables hold where the summary on pp. 24 to 26 and the workbook differ?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `summary-or-workbook` · Pages 24 to 26 against the workbook of 29 April 2026, to which pp. 27 and 1409 refer
+
+- `workbook` **(chosen)**: Those of the workbook.
+- `summary`: Those of the summary. It has no hourly values for people, gains and hot water, so take these from the workbook all the same.
+
+Status: No official answer known.
+
 ### Are the factors for lifts, ventilation and lighting 0 or 1, or can they lie between?
 
 [What a zone does in one hour](components/zone-schedules.yaml), `indicators-or-shares` · Table 3, pp. 52–53, and Table 6, p. 58, with Eqs. 31, 45 and 54, against the workbook to which p. 1409 refers
@@ -13446,6 +13509,60 @@ Status: No official answer known.
 - `in-every-hour`: Yes, in both runs of every hour. The power at rest is then counted twice.
 
 In 2012: Page 789 says that a machine is off outside its season and absorbs 0 then.
+
+Status: No official answer known.
+
+### Which contact joins a house to a building with another use?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `house-beside-another-use` · §4.3.3, p. 69
+
+- `fifty` **(chosen)**: 50 m².
+- `fifteen`: 15 m². Enter two-homes.
+
+Status: No official answer known.
+
+### Do several shared walls between the same two homes count together?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `several-walls` · « surface de contact », p. 69, and « la surface de leurs parois mitoyennes », p. 64
+
+- `together` **(chosen)**: Yes, two walls of 8 m² are 16 m².
+- `each-alone`: No, one wall must reach the limit by itself. Enter the largest only.
+
+Status: No official answer known.
+
+### If air can pass through a joint in one of several shared surfaces, do the others still count?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `open-joint-in-one-of-several` · The paragraph on expansion joints, p. 64
+
+- `the-others-count` **(chosen)**: Yes. Only the surface with the joint is lost.
+- `nothing-counts`: No. Then the two share nothing.
+
+Status: No official answer known.
+
+### Does a wall count as shared if its joint is open to the outside but no air can pass through to the other side?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `joint-open-on-one-side` · The paragraph on expansion joints, p. 64
+
+- `shared` **(chosen)**: Yes. Enter closed.
+- `not-shared`: No. Enter open.
+
+Status: No official answer known. Uncertain.
+
+### Do two homes belong to one building if they touch only the same heated hall, and not each other?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `only-a-hall-between` · §4.2.4, p. 65, with the paragraph on the entrance, p. 64
+
+- `separate` **(chosen)**: No.
+- `one-building`: Yes. Count them as homes of one building in kind-of-residential-building.
+
+Status: No official answer known. Uncertain.
+
+### Do shared walls and shared floors between the same two homes, or the same two blocks, count together?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `walls-and-floors-together` · §4.2.2, p. 64, and §4.3.3, p. 69
+
+- `apart` **(chosen)**: No. 10 m² of wall and 10 m² of floor do not join two homes.
+- `together`: Yes, their sum is the contact between the two.
 
 Status: No official answer known.
 
@@ -14955,6 +15072,42 @@ Status: No official answer known.
 - `high-flow`: In a home, at the high flow. No formula changes. The caller takes the efficiency at that flow.
 
 Status: No official answer known. Read on the same page.
+
+### What is a new part that stands against the building without a direct way into it?
+
+[Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `without-a-door` · The first line of the first list, p. 70
+
+- `separate-building` **(chosen)**: A new building.
+- `extension`: An extension all the same.
+
+Status: No official answer known.
+
+### What is an existing room, barn or garage of which a wall is built or rebuilt?
+
+[Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `rebuilt-wall` · The last line of the second list against the first list, p. 70
+
+- `construction` **(chosen)**: Construction of a part of the building.
+- `no-construction`: No construction, because the room was there.
+
+Status: No official answer known. Uncertain.
+
+### What are the other works that neither list describes, such as an attic whose ridge rises by 1 m, or a new floor with new windows?
+
+[Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `works-in-neither-list` · The two lists on p. 70
+
+- `no-construction` **(chosen)**: No construction of a part of a building.
+- `construction`: Construction, because the second list only frees works that leave the envelope as it is.
+
+Status: No official answer known. Uncertain.
+
+### How much contact must a new part have with the building?
+
+[Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `how-much-contact` · p. 70, with §4.3.3, p. 69
+
+- `any` **(chosen)**: Any, as long as there is a direct way between the two.
+- `as-two-buildings`: 15 m² for a house and 50 m² for other buildings, as for two buildings. Enter no for accolee below that.
+
+Status: No official answer known.
 
 ### Does the function depend on whether people are there, or on whether the heating or the cooling runs?
 
@@ -18713,6 +18866,24 @@ Status: No official answer known. Sheet 8.17 answers it for heaters without a ta
 In 2012: Table 108, p. 672, describes both in the same way.
 
 Status: No official answer known.
+
+### Do the homes that were already there count if a home is added to a building?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `homes-that-were-there` · §4.2.4, pp. 65 and 66, with §4.4, p. 70
+
+- `all-homes` **(chosen)**: Yes. A third home on top of a stack of two makes collective housing.
+- `new-homes-only`: No. Enter the new homes only.
+
+Status: No direct answer known.
+
+### What is a single home in a building with another use if it is no staff flat, such as a flat above a shop?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `one-home-in-a-mixed-building` · Figure 11 and its remark (*), p. 66
+
+- `house` **(chosen)**: A house, as every building with one home.
+- `collective`: Collective housing, as a staff flat. Enter yes for logement_de_fonction and collective-housing for usage_choisi.
+
+Status: No official answer known. Uncertain.
 
 ### Does the offset come from the calendar of p. 56 or from the weather file?
 
@@ -24066,6 +24237,15 @@ Status: Pages 1686 and 1764 settle it. No official answer known.
 
 Status: The text itself settles it. No official answer known.
 
+### Do two homes that share exactly 15 m² of floor stand on each other?
+
+[Whether two homes that touch belong to one building](components/contact-between-dwellings.yaml), `exactly-fifteen-of-floor` · « supérieure à 15 m² », p. 64
+
+- `more-than` **(chosen)**: No, only above 15 m².
+- `at-least`: Yes, by the analogy with walls that the page names.
+
+Status: The text settles it. It matters at exactly 15 m² only.
+
 ### Does Qsys_fr in Eqs. 820 and 822 include the cold that dries the air?
 
 [How cold the cooling coils in the emitters are, and how much air they cool, in one hour](components/cooling-coils-of-the-emitters.yaml), `need-without-drying` · Eqs. 820 and 822, p. 527, with Eq. 828, p. 529
@@ -26987,6 +27167,24 @@ Status: The text itself settles it. The result is the same.
 In 2012: Table 108, p. 673, and Eq. 1107, p. 674, have the same two names.
 
 Status: The text itself settles it.
+
+### Is a building with a shared door for some of its homes only collective housing for that reason?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `several-doors` · Note (**) under Figure 11, p. 66
+
+- `all-homes-only` **(chosen)**: No. The door must be shared by all homes.
+- `any-shared-door`: Yes. Enter all-homes for such a building.
+
+Status: The text settles it.
+
+### When may a staff flat take the use of the building?
+
+[House, attached houses or collective housing](components/kind-of-residential-building.yaml), `small-enough-staff-flat` · The remark (*) on p. 66, which refers to article 2 of the arrêté
+
+- `both-limits` **(chosen)**: If its reference area is below 150 m² and also below 10 % of that of the other zone.
+- `always`: Whenever one likes, as the table on p. 68 seems to say.
+
+Status: Settled by FAQ RE2020 031 of the ministry (5 February 2026).
 
 ### Does the weekday change at midnight in legal time or in UTC?
 

@@ -63,7 +63,7 @@ tables:
 
 inputs:
   Isouf: { unit: choice, one_of: ['0', '1'], meaning: 'side of the system: 0 for the air drawn out, 1 for the air blown in (Table 56, p. 328)' }
-  Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing' }
+  Usage_number: { unit: choice, one_of: ['1', '2'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing' }
   SHAB_gr: { unit: m**2, meaning: 'living area of the group. Used for the ducts of a house. Each side has all of it. If several systems draw air out of the group, or several blow air in, they share it: see several-networks-in-a-group of extract-ventilation-of-a-dwelling' }
   q_spec_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the terminal, not negative (Table 56, p. 327), printed qspec,rep,conv_pointe and qspec,soufflé,conv_pointe. The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows. For the inlets see the reading flow-of-the-inlets' }
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }

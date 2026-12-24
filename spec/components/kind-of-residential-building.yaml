@@ -1,0 +1,193 @@
+id: kind-of-residential-building
+title: House, attached houses or collective housing
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.2
+  sheet: 4.2 FA_Maison_individuelle_Logement_Collectif
+summary: >
+  The method treats a house and a block of flats differently: other hours, other hot water, other limits. The number of homes does not settle which of the two a building is. Four homes in a row are attached houses, but four homes in two stacks of two are collective housing.
+  This component follows the diagram on p. 66 and gives the number of the use, 1 for a house or attached houses and 2 for collective housing.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run contact-between-dwellings first. It says which homes make one building. Then run this one once for each building, and give the result to all its zones with homes. A building has one kind: collective housing cannot have a part that counts as houses (p. 65). One may calculate attached houses one by one, or some parts of a building apart. That does not change their use, and p. 65 calls it unfavourable.
+
+  Usage_number goes to every component that asks for the use by its number. Where the use is a word, use 1 is house and use 2 is collective, flats or home. Attached houses are a house everywhere: Table 4 (p. 57) has one use for both.
+
+  A staff flat (logement de fonction) in a school or factory is collective housing. If it is small enough it may take the use of the building instead. The person who makes the study chooses.
+  A zone without homes gets no result here. Take its use from Table 4 yourself.
+
+constants:
+  S_max_fonction: { unit: m**2, value: '150', basis: 'FAQ RE2020 031 of the ministry (5 February 2026), on article 2 of the arrêté', meaning: 'reference area below which a staff flat may take the use of the building. The name is ours' }
+  part_max_fonction: { unit: '1', value: '0.1', basis: The same answer, meaning: 'the same as a share of the largest other zone. The name is ours' }
+
+inputs:
+  N_log: { unit: '1', meaning: 'number of homes in the building, after they have been put together with contact-between-dwellings. The name is ours' }
+  N_superposes: { unit: '1', meaning: 'how many of them stand on or under another home of the building (superposes = 1 in contact-between-dwellings), each home counted once. Two stacks of two make 4. The name is ours. See the reading one-home-over-two' }
+  porte_commune: { unit: choice, one_of: [none, some-homes, all-homes], meaning: 'which homes share an entrance door of the building. It must lead to a shared space that is closed and covered, such as a hall or a closed staircase. An open gallery or a gate to a garden is none (p. 64). The name is ours' }
+  logement_de_fonction: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the home is a staff flat in a building with another use. The name is ours' }
+  usage_choisi: { unit: choice, one_of: [collective-housing, use-of-the-building], meaning: 'use that the person who makes the study gives to a staff flat. No effect otherwise. The name is ours' }
+  SREF_log: { unit: m**2, meaning: 'reference area of the staff flat. No effect otherwise. The name is ours' }
+  SREF_autre: { unit: m**2, meaning: 'reference area of the largest other zone of that building. No effect otherwise. The name is ours' }
+  Usage_autre: { unit: choice, one_of: ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of that zone in Table 4 (p. 57). No effect without a staff flat. The name is ours' }
+
+equations:
+  genre: { unit: choice, one_of: [house, attached-houses, collective-housing, other-use], basis: 'Figure 11, p. 66, with its remark (*). The name is ours', is: "('other-use' if usage_choisi == 'use-of-the-building' else 'collective-housing') if logement_de_fonction == 'yes' else ('house' if N_log == 1 else (('house' if porte_commune == 'all-homes' or N_superposes == 2 else 'attached-houses') if N_log == 2 else ('collective-housing' if N_superposes > 2 or porte_commune == 'all-homes' else 'attached-houses')))", meaning: 'kind of building. See the readings three-homes-with-one-door and one-home-over-two' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], basis: 'Table 4, p. 57', is: "Usage_autre if genre == 'other-use' else ('2' if genre == 'collective-housing' else '1')", meaning: 'number of the use of its zones with homes' }
+
+outputs: [genre, Usage_number]
+
+readings:
+  three-homes-with-one-door:
+    kind: contradiction
+    question: Is a building of three or more homes with one entrance for all collective housing if at most two of them stand on each other?
+    where: 'Figure 11, p. 66, against the definitions on p. 64'
+    options:
+      collective:
+        says: Yes.
+      attached-houses:
+        says: 'No. Only homes on top of each other make collective housing, more than two of them.'
+        sets:
+          genre: "('other-use' if usage_choisi == 'use-of-the-building' else 'collective-housing') if logement_de_fonction == 'yes' else ('house' if N_log == 1 else (('house' if porte_commune == 'all-homes' or N_superposes == 2 else 'attached-houses') if N_log == 2 else ('collective-housing' if N_superposes > 2 else 'attached-houses')))"
+    chosen: collective
+    because: >
+      The diagram is the procedure that p. 65 prescribes. It asks for the door in a box of its own, and note (**) explains that box. Against it, the definition on p. 64 asks for more than two homes on top of each other, and that of attached houses does not speak of a door. No example in the table has three or more homes and a shared door.
+      Two judges who saw only the pages chose this apart from each other, 87 and 82 % sure.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: attached-houses
+      against: 'Page 64 asks for more than two homes on top of each other in collective housing.'
+  one-home-over-two:
+    kind: contradiction
+    question: Is a building collective housing if one home stands on two others that stand beside each other?
+    where: 'The definitions of attached houses and of collective housing, p. 64, with Figure 11, p. 66'
+    options:
+      collective:
+        says: Yes. All three stand on or under another, and three is more than two.
+      attached-houses:
+        says: No. Only one home stands on others, and that is allowed in attached houses. Enter 2 for N_superposes.
+        effect: elsewhere
+        in: caller
+    chosen: collective
+    because: >
+      The diagram and the definition of collective housing count the homes « superposés » in the whole building, and in the examples both homes of a pair count: two pairs make four (case 11, p. 68), and one pair is « 2 logements » (case 7, p. 67). Two homes are « superposés » if they share more than 15 m² of floor (p. 64), so here all three are.
+      Against it, p. 64 allows attached houses « au maximum un logement superposé à d'autres logements », and here just one home stands on others, in the plural. No example shows this building.
+      Two judges who saw only the pages chose this apart from each other, 67 and 64 % sure.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: attached-houses
+      against: 'Page 64 allows one home that stands on others in a building of attached houses.'
+  two-homes-beside-and-on-top:
+    kind: contradiction
+    question: What are two homes that share both a wall and a floor of more than 15 m², each with its own door?
+    where: 'Figure 11, p. 66, against the definitions of attached houses on p. 64'
+    options:
+      house:
+        says: 'A house (« maison individuelle »).'
+      attached-houses:
+        says: Attached houses. Enter 0 for N_superposes.
+        effect: elsewhere
+        in: caller
+    chosen: house
+    because: >
+      The diagram asks only whether the two are on top of each other. Against it, both definitions on p. 64 hold here: at least two homes against each other with at most one on top, and two homes against each other without a shared entrance.
+      Two judges who saw only the pages chose this apart from each other, 82 and 78 % sure.
+    status: No official answer known. Usage_number is 1 both ways. But pp. 53, 1043 and 1050 speak of a number of homes above 1 for attached houses, so what is entered there can differ.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: attached-houses
+      against: 'Page 64 calls two homes against each other without a shared entrance attached houses.'
+  homes-that-were-there:
+    kind: gap
+    question: Do the homes that were already there count if a home is added to a building?
+    where: '§4.2.4, pp. 65 and 66, with §4.4, p. 70'
+    options:
+      all-homes:
+        says: Yes. A third home on top of a stack of two makes collective housing.
+      new-homes-only:
+        says: No. Enter the new homes only.
+        effect: elsewhere
+        in: caller
+    chosen: all-homes
+    because: Page 65 looks at the building as a whole, « tous les logements ». FAQ RE2020 220 of the ministry takes the use of the existing building into account for an extension, although it answers a question on conference rooms. Against it, sheet 4.4 calls an extension « construction de parties de bâtiment », and no page says how to find its use.
+    status: No direct answer known.
+  several-doors:
+    kind: wording
+    question: Is a building with a shared door for some of its homes only collective housing for that reason?
+    where: 'Note (**) under Figure 11, p. 66'
+    options:
+      all-homes-only:
+        says: No. The door must be shared by all homes.
+      any-shared-door:
+        says: Yes. Enter all-homes for such a building.
+        effect: elsewhere
+        in: caller
+    chosen: all-homes-only
+    because: The note says that the door is common to « l'ensemble des logements ».
+    status: The text settles it.
+  one-home-in-a-mixed-building:
+    kind: gap
+    question: What is a single home in a building with another use if it is no staff flat, such as a flat above a shop?
+    where: 'Figure 11 and its remark (*), p. 66'
+    options:
+      house:
+        says: A house, as every building with one home.
+      collective:
+        says: Collective housing, as a staff flat. Enter yes for logement_de_fonction and collective-housing for usage_choisi.
+        effect: elsewhere
+        in: caller
+    chosen: house
+    because: >
+      The diagram sends every building with one home to the house, and the remark makes an exception for staff flats only. Against it, the diagram is about residential buildings, and a flat above a shop looks more like the staff flat of case 12 (p. 68) than like a house. Two judges who saw only the pages chose this apart from each other, both 58 % sure.
+    status: No official answer known. Uncertain.
+  small-enough-staff-flat:
+    kind: wording
+    question: When may a staff flat take the use of the building?
+    where: 'The remark (*) on p. 66, which refers to article 2 of the arrêté'
+    options:
+      both-limits:
+        says: If its reference area is below 150 m² and also below 10 % of that of the other zone.
+      always:
+        says: Whenever one likes, as the table on p. 68 seems to say.
+        effect: not-calculated
+    chosen: both-limits
+    because: The page itself refers to the conditions of article 2. FAQ RE2020 031 of the ministry names both limits, and joins them with « et ».
+    status: Settled by FAQ RE2020 031 of the ministry (5 February 2026).
+
+domain:
+  - { require: N_log >= 1 and N_log == floor(N_log), because: 'a residential building has a whole number of homes, and at least one' }
+  - { require: N_superposes >= 0 and N_superposes <= N_log and N_superposes == floor(N_superposes), because: 'it counts homes of this building' }
+  - { require: N_superposes != 1, because: 'a home on top of another makes two of them' }
+  - { require: "logement_de_fonction == 'no' or N_log == 1", because: 'the remark on p. 66 is about one staff flat. The page has no rule for several' }
+  - { require: "logement_de_fonction == 'no' or (SREF_log > 0 and SREF_autre > 0)", because: both zones have rooms that are used }
+  - { require: "logement_de_fonction == 'no' or usage_choisi == 'collective-housing' or (SREF_log < S_max_fonction and SREF_log < part_max_fonction * SREF_autre)", because: 'a larger staff flat may not take the use of the building. See the reading small-enough-staff-flat' }
+
+properties:
+  - name: one home that is no staff flat is a house
+    when: "N_log == 1 and logement_de_fonction == 'no'"
+    true: "genre == 'house' and Usage_number == '1'"
+  - name: two homes are never collective housing
+    when: N_log == 2
+    true: Usage_number == '1'
+  - name: two homes with a shared door are a house
+    when: "N_log == 2 and porte_commune == 'all-homes'"
+    true: genre == 'house'
+  - name: three homes on top of each other are collective housing, whatever the doors
+    when: N_superposes >= 3
+    true: "genre == 'collective-housing' and Usage_number == '2'"
+  - name: a row of homes with their own doors is a row of attached houses
+    when: "N_log >= 2 and N_superposes == 0 and porte_commune != 'all-homes'"
+    true: "genre == 'attached-houses' and Usage_number == '1'"
+  - name: only a staff flat has a use that is not for homes
+    when: "Usage_number != '1' and Usage_number != '2'"
+    true: "logement_de_fonction == 'yes' and Usage_number == Usage_autre"
+
+accuracy:
+  absolute: '1e-9'
+  basis: Words and whole numbers.

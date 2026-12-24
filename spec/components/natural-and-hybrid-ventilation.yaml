@@ -30,7 +30,7 @@ constants:
 
 inputs:
   type_vent: { unit: choice, one_of: [natural, hybrid], meaning: 'kind of ventilation, printed idtype_vent 1 or 2 (Table 65, p. 413)' }
-  Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. The sheet is for no other use (p. 411)' }
+  Usage_number: { unit: choice, one_of: ['1', '2'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. The sheet is for no other use (p. 411)' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, printed hleg. See the reading hours-of-the-high-flow' }
   Dugd: { unit: h, meaning: 'hours per week at the high flow: 14 in a house, 28 in collective housing (second Table 57, p. 336), 0 if there is no high flow (Table 67)' }
   V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'wind speed in this hour, printed vvent,c. See the reading which-wind of natural-draught-in-a-duct' }

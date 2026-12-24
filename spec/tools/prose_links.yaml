@@ -52,6 +52,7 @@ goes-to:
   wood-stove > generation-totals: 'A warning about rounding. The rest goes there by way of heat-of-several-heaters'
 
 comes-from:
+  kind-of-residential-building.N_superposes: 'A count over the homes of a building, which a person makes. The links have no word for it'
   balanced-ventilation-of-a-dwelling.Dugd: 'One list from two runs of the same component, for every group. A link takes one run'
   flows-of-a-balanced-ventilation-unit.Dugd: 'One list from two runs of the same component, for every group. A link takes one run'
   buffer-space-heated-side.H_ges_set: 'From a run of its own with b_therm_b = 1, only for the windows towards the space'
@@ -66,6 +67,11 @@ comes-from:
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
 
 untaken:
+  - reason: 'They say which homes are one building and what kind it is, before the calculation starts. A person puts them together, and how_to_use says how'
+    results:
+      contact-between-dwellings: [A_verticale, A_horizontale, accoles, superposes, meme_batiment]
+      extension-of-a-building: [genre, liste]
+      kind-of-residential-building: [genre]
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:

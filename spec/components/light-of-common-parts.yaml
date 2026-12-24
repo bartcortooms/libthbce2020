@@ -29,7 +29,7 @@ constants:
   no_factor: { unit: Wh/kWh, value: '1', eq: '794', page: 503, meaning: 'the factor that the equation leaves out. See the reading watt-hours-or-kilowatt-hours' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 2 is collective housing. Printed Usage_zone' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57). 2 is collective housing. Printed Usage_zone' }
   p_a_mob: { unit: '1', per: hour, meaning: 'how much people move about in this week, from the timetable of the use. The same value as in zone-schedules. Table 3 (p. 52) calls it a yes or no with the bounds 0 and 1. Any value between them is accepted: see the reading indicators-or-shares of zone-schedules. Printed with mobi' }
   p_s_mob: { unit: '1', per: hour, meaning: 'the same for the hour of the week. The product of the two is Uk of zone-schedules (Eq. 31, p. 60)' }
   t_a_occ: { unit: '1', per: hour, meaning: 'factor of the week that Table 80 lists for the light of the common parts. Used only by one option of the reading factors-without-an-equation' }

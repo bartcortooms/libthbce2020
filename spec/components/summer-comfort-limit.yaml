@@ -55,7 +55,7 @@ tables:
       '15': '0', '16': '0', '17': '0', '18': '0', '19': '1', '20': '1', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '0', '27': '0', '28': '0' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 8 and 9 hotels (night part), 19 health establishments with beds, 20 health establishments (night part). Table 339 lets the number run to 32. No table gives a use above 28' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, printed Usage_zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 8 and 9 hotels (night part), 19 health establishments with beds, 20 health establishments (night part). Table 339 lets the number run to 32. No table gives a use above 28' }
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'calculation that is being run. Table 339 numbers the choice of the user instead: 0 Th-B, 4 Th-D, 5 all three. In 5, give the one that this hour is calculated for' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour. Only one option of the reading start-or-end-of-the-hour uses it' }

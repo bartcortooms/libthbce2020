@@ -103,6 +103,27 @@ readings:
       sign: outvoted
       would_choose: repeated
       against: 'Page 551 says that all groups on a permanent connection share one season. With two linked generations, the formula calculated once does not give that.'
+  one-season-for-the-building:
+    kind: contradiction
+    question: Do all groups of a building share one heating season and one cooling season?
+    where: 'Page 102 against sheet 8.4, pp. 551 to 554'
+    options:
+      by-generation:
+        says: No. Each generation has the season of the groups that it serves, and a group can keep its own if its network can be shut off.
+      whole-building:
+        says: Yes. Enter all groups of the building as groups of every generation, with a permanent connection.
+        effect: elsewhere
+        in: caller
+    chosen: by-generation
+    because: >
+      Sheet 8.4 is the calculation. Page 551 compares the groups « desservis par une même génération », and lets their seasons differ if a network can be shut off (idraccord_reseaugen = 0, Table 90, p. 552). Neither would mean anything with one season for the whole building.
+      Against it, p. 102 says that the seasons are found for each group and then made the same for the whole building (« harmonisées pour l'ensemble du bâtiment »). That page describes how the sheets are joined and has no formula. In a building with one generation and a permanent connection both are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-building
+      against: 'Page 102 says that the seasons of the groups are made the same for the whole building.'
   which-clock:
     kind: wording
     question: In which time is the first hour of the day counted?

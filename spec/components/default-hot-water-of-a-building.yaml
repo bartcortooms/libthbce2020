@@ -36,9 +36,9 @@ constants:
   hysteresis: { unit: K, value: '5', section: 9.24.3.1, page: 1294, meaning: 'how far the water cools before the thermostat reacts, printed 5 °C. The name is ours' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use, by its number in Table 4 (p. 57): 3 offices, 4 and 5 schools, 6 libraries, 7 universities, 17 shops, 22 airport terminals, 23 and 24 industry and crafts. With several listed uses enter one of them: the results are the same. See the reading several-uses' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use, by its number in Table 4 (p. 57): 3 offices, 4 and 5 schools, 6 libraries, 7 universities, 17 shops, 22 airport terminals, 23 and 24 industry and crafts. With several listed uses enter one of them: the results are the same. See the reading several-uses' }
   has_hot_water: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the zones with a listed use have a production of hot water. If only some of them have, answer no and count those that have in S_other. The name is ours. See the reading several-uses' }
-  is_extension: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether it is an extension of an existing building (p. 70). The name is ours' }
+  is_extension: { unit: choice, one_of: ['yes', 'no'], from: extension-of-a-building.is_extension, meaning: 'whether it is an extension of an existing building (p. 70). The name is ours' }
   S_level: { unit: m**2, per: level, meaning: 'reference area (SREF) on this floor of the zones with a listed use and without hot water. For these uses that is the useful area (Eq. 2376, p. 1359). The name is ours' }
   S_other: { unit: m**2, meaning: 'reference area of all other zones of the building, 0 if there are none. See the reading area-for-the-limit. The name is ours' }
 

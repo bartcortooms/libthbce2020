@@ -29,7 +29,7 @@ constants:
   no_factor: { unit: Wh/kWh, value: '1', eq: 2379 to 2381, page: 1359, meaning: 'the factor that the equations leave out. See the reading watt-hours-or-kilowatt-hours' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats' }
   SHAB_gr: { unit: m**2, meaning: 'living area of the group. Used for houses and flats' }
   SU_gr: { unit: m**2, meaning: 'useful area of the group. Used for all other uses' }
   Q_sys_ch: { unit: Wh, per: hour, from: heating-and-cooling-need, meaning: 'heat that the conventional emitter gives in this hour (Table 331, p. 1356)' }

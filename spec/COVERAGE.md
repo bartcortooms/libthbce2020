@@ -153,12 +153,13 @@ These parts have no calculation of their own:
 
 - 1.1 to 1.3 (pp. 15–17): introduction, rounding and floor areas.
 - 2.1 (pp. 17–27): describes the conventional use of buildings.
-- 4.2 to 4.4 (pp. 64–70): how to tell a house from collective housing, the use of a building and an extension.
 - 5.1, 5.2, 5.7, 5.8 and 5.15 (pp. 98–107, 161–178 and 281–283): how sheets are joined.
 - 8.6 and 8.14 (pp. 562–568 and 626–631): how sheets are joined.
 - 9.1 to 9.4 (pp. 1019–1041): how the sheets of four kinds of hot water production are joined.
 - 12.1 and 12.2 (pp. 1340–1345): how panels and inverters are joined. solar-panels reads them too.
 - 14 and 15 (pp. 1407–1409): the glossary, and where to find the timetables.
+
+Sheets 4.2 to 4.4 (pp. 64–70) print no equation, but rules that decide on results: [contact-between-dwellings](components/contact-between-dwellings.yaml) says which homes are one building, [kind-of-residential-building](components/kind-of-residential-building.yaml) tells a house from collective housing, and [extension-of-a-building](components/extension-of-a-building.yaml) says what counts as an extension.
 
 Three components come from other texts: [unheated-space-factor](components/unheated-space-factor.yaml) and [unheated-space-factor-default](components/unheated-space-factor-default.yaml) from the Règles Th-Bat, and [greenhouse-gas-of-energy](components/greenhouse-gas-of-energy.yaml) from Annexe II.
 
@@ -166,7 +167,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,806 are cited by at least one of the 338 components.
+- 2,806 are cited by at least one of the 341 components.
 - Of the others, 526 repeat another equation or need no calculation, 1 are missing, and nobody has sorted 62. A number on two sheets counts twice here.
 <!-- end -->
 
