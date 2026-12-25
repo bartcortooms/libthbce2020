@@ -51,7 +51,19 @@ export interface ShapeOpening {
   sillM: number
   widthM: number
   heightM: number
+  /**
+   * AMB-103. A solid roof edge, balcony or canopy above this window: how far it stands out from the outer face of the wall, and
+   * how far it is above the top of the opening. It counts as endless to both sides. The type then needs `underOverhang`.
+   */
+  overhang?: { depthM: number, aboveM: number }
+  /**
+   * AMB-103. Upright fins or walls beside this window, left and right as seen from outside, so that left is the side of
+   * `startM`. `besideM` is the distance from the edge of the opening. They count as endless upwards and downwards. Without an
+   * overhang the type needs `besideCorner`.
+   */
+  fins?: { left?: ShapeFin, right?: ShapeFin }
 }
+export interface ShapeFin { depthM: number, besideM: number }
 
 /** AMB-097. A window in a slope of a heated gable, in the plane of the roof and seen from outside. */
 export interface ShapeRoofWindow {
@@ -160,6 +172,13 @@ export type ShapeWindowType = Envelope['windowTypes'][string] & {
    * take in (AMB-095). `tlw` describes a product that does not scatter light.
    */
   besideCorner?: { tlw: number, glazingPosition: 'NEAR_INTERIOR' | 'OTHER', glazingToExteriorPlaneM: number }
+  /**
+   * For a window under an overhang, with or without fins or an inside corner beside it. Its solar factors are then those of the product: no
+   * correction for the reveal nor for the angle of the sun (Fbati = Friv = 1, Annexe IV §3.3.2.3.2 and Table 39, « avec surplombs »),
+   * also with its shutter closed. `tlw` is the light transmission of the whole product, which does not scatter light, and
+   * `glazingToExteriorPlaneM` the depth of the reveal, which the masks take in (AMB-095).
+   */
+  underOverhang?: { tlw: number, glazingToExteriorPlaneM: number }
   /**
    * For a window in a slope. `uValue` and `uValueWithPM` are those of the upright window, and these are those of the window laid
    * flat: Uw,0° = 1.6 × Uw,90° without a better value (Annexe IV §3.2.2, Formula 3). The pitch mixes them (Annexe III Eqs. 207 and 208).
@@ -401,11 +420,27 @@ function checkLevels(shape: HouseShape) {
     requireKeys(level, ['heightM', 'habitableM2', 'mainRooms', 'openings', 'outline', 'sides'], path)
     if (!positive(level.heightM) || !positive(level.habitableM2)) invalid(path, 'Declare a positive height and habitable area.')
     if (!Array.isArray(level.openings)) invalid(path + '.openings', 'List the openings, or an empty list.')
-    for (const opening of level.openings) {
+    for (const [k, opening] of level.openings.entries()) {
+      checkShades(opening, path + '.openings[' + k + ']')
       if (planOf(shape, i).sides.find(side => side.id === opening.sideId)?.beyond === 'HEATED_NEIGHBOUR') invalid(path + '.openings', 'A party wall has no window.')
     }
   }
   if (shape.levels.length === 2 && !positive(shape.intermediateFloorM)) invalid('shape.intermediateFloorM', 'Declare the thickness of the floor between the levels.')
+}
+
+/** AMB-103. What stands above and beside one window. */
+function checkShades({ overhang, fins }: ShapeOpening, path: string) {
+  const check = (shade: object, gap: 'aboveM' | 'besideM', at: string) => {
+    requireKeys(shade, ['depthM', gap], at)
+    const { depthM, [gap]: gapM } = shade as Record<string, unknown>
+    for (const [key, value] of Object.entries({ depthM, [gap]: gapM })) {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) invalid(at + '.' + key, 'Declare a distance in metres, 0 or more.')
+    }
+  }
+  if (overhang !== undefined) check(overhang, 'aboveM', path + '.overhang')
+  if (fins === undefined) return
+  requireKeys(fins, ['left', 'right'], path + '.fins')
+  for (const side of ['left', 'right'] as const) if (fins[side] !== undefined) check(fins[side], 'besideM', path + '.fins.' + side)
 }
 
 function checkRoof(shape: HouseShape) {
@@ -912,7 +947,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
         : 'SREF_WEIGHTED_HABITABLE_MEAN', meters: surfaces.meanHeightM, source } } } } : {}),
     envelope: {
       externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, slab, ...covering,
-      windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'inSlope')])),
+      windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'underOverhang', 'inSlope')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),
       bridges: [
@@ -984,36 +1019,68 @@ function tilted<T extends StudyDeclaration['building']['envelope']['windows'][nu
     baySolar: { ...window.baySolar, azimuthalMasks: horizon } } as T
 }
 
+type Edges = { left: object, right: object, head: object, overhang: boolean }
+const nothing = { kind: 'none' }
+
+/** What shades a window from its edges: the other wing of an inside corner, fins and an overhang. One of depth 0 is not there. */
+function windowEdgesOf({ nearMasks }: Bay, { id, overhang, fins, widthM: width, heightM: height }: ShapeOpening): Edges | undefined {
+  const lateral = (side: 'left' | 'right') => {
+    const kind = 'vertical-' + side, wing = nearMasks.find(mask => mask.kind === kind), fin = fins?.[side]
+    if (!fin || fin.depthM === 0) return wing ?? nothing
+    if (wing) return refuse('shape.levels', 'Window ' + id + ' has a fin on the side of the inside corner. The method has one shade for each edge: leave out the fin.')
+    return { kind, depth: fin.depthM, clearance: fin.besideM, width }
+  }
+  const [left, right] = [lateral('left'), lateral('right')], above = overhang !== undefined && overhang.depthM > 0
+  if (!above && left === nothing && right === nothing) return undefined
+  return { left, right, overhang: above, head: above
+    ? { kind: 'horizontal-head', depth: overhang.depthM, clearance: overhang.aboveM, width, height, engineeringAssumption: 'AMB-043' } : nothing }
+}
+
+/** The values of the product that a window with such an edge needs, and how its solar factors were made. */
+function productAt({ overhang }: Edges, typeId: string, type: ShapeWindowType) {
+  const path = 'envelope.windowTypes.' + typeId, { besideCorner, underOverhang } = type
+  if (!overhang) {
+    if (!besideCorner) return invalid(path + '.besideCorner', 'Declare the light and the mounting of the product for a window beside an inside corner or a fin.')
+    const { tlw, ...mounting } = besideCorner
+    return { tlw, depth: mounting.glazingToExteriorPlaneM, framePosition: mounting.glazingPosition === 'OTHER' ? 'other' : 'interior-flush',
+      solarFactorBasis: { kind: 'LATERAL_ONLY_FBATI_1_TABLE_39', ...mounting }, basisFields: ['', '.glazingPosition', '.glazingToExteriorPlaneM'],
+      protectedFactorBasis: 'EXTERIOR_PM_IN_PLACE_FBATI_FRIV_1' }
+  }
+  if (!underOverhang) return invalid(path + '.underOverhang', 'Declare the light and the depth of the reveal of the product for a window under an overhang. Its solar factors are then those of the product, without correction.')
+  requireKeys(underOverhang, ['tlw', 'glazingToExteriorPlaneM'], path + '.underOverhang')
+  const { tlw, glazingToExteriorPlaneM: depth } = underOverhang
+  if (!(tlw >= 0 && tlw <= 1)) invalid(path + '.underOverhang.tlw', 'Declare the light transmission of the product, from 0 to 1.')
+  if (!(depth >= 0 && Number.isFinite(depth))) invalid(path + '.underOverhang.glazingToExteriorPlaneM', 'Declare the depth of the reveal in metres, 0 or more.')
+  return { tlw, depth, framePosition: 'other', solarFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1', basisFields: [''], protectedFactorBasis: 'AVEC_SURPLOMBS_FBATI_FRIV_1' }
+}
+
 /** Each opening gets its area, bearing and shade. Beside an inside corner the other wing is its lateral mask, as on a drawn plan. */
 function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays }: Dimensions, route: Route | undefined) {
   const masked: object[] = []
   target.building.envelope.windows = target.building.envelope.windows.map((window, i) => {
-    const bay = bays[i]!, { side, opening, areaM2, orientation, nearMasks, centreM, horizon, pitchDegrees } = bay
-    const path = 'building.envelope.windows[' + i + ']'
+    const bay = bays[i]!, { side, opening, areaM2, orientation, centreM, horizon, pitchDegrees } = bay
+    const path = 'building.envelope.windows[' + i + ']', type = house.envelope.windowTypes[opening.typeId]!
     const placed = { ...window, name: opening.id, area: areaM2, orientation,
       baySolar: { ...window.baySolar, azimuthalMasks: [...horizonOf(side, centreM), ...horizon] } }
-    if (pitchDegrees !== undefined) return tilted(placed as typeof window, bay, pitchDegrees, house.envelope.windowTypes[opening.typeId]!)
-    if (!nearMasks.length) return placed as typeof window
-    const { besideCorner, source } = house.envelope.windowTypes[opening.typeId]!
-    if (!besideCorner) return invalid('envelope.windowTypes.' + opening.typeId + '.besideCorner', 'Declare the light and the mounting of the product for a window beside an inside corner.')
-    const { tlw, ...solarMounting } = besideCorner
-    const { glazingToExteriorPlaneM: depth } = solarMounting
+    if (pitchDegrees !== undefined) return tilted(placed as typeof window, bay, pitchDegrees, type)
+    const edges = windowEdgesOf(bay, opening as ShapeOpening)
+    if (!edges) return placed as typeof window
+    const { source } = type, { tlw, depth, framePosition, solarFactorBasis, basisFields, protectedFactorBasis } = productAt(edges, opening.typeId, type)
     const reveal = depth > 0 ? { reveal: { depth, width: opening.widthM, height: opening.heightM } } : {}
-    const lateral = (kind: string) => nearMasks.find(mask => mask.kind === kind) ?? { kind: 'none' }
     const entry = 'cep.thermalInputRoute.equivalentMaskBays[' + masked.length + ']'
-    masked.push({ windowId: window.id, windowPath: path, solarFactorBasis: { kind: 'LATERAL_ONLY_FBATI_1_TABLE_39', ...solarMounting },
-      ...(window.pmType === undefined ? {} : { protectedFactorBasis: 'EXTERIOR_PM_IN_PLACE_FBATI_FRIV_1' }) })
+    masked.push({ windowId: window.id, windowPath: path, solarFactorBasis, ...(window.pmType === undefined ? {} : { protectedFactorBasis }) })
     target.assumptions = target.assumptions.filter(({ inputPath }) => inputPath !== path + '.bareLight')
     target.assumptions.push(
       ...['bareLight.tlw', 'bareLight.integration'].map(field => claim(path + '.' + field, window.id, source)),
       ...(reveal.reveal ? [claim(path + '.revealNearMask.reveal', window.id, source)] : []),
       ...['physicalInstallation', 'head', 'left', 'right'].map(field => claim(path + '.revealNearMask.' + field, window.id, house.shape.source)),
-      ...(route ? ['', '.glazingPosition', '.glazingToExteriorPlaneM'].map(field => claim(entry + '.solarFactorBasis' + field, window.id, source)) : []),
+      ...(route ? basisFields.map(field => claim(entry + '.solarFactorBasis' + field, window.id, source)) : []),
       ...(route && window.pmType !== undefined ? [claim(entry + '.protectedFactorBasis', window.id, source)] : []))
     const integration = { kind: 'transparent', integrationFamily: 'destination-handled-lateral-or-overhang', width: opening.widthM, height: opening.heightM,
-      opaqueWallThickness: house.shape.wallThicknessM, framePosition: solarMounting.glazingPosition === 'OTHER' ? 'other' : 'interior-flush', diffusion: { kind: 'non-diffusing' } }
-    return { ...placed, bareLight: { kind: 'product-tlw', tlw, integration }, revealNearMask: { kind: 'equivalent-contour-inclusive', physicalInstallation: 'lateral-only',
-      left: lateral('vertical-left'), right: lateral('vertical-right'), head: { kind: 'none' }, ...reveal } } as typeof window
+      opaqueWallThickness: house.shape.wallThicknessM, framePosition, diffusion: { kind: 'non-diffusing' } }
+    const { left, right, head, overhang } = edges, lateral = left !== nothing || right !== nothing
+    return { ...placed, bareLight: { kind: 'product-tlw', tlw, integration }, revealNearMask: { kind: 'equivalent-contour-inclusive',
+      physicalInstallation: overhang ? lateral ? 'lateral-and-overhang' : 'overhang' : 'lateral-only', left, right, head, ...reveal } } as typeof window
   })
   if (route && masked.length) Object.assign(route, { equivalentMaskBays: masked })
 }
