@@ -855,7 +855,9 @@ export function renderForm(root: HTMLElement) {
         L(
           'Tout a déjà une réponse. Corrigez ce que vous savez : les trois chiffres suivent.',
           'Everything has an answer already. Correct what you know: the three figures follow.'
-        )
+        ),
+        ' ',
+        h('span.assumedCount', assumedWords(inputs) + '.')
       ),
       done(L('Voir ses images', 'See its pictures'))
     ),

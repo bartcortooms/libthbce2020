@@ -39,6 +39,7 @@ import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { assumed } from '../examples/studio/own-form.ts'
+import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
 import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
 import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
 import { testOf } from '../examples/studio/water-test.ts'
@@ -2653,5 +2654,22 @@ describe('A described house', () => {
       expect(writeStudy(declare(describedInputs(own))).xml).toContain('<Entree_Projet>')
     // The format has no place for the light of a window beside an inside corner.
     expect(() => writeStudy(declare(describedInputs({ corner: 'front-left' })))).toThrow(/angle rentrant/)
+  })
+})
+
+describe('The next question of an estimate', () => {
+  const house = describedInputs({})
+  it('is an open setting, in a fixed order while its effects are not calculated', () => {
+    const open = openQuestions({ inputs: house, files: {} }, ['bbio'])
+    expect(open[0]).toBe('heat')
+    const decided = describedInputs({ decided: ['heat'] })
+    expect(openQuestions({ inputs: decided, files: {} }, ['bbio'])).toEqual(open.slice(1))
+  })
+  it('comes back to what was left without an answer when nothing else is open', () => {
+    const left = new Set()
+    expect(pickNext(['heat', 'wall'], '', left)).toBe('heat')
+    expect(pickNext(['heat', 'wall'], 'heat', left)).toBe('wall')
+    expect(pickNext(['heat'], 'wall', left)).toBe('heat')
+    expect(pickNext([], 'heat', left)).toBeUndefined()
   })
 })
