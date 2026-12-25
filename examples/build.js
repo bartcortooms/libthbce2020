@@ -1,6 +1,7 @@
 import { build } from 'vite'
 import { createHash } from 'node:crypto'
 import { availableParallelism } from 'node:os'
+import process from 'node:process'
 import { Worker } from 'node:worker_threads'
 import { readFile, writeFile } from 'node:fs/promises'
 import { cssVariables } from './studio/color.ts'
@@ -112,8 +113,8 @@ licences.push('three.js\n' + (await readFile('node_modules/three/LICENSE', 'utf8
 licences.push('Preact\n' + (await readFile('node_modules/preact/LICENSE', 'utf8')))
 const notices = '<script type="text/plain" id="licenses">' + licences.join('\n') + '</script>'
 
-/** Years side by side: one less than the processors, and no more than four, so that the computer stays usable. */
-const threads = Math.max(1, Math.min(4, availableParallelism() - 1))
+/** Years side by side: one less than the processors, and no more than four, so that the computer stays usable. A workflow has its machine to itself. */
+const threads = process.env.CI ? availableParallelism() : Math.max(1, Math.min(4, availableParallelism() - 1))
 /** Gives every task to the first free thread. `done` hears of each year as it comes. */
 function calculate(tasks, done) {
   const queue = [...tasks]

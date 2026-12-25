@@ -16,67 +16,121 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # After a merge main is often, file for file, what the pull request was checked as. Then that page is published at once.
+  # When main has anything else, even one byte, no such page is found and everything below is checked again.
+  checked:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      found: ${{ steps.ready.outputs.found }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          # Pages made by this repository only, from a check of this workflow that passed as a whole.
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=page-$tree" --jq '.artifacts[]
+            | select(.expired | not) | .workflow_run | select(.head_repository_id == .repository_id) | .id')
+          for run in $runs; do
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion == "success"
+              and .event == "pull_request" and (.path | startswith(".github/workflows/pages.yml"))')
+            if [ "$passed" = true ]; then
+              gh run download "$run" --name "page-$tree" --dir _site
+              test -s _site/index.html
+              echo "Checked in https://github.com/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+      - if: steps.find.outputs.found == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: ready
+        if: steps.find.outputs.found == 'true'
+        run: echo "found=true" >> "$GITHUB_OUTPUT"
+
   check:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
     uses: ./.github/workflows/checks.yml
 
   build:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/page
         with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run lab
+          keep: 'true'
       - name: Stage only the standalone app
+        id: stage
         run: |
           mkdir _site
           cp dist/studio.html _site/index.html
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      # Under the name of the files it was made from, for the publication after the merge.
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: page-${{ steps.stage.outputs.tree }}
+          path: _site
+          retention-days: 14
+          overwrite: true
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
   page:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        part: [1/5, 2/5, 3/5, 4/5, 5/5]
+        # Tests that belong together often come in twos or fours: a prime number of parts spreads them evenly.
+        part: [1/11, 2/11, 3/11, 4/11, 5/11, 6/11, 7/11, 8/11, 9/11, 10/11, 11/11]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run lab
+      - uses: ./.github/actions/page
       - run: npx playwright install --with-deps chromium-headless-shell
       - run: npm run check:page
         env:
           TEST_PART: ${{ matrix.part }}
 
   engines:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.found != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run lab
+      - uses: ./.github/actions/page
       - run: npx playwright install --with-deps firefox webkit
       - run: npm run check:page -- engines
         env:
           BROWSERS: firefox webkit
 
   deploy:
-    needs: [check, page, engines, build]
-    if: github.ref == 'refs/heads/main'
+    needs: [checked, check, build, page, engines]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.checked.outputs.found == 'true' ||
+      (needs.check.result == 'success' && needs.build.result == 'success' && needs.page.result == 'success' &&
+      needs.engines.result == 'success')) }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
