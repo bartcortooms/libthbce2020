@@ -40,6 +40,8 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
+[`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades and equipment, as a `ShapedHouse` ready for `compileShape`.
+
 `HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, an upper floor with walls of its own, a garage and soil against the walls.
 
 ## What it can describe
@@ -53,6 +55,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Sides | Outside, or a party wall with a heated neighbour, over the whole side or a part of it |
 | Garage | One unheated garage against the ground floor, also in the hollow corner of an L. Rooms of the upper floor may stand on it |
 | Soil | Against walls of the ground floor, up to its ceiling |
+| Sunspace | One unheated glazed space (« véranda ») against one side of the ground floor |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level, with an overhang above or fins beside them |
 | Roof windows | In the slopes over heated rooms |
@@ -115,6 +118,72 @@ console.table(measureShape(dug.shape).earth)
 
 The part of a wall in the ground loses heat through the soil, and gets neither sun nor sky. The floor takes the formulas of a heated basement. Both use the slab and the soil that are declared for the ground floor ([AMB-102](choices-envelope.md)). What the garage covers of a wall is no wall in the ground. These are refused: soil above the ceiling of the ground floor, soil against a party wall, and an opening below the level of the soil. A roof under soil is not described.
 
+### An unheated sunspace against the house
+
+`shape.sunspace` is a glazed space without heating, a « véranda », against one side of the ground floor. The method calls it an « espace tampon solarisé » and gives it an hourly balance of its own: sun through its glass, heat to and from the house, outdoor air, blinds and openings (Annexe III §§5.3 and 5.4).
+
+```js
+const withSunspace = structuredClone(house)
+withSunspace.shape.sunspace = { sideId: 'garden', startM: 1.5, widthM: 5, depthM: 3, heightM: 2.5, roofPitchDegrees: 8 }
+withSunspace.envelope.sunspace = {
+  walls: { uValue: 2.4, solarFactor: 0.6, lightFactor: 0.65, withBlinds: { solarFactor: 0.2, lightFactor: 0.2 }, openShare: 0.3 },
+  roof: { uValue: 2.4, solarFactor: 0.5, lightFactor: 0.55, withBlinds: { solarFactor: 0.15, lightFactor: 0.15 }, openShare: 0.1 },
+  blinds: { place: 'OUTSIDE', windLimitMetersPerSecond: 15 }, stackHeightM: 1.5,
+  floor: { uValue: 0.5, source: 'Teaching value' }, source: 'Teaching values'
+}
+withSunspace.envelope.junctions.sunspaceEdge = bridge(0.1, 0.003)
+console.table(measureShape(withSunspace.shape).sunspace)
+
+const without = structuredClone(withSunspace)
+delete without.shape.sunspace
+delete without.envelope.sunspace
+const shut = structuredClone(withSunspace), { sunspace } = shut.envelope
+for (const part of [sunspace.walls, sunspace.roof]) { delete part.withBlinds; part.openShare = 0 }
+delete sunspace.blinds
+delete sunspace.stackHeightM
+for (const [name, input] of Object.entries({ without, withSunspace, shut })) {
+  const { bbio, dh, cep } = await simulate(compileShape(input, climate))
+  const { heatingNeeds, coolingNeeds, lightingNeeds } = bbio.detail.components
+  console.log(name, { bbio: bbio.value, heatingNeeds, coolingNeeds, lightingNeeds, dh: dh.value, cep: cep.value })
+}
+```
+
+The house above, at the teaching weather and with its trees 12 m in front of the garden side:
+
+| Sunspace | Bbio | Heating need | Cooling need | DH | Cep |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 69.7 | 15.8 | 13.7 | 2,948 | 78.9 |
+| With outside blinds and openings | 75.2 | 19.1 | 11.7 | 6,026 | 84.8 |
+| The same glass, without blinds or openings | 89.2 | 17.8 | 20.7 | 12,006 | 82.1 |
+
+DH counts the degree-hours of summer discomfort. Here it doubles with a sunspace that is shaded and open in summer, and is four times as high with one that is always shut. Neither saves heating in this house: the glass takes a part of the winter sun from the large window behind it, and that weighs more than the warmer air. Another house or another glass can turn that around.
+
+**Its place**, in `shape.sunspace`. All are inside dimensions. `startM` and `widthM` run along the side, as for an opening, and `depthM` away from the outer face of the wall. `heightM` is where its roof meets the wall, above the inside of the ground floor, and the roof slopes down from there with `roofPitchDegrees`, or is flat with 0. The floor of the sunspace is at the level of the ground floor. Its front, its two ends, its roof and its floor follow, and so do the wall and the windows behind it. A window is behind it when it lies wholly before it. Declare such a window like the others.
+
+**What it is made of**, in `envelope.sunspace`:
+
+| Field | What it is |
+| --- | --- |
+| `walls`, `roof` | The upright sides, and the roof. Each value is a mean over glass, frame and opaque panels |
+| `uValue` | W/(m²·K) |
+| `solarFactor`, `lightFactor` | The share of the sun and of the light that comes in, without blinds. The way to find them from the glazing (Annexe IV §3.2.16) is not calculated here |
+| `withBlinds` | The same two with the blinds down. Leave it out for a part without blinds |
+| `openShare` | The share of the area that can open, 0 to 1 |
+| `blinds` | `INSIDE` or `OUTSIDE`. Outside blinds stay up above a wind speed, `windLimitMetersPerSecond`. The method leaves that value open. The rules of 2012 had 15 m/s |
+| `stackHeightM` | The height over which warm air rises between the openings. Asked as soon as something opens |
+| `airflowM3PerH` | Outdoor air with everything shut. Without it, 1 m³/h for each m² of floor, the default of the method |
+| `floor` | Its U-value and source |
+
+`junctions.sunspaceEdge` is asked where an end or the roof meets the wall of the house away from a corner or the ceiling, as for a garage.
+
+These are refused with their path: a sunspace that reaches past its side, stands on a party wall, overlaps or touches the garage or a joined building, or touches a second side in the hollow corner of an L. So are a window only partly behind it, a venetian blind behind it, a roof higher than the ceiling and the floor above it, and an envelope that is mostly opaque. A **heated** sunspace is a room: draw it in the outline, with its glass as windows. A water heater that takes the air of the sunspace is refused too, as the method does (Annexe III §5.4, p. 124).
+
+What the method does here is worth knowing before reading the figures ([AMB-104 and AMB-105](choices-envelope.md)):
+
+- **A window behind the sunspace lets in no fresh air on summer nights.** The method counts only windows that give on the open air among those people open.
+- **Glass without blinds or openings gets very hot.** The method sets no upper limit. A space of clear glass can pass 100 °C at the teaching weather, which no real one does.
+- **The wall and the windows behind get two filters**: their own shade first, such as an overhang or trees, then the share that the sunspace lets through.
+
 ### An overhang above a window, and fins beside it
 
 A roof edge, a balcony or a canopy above a window is its `overhang`. Upright fins or a wall that stands out beside it are its `fins`.
@@ -176,9 +245,11 @@ No equation of the method is written here. The compact route first authors and c
 | Floor over a garage | Its interior area beyond the walls of the ground floor. The walls behind the garage and this floor share one coefficient b ([AMB-101](choices-envelope.md)) |
 | Wall in the ground, and the floor | Annexe IV Formulas 32 and 33, and 29 and 30, with the mean depth z of the underside of the slab ([AMB-102](choices-envelope.md)) |
 | Shade of a garage | 36 azimuthal sectors for each window, from its middle to the top of the garage (Annexe III §3.2.3.14) |
+| Sunspace | Its planes from its inside dimensions, its hourly temperature from Annexe III §§5.3 and 5.4. The wall behind it is measured as behind a garage, and that wall and its windows take the hourly reductions of the space ([AMB-104](choices-envelope.md)) |
+| Shade of a sunspace | For each of its four planes, 36 azimuthal sectors from its middle: the obstacle in front of the side, the house and what stands against it ([AMB-105](choices-envelope.md)) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 

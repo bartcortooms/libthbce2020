@@ -234,6 +234,19 @@ export function deriveResidentialBbioHygieneFlows(
   return { base, peak, weighted };
 }
 
+/**
+ * Sum of the Article 3 flows that the outlets of these wet rooms must be able to reach, with the kitchen boosted.
+ * No Article 4 total: that is a floor for the normal flow. The inventory must pass `deriveResidentialBbioHygieneFlows`.
+ * @source ✅ Arrêté du 24 mars 1982, Art. 3
+ */
+export function residentialOutletPeakFlow(rooms: ResidentialDwellingWetRoomInventory): number {
+  const { numberOfMainRooms, numberOfBathroomsWithWc, numberOfBathroomsWithoutWc, numberOfOtherWetRooms, numberOfSeparateWcs } = rooms;
+  const wcFlow = numberOfBathroomsWithWc + numberOfSeparateWcs === 1 ? UNIQUE_SEPARATE_WC_FLOW[numberOfMainRooms] : MULTIPLE_SEPARATE_WC_FLOW;
+  return RESIDENTIAL_FLOWS[numberOfMainRooms].Qpointe +
+    (numberOfBathroomsWithWc + numberOfBathroomsWithoutWc) * BATHROOM_OR_SHOWER_FLOW[numberOfMainRooms] +
+    numberOfOtherWetRooms * OTHER_WET_ROOM_FLOW + numberOfSeparateWcs * wcFlow;
+}
+
 // ---------------------------------------------------------------------------
 // Tertiary — Th-BCE 2020 Annexe III §6.2.3.1.3 (Cas du Bbio), Eqs 399-410
 // ---------------------------------------------------------------------------

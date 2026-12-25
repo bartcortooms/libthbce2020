@@ -1585,7 +1585,7 @@ export function requireVentilationAdmission(components: readonly { readonly comp
  * counts as installed cooling (REQ-090). Check product, room and group geometry (§8.32.1)
  * before either engine prepares the installation.
  */
-const CEILING_FAN_DECLARATION = { CEILING_FAN: 'one RESIDENTIAL_CEILING_FAN type', CEILING_FAN_ENSEMBLE: 'one DAY/NIGHT room/type ensemble' } as const;
+const CEILING_FAN_DECLARATION = { CEILING_FAN: 'one RESIDENTIAL_CEILING_FAN type', CEILING_FAN_ENSEMBLE: 'one ensemble of DAY and NIGHT fan types with their rooms' } as const;
 function defineCeilingFan<K extends InstalledCeilingFanComponent['kind']>(kind: K) {
   return defineComponent<Extract<InstalledCeilingFanComponent, { kind: K }>>()({
     services: ['CEILING_FANS'],
@@ -1669,32 +1669,33 @@ export function isPhotovoltaicComponent(component: InstallationComponent): compo
  * Every equipment component must admit the selected fan. ANY permits any supported single type
  * (§8.32.3.1). MANUAL_DAY requires one manual DAY fan. GAS_DAY also requires ceiling mounting
  * in one individual-house DAY room (including REQ-102/103 gas systems and REQ-096 radiators).
- * NONE excludes single fans. The ensemble flag covers the separate DAY/NIGHT room types (REQ-055).
+ * NONE excludes fans. An ensemble (REQ-055) stands wherever a single fan does: §8.32 nowhere
+ * ties the fans to the heating or the hot water of the house (AMB-106).
  */
 type SingleFanScope = 'ANY' | 'MANUAL_DAY' | 'GAS_DAY' | 'NONE';
-export const CEILING_FAN_ADMISSION: Readonly<Record<AdmissionRow, { readonly single: SingleFanScope; readonly ensemble: boolean }>> = {
-  DIRECT_JOULE_HEATING: { single: 'ANY', ensemble: true },
+export const CEILING_FAN_ADMISSION: Readonly<Record<AdmissionRow, SingleFanScope>> = {
+  DIRECT_JOULE_HEATING: 'ANY',
   // REQ-097 scope: an uncooled MI with fixed SF, instantaneous ECS and no fan.
-  PAIRED_JOULE_TOWEL_HEATING: { single: 'NONE', ensemble: false },
-  NATURAL_GAS_CONDENSING_RADIATOR_HEATING: { single: 'GAS_DAY', ensemble: false },
-  INSTANTANEOUS_JOULE_HOT_WATER: { single: 'ANY', ensemble: true },
-  DIRECT_JOULE_TANK_HOT_WATER: { single: 'ANY', ensemble: false },
-  THERMODYNAMIC_WATER_HEATER: { single: 'ANY', ensemble: false },
-  NATURAL_GAS_CONDENSING_COMBI_BOILER: { single: 'GAS_DAY', ensemble: false },
-  STANDALONE_GAS_WATER_HEATER: { single: 'GAS_DAY', ensemble: false },
-  SHARED_AIR_WATER_HEAT_PUMP: { single: 'MANUAL_DAY', ensemble: false },
-  REVERSIBLE_SHARED_AIR_WATER_HEAT_PUMP: { single: 'NONE', ensemble: false },
-  AIR_TO_AIR_HEAT_PUMP: { single: 'ANY', ensemble: false },
+  PAIRED_JOULE_TOWEL_HEATING: 'NONE',
+  NATURAL_GAS_CONDENSING_RADIATOR_HEATING: 'GAS_DAY',
+  INSTANTANEOUS_JOULE_HOT_WATER: 'ANY',
+  DIRECT_JOULE_TANK_HOT_WATER: 'ANY',
+  THERMODYNAMIC_WATER_HEATER: 'ANY',
+  NATURAL_GAS_CONDENSING_COMBI_BOILER: 'GAS_DAY',
+  STANDALONE_GAS_WATER_HEATER: 'GAS_DAY',
+  SHARED_AIR_WATER_HEAT_PUMP: 'MANUAL_DAY',
+  REVERSIBLE_SHARED_AIR_WATER_HEAT_PUMP: 'NONE',
+  AIR_TO_AIR_HEAT_PUMP: 'ANY',
   // AMB-056's bounded cooled-composition scope (an engine limit, not a text rule: §8.32.3.1 restricts fans only by Is_climatise):
-  // beside the reversible split that cools the group, the engines admit only the one manual DAY fan.
-  REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: { single: 'MANUAL_DAY', ensemble: false },
-  INDEPENDENT_AIR_TO_AIR_COOLER: { single: 'MANUAL_DAY', ensemble: false },
-  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR': { single: 'GAS_DAY', ensemble: false },
+  // beside the reversible split that cools the group, the engines admit manual fans only.
+  REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: 'MANUAL_DAY',
+  INDEPENDENT_AIR_TO_AIR_COOLER: 'MANUAL_DAY',
+  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR': 'GAS_DAY',
   // REQ-098: the underfloor configuration excludes fans.
-  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': { single: 'NONE', ensemble: false },
+  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': 'NONE',
   // REQ-107 and REQ-100 exclude installed fans. The pellet configuration admits photovoltaic production.
-  MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: { single: 'NONE', ensemble: false },
-  PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: { single: 'NONE', ensemble: false },
+  MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: 'NONE',
+  PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: 'NONE',
 };
 /** Why a single fan type is outside a scope (GAS_DAY ⊂ MANUAL_DAY ⊂ ANY), or undefined when it is inside. */
 function singleFanOutside(scope: SingleFanScope, fan: InstalledCeilingFanComponent['fan'], fanPath: string): string | undefined {
@@ -1720,8 +1721,7 @@ export function requireCeilingFanAdmission(components: readonly { readonly compo
   fan: InstalledCeilingFanComponent, fanPath: string): void {
   for (const { row, path } of equipmentRows(components)) {
     const admission = CEILING_FAN_ADMISSION[row];
-    const outside = fan.kind === 'CEILING_FAN_ENSEMBLE' ? admission.ensemble ? undefined : 'no DAY/NIGHT room/type ensemble'
-      : singleFanOutside(admission.single, fan.fan, fanPath);
+    const outside = fan.kind === 'CEILING_FAN_ENSEMBLE' && admission !== 'NONE' ? undefined : singleFanOutside(admission, fan.fan, fanPath);
     requireComposition(outside === undefined, 'UNSUPPORTED_COMPOSITION', [path, fanPath], `${row} admits ${outside} beside it.`);
   }
 }
