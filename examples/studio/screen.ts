@@ -47,13 +47,7 @@ const seriesRoom = () => (innerHeight >= 860 ? 61 : 29)
 const largerYear = () => (innerHeight >= high ? within(0, (innerHeight - high) * 0.62, 380) + 46 : 0)
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
 export const roomFor = (least: number, wanted: number) =>
-  phone()
-    ? wanted
-    : within(
-        least,
-        innerHeight - (innerHeight > 890 ? 474 : innerHeight >= 860 ? 424 : 376) - seriesRoom() - largerYear(),
-        wanted
-      )
+  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 422 : 376) - seriesRoom() - largerYear(), wanted)
 /** A picture can be higher for its width where the screen has the height for it. */
 export const ofWidth = (W: number, share: number) => W * share * (innerHeight >= high ? 1.3 : 1)
 /** What stands at the foot of the first screen of a computer: the year, with its key where the screen is high. */

@@ -33,7 +33,16 @@ export const typicalYear = (run: Run) =>
 export const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1)
 
 /** The words over a picture. */
-export const head = (title: Child, lead: string) => h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))))
+/** What is said in two parts has each over its own half of the picture. */
+export const head = (title: Child, lead: string | string[]) =>
+  h(
+    'header.stageHead',
+    h(
+      'div',
+      h('h2', title),
+      h('p', typeof lead === 'string' ? rich(lead) : lead.map(part => h('span.season', rich(part))))
+    )
+  )
 /** `short` is what a phone shows of it. */
 export type Segment = [text: string, pressed: boolean, act: () => void, short?: string]
 export const segment = (label: string, items: Segment[], cls = '') =>

@@ -3,6 +3,7 @@
 import { el, h } from './studio/dom.ts'
 import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
+import { dress, onLookChange } from './studio/look.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
 import { embed } from './studio/results.ts'
@@ -97,7 +98,8 @@ let width = el('image').clientWidth,
   height = innerHeight
 new ResizeObserver(() => {
   const now = el('image').clientWidth
-  if (now && now !== width) draw()
+  // In the next frame: a picture that is drawn while the browser measures changes what it measures, which it reports as an error.
+  if (now && now !== width) requestAnimationFrame(() => draw())
   width = now
 }).observe(el('image'))
 addEventListener('resize', () => {
@@ -106,11 +108,15 @@ addEventListener('resize', () => {
   height = innerHeight
 })
 onPhoneChange(draw)
+onLookChange(() => {
+  dress()
+  emit('language')
+})
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but what the houses offer opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll('#verdict .pop[open]').forEach(node => {
+  document.querySelectorAll('#verdict .pop[open], #image .pop[open]').forEach(node => {
     if ((phone() && !node.matches('.houseActs')) || node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
@@ -131,6 +137,7 @@ function start() {
   bindSheet()
   bindTerms()
   setLanguage(language())
+  dress()
   // A reload prefers what this tab held to the link it came from. Another link adds its house.
   readAddress()
   const link = restoreSession()

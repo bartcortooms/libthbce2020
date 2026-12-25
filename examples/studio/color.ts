@@ -1,12 +1,13 @@
-// Every colour of the Atelier, once. `build.js` writes them into the stylesheet as variables, so a chart and the
-// page around it cannot drift apart. They are matte, like chalk on a sheet in the shade: nothing is pure white, nothing
-// is pure black, and no surface is saturated, because the page is looked at for a long time. Only words are dark.
+// Every colour of the Atelier, once, in two looks: by day and in the evening. `build.js` writes them into the stylesheet as
+// variables, so a chart and the page around it cannot drift apart. They are matte, like chalk on a sheet in the shade: by
+// day nothing is pure white, in the evening nothing is pure black, and no surface is saturated, because the page is looked
+// at for a long time. A quantity keeps its hue from one look to the other.
 // The data hues were checked for colour-vision separation, and a hue never stands without its label.
 /** Red, green and blue, from 0 to 255. */
 export type Rgb = number[]
 const hex = (value: string): Rgb => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16))
 
-export const palette = {
+const day = {
   // Paper and ink
   ink: '#30374a',
   soft: '#4f5769',
@@ -26,21 +27,22 @@ export const palette = {
   tint: '#dfe3eb',
   track: '#d5d9e0',
   'track-fill': '#b8bfcc',
-  // Against a ceiling
+  // Words on a colour of the data, and what a shadow is made of
+  'on-fill': '#30374a',
+  cast: '#30374a',
+  // Against a ceiling: the bar of a figure, the verdict in words, and the hatching of what lies over the ceiling
+  level: '#6f8fa3',
+  hatch: '#b3bac6',
   good: '#3a6856',
   over: '#944040',
   // From one house to another: every figure is better when it is lower
   less: '#3a6858',
   more: '#73557a',
-  // The same four as a bar: a surface can be paler than a word
-  'good-fill': '#8fb5a1',
-  'over-fill': '#cf9190',
-  'less-fill': '#a6c6b7',
-  'more-fill': '#c5b7cc',
-  // Needs of the fabric. The two darker ones are for words in the colour of a band
+  // Needs of the fabric
+  heating: '#d49c8b',
+  // The same two as words
   'heating-word': '#8f4a39',
   'cooling-word': '#456292',
-  heating: '#d49c8b',
   cooling: '#93abce',
   sun: '#e3cc96',
   people: '#c3bbd0',
@@ -58,11 +60,11 @@ export const palette = {
   'flow-mass': '#d0d1de',
   'flow-loss': '#c1d2dc',
   'flow-loss-most': '#abc3d1',
-  // The air a picture stands in: that of its season, or of none in particular
+  // The air of a picture: that of winter, that of summer, and that of neither
   winter: '#e6ebf1',
   summer: '#f1ecdf',
   air: '#e8eaee',
-  // The sheet that all of it lies on
+  // The table the model stands on
   scene: '#f0f1f3',
   'scene-line': '#ced4dd',
   // Uses of energy, and where it comes from. Heating is the red of the needs; orange is kept for heat that is too much.
@@ -97,13 +99,85 @@ export const palette = {
   void: '#dfe2e8',
   reveal: '#d0d5de'
 }
-export type Colour = keyof typeof palette
-export const cssVariables = () =>
-  ':root{' +
-  Object.entries(palette)
-    .map(([name, value]) => '--' + name + ':' + value)
-    .join(';') +
-  '}'
+const night: typeof day = {
+  ink: '#dfe3ec',
+  soft: '#aab2c3',
+  faint: '#a7afc0',
+  paper: '#323b4d',
+  ground: '#161b26',
+  raised: '#252c39',
+  tab: '#161b26',
+  hair: '#333c4d',
+  rule: '#3f495c',
+  edge: '#4c566a',
+  mark: '#7d879c',
+  accent: '#a6b9e2',
+  'accent-dark': '#bccbea',
+  'accent-off': '#56617a',
+  tint: '#37435a',
+  track: '#171d28',
+  'track-fill': '#56617a',
+  'on-fill': '#171c27',
+  cast: '#06080d',
+  level: '#7d9db1',
+  hatch: '#566077',
+  good: '#8fc4aa',
+  over: '#e6a29b',
+  less: '#8fc4aa',
+  more: '#bdaacb',
+  heating: '#cf8d7a',
+  'heating-word': '#e3a896',
+  'cooling-word': '#a3bde6',
+  cooling: '#86a2cc',
+  sun: '#d3b878',
+  people: '#a79dbd',
+  felt: '#dd9a86',
+  'felt-dark': '#e8b3a2',
+  mass: '#a9a1c6',
+  'heating-pale': '#6d4f49',
+  'cooling-pale': '#384a66',
+  excess: '#d3a077',
+  'excess-pale': '#a5836a',
+  'flow-sun': '#53492e',
+  'flow-opaque': '#4d4735',
+  'flow-people': '#474157',
+  'flow-mass': '#4b4c64',
+  'flow-loss': '#2d4055',
+  'flow-loss-most': '#334a62',
+  winter: '#1c2432',
+  summer: '#2a2725',
+  air: '#20262f',
+  scene: '#1f252f',
+  'scene-line': '#3d4657',
+  'use-heating': '#cf8d7a',
+  'use-water': '#a994ba',
+  'use-light': '#d3b878',
+  'use-fans': '#84ad9b',
+  'use-cooling': '#86a2cc',
+  'made-heating': '#7d5a52',
+  'made-water': '#63566f',
+  'made-lost': '#465063',
+  'made-pipes': '#3d4657',
+  'from-air': '#5f7f97',
+  'from-air-pale': '#3a5064',
+  'from-grid': '#a9b4cd',
+  'from-sun': '#d3b878',
+  'from-gas': '#8d98ae',
+  'from-wood': '#b19a82',
+  opening: '#6f8ba3',
+  shell: '#2a3241',
+  'shell-edge': '#5b667c',
+  'arrow-cold': '#5f7f97',
+  'arrow-warm': '#a3705f',
+  card: '#8b93a5',
+  'card-plain': '#7e8698',
+  'card-deep': '#697184',
+  'card-shutter': '#5b6377',
+  pane: '#55708a',
+  shade: '#7f8aa3',
+  void: '#2b3342',
+  reveal: '#5b6377'
+}
 
 function ramp(stops: string[]) {
   const colours = stops.map(hex)
@@ -113,23 +187,59 @@ function ramp(stops: string[]) {
     return colours[i].map((value, k) => value + (colours[i + 1][k] - value) * (x - i))
   }
 }
-/** Magnitudes climb from the white page to a dark tone of one hue. */
-export const heat = ramp(['#f7f3ef', '#f0e2d9', '#e6cdbf', '#dbb3a1', '#cb9583', '#b07465', '#8b584e', '#643f3a'])
-export const cold = ramp(['#f3f6f9', '#e2e9f1', '#cad6e5', '#aebfd7', '#90a7c8', '#7089b0', '#556c92', '#3e5072'])
-const warmArm = ramp(['#eff1f4', '#ecd9d0', '#deb8a9', '#c48a79', '#8f5750'])
-const coolArm = ramp(['#eff1f4', '#d8e1ec', '#b6c7dc', '#88a2c5', '#566e98'])
+/** Magnitudes climb from what is nearly the page to the strongest tone of one hue: dark by day, bright in the evening. */
+const ramps = {
+  day: {
+    heat: ramp(['#f3eee8', '#eddfd5', '#e4cbbd', '#dbb3a1', '#cb9583', '#b07465', '#8b584e', '#643f3a']),
+    cold: ramp(['#eef1f5', '#dfe6ef', '#cad6e5', '#aebfd7', '#90a7c8', '#7089b0', '#556c92', '#3e5072']),
+    warmArm: ramp(['#e9ebee', '#ead6cd', '#deb8a9', '#c48a79', '#8f5750']),
+    coolArm: ramp(['#e9ebee', '#d5dfea', '#b6c7dc', '#88a2c5', '#566e98']),
+    blank: hex('#e9ebee'),
+    uncounted: hex('#dadde3')
+  },
+  night: {
+    heat: ramp(['#333240', '#4a3b43', '#664846', '#87584d', '#a96f5e', '#c98a74', '#e2aa90', '#f3cfb4']),
+    cold: ramp(['#2b3445', '#33435c', '#3f5577', '#506c94', '#6885b0', '#86a2cc', '#a8c0e2', '#cbdcf3']),
+    warmArm: ramp(['#343c4b', '#594843', '#865b50', '#b87c69', '#e0a48e']),
+    coolArm: ramp(['#343c4b', '#3a4c66', '#4c6890', '#6f90bf', '#a3bfe6']),
+    blank: hex('#272e3b'),
+    uncounted: hex('#1e242e')
+  }
+}
+export type Look = keyof typeof ramps
+let shown = ramps.day
+/** The colours of the look on screen. They change where they stand, so a drawing asks for them when it is made. */
+export const palette = { ...day }
+export type Colour = keyof typeof palette
+export function wear(look: Look) {
+  Object.assign(palette, look === 'night' ? night : day)
+  shown = ramps[look]
+}
+const variables = (colours: typeof day) =>
+  Object.entries(colours)
+    .map(([name, value]) => '--' + name + ':' + value)
+    .join(';')
+/** Paper is white at any hour: a printed page has the colours of the day. */
+export const cssVariables = () =>
+  `:root{color-scheme:light;${variables(day)}}` +
+  `@media not print{:root[data-look="night"]{color-scheme:dark;${variables(night)}}}`
+
+export const heat = (t: number) => shown.heat(t)
+export const cold = (t: number) => shown.cold(t)
 /** Signed quantities: t in [-1, 1], zero recedes into the page. */
-export const diverging = (t: number) => (t >= 0 ? warmArm(t) : coolArm(-t))
+export const diverging = (t: number) => (t >= 0 ? shown.warmArm(t) : shown.coolArm(-t))
 /** Temperature on one continuous scale, cold blue through neutral to hot. */
 export const temperature = (celsius: number, low = -5, high = 35) => diverging((2 * (celsius - low)) / (high - low) - 1)
 /** From the blank cell to one colour of the palette. */
-export const towards = (name: Colour) => {
-  const end = hex(palette[name])
-  return (t: number): Rgb => blank.map((value, i) => value + (end[i] - value) * Math.min(1, Math.max(0, t)))
-}
+export const towards =
+  (name: Colour) =>
+  (t: number): Rgb => {
+    const end = hex(palette[name])
+    return shown.blank.map((value, i) => value + (end[i] - value) * Math.min(1, Math.max(0, t)))
+  }
 /** Cells of the year in which nothing happens, and cells that cannot count. */
-export const blank = hex('#e9ebee'),
-  uncounted = hex('#dadde3')
+export const blank = () => shown.blank
+export const uncounted = () => shown.uncounted
 
 export const css = ([r, g, b]: Rgb) => 'rgb(' + Math.round(r) + ' ' + Math.round(g) + ' ' + Math.round(b) + ')'
 const luminance = (rgb: Rgb) =>
@@ -139,9 +249,12 @@ const luminance = (rgb: Rgb) =>
       return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
     })
     .reduce((acc, value, i) => acc + value * [0.2126, 0.7152, 0.0722][i], 0)
-/** Dark or light ink, whichever has the higher contrast on a ramp colour. */
+/** Ink or paper, whichever has the higher contrast on a ramp colour. */
 export const inkOn = (rgb: Rgb) => {
   const on = luminance(rgb),
-    dark = luminance(hex(palette.ink))
-  return (on + 0.05) / (dark + 0.05) > 1.05 / (on + 0.05) ? palette.ink : palette.paper
+    against = (colour: string) => {
+      const other = luminance(hex(colour))
+      return (Math.max(on, other) + 0.05) / (Math.min(on, other) + 0.05)
+    }
+  return against(palette.ink) > against(palette.paper) ? palette.ink : palette.paper
 }

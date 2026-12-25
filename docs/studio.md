@@ -8,7 +8,7 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-On a computer the page has two parts. A column on the left holds the house: what it achieves, its three figures, and under them its settings or the calculation. The rest of the screen is one large picture, with the year under it. The figure on screen has the colour of the picture that it opens. On a phone each moment has its own screen. To read: the verdict, the three figures with their ceilings, the picture and its sum. To choose what to change: the figures and the list of settings. To try: the figures, the picture, the choices of that setting in one row, and what the choice did and why. What is said of a picture is folded under its sum in **Lire cette image · How to read this picture**, the calculation opens from the link beside the sum, and the glossary, the files and the origin are behind **Menu**. Nothing that a computer says is missing there.
+On a computer the page has two parts. A column on the left holds the house: what it achieves, its three figures, what was changed, and its settings. The rest of the screen is one large picture, with the year under it. The figure on screen has the colour of the picture that it opens. On a phone each moment has its own screen. To read: the verdict, the three figures with their ceilings, the picture and its sum. To choose what to change: the figures and the list of settings. To try: the figures, the picture, the choices of that setting in one row, and what the choice did and why. What is said of a picture is folded under its sum in **Lire cette image · How to read this picture**, the calculation opens from the link beside the sum, and the glossary, the files and the origin are behind **Menu**. Nothing that a computer says is missing there.
 
 The house of the opening is there at once: its year is calculated when the page is built, with the code and weather of the page itself, and written into it. Every other house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
 
@@ -21,7 +21,7 @@ Each figure is a calculation of its own, so the wait shows in the tabs: a thin l
 | Picture | The chosen figure over the year, a season, a month, three days, one hour or any days you choose. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. On a computer it stands in one place at the foot of the screen, whatever the picture over it takes. The buttons under it lay other hourly series over the same year. |
 | The picture or its calculation | **L’image · Picture** and **Le calcul · Calculation**, over the picture, show the figure in two ways, for the same house and the same moment. See [below](#the-calculation-behind-the-picture). |
-| Beside the picture | **Essayer un changement · Try a change** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed and the answer to the change you are trying. It stays there beside the calculation. See [below](#try-a-change). On a computer it is always there. On a phone it opens from the foot of the screen and takes the room under the figures. |
+| Beside the picture | **Essayer un changement · Try a change** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed over it. What a change did is said over the picture. It stays there beside the calculation. See [below](#try-a-change). On a computer it is always there. On a phone it opens from the foot of the screen and takes the room under the figures. |
 
 On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720 and at 1024 × 768. So do the other series of the year, under it. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. On a high screen the picture, the charts of some days and the hours of the year grow into the room there is.
 
@@ -29,9 +29,17 @@ On a computer the picture, its sum and the whole year fit on the first screen, f
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. A house you describe has **Précision de l’estimation · How close the estimate is** in its place: how far such figures were from real studies, with a link to how that was found. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, and every picture comes before its explanation. The year waits there behind one line, **L’année entière · The whole year**, and opens when a part of it is asked for. The shortcuts to the peaks are under it. The line under the sum gives the smallest headroom as a share, and the amounts open from it. For a house you describe, how close the estimate is opens from the headline. The tabs give the ceiling in two words. The word **non officiel · unofficial** by the name leads to the origin and limits of the tool, on every screen. While you choose a setting there, the house stays in sight above the choices.
 
-Text has six sizes and two weights, set at the top of `studio.css`; only the words inside the pictures have their own. What is chosen is a light sheet that lies on a darker tray: the house, the figure, the view, the width of the year. A filled button is what comes next.
+The controls follow [Radix Themes](https://www.radix-ui.com/themes) (MIT licence, in the page with the others): its scales of space, corners and shadows, and the way it draws a control. Its React components are not used. Colours, typeface and pictures are our own. All of it is set in the first part of `studio.css`, where each kind of control has one look:
 
-The colours are matte and the ground is a little dimmed, because the page is looked at for a long time: no surface is pure white or saturated, and only words are dark. Each picture stands in air of its own: that of winter, that of summer, or a neutral one. Every colour of a word has a contrast of at least 4.5 on every ground.
+- **Strong colour belongs to the pictures**, to a gain, and to what is over its ceiling. One petrol blue marks what can be pressed.
+- **What is chosen from a few** lies as a light sheet in a darker groove. In a list it has a tint and a filled ring.
+- **What lies over a ceiling is hatched**, as the ground in the section of a building. A bar that enters it is too long.
+- **A picture stands in air of its own**, from edge to edge and up to the top of the screen: pale blue for the winter, pale sand for the summer, neutral for the rest. In the picture of Bbio the two meet in the middle, and what is said of a season stands over it. The chosen figure on the left has the same air. What adds up and the year lie under the picture, on the ground.
+- **Two looks, day and evening.** The page follows the computer until one is chosen, with the half-dark disc at the top or in the menu of a phone. Both are matte: by day nothing is pure white, in the evening nothing is pure black. A quantity keeps its hue. A magnitude goes away from the page, so the most is dark by day and bright in the evening: the windows that lose the most heat then light up. A printed page has the colours of the day.
+- **Every word can be read**: at least 4.5 to 1 on each ground in both looks, which a test holds.
+- Text has seven sizes and three weights. Only the words inside the pictures have their own.
+
+A filled button is what comes next.
 
 Every picture is drawn at the width of its column. Its words keep one size, one for the wide drawing and one for the upright drawing of a phone, and the house, the bands and the charts take the rest.
 
@@ -319,12 +327,14 @@ It was tried on files that the program saved: the nine [demos in its source](htt
 
 ### Try a change
 
-Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice is tried at once, and the answer stands under the settings, so the picture keeps its place. On a phone the choices stand in one row under the picture, each with the figure on screen, and the answer comes right under them: another choice can be tried without losing sight of either. **Les trois chiffres · All three figures** spreads the row into the full list. The answer gives:
+Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice counts at once. On a computer the answer takes the place of the words over the picture, so all choices stay in sight and the picture keeps its place. The words come back with the list. On a phone the choices stand in one row under the picture, each with the figure on screen, and the answer comes right under them: another choice can be tried without losing sight of either. **Les trois chiffres · All three figures** spreads the row into the full list. The answer gives:
 
-1. the figure before and after
+1. how much the figure moved. The figures before and after stand over it, and on a phone in the answer itself
 2. the cause, in two or three sentences written from the two calculated years
-3. the steps from one to the other: each part of the figure that moved. For DH these are the ten hottest days, their nights and the rest of the year
-4. **Garder · Keep** and **Annuler · Cancel**, and where it helps a link to the view that shows the cause
+3. behind **D’où vient l’écart · What the change is made of**, the steps from one to the other: each part of the figure that moved. For DH these are the ten hottest days, their nights and the rest of the year
+4. where it helps, a link to the view that shows the cause
+
+On a computer nothing asks whether to keep a change. Each stands in the list over the settings, with a cross that takes it back, and **Revenir au départ · Back to the start** undoes them all. An open setting is measured from the house just before it, so that the cause is that of this change alone; back in the list, the figures and the picture compare with the starting house. On a phone, and while you describe your house, **Garder · Keep** and **Annuler · Cancel** stand under the answer.
 
 Another choice of the same setting takes the place of the first, and both are compared with the same house. A change of another setting keeps the one before. The answer follows the tab: the same change has another cause on another figure. When a figure does not move, the answer says why and where the effect is.
 

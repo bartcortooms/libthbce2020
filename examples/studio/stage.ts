@@ -5,7 +5,7 @@ import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
-import { beforeNote } from './before-after.ts'
+import { beforeAfter, beforeNote } from './before-after.ts'
 import { changeOver } from './changed.ts'
 import { caveats } from './changes.ts'
 import { drawnEnd } from './ends.ts'
@@ -26,6 +26,7 @@ import { fold } from './controls.ts'
 import { detailsUnder } from './head.ts'
 import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
+import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
 import { viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
@@ -144,7 +145,8 @@ function showCalculation(root: HTMLElement) {
     notes = [...(head?.querySelectorAll('.ours') ?? [])],
     sum = root.querySelector('.sum') ?? root.querySelector('.adds')
   renderNumbers()
-  for (const node of root.children) (node as HTMLElement).hidden = !node.matches('.stageTop, .changeOver, .studyLead')
+  for (const node of root.children)
+    (node as HTMLElement).hidden = !node.matches('.stageTop, .trial, .changeOver, .studyLead')
   const title = h('h2', L('Le calcul du ', 'How ') + names()[fig].short + L('', ' is calculated')),
     how = h('p')
   root.append(...([h('header.stageHead.ofCalc', h('div', title, how, notes)), sum, accounts].filter(Boolean) as Node[]))
@@ -172,6 +174,7 @@ function drawStage() {
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.near = String(state.near)
   document.body.dataset.near = String(state.near)
+  document.body.dataset.fig = state.fig
   document.body.dataset.view = state.view
   root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)
@@ -217,7 +220,7 @@ function drawStage() {
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, changeOver(), absent(run))
+    fill(root, ...drawn(changedHere()), ...drawn(answerOver()), changeOver(), absent(run))
     return renderYear(run)
   }
   if (state.near && state.hour === undefined) state.hour = jumps(run)[0][1]
@@ -241,6 +244,9 @@ function drawStage() {
   if (state.view === 'calc') showCalculation(root)
   else if (phone()) wordsAway(root)
 }
+/** What is written with Preact as nodes of the picture, or what stands in its place when there is nothing. */
+const drawn = (node: ReturnType<typeof answerOver>, otherwise?: Node): Node[] =>
+  node ? made(node) : otherwise ? [otherwise] : []
 /** All that the page says and shows of a figure, from the switch down to what stands under the picture. */
 function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) {
   const [first] = parts as Element[]
@@ -256,13 +262,21 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
   first
     .querySelector('div')
     ?.append(...[movedNote(), beforeNote()].flatMap(note => (note === null ? [] : isValid(note) ? made(note) : [note])))
+  const answer = answerOver()
+  // The answer takes the place of the words over the picture: they come back with the list of settings.
+  if (answer) for (const node of first.querySelectorAll('h2, p:not(.ours)')) node.remove()
   // What a difference also includes is said under the picture it is read in.
   const under = [
     ...(other ? caveats(other, run) : []),
     drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
   ].filter(Boolean)
   return [
-    h('div.stageTop', judgesHere(), viewSwitch()),
+    h(
+      'div.stageTop',
+      ...drawn(changedHere(), judgesHere()),
+      h('div.stageSwitches', ...drawn(phone() || state.describing ? null : beforeAfter()), viewSwitch())
+    ),
+    ...drawn(answer),
     changeOver(),
     studyLead(),
     parts,

@@ -6,6 +6,7 @@ import { gradient } from './band.ts'
 import { allowanceFrom, figuresOf } from './figures.ts'
 import { lossNames, monthsIn, partOf, tally } from './budget.ts'
 import { heat } from './color.ts'
+import { look } from './look.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
@@ -72,13 +73,24 @@ function seasonsTitle(run: NeedRun) {
     amount = (value: number, need: 'hot' | 'cold', unit: string) => h('b', { class: need }, n(value, 0) + unit),
     // The unit is said once, with the first amount: the title holds on one line beside the accounts.
     unit = hot >= 1 ? '' : ' kWh'
+  // Each season has its own words, which stand over its picture.
   return [
-    ...(hot >= 1
-      ? [L('L’hiver, il manque ', 'In winter '), amount(hot, 'hot', ' kWh'), L('. ', ' are missing. ')]
-      : [L('L’hiver, il ne manque rien. ', 'In winter nothing is missing. ')]),
-    ...(cool >= 1
-      ? [L('L’été, il y en a ', 'In summer '), amount(cool, 'cold', unit + L(' de trop', '')), L('.', ' are too many.')]
-      : [L('L’été, il n’y a rien de trop.', 'In summer nothing is too much.')])
+    h(
+      'span.season',
+      hot >= 1
+        ? [L('L’hiver, il manque ', 'In winter '), amount(hot, 'hot', ' kWh'), L('. ', ' are missing. ')]
+        : [L('L’hiver, il ne manque rien. ', 'In winter nothing is missing. ')]
+    ),
+    h(
+      'span.season',
+      cool >= 1
+        ? [
+            L('L’été, il y en a ', 'In summer '),
+            amount(cool, 'cold', unit + L(' de trop', '')),
+            L('.', ' are too many.')
+          ]
+        : [L('L’été, il n’y a rien de trop.', 'In summer nothing is too much.')]
+    )
   ]
 }
 /** The whole year in a sentence, with the months that stand in neither picture. */
@@ -91,24 +103,24 @@ function seasonsLead(run: NeedRun) {
     some = ({ hot, cool }: { hot: number; cool: number }) =>
       [hot >= 0.5 && kwh(hot) + heating, cool >= 0.5 && kwh(cool) + cooling].filter(Boolean).join(L(' et ', ' and ')),
     name = upper(monthNames()[months[0]])
-  return (
+  return [
     inTypical(run) +
-    L(', à la même échelle. ', ', on the same scale. ') +
-    (some(rest)
-      ? L(`${name}, entre les deux, ajoute ${some(rest)}. `, `${name}, between the two, adds ${some(rest)}. `)
-      : L(`${name}, entre les deux, n’ajoute rien. `, `${name}, between the two, adds nothing. `)) +
+      L(', à la même échelle. ', ', on the same scale. ') +
+      (some(rest)
+        ? L(`${name}, entre les deux, ajoute ${some(rest)}. `, `${name}, between the two, adds ${some(rest)}. `)
+        : L(`${name}, entre les deux, n’ajoute rien. `, `${name}, between the two, adds nothing. `)),
     L(
       `Le Bbio compte tout ce [[need|besoin]] : **${some(all) || 'aucun'}**`,
       `Bbio counts all of this [[need|need]]: **${some(all) || 'none'}**`
     ) +
-    (all.tooWarm
-      ? L(
-          `, mais pas ${tooWarmHours(all.tooWarm)} hors saison de refroidissement`,
-          `, but not ${tooWarmHours(all.tooWarm)} too hot outside the cooling season`
-        )
-      : '') +
-    '.'
-  )
+      (all.tooWarm
+        ? L(
+            `, mais pas ${tooWarmHours(all.tooWarm)} hors saison de refroidissement`,
+            `, but not ${tooWarmHours(all.tooWarm)} too hot outside the cooling season`
+          )
+        : '') +
+      '.'
+  ]
 }
 
 /** Which loss is the largest, beside what the colour of the house says: a dark part can be a small one. */
@@ -167,7 +179,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     plain = !massing(run.house),
     // One season has the room of both, under a line with its name.
     tall = phone() ? Math.round(within(300, size * 0.78, 420)) : H - 30,
-    key = [whole, narrow, plain, W, H, L('fr', 'en')].join()
+    key = [whole, narrow, plain, W, H, L('fr', 'en'), look()].join()
   if (kept?.key !== key)
     kept = {
       key,
