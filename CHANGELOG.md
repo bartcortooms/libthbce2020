@@ -8,7 +8,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **The cooling season can start earlier**, because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
 
-- **A sunspace in a full declaration** can pass 100 °C. The calculation stopped there with an error, but the method sets no limit. Results that existed do not change. ([#185](https://github.com/bartcortooms/libthbce2020/issues/185))
+- **A sunspace in a full declaration** can pass 100 °C. The calculation stopped there with an error, but the method sets no limit. Results that existed do not change. (AMB-104, [#185](https://github.com/bartcortooms/libthbce2020/issues/185))
 
 Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
 
@@ -17,6 +17,7 @@ Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-coolin
 Added:
 
 - A window of a shape takes an `overhang` above it and `fins` beside it. Its type gives `underOverhang` for the first. Declarations without them keep their results. ([how to declare them](docs/any-shape.md#an-overhang-above-a-window-and-fins-beside-it), AMB-103, part of [#183](https://github.com/bartcortooms/libthbce2020/issues/183))
+- A shape takes an unheated `sunspace` against one side of the ground floor, with its glass, blinds and openings in `envelope.sunspace`. The walls and windows behind it follow from its place. A full declaration with a `solarizedBuffers` that has a wall behind it now gives Cep too. Declarations without one keep their results. ([how to declare it](docs/any-shape.md#an-unheated-sunspace-against-the-house), AMB-104 and AMB-105, part of [#185](https://github.com/bartcortooms/libthbce2020/issues/185))
 - `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
 
 Changed:

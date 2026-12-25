@@ -13,6 +13,7 @@ import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
+import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
@@ -141,6 +142,7 @@ export interface HouseShape {
   /** Only with an upper floor that has its own outline. */
   lowerRoof?: ShapeLowerRoof
   garage?: ShapeGarage
+  sunspace?: ShapeSunspace
   source: string
 }
 
@@ -182,6 +184,8 @@ export interface ShapeEnvelope {
   lowerAttic?: ShapeEnvelope['attic']
   /** Whether the outer walls and the roof of the garage are insulated, and its air loss Uv,ue (3 for a garage in Table 6 of Annexe IV §1.5.2). */
   garage?: { aueInsulation: 'INSULATED' | 'NON_INSULATED', uvUe: number, source: string }
+  /** The glass, blinds and openings of the sunspace, and its floor. */
+  sunspace?: ShapeSunspaceEnvelope
   slab: Envelope['slab']
   windowTypes: Record<string, ShapeWindowType>
   junctions: {
@@ -197,6 +201,8 @@ export interface ShapeEnvelope {
     roofStep?: ShapeJunction
     /** The walls and the roof of the garage where they meet the wall of the house. */
     garageEdge?: ShapeJunction
+    /** The ends and the roof of the sunspace where they meet the wall of the house. */
+    sunspaceEdge?: ShapeJunction
     /**
      * AMB-084. The same places along a party wall: the part of this house, half of a wall that two houses share alike.
      * Without them those lengths keep the junction of an outdoor wall.
@@ -268,6 +274,8 @@ export interface ShapeSurfaces {
   }
   /** Only with a garage: the wall of the house behind it, and the edges of the garage on that wall. */
   garage?: { wallM2: number, edgeM: number }
+  /** Only with a sunspace. */
+  sunspace?: SunspaceSurfaces
 }
 
 export const isShaped = (input: unknown): input is ShapedHouse =>
@@ -431,7 +439,7 @@ function checkRoof(shape: HouseShape) {
 }
 
 function checkShape(shape: HouseShape) {
-  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'garage', 'source'], 'shape')
+  requireKeys(shape, ['outline', 'rotationClockwiseDegrees', 'wallThicknessM', 'sides', 'levels', 'intermediateFloorM', 'roof', 'lowerRoof', 'garage', 'sunspace', 'source'], 'shape')
   if (typeof shape.source !== 'string' || !shape.source.trim()) invalid('shape.source', 'Say where the dimensions come from.')
   checkSides(shape, 'shape')
   if (!Array.isArray(shape.levels) || ![1, 2].includes(shape.levels.length)) refuse('shape.levels', 'One or two heated levels are calculated.')
@@ -759,7 +767,7 @@ function measure(shape: HouseShape): Dimensions {
   const step = upperPlan && stepOf(shape, ground, topPlan), behindAttic = step ? step.behind : []
   if (step) Object.assign(surfaces, stepped(shape, surfaces, step, ground, topPlan))
   const { behind: behindGarage, measured } = garageOf(shape, ground)
-  Object.assign(surfaces, measured)
+  Object.assign(surfaces, measured, sunspaceOf(shape, levelPlan(shape, 0, ground), besideHouse(shape)))
   checkHabitable(shape, footprintM2, topM2 - surfaces.lowFloorM2)
   return { surfaces, widthM, depthM, faces, bays, behindAttic, behindGarage, hosted: gable ? { eavesM: top.heightM, ridgeM: top.heightM + rise } : undefined }
 }
@@ -886,6 +894,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
         ...bridge(() => need(junctions.lowerWallRoof, 'junctions.lowerWallRoof'), edges.lowerWallRoof),
         ...bridge(() => need(junctions.roofStep, 'junctions.roofStep'), step?.roofStepM ?? 0),
         ...bridge(() => need(junctions.garageEdge, 'junctions.garageEdge'), surfaces.garage?.edgeM ?? 0),
+        ...bridge(() => need(junctions.sunspaceEdge, 'junctions.sunspaceEdge'), surfaces.sunspace?.edgeM ?? 0),
         ...bridge(() => junctions.partyWallFloor!, edges.party.wallFloor),
         ...bridge(() => junctions.partyWallRoof!, edges.party.wallRoof + edges.party.lowerWallRoof),
         ...bridge(() => junctions.partyWallCorner!, edges.party.corners),
@@ -1149,6 +1158,7 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if ('geometry' in house || 'house' in house) invalid('shape', 'Choose one description of the house: a shape, a geometry or a drawing.')
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
+  checkSunspaceEnvelope(house, dimensions.surfaces.sunspace)
   const target = declaration(compile(hostOf(house, dimensions), climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
@@ -1158,6 +1168,7 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   placeStep(target, house, dimensions, route)
   placeGarage(target, house, dimensions, route)
   if (house.shape.roof.kind === 'HEATED_GABLE') placeSlopes(target, house.shape, dimensions)
+  placeSunspace(target, house, dimensions.surfaces.sunspace, besideHouse(house.shape))
   return target
 }
 
