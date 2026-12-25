@@ -1,6 +1,8 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
 import { el } from './dom.ts'
-import { h, show } from './live.ts'
+import { h, part, show } from './live.ts'
+import { Adding } from './so-far.ts'
+import type { SoFar } from './so-far.ts'
 import { cross, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
@@ -370,6 +372,10 @@ function details(before: Run | undefined, run: Run | undefined) {
   )
 }
 
+const headline = () => {
+  const words = title(current())
+  return part(Adding, { draw: sum => h('h1#headline', { tabindex: -1 }, sum?.dates ?? words) })
+}
 export function renderVerdict() {
   show(
     el('verdict'),
@@ -388,7 +394,7 @@ export function renderVerdict() {
       'div.verdictLine',
       // A phone begins with what the page has to say.
       phone() ? null : houseMenu(),
-      h('h1#headline', { tabindex: -1 }, title(current())),
+      headline(),
       phone() ? houseMenu() : null,
       h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
       details(state.busy ? undefined : reference(), shown())
@@ -410,7 +416,7 @@ const ranked = (key: Figure, ends: Figures[]) => {
     )
     .toSorted((a, b) => a.value - b.value)
 }
-function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand: Stand | undefined) {
+function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand: Stand | undefined, share = 1) {
   const [low, high = low] = ranked(key, ends),
     { key: by, value, limit } = low,
     was = before?.values[by],
@@ -427,7 +433,7 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
   return h(
     'span.gauge',
     { 'aria-hidden': 'true' },
-    h('i', { class: tone(low), style: { width: at(value) } }),
+    h('i', { class: tone(low), style: { width: at(value * share) } }),
     high.value > value
       ? h('i.upTo', { class: tone(high), style: { left: at(value), width: at(high.value - value) } })
       : null,
@@ -552,29 +558,31 @@ export function renderTabs() {
       const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
-      return tab(
-        key,
-        label,
-        h(
-          'span.tabValue',
-          // With a study on screen each figure says whose it is.
-          study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null,
-          // The figure before stands first: a difference written after a figure was read as a part of it.
-          moved
-            ? h(
-                'em',
-                { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
-                h('span.unseen', L('avant ', 'before ')),
-                fixed(was, digits[key]),
-                h('span', { 'aria-hidden': 'true' }, ' → '),
-                h('span.unseen', L(', maintenant ', ', now '))
-              )
-            : null,
-          h('b#value-' + key, ends.length > 1 ? between(ends, named) : fixed(value, digits[key]))
-        ),
-        gauge(key, whole, before, stand),
-        standing(key, whole, stand)
-      )
+      const face = (sum: SoFar | undefined) =>
+        tab(
+          key,
+          label,
+          h(
+            'span.tabValue',
+            // With a study on screen each figure says whose it is.
+            study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null,
+            // The figure before stands first: a difference written after a figure was read as a part of it.
+            moved
+              ? h(
+                  'em',
+                  { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
+                  h('span.unseen', L('avant ', 'before ')),
+                  fixed(was, digits[key]),
+                  h('span', { 'aria-hidden': 'true' }, ' → '),
+                  h('span.unseen', L(', maintenant ', ', now '))
+                )
+              : null,
+            h('b#value-' + key, sum?.value ?? (ends.length > 1 ? between(ends, named) : fixed(value, digits[key])))
+          ),
+          gauge(key, whole, before, stand, sum?.share),
+          sum ? h('span.standing', sum.until) : standing(key, whole, stand)
+        )
+      return part(Adding, { key, fig: key, draw: face })
     })
   )
 }
