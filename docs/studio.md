@@ -21,7 +21,7 @@ Each figure is a calculation of its own, so the wait shows in the tabs: a thin l
 | Picture | The chosen figure over the year, a season, a month, three days, one hour or any days you choose. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. On a computer it stands in one place at the foot of the screen, whatever the picture over it takes. The buttons under it lay other hourly series over the same year. |
 | The picture or its calculation | **L’image · Picture** and **Le calcul · Calculation**, over the picture, show the figure in two ways, for the same house and the same moment. See [below](#the-calculation-behind-the-picture). |
-| Beside the picture | **Essayer un changement · Try a change** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed over it. What a change did is said over the picture. It stays there beside the calculation. See [below](#try-a-change). On a computer it is always there. On a phone it opens from the foot of the screen and takes the room under the figures. |
+| Beside the picture | **Essayer un changement · Try a change** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed over it. What a change did is said under the choice itself, and how much over the picture. Both stay beside the calculation. See [below](#try-a-change). On a computer it is always there. On a phone it opens from the foot of the screen and takes the room under the figures. |
 
 On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720 and at 1024 × 768. So do the other series of the year, under it. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. On a high screen the picture, the charts of some days and the hours of the year grow into the room there is.
 
@@ -328,11 +328,11 @@ It was tried on files that the program saved: the nine [demos in its source](htt
 
 ### Try a change
 
-Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice counts at once. On a computer the answer takes the place of the words over the picture, so all choices stay in sight and the picture keeps its place. The words come back with the list. On a phone the choices stand in one row under the picture, each with the figure on screen, and the answer comes right under them: another choice can be tried without losing sight of either. **Les trois chiffres · All three figures** spreads the row into the full list. The answer gives:
+Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice counts at once. On a computer the reason opens right under the choice that was made, beside its figures, and the line over the picture says how much the figure moved. The picture keeps its place. Back in the list, the reason stands over the picture. On a phone the choices stand in one row under the picture, each with the figure on screen, and the answer comes right under them: another choice can be tried without losing sight of either. **Les trois chiffres · All three figures** spreads the row into the full list. The answer gives:
 
 1. how much the figure moved. The figures before and after stand over it, and on a phone in the answer itself
-2. the cause, in two or three sentences written from the two calculated years
-3. behind **D’où vient l’écart · What the change is made of**, the steps from one to the other: each part of the figure that moved. For DH these are the ten hottest days, their nights and the rest of the year
+2. the reason, in one or two sentences that begin with the change, and under it the quantities that moved, in the order in which one moves the next (`examples/studio/why.ts`)
+3. behind **D’où vient l’écart · What the change is made of**, the cause with its amounts, written from the two calculated years, and the steps from one to the other: each part of the figure that moved. For DH these are the ten hottest days, their nights and the rest of the year
 4. where it helps, a link to the view that shows the cause
 
 On a computer nothing asks whether to keep a change. Each stands in the list over the settings, with a cross that takes it back, and **Revenir au départ · Back to the start** undoes them all. An open setting is measured from the house just before it, so that the cause is that of this change alone; back in the list, the figures and the picture compare with the starting house. On a phone, and while you describe your house, **Garder · Keep** and **Annuler · Cancel** stand under the answer.
@@ -341,17 +341,19 @@ Another choice of the same setting takes the place of the first, and both are co
 
 “Hardly changes” means at most 2 % of the starting figure.
 
-**A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought.
+**A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought. A measure that points the other way than the figure is left out, or is set against the one that weighed more.
 
 | Setting | Figure | What the answer teaches |
 | --- | --- | --- |
 | Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the example house and falls in a very heavy one |
+| | Cep | Bbio counts a need for cooling that a house without air conditioning does not buy, so Bbio and Cep can go opposite ways |
 | Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
 | Glazing, airtightness | Bbio | Losses through windows or with the air |
 | Rotation | Bbio | The same windows get another sun |
 | Ventilation | Bbio | Bbio judges the fabric with conventional ventilation and does not move |
-| | Cep | Heat recovered against the electricity of two fans, and which wins |
-| Construction weight | DH | The mass absorbs the afternoon, and a long heatwave warms it too |
+| | Cep | Heat recovered against the electricity of two fans, and which wins. Beside extraction that follows humidity it can save no heating at all |
+| Construction weight | Bbio | How much heat the mass puts aside, and whether it saves mostly heating or mostly cooling |
+| | DH | The mass absorbs the afternoon, and a long heatwave warms it too |
 | Shutters | DH | Better in summer, not free in winter |
 | Opening windows | DH | How the heat of the day leaves |
 | Climate | DH | Another year, with today’s ceiling |
