@@ -166,6 +166,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
   .steps > summary { color: var(--accent); font-size: var(--t-small); } .steps > .readings { right: auto; left: 0; width: 360px; }
   #image > .trial ~ .stageHead:not(.ofCalc) { min-height: 0; margin: 0; }
 }
+@media (min-width: 960px) and (max-width: 1180px) { #image > .trial .cause { font-size: var(--t-small); } }
 /* What was changed stands with the settings, over the picture on a phone. */
 .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; font-size: var(--t-small); }
 .changes ul { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
@@ -793,7 +794,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #top { height: 46px; padding: 0 14px; } .brand span, .brand b i { display: none; } #top nav { gap: 10px; } #top .link { font-size: var(--t-small); } #top .seg button { padding-inline: 7px; min-height: 36px; }
   #page { display: block; } main { padding: 0 0 20px; }
   #verdict { padding: 4px 14px 4px; min-height: 0; } .verdictLine { display: flex; align-items: baseline; } .verdictLine h1 { font-size: var(--t-title); } .verdictLine p { font-size: var(--t-small); line-height: 1.35; }
-  #rail { background: var(--paper); } #tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #rail, #tabs { background: var(--paper); } #tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tab { display: flex; flex-direction: column; align-items: stretch; padding: 8px 9px 7px; } .tab[aria-selected="true"] { background: var(--scene); } .tab:first-child { padding-left: 14px; }
   .tabName { font-size: var(--t-mark); line-height: 1.2; min-height: 2.4em; display: block; white-space: normal; } .tabName small { margin: 0; font-size: var(--t-mark); }
   .tabValue b { font-size: var(--t-title); } .tabValue em { font-size: var(--t-mark); letter-spacing: -.2px; } .standing { font-size: var(--t-mark); line-height: 1.25; display: block; } .standing small { display: inline; font-size: var(--t-mark); } .nrUnit { display: none !important; } .gauge { margin: 5px 0; }

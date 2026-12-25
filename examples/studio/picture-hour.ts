@@ -51,8 +51,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
   function day(lanes: Lane[]) {
     const linked: { point?: (row: number | undefined) => void } = {}
     // On a low screen both take less, so that the model stands above the year.
-    const low = !narrow && innerHeight < 820,
-      lower = low && innerHeight < 760
+    const low = !narrow && innerHeight < 920,
+      lower = low && innerHeight < 840
     const drawn = lanesChart({
       W: second,
       from: startOf(legal(hour)[0]),

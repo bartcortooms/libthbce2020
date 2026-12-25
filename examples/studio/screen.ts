@@ -48,7 +48,7 @@ const largerYear = () => (innerHeight >= high ? within(0, (innerHeight - high) *
 /** The three figures stand over the picture. The stylesheet has the same heights. */
 const figuresRoom = () => (innerHeight > 830 ? 78 : 60)
 /** So little room that the pictures give some of theirs to what is said of them. */
-const given = () => (innerHeight < 760 || (innerHeight < 830 && el('stage').clientWidth < 760) ? 42 : 0)
+const given = () => (innerHeight < 760 ? 42 : innerHeight < 830 && el('stage').clientWidth < 760 ? 14 : 0)
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
 export const roomFor = (least: number, wanted: number) =>
   phone()
