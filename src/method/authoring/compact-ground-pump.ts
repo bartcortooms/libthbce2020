@@ -3,7 +3,7 @@
  * of the house with a heat pump on outdoor air. Only the machine and its source differ, so this file checks those two and
  * hands the house to the same assembly.
  */
-import { validateGroundCooling, type GroundCoolingDeclaration } from '../core/generation/ground-cooling.js';
+import { NO_FANS_WITH_GROUND_COOLING, validateGroundCooling, type GroundCoolingDeclaration } from '../core/generation/ground-cooling.js';
 import { validateGroundSource, GroundSourceInputError, type GroundSourceDeclaration } from '../core/generation/ground-source.js';
 import { GROUND_TABLES, GroundPerformanceInputError, prepareGroundTables, type GroundHeatPumpPerformance, type GroundTable } from '../core/generation/ground-heat-pump-tables.js';
 import type { GroundHeatingMode, GroundHotWaterMode, SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
@@ -106,13 +106,14 @@ export function validateGroundPump(value: unknown, need: NeedWithExpertReason): 
   return true;
 }
 
-/** Cooling with the ground needs a floor, and a house without air conditioning. */
-export function validateGroundCoolingOfHouse({ installation }: CompactSharedHeatPumpInput | CompactSharedRadiatorInput, need: NeedWithExpertReason): void {
+/** Cooling with the ground needs a floor, and a house without air conditioning or ceiling fans (AMB-140). */
+export function validateGroundCoolingOfHouse({ installation }: CompactSharedHeatPumpInput | CompactSharedRadiatorInput, fans: boolean, need: NeedWithExpertReason): void {
   const hp: unknown = installation?.hp;
   if (!isGroundPump(hp) || hp.groundCooling === undefined) return;
   const path = 'installation.hp.groundCooling', circuit: unknown = installation.hydraulic, feeder = isRecord(circuit) ? circuit.feeder : undefined;
   need('floorEmitter' in installation, path, 'Only a heated floor can be cooled with the ground. Radiators are not calculated with cold water.');
   need(installation.cooling === undefined, path, 'The method cools with the ground alone in a house without air conditioning (Annexe III §8.31). Leave out one of the two.');
+  need(!fans, path, NO_FANS_WITH_GROUND_COOLING);
   const pipes = isRecord(feeder) && typeof feeder.heatedLengthM === 'number' && typeof feeder.heatedLinearUWattsPerMK === 'number'
     ? { lengthM: feeder.heatedLengthM, linearUWattsPerMK: feeder.heatedLinearUWattsPerMK } : undefined;
   check(need, path, () => validateGroundCooling(hp.groundCooling!, isRecord(hp.groundSource) ? hp.groundSource.kind : undefined, pipes));

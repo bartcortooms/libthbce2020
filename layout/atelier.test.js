@@ -2533,11 +2533,11 @@ describe('The equipment', () => {
         await page.locator('button.back').click()
         await openRow(page, 'heat')
         const radios = page.getByRole('radio')
-        expect(await radios.count()).toBe(8)
+        expect(await radios.count()).toBe(9)
         const air = page.locator('[data-key="heatair"]')
         // The arrows walk through the choices without starting a year; Enter takes one.
         await radios.first().focus()
-        for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown')
+        for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown')
         expect(await page.evaluate(() => document.activeElement.dataset.key)).toBe('heatair')
         expect(await radios.first().getAttribute('aria-checked')).toBe('true')
         await page.keyboard.press('Enter')

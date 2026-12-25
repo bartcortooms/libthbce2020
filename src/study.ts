@@ -13,6 +13,7 @@ import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } fr
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
 import { isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
 import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
+import { NO_FANS_WITH_GROUND_COOLING } from './method/core/generation/ground-cooling.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
 import { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
@@ -111,10 +112,19 @@ function refuseCountedReveals(building: { envelope?: { windows?: readonly { reve
     'The solar and light factors have the reveal in them (Annexe IV §3.3.2.3.2 and §3.3.3.2.2), so a separate reveal would count twice. Declare none.')
 }
 
+/** AMB-140. A whole study says it at once too, not only beside the figures that need the equipment. */
+function refuseFansWithGroundCooling({ installation }: Request) {
+  if (installation?.services?.CEILING_FANS === undefined || !Array.isArray(installation.components)) return
+  const index = installation.components.findIndex(component => component?.kind === 'SHARED_AIR_WATER_HEAT_PUMP' &&
+    component.system?.heatPump?.kind === 'SHARED_GROUND_WATER' && component.system.heatPump.groundCooling !== undefined)
+  if (index >= 0) invalid(`installation.components[${index}].system.heatPump.groundCooling`, NO_FANS_WITH_GROUND_COOLING)
+}
+
 function prepareHouse(request: Request, climate: Climate,
   information?: { derived: CompactResidentialDerived, provenance: CompactResidentialProvenance }): Study {
   requireScenario(request)
   refuseCountedReveals(request.building)
+  refuseFansWithGroundCooling(request)
   const plan = prepareEvaluation(request)
   plan.getBuilding()
   const study: Study = Object.freeze({

@@ -1,6 +1,7 @@
 // The equipment of the example house, fitted into a described one: the rooms around a stove, one indoor unit per
 // floor, the slab that heats, and an air flow that goes with the rooms. The products stay those of the examples.
 import { airRooms, furnish } from './air-living.ts'
+import { coolSlab } from './ground.ts'
 import { reach, roomsIn, wetRooms, type Rooms } from './rooms.ts'
 import type { Wet } from './own.ts'
 import type { House } from '../../dist/index.js'
@@ -244,6 +245,7 @@ export function fit(house: Pick<House, 'installation' | 'ventilation'>, rooms: F
   if (emitter?.servedAreasM2) emitter.servedAreasM2 = [...floors]
   for (const stove of [pellet, logs]) if (stove) survey(stove.emitter, rooms)
   furnish(installation, airRooms(rooms), note('the unit in the living room, and the rooms of the description'))
+  coolSlab(installation, floors[0])
   if (floors.length < 2) return
   // The library has no heated floor upstairs: the slab gives all the heat.
   if (floorEmitter) floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY'

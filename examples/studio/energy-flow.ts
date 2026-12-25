@@ -1,4 +1,4 @@
-// From the meter to the rooms and the taps: what is bought, what the air adds, what is lost on the way.
+// From the meter to the rooms and the taps: what is bought, what the air or the ground adds, what is lost on the way.
 import { h, s, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
@@ -10,8 +10,8 @@ import type { Flows } from './energy.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
 
-/** Where the left column comes from: what is bought, the panels, the outside air and the collectors of a solar water heater. */
-type Source = Carrier | 'air' | 'sunHeat'
+/** Where the left column comes from: what is bought, the panels, the outside air, the ground and the collectors of a solar water heater. */
+type Source = Carrier | 'air' | 'ground' | 'sunHeat'
 /** A band on its way to the machine that makes heat, straight to a use, or away to what Cep does not count. */
 type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string, was?: number | undefined]
 interface Origin {
@@ -42,6 +42,7 @@ const inks: Record<Use, Colour> = {
 const direct = ['cooling', 'light', 'fans'] as const
 const sourceNames = (narrow: boolean) => ({
   air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'),
+  ground: narrow ? L('Pris au sol', 'Ground') : L('Pris au sol', 'Taken from the ground'),
   sunHeat: narrow ? L('Soleil', 'Sun') : L('Chaleur du soleil', 'Heat from the sun'),
   grid: narrow ? L('Réseau', 'Grid') : L('Électricité achetée', 'Electricity bought'),
   sun: narrow ? L('Panneaux', 'Panels') : L('Panneaux solaires', 'Solar panels'),
@@ -56,7 +57,7 @@ const total = (item: Origin, goal: Part[0]) =>
 const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
 /** All that comes in, in Wh: the thickness of the picture. */
 export const sizeOf = (x: Flows) =>
-  carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + x.sunHeat + surplus(x)
+  carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + x.ground + x.sunHeat + surplus(x)
 /**
  * `flows` comes from annual(), flowsOf() or hourly(). `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
@@ -136,6 +137,21 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       value: f.air,
       c: 0,
       parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air'), before?.air]]
+    })
+  if (f.ground >= u / 2)
+    sources.push({
+      id: 'ground',
+      value: f.ground,
+      c: 0,
+      parts: [
+        [
+          'machine',
+          f.ground,
+          'from-ground-pale',
+          L('Chaleur prise au sol', 'Heat taken from the ground'),
+          before?.ground
+        ]
+      ]
     })
   if (f.sunHeat >= u / 2)
     sources.push({
@@ -306,6 +322,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       (
         {
           air: 'from-air',
+          ground: 'from-ground',
           sunHeat: 'from-sun',
           grid: 'from-grid',
           sun: 'from-sun',
@@ -385,7 +402,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       ? (value > was ? '+' : '−') + n(Math.abs(value - was) / u, 0)
       : ''
   const wasOf = (id: Source) =>
-    id === 'air' || id === 'sunHeat'
+    id === 'air' || id === 'ground' || id === 'sunHeat'
       ? before?.[id]
       : id === 'sun'
         ? before && before.sources.sun + surplus(before)

@@ -3,13 +3,16 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
+import { isGround, probe } from './ground.ts'
+import { computed, visible } from './figures.ts'
+import { cepParts } from './lessons.ts'
 import { garagePipeM, inGarage } from './garage-water.ts'
 import type { InGarage } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import { declare } from './model.ts'
 import type { Child } from './dom.ts'
 import type { Cold } from './air-living.ts'
-import type { Inputs } from './types.ts'
+import type { EnergyRun, Inputs, Run } from './types.ts'
 
 /** The cold for which a unit in the living room is judged, or nothing with another heating. */
 export const coldOf = (inputs: Inputs): Cold | undefined =>
@@ -91,14 +94,44 @@ export const garageDetail = (water: InGarage) =>
         ' Two things are not counted: the cold air that the machine blows into the garage, and the fan of a duct that would take it outside. Both would raise the consumption.'
       )
     : '')
+/** What is assumed of the ground, where the visitor chooses the heat pump that takes its heat there. */
+const groundWords = () =>
+  L(
+    `La machine, la sonde et le sol (${probe.minimumGroundC} °C l’hiver, ${probe.maximumGroundC} °C l’été) sont supposés. L’écart avec une pompe sur l’air dépend de ces valeurs.`,
+    `The machine, the probe and the ground (${probe.minimumGroundC} °C in winter, ${probe.maximumGroundC} °C in summer) are assumed. The difference with a heat pump on the air depends on these values.`
+  )
+/** What a floor cooled by the ground is not, and what its effect rests on. */
+const cooledFloorWords = () =>
+  L(
+    'Ce n’est pas une climatisation. L’effet dépend beaucoup du sol et de la sonde, supposés ici ; l’eau qui peut se déposer sur un sol froid n’est pas calculée.',
+    'This is no air conditioning. The effect depends a lot on the ground and the probe, which are assumed here; the water that can settle on a cold floor is not calculated.'
+  )
+/** What a lower Cep means, where the summer allowance falls. Nothing where it does not, or without a house to compare with. */
+export function allowanceWords(before: Run | undefined, after: Run | undefined) {
+  if (!before || !after || !computed(before.report.cep) || !computed(after.report.cep)) return ''
+  const [a, b] = [before, after].map(run => cepParts(run as EnergyRun)),
+    fall = visible('cep', b.allowance + b.bought - a.allowance - a.bought)
+  if (fall >= 0 || visible('cep', b.allowance - a.allowance) >= 0) return ''
+  return b.bought < a.bought
+    ? L(
+        ' Le Cep baisse en partie par le forfait d’été, qui n’est pas une économie d’électricité.',
+        ' Cep falls partly by the summer allowance, which is no electricity saved.'
+      )
+    : L(
+        ' Le Cep baisse par le forfait d’été, pas par une économie d’électricité.',
+        ' Cep falls by the summer allowance, not by electricity saved.'
+      )
+}
 /** What is said of the choice in use, on the setting it belongs to. */
-export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
+export function noteUnder(key: string, inputs: Inputs, correct: () => void, before?: Run, after?: Run): Child {
   if (key === 'water' && inputs.water === 'solar')
     return L(
       'Ses valeurs sont indicatives : elles ne viennent d’aucun produit vendu. Les capteurs sont supposés sans ombre.',
       'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
     )
   if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
+  if (key === 'heat' && isGround(inputs.heat))
+    return inputs.heat === 'ground-cooled' ? cooledFloorWords() + allowanceWords(before, after) : groundWords()
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
   if (inputs.example !== 'mine') return unitWords(cold)

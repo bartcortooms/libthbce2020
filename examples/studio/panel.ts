@@ -8,7 +8,7 @@ import { L, fixed, n, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { lossOf } from './losses.ts'
-import { sizeOffer, sizeRange } from './equipment.ts'
+import { formsOf, sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles, wordsFor } from './options.ts'
 import { phone } from './screen.ts'
 import { computed, digits, mains, names, tightest } from './figures.ts'
@@ -387,18 +387,73 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
           : '.'
       )
     : null
-/** What holds for the choice in use. It stands in the box of the choice, as the reason of a change does; on a phone under the answer. */
-function noteOn(key: Offered, inputs: Inputs, small: boolean) {
-  const said = noteUnder(key, inputs, openMine)
-  return said && (small ? h('p.choiceNote', said) : h('div.noteHere', h('p', said)))
+/** The forms of the choice in use, such as what a heat pump on the ground heats: one question, in its box. */
+function askForm(key: Offered, inputs: Inputs, seen: Inputs) {
+  const forms = formsOf(key, inputs, seen)
+  if (!forms) return null
+  const { question, answers } = forms,
+    reasons = [...new Set(answers.flatMap(({ blocked }) => blocked ?? []))]
+  return h(
+    'div.forms',
+    { role: 'group', 'aria-label': question },
+    h('span', question + L(' :', ':')),
+    answers.map(({ name, on, patch, blocked }, i) =>
+      h(
+        'button.form',
+        {
+          type: 'button',
+          'data-key': key + 'form' + i,
+          'aria-pressed': String(on),
+          'aria-disabled': blocked ? 'true' : undefined,
+          onclick: () => {
+            if (!on && !blocked) attempt(key, patch)
+          }
+        },
+        name
+      )
+    ),
+    reasons.map(words => h('small', words))
+  )
 }
+/** The year on screen, if it is the one of this house: another one can still be on its way. */
+const current = (inputs: Inputs) => (state.run?.inputs.heat === inputs.heat ? state.run : undefined)
+/** What holds for the choice in use, with the question about it. They stand in the box of the choice, as the reason of a
+ * change does. On a phone the question stands under the row of choices, and what is said under the answer. */
+function notesOn(key: Offered, before: Inputs, inputs: Inputs, small: boolean) {
+  const said = noteUnder(key, inputs, openMine, state.before, current(inputs)),
+    form = askForm(key, before, inputs)
+  if (small) return { form, note: said && h('p.choiceNote', said) }
+  return { form: null, note: (form || said) && h('div.noteHere', form, said && h('p', said)) }
+}
+/** The date of the permit of a shell. */
+const filingDate = (inputs: Inputs) =>
+  h(
+    'div.exact',
+    h('label', { for: 'exact-filing' }, L('Dépôt du permis', 'Permit filed on')),
+    h('input#exact-filing', {
+      type: 'date',
+      min: '2022-01-01',
+      value: inputs.filing,
+      onchange: event => {
+        const { value } = event.target
+        if (value === '' || value >= '2022-01-01') change({ filing: value })
+      }
+    }),
+    inputs.filing
+      ? h(
+          'button.link',
+          { type: 'button', onclick: () => change({ filing: '' }) },
+          L('Retirer la date', 'Remove the date')
+        )
+      : null
+  )
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const { inputs, files } = startOf(key),
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
     name = titles(inputs)[key],
-    list = choices(key, inputs)
+    list = choices(key, inputs, tried)
   const after = list.map(item => ({ ...inputs, ...item.patch })),
     figures = (i: number, k: Figure) => (list[i].blocked ? undefined : figuresFor(after[i], files, k)),
     /** Whether a choice is the one on screen: the one tried, or the one in use. */
@@ -499,7 +554,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
   const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
     small = phone(),
-    note = noteOn(key, tried ?? inputs, small)
+    { form, note } = notesOn(key, inputs, tried ?? inputs, small)
   return h(
     'section.house.choose',
     small
@@ -525,6 +580,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
           })
         ]
       : null,
+    form,
     answer,
     chosenAt < 0 ? why : null,
     small ? [note, words] : null,
@@ -560,27 +616,6 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         )
       : null,
     key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
-    key === 'filing'
-      ? h(
-          'div.exact',
-          h('label', { for: 'exact-filing' }, L('Dépôt du permis', 'Permit filed on')),
-          h('input#exact-filing', {
-            type: 'date',
-            min: '2022-01-01',
-            value: inputs.filing,
-            onchange: event => {
-              const { value } = event.target
-              if (value === '' || value >= '2022-01-01') change({ filing: value })
-            }
-          }),
-          inputs.filing
-            ? h(
-                'button.link',
-                { type: 'button', onclick: () => change({ filing: '' }) },
-                L('Retirer la date', 'Remove the date')
-              )
-            : null
-        )
-      : null
+    key === 'filing' ? filingDate(inputs) : null
   )
 }
