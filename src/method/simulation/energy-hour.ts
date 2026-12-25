@@ -2,6 +2,7 @@ import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-
 import type { DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
 import { kelvinToCelsius, type Celsius, type Kelvin, type WattHours } from '../utils/units.js';
 import type { HeatingNeed, ResidentialThCHour, ThCElectricityUses } from './annual-thc.js';
+import type { GroundSourceHour } from './ground-source-hour.js';
 import type { AirWaterHeatingHour } from './air-water-heating-hour.js';
 export type { AirWaterHeatingHour } from './air-water-heating-hour.js';
 
@@ -87,8 +88,10 @@ export interface EnergyHour {
   readonly storage?: StorageHour;
   /** Dedicated gas heater. Gas and auxiliary electricity are already in the carrier accounts. */
   readonly gasWaterHeater?: GasWaterHeaterHour;
-  /** Actual space-heating operation of an installed air/water heat pump, before backup. */
+  /** Actual space-heating operation of an installed heat pump that heats water, before backup. */
   readonly airWater?: AirWaterHeatingHour;
+  /** Only with a ground-source heat pump: the ground, and its pump, which is already inside `electricityWh`. */
+  readonly groundSource?: GroundSourceHour;
   /** The electric emitter beside radiators on a shared heat pump, already inside `services.heating` and `electricityWh.heating`. */
   /** The house's share of the car parks of its project, already inside the lighting and the ventilation of `electricityWh`. */
   readonly carParks?: { readonly lightingWh: number; readonly ventilationWh: number };
@@ -130,6 +133,7 @@ function service(ledger: ResidentialThCHour['services']['heating']): EnergyServi
 // the base controller on the assembly. The shared unit exposes the same decision on its tank plan.
 type ExecutedStorage = {
   readonly ambient: Kelvin;
+  readonly groundSource?: GroundSourceHour;
   readonly tank: {
     readonly suppliedBaseHeat: WattHours;
     readonly conservationResidual: WattHours;
@@ -218,6 +222,7 @@ export function recordEnergyHour(
     ecsPipeLossWh: row.ecsPipeLoss,
     ...(storage === undefined ? {} : { storage }),
     ...(airWater === undefined ? {} : { airWater }),
+    ...(executedStorage?.groundSource === undefined ? {} : { groundSource: { ...executedStorage.groundSource } }),
     ...(row.electricEmitter === undefined ? {} : { electricEmitter: { freshWh: row.electricEmitter.fresh,
       requestedWh: row.electricEmitter.requested, suppliedWh: row.electricEmitter.supplied,
       remainingWh: row.electricEmitter.remaining, consumedWh: row.electricEmitter.consumed } }),

@@ -2,7 +2,7 @@
  * Check shared air/water heat pumps at their component paths (REQ-069/093/094/096).
  * Heating-only units use the same emitter typology and Table 96 outdoor-law checks.
  */
-import { resolveHeatingEmitterTypology, isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
+import { resolveHeatingEmitterTypology, isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HydronicHeatingMode } from '../core/generation/heating-emitter-typology.js';
 import { assessSharedHpJouleHeatingBackup, type SharedHpCascadeHeatPumpOwner } from '../core/generation/shared-hp-joule-heating-backup.js';
 import type { Building } from '../core/building/types.js';
 import { dhSingleHydronicRadiatorEmitterStrayKeys, hydronicMember, resolveDhSingleHydronicRadiatorEmitter,
@@ -17,7 +17,7 @@ import { ConsumerInputError, requireInput } from './consumer-input.js';
 import type { ResidentialUnsupportedReason } from '../authoring/residential-evaluation-types.js';
 
 /** The actual installed pair owns the source class and checks every entered numeric code before simulation. */
-export function requireHeatingTypology(product: HydronicHeatingHeatPumpDeclaration, emitter: DhSharedHpGroupEmitterInput,
+export function requireHeatingTypology(product: HydronicHeatingMode, emitter: DhSharedHpGroupEmitterInput,
   hydraulic: SharedHpGroupHydraulicCircuitDeclaration, site: Building['location'], altitude: Meters,
   groupId: string, paths: { product: string; emitter: string; hydraulic: string }): void {
   const value = product?.compressor?.emitterTypology;

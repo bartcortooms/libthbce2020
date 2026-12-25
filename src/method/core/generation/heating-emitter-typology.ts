@@ -9,6 +9,14 @@ type DeclaredCompressor<T> = T extends CompressorControl
 type DeclaredHeating<T> = T extends AirWaterHeatPumpInput
   ? Omit<T, 'compressor'> & { readonly compressor: DeclaredCompressor<T['compressor']> } : never;
 export type HydronicHeatingHeatPumpDeclaration = DeclaredHeating<AirWaterHeatPumpInput>;
+/** The part of a machine for water heating that decides its emitter class, whatever its source. */
+export interface HydronicHeatingMode {
+  readonly kind: 'AIR_OUTDOOR_WATER_HEATING' | 'GROUND_SOURCE_WATER_HEATING';
+  readonly service: 'HEATING';
+  readonly groupId: string;
+  readonly generationId: string;
+  readonly compressor: HydronicHeatingHeatPumpDeclaration['compressor'];
+}
 /** The actual installed container owns its emitter; the emitter has no separate group identity. */
 export interface HeatingEmitterTypologyContext {
   readonly groupId: string;
@@ -43,9 +51,12 @@ export function isSourceHeatingEmitterTypology(value: unknown): value is SourceH
  * « Elle dépend de l'inertie de la distribution de fluide côté aval ».
  * No classification from RC mass, screed thickness or a product label.
  */
-export function resolveHeatingEmitterTypology(input: HydronicHeatingHeatPumpDeclaration,
-  context?: HeatingEmitterTypologyContext): { readonly product: AirWaterHeatPumpInput;
-    readonly provenance?: HeatingEmitterTypologyProvenance } {
+export function resolveHeatingEmitterTypology(input: HydronicHeatingHeatPumpDeclaration, context?: HeatingEmitterTypologyContext): {
+  readonly product: AirWaterHeatPumpInput; readonly provenance?: HeatingEmitterTypologyProvenance };
+export function resolveHeatingEmitterTypology(input: HydronicHeatingMode, context?: HeatingEmitterTypologyContext): {
+  readonly product: { readonly compressor: CompressorControl }; readonly provenance?: HeatingEmitterTypologyProvenance };
+export function resolveHeatingEmitterTypology(input: HydronicHeatingMode, context?: HeatingEmitterTypologyContext): {
+  readonly product: HydronicHeatingMode & { readonly compressor: CompressorControl }; readonly provenance?: HeatingEmitterTypologyProvenance } {
   const value = input?.compressor?.emitterTypology;
   if (typeof value === 'number' && context === undefined)
     return { product: { ...input, compressor: { ...input.compressor, emitterTypology: value } } };
@@ -55,7 +66,7 @@ export function resolveHeatingEmitterTypology(input: HydronicHeatingHeatPumpDecl
   }
   if (!context) throw new HeatingEmitterTypologyInputError('MISSING_INPUT', 'emitter',
     'The source typology choice requires the actual installed heating emitter and circuit context.');
-  if (input.kind !== 'AIR_OUTDOOR_WATER_HEATING' || input.service !== 'HEATING' ||
+  if (!['AIR_OUTDOOR_WATER_HEATING', 'GROUND_SOURCE_WATER_HEATING'].includes(input.kind) || input.service !== 'HEATING' ||
       typeof context.groupId !== 'string' || !context.groupId.trim() ||
       typeof context.generationId !== 'string' || !context.generationId.trim() ||
       input.groupId !== context.groupId || input.generationId !== context.generationId ||
@@ -91,7 +102,7 @@ export function resolveHeatingEmitterTypology(input: HydronicHeatingHeatPumpDecl
       `Entered Table217 typology must match the actual installed hydronic emitter: expected ${typology}, received ${value}.`);
     return { product: { ...input, compressor: { ...input.compressor, emitterTypology: value } } };
   }
-  const product: AirWaterHeatPumpInput = { ...input, compressor: { ...input.compressor, emitterTypology: typology } };
+  const product = { ...input, compressor: { ...input.compressor, emitterTypology: typology } };
   return { product, provenance: Object.freeze({ kind: 'SOURCE_HEATING_EMITTER_TYPOLOGY',
     groupId: context.groupId, generationId: context.generationId,
     emitterClass: emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' ? 'RADIATOR' : emitter.floorInertia,
