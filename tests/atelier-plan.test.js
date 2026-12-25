@@ -881,10 +881,6 @@ describe('Rooms open up to the slopes', () => {
       plan = planBehind(start)
     plan.open = { wall: plan.walls[1].id, far: 5 }
     expect(describedBy(describedInputs(withPlan(start.own, plan))).surfaces.openSlopes).toBeDefined()
-    // So does soil against a wall.
-    const other = planBehind(start)
-    other.walls[2].soil = 0.5
-    expect(describedBy(describedInputs(withPlan(start.own, other))).shape.earth).toBeDefined()
   })
   it('gives the library the part without a ceiling', () => {
     const { surfaces } = look('_h1-500'),
@@ -991,6 +987,15 @@ describe('A pergola before the windows', () => {
       expect(slats[1]).toBeLessThan(none[1])
     }
   )
+})
+
+describe('Soil against a wall of a plan without other changes', () => {
+  it('stays with the plan', () => {
+    const start = describedBy(describedInputs({})),
+      plan = planBehind(start)
+    plan.walls[2].soil = 0.5
+    expect(describedBy(describedInputs(withPlan(start.own, plan))).shape.earth).toBeDefined()
+  })
 })
 
 describe('A sunspace against the house', () => {
