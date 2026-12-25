@@ -882,6 +882,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #image > .changeOver { margin-bottom: 9px; } .verdictLine > p, .verdictLine > .exactly { display: inline-block; margin-right: 14px; }
   #image .fold { margin-top: 10px; border-bottom: 1px solid var(--rule); border-top-color: var(--rule); } #image .foldIn > * + * { margin-top: 8px; } #image .foldIn p { font-size: var(--t-text); max-width: none; }
   .sum { margin-top: 14px; } .round { border: 0; background: none; font-size: var(--t-title); } .stepper .seg { border-color: var(--rule); }
+  .layers { margin-top: 12px; }
   .layers, .context { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; overscroll-behavior-x: contain; } .layers > *, .context > * { flex: none; white-space: nowrap; }
   #foot { padding-inline: 14px; }
 }

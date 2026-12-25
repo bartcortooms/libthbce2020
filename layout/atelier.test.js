@@ -2371,7 +2371,7 @@ describe('The top of a phone', () => {
           const box = selector => document.querySelector(selector).getBoundingClientRect()
           return {
             brand: box('.unofficial').right,
-            links: document.querySelectorAll('#top nav .link').length,
+            links: document.querySelectorAll('#top nav > .link, #top nav > .more').length,
             nav: box('#top nav').left,
             end: box('#top nav').right
           }
