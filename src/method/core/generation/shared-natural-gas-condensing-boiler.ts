@@ -84,7 +84,7 @@ export function captureSharedNaturalGasCondensingBoilerDeclaration(value: unknow
   return Object.freeze({ ...product, service: 'HEATING_AND_ECS' });
 }
 const preparedObjects = new WeakSet<PreparedSharedNaturalGasCondensingBoiler>();
-/** ✅ Annexe III §8.19.3.1, Tables117–120, Eqs1072–1077: unchanged common product preprocessing. */
+/** ✅ Annexe III §8.19.3.1, Tables116–119, Eqs1072–1077: unchanged common product preprocessing. */
 export function prepareSharedNaturalGasCondensingBoiler(value: unknown): PreparedSharedNaturalGasCondensingBoiler {
   const declaration = captureSharedNaturalGasCondensingBoilerDeclaration(value);
   const prepared = prepareNaturalGasCondensingBoiler({ ...declaration, service: 'HEATING_ONLY' });

@@ -1317,7 +1317,7 @@ function placeOver({ building: { id, envelope }, assumptions }: StudyDeclaration
   return { floorId, floorPath }
 }
 
-/** Every heating floor in the slab repeats the Ue of that slab for its loss to the ground (Annexe III Eq. 796). */
+/** Every heating floor in the slab repeats the Ue of that slab for its loss to the ground (Annexe III Eq. 795). */
 function rebindSlab(part: unknown, floorId: string, uValue: number) {
   if (!part || typeof part !== 'object') return
   const { integratedFloorId, backLoss } = part as { integratedFloorId?: string, backLoss?: { equivalentFloorUValueWPerM2K?: number } }

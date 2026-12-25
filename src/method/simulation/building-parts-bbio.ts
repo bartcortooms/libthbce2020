@@ -69,7 +69,7 @@ export interface BuildingPartsBbioResult {
   parts: readonly BbioBuildingPartResult[];
   /** Sum of each part's regulatory surface; no invented common SHAB/SU basis. */
   totalReferenceSurface: SquareMeters;
-  /** Global Eq451/Th-Bat Formula1 over all complete parts; each part keeps its own ratio/scope. */
+  /** Global Eq440/Th-Bat Formula1 over all complete parts; each part keeps its own ratio/scope. */
   thermalBridgeRatio: Omit<ThermalBridgeRatioResult, 'referenceSurface'> & {
     /** Sum of the separately declared SHAB/SU surfaces, without relabelling their bases. */
     totalReferenceSurface: SquareMeters;

@@ -10,7 +10,7 @@ export interface GroundCooledRooms {
 }
 
 /**
- * ✅ pp. 977 and 978: the need follows from the line of the group (§8.1.3.4, Eqs. 804–809), with the set temperature of a
+ * ✅ pp. 977 and 978: the need follows from the line of the group (§8.1.3.4, Eqs. 803–808), with the set temperature of a
  * cooling system. Then the floor gives what it can (Eq. 1612). `free` are the means of the hour without any emitter (Eq. 1608).
  * 🔧 AMB-138: the need has no variation in space or time of an emitter, because §8.31 names none.
  */

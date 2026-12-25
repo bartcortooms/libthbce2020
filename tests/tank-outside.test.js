@@ -101,7 +101,7 @@ describe.each(kinds)('a year with the %s tank in an unheated space', kind => {
 describe('a tank outside, by hand', () => {
   it('loses UA times the difference with the air of the space', async () => {
     const { energy } = (await run(house('electric', space(0.7), { outside: 3 }), { indicators: ['finalEnergy'], hours: 'all' })).hours
-    // Table 283: 200 L standing. Qpr = 0.224 + 0.0663 · 200^(2/3) kWh a day, over 45 K and 24 h (Eq. 1768).
+    // Table 282: 200 L standing. Qpr = 0.224 + 0.0663 · 200^(2/3) kWh a day, over 45 K and 24 h (Eq. 1768).
     const ua = (0.224 + 0.0663 * 200 ** (2 / 3)) * 1000 / (24 * 45)
     for (const i of [1, 24, 700, 4000, 8759]) {
       const before = energy[i - 1].storage.zoneTemperaturesC.reduce((sum, value) => sum + value, 0) / 4

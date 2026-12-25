@@ -67,7 +67,7 @@ export function requireAirEmitterDeclaration(value: unknown, prefix: string, gro
   requireInput(emitter.servedAreaRatio === 1 && emitter.servedEnergyRatio === 1, 'UNSUPPORTED_RESIDENTIAL_SCOPE',
     [`${prefix}.servedAreaRatio`, `${prefix}.servedEnergyRatio`], 'The air emitter must serve the whole group (Rat = 1).');
   requireAirEmitterServedAreas(emitter.servedAreasM2, `${prefix}.servedAreasM2`, group);
-  // The remaining Table 83/88 value checks are the kernel's own; surface them here, before any simulation.
+  // The remaining Table 82/87 value checks are the kernel's own; surface them here, before any simulation.
   try { resolveDhSingleAirEmitter(emitter as unknown as DhSingleAirEmitterInput); }
   catch (error) {
     throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: [prefix],
@@ -85,7 +85,7 @@ export function requireAirUnitWithHeatersDeclaration(emitter: AirUnitWithHeaters
 }
 
 /**
- * REQ-090: the one reversible machine (Tableau 147 « 2 : Machine réversible air extérieur / air
+ * REQ-090: the one reversible machine (Tableau 146 « 2 : Machine réversible air extérieur / air
  * recyclé », Sys_Thermo_Rev = 2), refused at its own path by the REQ-088 admission (ducted or
  * extract-air units, stray keys at every level) and then by its kind.
  */
@@ -95,7 +95,7 @@ export function requireReversibleAirToAirDeclaration(value: unknown, prefix: str
   const kind = value !== null && typeof value === 'object' ? (value as { kind?: unknown }).kind : undefined;
   requireInput(kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' && kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING',
     'EQUIPMENT_SCENARIO_MISMATCH', [`${prefix}.kind`],
-    'REVERSIBLE_AIR_TO_AIR_HP_COOLING selects one reversible machine (AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE, Tableau 147, A 27176–27183); a heating-only pump or mono-service cooler is not substituted.');
+    'REVERSIBLE_AIR_TO_AIR_HP_COOLING selects one reversible machine (AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE, Tableau 146, A 27176–27183); a heating-only pump or mono-service cooler is not substituted.');
   const [first, ...more] = assessAirToAirCoolingDeclaration(value).map((refused): ResidentialUnsupportedReason => ({
     code: refused.kind === 'MISSING_INPUT' ? 'MISSING_INPUT'
       : refused.kind === 'UNSUPPORTED_SCOPE' ? 'UNSUPPORTED_RESIDENTIAL_SCOPE' : 'INVALID_DECLARATION',

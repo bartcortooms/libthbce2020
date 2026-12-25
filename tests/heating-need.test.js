@@ -28,7 +28,7 @@ describe('physical Th-C group heating need at the emitters', () => {
   it('includes floor back loss exactly once before the shared heat pump and its pipe losses', async () => {
     const house = exampleFloorCooling()
     const { model, annual, monthly, rows } = await evaluate(house, 'all')
-    // Eqs. 796 and 811. One full-share floor. Cooling and any unauthorised heating hours add zero.
+    // Eqs. 795 and 810. One full-share floor. Cooling and any unauthorised heating hours add zero.
     const lostFraction = house.installation.floorEmitter.internalResistanceM2KPerW * model.derived.slabUe
     expect(lostFraction).toBeGreaterThan(0)
     expect(lostFraction).toBeLessThan(1)
@@ -52,7 +52,7 @@ describe('physical Th-C group heating need at the emitters', () => {
       for (const key of counters) expect(sum(hours, key)).toBeCloseTo(period.heatingNeed[key], 6)
     }
     expect(annual.heatingNeed.floorBackLossWh).toBeGreaterThan(0)
-    // §8.8.3.2.3 Eq. 881 and §13.4.3.1.2 Eqs. 2498–2499 separate the floor from its heated and unheated pipes.
+    // §8.8.3.2.3 Eq. 880 and §13.4.3.1.2 Eqs. 2498–2499 separate the floor from its heated and unheated pipes.
     expect(annual.services.heating.freshDemand).toBeGreaterThan(annual.heatingNeed.emitterRequestWh)
   }, 90000)
 
@@ -74,7 +74,7 @@ describe('physical Th-C group heating need at the emitters', () => {
     system.emitter.electricBath.source = 'Synthetic 100 W panel to exercise carry in the 6 m² bathroom'
     const { annual, monthly, rows } = await evaluate(house)
     expect(rows.length).toBe(0)
-    // Eq. 825. A lossless stove and two panel circuits share one equivalent emission request.
+    // Eq. 824. A lossless stove and two panel circuits share one equivalent emission request.
     for (const period of [...monthly, annual]) {
       const { stove, electricB, electricBath } = period.pelletHeating
       const { usefulRoomWh, floorBackLossWh, emitterRequestWh } = period.heatingNeed

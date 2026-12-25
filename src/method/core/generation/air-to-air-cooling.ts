@@ -4,7 +4,7 @@
  * or reversible (Sys_Thermo_Rev = 2, which assigns Sys_Thermo_Ch = 2 and Sys_Thermo_Fr = 2),
  * serving one group through its indoor units.
  *
- * ✅ Annexe III §8.23.3.2 Tables 146–147. Section 8.23.3.5.2 defines the
+ * ✅ Annexe III §8.23.3.2 Tables 145–146. Section 8.23.3.5.2 defines the
  * cooling matrix. Section 8.23.3.7 uses EER_LR in place of COP_LR for cooling
  * (A 29899, A 29966). Reversible units use Figure 118 for heating (REQ-083).
  */
@@ -26,13 +26,13 @@ const preparedCoolingBrand: unique symbol = Symbol('prepared-air-to-air-cooling'
 const preparedReversibleBrand: unique symbol = Symbol('prepared-air-to-air-reversible');
 
 /**
- * ✅ Tableau 200 (A 28920–28927, J 33030–33037) « refroidisseurs air extérieur / air recyclé,
+ * ✅ Tableau 199 (A 28920–28927, J 33030–33037) « refroidisseurs air extérieur / air recyclé,
  * coefficients Cnn pour l'EER »: « Cnnav_eer(22, 27) = 0.9 | Cnnam_eer(25, 35) = 1.2 »,
  * « Cnnav_eer (32,27) = 1.075 | Cnnam_EER(15, 35) = 1.4 », « Cnnav_eer(37, 27) = 1.15 |
  * Cnnam_eer(5, 35)=1.6 », « Cnnam_eer(45, 35)= 0.8 ».
  */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2.3, Tableau200 (A28920–28927): dimensionless EER ratios.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2.3, Tableau199 (A28920–28927): dimensionless EER ratios.
  * Downstream22/32/37°C relative to27°C: 0.9/1.075/1.15; upstream5/15/25/45°C relative to35°C: 1.6/1.4/1.2/0.8.
  * No nominal-power class is printed for this table; English keys represent the indicated temperatures.
  */
@@ -42,13 +42,13 @@ export const AIR_AIR_COOLING_EER_CNN = Object.freeze({
 });
 
 /**
- * ✅ Tableau 201 (A 28962–28969, J 33072–33079) « refroidisseurs air extérieur / air recyclé,
+ * ✅ Tableau 200 (A 28962–28969, J 33072–33079) « refroidisseurs air extérieur / air recyclé,
  * coefficients Cnn pour Pabs »: « Cnnav_Pabs (22, 27) = 0.95 | Cnnam_Pabs (25, 35) = 1.1 »,
  * « Cnnav_Pabs (32, 27) = 1.05 | Cnnam_Pabs(15, 35) = 1.2 », « Cnnav_Pabs (37,27) = 1.1 |
  * Cnnam_Pabs(5, 35)=1.3 », « Cnnam_pabs (45,35) = 0.9 ».
  */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2.3, Tableau201 (A28962–28969): dimensionless absorbed-power ratios.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2.3, Tableau200 (A28962–28969): dimensionless absorbed-power ratios.
  * Downstream22/32/37°C relative to27°C: 0.95/1.05/1.1; upstream5/15/25/45°C relative to35°C: 1.3/1.2/1.1/0.9.
  * Pabs is separate from EER; these ratios multiply an explicit power in watts.
  */
@@ -58,7 +58,7 @@ export const AIR_AIR_COOLING_PABS_CNN = Object.freeze({
 });
 
 /**
- * @source 🔧 Engineering local alias of AIR_AIR_COOLING_EER_CNN, the dimensionless Tableau200 ratio record.
+ * @source 🔧 Engineering local alias of AIR_AIR_COOLING_EER_CNN, the dimensionless Tableau199 ratio record.
  * This alias introduces no independent coefficient or source-default election.
  */
 const E = AIR_AIR_COOLING_EER_CNN;
@@ -87,14 +87,14 @@ const P = AIR_AIR_COOLING_PABS_CNN;
  * matrix.
  */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2, Figure133 / Tableau199 (A28869–28914): upstream
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2, Figure133 / Tableau198 (A28869–28914): upstream
  * [5,15,25,35,45]°C, downstream[22,27,32,37]°C, pivot35/27°C at printed(2,4), zero-based(1,3).
  * Val_Util_Max=2.7; Eq1238 applied to EER gives the derived source-default pivot0.8×2.7=2.16, dimensionless.
- * Tableaux200/201 and Eqs1265–1266 supply separate dimensionless EER/Pabs factors, from the pivot column.
+ * Tableaux199/200 and Eqs1265–1266 supply separate dimensionless EER/Pabs factors, from the pivot column.
  * REQ-088 documents the (3,4) erratum interpretation. Matrix indices here start at zero.
  */
 export const AIR_AIR_COOLING_MATRIX: CoolingMatrixSpec = Object.freeze({
-  mode: 'COOLING', label: LABEL, figure: 'Figure 133', eerTable: 'Tableau 200', pabsTable: 'Tableau 201',
+  mode: 'COOLING', label: LABEL, figure: 'Figure 133', eerTable: 'Tableau 199', pabsTable: 'Tableau 200',
   upstreamC: Object.freeze([5, 15, 25, 35, 45]), downstreamC: Object.freeze([22, 27, 32, 37]),
   upstreamAxisKey: 'outdoorAirTemperaturesC', downstreamAxisKey: 'indoorAirTemperaturesC',
   pivotRow: 1, pivotColumn: 3, valUtilMax: 2.7, defaultPivotEer: 2.16,
@@ -111,7 +111,7 @@ export const AIR_AIR_COOLING_MATRIX: CoolingMatrixSpec = Object.freeze({
  * mi-saison, 3: saison de chauffage, 4 : saison mixte »). The caller passes the EFFECTIVE season
  * pair, not the group's own Saison(j): « En calculs des consommations, les données relatives aux
  * saisons de fonctionnement sont les données effectives » (A 18373), i.e. (Aut_ch,eff, Aut_fr,eff)
- * of §8.4 Eqs840–842 (A 19364–19389) mapped through Tableau 11 (A 3242–3246: (0,1) → 1, (0,0) → 2,
+ * of §8.4 Eqs839–841 (A 19364–19389) mapped through Tableau 11 (A 3242–3246: (0,1) → 1, (0,0) → 2,
  * (1,0) → 3, (1,1) → 4). This kernel never decides a season.
  */
 export type ThermodynamicSeasonType = 'COOLING' | 'MID' | 'HEATING' | 'MIXED';
@@ -178,7 +178,7 @@ interface AirToAirCoolingBase extends AirToAirUnitIdentity {
   readonly kind: 'AIR_OUTDOOR_RECYCLED_AIR_COOLING';
   readonly service: 'COOLING';
   /**
-   * ✅ Tableau 146: NON_REVERSIBLE_COOLING is Id_FouGen_Mod = 2 with Sys_Thermo_Fr = 2. A
+   * ✅ Tableau 145: NON_REVERSIBLE_COOLING is Id_FouGen_Mod = 2 with Sys_Thermo_Fr = 2. A
    * reversible machine is declared with kind AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE instead (any
    * other category is refused at `.category` by the admission).
    */
@@ -188,7 +188,7 @@ interface AirToAirCoolingBase extends AirToAirUnitIdentity {
    * power Pngen_fr even when a single generator serves the whole group.
    */
   readonly nominalCoolingPowerW: Watts;
-  /** Fonc_compr with Typo_emetteur_fr, which must be 4 (air systems, Table 217 Dfou0 = 2 min). */
+  /** Fonc_compr with Typo_emetteur_fr, which must be 4 (air systems, Table 216 Dfou0 = 2 min). */
   readonly compressor: CompressorControl;
   readonly limits: AirToAirCoolingLimits;
 }
@@ -215,7 +215,7 @@ export type ReversibleCoolingMode =
   | (ReversibleCoolingModeBase & AirToAirCoolingMeasuredMatrix)
   | (ReversibleCoolingModeBase & AirToAirCoolingConventionalMatrix);
 
-/** ✅ Tableau 147 « 2 : Machine réversible air extérieur / air recyclé » (A 27176–27183). */
+/** ✅ Tableau 146 « 2 : Machine réversible air extérieur / air recyclé » (A 27176–27183). */
 export interface AirToAirReversibleGenerator extends AirToAirUnitIdentity {
   readonly kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   readonly service: 'HEATING_AND_COOLING';
@@ -398,7 +398,7 @@ function identityScope(product: Record<string, unknown>): Refusal | undefined {
   return undefined;
 }
 
-/** Fonc_compr and Typo_emetteur of one mode's compressor (air systems, Table 217 row 4). */
+/** Fonc_compr and Typo_emetteur of one mode's compressor (air systems, Table 216 row 4). */
 function compressorScope(path: string, compressor: unknown, typologyName: string): Refusal | undefined {
   if (!isRecord(compressor)) return undefined;
   if (compressor.kind !== 'ON_OFF' && compressor.kind !== 'VARIABLE') {
@@ -407,7 +407,7 @@ function compressorScope(path: string, compressor: unknown, typologyName: string
   }
   if (compressor.emitterTypology !== AIR_AIR_EMITTER_TYPOLOGY) {
     return refuse(`${path}.emitterTypology`, compressor.emitterTypology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      `${typologyName} must be 4 « systèmes à air » for the declared air emitter (Table 217 Dfou0 = 2 min).`);
+      `${typologyName} must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min).`);
   }
   return undefined;
 }
@@ -449,7 +449,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
     }
     if (product.category !== 'REVERSIBLE') {
       return [refuse('.category', product.category === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-        'The reversible kind is the Generateur_Thermodynamique_Elec_Reversible category (Tableau 147).')];
+        'The reversible kind is the Generateur_Thermodynamique_Elec_Reversible category (Tableau 146).')];
     }
   } else {
     if (product.service !== 'COOLING') {
@@ -458,7 +458,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
     }
     if (product.category !== 'NON_REVERSIBLE_COOLING') {
       return [refuse('.category', product.category === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-        'The mono-service kind is Id_FouGen_Mod = 2 (Tableau 146); a reversible machine (Sys_Thermo_Rev = 2) is declared as AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE.')];
+        'The mono-service kind is Id_FouGen_Mod = 2 (Tableau 145); a reversible machine (Sys_Thermo_Rev = 2) is declared as AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE.')];
     }
   }
   const scope = identityScope(product);
@@ -602,7 +602,7 @@ interface HourOwnership {
   readonly generationId: string;
   readonly groupId: string;
   readonly endHour: number;
-  /** Effective season pair (Aut_ch,eff, Aut_fr,eff; A 18373, Eqs840–842) as its Tableau 11 season type. */
+  /** Effective season pair (Aut_ch,eff, Aut_fr,eff; A 18373, Eqs839–841) as its Tableau 11 season type. */
   readonly seasonType: ThermodynamicSeasonType;
   /** ✅ Eq1405 θamont(h) = θext(h). */
   readonly outdoorAirC: Celsius;
@@ -727,7 +727,7 @@ function coolingCore(product: { readonly identicalMachines: number; readonly idl
  *    refroidissement si le générateur est mono-service refroidissement » (A 30021), i.e. while the
  *    cooling authorisation is on: Tableau 11 (A 3242–3246) prints « Aut_fr,pro … 1 | 0 | 0 | 1 » for
  *    seasons 1–4, « Autfr_pro … 1 : en saison de refroidissement » (A 16354), « Aut_fr,eff … 1 : le
- *    groupe est en saison de refroidissement » (A 65782) and Eq840 (A 19367) keeps the generation on
+ *    groupe est en saison de refroidissement » (A 65782) and Eq839 (A 19367) keeps the generation on
  *    while an Aut_fr,pro = 1 group is served; so the mixed season (4) is « saison de refroidissement ».
  * 5. Eq1327 Q_cef,fr; Eq1334 rejected heat, positive; unmet cooling is `remainingEnergy` (Eq1028) for
  *    the caller's Eq1015 carry, including a request outside the cooling season (the generator is

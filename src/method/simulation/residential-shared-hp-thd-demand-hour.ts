@@ -96,7 +96,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   const electricHistoryNeed = shareGroupHeating(input.emitter, historyTrial.emitterEnergyRequest).electric;
   const maximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (!input.generationControl || Math.abs(input.generationControl.distributionMaximumC - maximum) > 1e-9) {
-    throw new Error('Th-D shared hydronic group (floor or radiators) Eq901 maximum must equal its actual group design mean water temperature.');
+    throw new Error('Th-D shared hydronic group (floor or radiators) Eq900 maximum must equal its actual group design mean water temperature.');
   }
   const temperature = selectHydraulicHeatingTemperature({ generationId: hydraulic.generationId,
     endHour: thermal.endHour, control: input.generationControl, relaunch: false,

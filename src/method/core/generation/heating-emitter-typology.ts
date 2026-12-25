@@ -31,7 +31,7 @@ export interface HeatingEmitterTypologyProvenance {
   readonly emitterClass: 'BUILDING_INTEGRATED_STRONG' | 'LOW_INERTIA' | 'RADIATOR';
   readonly emitterTypology: 1 | 2 | 3;
   readonly dfou0Minutes: 32 | 19 | 6;
-  readonly source: 'Annexe III §8.23.2; §8.23.3.6.2 Table 217';
+  readonly source: 'Annexe III §8.23.2; §8.23.3.6.2 Table 216';
 }
 export class HeatingEmitterTypologyInputError extends Error {
   constructor(readonly code: 'MISSING_INPUT' | 'INVALID_DECLARATION', readonly operand: string, message: string) {
@@ -47,7 +47,7 @@ export function isSourceHeatingEmitterTypology(value: unknown): value is SourceH
 /**
  * REQ-066/096/098: resolve once before numeric product preparation.
  * ✅ Annexe III §8.23.2 A27003/J30990 identifies the actual emitter classes;
- * §8.23.3.6.2 A29520–29537/J33653–33675 Table217 supplies 32/19/6 min.
+ * §8.23.3.6.2 A29520–29537/J33653–33675 Table216 supplies 32/19/6 min.
  * « Elle dépend de l'inertie de la distribution de fluide côté aval ».
  * No classification from RC mass, screed thickness or a product label.
  */
@@ -99,7 +99,7 @@ export function resolveHeatingEmitterTypology(input: HydronicHeatingMode, contex
     error instanceof Error ? error.message : String(error)); }
   if (typeof value === 'number') {
     if (value !== typology) throw new HeatingEmitterTypologyInputError('INVALID_DECLARATION', 'compressor.emitterTypology',
-      `Entered Table217 typology must match the actual installed hydronic emitter: expected ${typology}, received ${value}.`);
+      `Entered Table216 typology must match the actual installed hydronic emitter: expected ${typology}, received ${value}.`);
     return { product: { ...input, compressor: { ...input.compressor, emitterTypology: value } } };
   }
   const product = { ...input, compressor: { ...input.compressor, emitterTypology: typology } };
@@ -107,5 +107,5 @@ export function resolveHeatingEmitterTypology(input: HydronicHeatingMode, contex
     groupId: context.groupId, generationId: context.generationId,
     emitterClass: emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' ? 'RADIATOR' : emitter.floorInertia,
     emitterTypology: typology, dfou0Minutes: typology === 1 ? 32 : typology === 2 ? 19 : 6,
-    source: 'Annexe III §8.23.2; §8.23.3.6.2 Table 217' }) };
+    source: 'Annexe III §8.23.2; §8.23.3.6.2 Table 216' }) };
 }

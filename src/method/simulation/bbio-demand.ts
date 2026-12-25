@@ -42,8 +42,8 @@ export function calculateBbioDemand(input: BbioDemandInputs) {
     throw new Error('Missing finite Bbio zero-power temperatures.');
   }
 
-  // §8.1.3.3.2, Eqs. 802–803: engage on free evolution. Bay opening
-  // already enters through Hgei. Eqs. 808–809 are evaluated about θsd,0
+  // §8.1.3.3.2, Eqs. 801–802: engage on free evolution. Bay opening
+  // already enters through Hgei. Eqs. 807–808 are evaluated about θsd,0
   // to avoid cancellation between the intercept and the slope term.
   const deltaC = thetaSd0 < heatingSetpoint ? heatingSetpoint - thetaSd0
     : thetaSd0 > coolingSetpoint ? coolingSetpoint - thetaSd0 : 0;

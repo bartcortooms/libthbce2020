@@ -21,7 +21,7 @@ import {
  * A fixed cycling-irreversibility duration for the admitted ECS-only on/off generator, not an hourly time-step default.
  */
 export const CET_DEQ_MIN = 0.5;
-/** ✅ Annexe III §8.23.3.6.2 Tableau 217: « Mode ECS | | 26 » (minutes). */
+/** ✅ Annexe III §8.23.3.6.2 Tableau 216: « Mode ECS | | 26 » (minutes). */
 export const CET_ECS_DFOU0_MIN = 26;
 /** ✅ Annexe III §8.23.3.6.1: « En mode chauffage ou ECS : Taux = 0,02 » (Statut_taux = 2). */
 /**
@@ -90,7 +90,7 @@ export interface ThermodynamicWaterHeaterGenerator {
   readonly groupId: string;
   readonly service: 'ECS';
   /**
-   * ✅ Tableau 148 Sys_thermo_Ecs = 1 « air extérieur »; Eq1405 « La température amont
+   * ✅ Tableau 147 Sys_thermo_Ecs = 1 « air extérieur »; Eq1405 « La température amont
    * est celle de l'air extérieur ». Other sources are outside this admission.
    */
   readonly upstreamSource: 'EXTERIOR_AIR' | 'AMBIENT_AIR' | 'EXTRACT_AIR' | 'GROUND_OR_WATER';

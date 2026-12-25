@@ -164,7 +164,7 @@ export function calculateDhAdaptiveComfortClimate(
  * The occupied setpoint applies at night. This is the RAW threshold, before
  * any §13.5.3.5 sensation correction or AMB048 adaptive-control offset.
  *
- * @source ✅ Annexe III §13.5.3.3 Tables 343–344 and Eqs.2543–2544;
+ * @source ✅ Annexe III §13.5.3.3 Tables 339–340 and Eqs.2543–2544;
  * §13.5.3.5 Eq.2547; legal time: REQ-037.
  */
 export function calculateResidentialDhRawComfortInputs(

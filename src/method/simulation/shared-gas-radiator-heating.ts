@@ -36,7 +36,7 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
     throw new Error('Shared gas installation requires an explicit attributed ECS operating-water temperature.');
   }
   // Same physical radiator/circuit validation, not a second installed machine or hourly generator.
-  // Preprocessing products share §8.19 Tables119–121; retain the true shared declaration separately.
+  // Preprocessing products share §8.19 Tables118–120; retain the true shared declaration separately.
   prepareGasRadiatorHeating({ ...hydraulicInstallation, generator: { ...generator, service: 'HEATING_ONLY' } }, groupId);
   return Object.freeze({ installation, boiler: prepareSharedNaturalGasCondensingBoiler(generator) });
 }

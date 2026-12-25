@@ -38,7 +38,7 @@ The arrêté du 4 août 2021 gives the following calculation in Annexe III.
 
 | Step | Source and consequence |
 | --- | --- |
-| Characterise the modules | §12.3.2 Table 331 and §12.3.3.1 distinguish installed power from the calculation input. The example uses declared power, so the method uses 0.8 × 400 W per module. Eq. 2524 sums the actual hourly inverter outputs. |
+| Characterise the modules | §12.3.2 Table 327 and §12.3.3.1 distinguish installed power from the calculation input. The example uses declared power, so the method uses 0.8 × 400 W per module. Eq. 2524 sums the actual hourly inverter outputs. |
 | Identify all electric uses | §13.4.3.3, Eqs. 2518–2519, adds the household demand from §4.7 Eq. 93. §13.4.3.5.1 explicitly includes « tous les postes de consommations électriques (usages mobiliers compris) ». This includes both heat pumps, the cylinder element and the circulation pump regardless of the emitter. |
 | Allocate production | §13.4.3.5, Eqs. 2527, 2529 and 2535, caps local use at demand and applies the same fraction to each post. At zero demand, the [existing implementation](../src/method/simulation/photovoltaic-self-consumption.ts) assigns zero local use and exports all production. The zero allocation rate in that case is an engineering convention for the undefined ratio. |
 | Count imports | §13.2.3.5, Eqs. 2469 and 2478, reports surplus and sums regulated imports, « poste hors mobilier ». Article 9 excludes exports from Cep and Cep,nr. The annual cooling allowance under §13.3.3.2 comes after the hourly balance. Annexe II §5.2.2 Table 11 gives 2.3 for electricity in both indicators. The reduction is 322.76 × 2.3 / 76 ≈ 9.77. |

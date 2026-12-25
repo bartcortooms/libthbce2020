@@ -10,13 +10,13 @@ import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKel
 import { hotWaterLitres, type HotWaterLitres, type DhStorageTemperatures } from './dh-joule-storage.js';
 
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §9.9.1/.2, Tableau 282 (A40238/40263): four tank zones, dimensionless count.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §9.9.1/.2, Tableau 281 (A40238/40263): four tank zones, dimensionless count.
  * This does not imply equal zone volumes for type 1; its declared f_aux still determines those volumes.
  */
 const ZONES = 4;
-/** ✅ Annexe III Table282: water1kg/L ×1.163Wh/(kg.K). */
+/** ✅ Annexe III Table281: water1kg/L ×1.163Wh/(kg.K). */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §9.9.2, Tableau 282 (A40319–40320): rho_w=1 kg/L and Cw=1.163 Wh/(kg.K).
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §9.9.2, Tableau 281 (A40319–40320): rho_w=1 kg/L and Cw=1.163 Wh/(kg.K).
  * Their product is 1.163 Wh/(L.K), the volumetric heat capacity used with explicitly declared litres.
  */
 const WATER_HEAT_CAPACITY = 1.163;
@@ -290,20 +290,20 @@ export function indirectHpStorageAmbient(system: IndirectHpStorageSystem, flags:
   return celsiusToKelvin(celsius(b * flags.outdoorAirC + (1 - b) * seasonalIndoor));
 }
 
-/** ✅ Annexe III §9.9.3.1 Table282 (Vtot litres), Table283 OTHER-TANK and Eqs1766–1768. */
+/** ✅ Annexe III §9.9.3.1 Table281 (Vtot litres), Table282 OTHER-TANK and Eqs1766–1768. */
 export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & { readonly volume: HotWaterLitres },
   label: string) {
   const { finite, nonnegative, positive } = storageChecks(label);
   const volumeLitres = positive(system.volume, 'actual tank litres');
   if (system.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK') {
     if (system.standingLossCoefficient !== undefined) {
-      throw new Error('Table283 OTHER-TANK default cannot also declare a measured standing-loss UA.');
+      throw new Error('Table282 OTHER-TANK default cannot also declare a measured standing-loss UA.');
     }
-    const dailyLossKwh = finite(.189 * volumeLitres ** .55, 'Table283 other-tank Qpr');
+    const dailyLossKwh = finite(.189 * volumeLitres ** .55, 'Table282 other-tank Qpr');
     const effectiveUa = nonnegative(dailyLossKwh * 1000 / (45 * 24), 'effective standing-loss UA');
     return Object.freeze({ status: system.standingLossStatus, volumeLitres: hotWaterLitres(volumeLitres),
       dailyLossKwh, effectiveUa: wattsPerKelvin(effectiveUa),
-      source: 'Annexe III §9.9.3.1 Table282/283 OTHER-TANK and Eq1768' as const });
+      source: 'Annexe III §9.9.3.1 Table281/282 OTHER-TANK and Eq1768' as const });
   }
   if (system.standingLossStatus !== 'CERTIFIED' && system.standingLossStatus !== 'JUSTIFIED') {
     throw new Error(`${label} requires CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT_OTHER_TANK standing-loss status.`);

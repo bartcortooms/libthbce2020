@@ -119,7 +119,7 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
   fields(regulatoryInput, path + '.regulatoryInput', office ? ['permitYear', 'constraintCategory']
     : ['applicability', 'permitYear', 'permitDepositDate', 'edition', 'ceilingHeight', 'surfaceMoyLgt', 'surfaceCombles', 'noiseZone'])
   if (office) {
-    // REQ-039 reads Annexe III Table 79 before the 2026 consolidation.
+    // REQ-039 reads Annexe III Table 78 before the 2026 consolidation.
     check('permitYear' in regulatoryInput && typeof regulatoryInput.permitYear === 'number' &&
       [2022, 2023, 2024, 2025].includes(regulatoryInput.permitYear),
     path + '.regulatoryInput.permitYear', 'Office lighting is supported only for permit years 2022–2025.')

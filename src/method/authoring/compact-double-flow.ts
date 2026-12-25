@@ -83,7 +83,7 @@ export function validateCompactDoubleFlow(v: CompactFixedDoubleFlowVentilation, 
   need(e?.frostProtection === 'NONE', 'ventilation.exchanger.frostProtection', 'Active antifreeze remains unsupported.');
   need(temperature(e?.exhaustFrostLimit) && e.exhaustFrostLimit >= EXHAUST_FROST_LIMIT_MIN_C && e.exhaustFrostLimit <= EXHAUST_FROST_LIMIT_MAX_C,
     'ventilation.exchanger.exhaustFrostLimit',
-    `Declare the exhaust frost limit in Celsius within Table62's [${EXHAUST_FROST_LIMIT_MIN_C}, ${EXHAUST_FROST_LIMIT_MAX_C}]; Table62 requires it, but it is not consumed when Is_antigel = 0 (REQ-051).`);
+    `Declare the exhaust frost limit in Celsius within Table61's [${EXHAUST_FROST_LIMIT_MIN_C}, ${EXHAUST_FROST_LIMIT_MAX_C}]; Table61 requires it, but it is not consumed when Is_antigel = 0 (REQ-051).`);
   need(named(e?.reference), 'ventilation.exchanger.reference', 'Attribute efficiency, frost and bypass operands.');
   const bp = e?.bypass;
   closed(bp, 'ventilation.exchanger.bypass', bp?.kind === 'NONE' ? ['kind']

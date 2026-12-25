@@ -71,7 +71,7 @@ export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly authorized: boolean;
   readonly identicalMachines: number;
   readonly compressor: 'ON_OFF' | 'VARIABLE';
-  /** Resolved Table 217 code for the installed emitter. */
+  /** Resolved Table 216 code for the installed emitter. */
   readonly emitterTypology: 1 | 2 | 3;
   readonly flowControl: HeatingFlowControl;
   readonly requiredFlowM3PerHour: number;

@@ -18,7 +18,7 @@ export interface CompactPairedJouleHeating {
   towel: {
     rooms: readonly PairedJouleRoom[];
     emitter: Pick<PairedJouleEmitter, 'ceilingBand' | 'source'> & {
-      /** Table83 classA is an integrated heated floor, incompatible with this ordinary unheated-slab family. */
+      /** Table82 classA is an integrated heated floor, incompatible with this ordinary unheated-slab family. */
       spatialClass: Exclude<PairedJouleEmitter['spatialClass'], 'A'>;
       temporalControl: CompactPairedJouleTemporalControl;
       convectionCategory: 'WALL_RADIANT';
@@ -71,10 +71,10 @@ export function authorCompactPairedJouleHeating(i: CompactDirectJouleInstallatio
   closed(pair.towel, ['rooms', 'emitter', 'generator'], 'installation.pairedHeating.towel');
   closed(pair.towel.emitter, ['convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'source'], 'installation.pairedHeating.towel.emitter');
   closed(pair.towel.generator, ['nominalPowerW', 'source'], 'installation.pairedHeating.towel.generator');
-  // REQ-097 / REQ-079: Table83 A18041 defines classA as « plancher chauffant »; this family elects an unheated slab.
+  // REQ-097 / REQ-079: Table82 A18041 defines classA as « plancher chauffant »; this family elects an unheated slab.
   const towelSpatialClass: unknown = pair.towel.emitter.spatialClass;
   if (towelSpatialClass === 'A')
-    throw new Error('installation.pairedHeating.towel.emitter.spatialClass: Table83 class A is a heated floor, incompatible with the elected unheated slab.');
+    throw new Error('installation.pairedHeating.towel.emitter.spatialClass: Table82 class A is a heated floor, incompatible with the elected unheated slab.');
   closed(i.emitter, ['convectionCategory', 'spatialClass', 'ceilingBand', 'temporalControl', 'source'], 'installation.emitter');
   closed(i.heatingGenerator, ['nominalPowerW', 'source'], 'installation.heatingGenerator');
   sourced(pair.towel.generator.source, 'installation.pairedHeating.towel.generator.source');

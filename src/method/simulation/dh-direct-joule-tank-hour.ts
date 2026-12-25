@@ -63,7 +63,7 @@ export const DIRECT_JOULE_ECS_SETPOINT_C = 55;
 export const DIRECT_JOULE_ECS_AMBIENT_C = 23;
 const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
 const ZONES = 4;
-const WATER_CAPACITY_WH_PER_LITRE_K = 1.163; // ✅ Table282.
+const WATER_CAPACITY_WH_PER_LITRE_K = 1.163; // ✅ Table281.
 
 function finite(value: number, name: string): number {
   if (!Number.isFinite(value)) throw new Error(`Direct Joule tank ${name} must be finite.`);
@@ -74,7 +74,7 @@ function nonnegative(value: number, name: string): number {
   return value;
 }
 /**
- * ✅ Table282/Eq1814/Eq1815: ρw·cw·V_z is finite and > 0 for an admitted positive zone volume, and Eq1815's
+ * ✅ Table281/Eq1814/Eq1815: ρw·cw·V_z is finite and > 0 for an admitted positive zone volume, and Eq1815's
  * ρw·cw·V_z·Σ(θc−θbz) is nonzero whenever the deficit sum is. 🔧 AMB-062: the first sensor loss
  * and recovery are engineering predecessors derived from a finite W/K coefficient.
  * Reject overflow in all three calculations. Also reject a zero capacity or
@@ -154,7 +154,7 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
   // Eq1814 divides by this capacity: IEEE overflow/underflow of that quotient saturates monotonically and
   // cannot change the strict comparison for admitted finite temperatures, so only the divisor is guarded.
   const zoneCapacity = derived(WATER_CAPACITY_WH_PER_LITRE_K * tank.zoneVolume,
-    'Table282 zone heat capacity ρw·cw·V_z (Wh/K)',
+    'Table281 zone heat capacity ρw·cw·V_z (Wh/K)',
     { waterCapacityWhPerLitreK: WATER_CAPACITY_WH_PER_LITRE_K, zoneVolumeLitres: tank.zoneVolume }, 'POSITIVE');
   const owner = Object.freeze({ assemblyId, groupId: tank.groupId, generationId: tank.generationId });
 

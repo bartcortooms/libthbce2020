@@ -22,7 +22,7 @@ export const ELECTRIC_POSTS = ['heating', 'cooling', 'ecs', 'lighting', 'ventila
 export type ElectricPost = typeof ELECTRIC_POSTS[number];
 export type ElectricPostValues = Record<ElectricPost, number>;
 
-/** ✅ Annexe II §5.2.2 Table11 (A-II 3111); Annexe III §13.2.3.1 conversion table (Table337 in the consolidated master, Tableau 336 in the JOE). */
+/** ✅ Annexe II §5.2.2 Table11 (A-II 3111); Annexe III §13.2.3.1 conversion table (Table 333, p. 1371). */
 export const ELECTRIC_PRIMARY_FACTOR = 2.3;
 export const ELECTRIC_NONRENEWABLE_FACTOR = 2.3;
 /** ✅ Annexe II §5.2.2 Table11 (A-II 3108): « Gaz naturel | 1 | 1 ». */
@@ -414,7 +414,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
   requireInput((input.groupCooled || (electricConsumed.cooling === 0 && electricImported.cooling === 0)) &&
     electricConsumed.occupantMobility === 0 && electricImported.occupantMobility === 0,
   ['physical.annual.electricity'], 'Only a cooled group books physical cooling; occupant mobility is zero.');
-  // REQ-098: a pump post exists only where a component owns a real hydraulic network (Eqs874/921 fictitious network otherwise).
+  // REQ-098: a pump post exists only where a component owns a real hydraulic network (Eqs873/920 fictitious network otherwise).
   requireInput(input.hydraulicDistribution || (electricConsumed.distributionAuxiliary === 0 && electricImported.distributionAuxiliary === 0),
     ['physical.annual.electricity.distributionAuxiliary'], 'Without a real hydraulic network the distribution auxiliary is zero.');
   assertTotal(electric.totalConsumed, ELECTRIC_POSTS.reduce((sum, post) => sum + electric.consumed[post], 0),

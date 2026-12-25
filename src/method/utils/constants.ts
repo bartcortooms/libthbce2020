@@ -287,7 +287,7 @@ export const VENTILATION_THB = {
 } as const;
 
 // Emission system convective fractions
-// Source: Annexe III, Tableaux 86 & 87
+// Source: Annexe III, Tableaux 85 & 86
 export const EMISSION_CONVECTIVE_FRACTIONS = {
   heating: {
     none: 0, // No heating emitter

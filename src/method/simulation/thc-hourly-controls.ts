@@ -34,7 +34,7 @@ export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
  * Q_req_gen_fr(h) (§4.6.3.2.4, A 3155). No Th-D adaptive exclusion is applied.
  * Checkpoint replay reconstructs this small owned history once on resume, not per hour.
  * REQ-060/105/106: callers admit an explicit uniform generation-network connection scope first.
- * Uniform0 uses Eq842; for one group uniform1 reduces Eqs840/841 to the same own-to-effective
+ * Uniform0 uses Eq841; for one group uniform1 reduces Eqs839/840 to the same own-to-effective
  * identity. Mixed connection values are unsupported, including an ECS-only permanent owner.
  */
 export class ResidentialThCSeason extends SeasonAuthorizationThB {
@@ -54,7 +54,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
   protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
   protected override getHourSetpoints(iteration: number) { return residentialThCScenario(iteration); }
-  /** §8.4 Eqs840–842 under admitted uniform connections, evaluated at UTC daystart. */
+  /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart. */
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
@@ -64,7 +64,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   }
   /**
    * REQ-089. ✅ §8.4.3 (A 19350): the procedure runs « à chaque début de jour de simulation »; an
-   * uniform single-group connection scope has Aut_fr,eff = Aut_fr,pro (Eqs840–842), frozen at the UTC day start
+   * uniform single-group connection scope has Aut_fr,eff = Aut_fr,pro (Eqs839–841), frozen at the UTC day start
    * exactly as the heating flag above.
    */
   effectiveCoolingForNextHour(): { utcDay: number; authorized: boolean } {
@@ -132,7 +132,7 @@ export function resolveThCHeatingProgramming(declaration: ThCHeatingProgrammingD
   const programming: ThCHeatingProgramming = Object.freeze({ ...declaration, exteriorBaseTemperature: resolved.baseTemperature });
   return { programming, provenance: resolved.provenance };
 }
-/** @source ✅ Annexe III §8.5 Table93, Eqs845–847. Initial target0°C is a control sentinel, not a room seed. */
+/** @source ✅ Annexe III §8.5 Table92, Eqs844–846. Initial target0°C is a control sentinel, not a room seed. */
 export function calculateThCHeatingRelaunch(input: {
   readonly endHour: number;
   readonly programming: ThCHeatingProgramming;
@@ -176,28 +176,28 @@ export function calculateThCHeatingRelaunch(input: {
 /**
  * REQ-089: Typepgrm_fr, the cooling relaunch programming of the group (§8.5.3.1, A 19484–19488:
  * « 1 : horloge à heure fixe, 2 : horloge à heure fixe associée à un contrôle d'ambiance, 3 : pas
- * d'horloge »). Tableau 92 gives it no conventional value; it is declared.
+ * d'horloge »). Tableau 91 gives it no conventional value; it is declared.
  */
 export interface ThCCoolingProgramming {
   readonly kind: 'FIXED_CLOCK' | 'CLOCK_WITH_ROOM_CONTROL' | 'NO_CLOCK';
 }
 /**
- * @source ✅ Tableau 94 (A 19501–19509) Δt_relance for p_fr = 0 | −1: horloge 1 h | 3 h; horloge +
+ * @source ✅ Tableau 93 (A 19501–19509) Δt_relance for p_fr = 0 | −1: horloge 1 h | 3 h; horloge +
  * contrôle d'ambiance 1 h | 2 h; sans horloge 0 h (fonctionnement permanent).
  */
 export const THC_COOLING_RELAUNCH_HOURS = Object.freeze({
   FIXED_CLOCK: Object.freeze({ short: 1, long: 3 }), CLOCK_WITH_ROOM_CONTROL: Object.freeze({ short: 1, long: 2 }),
 });
-/** @source ✅ Eq846 (A 19534): « θiifr_relance(h=0) = 100 (°C) », the out-of-relaunch sentinel. */
+/** @source ✅ Eq845 (A 19534): « θiifr_relance(h=0) = 100 (°C) », the out-of-relaunch sentinel. */
 export const THC_COOLING_RELAUNCH_SENTINEL_C = 100;
 
 /**
- * REQ-089. @source ✅ Annexe III §8.5.3.3 Eq848 (A 19570–19603): θiifr_relance(h), computed only while
+ * REQ-089. @source ✅ Annexe III §8.5.3.3 Eq847 (A 19570–19603): θiifr_relance(h), computed only while
  * Aut_fr,eff(j) = 1, else 100 °C. With p_fr(h) < 1: a clocked programme (Typepgrm_fr < 3) switches to
  * θiifr_+ when p_fr(h + Δt) = 1 and p_fr(h + Δt − 1) < 1 and then holds it; « Sans horloge » holds
  * θiifr_+ permanently (A 19603). With p_fr(h) = 1 the relaunch target is 100 °C (the comfort setpoint
  * applies directly). The residential p_fr(h) is the same Eq30 selector as p_ch(h) in this scenario.
- * Eq801 then takes MIN(θiifr(h); θiifr_relance(h)): θiifr_relance is not θiifr.
+ * Eq800 then takes MIN(θiifr(h); θiifr_relance(h)): θiifr_relance is not θiifr.
  */
 export function calculateThCCoolingRelaunch(input: {
   readonly endHour: number;

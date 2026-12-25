@@ -57,7 +57,7 @@ export interface AirWaterHeatPumpEcsConventionalProduct extends Pick<AirWaterHea
 }
 /**
  * §8.23.3.1 / Figure126: one corresponding CERTIFIED/JUSTIFIED COP/Pabs pair
- * at outdoor7°C / mean generator-water45°C. Other cells use Tables179/180.
+ * at outdoor7°C / mean generator-water45°C. Other cells use Tables178/179.
  * This is an explicit product declaration; a tapping-cycle COP alone does not establish the pair.
  */
 export interface AirWaterHeatPumpEcsMeasuredPivotProduct extends Pick<AirWaterHeatPumpEcsProduct,
@@ -141,14 +141,14 @@ export function prepareAirWaterEcsMatrix(
       finite(label, 'ecs.performance.copPivot', pivot.copPivot, Number.MIN_VALUE);
     }
     // ✅ §8.23.3.1: certified pivot uncorrected, justified −10 %, declared −20 % capped
-    // at Val_Util_Max = 2,7, default = 2,7 × 0,8 = 2,16 (§8.23.3.4.1, Tables179–180/Eqs1256–1257).
+    // at Val_Util_Max = 2,7, default = 2,7 × 0,8 = 2,16 (§8.23.3.4.1, Tables178–179/Eqs1256–1257).
     const pivotCop = pivot.kind === 'SOURCE_DEFAULT_COP' ? 2.16
       : pivot.kind === 'DECLARED_COP' ? Math.min(.8 * pivot.declaredCopPivot, 2.7)
         : pivot.copPivot * (pivot.status === 'JUSTIFIED' ? 0.9 : 1);
-    // ✅ Table 179 Cnnav_cop rows 5…65 °C (row 7 = 65 °C from J Eq1310, REQ-082) and Cnnam_cop columns.
+    // ✅ Table 178 Cnnav_cop rows 5…65 °C (row 7 = 65 °C from J Eq1310, REQ-082) and Cnnam_cop columns.
     const copWater = [1.8, 1.6, 1.4, 1.2, 1, .8, .6];
     const copAir = [.50, .80, 1, 1.25, 1.50];
-    // ✅ Table 180 Cnnav_Pabs / Cnnam_Pabs; the measured Pabs pivot is used « sans modification ».
+    // ✅ Table 179 Cnnav_Pabs / Cnnam_Pabs; the measured Pabs pivot is used « sans modification ».
     const powerWater = [1.40, 1.30, 1.20, 1.10, 1, .90, .80];
     const powerAir = [.86, .95, 1, 1.13, 1.28];
     usefulEcsCop = copWater.map(water => copAir.map(air => pivotCop * water * air));

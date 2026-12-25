@@ -1,6 +1,6 @@
 /**
  * Check shared air/water heat pumps at their component paths (REQ-069/093/094/096).
- * Heating-only units use the same emitter typology and Table 96 outdoor-law checks.
+ * Heating-only units use the same emitter typology and Table 95 outdoor-law checks.
  */
 import { resolveHeatingEmitterTypology, isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HydronicHeatingMode } from '../core/generation/heating-emitter-typology.js';
 import { assessSharedHpJouleHeatingBackup, type SharedHpCascadeHeatPumpOwner } from '../core/generation/shared-hp-joule-heating-backup.js';
@@ -51,7 +51,7 @@ export function refuseMisplacedHeatingTypology(value: unknown, path: string): vo
   }
 }
 
-/** Map only Table96 declaration errors to their actual public control field. */
+/** Map only Table95 declaration errors to their actual public control field. */
 export function requireHeatingOutdoorSettings(control: Extract<HeatingTemperatureControlDeclaration, { readonly kind: 'OUTDOOR_MODULATED' }>, path: string): void {
   try { resolveHeatingOutdoorLawSettings(control); }
   catch (error) {
@@ -107,8 +107,8 @@ function soleHydronicDeclaration(value: unknown, path: string): Record<string, u
 /**
  * REQ-096: the shared air/water heat pump's hydronic group, surfaced at its own paths before any
  * simulation. A floor keeps its REQ-066/072 checks in the kernel; radiators need their closed
- * emitter and circuit key sets, the declared whole-network operands with a reference (§8.8 Table 98
- * prints no default), a Table 88 status (a certified value at least 0,4 K) and Typo_emetteur_ch 2.
+ * emitter and circuit key sets, the declared whole-network operands with a reference (§8.8 Table 97
+ * prints no default), a Table 87 status (a certified value at least 0,4 K) and Typo_emetteur_ch 2.
  */
 export function requireSharedHydronicGroupDeclaration(emitterValue: unknown, hydraulicValue: unknown, heatPumpValue: unknown,
   paths: { readonly emitter: string; readonly hydraulic: string; readonly heatPump: string }): void {
@@ -139,17 +139,17 @@ export function requireSharedHydronicGroupDeclaration(emitterValue: unknown, hyd
     : typeof network[key] !== 'number' || !Number.isFinite(network[key]) || (network[key] as number) < 0));
   const [firstMissing, ...moreMissing] = missing.map((key): ResidentialUnsupportedReason => ({
     code: network[key] === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', inputPaths: [`${paths.hydraulic}.network.${key}`],
-    message: '§8.8 Table 98 gives Lvc, Lhvc and Umoyen no conventional value: declare each (finite, nonnegative) with the reference it comes from.' }));
+    message: '§8.8 Table 97 gives Lvc, Lhvc and Umoyen no conventional value: declare each (finite, nonnegative) with the reference it comes from.' }));
   if (firstMissing !== undefined) throw new ConsumerInputError(firstMissing, ...moreMissing);
   requireInput(emitter.spatialClass === 'B3' || emitter.spatialClass === 'C',
     emitter.spatialClass === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [`${paths.emitter}.spatialClass`],
-    'Radiators take a declared Table 83 class B3 (« émetteurs rayonnants (autres que plancher) ») or C (« autres cas »); A, B1 and B2 name other emitters.');
+    'Radiators take a declared Table 82 class B3 (« émetteurs rayonnants (autres que plancher) ») or C (« autres cas »); A, B1 and B2 name other emitters.');
   const control = emitter.temporalControl as Record<string, unknown> | undefined;
   if (control?.status === 'CERTIFIED') {
     const variation = control.variationK;
     requireInput(typeof variation === 'number' && Number.isFinite(variation) && variation >= .4,
       variation === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [`${paths.emitter}.temporalControl.variationK`],
-      'A certified temporal variation « ne peut être inférieure … à 0,4 K pour les autres types d\'émetteur de chauffage » (Table 88 text, A 18141).');
+      'A certified temporal variation « ne peut être inférieure … à 0,4 K pour les autres types d\'émetteur de chauffage » (Table 87 text, A 18141).');
   }
   try { resolveDhSingleHydronicRadiatorEmitter(emitter as unknown as DhSingleHydronicRadiatorEmitterInput); }
   catch (error) {
@@ -160,7 +160,7 @@ export function requireSharedHydronicGroupDeclaration(emitterValue: unknown, hyd
   const typology = (heatPumpValue as { heating?: { compressor?: { emitterTypology?: unknown } } } | undefined)
     ?.heating?.compressor?.emitterTypology;
   requireInput(typology === 2 || isSourceHeatingEmitterTypology(typology), typology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [typologyPath],
-    'Typo_emetteur_ch must be 2 « Radiateurs » for the declared radiators (Table 217 Dfou0 = 19 min).');
+    'Typo_emetteur_ch must be 2 « Radiateurs » for the declared radiators (Table 216 Dfou0 = 19 min).');
 }
 
 /**

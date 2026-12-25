@@ -19,7 +19,7 @@ export interface DhMiEcsDemandEmitter {
   readonly servedAreaShare: 1;
   readonly servedDwellingCount: 1;
   readonly mixingShares: { readonly ordinary: number; readonly economic: number; readonly timed: number };
-  /** Actual most adverse installed appliance class, Table276 note. */
+  /** Actual most adverse installed appliance class, Table275 note. */
   readonly applianceClass: DhEcsApplianceClass;
   readonly greywaterRecovery: 'NONE';
 }
@@ -46,13 +46,13 @@ export interface DhMiEcsDemandHour {
   readonly energyDemand: WattHours;
 }
 
-/** @source ✅ Table276: gains for the actual most adverse appliance class. */
+/** @source ✅ Table275: gains for the actual most adverse appliance class. */
 const APPLIANCE_GAINS: Readonly<Record<DhEcsApplianceClass, number>> = Object.freeze({
   SHOWERS_ONLY: .05, SMALL_BATH: .025, STANDARD_OR_OTHER: 0, LARGE_BATH: -.025,
 });
-/** @source ✅ Table277 / Eq1693: conventional mixed-water delivery temperature, °C. */
+/** @source ✅ Table276 / Eq1693: conventional mixed-water delivery temperature, °C. */
 const MIXED_WATER_C = 40;
-/** @source ✅ Table277: water density1kg/L × specific heat1.163Wh/(kg·K). */
+/** @source ✅ Table276: water density1kg/L × specific heat1.163Wh/(kg·K). */
 const WATER_HEAT_CAPACITY_WH_PER_LITRE_K = 1.163;
 /** @source 🔧 IEEE754 summation tolerance for three shares; no physical normalization. */
 const SHARE_SUM_ROUNDOFF = 8 * Number.EPSILON;
@@ -94,7 +94,7 @@ function residentialEcsFactors(day: number, weekday: number, hour: number) {
 }
 
 /**
- * @source ✅ §§9.5.3.1–.5 Tables274–276; §9.6.3.2 Eqs1682–1693.
+ * @source ✅ §§9.5.3.1–.5 Tables273–275; §9.6.3.2 Eqs1682–1693.
  * No tap count, network count, emitter heat loss or generator efficiency is
  * part of this demand. All shared occupancy operands are supplied explicitly.
  */
@@ -122,7 +122,7 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
     throw new Error('DH ECS actual mixing shares must sum to1; no normalization is applied.');
   }
   if (!Object.hasOwn(APPLIANCE_GAINS, system.applianceClass)) {
-    throw new Error('DH ECS requires the actual most adverse Table276 appliance class.');
+    throw new Error('DH ECS requires the actual most adverse Table275 appliance class.');
   }
   const emitterCorrection = 1 - .05 * system.mixingShares.economic - .07 * system.mixingShares.timed;
   const applianceCorrection = 1 - .8 * APPLIANCE_GAINS[system.applianceClass];
