@@ -23,6 +23,7 @@ import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
 import { assumedWords, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
+import { canAnswer, openNext } from './next-question.ts'
 import { hoursOpen } from './own-water.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
@@ -162,12 +163,11 @@ function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: stri
   if (over.length) return exceeds(over)
   if (open.length) {
     if (undecided(inputs).length)
-      return L('trop de valeurs supposées pour conclure', 'too many assumed values to conclude')
-    if (hoursOpen(inputs))
       return L(
-        'cela dépend des heures où le ballon chauffe, qui ne sont pas données',
-        'it depends on when the tank heats, which is not given'
+        'trop tôt pour dire si la maison respecte ses plafonds',
+        'too early to say if the house stays under its ceilings'
       )
+    if (hoursOpen(inputs)) return L('dépend des heures de chauffe du ballon', 'depends on when the tank heats')
     // Only the shutters are left, and their other year may still be on its way.
     return endsFor(inputs, files).includes(undefined)
       ? L('calcul à deux réglages des volets…', 'calculating at two shutter settings…')
@@ -186,6 +186,12 @@ function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: stri
         `trop proche ${listed(near.map(name => 'du plafond de ' + name))} pour conclure`,
         `too close to the ${listed(near)} ceiling${near.length > 1 ? 's' : ''} to conclude`
       )
+}
+/** The figures that an answer can still take off both sides of their ceiling. None once the headline concludes. */
+function answerable(item: Figures | undefined): Figure[] {
+  const stands = (item && estimated(item)) ?? []
+  if (stands.some(({ stand }) => stand === 'over') || !canAnswer(house())) return []
+  return stands.filter(({ stand }) => stand === 'open').map(({ key }) => (key === 'cepNr' ? 'cep' : key))
 }
 const ceilingsOf = (keys: string[]) =>
   L(
@@ -242,10 +248,22 @@ function title(item: Figures | undefined) {
     words =
       (future ? L(`avec le ${future}, `, `with the ${future}, `) : '') +
       (stands ? estimate(stands, staysUnder(item)) : judgement(item))
-  return sentence((stands ? L('estimation : ', 'estimate: ') : '') + words)
+  // Nothing is estimated yet where it is too early to say.
+  const early = stands && answerable(item).length && undecided(inputs).length
+  return sentence((stands && !early ? L('estimation : ', 'estimate: ') : '') + words)
+}
+/** The one next step under a headline that cannot conclude yet. Beside the questions it is the quieter of two buttons. */
+function toNext(figs: Figure[]) {
+  return h(
+    state.describing ? 'button.second' : 'button.primary',
+    { type: 'button', 'data-key': 'next', onclick: () => openNext(figs) },
+    L('Préciser l’estimation', 'Improve the estimate')
+  )
 }
 function about() {
-  const inputs = subject()
+  const inputs = subject(),
+    open = answerable(current())
+  if (open.length) return toNext(open)
   // What is assumed leads to where it is answered.
   if (inputs.example === 'mine')
     return state.describing
@@ -376,7 +394,7 @@ function exact(before: Run | undefined, run: Run | undefined) {
   const guess = run?.inputs.example === 'mine',
     room = guess
       ? {
-          label: L('Précision de l’estimation', 'How close the estimate is'),
+          label: L('Fiabilité', 'How reliable'),
           lines: marginLines(hoursOpen(run.inputs))
         }
       : margins(run),
@@ -425,9 +443,10 @@ export function renderVerdict() {
           })
         )
       : null,
-    // One height, before and after a change, with room for two lines: whatever it says, the picture under it does not move.
+    // One height, before and after a change, with room for two lines and a button: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
+      { class: subject().example === 'mine' ? 'ofMine' : '' },
       // Which house, then what is said of it.
       houseSwitch(),
       headline(),

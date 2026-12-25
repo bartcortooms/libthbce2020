@@ -1,0 +1,44 @@
+id: veranda-mean-transmittance
+title: Average thermal transmittance of a veranda
+version: 0.1.0
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.2.16.1
+  sheet: Fascicule Parois vitrées, Vérandas
+summary: This component gives one thermal transmittance for the whole outer envelope of a veranda, the average of its walls and roof weighted by their areas.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each veranda, after veranda-wall. The result describes the veranda and no other component takes it: glazed-buffer-space takes the value of each wall (Annexe III, Eq. 115, p. 125). Only walls of the veranda towards the outdoors
+  count, not its floor or the wall of the house (Figure 89, p. 175). Pages and formulas are those of the Th-Bat rules.
+
+indexes:
+  face: { meaning: 'a wall or roof of the veranda with one orientation and one slope, towards the outdoors' }
+
+inputs:
+  A_ue: { unit: m**2, per: face, meaning: inner area of the wall or roof. The same as in veranda-wall }
+  U_ue: { unit: W/(m**2*K), per: face, from: veranda-wall, meaning: its thermal transmittance }
+
+equations:
+  U_v: { unit: W/(m**2*K), eq: '147', page: 175, is: 'sum_over(face, U_ue * A_ue) / sum_over(face, A_ue)', meaning: average thermal transmittance }
+
+outputs: [U_v]
+
+readings: {}
+
+domain:
+  - { per: face, require: A_ue >= 0 and U_ue >= 0, because: an area and a thermal transmittance are not negative }
+  - { require: 'sum_over(face, A_ue) > 0', because: the formula divides by it }
+
+properties:
+  - name: the average lies between the best and the worst wall
+    true: min_over(face, U_ue) <= U_v and U_v <= max_over(face, U_ue)
+  - name: one wall with that value loses as much as all together
+    zero: 'sum_over(face, (U_ue - U_v) * A_ue)'
+  - name: a veranda with walls twice as large has the same average
+    scale: { by: '2', of: [A_ue] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: Two sums and a division. Table 24 (p. 194) shows it with two significant digits.
