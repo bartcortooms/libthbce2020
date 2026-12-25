@@ -31,6 +31,7 @@ import {
   equipmentWords,
   offers,
   refusal,
+  formsOf,
   sizeOffer,
   waterBy,
   waterWord
@@ -41,6 +42,7 @@ import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
+import { grounds } from '../examples/studio/ground.ts'
 import { coldOf, garageDetail, garageWords, limitWords, unitWords } from '../examples/studio/equipment-notes.ts'
 import { assumed } from '../examples/studio/own-form.ts'
 import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
@@ -935,6 +937,8 @@ describe('One choice changes one thing', () => {
       'pellet',
       'logs',
       'panels',
+      'ground',
+      'ground-floor',
       'pump-default',
       'pump-reset',
       'floor-default'
@@ -1167,6 +1171,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     'the same on two floors at Trappes': { example: 'pitched', zone: 'H1a', heat: 'air-living', water: 'heat-pump' },
     'a solar water heater': { heat: 'panels', water: 'solar' },
     'a solar water heater and solar panels at Marseille': { zone: 'H3', heat: 'panels', water: 'solar', solar: true },
+    'a heat pump on the ground': { heat: 'ground' },
     'an L-shaped house with a combi boiler': { example: 'drawing', ...packages.combi },
     'a gable on a heating slab': { example: 'pitched', ...packages['floor-pv'] },
     'a shell': { example: 'shell' }
@@ -1192,7 +1197,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
         near = value => expect.closeTo(value / 1000, 0)
       for (const read of [
         flows => flows.bought,
-        flows => flows.air - flows.spent,
+        flows => flows.air + flows.ground - flows.spent,
         flows => flows.given,
         flows => flows.used.water,
         flows => flows.pv?.produced ?? 0
@@ -1201,12 +1206,12 @@ describe('Atelier pictures add up to the figure beside them', () => {
       expect(flowsOf(run, everyMonth).bought / 1000).toEqual(near(f.bought))
       expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
       expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.value, 3)
-      // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air.
+      // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air or the ground.
       expect(f.sources.grid + f.sources.sun + f.sources.gas + f.sources.wood).toBeCloseTo(
         total(Object.values(f.used)),
         3
       )
-      expect(f.air + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
+      expect(f.air + f.ground + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
       expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
     })
 
@@ -2312,7 +2317,7 @@ describe('A described house', () => {
     ]
     let refused = 0
     for (const own of houses)
-      for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels'])
+      for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels', ...grounds])
         for (const water of [
           'same',
           'heat-pump',
@@ -2337,7 +2342,7 @@ describe('A described house', () => {
             refused += Number(Boolean(fault))
           }
     expect(refused).toBeGreaterThan(50)
-    expect(refused).toBeLessThan(700)
+    expect(refused).toBeLessThan(1000)
   })
   it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
     // Beside a living room of 40 m², 5 × 11 + 2 + 6 parts are 63. Of 120 m² the bathroom takes 7.6 and a bedroom 14.0:
@@ -2615,6 +2620,41 @@ describe('A described house', () => {
     expect(domesticHotWater.generator).toEqual(declare({ ...defaults, ...sun }).installation.domesticHotWater.generator)
     expect(domesticHotWater.controller.programming).toBe('PERMANENT')
     expect(refusal({ ...mine, water: 'solar' })).toContain('radiateurs électriques')
+  })
+  describe('a heat pump on the ground', () => {
+    it('is one choice, with one question under it, and the house on trial stands in the list', () => {
+      const ids = (inputs, seen) => choices('heat', inputs, seen).map(({ id }) => id),
+        inputs = { ...defaults, heat: 'ground' }
+      expect(ids(defaults).filter(id => id.startsWith('ground'))).toEqual(['ground'])
+      expect(ids({ ...defaults, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual(['ground-floor'])
+      expect(ids(defaults, { ...defaults, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual([
+        'ground-floor'
+      ])
+      expect(ids(inputs, { ...inputs, heat: 'ground-floor' }).filter(id => id.startsWith('ground'))).toEqual([
+        'ground',
+        'ground-floor'
+      ])
+      expect(formsOf('heat', defaults, defaults)).toBeUndefined()
+      const { answers } = formsOf('heat', defaults, inputs)
+      expect(answers.map(({ patch }) => patch.heat)).toEqual([...grounds])
+      expect(answers.map(({ on }) => on)).toEqual([true, false])
+      expect(offers('water', inputs).find(({ patch }) => patch.water === 'tank').blocked).toContain('géothermique')
+    })
+    it('takes its heat from the ground in every picture, and says so', { timeout: 60000 }, async () => {
+      const [air, ground] = [await yearOf({}), await yearOf({ heat: 'ground' })],
+        flows = annual(ground)
+      expect(annual(air).ground).toBe(0)
+      expect(flows.air).toBe(0)
+      expect(flows.ground).toBeGreaterThan(1e6)
+      // The picture has a difference: the heat out of the ground, less what the pump and the machine use beside the compressor.
+      const taken = sum(ground.curves.energy.ground)
+      expect(flows.ground).toBeLessThan(taken)
+      expect(flows.ground).toBeGreaterThan(0.85 * taken)
+      expect(causeOf('heat', air, ground, 'cep').words).not.toContain('Elle prend')
+      const bare = await yearOf({ heat: 'panels', water: 'tank' })
+      expect(causeOf('heat', ground, bare, 'cep').words).toContain('au sol')
+      expect(causeOf('heat', ground, bare, 'cep').words).not.toContain('à l’air')
+    })
   })
   describe('one air unit in the living room', () => {
     it('lets the rooms out of reach give way to larger bathrooms', () => {

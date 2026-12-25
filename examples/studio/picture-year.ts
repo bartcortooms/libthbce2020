@@ -391,6 +391,29 @@ const widerForMonth = (runs: EnergyRun[]) =>
         Math.max(...runs.flatMap(run => Array.from({ length: 12 }, (_, month) => sizeOf(flowsOf(run, [month])))))
     )
   )
+/** The heat that nobody buys, and where it comes from. */
+function beside(f: Flows) {
+  const k = (wh: number) => n(wh / 1000, 0)
+  return f.air >= 500
+    ? L(
+        ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air.`,
+        ` Another ${k(f.air)} kWh of heat is taken from the air.`
+      )
+    : f.ground >= 500
+      ? L(
+          ` S’y ajoutent ${k(f.ground)} kWh de chaleur prise au sol.`,
+          ` Another ${k(f.ground)} kWh of heat is taken from the ground.`
+        )
+      : f.sunHeat >= 500
+        ? L(
+            ` S’y ajoutent ${k(f.sunHeat)} kWh de chaleur du soleil, pour l’eau chaude.`,
+            ` Another ${k(f.sunHeat)} kWh of heat comes from the sun, for the hot water.`
+          )
+        : L(
+            ' Rien n’est pris à l’air : toute la chaleur vient de l’énergie consommée.',
+            ' Nothing is taken from the air: all the heat comes from the energy used.'
+          )
+}
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
@@ -411,21 +434,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         ? ofMonth
         : 1,
     k = (wh: number) => n(wh / 1000, 0)
-  const second =
-    f.air >= 500
-      ? L(
-          ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air.`,
-          ` Another ${k(f.air)} kWh of heat is taken from the air.`
-        )
-      : f.sunHeat >= 500
-        ? L(
-            ` S’y ajoutent ${k(f.sunHeat)} kWh de chaleur du soleil, pour l’eau chaude.`,
-            ` Another ${k(f.sunHeat)} kWh of heat comes from the sun, for the hot water.`
-          )
-        : L(
-            ' Rien n’est pris à l’air : toute la chaleur vient de l’énergie consommée.',
-            ' Nothing is taken from the air: all the heat comes from the energy used.'
-          )
+  const second = beside(f)
   const third = f.pv
     ? L(
         ` Ses panneaux produisent ${k(f.pv.produced)} kWh : ${k(f.pv.counted!)} servent à ces usages, ${k(f.pv.others!)} aux autres appareils, ${k(f.pv.exported)} partent au [[pv|réseau]].`,

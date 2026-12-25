@@ -3,6 +3,7 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
+import { isGround, probe } from './ground.ts'
 import { garagePipeM, inGarage } from './garage-water.ts'
 import type { InGarage } from './garage-water.ts'
 import { reach } from './rooms.ts'
@@ -91,6 +92,12 @@ export const garageDetail = (water: InGarage) =>
         ' Two things are not counted: the cold air that the machine blows into the garage, and the fan of a duct that would take it outside. Both would raise the consumption.'
       )
     : '')
+/** What is assumed of the ground, where the visitor chooses the heat pump that takes its heat there. */
+const groundWords = () =>
+  L(
+    `La machine, la sonde et le sol (${probe.minimumGroundC} °C l’hiver, ${probe.maximumGroundC} °C l’été) sont supposés. L’écart avec une pompe sur l’air dépend de ces valeurs.`,
+    `The machine, the probe and the ground (${probe.minimumGroundC} °C in winter, ${probe.maximumGroundC} °C in summer) are assumed. The difference with a heat pump on the air depends on these values.`
+  )
 /** What is said of the choice in use, on the setting it belongs to. */
 export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
   if (key === 'water' && inputs.water === 'solar')
@@ -99,6 +106,7 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void): Chi
       'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
     )
   if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
+  if (key === 'heat' && isGround(inputs.heat)) return groundWords()
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
   if (inputs.example !== 'mine') return unitWords(cold)

@@ -40,6 +40,8 @@ export type Heat =
   | 'pellet'
   | 'logs'
   | 'panels'
+  | 'ground'
+  | 'ground-floor'
   | 'pump-default'
   | 'pump-reset'
   | 'floor-default'
@@ -195,7 +197,19 @@ export type EnergyCurves = Record<
   Series
 > &
   Partial<
-    Record<`${Carrier}.${Use}` | 'tank' | 'sunHeat' | 'produced' | 'exported' | 'coldOwed' | 'coldCarried', Series>
+    Record<
+      | `${Carrier}.${Use}`
+      | 'tank'
+      | 'sunHeat'
+      | 'ground'
+      | 'groundPump'
+      | 'groundWater'
+      | 'produced'
+      | 'exported'
+      | 'coldOwed'
+      | 'coldCarried',
+      Series
+    >
   >
 export interface Curves {
   need?: NeedCurves

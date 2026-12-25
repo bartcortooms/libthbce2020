@@ -12,6 +12,7 @@ import { fold, label, loading, page, quietRow, rounded, row, swatch, table, tota
 import { listed, modulationNames } from './numbers-need.ts'
 import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
+import { groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
@@ -337,7 +338,12 @@ function heatingPath(run: EnergyRun, f: Flows) {
         totalRow([L('Fourni par les appareils', 'Supplied by the equipment'), kwh(f.given)]),
         row([L('Énergie consommée pour cela', 'Energy used for it'), kwh(f.used.heating)]),
         gained >= 500
-          ? row([L('Pris à l’air, par différence', 'Taken from the air, by difference'), kwh(gained)])
+          ? row([
+              f.ground
+                ? L('Pris au sol, par différence', 'Taken from the ground, by difference')
+                : L('Pris à l’air, par différence', 'Taken from the air, by difference'),
+              kwh(gained)
+            ])
           : gained <= -500
             ? row([L('Perdu dans l’appareil, par différence', 'Lost in the equipment, by difference'), kwh(-gained)])
             : null
@@ -412,6 +418,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
               )
           )
         : null,
+      groundSource(run, f),
       solarWater(run),
       garageTank(run),
       fold(

@@ -8,6 +8,8 @@ import {
   exampleFloorCooling,
   exampleFloorPv,
   exampleGasWater,
+  exampleGroundCooling,
+  exampleGroundSource,
   exampleHouse,
   exampleLogs,
   exampleSolarWater,
@@ -17,6 +19,7 @@ import { furnish } from './air-living.ts'
 import { machineOf } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import { hygro, rated } from './typical.ts'
+import type { Ground } from './ground.ts'
 import type { Drawing, House } from '../../dist/index.js'
 import type { Equipment, Heat, Water } from './types.ts'
 
@@ -125,6 +128,14 @@ function defaultSlab(water: Water) {
   names(house, { cooling: 'NONE' })
   return house
 }
+/** The heat pump on the ground, with radiators or with the slab. */
+function onGround(heat: Ground, water: Water) {
+  const slab = exampleGroundCooling()
+  delete slab.installation.hp.groundCooling
+  const house = parts(heat === 'ground' ? exampleGroundSource() : slab)
+  // The library has no such machine beside another water heater, and refuses it.
+  return water === 'same' ? house : withTank(house, water as Tank)
+}
 /** The rooms and the hot water. Which pairs the library calculates is said in equipment.ts. */
 function heated(heat: Heat, water: Water): Machine {
   switch (heat) {
@@ -137,6 +148,9 @@ function heated(heat: Heat, water: Water): Machine {
       return heatedSlab(water)
     case 'floor-default':
       return defaultSlab(water)
+    case 'ground':
+    case 'ground-floor':
+      return onGround(heat, water)
     case 'air': {
       const house = parts(exampleHouse('air-air'))
       delete house.installation.heatPump!.cooling

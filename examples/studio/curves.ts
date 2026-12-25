@@ -131,6 +131,14 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
     if (first.storage) flows.tank = e(r => r.storage!.zoneTemperaturesC[3])
     // What the collectors of a solar water heater bring into its tank.
     if (first.storage?.kind === 'SOLAR') flows.sunHeat = e(r => r.storage!.baseChargeWh ?? 0)
+    // What the compressor takes out of the ground, whatever a cooled floor gives back to it.
+    if (first.groundSource) {
+      Object.assign(flows, {
+        ground: e(({ groundSource: g }) => Math.max(0, (g!.cooling?.heatIntoGroundWh ?? 0) - g!.heatIntoGroundWh)),
+        groundWater: e(r => r.groundSource!.fluidC),
+        groundPump: e(({ groundSource: g }) => g!.pumpHeatingWh + g!.pumpEcsWh)
+      })
+    }
     if (first.photovoltaic)
       Object.assign(flows, {
         produced: e(r => r.photovoltaic!.productionWh),

@@ -74,7 +74,7 @@ Drag a model to turn it, or use the left and right arrows. A study has no shape,
 | --- | --- | --- | --- |
 | **Bbio** | The [heat budget](budget.md) of the winter beside that of the summer, as flows through the same drawn house, coloured by heat lost per square metre. A season or a month can be seen alone. | The temperature held, the one the house would take on its own, and the need between them | The [three thermal nodes](method.md) of Th-B with the heat they exchange. Supply air that is not at the outside temperature has an arrow of its own |
 | **DH** | The warm season day by day, with the limit and what each day adds. The lines are daily maxima, hours in an empty house included. The orange is the largest excess of the day that counts. A season or a month keeps the scale of what a day adds | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
-| **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss. A season keeps the scale of the year, a month has a wider one and says so | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
+| **Cep** | What is bought or taken from the air or the ground, and what becomes heat, hot water, light or loss. A season keeps the scale of the year, a month has a wider one and says so | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
 
 **Winter beside summer.** The same window helps in one season and hurts in the other, so the year of Bbio is two pictures: October to April, and June to September. Each part has the same place in both, and pointing at one lights it in the other. Pointing at a part of the bar under the picture lights it as well, where the picture shows it: lighting is in the sum of Bbio and in none of its flows. On a phone the two lie one above the other. May is in neither picture: the line above them says what it adds, and gives the need of the whole year. The month-by-month table of the calculation holds the twelve months and their sum. DH and Cep are not split: DH counts nothing in winter, and Cep adds up purchases over the year.
 
@@ -384,6 +384,7 @@ The parts come from the example houses of the library, so every value of a produ
 | --- | --- | --- |
 | Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
 | The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
+| Heat pump on the ground, radiators or heated floor | The same machine | Any |
 | Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
 | Air-to-air heat pump in the living room, electric heaters elsewhere | A heat pump water heater or an electric tank | Any |
 | Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
@@ -409,6 +410,14 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 **The solar water heater** is the [example of the library](solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
 
 **In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). The two choices stand in the list only for such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
+
+#### A heat pump on the ground
+
+**Pompe à chaleur géothermique · Ground-source heat pump** is one choice in the list. In its box the page asks one question: does it heat the radiators or the floor? The [machine, the probe and the ground](ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+
+In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
+
+**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. “Le calcul” says what the method asks.
 
 #### One unit in the living room
 
