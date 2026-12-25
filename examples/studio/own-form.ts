@@ -2,6 +2,7 @@
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
 import { field } from './field.ts'
 import { drawn, h, show } from './live.ts'
+import { fold } from './controls.ts'
 import { L, language, n, upper } from './i18n.ts'
 import { adopt, describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
@@ -754,8 +755,6 @@ const openSettings = (inputs: Inputs) => {
     ? L(`${count} encore supposé${count > 1 ? 's' : ''}.`, `${count} still assumed.`)
     : L('Tout est décidé.', 'All decided.')
 }
-const more = (key: string, title: string, body: Child) =>
-  h('details.more', { key }, h('summary', { 'data-key': 'more-' + key }, title), body)
 /** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
 const honest = (drawn: boolean, hours: boolean) =>
   h(
@@ -851,17 +850,21 @@ export function renderForm(root: HTMLElement) {
       h('h3', L('Lieu et taille', 'Place and size')),
       firstQuestions(described),
       planEntry(described),
-      more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(described)),
-      more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), [
+      fold('more-shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), () =>
+        shapeQuestions(described)
+      ),
+      fold('more-sides', L('Fenêtres et voisins', 'Windows and neighbours'), () => [
         sideQuestions(described),
         h('small', productWords(inputs))
       ]),
-      more('daily', L('Volets et eau chaude', 'Shutters and hot water'), [
+      fold('more-daily', L('Volets et eau chaude', 'Shutters and hot water'), () => [
         shutterQuestion(own, inputs),
         waterQuestion(own, inputs),
         asksRecharge(inputs) ? rechargeQuestion(own, answers) : null
       ]),
-      more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(described, inputs)),
+      fold('more-inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), () =>
+        insideQuestions(described, inputs)
+      ),
       small
         ? h(
             'p.withNote.decide',

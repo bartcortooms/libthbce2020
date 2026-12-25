@@ -2,6 +2,7 @@
 // house is made of, and what this page cannot say of it. The two sources are named wherever a figure of theirs stands.
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './live.ts'
+import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { prepare } from './compile.ts'
@@ -468,7 +469,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
         'Our figure does not check the study, and a difference does not say which of the two is right.'
       )
     ),
-    h('details.byNeed', h('summary', L('Besoin par besoin', 'Need by need')), comparison(study))
+    fold('by-need', L('Besoin par besoin', 'Need by need'), () => comparison(study))
   ]
 }
 /** The house of the study in the place of the settings. */

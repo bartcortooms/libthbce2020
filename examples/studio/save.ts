@@ -4,6 +4,7 @@ import { compare } from '../../dist/index.js'
 import { download } from './dom.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { h, part, named } from './live.ts'
+import { fold } from './controls.ts'
 import { L } from './i18n.ts'
 import { state, go, markSaved, onScreen, openHouses, shown } from './store.ts'
 import { declare } from './model.ts'
@@ -263,6 +264,6 @@ export function saveSheet() {
     h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),
     link(),
     file(),
-    h('details.fold', h('summary', L('Données et formats techniques', 'Data and technical formats')), h('ul', data))
+    fold('formats', L('Données et formats techniques', 'Data and technical formats'), () => h('ul', data))
   ]
 }

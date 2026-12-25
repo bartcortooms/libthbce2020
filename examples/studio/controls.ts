@@ -2,7 +2,8 @@
 //
 // How something opens can be seen before it does: an arrow down opens over the page, an arrow to the right goes to a
 // panel of its own, and + unfolds in place. What stands in a box can be changed there.
-import { h } from './live.ts'
+import { useState } from 'preact/hooks'
+import { h, part } from './live.ts'
 import type { Child } from './dom.ts'
 import { L } from './i18n.ts'
 
@@ -14,45 +15,67 @@ export const cross = (act: () => void, key?: string, label = L('Fermer', 'Close'
 export const popover = (key: string, cls: string, words: Child, ...inside: Child[]) =>
   h('details.pop', { key, class: cls }, h('summary', { 'data-key': key }, words), ...inside)
 
-const lines = {
-  chosen: 'M3 8.5l3.2 3.2L13 4.8',
-  write: 'M3 13l.7-3L10.6 3.1l2.3 2.3L6 12.3zM9.2 4.5l2.3 2.3',
-  add: 'M2.5 7.6L8 3l5.5 4.6M4 6.8V13h8V6.8M8 7.6v3.6M6.2 9.4h3.6',
-  file: 'M4 2.5h5L12 5.5v8H4zM9 2.5v3h3M6 8.5h4M6 11h4',
-  back: 'M6 4L3 7l3 3M3.2 7H10a3 3 0 0 1 0 6H7'
+interface Fold {
+  id: string
+  title: Child
+  /** Beside its title: what is found in it. */
+  hint?: Child
+  /** Built when it is seen. */
+  inside: () => Child
+  /** Open until the visitor closes it. */
+  open?: boolean
+  /** Told of every turn, whoever gives this keeps `open` as well. */
+  turned?: (open: boolean) => void
 }
+/** What the visitor opened or closed. It comes back that way. */
+const folds = new Map<string, boolean>()
+const Fold = ({ id, title, hint, inside, open: first = false, turned }: Fold) => {
+  const [, again] = useState({}),
+    open = turned ? first : (folds.get(id) ?? first)
+  return h(
+    'details.fold',
+    {
+      open,
+      ontoggle: (event: Event): void => {
+        const { open: now } = event.currentTarget as HTMLDetailsElement
+        if (now === open) return
+        if (turned) return turned(now)
+        folds.set(id, now)
+        again({})
+      }
+    },
+    h('summary', { 'data-key': id }, h('b', title), hint ? h('span', hint) : null),
+    open ? h('div.foldIn', inside()) : null
+  )
+}
+/** Unfolds in place, under its title. */
+export const fold = (
+  id: string,
+  title: Child,
+  inside: () => Child,
+  more: Pick<Fold, 'hint' | 'open' | 'turned'> = {}
+) => part(Fold, { key: id, id, title, inside, ...more })
+
 export interface Item {
   key: string
   name: Child
   words?: Child
-  /** What an action does, as a small drawing. A choice has none: the chosen one is ticked. */
-  icon?: Exclude<keyof typeof lines, 'chosen'>
-  chosen?: boolean
   act: () => void
 }
-const drawing = (name: keyof typeof lines | undefined) =>
-  h('svg.icon', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, name ? h('path', { d: lines[name] }) : null)
-const itemOf = ({ key, name, words, icon, chosen, act }: Item) =>
+const itemOf = ({ key, name, words, act }: Item) =>
   h(
     'button.item',
     {
       type: 'button',
       'data-key': key,
-      class: icon ? 'does' : '',
-      'aria-current': chosen ? 'true' : undefined,
       onclick: event => {
         ;(event.currentTarget as Element).closest('details')?.removeAttribute('open')
         act()
       }
     },
-    drawing(chosen ? 'chosen' : icon),
-    h('span', h('b', name), words ? h('small', words) : null)
+    h('b', name),
+    words ? h('small', words) : null
   )
-/** A box with what is chosen, which opens the other choices and, under a line, what else can be done. */
-export const menu = (key: string, cls: string, face: Child, ...groups: Item[][]) =>
-  popover(
-    key,
-    'menuBox ' + cls,
-    face,
-    h('div.menu', ...groups.filter(({ length }) => length).map(items => h('div', ...items.map(itemOf))))
-  )
+/** What can be done with what it stands on. */
+export const menu = (key: string, cls: string, face: Child, items: Item[]) =>
+  popover(key, 'menuBox ' + cls, face, h('div.menu', ...items.map(itemOf)))

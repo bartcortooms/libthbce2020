@@ -71,10 +71,14 @@ async function openSettings(page) {
 async function toFiles(page) {
   await fromMenu(page, 'own-file')
 }
-/** The menu of the houses, over the headline of a computer and under that of a phone, where a sheet can cover it. */
-async function openHouses(page) {
+/** The houses stand over the headline of a computer and under that of a phone, where a sheet can cover them. */
+async function toHouses(page) {
   if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
-  if (!(await page.locator('.houses[open]').count())) await page.locator('.houses summary').click()
+}
+/** What can be done with the house of the visitor. */
+async function openHouses(page) {
+  await toHouses(page)
+  if (!(await page.locator('.houseActs[open]').count())) await page.locator('.houseActs summary').click()
 }
 async function fromMenu(page, key) {
   await openHouses(page)
@@ -83,7 +87,7 @@ async function fromMenu(page, key) {
 /** A setting of the list. Those that hardly count for the figure on screen are folded under it. */
 async function openRow(page, setting) {
   const row = page.locator(`[data-key="set-${setting}"]`)
-  if (!(await row.isVisible())) await page.locator('.unmoved summary').click()
+  if (!(await row.isVisible())) await page.locator('[data-key="unmoved"]').click()
   await row.click()
 }
 /** A sentence of the picture, wherever it stands: on a low screen it can give way to the accounts. It is there once. */
@@ -293,7 +297,7 @@ describe('The files', () => {
         )
       }, syntheticRsee())
       expect(cancelled).toEqual([true, true])
-      await page.locator('.houses summary', { hasText: 'etude.xml' }).waitFor()
+      await page.locator('.houses [aria-pressed="true"]', { hasText: 'etude.xml' }).waitFor()
       await calculated(page)
       expect(await page.locator('h1').innerText()).toMatch(/^Dans l’étude, Bbio est sous son plafond$/)
       expect(errors).toEqual([])
@@ -365,11 +369,11 @@ async function open(page, files) {
   await calculated(page)
 }
 /** The way to the other house, in words. Nothing when there is one house. */
-const elsewhere = '.houses .item[data-key^="house-"]:not([aria-current])'
+const elsewhere = '.houses [data-key^="house-"][aria-pressed="false"]'
 const other = async page =>
   (await page.locator(elsewhere).count()) ? page.locator(elsewhere + ' b').textContent() : ''
 const swap = async page => {
-  await openHouses(page)
+  await toHouses(page)
   await page.locator(elsewhere).click()
   await calculated(page)
 }
@@ -397,7 +401,7 @@ describe('The example and the house of the visitor', () => {
     expect(await focused(page)).toBe('headline')
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
-    expect(await other(page)).toBe('L’exemple modifié')
+    expect(await other(page)).toBe('L’exemple')
     // One step: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
@@ -424,7 +428,7 @@ describe('The example and the house of the visitor', () => {
     }
     const widthNow = () => page.locator('#own-width').inputValue()
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('La maison d’exemple')
+    expect(await other(page)).toBe('L’exemple')
     // Asked again and again, each of them comes back.
     const found = []
     for (let i = 0; i < 3; i++) {
@@ -557,7 +561,7 @@ describe('Opening', () => {
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
     await page.locator('.choices button').nth(1).click()
     await calculated(page)
-    expect(await other(page)).toBe('La maison d’exemple')
+    expect(await other(page)).toBe('L’exemple')
     // The other house of the file is one choice away, beside the picture.
     const which = page.locator('#aside [data-key="building"]')
     expect(await which.inputValue()).toBe('1')
@@ -815,7 +819,7 @@ describe('The visitor’s own house', () => {
         await calculated(page)
         expect(await value(page)).not.toBe(first)
         // The part that was opened stays open, and the ✕ of the first answer is still there.
-        expect(await page.locator('details.more[open]').count()).toBe(2)
+        expect(await page.locator('#image .fold[open]').count()).toBe(2)
         expect(await page.locator('[data-key="forget-storeys"]').count()).toBe(1)
         await page.locator('[data-key="more-daily"]').click()
         expect(await page.locator('.honest').innerText()).toMatch(/heures de chauffe|tank heating hours/)
@@ -933,7 +937,7 @@ describe('The visitor’s own house', () => {
     await page.locator('[data-key="keep"]').click()
     expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('La maison d’exemple')
+    expect(await other(page)).toBe('L’exemple')
     // One answer of its own: the place. The rest is counted as assumed.
     expect(await page.locator('#verdict').innerText()).toMatch(/\d+ valeurs supposées/)
     // How close it is opens in the column, whole.
@@ -1448,8 +1452,7 @@ describe('A useful area of one’s own', () => {
     { timeout: 90000 },
     async () => {
       const { page, errors, close } = await visit([1440, 900])
-      await page.locator('.houses summary').click()
-      await page.locator('[data-key="entry"]:visible').first().click()
+      await fromMenu(page, 'entry')
       const field = page.locator('#own-width'),
         reach = () => page.locator('.reach').innerHTML(),
         // Another place: the years of the range come one by one.
@@ -1632,7 +1635,7 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await page.locator('.ofStudy').innerText()).toContain('deux.xml')
-    expect(await other(page)).toBe('L’exemple modifié')
+    expect(await other(page)).toBe('L’exemple')
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
@@ -1984,7 +1987,7 @@ describe('The house of the visitor', () => {
       await close()
     }
   })
-  it('has its entry in the menu of the houses, beside the calculation as well', { timeout: 60000 }, async () => {
+  it('has its place next to the example, beside the calculation as well', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     await view(page, 'calc')
     expect(await page.locator('[data-key="describe"]').isVisible()).toBe(true)
@@ -1992,8 +1995,33 @@ describe('The house of the visitor', () => {
     expect(await page.locator('.houses [data-key="own-file"]').isVisible()).toBe(true)
     // It closes with Escape, and hands the focus back.
     await page.keyboard.press('Escape')
-    expect(await page.locator('.houses[open]').count()).toBe(0)
+    expect(await page.locator('.houseActs[open]').count()).toBe(0)
     await close()
+  })
+  it('stands next to the example, each drawn as it is and named in full', { timeout: 120000 }, async () => {
+    for (const width of widths)
+      for (const language of ['fr', 'en']) {
+        const { page, errors, close } = await visit(width, language),
+          lines = key => page.locator(`[data-key="${key}"] .portrait`).evaluate(node => node.innerHTML),
+          cut = () =>
+            page.evaluate(() =>
+              [
+                document.documentElement.scrollWidth > document.documentElement.clientWidth ? 'the page' : '',
+                ...[...document.querySelectorAll('.houses > button :is(b, small)')]
+                  .filter(node => node.scrollWidth > node.clientWidth)
+                  .map(node => node.textContent)
+              ].filter(Boolean)
+            )
+        expect(await cut(), [width, language].join()).toEqual([])
+        await fromMenu(page, 'entry')
+        const before = await lines('house-mine')
+        expect(before).not.toBe(await lines('house-example'))
+        await page.locator('#own-storeys').selectOption({ index: 1 })
+        await expect.poll(() => lines('house-mine')).not.toBe(before)
+        expect(await cut(), [width, language].join()).toEqual([])
+        expect(errors).toEqual([])
+        await close()
+      }
   })
 })
 it('shows the keyboard on the house as a thin line around its picture', { timeout: 60000 }, async () => {

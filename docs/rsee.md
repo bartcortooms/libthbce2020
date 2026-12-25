@@ -206,7 +206,7 @@ The blockers are those of `importRseeSummer` and: `PERMIT_DATE`, `LATER_ENVELOPE
 
 ## In the Atelier
 
-**Ouvrir une étude RE2020 · Open an RE2020 study**, in the menu of the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open.
+**Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open.
 
 The page keeps two sources apart and names each of them:
 

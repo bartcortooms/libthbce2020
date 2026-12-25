@@ -1,7 +1,7 @@
 // What a visitor sees of a plan that was read from a Sweet Home 3D file, beside that plan: in a few lines what was simplified or
 // left out, and what the file does not say and only they can know. An answer that changes what counts as the house reads the file
 // again. The file itself is never kept: only its walls, rooms, doors and windows, with the house, so that a reload finds them.
-import { cross } from './controls.ts'
+import { cross, fold } from './controls.ts'
 import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L, language } from './i18n.ts'
@@ -306,23 +306,11 @@ export function importBrief(north: Child): Child[] | undefined {
       frontRow(),
       north,
       questions.map(asked),
-      h(
-        'details.planAll',
-        {
-          open: now.more,
-          ontoggle: (event: Event) => {
-            now.more = (event.currentTarget as HTMLDetailsElement).open
-          }
-        },
-        h(
-          'summary',
-          { 'data-key': 'import-more' },
-          L('Tout ce qui a changé ou manque', 'All that changed or is missing')
-        ),
+      fold('import-more', L('Tout ce qui a changé ou manque', 'All that changed or is missing'), () => [
         list(L('Simplifié', 'Simplified'), simplified),
         list(L('Laissé de côté', 'Left out'), unused),
         list(L('Supposé', 'Assumed'), rest)
-      )
+      ])
     )
   ]
 }

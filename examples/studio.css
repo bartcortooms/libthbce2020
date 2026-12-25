@@ -21,12 +21,12 @@ progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
 .skip { position: absolute; left: -999px; z-index: 90; padding: 10px 14px; background: var(--paper); color: var(--accent); }
 .skip:focus { left: 8px; top: 8px; }
-.unseen { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .link:hover { text-decoration-thickness: 2px; }
 .link:disabled { color: var(--faint); text-decoration: none; }
 .link.block { display: block; margin-top: 9px; font-size: 13.5px; }
-.primary { display: inline-block; background: var(--accent); color: var(--paper); font-weight: 600; padding: 9px 15px; border-radius: 5px; cursor: pointer; }
+.primary { display: inline-block; background: var(--accent); color: var(--paper); font-weight: 600; padding: 7px 14px; border-radius: 5px; cursor: pointer; }
 .primary:hover { background: var(--accent-dark); }
 .primary:active, .second:active, .seg button:active, .chip:active, .setting:active { transform: translateY(1px); }
 .primary:disabled { background: var(--accent-off); transform: none; }
@@ -119,7 +119,6 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #verdict { flex: none; padding: 2px var(--side) 0; } .verdictLine { min-height: 136px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
   .verdictLine h1 { flex: 1 1 100%; margin-top: 6px; } .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   /* The settings under it name the place and the house. */
-  .verdictLine > .place { display: none; }
   #tabs { flex: none; display: grid; }
   .tab { padding: 9px var(--side) 9px; } .tab + .tab { border-top: 1px solid var(--hair); }
   .tab:hover { background: var(--raised); }
@@ -142,7 +141,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 }
 /* A low screen: what is around the picture stands closer. */
 @media (min-width: 960px) and (max-height: 830px) {
-  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 126px; } .menuBox > summary, .toMine { height: 28px; } .verdictLine h1 { font-size: 18px; line-height: 1.15; }
+  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 126px; } .houses > button, .houseActs > summary { height: 36px; } .portrait { width: 40px; height: 26px; } .verdictLine h1 { font-size: 18px; line-height: 1.15; }
   .tab { padding-block: 6px; } .tabValue b { font-size: 22px; } .gauge { margin: 5px 0 3px; } .standing { font-size: 12.5px; }
   #stage { padding-top: 13px; } .half figcaption { height: 26px; }
   .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumBar strong { top: 1px; } .sumFoot { min-height: 16px; padding-top: 1px; }
@@ -199,18 +198,19 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .pop > summary::after, .setting::after, .lever::after { content: ""; display: inline-block; flex: none; width: 6px; height: 6px; border: solid var(--accent); border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); margin: 0 3px 3px 7px; }
 .pop[open] > summary::after { transform: rotate(225deg); margin-bottom: -2px; }
 .setting::after, .lever::after { transform: rotate(-45deg); margin: 0 1px 1px 7px; }
-/* A box with what is chosen. Its list has the ticks and the drawings in one column, so that all names begin on one line. */
-.menuBox { min-width: 0; max-width: 100%; }
-.menuBox > summary { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 11px; border: 1px solid var(--edge); border-radius: 5px; background: var(--paper); font-size: 13.5px; }
-.menuBox > summary:hover, .menuBox[open] > summary { border-color: var(--accent); background: var(--tint); }
-.menuBox > summary > * { overflow: hidden; text-overflow: ellipsis; } .menuBox > summary > b { font-weight: 600; min-width: 0; } .menuBox > summary > span { flex: 1 1 0; min-width: 0; font-size: 12.5px; color: var(--soft); } .menuBox > summary::after { margin-left: auto; }
-.menu { position: absolute; z-index: 13; top: calc(100% + 4px); left: 0; width: min(322px, calc(100vw - 28px)); background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; padding: 4px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
-.menu > div + div { border-top: 1px solid var(--hair); margin-top: 4px; padding-top: 4px; }
-.menu .item { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 4px; text-align: left; font-size: 13.5px; line-height: 1.35; } .menu .item:hover, .menu .item:focus-visible { background: var(--tint); }
-.menu .item > span { min-width: 0; overflow-wrap: anywhere; } .menu .item b { display: block; font-weight: 600; } .menu .does b { font-weight: 500; color: var(--accent); } .menu .item small { display: block; font-size: 12.5px; color: var(--soft); }
-.icon { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.houses.wide { flex: 1 1 100%; }
-.toMine { flex: 1 0 auto; height: 32px; padding: 0 10px; font-size: 13px; text-align: center; }
+/* What can be done, one under the other. */
+.menu { position: absolute; z-index: 13; top: calc(100% + 5px); right: -1px; width: min(290px, calc(100vw - 28px)); background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; padding: 4px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
+.menu .item { display: block; width: 100%; padding: 6px 10px; border-radius: 4px; text-align: left; font-size: 13.5px; line-height: 1.35; } .menu .item:hover, .menu .item:focus-visible { background: var(--tint); }
+.menu .item b { display: block; font-weight: 600; color: var(--accent); } .menu .item small { display: block; font-size: 12.5px; color: var(--soft); }
+/* The two houses, side by side, each with its own drawing. The arrow has what can be done with that of the visitor. */
+.houses { flex: 1 1 100%; min-width: 0; display: flex; border: 1px solid var(--edge); border-radius: 5px; background: var(--paper); }
+.houses > button { flex: 1 1 auto; display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 60%; height: 44px; padding: 0 6px; text-align: left; border-right: 1px solid var(--rule); } .houses > button:first-child { border-radius: 4px 0 0 4px; }
+.houses > button:hover { background: var(--raised); } .houses > button[aria-pressed="true"] { background: var(--tint); box-shadow: inset 0 -2px var(--accent); }
+.houses > button > span:last-child { min-width: 0; line-height: 1.25; } .houses b, .houses > button small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .houses b { font-size: 13px; font-weight: 600; } .houses > button small { font-size: 12px; color: var(--soft); } .houses > button:not([aria-pressed="true"]) b { color: var(--accent); }
+.houseActs { flex: none; width: 30px; } .houseActs > summary { display: grid; place-content: center; height: 44px; border-radius: 0 4px 4px 0; } .houseActs > summary:hover, .houseActs[open] > summary { background: var(--tint); } .houseActs > summary::after { margin: -3px 0 0; } .houseActs[open] > summary::after { margin: 3px 0 0; }
+.portrait { flex: none; width: 46px; height: 30px; overflow: visible; } .portrait path { fill: var(--paper); stroke: var(--ink); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.portrait :is(.ring, .shade, .course) { display: none; } .portrait .roof .face { fill: var(--track); } .portrait :is(.glass, .reveal) { fill: var(--mark); stroke: none; } .portrait .frame { display: none; }
+.portrait .guess path { stroke: var(--mark); } .portrait.empty path { fill: none; stroke: var(--mark); stroke-dasharray: 2.5 2.5; } .portrait.empty .plus { stroke: var(--accent); stroke-width: 1.4px; stroke-dasharray: none; }
 .readings .lead { color: var(--ink); font-weight: 600; }
 .readings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--soft); padding: 5px 0; }
 /* What the drawing says of itself stands together at its foot, on the left: the names of the losses come down on the right. */
@@ -542,15 +542,15 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
 .accounts .src, .src { font-size: 12px; color: var(--faint); margin-top: 6px; }
 .checks { margin-top: 18px; border-top: 1px solid var(--rule); }
-#sheet .fold[open] > summary { margin-bottom: 8px; }
-.checks > details + details { border-top: 1px solid var(--hair); }
-.checks summary { display: flex; gap: 4px 10px; align-items: baseline; padding: 8px 0; }
-.checks summary b { font-weight: 600; color: var(--accent); }
-.checks summary:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.checks summary span { color: var(--faint); font-size: 13px; }
-.body { padding: 2px 0 14px 20px; }
-.body > p { max-width: 760px; font-size: 13.5px; color: var(--soft); margin: 4px 0; }
-.body pre { max-height: 420px; overflow: auto; background: var(--raised); border: 1px solid var(--rule); padding: 10px; }
+/* All that unfolds in place: + and a title, with what is found in it beside. See controls.ts. */
+.fold { border-top: 1px solid var(--hair); } .checks > .fold:first-child { border-top: 0; }
+.fold > summary { display: flex; gap: 4px 10px; align-items: baseline; padding: 9px 0; font-size: 14px; } .fold > summary::before { width: auto; min-width: 10px; margin-right: -4px; }
+.fold > summary b { font-weight: 600; color: var(--accent); } .fold > summary:hover b { text-decoration: underline; text-underline-offset: 3px; } .fold > summary span { color: var(--faint); font-size: 13px; }
+.foldIn { padding-bottom: 10px; } .own .foldIn > small { display: block; font-size: 12px; color: var(--faint); margin-bottom: 8px; }
+#aside .fold { margin-top: 10px; font-size: 13px; } #aside .fold > summary { font-size: 13.5px; } #sheet .fold { margin-top: 12px; }
+.checks .foldIn { padding: 2px 0 14px 20px; }
+.checks .foldIn > p { max-width: 760px; font-size: 13.5px; color: var(--soft); margin: 4px 0; }
+.checks .foldIn pre { max-height: 420px; overflow: auto; background: var(--raised); border: 1px solid var(--rule); padding: 10px; }
 .monthly th, .monthly td { font-size: 12.5px; padding: 4px 0 4px 8px; white-space: nowrap; }
 .monthly td:nth-child(2) { font-weight: 600; }
 .account.monthly .total .res, .account.monthly .total > * { font-size: 12.5px; }
@@ -576,7 +576,7 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .thermo.lit [data-part]:not(.on) { opacity: .25; } .network.lit [data-part]:not(.on) { opacity: .22; }
 @container (min-width: 820px) { .accounts:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 24px 44px; align-items: start; } }
 /* The operation leaves its column and stands under the name of its row. */
-@container (max-width: 560px) { .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .checks summary { display: grid; grid-template-columns: 14px 1fr; } .checks summary span { grid-column: 2; } .body { padding-left: 0; } }
+@container (max-width: 560px) { .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .fold > summary:has(span) { display: grid; grid-template-columns: 14px 1fr; } .fold > summary span { grid-column: 2; } .checks .foldIn { padding-left: 0; } }
 .adds { margin-top: 8px; font-size: 13.5px; color: var(--soft); }
 .adds strong { color: var(--ink); }
 .sum .toNumbers { margin-left: 8px; }
@@ -623,7 +623,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .glossary dt { font-weight: 650; margin-top: 14px; } .glossary dd { color: var(--soft); }
 .rsee small { display: block; color: var(--soft); margin: 5px 0; } .rsee table { max-width: 460px; }
 .rsee ul { margin: 4px 0 8px; } .rsee li { padding: 6px 0; border-top: 1px solid var(--hair); font-size: 13.5px; }
-.rsee summary { font-weight: 600; margin-top: 8px; } .effect { color: var(--faint); font-size: 12.5px; } .effect[data-effect="direction-known"] { color: var(--over); }
+.effect { color: var(--faint); font-size: 12.5px; } .effect[data-effect="direction-known"] { color: var(--over); }
 .rseeAuto { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 14px 12px; margin: 14px 0 0; display: grid; gap: 9px; }
 .rseeAuto legend { font-weight: 600; padding: 0 5px; }
 .rseeAuto label { grid-template-columns: minmax(0, 1fr) 110px 34px; align-items: center; }
@@ -647,7 +647,6 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .assumed, .given { justify-self: start; font-size: 12px; line-height: 16px; color: var(--faint); } .assumed { font-style: italic; } .given { position: relative; } .given::after { content: ""; position: absolute; inset: -4px -8px; }
 .ask.wide > select { grid-column: 2; } .ask select.open { color: var(--faint); font-style: italic; }
 .sideAsk select + input { width: 50px; } .sideAsk { border: 0; margin: 0 0 8px; padding: 0; } .sideAsk legend { font-size: 13px; font-weight: 600; color: var(--soft); padding: 6px 0 2px; } .sideAsk .ask > label { font-weight: 500; }
-.more { border-top: 1px solid var(--hair); } .more > summary { padding: 10px 0; font-weight: 600; color: var(--accent); cursor: pointer; } .more > small { display: block; font-size: 12px; color: var(--faint); margin-bottom: 8px; }
 .fromPlan { font-size: 12.5px; color: var(--faint); padding: 7px 0 4px; } .fromPlan.bad { color: var(--over); } .ask > b { font-weight: 600; } .ask .field > span:only-child { white-space: normal; }
 /* While the plan is drawn the settings make way: they come back with the questions. */
 @media (min-width: 960px) { [data-drawing="true"] #aside { display: none; } }
@@ -679,7 +678,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .planView .house3d { aspect-ratio: 480 / 300; width: min(100%, (50vh - 170px) * 1.6); margin-inline: auto; cursor: grab; } .planView .compass { display: none; } .planSide { border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 6px; } .walking .planView { display: none; } .walking .planSide { border: 0; margin: 0; }
 .planHead { position: relative; padding-right: 40px; margin-bottom: 8px; } .planHead h3 { font: 600 17px/1.25 var(--text); } .planHead p { color: var(--soft); font-size: 13.5px; margin-top: 2px; } .planHead .close { position: absolute; right: -6px; top: -6px; }
 .planBrief { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px 4px; margin-bottom: 16px; } .planBrief .planHead { margin-bottom: 6px; } .planBrief .plainList { font-size: 13.5px; margin-bottom: 8px; } .planBrief .planLine > span { min-width: 0; } .planBrief .second { white-space: nowrap; } .toPlan + .toPlan { margin-bottom: 8px; } .planBrief .planNote, .planBrief .bad { padding: 0 0 8px; font-size: 13px; }
-.planAll { border-top: 1px solid var(--hair); padding: 9px 0; font-size: 13.5px; } .planAll h4 { font-size: 13px; font-weight: 600; margin: 8px 0 2px; } .planAll .plainList { font-size: 13px; color: var(--soft); }
+#image .planBrief .fold { font-size: 13.5px; } .planBrief .foldIn h4 { font-size: 13px; font-weight: 600; margin: 8px 0 2px; } .planBrief .foldIn .plainList { font-size: 13px; color: var(--soft); }
 .planField, .planLine { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .planIn { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--soft); }
 .planIn input { width: 74px; border: 1px solid var(--edge); border-radius: 5px; padding: 5px 8px; background: var(--paper); text-align: right; } .planSide select { max-width: 210px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 7px; background: var(--paper); }
 .planActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0 4px; font-size: 13.5px; } .planMore { border-top: 1px solid var(--hair); margin-top: 8px; } .planChoices { display: grid; gap: 8px; justify-items: start; } .planNote { font-size: 13px; color: var(--soft); padding-top: 8px; }
@@ -716,7 +715,6 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .lever.waits .leverTrack { opacity: .4; }
 @media (min-width: 960px) and (max-width: 1180px) { .leverHead { grid-template-columns: minmax(0, 1fr) auto; } .leverHead > div { gap: 10px; } .lever:not(.plain) { grid-template-columns: minmax(0, 1fr) 104px 8px; gap: 0 8px; } }
 .lever.plain { min-height: 40px; grid-template-columns: auto minmax(0, 1fr) 8px; } .lever.plain::after { grid-row: 1; } .lever.plain > b { font-weight: 500; } .lever.plain .leverNow { grid-row: 1; grid-column: 2; text-align: right; }
-.unmoved { border-top: 1px solid var(--hair); font-size: 13px; margin-top: 10px; } .unmoved summary { padding: 11px 0; color: var(--soft); cursor: pointer; }
 /* One setting. A choice that cannot be calculated stays in its place, with its reason. */
 .option.blocked { color: var(--faint); cursor: default; } .option.blocked:hover { background: none; } .option.blocked::before { border-style: dashed; background: var(--raised); } .option.blocked .optionWords b { font-weight: 500; }
 .option .cannot { order: 1; grid-column: 2 / -1; font-size: 12px; white-space: nowrap; justify-self: end; } .option:has(.cannot) { grid-template-columns: minmax(0, 1fr) 0 auto; } .optionWords :is(.why, .follows) { display: block; } .optionWords .follows { color: var(--accent); } .optionWords b small { display: inline; font-weight: 400; }
@@ -725,7 +723,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .trialOf { font-size: 13px; color: var(--soft); } .trialOf b { color: var(--ink); font-weight: 600; } #aside .trial h2 { font-size: 19px; margin: 2px 0 3px; } .trial h2:focus { outline: none; } .trial h2 .unit { font: 400 13px var(--ui); color: var(--soft); }
 .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
-.replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .primary, .replies .second { padding: 6px 15px; } .replies .link { font-size: 13px; }
+.replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .link { font-size: 13px; }
 /* From the house before to the house after, a step for each part that moved. */
 .fall { margin-top: 8px; } .step { display: grid; grid-template-columns: 104px minmax(0, 1fr) 48px; gap: 8px; align-items: center; min-height: 20px; font-size: 12.5px; } .step > span { text-align: right; color: var(--soft); line-height: 1.12; } .step > b { font-weight: 600; text-align: right; white-space: nowrap; }
 .stepTrack { position: relative; height: 100%; min-height: 20px; } .stepBar { position: absolute; top: calc(50% - 6px); height: 12px; border-radius: 2px; background: var(--track-fill); } .step.after .stepBar { background: var(--accent); } .step.after > :is(span, b) { color: var(--ink); font-weight: 650; }
@@ -761,7 +759,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .net { margin: 6px 0 0; } .net svg { width: 100%; height: auto; } .net figcaption { font-size: 12.5px; color: var(--faint); margin-top: 4px; }
 .made { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; } .made :is(th, td) { padding: 5px 0 5px 8px; text-align: right; vertical-align: baseline; border-bottom: 1px solid var(--hair); font-weight: 400; } .made th:first-child { padding-left: 0; text-align: left; } .made thead th { color: var(--faint); font-size: 12px; } .made td:last-child { color: var(--faint); } .made small { display: block; color: var(--faint); font-size: 11.5px; } .made td b { font-weight: 650; }
 .reasons { margin: 4px 0 8px; padding: 0; list-style: none; } .reasons li { padding: 5px 0; font-size: 13px; color: var(--soft); } .reasons li b { color: var(--ink); font-weight: 600; }
-.ofStudy > p { font-size: 13px; color: var(--soft); } .ofStudy h3 { margin-top: 18px; font-size: 14px; color: var(--ink); } .ofStudy .note { font-size: 12.5px; color: var(--faint); } .byNeed { margin: 8px 0 12px; font-size: 13px; } .byNeed summary { cursor: pointer; color: var(--accent); }
+.ofStudy > p { font-size: 13px; color: var(--soft); } .ofStudy h3 { margin-top: 18px; font-size: 14px; color: var(--ink); } .ofStudy .note { font-size: 12.5px; color: var(--faint); }
 .tabValue .whose { margin-right: 6px; font-size: 12px; color: var(--faint); }
 #tabs.ofFile .tab::after { display: none; }
 .private { font-size: 13px; color: var(--soft); }
@@ -792,7 +790,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   /* What changed, and what can be done with it, fill the lines one after the other. */
   .verdictLine h1 { flex: 1 1 100%; margin: 0; }
   /* The place and the least headroom share a line. The exact amounts open under them. */
-  .menuBox > summary { position: relative; height: 26px; font-size: 13px; overflow: visible; } .menuBox > summary::before { content: ""; position: absolute; inset: -10px 0; width: auto; } .menu .item { min-height: 44px; } .houses.wide { flex: 0 1 auto; }
+  .houses > button { flex-basis: 0; } .houseActs { width: 44px; } .menu .item { min-height: 44px; }
   /* Here the exact amounts unfold in the page, as all that unfolds. */
   .pop.exactly:not([open]) > summary::before { content: "+"; } .pop.exactly[open] > summary::before { content: "−"; } .pop.exactly > summary::after { content: none; }
   .exactly { font-size: 12.5px; } .exactly[open] { flex: 1 1 100%; } .exactly summary { padding-block: 12px; margin-block: -12px; } .exactly[open] summary { margin-bottom: 0; }
@@ -809,15 +807,15 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   /* The year adds up in one screen: the figures, the picture, its bar and the calendar, with the way to stop at the foot. */
   .replaying :is(.stageHead, .flowLead, .legend) { display: none !important; } .replaying #foot button { visibility: hidden; }
   .replaying #replay { position: fixed; inset: auto 10px 4px; z-index: 21; height: 44px; justify-content: center; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; }
-  .checks summary { display: grid; grid-template-columns: 14px 1fr; padding: 10px 0; } .checks summary span { grid-column: 2; } .body { padding-left: 0; }
+  .fold > summary { padding: 12px 0; min-height: 44px; } .fold > summary:has(span) { display: grid; grid-template-columns: 14px 1fr; } .fold > summary span { grid-column: 2; } .checks .foldIn { padding-left: 0; }
   .toNumbers { padding-block: 4px; } .sum .toNumbers { margin-left: 0; }
   #foot { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 6px; font-size: 14px; position: fixed; inset: auto 0 0; height: 52px; background: var(--paper); border-top: 1px solid var(--edge); padding: 3px 8px 4px; z-index: 20; }
   #foot button { padding-inline: 4px; text-align: center; font-weight: 600; border-radius: 5px; background: var(--accent); color: var(--paper); } #foot button + button { background: var(--paper); color: var(--accent); border: 1px solid var(--edge); } #foot small { font-size: 12.5px; font-weight: 400; }
   #aside { background: var(--paper); position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   .sideHead { position: sticky; top: 0; z-index: 3; padding-left: 14px; }
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
-  .own .second, .house .second.under { min-height: 44px; } .ofStudy .link, .byNeed summary { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; } .more > summary { padding-block: 13px; }
-  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
+  .own .second, .house .second.under { min-height: 44px; } .ofStudy .link { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; }
+  .lever { min-height: 52px; } .lever.plain, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; }
   #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */

@@ -152,7 +152,7 @@ const settingsName = () =>
     ? studyName()
     : state.describing
       ? L('Isolation et équipements', 'Insulation, equipment')
-      : L('Changer la maison', 'Change the house')
+      : L('Essayer un changement', 'Try a change')
 /** The way to the settings of a phone. */
 const toSettings = () =>
   h(

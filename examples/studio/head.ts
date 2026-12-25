@@ -14,12 +14,10 @@ import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { balance } from './losses.ts'
 import { periods } from './budget.ts'
 import { climateShort } from './climates.ts'
-import { cityOf } from './weather.ts'
-import { houses } from './model.ts'
 import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { houseMenu, nameOf } from './houses.ts'
+import { houseSwitch, nameOf } from './houses.ts'
 import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
 import { assumedWords, openMargins, openMine } from './own-form.ts'
@@ -210,23 +208,14 @@ function title(item: Figures | undefined) {
   return sentence((stands ? L('estimation : ', 'estimate: ') : '') + words)
 }
 function about() {
-  const inputs = subject(),
-    house = houses().find(([id]) => id === inputs.example)![1]
+  const inputs = subject()
   // What is assumed leads to where it is answered.
   if (inputs.example === 'mine')
     return state.describing
       ? assumedWords(inputs)
       : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
   if (inputs.example === 'custom' && onScreen().name) return onScreen().name
-  return inputs.example === 'custom'
-    ? L('Votre déclaration', 'Your declaration')
-    : // Beside a long headline a part that does not fit is left out whole, the last one first.
-      // A phone has room for the place only: its type of house is in the menu before it.
-      [
-        h('i'),
-        h('span', cityOf(inputs.zone)),
-        phone() ? null : h('span', ', ' + house[0].toLowerCase() + house.slice(1))
-      ]
+  return inputs.example === 'custom' ? L('Votre déclaration', 'Your declaration') : null
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
@@ -377,6 +366,7 @@ const headline = () => {
   return part(Adding, { draw: sum => h('h1#headline', { tabindex: -1 }, sum?.dates ?? words) })
 }
 export function renderVerdict() {
+  const words = about()
   show(
     el('verdict'),
     state.warning
@@ -393,10 +383,10 @@ export function renderVerdict() {
     h(
       'div.verdictLine',
       // A phone begins with what the page has to say.
-      phone() ? null : houseMenu(),
+      phone() ? null : houseSwitch(),
       headline(),
-      phone() ? houseMenu() : null,
-      h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
+      phone() ? houseSwitch() : null,
+      words ? h('p', words) : null,
       details(state.busy ? undefined : reference(), shown())
     )
   )

@@ -21,7 +21,7 @@ Each figure is a calculation of its own, so the wait shows in the tabs: a thin l
 | Picture | The chosen figure over the year, a season, a month, three days, one hour or any days you choose. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. On a computer it stands in one place at the foot of the screen, whatever the picture over it takes. The buttons under it lay other hourly series over the same year. |
 | The picture or its calculation | **L’image · Picture** and **Le calcul · Calculation**, over the picture, show the figure in two ways, for the same house and the same moment. See [below](#the-calculation-behind-the-picture). |
-| Beside the picture | **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed and the answer to the change you are trying. It stays there beside the calculation. See [below](#change-the-house). On a computer it is always there. On a phone it opens from the foot of the screen, as a sheet. |
+| Beside the picture | **Essayer un changement · Try a change** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed and the answer to the change you are trying. It stays there beside the calculation. See [below](#try-a-change). On a computer it is always there. On a phone it opens from the foot of the screen, as a sheet. |
 
 On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720 and at 1024 × 768. So do the other series of the year, under it. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. On a high screen the picture, the charts of some days and the hours of the year grow into the room there is.
 
@@ -92,7 +92,7 @@ Windows with roller shutters show the first slats under the lintel, and windows 
 
 A part of the year (a season, any days, one hour) is followed by the figure of the whole year. After a change the tables also give the points before and the difference. Rows to open hold the rest: the heat balance month by month and wall by wall, the equations with their operands, the windows, one hour solved again with more or less power, the tank, the heat pump and the full record. A row stays open from one hour, house or language to the next. Figures are rounded for display only; exports keep every decimal.
 
-## Change the house
+## Try a change
 
 One list beside the picture holds everything that can be changed. The example and your own house have the same list. Each row gives the value now, a bar, and how far the setting can take the figure on screen: **jusqu’à 61,5 · down to 61.5**. The black mark is the house on screen, green is lower and plum is higher. The dashed line is the ceiling.
 
@@ -107,7 +107,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 ### Describe your own house
 
-**Décrire la vôtre · Describe yours**, beside the name of the example, or **Votre maison · Your house** in the bar of a phone, opens **Décrire votre maison · Describe your house**. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** in the menu of the houses opens it again, as does the number of assumed values under the headline. On a computer the house stands under its plan, drawn from the answers alone, so a storey, a roof or a window is seen before its year is calculated. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
+**Votre maison · Your house**, next to the example, or in the bar of a phone, opens **Décrire votre maison · Describe your house**. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** behind the arrow beside the houses opens it again, as does the number of assumed values under the headline. On a computer the house stands under its plan, drawn from the answers alone, so a storey, a roof or a window is seen before its year is calculated. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
 - **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; shutters and hot water; area, rooms and altitude. Insulation and the other equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
@@ -385,7 +385,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 ## Opening and saving
 
-**Ouvrir une étude RE2020 · Open an RE2020 study**, in the menu of the houses, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
+**Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
 
 - a house plan drawn in Sweet Home 3D (.sh3d), which becomes [your described house](#a-plan-from-sweet-home-3d)
 - an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
@@ -397,7 +397,7 @@ A file that cannot be opened is named, with the reason and what to do. Nothing o
 
 **Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](rsee.md#in-the-atelier): its three figures and ceilings, our calculation of the same envelope beside them, and what the house is made of.
 
-**The example and one house of yours.** The page holds these two. Each keeps its own changes, trial and weather. The page is about one of them at a time: its name stands in a box over the headline, on a phone under it, which opens the menu of the houses. The menu lists the houses once there are two, with a tick at the one on screen, and under them what can be done. There one goes to the other house, describes one, opens a study, or takes back the house that was replaced. The settings are only those of the house on screen. Houses are not compared with each other: a comparison is one house before and after a change.
+**The example and one house of yours.** The page holds these two. Each keeps its own changes, trial and weather. The page is about one of them at a time: the two stand side by side over the headline, on a phone under it, and one is pressed to go to it. Each has a small drawing of itself, made from its own walls, roof and windows, so it changes with the house; what is assumed has grey lines. A study has no shape and gets a plain outline. The place of the visitor's house is there before the house is, as an empty plot. The arrow beside them has what can be done: describe a house, edit its description, open a study, or take back the house that was replaced. The settings are only those of the house on screen. Houses are not compared with each other: a comparison is one house before and after a change.
 
 Another description, study, declaration or file takes the place of your house. A file or link that holds a changed example takes the place of the example. When what stood there is in no file, the page says so and **Annuler · Undo** brings it back. Later it is still there, under the settings: **Reprendre celle d’avant · Take back the previous one**, which goes through all of them when there are several.
 
