@@ -8,6 +8,7 @@ import type { SolarizedBufferControllerStart } from './method/core/building/sola
 import type { Building } from './method/core/building/types.js'
 import { opaqueSurfaceFactorsOf } from './method/core/solar/opaque-surface-solar.js'
 import { initialAirByGroup } from './method/simulation/bbio-start.js'
+import { claim } from './shape-space.js'
 import { wallOf } from './shape-walls.js'
 import { contactsOf, distanceTo, garageOn, type LevelPlan, type PlanPoint } from './shape-step.js'
 
@@ -124,8 +125,8 @@ function openingsBehind({ sunspace, levels: [ground] }: Placed): ShapeOpening[] 
   })
 }
 
-/** Check a sunspace and measure it. `besides` are the garage and the joined buildings. */
-export function sunspaceOf(shape: HouseShape, ground: LevelPlan, besides: readonly Box[]): { sunspace?: SunspaceSurfaces } {
+/** Check a sunspace and measure it. `besides` are the garage and the joined buildings. A wall in `gables` goes on above the ceiling height. */
+export function sunspaceOf(shape: HouseShape, ground: LevelPlan, besides: readonly Box[], gables: readonly string[] = []): { sunspace?: SunspaceSurfaces } {
   if (shape.sunspace === undefined) return {}
   const placed = shape as Placed
   check(placed)
@@ -143,7 +144,7 @@ export function sunspaceOf(shape: HouseShape, ground: LevelPlan, besides: readon
   if (wallM2 < -hair) invalid(path, 'The windows behind the sunspace are larger than the wall of the rooms behind it.')
   return { sunspace: {
     floorM2: sunspace.widthM * sunspace.depthM, outerM2: sum(planesOf(placed).map(({ areaM2 }) => areaM2)), wallM2: Math.max(0, wallM2),
-    windowIds: behind.map(({ id }) => id), edgeM: ends * heightM + (sunspace.heightM < level.heightM - hair ? lengthM : 0)
+    windowIds: behind.map(({ id }) => id), edgeM: ends * heightM + (sunspace.heightM < level.heightM - hair || gables.includes(sunspace.sideId) ? lengthM : 0)
   } }
 }
 
@@ -255,10 +256,7 @@ function checkEnvelope(envelope: ShapeSunspaceEnvelope | undefined, planes: read
   }
 }
 
-type Claims = StudyDeclaration['assumptions']
 type Wall = StudyDeclaration['building']['envelope']['walls'][number]
-const claim = (inputPath: string, componentId: string, source: string): Claims[number] =>
-  ({ inputPath, componentId, basis: 'SOURCE_DECLARATION', source, description: 'Operand of the described shape at ' + inputPath + '.' })
 
 /** The wall of one type behind the sunspace, without its windows. */
 interface WallBehind { areaM2: number, typeId: string | undefined, mark: string }
