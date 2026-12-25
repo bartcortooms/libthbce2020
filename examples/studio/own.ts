@@ -519,7 +519,7 @@ export function checkPlan(plan: DrawnPlan, answers: Answers) {
   // No roof beside an upper floor rises past that floor, whatever its windows leave.
   if ((plan.lower?.rise ?? 0) > floorM + answers.ceiling + 1e-6) tooHigh()
   refuse(garageTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
-  refuse(soilTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling))
+  refuse(soilTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling + (answers.storeys === 'one' ? 0 : floorM)))
   for (const { floor, opening } of standing(plan, answers)) {
     const why = trouble(floor, opening, roomFor(answers, plan))
     if (why)
@@ -890,7 +890,10 @@ export function shapeOf(
       ? {
           earth: {
             floorThicknessM: slabM,
-            sides: soil.map(({ wall, height }) => ({ sideId: ground.sides[wall].id, heightM: height }))
+            sides: soil.map(({ wall, height }) => ({
+              sideId: ground.sides[wall].id,
+              heightM: Math.min(height, answers.ceiling)
+            }))
           }
         }
       : {}),

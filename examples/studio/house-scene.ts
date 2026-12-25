@@ -5,6 +5,8 @@
 import { blocksOf, type Block } from './shades.ts'
 import { s } from './dom.ts'
 import { wingsOf } from './model.ts'
+import { banksOf } from './soil.ts'
+import type { Strip } from './soil.ts'
 import type { Massing, Point, Skylight } from './model.ts'
 
 /** A corner in plan with its height. */
@@ -31,8 +33,6 @@ export const EAVES = 0.4,
   VERGE = 0.3,
   SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
 export const REVEAL = 0.2 // window set back from the wall face
-/** A bank of soil: how far its top goes out level from the wall. From there it falls as much as it goes out. */
-export const BANK = 0.5
 const SHUTTER = 0.3 // the part of a roller shutter that is always seen, under the lintel
 const LIGHT = [-0.82, -0.57] // in the view plan, towards the light: from the front left
 const CAST = [0.38, 0.2] // ground shadow offset per metre of height, in the view plan
@@ -291,6 +291,11 @@ export function scene(
         return bay.shades && a && b ? blocksOf(bay, a, b, normal(a, b, orient)) : []
       })
       .flatMap(({ outline }) => outline.map(p => Math.hypot(p[0] - cx, p[1] - cy))),
+    // The feet of the ground that stands against the house.
+    ...(massing.soil ?? [])
+      .flatMap(strip => banksOf(strip, ground))
+      .flatMap(({ points }) => points)
+      .map(([x, y]) => Math.hypot(x - cx, y - cy)),
     ...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy))
   )
   const top = Math.max(least.top, ridge === undefined ? roofTop : ridge + SLAB)
@@ -344,36 +349,23 @@ export function scene(
   ring(floor)
   layers.push(floor)
 
-  /** The soil against a wall: its top and its slope, with the end that is seen. */
-  const bank = (i: number) => {
-    for (const { from, to, height: high } of (massing.soil ?? []).filter(item => item.edge === first + i)) {
-      const a = footprint[i],
-        b = footprint[(i + 1) % footprint.length],
-        length = Math.hypot(b[0] - a[0], b[1] - a[1]),
-        out = normal(a, b, orient),
-        spot = (u: number, v: number, z: number) => {
-          const [x, y] = lerp(a, b, u / length)
-          return P([x + out[0] * v, y + out[1] * v], z)
-        },
-        reach = BANK + high - ground,
-        [n, t] = [viewNormal(out), viewNormal([(b[0] - a[0]) / length, (b[1] - a[1]) / length])],
-        node = s('g.soil'),
-        put = (points: Point[], amount: number) => {
-          node.append(s('path.bank', { d: path(points) }))
-          shade(node as Part, points, amount)
-        },
-        end = (u: number) => [spot(u, 0, ground), spot(u, 0, high), spot(u, BANK, high), spot(u, reach, ground)]
-      if (t[1] > 1e-9) put(end(from), shadeOf([-t[0], -t[1]]))
-      if (t[1] < -1e-9) put(end(to), shadeOf(t))
-      put([spot(from, 0, high), spot(to, 0, high), spot(to, BANK, high), spot(from, BANK, high)], 0)
-      // At this elevation a slope of one in one is seen unless it falls straight away from the viewer.
-      if (sinE - n[1] * cosE > 0)
-        put(
-          [spot(from, BANK, high), spot(to, BANK, high), spot(to, reach, ground), spot(from, reach, ground)],
-          shadeOf(n) * 0.5
-        )
-      layers.push(node)
+  /** The ground against a wall, by its surfaces that are seen. */
+  const bankOf = (strip: Strip) => {
+    const node = s('g.soil') as Part
+    for (const {
+      points,
+      facing: [x, y, z]
+    } of banksOf(strip, ground)) {
+      const n = viewNormal([x, y]),
+        outline = points.map(([u, v, w]) => P([u, v], w))
+      if (z * sinE - n[1] * cosE < 1e-9) continue
+      node.append(s('path.bank', { d: path(outline) }))
+      if (x || y) shade(node, outline, shadeOf(n) * 0.6)
     }
+    return node
+  }
+  const bank = (i: number) => {
+    for (const strip of massing.soil ?? []) if (strip.edge === first + i) layers.push(bankOf(strip))
   }
   // Behind the house first.
   footprint.forEach((a, i) => {
@@ -708,6 +700,7 @@ export function scene(
   return {
     viewBox: [minX, minY, width, maxY - minY].map(v => v.toFixed(3)).join(' '),
     nodes: [defs, ...drawn],
+    bankOf,
     groups: groups.filter(node => node.parts.length)
   }
 }

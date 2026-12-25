@@ -2,7 +2,6 @@
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
 import { blocksOf } from './shades.ts'
 import {
-  BANK,
   EAVES,
   normal,
   offset,
@@ -17,6 +16,7 @@ import {
 import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
+import { banksOf } from './soil.ts'
 import type { Corner, Plane } from './house-scene.ts'
 import { edgeOf, type Bay, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
@@ -521,36 +521,10 @@ function putGarage(bench: Bench, { garage, guess, height: floor }: Massing) {
       ...(guess?.garage ? { guess: true } : {})
     })
 }
-/** Soil against the walls: level for a little way, then a slope down to the ground. */
-function putSoil(bench: Bench, massing: Massing) {
-  const { footprint, soil = [] } = massing,
-    orient = polygonArea(footprint) >= 0 ? 1 : -1,
-    low = -PLINTH_DEPTH
-  for (const { edge, from, to, height } of soil) {
-    const [a, b] = edgeOf(massing, edge),
-      length = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      [t, out] = [[(b[0] - a[0]) / length, (b[1] - a[1]) / length], normal(a, b, orient)],
-      reach = BANK + height - low,
-      spot = (u: number, v: number, z: number): Vec => [a[0] + t[0] * u + out[0] * v, a[1] + t[1] * u + out[1] * v, z],
-      strip = (v: number, z: number, w: number, y: number) => [
-        spot(from, v, z),
-        spot(to, v, z),
-        spot(to, w, y),
-        spot(from, w, y)
-      ]
-    bench.add(undefined, 'soil', strip(0, height, BANK, height), up)
-    bench.add(undefined, 'soil', strip(BANK, height, reach, low), [...out, 1])
-    for (const [u, side] of [
-      [from, -1],
-      [to, 1]
-    ])
-      bench.add(
-        undefined,
-        'soil',
-        [spot(u, 0, low), spot(u, 0, height), spot(u, BANK, height), spot(u, reach, low)],
-        [t[0] * side, t[1] * side, 0]
-      )
-  }
+/** The ground against the walls. */
+function putSoil(bench: Bench, { soil = [] }: Massing) {
+  for (const { points, facing } of soil.flatMap(strip => banksOf(strip, -PLINTH_DEPTH)))
+    bench.add(undefined, 'soil', points, facing)
 }
 function putVolume(bench: Bench, massing: Massing, base: number) {
   const { footprint, first = 0 } = massing,

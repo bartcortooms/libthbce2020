@@ -12,18 +12,18 @@ export function soilOn(floor: Floor, joined: (i: number) => boolean) {
     if (!soil || joined(i)) return []
     const [from, to] = reach(floor, i),
       [start, end] = coveredBy(floor, i) ?? [from, from],
-      parts = [
-        [from, start],
-        [Math.max(from, end), to]
-      ].filter(([a, b]) => b - a > 0.05)
-    return parts.length ? [{ wall: i, height: soil, parts }] : []
+      free = Math.max(0, start - from) + Math.max(0, to - Math.max(from, end))
+    return free > 0.05 ? [{ wall: i, height: soil }] : []
   })
 }
-/** Why the page cannot calculate this soil, in words. */
-export function soilTrouble(floor: Floor, joined: (i: number) => boolean, ceiling: number) {
+/** Why the page cannot calculate this soil, in words. It can be level with the floor above. */
+export function soilTrouble(floor: Floor, joined: (i: number) => boolean, most: number) {
   for (const { wall, height } of soilOn(floor, joined)) {
-    if (height > ceiling + 1e-6)
-      return L('La terre monte au plus jusqu’au plafond.', 'The soil goes up to the ceiling at most.')
+    if (height > most + 1e-6)
+      return L(
+        'La terre monte au plus jusqu’à l’étage, ou jusqu’au plafond sans étage.',
+        'The soil goes up to the upper floor at most, or to the ceiling without one.'
+      )
     if (
       floor.openings.some(
         item => item.level === 'ground' && indexOf(floor, item.wall) === wall && item.sill < height - 1e-6

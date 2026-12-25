@@ -9,6 +9,8 @@ import { describedBy, write } from '../examples/studio/own.ts'
 import { pathOf, solstice, sunAt } from '../examples/studio/daylight.ts'
 import { shades } from '../examples/studio/model-view.ts'
 import { shuffle, unshuffle } from '../examples/studio/opening.ts'
+import { polygonArea } from '../examples/studio/house-scene.ts'
+import { bandOf, stripsOf } from '../examples/studio/soil.ts'
 import { rowOf } from '../examples/studio/tools.ts'
 
 const model = (example, more = {}) =>
@@ -257,12 +259,27 @@ describe('what stands under and against a house', () => {
     expect(lids.map(areaOf)).toEqual([expect.closeTo(9 * 5.5, 9)])
   })
   it('banks the soil against the wall that has it', () => {
-    const { pieces } = drawn('e1000k.n800k.w1000k.s800k_w35_b2-200_g'),
-      soil = pieces.filter(({ stuff }) => stuff === 'soil'),
-      heights = soil.flatMap(({ points }) => points.map(([, , z]) => z))
-    // Its top, its slope and its two ends, all outside the back wall.
-    expect(soil).toHaveLength(4)
-    expect(Math.max(...heights)).toBeCloseTo(2, 9)
+    const strips = stripsOf([[0, 0], [10, 0], [10, 8], [0, 8]], [0, 0, 2, 0]),
+      { pieces } = drawn('e1000k.n800k.w1000k.s800k_w35_b2-200_g'),
+      soil = pieces.filter(({ stuff }) => stuff === 'soil')
+    expect(strips).toEqual([{ edge: 2, from: [10, 8], to: [0, 8], height: 2 }])
+    // Its top is 1.50 m deep, and nothing of it is inside the wall.
+    expect(soil.map(areaOf)[0]).toBeCloseTo(15, 9)
     for (const [, y] of soil.flatMap(({ points }) => points)) expect(y).toBeGreaterThanOrEqual(8 - 1e-9)
+  })
+  it('runs the ground on round a corner and along the garage', () => {
+    // 6 × 9 m, with a garage of 5 × 5 m against the left wall from its lower end. Ground behind and on the left.
+    const garage = [[0, 5], [-5, 5], [-5, 0], [0, 0]],
+      strips = stripsOf([[0, 0], [6, 0], [6, 9], [0, 9]], [0, 0, 2, 2], garage)
+    expect(strips.map(({ edge, from, to }) => [edge, from, to])).toEqual([
+      [2, [6, 9], [0, 9]],
+      [3, [0, 9], [0, 5]],
+      [-1, [0, 5], [-5, 5]]
+    ])
+    // Seen from above the bands of 0.50 m share the corner outside and give way to each other inside.
+    const areas = strips.map(strip => Math.abs(polygonArea(bandOf(strip, 0.5))))
+    expect(areas).toEqual([6.25 * 0.5, 4 * 0.5, 4.75 * 0.5].map(value => expect.closeTo(value, 9)))
+    // Another height next to it: each ends for itself.
+    expect(stripsOf([[0, 0], [6, 0], [6, 9], [0, 9]], [0, 0, 2, 1]).every(({ before, after }) => !before && !after)).toBe(true)
   })
 })

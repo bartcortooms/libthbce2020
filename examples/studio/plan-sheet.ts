@@ -25,6 +25,7 @@ import { desk, levelNow, roomNow, seen } from './plan-state.ts'
 import { isJoined, joinedSpan, onCompass } from './own.ts'
 import { soilOn } from './plan-soil.ts'
 import { blocksOf } from './shades.ts'
+import { bandOf, stripsOf } from './soil.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
@@ -298,17 +299,14 @@ function outlines(plan: Plan, floor: Floor) {
   return [
     below ? s('path.planOther', { d: area(plan.pts) }) : null,
     garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null,
-    ...(below || desk.upstairs ? [] : soilOn(plan, i => isJoined(seen().described.answers, plan, i)).flatMap(bank))
+    ...(below || desk.upstairs ? [] : ground())
   ]
 
   /** Soil against a wall: a strip outside it. */
-  function bank({ wall, parts }: ReturnType<typeof soilOn>[number]) {
-    const [a] = ends(plan, wall),
-      [t, o] = [along(plan, wall), outward(plan, wall)],
-      at = (u: number, v: number): XY => [a[0] + t[0] * u + o[0] * v, a[1] + t[1] * u + o[1] * v]
-    return parts.map(([from, to]) =>
-      s('path.planSoil', { d: area([at(from, 0), at(to, 0), at(to, 0.5), at(from, 0.5)]) })
-    )
+  function ground() {
+    const soil = soilOn(plan, i => isJoined(seen().described.answers, plan, i)),
+      heights = plan.walls.map((_, i) => soil.find(({ wall }) => wall === i)?.height ?? 0)
+    return stripsOf(plan.pts, heights, garage).map(strip => s('path.planSoil', { d: area(bandOf(strip, 0.5) as XY[]) }))
   }
 }
 function garageShape(plan: Plan) {

@@ -696,6 +696,11 @@ describe('Soil against a wall', () => {
     expect(objection(own)).toBeUndefined()
     expect(objection({ ...own, plan: plan + 'w2-300-100-100-90' })).toMatch(/sous la terre/)
     expect(objection({ ...own, plan: plan.replace('b2-200', 'b2-260') })).toMatch(/plafond/)
+    // Ground level with the floor above counts up to the ceiling.
+    const two = height => ({ ...own, storeys: 'two', plan: plan.replace('b2-200', 'b2-' + height) })
+    expect(objection(two(280))).toBeUndefined()
+    expect(objection(two(290))).toMatch(/étage/)
+    expect(describedBy({ own: write(two(280)) }).surfaces.earth.wallM2).toBeCloseTo(9.3 * 2.5 + 7.3, 9)
   })
 })
 
