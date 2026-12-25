@@ -14,6 +14,7 @@ import { resolveHeatingEmitterTypology, type HeatingEmitterTypologyContext, type
 import { assembleSharedHeatPump, prepareSharedAirWaterHeatPump, resolveSharedHeatingEmitterTypology,
   type PreparedSharedAirWaterHeatPump, type SharedAirWaterHeatPumpDeclaration } from './shared-air-water-heat-pump.js';
 import { GROUND_TABLES, prepareGroundTables, type GroundHeatPumpPerformance } from './ground-heat-pump-tables.js';
+import { GROUND_WATER_WARMING_K, initialGroundCooling, validateGroundCooling, type GroundCoolingDeclaration } from './ground-cooling.js';
 import { prepareGroundSource, type GroundSource, type GroundSourceDeclaration } from './ground-source.js';
 
 /** Table 217 and the rest of the compressor are those of any machine that heats water. */
@@ -47,6 +48,8 @@ export interface SharedGroundHeatPumpDeclaration {
   readonly heating: GroundHeatingMode & { readonly generatorId: string; readonly generationId: string; readonly groupId: string; readonly service: 'HEATING' };
   readonly ecs: GroundHotWaterMode;
   readonly groundSource: GroundSourceDeclaration;
+  /** The same water cools the heated floor in summer, without the compressor. */
+  readonly groundCooling?: GroundCoolingDeclaration;
 }
 export type SharedHeatPumpDeclaration = SharedAirWaterHeatPumpDeclaration | SharedGroundHeatPumpDeclaration;
 
@@ -54,6 +57,7 @@ export interface PreparedSharedHeatPump {
   readonly machine: PreparedSharedAirWaterHeatPump;
   /** Absent for a machine on outdoor air. */
   readonly ground?: GroundSource;
+  readonly cooling?: GroundCoolingDeclaration;
   readonly typology?: HeatingEmitterTypologyProvenance;
 }
 
@@ -102,13 +106,21 @@ function prepareGroundMachine(product: SharedGroundHeatPumpDeclaration, compress
 }
 const kindOf = ({ kind }: GroundHeatPumpPerformance) => kind === 'MEASURED' ? 'FULL_MEASURED' : kind;
 
+/** 🔧 AMB-139: the source takes the difference of the exchanger, so that the exchanger gets water as warm as it leaves the ground. */
+function withCooling(source: GroundSourceDeclaration, cooling: GroundCoolingDeclaration): GroundSource {
+  const ground = prepareGroundSource(source, GROUND_WATER_WARMING_K);
+  return Object.freeze({ ...ground, initialState: Object.freeze({ ...ground.initialState, cooling: initialGroundCooling(cooling) }) });
+}
+
 /** Prepare the machine once, and its source when that is the ground. */
 export function prepareSharedHeatPump(input: SharedHeatPumpDeclaration, context?: HeatingEmitterTypologyContext): PreparedSharedHeatPump {
   if (input?.kind !== 'SHARED_GROUND_WATER') {
     const { product, provenance } = resolveSharedHeatingEmitterTypology(input, context);
     return { machine: prepareSharedAirWaterHeatPump(product), ...(provenance === undefined ? {} : { typology: provenance }) };
   }
-  const ground = prepareGroundSource(input.groundSource);
+  const { groundCooling } = input;
+  if (groundCooling !== undefined) validateGroundCooling(groundCooling, input.groundSource?.kind);
+  const ground = groundCooling === undefined ? prepareGroundSource(input.groundSource) : withCooling(input.groundSource, groundCooling);
   const { product: { compressor }, provenance } = resolveHeatingEmitterTypology(input.heating, context);
-  return { machine: prepareGroundMachine(input, compressor), ground, ...(provenance === undefined ? {} : { typology: provenance }) };
+  return { machine: prepareGroundMachine(input, compressor), ground, ...(groundCooling === undefined ? {} : { cooling: groundCooling }), ...(provenance === undefined ? {} : { typology: provenance }) };
 }

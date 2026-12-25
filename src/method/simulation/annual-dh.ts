@@ -52,7 +52,7 @@ import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInp
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { prepareResidentialSharedHpStorageHour,
+import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
@@ -1395,7 +1395,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       enteringAirCorrectionW += capacity * (inlet.air.temperature - forcing.climate.temperature);
     }
     const generationRecovery = standaloneGasPrevious !== undefined ? standaloneGasPrevious.recoveredGenerationHeat : sharedGasPrevious === undefined ? gasPrevious?.recoveredGenerationHeat : sharedGasPrevious.recoveredGenerationHeat;
-    const ordinaryAirGain = forcing.solar.direct + forcing.internal.convective + recoveredHeat.convective + (generationRecovery === undefined ? 0 : generationRecovery.convective) + enteringAirCorrectionW;
+    const coldPipes = recoveredFromColdPipes(sharedPrevious?.storage);
+    const recoveredRadiative = recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative) + coldPipes.radiative;
+    const ordinaryAirGain = forcing.solar.direct + forcing.internal.convective + recoveredHeat.convective + (generationRecovery === undefined ? 0 : generationRecovery.convective) + coldPipes.convective + enteringAirCorrectionW;
     // REQ-055: §11.1 Eq2356/Table328/Eqs2365–2366 recover100% to air at h+1.
     // NONE preserves the original expression; active OFF hours retain prior heat.
     const airGain = ceilingFanHeat === undefined ? ordinaryAirGain : ordinaryAirGain + ceilingFanHeat;
@@ -1408,18 +1410,21 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
           ...(forcing.eq339Coupling === undefined ? {} : { eq339Coupling: forcing.eq339Coupling }) },
         baseFluxes: { φi: watts(airGain),
           φs: watts(forcing.solar.diffuseShortwave + forcing.routed.surfaceRadiativePower +
-            (recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative)) * forcing.recoveryRouting.surfaceRadiativePower),
+            recoveredRadiative * forcing.recoveryRouting.surfaceRadiativePower),
           φmq: watts(forcing.solar.diffuseLongwave + forcing.routed.massRadiativePower +
-            (recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative)) * forcing.recoveryRouting.massRadiativePower),
+            recoveredRadiative * forcing.recoveryRouting.massRadiativePower),
           φsl: watts(forcing.solar.fs2 + forcing.solar.ftvc), φsh: forcing.solar.envelopeRadiation } };
     if (shared && (sharedPrevious?.endHour !== hour - 1 ||
         sharedPrevious.heating.endHour !== hour - 1 || sharedPrevious.storage.endHour !== hour - 1)) {
       throw new Error('Shared HP Th-D requires one frozen contiguous heating/storage predecessor.');
     }
+    const groundCooling = sharedAssembly?.offerCooling({ endHour: hour, previous: sharedPrevious?.storage.ground, heatingSeason: forcing.heatingAuthorized,
+      setpoint: forcing.control.coolingSetpointKelvin, hydraulic: circuitResolution!.circuit });
     const hydraulicDemand = shared ? calculateSharedHpThDUnderfloorDemandHour({
       thermal, emitter: input.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin,
       effectiveHeatingAuthorized: forcing.heatingAuthorized,
       hydraulic: circuitResolution!.circuit, generationControl: input.generationControl,
+      ...(groundCooling === undefined ? {} : { groundCooling }),
       previous: sharedPrevious!.heating, outdoorAirC: forcing.climate.temperature,
       unheatedBufferFactor: input.unheatedBufferFactor,
       radiativeRecoveryRouting: { glazingAreaM2: forcing.solar.glazingArea,
@@ -1530,7 +1535,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         generationCarry: sharedHour.service.heatingCarry },
     };
     const heatSources: ComfortHeatSources | undefined = !inLedger(forcing.iteration) ? undefined : {
-      previousMass: previous.mass, inlets, hotWater: recoveredHeat, generator: generationRecovery,
+      previousMass: previous.mass, inlets, hotWater: recoveredHeat, coldPipes, generator: generationRecovery,
       heatingNetwork: (sharedPrevious?.heating ?? heatingOnlyPrevious ?? gasPrevious?.hydraulic ?? sharedGasPrevious?.hydraulic)?.recoveredHydraulicHeat,
       fanW: ceilingFanHeat };
     return { state, heating, moisture, ventilation, domesticHotWater, injectedRecoveredHeat: recoveredHeat,

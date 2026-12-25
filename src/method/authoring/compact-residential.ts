@@ -22,7 +22,7 @@ import { type CompactPlanarBridge } from './planar-bridge-authoring.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfPeakDuration, type FixedSfPeakDurationProvenance } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HeatingEmitterTypologyProvenance, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
 import { resolveSharedHeatPump } from '../core/generation/shared-ground-heat-pump.js';
-import { groundPumpAssumptions, layoutOfSharedPump, sharedPumpDeclaration, validateGroundPump, type CompactGroundInput } from './compact-ground-pump.js';
+import { groundPumpAssumptions, layoutOfSharedPump, sharedPumpDeclaration, validateGroundCoolingOfHouse, validateGroundPump, type CompactGroundInput } from './compact-ground-pump.js';
 import { resolveSiteExteriorBaseTemperature, SiteExteriorBaseTemperatureInputError, type SiteExteriorBaseTemperatureProvenance } from '../core/climate/site-base-temperature.js';
 import { UsageType, type Location, type Window, type BuildingBayNoiseExposure } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
@@ -1178,6 +1178,7 @@ function validateElectricEmitterBesideRadiators(i: CompactSharedRadiatorInstalla
 function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
   need: NeedWithExpertReason): void {
   validateCompactSharedHeatPumpProducts(input?.installation?.hp, need);
+  validateGroundCoolingOfHouse(input, need);
   const suppliedBackup: unknown = input?.installation?.heatingBackup;
   need(suppliedBackup === undefined || isRecord(suppliedBackup), 'installation.heatingBackup',
     'A supplied heating backup must be one declaration object; omit the field only when no backup is installed.');

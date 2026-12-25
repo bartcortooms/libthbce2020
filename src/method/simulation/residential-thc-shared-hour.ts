@@ -505,6 +505,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const connected = prepared.evaluate({ endHour: hour, previous: state.connected, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, outdoorAirC: climate.temperature,
         ecsServiceAuthorized: true, ambientDispatch: { kind: 'TH_C', generationHeatingSeason: effectiveHeating.authorized },
+        coolingSetpoint: celsiusToKelvin(control.cooling),
         heatingDemand: { thermal: { groupId: group.id, endHour: hour, inertia: inertiaDeclaration,
           externalTemperature: celsiusToKelvin(climate.temperature),
           externalConductances: { Hgei: wattsPerKelvin(heatCapacityFlow), Hges, ...massSource },

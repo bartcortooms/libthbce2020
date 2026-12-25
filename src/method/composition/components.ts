@@ -848,7 +848,7 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireComposition(!reversible || component.system.heatingBackup === undefined, 'UNSUPPORTED_COMPOSITION',
     [`${path}.system.heatingBackup`], 'The Joule heating backup (REQ-093) is admitted on the heating-only double-service ' +
     'shared route only; the reversible triple-service route (REQ-074) does not carry it in this slice.');
-  requireGroundPump(component.system.heatPump, `${path}.system.heatPump`, reversible);
+  requireGroundPump(component.system.heatPump, `${path}.system.heatPump`, reversible, component.hydraulic);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
   refuseMisplacedHeatingTypology(component.system.heatPump.ecs, `${path}.system.heatPump.ecs`);
@@ -1135,6 +1135,9 @@ const INDEPENDENT_COOLER_HEATING: readonly ComponentKind[] = ['DIRECT_JOULE_HEAT
 /** The separate electric hot water those engines run beside the cooled group. */
 const INDEPENDENT_COOLER_HOT_WATER: readonly ComponentKind[] = ['INSTANTANEOUS_JOULE_HOT_WATER', 'DIRECT_JOULE_TANK_HOT_WATER',
   'THERMODYNAMIC_WATER_HEATER'];
+const coolsWithGround = (component: InstallationComponent): boolean => component.kind === 'SHARED_AIR_WATER_HEAT_PUMP' &&
+  component.system.heatPump.kind === 'SHARED_GROUND_WATER' && component.system.heatPump.groundCooling !== undefined;
+
 /**
  * Check the independent cooler against both heating and hot water before simulation.
  * Shared machines must own both services. REQ-106 also allows the gas combi boiler
@@ -1142,6 +1145,8 @@ const INDEPENDENT_COOLER_HOT_WATER: readonly ComponentKind[] = ['INSTANTANEOUS_J
  */
 function requireIndependentCoolerPeers(peers: Peers): void {
   const heating = peers.HEATING;
+  requireComposition(!coolsWithGround(heating), 'UNSUPPORTED_COMPOSITION', ['installation.services.COOLING', 'installation.services.HEATING'],
+    'The method cools with the ground alone in a house without air conditioning (Annexe III §8.31). Leave out one of the two.');
   // ✅ Annexe III §8.7.1: each single-function emitter keeps its own distribution.
   // requireSharedHpMachine checks the floor or radiator and its matching heating
   // circuit. The split has a distinct owner and a fictitious cooling network.
@@ -1732,6 +1737,9 @@ function isProgrammingError(error: unknown): boolean {
 /** The graph stage: every equipment component admits the bound fan (`CEILING_FAN_ADMISSION`). */
 export function requireCeilingFanAdmission(components: readonly { readonly component: InstallationComponent; readonly path: string }[],
   fan: InstalledCeilingFanComponent, fanPath: string): void {
+  const cold = components.find(({ component }) => coolsWithGround(component));
+  requireComposition(cold === undefined, 'UNSUPPORTED_COMPOSITION', [`${cold?.path}.system.heatPump.groundCooling`, fanPath],
+    'The method does not say whether ceiling fans change the set temperature of cooling with the ground. Leave out one of the two.');
   for (const { row, path } of equipmentRows(components)) {
     const admission = CEILING_FAN_ADMISSION[row];
     const outside = fan.kind === 'CEILING_FAN_ENSEMBLE' && admission !== 'NONE' ? undefined : singleFanOutside(admission, fan.fan, fanPath);
