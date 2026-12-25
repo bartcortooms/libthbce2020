@@ -54,6 +54,7 @@ import { validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling
 import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanInstallation, type DhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { CarParkDeclarationError, prepareCarParks, type CarParkHour, type CarParkInstallation } from '../core/car-park.js';
 import { UsageType } from '../core/building/types.js';
+import { addSolarPeriod, solarPeriodOfHour, type SolarWaterHeaterPeriod } from './solar-period.js';
 import { resolveBuildingRegulatoryReferenceSurface } from '../core/building/regulatory-reference-surface.js';
 import { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic, PhotovoltaicDeclarationError,
   type BuildingPhotovoltaicInstallation, type PreparedPhotovoltaicField } from '../core/generation/photovoltaic-field.js';
@@ -386,6 +387,8 @@ export interface ThCPeriodEnergy {
   electricHeaters?: AirUnitHeatersPeriod;
   /** REQ-094: integrated Joule backup; consumed is included once in ECS electricity. */
   integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; saturatedHours: number };
+  /** Only with a solar water heater. The pump and the element are inside `electricity.consumed.ecs`. */
+  solarWaterHeater?: SolarWaterHeaterPeriod;
 }
 /** REQ-093: Joule backup Wh, Eqs. 1066–1071. Restart hours count as every other hour (AMB-081). */
 export interface SharedHeatingBackupPeriod {
@@ -607,6 +610,7 @@ export interface ResidentialThCHour {
   readonly cooling?: ThCCoolingHourLedger;
   /** REQ-093: present only with a declared shared-generation Joule heating backup. */
   readonly heatingBackup?: SharedHeatingBackupHourLedger;
+  readonly solarWaterHeater?: Readonly<SolarWaterHeaterPeriod>;
   readonly integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; remaining: WattHours };
   /** AMB-089: present only with an electric emitter beside the radiators. */
   readonly electricEmitter?: { readonly fresh: WattHours; readonly requested: WattHours; readonly supplied: WattHours;
@@ -1146,6 +1150,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     }
     if (row.integratedTankBackup.remaining > 0) period.integratedTankBackup.saturatedHours++;
   } else if (period.integratedTankBackup !== undefined) throw new Error('Th-C hour requires the declared integrated tank backup.');
+  addSolarPeriod(period, row.solarWaterHeater);
   accumulateElectricEmitter(period, row);
   accumulateAirUnitHeaters(period, row);
   if (period.heatingBackup !== undefined && row.heatingBackup !== undefined) {
@@ -1476,6 +1481,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       remainingEnergy: result.generation[name].remainingEnergy });
     const tank = result.storageHour;
     const cetHour = result.thermodynamicWaterHeaterHour;
+    const solarWaterHeater = solarPeriodOfHour(tank);
     const waterHour = result.heatingOnlyAirWaterHour;
     const gasHour = result.gasHeatingHour;
     const sharedGasHour = result.sharedGasHeatingHour;
@@ -1555,6 +1561,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       ...(cetHour?.tank.integratedBackup === undefined ? {} : { integratedTankBackup: {
         requested: cetHour.tank.integratedBackup.requestedEnergy, supplied: cetHour.tank.integratedBackup.suppliedEnergy,
         consumed: cetHour.tank.integratedBackup.consumedEnergy, remaining: cetHour.tank.integratedBackup.remainingEnergy } }),
+      ...(solarWaterHeater === undefined ? {} : { solarWaterHeater }),
       ...(cetHour === undefined ? {} : { thermodynamicWaterHeater: {
         suppliedCharge: cetHour.machine.suppliedEnergy, consumed: cetHour.machine.consumedEnergy,
         compressor: cetHour.machine.compressorEnergy, cycling: cetHour.machine.cyclingEnergy,

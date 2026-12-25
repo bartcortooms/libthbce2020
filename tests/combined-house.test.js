@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, HouseInputError, exampleSolarWater, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -100,7 +100,11 @@ const airUnit = target => {
   target.scenario.actualEquipment.heating = scenario.actualEquipment.heating
 }
 
+/** Solar collectors with their own tank, in place of the heat pump water heater. */
+const solarWater = target => { hotWater(target, exampleSolarWater().scenario.actualEquipment.domesticHotWater, exampleSolarWater().installation.domesticHotWater) }
+
 const variants = [
+  { name: 'a solar water heater', edits: [solarWater] },
   { name: 'the water heater in the garage', edits: [tankInGarage] },
   { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
   { name: 'a sunspace', edits: [sunspace] },

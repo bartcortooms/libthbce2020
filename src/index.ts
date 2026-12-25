@@ -50,6 +50,8 @@ export { exampleVariableFlow } from './variable-flow.js'
 export { exampleLogs } from './logs.js'
 export { exampleAirUnit } from './air-unit.js'
 export { exampleCombi, exampleGasWater } from './gas-water.js'
+export { exampleSolarWater } from './solar-water.js'
+export type { SolarWaterHeaterPeriod } from './method/simulation/solar-period.js'
 export { exampleShading } from './shading.js'
 export { exportRsee, RseeExportError, type RseeExport, type RseeExportNote } from './rsee-export.js'
 export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeImportOptions, type RseeAutomaticProtection, type RseeImportReport,

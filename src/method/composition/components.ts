@@ -591,7 +591,7 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
   owners: component => [component.system.generator],
   validate(component, group, path) {
     requireComponentKeys(component, ['id', 'kind', 'system', 'start'], path);
-    requireComposition(component.system?.kind === 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', 'INVALID_DECLARATION', [`${path}.system.kind`],
+    requireComposition(component.system?.kind === 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK' || component.system?.kind === 'SINGLE_HOUSE_SOLAR_TANK', 'INVALID_DECLARATION', [`${path}.system.kind`],
       'Declare the separate single-house ECS-only direct-Joule tank.');
     const tank: unknown = (component.system as { tank?: unknown }).tank;
     requireComposition(tank !== null && typeof tank === 'object' && !Array.isArray(tank), 'MISSING_DECLARATION', [`${path}.system.tank`],

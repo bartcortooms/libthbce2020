@@ -5,6 +5,7 @@ import { authoredCompactGraph } from './compact-composed-house.js';
 import { sharedTankWeather } from './compact-shared-tank.js';
 import { validStartupTemperature, validateCompactStartup } from './compact-startup.js';
 import { productRecord, validatePumpMode } from './compact-pump.js';
+import { authorSolarTank, validateSolarHotWater, type CompactSolarHotWater } from './compact-solar-water.js';
 import { isRecord, named, positive, nonnegative, rejectUnknownFields, validateCompactInput, serviceNames, type NeedWithExpertReason } from './compact-input.js';
 import { THC_HOUSE_STATE_KEYS } from '../composition/installation-graph.js';
 import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError, type ResidentialThCSeasonalNetworkConnections } from '../simulation/thc-seasonal-network-scope.js';
@@ -64,7 +65,7 @@ import { prepareResidentialSharedHpConnectedHour } from '../simulation/residenti
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallationDeclaration } from '../simulation/heating-only-air-water-thd-floor-demand-hour.js';
 import type { ResidentialSharedHpStorageSystem } from '../simulation/residential-shared-hp-storage-hour.js';
 import { AIR_OF_UNHEATED_SPACE, tankPlaceIssue, tankPosition, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
-import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem } from '../simulation/dh-direct-joule-tank-hour.js';
+import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem, type ElectricTankSystem } from '../simulation/dh-direct-joule-tank-hour.js';
 import { prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem, type ThermodynamicWaterHeaterCondenserCorrection } from '../simulation/thermodynamic-water-heater-tank-hour.js';
 import type { StandingLossDeclaration, ThermodynamicWaterHeaterStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
@@ -462,8 +463,8 @@ export type CompactDirectJouleHotWater =
   | { kind: 'STORAGE'; generator: CompactDirectJouleGeneratorTechnical;
       secondary: TankSecondaryTechnical;
       tank: CompactJouleTankDeclaration;
-      controller: DhDirectJouleTankSystem['controller'];
-      location: DhDirectJouleTankSystem['location']; backup: DhDirectJouleTankSystem['backup'];
+      controller: ElectricTankSystem['controller'];
+      location: ElectricTankSystem['location']; backup: ElectricTankSystem['backup'];
       distribution?: never }
   | CompactThermodynamicWaterHeater;
 /**
@@ -568,7 +569,7 @@ export interface CompactDirectJouleInstallation {
   heatingGenerator: CompactDirectJouleGeneratorTechnical;
   heatingProgramming: ThCHeatingProgrammingDeclaration;
   ecsEmitter: EcsEmitterTechnical;
-  domesticHotWater: CompactDirectJouleHotWater;
+  domesticHotWater: CompactDirectJouleHotWater | CompactSolarHotWater;
 }
 /** Direct-Joule emitters, separate hot water, independently selected ventilation, elected non-integrated slab. */
 export interface CompactDirectJouleInput<G extends CompactGeometry = CompactGeometry>
@@ -754,7 +755,7 @@ export type CompactResidentialDerived = { soilConductivityProvenance?: SlabSoilC
         { assessedFlowM3PerHour?: number; assessedPeakM3PerHour?: number; assessedBaseM3PerHour?: number } &
         ({ slabElection?: never } |
          { slabElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB';
-           domesticHotWater: CompactDirectJouleHotWater['kind'];
+           domesticHotWater: CompactDirectJouleHotWater['kind'] | CompactSolarHotWater['kind'];
            /** On air/air installations the heatPump.cooling record selects reversible operation. */
            airToAir?: 'HEATING_ONLY' | 'REVERSIBLE_COOLING' }) &
         CompactRoofDerived & { twoStorey?: CompactTwoStoreyDerived };
@@ -772,10 +773,10 @@ const CEP_CATEGORY_DERIVATION = 'Guide RE2020 lines 1661–1674: neither categor
 const selectedEquipment: ResidentialEquipment = { heating: 'HEAT_PUMP_DOUBLE_SERVICE',
   domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE', ventilation: 'HYGRO_SINGLE_FLOW',
   cooling: 'NONE', ceilingFans: 'NONE' };
-const directJouleEquipment = (hotWater: CompactDirectJouleHotWater['kind']): ResidentialEquipment => ({
+const directJouleEquipment = (hotWater: CompactDirectJouleHotWater['kind'] | CompactSolarHotWater['kind']): ResidentialEquipment => ({
   heating: 'DIRECT_JOULE', ventilation: 'FIXED_SINGLE_FLOW',
   // The public labels of the three admitted hot-water installations (HEAT_PUMP_STORAGE: the separate CET, REQ-080–082).
-  domesticHotWater: hotWater === 'STORAGE' ? 'DIRECT_JOULE_STORAGE'
+  domesticHotWater: hotWater === 'SOLAR_STORAGE' ? 'SOLAR_STORAGE' : hotWater === 'STORAGE' ? 'DIRECT_JOULE_STORAGE'
     : hotWater === 'HEAT_PUMP_STORAGE' ? 'HEAT_PUMP_STORAGE' : 'INSTANTANEOUS_JOULE',
   cooling: 'NONE', ceilingFans: 'NONE' });
 /** REQ-083/090. Both variants use a heat pump. Only the reversible variant provides cooling. */
@@ -1506,6 +1507,7 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
   need(isRecord(i?.ecsEmitter),
     'installation.ecsEmitter', 'Declare the full-share single-house ECS emitter.');
   const hotWater = i?.domesticHotWater;
+  if (hotWater?.kind === 'SOLAR_STORAGE') { validateSolarHotWater(hotWater, need); return; }
   need(hotWater?.kind === 'INSTANTANEOUS' || hotWater?.kind === 'STORAGE' || hotWater?.kind === 'HEAT_PUMP_STORAGE',
     'installation.domesticHotWater.kind',
     'Explicitly select instantaneous or separate stored Joule hot water, or the separate exterior-air thermodynamic water heater (HEAT_PUMP_STORAGE).');
@@ -2374,6 +2376,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ...(isCompactHeatingOnlyAirWater(selected) || isCompactHeatingOnlyRadiator(selected) ? [selected.installation.heatingGenerator.basis,
         ...(selected.installation.domesticHotWater.kind === 'HEAT_PUMP_STORAGE' && isGenericCompactCet(selected.installation.domesticHotWater)
           ? [selected.installation.domesticHotWater.controller.basis] : [])] : []),
+      ...(selected.installation.domesticHotWater.kind === 'SOLAR_STORAGE'
+        ? [selected.installation.domesticHotWater.kit.basis, selected.installation.domesticHotWater.tank.basis] : []),
       ...(selected.installation.domesticHotWater.kind === 'STORAGE' ? [selected.installation.domesticHotWater.tank.basis]
         : selected.installation.domesticHotWater.kind === 'HEAT_PUMP_STORAGE'
           ? [selected.installation.domesticHotWater.generator.basis, selected.installation.domesticHotWater.tank.basis,
@@ -2981,7 +2985,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     if (hotWater.kind === 'HEAT_PUMP_STORAGE') {
       thermodynamicWaterHeater = authorCompactCet(hotWater, buildingId, groupId, ecsEmitter);
     }
-    const directJouleTank: DhDirectJouleTankSystem | undefined = hotWater.kind === 'STORAGE' ? {
+    const directJouleTank: DhDirectJouleTankSystem | undefined = hotWater.kind === 'SOLAR_STORAGE'
+      ? authorSolarTank(hotWater, { buildingId, groupId }, ecsEmitter, ecsGenerator!) : hotWater.kind === 'STORAGE' ? {
       kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', assemblyId, location: hotWater.location,
       backup: hotWater.backup, emitter: ecsEmitter,
       secondary: { ...hotWater.secondary, kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId,
@@ -3095,7 +3100,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
             [`${graphPaths.hotWater}.system.backup`, hotWater.backup.source, `Explicit compact input or selected initial convention: dh.thermodynamicWaterHeater.backup.`] as const,
             [`${graphPaths.hotWater}.system.tank.backup`, hotWater.backup.source, `Explicit compact input or selected initial convention: dh.thermodynamicWaterHeater.tank.backup.`] as const])]
         : [[`${graphPaths.hotWaterGenerator}`, hotWater.generator.source, `Explicit compact input or selected initial convention: thc.generators.ecs.`] as const]),
-      ...(hotWater.kind === 'STORAGE' ? [[`${graphPaths.hotWater}.system`, hotWater.tank.source, `Explicit compact input or selected initial convention: thc.directJouleTank.`] as const] : []),
+      ...(hotWater.kind === 'STORAGE' || hotWater.kind === 'SOLAR_STORAGE' ? [[`${graphPaths.hotWater}.system`, hotWater.kind === 'STORAGE' ? hotWater.tank.source : hotWater.kit.source, `Explicit compact input or selected initial convention: thc.directJouleTank.`] as const] : []),
       ...fans.claims(graphPaths.fan),
       [`installation.house.thc.initialCheckpoint`, temperature.origin, `Explicit compact input or selected initial convention: thc.initialCheckpoint.`],
       [`installation.house.thc.initialCheckpoint.state`, selected.initial.hourZeroConvention.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.`],
@@ -3205,6 +3210,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...(storage ? [{ inputPath: 'installation.domesticHotWater',
           outputPath: 'thc.initialCheckpoint.state.directJouleTank',
           rule: 'REQ-073/REQ-076 conventional separate-tank start (Th-C ambient)' }] : []),
+        ...(hotWater.kind === 'SOLAR_STORAGE' ? [{ inputPath: 'installation.domesticHotWater.kit', outputPath: 'thc.directJouleTank.kit',
+          rule: 'Annexe III §9.23.3.3, Eqs. 2263 to 2273: values of the loop and the tank from the test of the kit' }] : []),
         ...(cetSelected ? [{ inputPath: 'installation.domesticHotWater',
           outputPath: 'thc.initialCheckpoint.state.thermodynamicWaterHeater',
           rule: 'REQ-082/REQ-076 and AMB-062 conventional CET tank start (Th-C ambient)' }] : []),
@@ -3237,6 +3244,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.generator.basis === 'ACTUAL_DECLARATION'
           ? 'installation.domesticHotWater.generator' : '',
         hotWater.kind !== 'INSTANTANEOUS' && hotWater.tank.basis === 'ACTUAL_DECLARATION' ? 'installation.domesticHotWater.tank' : '',
+        hotWater.kind === 'SOLAR_STORAGE' && hotWater.kit.basis === 'ACTUAL_DECLARATION' ? 'installation.domesticHotWater.kit' : '',
         ...(hotWater.kind === 'HEAT_PUMP_STORAGE' && isGenericCompactCet(hotWater) && hotWater.controller.basis === 'ACTUAL_DECLARATION'
           ? ['installation.domesticHotWater.controller'] : []),
         ...(hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.backup !== 'NONE' && hotWater.backup.basis === 'ACTUAL_DECLARATION'
@@ -3249,6 +3257,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.generator.basis === 'REFERENCE_EQUIPMENT'
           ? 'installation.domesticHotWater.generator' : '',
         hotWater.kind !== 'INSTANTANEOUS' && hotWater.tank.basis === 'REFERENCE_EQUIPMENT' ? 'installation.domesticHotWater.tank' : '',
+        hotWater.kind === 'SOLAR_STORAGE' && hotWater.kit.basis === 'REFERENCE_EQUIPMENT' ? 'installation.domesticHotWater.kit' : '',
         ...(hotWater.kind === 'HEAT_PUMP_STORAGE' && isGenericCompactCet(hotWater) && hotWater.controller.basis === 'REFERENCE_EQUIPMENT'
           ? ['installation.domesticHotWater.controller'] : []),
         ...(hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.backup !== 'NONE' && hotWater.backup.basis === 'REFERENCE_EQUIPMENT'

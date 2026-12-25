@@ -66,11 +66,21 @@ function inside(value: unknown, path: string, number: number): Finding {
   return together([own(variants), { otherKinds: 1, paths: [] }])
 }
 
+/** Only electric heaters have the form for it, so its fields would be called unknown without the reason. */
+function refuseSolarWaterElsewhere(input: unknown): void {
+  const installation = isObject(input) ? input.installation : undefined
+  if (!isObject(installation) || !isObject(installation.domesticHotWater)) return
+  if (installation.domesticHotWater.kind !== 'SOLAR_STORAGE' || installation.kind === 'DIRECT_JOULE') return
+  throw new HouseInputError([{ code: 'INVALID_DECLARATION', path: 'installation.domesticHotWater.kind',
+    message: 'A solar water heater is offered beside electric heaters only (installation.kind DIRECT_JOULE).' }])
+}
+
 /**
  * Refuse a field that the declaration does not have. Without this a misspelled optional field changes nothing and
  * nobody is told. Values are checked where they are used.
  */
 export function refuseUnknownFields(input: unknown): void {
+  refuseSolarWaterElsewhere(input)
   const issues: InputIssue[] = inside(input, '', 0).paths
     .map(path => ({ code: 'INVALID_DECLARATION', path, message: 'Unknown field for this declaration.' }))
   if (issues.length > 0) throw new HouseInputError(issues)
