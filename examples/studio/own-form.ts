@@ -1,5 +1,6 @@
 // The visitor's own house, asked in a few questions. Three come first, and each has an answer from the start: what is
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
+import { asOwn, isExample } from './example-house.ts'
 import { relevant } from './changes.ts'
 import {
   cardOf,
@@ -897,6 +898,9 @@ export function assumed(inputs: Inputs) {
     decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
+/** Whether the figures of this house are an estimate: it is described, and not the example, whose values are all given. */
+export const isEstimate = (inputs: Inputs | undefined) =>
+  inputs?.example === 'mine' && (!isExample(inputs) || assumed(inputs) > 0)
 export const assumedWords = (inputs: Inputs) => {
   const count = assumed(inputs)
   return count
@@ -984,15 +988,25 @@ export function renderForm(root: HTMLElement) {
     form,
     h(
       'div.ownHead',
-      h('h2', L('Décrire votre maison', 'Describe your house')),
+      h(
+        'h2',
+        isExample(inputs)
+          ? L('La maison d’exemple', 'The example house')
+          : L('Décrire votre maison', 'Describe your house')
+      ),
       h(
         'p',
-        L(
-          'Tout a déjà une réponse. Corrigez ce que vous savez : les trois chiffres suivent.',
-          'Everything has an answer already. Correct what you know: the three figures follow.'
-        ),
+        isExample(inputs)
+          ? L(
+              'Changez ce que vous voulez : les trois chiffres suivent.',
+              'Change what you like: the three figures follow.'
+            )
+          : L(
+              'Tout a déjà une réponse. Corrigez ce que vous savez : les trois chiffres suivent.',
+              'Everything has an answer already. Correct what you know: the three figures follow.'
+            ),
         ' ',
-        h('span.assumedCount', assumedWords(inputs) + '.')
+        isEstimate(inputs) || !isExample(inputs) ? h('span.assumedCount', assumedWords(inputs) + '.') : null
       ),
       done(L('Voir ses images', 'See its pictures'))
     ),
@@ -1049,10 +1063,31 @@ export function renderForm(root: HTMLElement) {
             L(' : à gauche, dans les réglages. ', ': on the left, in the settings. '),
             openSettings(inputs)
           ),
-      honest(Boolean(described.plan), hoursOpen(inputs))
+      isEstimate(inputs) ? honest(Boolean(described.plan), hoursOpen(inputs)) : null
     )
   )
   if (!form.isConnected) root.replaceChildren(form)
 }
+/** The example as it is now becomes the house of the visitor. What stood there can be taken back. */
+function startFromExample() {
+  adopt({ origin: 'described', name: '', content: 'described', inputs: asOwn(state.inputs), files: state.files })
+  openMine()
+}
+/** Over the settings of the example: the way to its plan and its questions, and to a copy of it. */
+export const exampleActs = () =>
+  h(
+    'p.exampleActs',
+    h(
+      'button.second',
+      { type: 'button', 'data-key': 'example-plan', onclick: openMine },
+      L('Changer son plan', 'Change its plan')
+    ),
+    ' ',
+    h(
+      'button.link',
+      { type: 'button', 'data-key': 'start-from', onclick: startFromExample },
+      L('Partir d’elle pour la vôtre', 'Start your own from it')
+    )
+  )
 /** In the list of settings: how far what is still assumed can take the figure. */
 export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))

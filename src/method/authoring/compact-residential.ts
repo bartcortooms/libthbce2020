@@ -1178,9 +1178,9 @@ function validateElectricEmitterBesideRadiators(i: CompactSharedRadiatorInstalla
 
 /** Refusals owned by the shared-HP hydraulic installation, independent of ventilation. */
 function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
-  need: NeedWithExpertReason): void {
+  fans: boolean, need: NeedWithExpertReason): void {
   validateCompactSharedHeatPumpProducts(input?.installation?.hp, need);
-  validateGroundCoolingOfHouse(input, need);
+  validateGroundCoolingOfHouse(input, fans, need);
   const suppliedBackup: unknown = input?.installation?.heatingBackup;
   need(suppliedBackup === undefined || isRecord(suppliedBackup), 'installation.heatingBackup',
     'A supplied heating backup must be one declaration object; omit the field only when no backup is installed.');
@@ -2340,7 +2340,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     validateFixedSingleFlowVentilation(input as CompactResidentialConstructionInput & { ventilation: CompactFixedSingleFlowVentilation }, need, reasons);
   if (ventilationKind === 'FIXED_DOUBLE_FLOW') reasons.push(...validateCompactDoubleFlow(input.ventilation as CompactFixedDoubleFlowVentilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
   if (isSupplyFlow(input.ventilation)) reasons.push(...validateSupplyFlow(input.ventilation, compactMainRooms(input.geometry), compactShab(input.geometry)));
-  if (hpFamily) validateSharedHeatPumpFamily(input as CompactSharedHydronicInput, need);
+  if (hpFamily) validateSharedHeatPumpFamily(input as CompactSharedHydronicInput, declaredFan !== undefined || ensembleInput !== undefined, need);
   if (jouleFamily) validateDirectJouleFamily(input as CompactDirectJouleInput, need, reasons);
   if (airFamily) validateAirToAirFamily(input as CompactAirToAirInput, need, reasons);
   if (isCompactHeatingOnlyAirWater(input) || isCompactHeatingOnlyRadiator(input)) validateHeatingOnlyAirWaterFamily(input, need, reasons);

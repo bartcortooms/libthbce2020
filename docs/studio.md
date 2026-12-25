@@ -74,7 +74,7 @@ Drag a model to turn it, or use the left and right arrows. A study has no shape,
 | --- | --- | --- | --- |
 | **Bbio** | The [heat budget](budget.md) of the winter beside that of the summer, as flows through the same drawn house, coloured by heat lost per square metre. A season or a month can be seen alone. | The temperature held, the one the house would take on its own, and the need between them | The [three thermal nodes](method.md) of Th-B with the heat they exchange. Supply air that is not at the outside temperature has an arrow of its own |
 | **DH** | The warm season day by day, with the limit and what each day adds. The lines are daily maxima, hours in an empty house included. The orange is the largest excess of the day that counts. A season or a month keeps the scale of what a day adds | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
-| **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss. A season keeps the scale of the year, a month has a wider one and says so | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
+| **Cep** | What is bought or taken from the air or the ground, and what becomes heat, hot water, light or loss. A season keeps the scale of the year, a month has a wider one and says so | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
 
 **Winter beside summer.** The same window helps in one season and hurts in the other, so the year of Bbio is two pictures: October to April, and June to September. Each part has the same place in both, and pointing at one lights it in the other. Pointing at a part of the bar under the picture lights it as well, where the picture shows it: lighting is in the sum of Bbio and in none of its flows. On a phone the two lie one above the other. May is in neither picture: the line above them says what it adds, and gives the need of the whole year. The month-by-month table of the calculation holds the twelve months and their sum. DH and Cep are not split: DH counts nothing in winter, and Cep adds up purchases over the year.
 
@@ -84,7 +84,7 @@ Drag a model to turn it, or use the left and right arrows. A study has no shape,
 
 **What a change moved.** After a change, a dashed outline shows how wide each band of the heat balance and of the energy picture was before, where the difference is at least 3 pixels. A smaller one is only written beside its name. The outline and the band have one scale and one middle, so the gap between them is the change.
 
-**Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the example house can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
+**Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the plain box of 76 m² can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
 
 **A felt temperature below the air and the walls.** While the heating runs, the method takes up to about 2 °C off the felt temperature, because a heater does not warm a room evenly or steadily. The hour of DH says by how much. These winter hours do not count for DH.
 
@@ -103,6 +103,16 @@ Windows with roller shutters show the first slats under the lintel, and windows 
 | **Cep** | Each purchase per square metre, times the factor of its energy. The summer allowance has a row of its own because nothing is bought for it | The ceilings of Cep and Cep,nr side by side. For one hour, what the heating was asked for, supplied and carried over |
 
 A part of the year (a season, any days, one hour) is followed by the figure of the whole year. After a change the tables also give the points before and the difference. Rows to open hold the rest: the heat balance month by month and wall by wall, the equations with their operands, the windows, one hour solved again with more or less power, the tank, the heat pump and the full record. A row stays open from one hour, house or language to the next. Figures are rounded for display only; exports keep every decimal.
+
+## The house that opens
+
+The page opens with an invented house: two storeys, 105 m², near Tours, with large windows to the south under an overhang, small ones elsewhere, shutters, a heavy inside, light walls, ceiling fans and solar panels. [`example-house.ts`](../examples/studio/example-house.ts) holds its values. They are choices of the page for a careful new house, with no source that says how usual they are.
+
+It is described like one's own house, with every answer given. **Changer son plan · Change its plan** opens its plan and its questions, and the settings beside the picture do the rest. Its figures are not called an estimate, because nothing in it is assumed. When an answer is left open again, they are.
+
+A mark in its description says that it is the example. Files, links and a reload keep it. **Partir d’elle pour la vôtre · Start your own from it** makes a copy without the mark on the place of the visitor's house. **Reprendre l’exemple du début · Take the example from the start**, behind the arrow, brings it back as it opened.
+
+Until version 0.8.0 the page opened with a plain box of 76 m² with a flat roof, or one of four other shapes. Files and links that hold one of these open it with the same figures. The page does not offer them otherwise.
 
 ## Try a change
 
@@ -127,7 +137,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 - **The plan can be drawn.** See [below](#draw-the-plan).
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years. The hours of the hot water tank count in the same way ([below](#the-hot-water-of-a-described-house)).
 - **Automatic shutters give a range, never one figure.** They close by a light and a temperature that somebody sets, the method has no usual value for them, and a visitor rarely knows them. The house is calculated at both ends of what products offer: 10 000 lux and 24 °C, or 80 000 lux and 26 °C. The tabs, the list of choices and the answer to a trial give the lowest and the highest. The headline says so when the setting decides whether a ceiling is exceeded. The pictures and the accounts can only show one year: they show shutters that close often, and say it.
-- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 31 % too low to 17 % too high, the DH from 10 % too low to 120 % too high, and the Cep,nr from 19 % too low to 58 % too high. All of them meet their Bbio ceiling, and the page put 3 to 6 of them above it. The page reads these figures from `compared` in `own.ts`.
+- **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 32 % too low to 17 % too high, the DH from 10 % too low to 120 % too high, and the Cep,nr from 19 % too low to 58 % too high. All of them meet their Bbio ceiling, and the page put 3 to 6 of them above it. The page reads these figures from `compared` in `own.ts`.
 - **The headline concludes by the same numbers.** The study of the house could be anywhere in that gap. A ceiling is passed or met only when every calculated year of the house, and every study in reach of those years, is on the same side of it. Otherwise the headline says **trop proche du plafond pour conclure · too close to the ceiling to conclude**, or **trop tôt pour dire si la maison respecte ses plafonds · too early to say if the house stays under its ceilings** while the open settings alone put the house on both sides. **Préciser l’estimation · Improve the estimate** then opens the open setting that moves those ceilings most, and after it the next one. A question that is left without an answer comes back at the end. Near a ceiling there is no such button, because more answers would not settle it. The tabs say the same of each figure. Cep is taken to be as far as Cep,nr, which is the one that was compared.
 - **An answer is not a trial.** It changes the house and the one it is compared with. While the house is described, a setting that is kept is an answer too. Beside the pictures it is tried as in any house.
 
@@ -352,7 +362,7 @@ Another choice of the same setting takes the place of the first, and both are co
 
 | Setting | Figure | What the answer teaches |
 | --- | --- | --- |
-| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the example house and falls in a very heavy one |
+| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the plain box of 76 m² and falls in a very heavy one |
 | | Cep | Bbio counts a need for cooling that a house without air conditioning does not buy, so Bbio and Cep can go opposite ways |
 | Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
 | Glazing, airtightness | Bbio | Losses through windows or with the air |
@@ -387,6 +397,8 @@ The parts come from the example houses of the library, so every value of a produ
 | --- | --- | --- |
 | Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
 | The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
+| Heat pump on the ground, radiators or heated floor | The same machine | Any |
+| The same, with the floor cooled by the ground in summer | The same machine | Any ventilation, no air conditioning and no ceiling fans |
 | Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
 | Air-to-air heat pump in the living room, electric heaters elsewhere | A heat pump water heater or an electric tank | Any |
 | Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
@@ -394,7 +406,7 @@ The parts come from the example houses of the library, so every value of a produ
 | Log stove | An electric tank | Any ventilation, no air conditioning |
 | Electric heaters | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
 
-Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the example house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
+Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so a one-storey house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
 
 **Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration and give the same figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
 
@@ -403,7 +415,7 @@ On two storeys four kinds of heating are declared again, which the page says bef
 - the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
 - the split of the living room is downstairs
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
-- a heating floor is the ground slab alone, because the library has no heating floor upstairs
+- a heating floor is the ground slab alone, because the library has no heating floor upstairs. A floor cooled by the ground is that slab too
 
 A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
 
@@ -412,6 +424,26 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 **The solar water heater** is the [example of the library](solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
 
 **In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). The two choices stand in the list only for such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
+
+#### A heat pump on the ground
+
+**Pompe à chaleur géothermique · Ground-source heat pump** is one choice in the list. In its box the page asks one question: does it heat the radiators, the floor, or the floor that the ground also cools in summer? The [machine, the probe and the ground](ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+
+In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
+
+**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. It matters far more for a floor that the ground cools: DH goes from 201 to 1,194 °C·h. Values for a collector would be invented too. So “Le calcul” shows these figures as those of the library's example, and a test calculates them again.
+
+**The floor cooled in summer** ([AMB-138 to AMB-140](choices-equipment.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. The box of the choice says that the effect depends on the ground and the probe, which are assumed, and that condensation is not calculated. When a comparison shows a Cep that falls by the summer allowance, it says that too: this is no electricity saved. If the house also buys less than before, because its heating changed, it says that the allowance is a part of the fall. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
+
+#### A fan of its own in a bathroom
+
+In a renovated house a duct cannot always reach every bathroom, and one of them then has [its own fan](ventilation.md#two-or-more-extraction-systems). The page does not ask for it. We tried the question with the values of the library's guide and the same normal flow for the house: Cep moved by 0.03 at most and DH by 0.1 °C·h, so no figure on the page changed. A question without an effect takes attention and gives nothing back.
+
+A declaration with several fans opens like any other. “Le calcul” of Cep has a table for every house that takes air out: the air of each fan and its electricity. It names the rooms of each fan where the declaration says them.
+
+#### Air that is only blown in
+
+[Supply ventilation](ventilation.md#air-that-is-only-blown-in) is no choice on the page. The method gives no flow for it: the caller takes that from the study of the installer. A choice would need a flow of our own, and the difference with extraction would then come from that number and not from the system. The preheater that many of these machines have cannot be calculated either. A declaration with such a system opens like any other. “Le calcul” of Cep says that the air is blown in and leaves through outlets in the outside walls and through leaks, and gives the air and the electricity. No picture of the page draws air inlets, so none has to change.
 
 #### One unit in the living room
 

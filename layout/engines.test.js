@@ -49,7 +49,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
             { timeout: 60000 }
           )
         await calculated()
-        expect(await page.locator('#tab-bbio').innerText()).toMatch(/71,9/)
+        expect(await page.locator('#tab-bbio').innerText()).toMatch(/46,8/)
         // Asked of the browser itself, not of the page: without WebGL the house has to be there in lines.
         const drawsModels = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2'))),
           models = page.locator('.half canvas.model')

@@ -815,6 +815,9 @@ select, .rsee input { padding: 6px 8px; }
 /* What holds for the choice in use, changed or not: in the same box, before the reason of a change. */
 .noteHere { margin: 0 -8px 8px; padding: 0 8px 9px 28px; background: var(--tint); border-radius: 0 0 var(--r-2) var(--r-2); font-size: var(--t-small); position: relative; } .option[aria-checked="true"]:has(+ .noteHere) { margin-bottom: 0; border-radius: var(--r-2) var(--r-2) 0 0; }
 .noteHere:has(+ .whyHere) { margin-bottom: 0; border-radius: 0; } .noteHere:has(+ .whyHere)::before { content: ""; position: absolute; left: 14px; top: -14px; bottom: 0; width: 2px; background: var(--accent); } .noteHere + .whyHere::before { top: 0; }
+/* One question about the choice in use, in its box: its answers stand in a row, and wrap. */
+.forms { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; padding: 2px 0 7px; } .forms > small { flex-basis: 100%; color: var(--soft); }
+.form { min-height: var(--h-small); padding: 2px 9px; border-radius: var(--r-2); background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--t-small); text-align: left; cursor: pointer; } .form[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 600; } .form[aria-disabled] { color: var(--faint); cursor: default; background: none; }
 @media (max-height: 800px) { .whyHere { padding: 2px 8px 5px 28px; } .whyHere .because ol { margin-top: 3px; } .whyHere .because li { padding: 1px 0; } }
 p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
@@ -911,6 +914,7 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .sideHead { position: sticky; top: 0; z-index: 3; padding-left: 14px; background: var(--paper); }
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
   .own .second, .house .second.under { min-height: 44px; } .ofStudy .link { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: var(--t-head); } .given::after { inset: -14px -12px -10px; }
+  .exampleActs :is(.second, .link) { min-height: 44px; }
   .lever { min-height: 52px; } .lever.plain, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; }
   #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
@@ -995,6 +999,9 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .choiceRow .optionWords small, .choiceRow .cell:not(.on), .choiceRow .cell.max { display: none; } .choiceRow .cell.on::before { content: attr(data-of) " "; font-weight: 400; } .choiceRow .cannot { grid-column: 1; justify-self: start; }
   .chosen { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--soft); } .chosen .link { position: relative; z-index: 1; flex: none; min-height: 44px; margin-block: -6px -20px; padding-block: 6px 20px; } .knownHere .link { position: relative; z-index: 2; } .chosen .link::before { content: "+ "; } .chosen .link[aria-expanded="true"]::before { content: "− "; }
   .choose:has(.trial) .chosen > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .form { min-height: var(--h-touch); }
   .choiceNote { font-size: var(--t-small); color: var(--ink) !important; margin: 4px 0 0 !important; }
   #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
 }
+/* Over the settings of the example: the way to its plan. */
+.exampleActs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; }

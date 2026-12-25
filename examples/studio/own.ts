@@ -147,6 +147,8 @@ export interface Own extends Partial<Answers> {
   /** The drawn plan, in the text of plan-text.ts. It takes the place of the answers in `drawnKeys`. */
   plan?: string
   decided?: Decision[]
+  /** The house that the page opens with, and not one of the visitor: see example-house.ts. */
+  example?: true | undefined
 }
 
 // ---- What an answer can be
@@ -235,12 +237,13 @@ export const glassKeys = ['frontGlass', 'rightGlass', 'backGlass', 'leftGlass'] 
 /** One text for one description, so that two houses that are the same compare as the same. */
 export const write = (own: Own) =>
   JSON.stringify({
+    ...(own.example ? { example: true } : {}),
     ...Object.fromEntries(answerKeys.filter(key => own[key] !== undefined).map(key => [key, own[key]])),
     ...(own.plan ? { plan: own.plan } : {}),
     ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {})
   })
-/** The description without what is decided: that changes no figure. */
-export const facts = (text: string) => write({ ...read(text), decided: [] })
+/** The description without what is decided and whose it is: that changes no figure. */
+export const facts = (text: string) => write({ ...read(text), decided: [], example: undefined })
 /** The same description with a setting that the visitor knows, or no longer claims to know. */
 export function decide(text: string, key: Decision, yes = true) {
   const own = read(text),
@@ -257,7 +260,9 @@ export function read(text: string): Own {
         ? Array.isArray(value) && value.every(item => decisions.includes(item as Decision))
         : key === 'plan'
           ? typeof value === 'string' && planText(readPlan(value)) === value
-          : answerKeys.includes(key as Answer) && fits(key as Answer, value)
+          : key === 'example'
+            ? value === true
+            : answerKeys.includes(key as Answer) && fits(key as Answer, value)
     if (!good) throw new RangeError('Unknown answer: ' + key)
   }
   const described = own as Own,
@@ -287,7 +292,7 @@ const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, le
  */
 export const compared = {
   buildings: 34,
-  bbio: { low: -31, high: 17 },
+  bbio: { low: -32, high: 17 },
   dh: { low: -10, high: 120 },
   cepNr: { low: -19, high: 58 },
   /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */

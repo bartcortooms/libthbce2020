@@ -18,6 +18,7 @@ import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint
  * Several components may own result echoes (for example, a heating machine beside a stored hot-water component); each
  * echo is copied under its own key and paired in Cep, and only a gas- or wood-consuming component selects a mixed Cep shape.
  */
+import { NO_FANS_WITH_GROUND_COOLING } from '../core/generation/ground-cooling.js';
 import type { ResidentialEquipment } from '../authoring/residential-evaluation-types.js';
 import { ConsumerInputError, requireSiteBaseTemperatureOperand, requireTable96Applicability } from './consumer-input.js';
 import { requireAirEmitterDeclaration, requireAirUnitWithHeatersDeclaration, requireAirToAirHeatPumpDeclaration, requireReversibleAirToAirDeclaration,
@@ -1742,7 +1743,7 @@ export function requireCeilingFanAdmission(components: readonly { readonly compo
   fan: InstalledCeilingFanComponent, fanPath: string): void {
   const cold = components.find(({ component }) => coolsWithGround(component));
   requireComposition(cold === undefined, 'UNSUPPORTED_COMPOSITION', [`${cold?.path}.system.heatPump.groundCooling`, fanPath],
-    'The method does not say whether ceiling fans change the set temperature of cooling with the ground. Leave out one of the two.');
+    NO_FANS_WITH_GROUND_COOLING);
   for (const { row, path } of equipmentRows(components)) {
     const admission = CEILING_FAN_ADMISSION[row];
     const outside = fan.kind === 'CEILING_FAN_ENSEMBLE' && admission !== 'NONE' ? undefined : singleFanOutside(admission, fan.fan, fanPath);

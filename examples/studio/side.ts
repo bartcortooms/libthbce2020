@@ -1,5 +1,6 @@
 // Beside the picture: the settings of the house, one of them with its choices, and the change on trial. On a phone they
 // open as a sheet from the bottom bar, under the picture.
+import { isExample } from './example-house.ts'
 import { el } from './dom.ts'
 import { h, show } from './live.ts'
 import { cross } from './controls.ts'
@@ -13,7 +14,7 @@ import { backToList, panel } from './panel.ts'
 import { answerLine, attend, trialPanel, whyHere } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
-import { ownSummary } from './own-form.ts'
+import { exampleActs, isEstimate, ownSummary } from './own-form.ts'
 import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -57,17 +58,23 @@ function house(root: HTMLElement) {
     state.describing
       ? h(
           'p',
-          L(
-            'Les mêmes réglages qu’à côté des images. Ce que vous choisissez est retenu, le reste demeure supposé.',
-            'The same settings as beside the pictures. What you choose here is decided, the rest stays assumed.'
-          )
+          isExample(inputs)
+            ? L('Les mêmes réglages qu’à côté des images.', 'The same settings as beside the pictures.')
+            : L(
+                'Les mêmes réglages qu’à côté des images. Ce que vous choisissez est retenu, le reste demeure supposé.',
+                'The same settings as beside the pictures. What you choose here is decided, the rest stays assumed.'
+              )
         )
-      : inputs.example === 'mine'
+      : inputs.example === 'mine' && !isExample(inputs)
         ? ownSummary()
         : null,
     exampleChange(),
+    isExample(inputs) && !state.describing ? exampleActs() : null,
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
-    contextRow(inputs, inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []),
+    contextRow(
+      inputs,
+      isExample(inputs) ? ['size'] : inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []
+    ),
     custom
       ? h(
           'p',
@@ -144,7 +151,7 @@ function ask(setting: Offered | '') {
       undefined,
       undefined,
       first,
-      state.inputs.example === 'mine'
+      isEstimate(state.inputs)
         ? [state.fig, ...mains.filter(key => key !== state.fig)].flatMap(fig => rangeProbes(state, fig))
         : []
     )

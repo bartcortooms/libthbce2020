@@ -5,6 +5,7 @@ import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { garaged, garagePipeM, inGarage, machineOf } from './garage-water.ts'
+import { grounds, isGround, probe } from './ground.ts'
 import { reach } from './rooms.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
@@ -42,6 +43,27 @@ const heats = (): Record<Heat, Words> => ({
     L('4,5 kW, en appoint de panneaux électriques', '4.5 kW, a help to electric panels')
   ],
   panels: [L('radiateurs électriques', 'electric heaters'), L('panneaux rayonnants, 5 kW', 'radiant panels, 5 kW')],
+  ground: [
+    L('pompe à chaleur géothermique', 'ground-source heat pump'),
+    L(
+      `radiateurs, chaleur prise au sol par une sonde de ${probe.totalLengthM} m, COP 4,5 supposé`,
+      `radiators, heat taken from the ground by a ${probe.totalLengthM} m probe, assumed COP 4.5`
+    )
+  ],
+  'ground-floor': [
+    L('géothermique, plancher chauffant', 'ground-source, heated floor'),
+    L(
+      `eau à 35 °C dans la dalle, sonde de ${probe.totalLengthM} m, COP 4,5 supposé`,
+      `water at 35 °C in the slab, ${probe.totalLengthM} m probe, assumed COP 4.5`
+    )
+  ],
+  'ground-cooled': [
+    L('géothermique, plancher rafraîchi l’été', 'ground-source, floor cooled in summer'),
+    L(
+      `eau à 35 °C dans la dalle l’hiver, à 18 °C l’été, sonde de ${probe.totalLengthM} m, valeurs supposées`,
+      `water at 35 °C in the slab in winter, at 18 °C in summer, ${probe.totalLengthM} m probe, assumed values`
+    )
+  ],
   'pump-default': [
     L('pompe à chaleur air/eau sans certificat', 'air-to-water heat pump, no certificate'),
     L('radiateurs, valeurs par défaut de la méthode', 'radiators, default values of the method')
@@ -116,6 +138,8 @@ function onTwoStoreys(heat: Heat, described: boolean) {
       return L('une unité intérieure par étage', 'one indoor unit per floor')
     case 'floor':
     case 'floor-default':
+    case 'ground-floor':
+    case 'ground-cooled':
       return L(
         'seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage',
         'only the ground-floor slab heats: the calculation knows no heated floor upstairs'
@@ -222,6 +246,9 @@ const together: Record<Heat, Water[]> = {
   pellet: ['heat-pump', 'tank'],
   logs: ['tank'],
   panels: ['heat-pump', 'tank', 'solar', 'gas'],
+  ground: ['same'],
+  'ground-floor': ['same'],
+  'ground-cooled': ['same'],
   'pump-default': ['same', 'heat-pump', 'tank'],
   'pump-reset': ['same'],
   'floor-default': ['same', 'heat-pump', 'heat-pump-only']
@@ -268,6 +295,11 @@ function pairRefusal(inputs: Inputs) {
   const { heat, water } = inputs
   if (inGarage(water) && !hasGarage(inputs))
     return L('Cette maison n’a pas de garage pour le ballon.', 'This house has no garage for the tank.')
+  if (isGround(heat) && water !== 'same')
+    return L(
+      'Une pompe à chaleur géothermique ne se calcule ici que si elle chauffe aussi l’eau.',
+      'A ground-source heat pump can only be calculated here if it heats the water too.'
+    )
   if (!together[heat].includes(machineOf(water)))
     return water === 'same'
       ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
@@ -282,6 +314,11 @@ function pairRefusal(inputs: Inputs) {
 /** Why the calculation takes no ceiling fans beside this equipment, or nothing. It is a limit of the library, not of the method. */
 function fanRefusal({ fans, heat, water, cooling }: Inputs) {
   if (fans === 'none') return undefined
+  if (heat === 'ground-cooled')
+    return L(
+      'La méthode ne dit pas comment des ventilateurs de plafond et un plancher rafraîchi par le sol vont ensemble.',
+      'The method does not say how ceiling fans and a floor cooled by the ground go together.'
+    )
   if (heat === 'pellet' || heat === 'logs')
     return L(
       'Le calcul ne connaît pas encore de ventilateurs de plafond avec un poêle.',
@@ -323,6 +360,11 @@ export function refusal(inputs: Inputs): string | undefined {
       'Un poêle et une climatisation ne se calculent pas ensemble.',
       'A stove and air conditioning cannot be calculated together.'
     )
+  if (heat === 'ground-cooled' && cooling)
+    return L(
+      'La méthode ne rafraîchit un plancher avec le sol que dans une maison sans climatisation.',
+      'The method cools a floor with the ground only in a house without air conditioning.'
+    )
   const still = fanRefusal(inputs)
   if (still) return still
   const unpaired = pairRefusal(inputs)
@@ -340,7 +382,13 @@ export interface Offer {
   blocked?: string | undefined
   follows?: string | undefined
 }
-const offeredHeats: Heat[] = ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels']
+const offeredHeats: Heat[] = ['pump', 'floor', 'ground', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels']
+/** The heat pump on the ground is one choice: it stands in the list as it is used, or as it is on trial. */
+const heatsFor = (now: Heat, seen: Heat) =>
+  offeredHeats.flatMap(heat => {
+    const used = heat === 'ground' ? [now, seen].filter(isGround) : []
+    return used.length ? [...new Set(used)] : [heat]
+  })
 const offeredWaters: Water[] = ['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas']
 /** The heating with the hot water that goes with it: the present one if it can stay. */
 function heatOffer(heat: Heat, inputs: Inputs): Offer {
@@ -362,9 +410,27 @@ function heatOffer(heat: Heat, inputs: Inputs): Offer {
         : L('l’eau chaude suit : ', 'the hot water follows: ') + equipmentWords('water', { ...inputs, ...patch })[0]
   }
 }
-/** Every value of a setting of the equipment, for this house. */
-export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
-  if (key === 'heat') return offeredHeats.map(heat => heatOffer(heat, inputs))
+/** What is asked under a choice that has more than one form: the question, and an offer for each answer. */
+export interface Forms {
+  question: string
+  answers: (Offer & { name: string; on: boolean })[]
+}
+/** `inputs` is the house before the change, `seen` the one on screen. */
+export function formsOf(key: string, inputs: Inputs, seen: Inputs): Forms | undefined {
+  if (key !== 'heat' || !isGround(seen.heat)) return undefined
+  const names = {
+    ground: L('les radiateurs', 'the radiators'),
+    'ground-floor': L('le plancher', 'the floor'),
+    'ground-cooled': L('le plancher, rafraîchi par le sol l’été', 'the floor, cooled by the ground in summer')
+  }
+  return {
+    question: L('Elle chauffe', 'It heats'),
+    answers: grounds.map(heat => ({ ...heatOffer(heat, inputs), name: names[heat], on: heat === seen.heat }))
+  }
+}
+/** Every value of a setting of the equipment, for this house. `seen` is the house on trial. */
+export function offers(key: EquipmentKey, inputs: Inputs, seen: Inputs = inputs): Offer[] {
+  if (key === 'heat') return heatsFor(inputs.heat, seen.heat).map(heat => heatOffer(heat, inputs))
   const values = {
     water: offeredWaters.filter(water => !inGarage(water) || hasGarage(inputs)),
     vent: ['hygro', 'fixed', 'recovery'],

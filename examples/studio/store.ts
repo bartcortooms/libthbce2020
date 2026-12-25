@@ -1,5 +1,6 @@
 // One place for the state of the page: the house, its calculated year, the house it is compared with, and what is
 // on screen. The year itself is calculated in worker.ts. Everything on screen is drawn from here after each change.
+import { example, isExample } from './example-house.ts'
 import { defaults } from './model.ts'
 import { changesBetween } from './changes.ts'
 import type { Change } from './changes.ts'
@@ -28,10 +29,10 @@ export const opening: Readonly<View> = Object.freeze({
   sheet: ''
 })
 /** The house of the first visit: an example, to change at will. */
-const firstHouse = (): House => ({ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} })
+const firstHouse = (): House => ({ id: 0, origin: 'own', name: '', content: '', inputs: { ...example }, files: {} })
 export const state: State = {
   ...opening,
-  inputs: { ...defaults },
+  inputs: { ...example },
   files: {},
   /** The calculated year on screen, and the one it is compared with. */
   run: undefined,
@@ -467,7 +468,8 @@ export function markSaved() {
   state.houses = state.houses.map(house => (house.id === state.house ? { ...house, saved: markOf(now) } : house))
 }
 /** Which of the two a house is: a house of the page belongs to the example, any other is the visitor's. */
-export const placeFor = ({ inputs }: Pick<House, 'inputs'>) => (['mine', 'custom'].includes(inputs.example) ? 1 : 0)
+export const placeFor = ({ inputs }: Pick<House, 'inputs'>) =>
+  ['mine', 'custom'].includes(inputs.example) && !isExample(inputs) ? 1 : 0
 /** The note closes. A replaced house can still be taken back, from the settings. */
 export function hush() {
   state.told = state.told?.what === 'replaced' ? { ...state.told, quiet: true } : undefined
