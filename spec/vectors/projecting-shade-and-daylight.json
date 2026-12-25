@@ -5,6 +5,605 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-projecting-shade-light-1",
+   "why": "on an entry",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 2,
+    "beta_pp": 90,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.5,
+    "Ffl_bati_dif": 0.55
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-2",
+   "why": "on an entry, 45, open fabric",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 10,
+    "H": 10,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 90,
+    "l_pp": 10,
+    "beta_pp": 45,
+    "tau": 0.2,
+    "C_o": 0.2
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.3
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-3",
+   "why": "on an entry, odd north value 0.10 between two 0.15",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 180,
+    "l_pp": 4,
+    "beta_pp": 45,
+    "tau": 0.2,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.1,
+    "Ffl_bati_dif": 0.2
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-4",
+   "why": "on an entry, open fabric gives less than closed",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 2,
+    "H": 2,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 2,
+    "beta_pp": 90,
+    "tau": 0.2,
+    "C_o": 0.2
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.25,
+    "Ffl_bati_dif": 0.35
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-6",
+   "why": "between r_pp 0 and 0.5",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 10,
+    "H": 10,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 2.5,
+    "beta_pp": 45,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.625,
+    "Ffl_bati_dif": 0.675
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-7",
+   "why": "between r_pp 0.5 and 1, K 3",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 6,
+    "H": 6,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 270,
+    "l_pp": 4.5,
+    "beta_pp": 90,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.5833333333333334,
+    "Ffl_bati_dif": 0.5666666666666667
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-8",
+   "why": "from dimensions",
+   "origin": "independent-reading",
+   "given": {
+    "L": 1.5,
+    "H": 1.5,
+    "e": 0.3,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 0.6,
+    "beta_pp": 60,
+    "tau": 0.1,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.45166666666666666,
+    "Ffl_bati_dif": 0.5183333333333333
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-9",
+   "why": "between tau and C_o",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 10,
+    "H": 10,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 10,
+    "beta_pp": 45,
+    "tau": 0.1,
+    "C_o": 0.05
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.125,
+    "Ffl_bati_dif": 0.3
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-10",
+   "why": "orientation 135",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 135,
+    "l_pp": 2,
+    "beta_pp": 90,
+    "tau": 0.2,
+    "C_o": 0.1
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.4375,
+    "Ffl_bati_dif": 0.55
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-11",
+   "why": "orientation 315",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 2,
+    "H": 2,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 315,
+    "l_pp": 2,
+    "beta_pp": 90,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.375,
+    "Ffl_bati_dif": 0.35
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-12",
+   "why": "beyond the ends",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 16,
+    "H": 16,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 32,
+    "beta_pp": 110,
+    "tau": 0.4,
+    "C_o": 0.3
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.45,
+    "Ffl_bati_dif": 0.65
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-13",
+   "why": "beyond the low ends",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 1.2,
+    "H": 1.2,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 0.6,
+    "beta_pp": 20,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.25,
+    "Ffl_bati_dif": 0.3
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-14",
+   "why": "all together",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same.",
+   "given": {
+    "L": 3,
+    "H": 3,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 200,
+    "l_pp": 2.1,
+    "beta_pp": 75,
+    "tau": 0.15,
+    "C_o": 0.05
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.22305555555555556,
+    "Ffl_bati_dif": 0.4066666666666667
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-14-second-way",
+   "why": "all together",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same. The reader’s second way.",
+   "readings": {
+    "between-the-cloths": "openness-at-any-transmission"
+   },
+   "given": {
+    "L": 3,
+    "H": 3,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 200,
+    "l_pp": 2.1,
+    "beta_pp": 75,
+    "tau": 0.15,
+    "C_o": 0.05
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.22430555555555556
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-15",
+   "why": "wall thinner than 5 cm with a shade: K>=5 column",
+   "origin": "independent-reading",
+   "given": {
+    "L": 1,
+    "H": 1,
+    "e": 0.04,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 0.5,
+    "beta_pp": 90,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.6,
+    "Ffl_bati_dif": 0.65
+   }
+  },
+  {
+   "id": "reader-projecting-shade-light-16",
+   "why": "complete factor, formula 210",
+   "origin": "independent-reading",
+   "note": "The reader gave the form and the length ratio. The sizes here have the same. The reader also multiplied by the value of the product, which is not done here.",
+   "given": {
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 2,
+    "beta_pp": 90,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "F_fl_b": 0.525
+   }
+  },
+  {
+   "id": "reader-program-1",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 1.3,
+    "H": 1.1,
+    "e": 0.38,
+    "beta_b": 75,
+    "theta": 20,
+    "l_pp": 0.4,
+    "beta_pp": 57,
+    "tau": 0.13,
+    "C_o": 0.04
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.42319476933073424,
+    "Ffl_bati_dif": 0.4559250398724083,
+    "F_fl_b": 0.439196234928886
+   }
+  },
+  {
+   "id": "reader-program-2",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 2.1,
+    "H": 1.4,
+    "e": 0.6,
+    "beta_b": 66,
+    "theta": 70,
+    "l_pp": 1.2,
+    "beta_pp": 81,
+    "tau": 0.07,
+    "C_o": 0.07
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.38126190476190475,
+    "Ffl_bati_dif": 0.39,
+    "F_fl_b": 0.3858445502645503
+   }
+  },
+  {
+   "id": "reader-program-3",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 0.9,
+    "H": 2.2,
+    "e": 0.29,
+    "beta_b": 82,
+    "theta": 110,
+    "l_pp": 0.9,
+    "beta_pp": 66,
+    "tau": 0.19,
+    "C_o": 0.02
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.48592519185177696,
+    "Ffl_bati_dif": 0.5191798968550915,
+    "F_fl_b": 0.5077419205416058
+   }
+  },
+  {
+   "id": "reader-program-4",
+   "why": "Between the entries of every table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 1.7,
+    "H": 0.8,
+    "e": 0.19,
+    "beta_b": 90,
+    "theta": 160,
+    "l_pp": 0.65,
+    "beta_pp": 49,
+    "tau": 0.11,
+    "C_o": 0.09
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.21577801061295213,
+    "Ffl_bati_dif": 0.32623781676413255,
+    "F_fl_b": 0.3121235082003706
+   }
+  },
+  {
+   "id": "reader-program-5",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 0.8,
+    "H": 1.5,
+    "e": 0.85,
+    "beta_b": 64,
+    "theta": 200,
+    "l_pp": 2,
+    "beta_pp": 88,
+    "tau": 0.16,
+    "C_o": 0.05
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.15015432098765433,
+    "Ffl_bati_dif": 0.3411111111111111,
+    "F_fl_b": 0.2970967497332724
+   }
+  },
+  {
+   "id": "reader-program-6",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 2.4,
+    "H": 1.2,
+    "e": 0.17,
+    "beta_b": 71,
+    "theta": 250,
+    "l_pp": 0.35,
+    "beta_pp": 72,
+    "tau": 0.06,
+    "C_o": 0.03
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.6650640885984023,
+    "Ffl_bati_dif": 0.6864869281045751,
+    "F_fl_b": 0.6784784888422676
+   }
+  },
+  {
+   "id": "reader-program-7",
+   "why": "Between the entries of every table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 1.1,
+    "H": 1.9,
+    "e": 0.52,
+    "beta_b": 90,
+    "theta": 290,
+    "l_pp": 1.5,
+    "beta_pp": 53,
+    "tau": 0.18,
+    "C_o": 0.17
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2653278269272421,
+    "Ffl_bati_dif": 0.2726072124756335,
+    "F_fl_b": 0.2695336941329794
+   }
+  },
+  {
+   "id": "reader-program-8",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 1.6,
+    "H": 1.3,
+    "e": 0.24,
+    "beta_b": 87,
+    "theta": 335,
+    "l_pp": 0.5,
+    "beta_pp": 63,
+    "tau": 0.03,
+    "C_o": 0.01
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.513684546615581,
+    "Ffl_bati_dif": 0.5521367521367522,
+    "F_fl_b": 0.5337224181593914
+   }
+  },
+  {
+   "id": "reader-program-9",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 1.2,
+    "H": 1.6,
+    "e": 0.43,
+    "beta_b": 60,
+    "theta": 345,
+    "l_pp": 1.3,
+    "beta_pp": 84,
+    "tau": 0.14,
+    "C_o": 0.12
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.3585807493540052,
+    "Ffl_bati_dif": 0.4364299557032115,
+    "F_fl_b": 0.39361289221114804
+   }
+  },
+  {
+   "id": "reader-program-10",
+   "why": "Between the entries of every table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 1.9,
+    "H": 0.7,
+    "e": 0.12,
+    "beta_b": 90,
+    "theta": 10,
+    "l_pp": 0.6,
+    "beta_pp": 60,
+    "tau": 0.17,
+    "C_o": 0.06
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.3054837086781531,
+    "Ffl_bati_dif": 0.4272639397639398,
+    "F_fl_b": 0.3677269378997774
+   }
+  },
+  {
+   "id": "reader-program-11",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 0.6,
+    "H": 0.5,
+    "e": 0.65,
+    "beta_b": 100,
+    "theta": 40,
+    "l_pp": 0.2,
+    "beta_pp": 95,
+    "tau": 0.08,
+    "C_o": 0.08
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.44555555555555554,
+    "Ffl_bati_dif": 0.46,
+    "F_fl_b": 0.45341975308641974
+   }
+  },
+  {
+   "id": "reader-program-12",
+   "why": "Between the entries of every table, for a window that leans (our reading, not that of the reader)",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "L": 3,
+    "H": 2.1,
+    "e": 0.09,
+    "beta_b": 78,
+    "theta": 350,
+    "l_pp": 0.8,
+    "beta_pp": 58,
+    "tau": 0.12,
+    "C_o": 0.06
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.55554379776602,
+    "Ffl_bati_dif": 0.6163492063492063,
+    "F_fl_b": 0.5850006401463191
+   }
+  },
+  {
    "id": "cloth",
    "origin": "evaluator",
    "given": {

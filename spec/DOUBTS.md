@@ -11,11 +11,11 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,060 readings 652 have a doubt: 180 high and 472 medium. Readings that rest on the same question count as one here, which leaves 583.
+Of 3,064 readings 653 have a doubt: 181 high and 472 medium. Readings that rest on the same question count as one here, which leaves 584.
 
 ## Which of these change a result?
 
-33 of the 583 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
+33 of the 584 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The others:
 | 35 | Measured: less than 1% in every building |
 | 59 | Measured, but none of our buildings comes where it matters |
 | 208 | No number: none of our buildings has this equipment or this use |
-| 170 | No number: it is about an input, which the project or the program gives |
+| 171 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 57 | No number: the other answer has no formula |
 | 2 | No number: with the other answer the calculation stops |
@@ -56,7 +56,7 @@ The others:
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
-| high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 51 |
+| high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 52 |
 | high | `probable-misprint` | We follow the print, but something else was probably meant | 30 |
 | high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 99 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
@@ -601,6 +601,7 @@ The buildings do not have this, the answer has no formula, or the calculation st
 | How does phi_recup reach the rooms?<br>[hot-water-substation-of-a-dwelling.where-the-recovered-heat-goes](components/hot-water-substation-of-a-dwelling.yaml) = `straight-to-the-group` | Add it to phi_pertes_vc_prim_e of recovered-losses, for the network that feeds the modules. Eq. 2361 shares it by floor area and takes 60 % of it, so 30 % of what the modules lose reaches the rooms. | One of three judges reads the 50 % of p. 1537 as the final part: p. 1530 calls this heat the heat passed to the rooms, and the sum on p. 1339 has no term for modules. | high, `second-reader` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | What holds for a pipe between an outer wall and the insulation inside it?<br>[pipes-inside-or-outside.pipes-behind-the-lining-of-a-facade](components/pipes-inside-or-outside.yaml) = `refuse` | It counts as outside the heated volume. Enter wall-cold-side. | The figure on p. 624 prints that this arrangement is forbidden in an outer wall. | high, `second-reader` | Not calculated: this option has no formula. Its effect is unknown, not zero. |
 | A variable unit calculates its hour a second time if the rooms need heat or cold. Does the heat against frost come from the first or from the second calculation?<br>[pipes-to-an-air-handling-unit.frost-heat-of-which-run](components/pipes-to-an-air-handling-unit.yaml) = `weighted` | From the second if there was one, otherwise from the first. results-of-an-air-handling-unit gives that value. | A unit with variable flow runs for the rooms in a part of the hour only. The sheet adds up both parts for the fans (Eq. 614, p. 395), and only such a sum gives exactly the heat that the air receives. | high, `second-reader` | Not calculated: the difference lies elsewhere (Results of an hour of an air handling unit that follows the need of the rooms). |
+| The table for daylight below a shade is for a vertical window. Does it also hold for one that leans back a little?<br>[projecting-shade-and-daylight.windows-that-lean](components/projecting-shade-and-daylight.yaml) = `vertical-only` | Yes, from a slope of 60 degrees on. | The heading on p. 221 names a vertical window, where the one for the sun (p. 206) says 60° or more. Tables 43 and 44 (pp. 219 and 220) print β = 90° beside the word vertical. | high, `second-reader` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | What happens if the top of the tank is exactly as warm as the water that would come back?<br>[refrigeration-tank-draw.top-as-warm-as-the-water-that-returns](components/refrigeration-tank-draw.yaml) = `a-whole-zone-goes-round` | The tank gives nothing, as if the top were cooler. | The test on p. 1847 (T4 ≥ θaval + ΔTech) lets a top that is exactly as warm pass on to the calculation of the volume, and one of two judges chose this option. | high, `second-reader` | Not measured: our buildings do not have this. |
 | A group decides on its season at 9 h legal time. When does the equipment follow?<br>[season-of-a-generation.hour-of-the-change](components/season-of-a-generation.yaml) = `with-the-decision` | At the first hour of the next day, as p. 554 says. Take the decision that holds then. The equipment starts and stops 16 hours after the clock shows 9 in winter time, and 17 in summer time. | Eq. 839 (p. 554) uses the same day on both sides, while we take the decision of the day before. Page 554 also puts this step after the groups. The reading calls our choice uncertain. | high, `second-reader` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | Does the heater that stands for the solar air use electricity or gas in the second calculation?<br>[solar-air-share-of-heating.energy-of-the-solar-heat](components/solar-air-share-of-heating.yaml) = `like-any-other` | No. It only stands for heat from the sun. Leave its energy out of energy-use-of-a-zone-or-building, and keep that of its fan. | The pages describe an ordinary heater of type 500 or 102 and never say that it uses nothing. Other sheets say so where heat is free. Someone who read only the pages counted its electricity. | high, `second-reader` | Not calculated: the difference lies elsewhere (Energy that a group, a zone or a building uses in one hour). |

@@ -269,9 +269,14 @@ readings:
         in: caller
     chosen: from-60-degrees
     because: >
-      The heading for light says a vertical window, and the same heading for the sun says 60° or more (p. 206). The definitions for opaque walls call a wall vertical from 60° on (p. 229), and so does Annexe III for windows (Table 35, p. 228). Against it, Table 44 (p. 220) prints 90° beside the word vertical.
+      The heading for light says a vertical window, and the same heading for the sun says 60° or more (p. 206). The definitions for opaque walls call a wall vertical from 60° on (p. 229), and so does Annexe III for windows (Table 35, p. 228). Against it, Table 44 (p. 220) prints 90° beside the word vertical, and the part on light never says 60°.
       Below 60°, p. 204 sets the factors for the sun to 1. The part on light has no such sentence, and gives a leaning window a factor for its reveal at every slope (p. 220). The share of the direct light does follow the slope (Table 43).
-    status: No official answer known.
+    status: No official answer known. A window that is exactly vertical is not concerned.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: vertical-only
+      against: 'The heading on p. 221 names a vertical window, where the one for the sun (p. 206) says 60° or more. Tables 43 and 44 (pp. 219 and 220) print β = 90° beside the word vertical.'
   very-thin-wall:
     kind: gap
     question: Which light factor holds below a shade if the wall is thinner than 5 cm?

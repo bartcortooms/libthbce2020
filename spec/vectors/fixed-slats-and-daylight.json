@@ -1,9 +1,2421 @@
 {
  "component": "fixed-slats-and-daylight",
- "version": "0.1.0",
+ "version": "0.1.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
+  {
+   "id": "reader-slats-light-1",
+   "why": "tau_dir-h(eta) on entry",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.47
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-light-2",
+   "why": "tau_dir-h(eta) between entries",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     52.5
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.21
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-light-3",
+   "why": "tau_dir-h(eta) between 75 and 90",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     80
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.03333333333333333
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-light-4",
+   "why": "tau_dir-h(eta) at 90",
+   "origin": "independent-reading",
+   "note": "The sun straight in front of the window, so that its height is the angle. A second hour at 30° keeps the sum above 0.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12,
+     13
+    ],
+    "psi": [
+     0,
+     0
+    ],
+    "gamma": [
+     90,
+     30
+    ],
+    "E_Dn": [
+     500,
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "tau_dir": [
+     0.0,
+     0.47
+    ]
+   }
+  },
+  {
+   "id": "reader-slats-light-5",
+   "why": "direct, slats alone, 5 synthetic hour(s)",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "psi": [
+     0,
+     30,
+     -45,
+     60,
+     100
+    ],
+    "gamma": [
+     20,
+     35,
+     10,
+     62,
+     15
+    ],
+    "E_Dn": [
+     800,
+     600,
+     300,
+     500,
+     400
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_BS_dir": 0.466302222
+   }
+  },
+  {
+   "id": "reader-slats-light-6",
+   "why": "direct, slats alone, 5 synthetic hour(s)",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "psi": [
+     0,
+     30,
+     -45,
+     60,
+     100
+    ],
+    "gamma": [
+     20,
+     35,
+     10,
+     62,
+     15
+    ],
+    "E_Dn": [
+     800,
+     600,
+     300,
+     500,
+     400
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_BS_dir": 0.336779516
+   }
+  },
+  {
+   "id": "reader-slats-light-7",
+   "why": "direct, slats alone, 1 synthetic hour(s)",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     20
+    ],
+    "E_Dn": [
+     800
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_BS_dir": 0.543333333
+   }
+  },
+  {
+   "id": "reader-slats-light-8",
+   "why": "direct, no incident sun in the period",
+   "origin": "independent-reading",
+   "note": "The hours are invented by the reader. They are not the weather of Tours. The reader found 0/0.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     8
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     20
+    ],
+    "E_Dn": [
+     800
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-slats-light-9",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.568
+   }
+  },
+  {
+   "id": "reader-slats-light-10",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     90
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-light-11",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     180
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5368421052631579
+   }
+  },
+  {
+   "id": "reader-slats-light-12",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 270,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     -90
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5433333333333333
+   }
+  },
+  {
+   "id": "reader-slats-light-13",
+   "why": "diffuse, slats alone",
+   "origin": "independent-reading",
+   "note": "With flush glass or a thin wall the reveal has no effect, and the hour is filled in.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 45,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     45
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_BS_dif": 0.5545454545454546
+   }
+  },
+  {
+   "id": "reader-slats-light-14",
+   "why": "slats and reveal",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "slats": "own",
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.4
+   },
+   "intermediate": {
+    "F_enc_dir": 0.7,
+    "F_enc_dif": 0.7,
+    "F_dir_brut": 0.189,
+    "F_dif_brut": 0.3976
+   }
+  },
+  {
+   "id": "reader-slats-light-15",
+   "why": "slats and reveal",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "slats": "own",
+    "L": 2,
+    "H": 2,
+    "e": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.1,
+    "Ffl_bati_dif": 0.3
+   },
+   "intermediate": {
+    "F_enc_dir": 0.45,
+    "F_enc_dif": 0.5,
+    "F_dir_brut": 0.1215,
+    "F_dif_brut": 0.284
+   }
+  },
+  {
+   "id": "reader-slats-light-16",
+   "why": "slats and reveal, reveal neglected",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.25,
+    "Ffl_bati_dif": 0.55
+   },
+   "intermediate": {
+    "F_enc_dir": 1.0,
+    "F_enc_dif": 1.0,
+    "F_dir_brut": 0.27,
+    "F_dif_brut": 0.568
+   }
+  },
+  {
+   "id": "reader-slats-light-17",
+   "why": "slats and reveal",
+   "origin": "independent-reading",
+   "note": "The reader gave the factor of the slats alone for direct light. Here the slats let this share through at every height of the sun.",
+   "given": {
+    "slats": "own",
+    "L": 6,
+    "H": 6,
+    "e": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.27,
+    "tau_15": 0.27,
+    "tau_30": 0.27,
+    "tau_45": 0.27,
+    "tau_60": 0.27,
+    "tau_75": 0.27,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.45
+   },
+   "intermediate": {
+    "F_enc_dir": 0.75,
+    "F_enc_dif": 0.75,
+    "F_dir_brut": 0.2025,
+    "F_dif_brut": 0.426
+   }
+  },
+  {
+   "id": "reader-slats-light-18",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "slats": "typical",
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.35
+   },
+   "intermediate": {
+    "F_dir_typical": 0.15,
+    "F_dif_typical": 0.35
+   }
+  },
+  {
+   "id": "reader-slats-light-19",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "slats": "typical",
+    "L": 2,
+    "H": 2,
+    "e": 1,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.05,
+    "Ffl_bati_dif": 0.25
+   },
+   "intermediate": {
+    "F_dir_typical": 0.05,
+    "F_dif_typical": 0.25
+   }
+  },
+  {
+   "id": "reader-slats-light-20",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "slats": "typical",
+    "L": 7,
+    "H": 7,
+    "e": 1,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.3,
+    "Ffl_bati_dif": 0.4
+   },
+   "intermediate": {
+    "F_dir_typical": 0.275,
+    "F_dif_typical": 0.375
+   }
+  },
+  {
+   "id": "reader-slats-light-20-not-rounded",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "note": "The reader’s values before rounding.",
+   "readings": {
+    "between-the-printed-results": "not-rounded"
+   },
+   "given": {
+    "slats": "typical",
+    "L": 7,
+    "H": 7,
+    "e": 1,
+    "theta": 90,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.275,
+    "Ffl_bati_dif": 0.375
+   }
+  },
+  {
+   "id": "reader-slats-light-21",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "slats": "typical",
+    "L": 120,
+    "H": 120,
+    "e": 1,
+    "theta": 45,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.25,
+    "Ffl_bati_dif": 0.4
+   },
+   "intermediate": {
+    "F_dir_typical": 0.25,
+    "F_dif_typical": 0.4
+   }
+  },
+  {
+   "id": "reader-slats-light-22",
+   "why": "type configuration, final table",
+   "origin": "independent-reading",
+   "given": {
+    "slats": "typical",
+    "L": 1,
+    "H": 1,
+    "e": 1,
+    "theta": 270,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.25
+   },
+   "intermediate": {
+    "F_dir_typical": 0.2,
+    "F_dif_typical": 0.25
+   }
+  },
+  {
+   "id": "reader-slats-light-23",
+   "why": "thickness limit",
+   "origin": "independent-reading",
+   "given": {
+    "slats": "own",
+    "L": 10,
+    "H": 10,
+    "e": 0.04,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.015,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-slats-light-24",
+   "why": "no slats, reveal only",
+   "origin": "independent-reading",
+   "note": "A window without slats is another case. The reader’s two values are the factors of the reveal alone.",
+   "given": {
+    "slats": "own",
+    "L": 4,
+    "H": 4,
+    "e": 1,
+    "theta": 0,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0.67,
+    "tau_15": 0.58,
+    "tau_30": 0.47,
+    "tau_45": 0.33,
+    "tau_60": 0.09,
+    "tau_75": 0.05,
+    "tau_ciel": 0.42,
+    "tau_sol": 0.79,
+    "t": [
+     12
+    ],
+    "psi": [
+     0
+    ],
+    "gamma": [
+     30
+    ],
+    "E_Dn": [
+     500
+    ]
+   },
+   "expect": {},
+   "intermediate": {
+    "F_enc_dir": 0.7,
+    "F_enc_dif": 0.7
+   }
+  },
+  {
+   "id": "reader-program-1",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 1.3,
+    "H": 1.1,
+    "e": 0.38,
+    "theta": 25,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.55,
+    "tau_15": 0.63,
+    "tau_30": 0.74,
+    "tau_45": 0.52,
+    "tau_60": 0.36,
+    "tau_75": 0.14,
+    "tau_ciel": 0.58,
+    "tau_sol": 0.41,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.35,
+    "Ffl_bati_dif": 0.3,
+    "F_fl_b": 0.3236111111111111
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5495766645543063,
+    "F_BS_dif": 0.515578947368421,
+    "F_enc_dir": 0.611884746588694,
+    "F_enc_dif": 0.6135964912280701
+   }
+  },
+  {
+   "id": "reader-program-2",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 2.1,
+    "H": 1.4,
+    "e": 0.55,
+    "theta": 340,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 1,
+    "tau_15": 0.88,
+    "tau_30": 0.69,
+    "tau_45": 0.43,
+    "tau_60": 0.28,
+    "tau_75": 0.19,
+    "tau_ciel": 0.22,
+    "tau_sol": 0.9,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.4,
+    "Ffl_bati_dif": 0.3,
+    "F_fl_b": 0.3477777777777778
+   },
+   "intermediate": {
+    "F_BS_dir": 0.6705334840284798,
+    "F_BS_dif": 0.4804255319148936,
+    "F_enc_dir": 0.5981818181818181,
+    "F_enc_dif": 0.6054545454545455
+   }
+  },
+  {
+   "id": "reader-program-3",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 0.9,
+    "H": 2.2,
+    "e": 0.24,
+    "theta": 60,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.81,
+    "tau_15": 0.72,
+    "tau_30": 0.55,
+    "tau_45": 0.41,
+    "tau_60": 0.22,
+    "tau_75": 0.11,
+    "tau_ciel": 0.47,
+    "tau_sol": 0.83,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.4,
+    "Ffl_bati_dif": 0.45,
+    "F_fl_b": 0.42833333333333334
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5186893790085205,
+    "F_BS_dif": 0.5970588235294118,
+    "F_enc_dir": 0.7663978494623656,
+    "F_enc_dif": 0.7330645161290322
+   }
+  },
+  {
+   "id": "reader-program-4",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 1.7,
+    "H": 0.8,
+    "e": 0.14,
+    "theta": 130,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.92,
+    "tau_15": 0.7,
+    "tau_30": 0.61,
+    "tau_45": 0.3,
+    "tau_60": 0.17,
+    "tau_75": 0.02,
+    "tau_ciel": 0.35,
+    "tau_sol": 0.66,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.35,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.35
+   },
+   "intermediate": {
+    "F_BS_dir": 0.4885670445087999,
+    "F_BS_dif": 0.45029411764705884,
+    "F_enc_dir": 0.6861904761904762,
+    "F_enc_dif": 0.7942857142857143
+   }
+  },
+  {
+   "id": "reader-program-5",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 0.8,
+    "H": 1.5,
+    "e": 0.81,
+    "theta": 215,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.55,
+    "tau_15": 0.63,
+    "tau_30": 0.74,
+    "tau_45": 0.52,
+    "tau_60": 0.36,
+    "tau_75": 0.14,
+    "tau_ciel": 0.58,
+    "tau_sol": 0.41,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.25,
+    "F_fl_b": 0.24069444444444443
+   },
+   "intermediate": {
+    "F_BS_dir": 0.6218414234214521,
+    "F_BS_dif": 0.5254607508532423,
+    "F_enc_dir": 0.3055555555555556,
+    "F_enc_dif": 0.5
+   }
+  },
+  {
+   "id": "reader-program-6",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 2.4,
+    "H": 1.2,
+    "e": 0.19,
+    "theta": 300,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 1,
+    "tau_15": 0.88,
+    "tau_30": 0.69,
+    "tau_45": 0.43,
+    "tau_60": 0.28,
+    "tau_75": 0.19,
+    "tau_ciel": 0.22,
+    "tau_sol": 0.9,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.6,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.4583333333333333
+   },
+   "intermediate": {
+    "F_BS_dir": 0.7326289701125315,
+    "F_BS_dif": 0.46,
+    "F_enc_dir": 0.843859649122807,
+    "F_enc_dif": 0.8105263157894737
+   }
+  },
+  {
+   "id": "reader-program-7",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 1.1,
+    "H": 1.9,
+    "e": 0.12,
+    "theta": 265,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.81,
+    "tau_15": 0.72,
+    "tau_30": 0.55,
+    "tau_45": 0.41,
+    "tau_60": 0.22,
+    "tau_75": 0.11,
+    "tau_ciel": 0.47,
+    "tau_sol": 0.83,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.5,
+    "Ffl_bati_dif": 0.5,
+    "F_fl_b": 0.5
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5626857327694563,
+    "F_BS_dif": 0.5894618834080717,
+    "F_enc_dir": 0.8833333333333333,
+    "F_enc_dif": 0.85
+   }
+  },
+  {
+   "id": "reader-program-8",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 1.6,
+    "H": 1.3,
+    "e": 0.16,
+    "theta": 75,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.92,
+    "tau_15": 0.7,
+    "tau_30": 0.61,
+    "tau_45": 0.3,
+    "tau_60": 0.17,
+    "tau_75": 0.02,
+    "tau_ciel": 0.35,
+    "tau_sol": 0.66,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.4,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.4
+   },
+   "intermediate": {
+    "F_BS_dir": 0.4711431761001491,
+    "F_BS_dif": 0.4562857142857143,
+    "F_enc_dir": 0.8658045977011494,
+    "F_enc_dif": 0.8241379310344827
+   }
+  },
+  {
+   "id": "reader-program-9",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 1.4,
+    "H": 1.5,
+    "e": 0.12,
+    "theta": 170,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.55,
+    "tau_15": 0.63,
+    "tau_30": 0.74,
+    "tau_45": 0.52,
+    "tau_60": 0.36,
+    "tau_75": 0.14,
+    "tau_ciel": 0.58,
+    "tau_sol": 0.41,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.4,
+    "Ffl_bati_dif": 0.45,
+    "F_fl_b": 0.44555555555555554
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5924636588259093,
+    "F_BS_dif": 0.5260975609756098,
+    "F_enc_dir": 0.6333333333333333,
+    "F_enc_dif": 0.85
+   }
+  },
+  {
+   "id": "reader-program-10",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 2,
+    "H": 2.2,
+    "e": 0.26,
+    "theta": 10,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 1,
+    "tau_15": 0.88,
+    "tau_30": 0.69,
+    "tau_45": 0.43,
+    "tau_60": 0.28,
+    "tau_75": 0.19,
+    "tau_ciel": 0.22,
+    "tau_sol": 0.9,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.55,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.47333333333333333
+   },
+   "intermediate": {
+    "F_BS_dir": 0.6619170490763224,
+    "F_BS_dif": 0.4860869565217391,
+    "F_enc_dir": 0.807020757020757,
+    "F_enc_dif": 0.8014652014652015
+   }
+  },
+  {
+   "id": "reader-program-11",
+   "why": "Invented hours in every part of the year, and a window between the entries of the tables",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author. The hours are invented.",
+   "given": {
+    "slats": "own",
+    "L": 0.7,
+    "H": 0.9,
+    "e": 0.23,
+    "theta": 355,
+    "L_lame": 0.12,
+    "e_lame": 0.004,
+    "tau_0": 0.81,
+    "tau_15": 0.72,
+    "tau_30": 0.55,
+    "tau_45": 0.41,
+    "tau_60": 0.22,
+    "tau_75": 0.11,
+    "tau_ciel": 0.47,
+    "tau_sol": 0.83,
+    "t": [
+     700,
+     2300,
+     2880,
+     3400,
+     3700,
+     4500,
+     5832,
+     6500,
+     7296,
+     7297,
+     8100,
+     8700,
+     5000
+    ],
+    "psi": [
+     -20,
+     35,
+     5,
+     -70,
+     80,
+     -15,
+     -95,
+     50,
+     10,
+     -40,
+     130,
+     15,
+     150
+    ],
+    "gamma": [
+     12,
+     33,
+     8,
+     28,
+     41,
+     66,
+     22,
+     38,
+     3,
+     17,
+     2,
+     77,
+     9
+    ],
+    "E_Dn": [
+     41000,
+     62000,
+     70000,
+     55000,
+     78000,
+     83000,
+     64000,
+     59000,
+     35000,
+     48000,
+     12000,
+     26000,
+     33000
+    ]
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.35,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.37527777777777777
+   },
+   "intermediate": {
+    "F_BS_dir": 0.5535588589929562,
+    "F_BS_dif": 0.6124175824175824,
+    "F_enc_dir": 0.6315670289855072,
+    "F_enc_dif": 0.6423913043478261
+   }
+  },
+  {
+   "id": "reader-program-12",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 1.3,
+    "H": 1.1,
+    "e": 0.33,
+    "theta": 25,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.25555555555555554
+   },
+   "intermediate": {
+    "F_dir_typical": 0.16805555555555557,
+    "F_dif_typical": 0.33055555555555555
+   }
+  },
+  {
+   "id": "reader-program-13",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 2.1,
+    "H": 1.4,
+    "e": 0.6,
+    "theta": 340,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.3,
+    "F_fl_b": 0.22833333333333333
+   },
+   "intermediate": {
+    "F_dir_typical": 0.14222222222222222,
+    "F_dif_typical": 0.29
+   }
+  },
+  {
+   "id": "reader-program-14",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 0.9,
+    "H": 2.2,
+    "e": 0.19,
+    "theta": 60,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.25,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.30666666666666664
+   },
+   "intermediate": {
+    "F_dir_typical": 0.23936049801924164,
+    "F_dif_typical": 0.372693831352575
+   }
+  },
+  {
+   "id": "reader-program-15",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 1.5,
+    "H": 1.5,
+    "e": 0.17,
+    "theta": 130,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.3511111111111111
+   },
+   "intermediate": {
+    "F_dir_typical": 0.20130718954248367,
+    "F_dif_typical": 0.39019607843137255
+   }
+  },
+  {
+   "id": "reader-program-16",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 1.2,
+    "H": 1.5,
+    "e": 0.17,
+    "theta": 200,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.3680555555555556
+   },
+   "intermediate": {
+    "F_dir_typical": 0.1264705882352941,
+    "F_dif_typical": 0.38202614379084965
+   }
+  },
+  {
+   "id": "reader-program-17",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 1.9,
+    "H": 0.9,
+    "e": 0.26,
+    "theta": 310,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.2833333333333333
+   },
+   "intermediate": {
+    "F_dir_typical": 0.21137057387057387,
+    "F_dif_typical": 0.3558150183150183
+   }
+  },
+  {
+   "id": "reader-program-18",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 0.9,
+    "H": 0.9,
+    "e": 0.77,
+    "theta": 175,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.05,
+    "Ffl_bati_dif": 0.25,
+    "F_fl_b": 0.2361111111111111
+   },
+   "intermediate": {
+    "F_dir_typical": 0.058333333333333334,
+    "F_dif_typical": 0.25
+   }
+  },
+  {
+   "id": "reader-program-19",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 1.4,
+    "H": 1.4,
+    "e": 0.24,
+    "theta": 5,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.2511111111111111
+   },
+   "intermediate": {
+    "F_dir_typical": 0.17083333333333334,
+    "F_dif_typical": 0.36527777777777776
+   }
+  },
+  {
+   "id": "reader-program-20",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 2,
+    "H": 2,
+    "e": 0.24,
+    "theta": 95,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.3,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.36194444444444446
+   },
+   "intermediate": {
+    "F_dir_typical": 0.275,
+    "F_dif_typical": 0.3861111111111111
+   }
+  },
+  {
+   "id": "reader-program-21",
+   "why": "The slats of the figure, for a window between the entries of the table",
+   "origin": "independent-reading",
+   "note": "The inputs were chosen by the author of the component. The factors come from the program of the blind reader, who had not seen it. The share of the direct light and the last formula were added by the author.",
+   "given": {
+    "slats": "typical",
+    "L": 0.8,
+    "H": 1.2,
+    "e": 0.43,
+    "theta": 180,
+    "L_lame": 0.15,
+    "e_lame": 0.01,
+    "tau_0": 0,
+    "tau_15": 0,
+    "tau_30": 0,
+    "tau_45": 0,
+    "tau_60": 0,
+    "tau_75": 0,
+    "tau_ciel": 0,
+    "tau_sol": 0,
+    "t": [],
+    "psi": [],
+    "gamma": [],
+    "E_Dn": []
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.05,
+    "Ffl_bati_dif": 0.25,
+    "F_fl_b": 0.24
+   },
+   "intermediate": {
+    "F_dir_typical": 0.05,
+    "F_dif_typical": 0.2616279069767442
+   }
+  },
   {
    "id": "whole-year",
    "origin": "evaluator",
@@ -124,6 +2536,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.27227912948710564,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -247,6 +2663,10 @@
     "F_dif_brut": 0.3939166666666667,
     "F_dir_typical": 0.25833333333333336,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.0655982543824772,
+    "F_dif_exact": 0.3939166666666667,
+    "F_dir_rond": 0.05,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.4
    }
   },
@@ -370,6 +2790,10 @@
     "F_dif_brut": 0.40204545454545454,
     "F_dir_typical": 0.20833333333333334,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.26875677330076675,
+    "F_dif_exact": 0.40204545454545454,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.45
    }
   },
@@ -493,6 +2917,10 @@
     "F_dif_brut": 0.38921052631578945,
     "F_dir_typical": 0.058333333333333334,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.04909329765915642,
+    "F_dif_exact": 0.38921052631578945,
+    "F_dir_rond": 0.05,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.05
    }
   },
@@ -616,6 +3044,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.2543460372093276,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -739,6 +3171,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.2543460372093276,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -862,6 +3298,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.2944731617023829,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -985,6 +3425,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.02361442851707256,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -1108,6 +3552,10 @@
     "F_dif_brut": 0.3976,
     "F_dir_typical": 0.15,
     "F_dif_typical": 0.35,
+    "F_dir_exact": 0.26289019398755026,
+    "F_dif_exact": 0.3976,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -1231,6 +3679,10 @@
     "F_dif_brut": 0.568,
     "F_dir_typical": 0.2,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.3755574199822147,
+    "F_dif_exact": 0.568,
+    "F_dir_rond": 0.4,
+    "F_dif_rond": 0.55,
     "Rfl_dir": 0.5
    }
   },
@@ -1354,6 +3806,10 @@
     "F_dif_brut": 0.4828,
     "F_dir_typical": 0.2,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.31922380698488245,
+    "F_dif_exact": 0.4828,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.5,
     "Rfl_dir": 0.5
    }
   },
@@ -1477,6 +3933,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.2691877808666301,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -1600,6 +4060,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.22855042737329007,
+    "F_dif_exact": 0.4118,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.5
    }
   },
@@ -1777,6 +4241,10 @@
     "F_dif_brut": 0.284,
     "F_dir_typical": 0.1,
     "F_dif_typical": 0.25,
+    "F_dir_exact": 0.1690008389919966,
+    "F_dif_exact": 0.284,
+    "F_dir_rond": 0.15,
+    "F_dif_rond": 0.3,
     "Rfl_dir": 0.5
    }
   },
@@ -1900,6 +4368,10 @@
     "F_dif_brut": 0.5075,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.4013497233180052,
+    "F_dif_exact": 0.5075,
+    "F_dir_rond": 0.4,
+    "F_dif_rond": 0.5,
     "Rfl_dir": 0.5
    }
   },
@@ -1928,9 +4400,9 @@
     "E_Dn": []
    },
    "expect": {
-    "Ffl_bati_dir": 0.15833333333333333,
-    "Ffl_bati_dif": 0.35833333333333334,
-    "F_fl_b": 0.25833333333333336
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.25
    },
    "intermediate": {
     "omega": [],
@@ -1960,6 +4432,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.15833333333333333,
+    "F_dif_exact": 0.35833333333333334,
+    "F_dir_rond": 0.15,
+    "F_dif_rond": 0.35,
     "Rfl_dir": 0.5
    }
   },
@@ -2020,6 +4496,10 @@
     "F_dif_brut": 0.5433333333333333,
     "F_dir_typical": 0.3,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.3,
+    "F_dif_exact": 0.4,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.4
    }
   },
@@ -2048,9 +4528,9 @@
     "E_Dn": []
    },
    "expect": {
-    "Ffl_bati_dir": 0.1761904761904762,
-    "Ffl_bati_dif": 0.3761904761904762,
-    "F_fl_b": 0.3311904761904762
+    "Ffl_bati_dir": 0.2,
+    "Ffl_bati_dif": 0.4,
+    "F_fl_b": 0.355
    },
    "intermediate": {
     "omega": [],
@@ -2080,6 +4560,10 @@
     "F_dif_brut": 0.419926267281106,
     "F_dir_typical": 0.1761904761904762,
     "F_dif_typical": 0.3761904761904762,
+    "F_dir_exact": 0.1761904761904762,
+    "F_dif_exact": 0.3761904761904762,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.225
    }
   },
@@ -2136,9 +4620,9 @@
     ]
    },
    "expect": {
-    "Ffl_bati_dir": 0.15833333333333333,
-    "Ffl_bati_dif": 0.35833333333333334,
-    "F_fl_b": 0.25833333333333336
+    "Ffl_bati_dir": 0.15,
+    "Ffl_bati_dif": 0.35,
+    "F_fl_b": 0.25
    },
    "intermediate": {
     "omega": [
@@ -2203,6 +4687,10 @@
     "F_dif_brut": 0.4118,
     "F_dir_typical": 0.15833333333333333,
     "F_dif_typical": 0.35833333333333334,
+    "F_dir_exact": 0.15833333333333333,
+    "F_dif_exact": 0.35833333333333334,
+    "F_dir_rond": 0.15,
+    "F_dif_rond": 0.35,
     "Rfl_dir": 0.5
    }
   },
@@ -3405,6 +5893,10 @@
     "F_dif_brut": 0.3762434652725915,
     "F_dir_typical": 0.13833333333333334,
     "F_dif_typical": 0.25,
+    "F_dir_exact": 0.22080567215486283,
+    "F_dif_exact": 0.3762434652725915,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.2561111111111111
    }
   },
@@ -3555,6 +6047,10 @@
     "F_dif_brut": 0.33666666666666667,
     "F_dir_typical": 0.3,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.3638374364822942,
+    "F_dif_exact": 0.33666666666666667,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.35,
     "Rfl_dir": 0.4
    }
   },
@@ -3705,6 +6201,10 @@
     "F_dif_brut": 0.2891741935483871,
     "F_dir_typical": 0.2235483870967742,
     "F_dif_typical": 0.2970967741935484,
+    "F_dir_exact": 0.39472182424813324,
+    "F_dif_exact": 0.2891741935483871,
+    "F_dir_rond": 0.4,
+    "F_dif_rond": 0.3,
     "Rfl_dir": 0.4
    }
   },
@@ -3773,9 +6273,9 @@
     ]
    },
    "expect": {
-    "Ffl_bati_dir": 0.1511111111111111,
+    "Ffl_bati_dir": 0.15,
     "Ffl_bati_dif": 0.4,
-    "F_fl_b": 0.3652938271604938
+    "F_fl_b": 0.3651388888888889
    },
    "intermediate": {
     "omega": [
@@ -3855,6 +6355,10 @@
     "F_dif_brut": 0.6650290510006456,
     "F_dir_typical": 0.1511111111111111,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.1511111111111111,
+    "F_dif_exact": 0.4,
+    "F_dir_rond": 0.15,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.13944444444444445
    }
   },
@@ -4005,6 +6509,10 @@
     "F_dif_brut": 0.4730048379293662,
     "F_dir_typical": 0.07353276353276353,
     "F_dif_typical": 0.3690883190883191,
+    "F_dir_exact": 0.11262134821480035,
+    "F_dif_exact": 0.4730048379293662,
+    "F_dir_rond": 0.1,
+    "F_dif_rond": 0.45,
     "Rfl_dir": 0.057777777777777775
    }
   },
@@ -4155,6 +6663,10 @@
     "F_dif_brut": 0.22209577221742882,
     "F_dir_typical": 0.05,
     "F_dif_typical": 0.27295081967213114,
+    "F_dir_exact": 0.023331609846683796,
+    "F_dif_exact": 0.22209577221742882,
+    "F_dir_rond": 0,
+    "F_dif_rond": 0.2,
     "Rfl_dir": 0.05
    }
   },
@@ -4305,6 +6817,10 @@
     "F_dif_brut": 0.3333333333333333,
     "F_dir_typical": 0.2,
     "F_dif_typical": 0.25,
+    "F_dir_exact": 0.2,
+    "F_dif_exact": 0.25,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.25,
     "Rfl_dir": 0.4
    }
   },
@@ -4455,6 +6971,10 @@
     "F_dif_brut": 0.17,
     "F_dir_typical": 0.2,
     "F_dif_typical": 0.25,
+    "F_dir_exact": 0.2,
+    "F_dif_exact": 0.25,
+    "F_dir_rond": 0.2,
+    "F_dif_rond": 0.25,
     "Rfl_dir": 0.4
    }
   },
@@ -4605,6 +7125,10 @@
     "F_dif_brut": 0.18829709601639427,
     "F_dir_typical": 0.18659544159544159,
     "F_dif_typical": 0.2831908831908832,
+    "F_dir_exact": 0.4475870316044168,
+    "F_dif_exact": 0.18829709601639427,
+    "F_dir_rond": 0.45,
+    "F_dif_rond": 0.2,
     "Rfl_dir": 0.43
    }
   },
@@ -4755,6 +7279,10 @@
     "F_dif_brut": 0.37265792680018556,
     "F_dir_typical": 0.13617359000337723,
     "F_dif_typical": 0.3025283227410887,
+    "F_dir_exact": 0.27570449152488347,
+    "F_dif_exact": 0.37265792680018556,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.35,
     "Rfl_dir": 0.22111111111111112
    }
   },
@@ -4905,6 +7433,10 @@
     "F_dif_brut": 0.73,
     "F_dir_typical": 0.3,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.5109967505300578,
+    "F_dif_exact": 0.73,
+    "F_dir_rond": 0.5,
+    "F_dif_rond": 0.75,
     "Rfl_dir": 0.4
    }
   },
@@ -5055,6 +7587,10 @@
     "F_dif_brut": 0.4009090909090909,
     "F_dir_typical": 0.21818181818181817,
     "F_dif_typical": 0.2863636363636364,
+    "F_dir_exact": 0.3057499922869136,
+    "F_dif_exact": 0.4009090909090909,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.4
    }
   },
@@ -5205,6 +7741,10 @@
     "F_dif_brut": 0.41374324324324324,
     "F_dir_typical": 0.22,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.33654244813451745,
+    "F_dif_exact": 0.41374324324324324,
+    "F_dir_rond": 0.35,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.26
    }
   },
@@ -5355,6 +7895,10 @@
     "F_dif_brut": 0.3333333333333333,
     "F_dir_typical": 0.3,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.3,
+    "F_dif_exact": 0.4,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.4
    }
   },
@@ -5505,6 +8049,10 @@
     "F_dif_brut": 0.65,
     "F_dir_typical": 0.3,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.2993070859780983,
+    "F_dif_exact": 0.65,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.65,
     "Rfl_dir": 0.4
    }
   },
@@ -5655,6 +8203,10 @@
     "F_dif_brut": 0.6000792602377807,
     "F_dir_typical": 0.1622222222222222,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.2349867045513596,
+    "F_dif_exact": 0.6000792602377807,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.6,
     "Rfl_dir": 0.15888888888888889
    }
   },
@@ -5805,6 +8357,10 @@
     "F_dif_brut": 0.44492183288409703,
     "F_dir_typical": 0.11064690026954178,
     "F_dif_typical": 0.2712938005390836,
+    "F_dir_exact": 0.31809365480580637,
+    "F_dif_exact": 0.44492183288409703,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.45,
     "Rfl_dir": 0.5
    }
   },
@@ -5873,9 +8429,9 @@
     ]
    },
    "expect": {
-    "Ffl_bati_dir": 0.115,
+    "Ffl_bati_dir": 0.1,
     "Ffl_bati_dif": 0.25,
-    "F_fl_b": 0.222775
+    "F_fl_b": 0.21975
    },
    "intermediate": {
     "omega": [
@@ -5955,6 +8511,10 @@
     "F_dif_brut": 0.17998956158663884,
     "F_dir_typical": 0.115,
     "F_dif_typical": 0.25,
+    "F_dir_exact": 0.115,
+    "F_dif_exact": 0.25,
+    "F_dir_rond": 0.1,
+    "F_dif_rond": 0.25,
     "Rfl_dir": 0.20166666666666666
    }
   },
@@ -6105,6 +8665,10 @@
     "F_dif_brut": 0.5920605981454878,
     "F_dir_typical": 0.07870140612076096,
     "F_dif_typical": 0.378701406120761,
+    "F_dir_exact": 0.16894546168824132,
+    "F_dif_exact": 0.5920605981454878,
+    "F_dir_rond": 0.15,
+    "F_dif_rond": 0.6,
     "Rfl_dir": 0.05
    }
   },
@@ -6173,9 +8737,9 @@
     ]
    },
    "expect": {
-    "Ffl_bati_dir": 0.2388888888888889,
+    "Ffl_bati_dir": 0.25,
     "Ffl_bati_dif": 0.4,
-    "F_fl_b": 0.3257098765432099
+    "F_fl_b": 0.3308333333333333
    },
    "intermediate": {
     "omega": [
@@ -6255,6 +8819,10 @@
     "F_dif_brut": 0.4864278350515464,
     "F_dir_typical": 0.2388888888888889,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.2388888888888889,
+    "F_dif_exact": 0.4,
+    "F_dir_rond": 0.25,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.46111111111111114
    }
   },
@@ -6405,6 +8973,10 @@
     "F_dif_brut": 0.3047437730127789,
     "F_dir_typical": 0.05,
     "F_dif_typical": 0.3454732510288066,
+    "F_dir_exact": 0.04771922764405595,
+    "F_dif_exact": 0.3047437730127789,
+    "F_dir_rond": 0.05,
+    "F_dif_rond": 0.3,
     "Rfl_dir": 0.05
    }
   },
@@ -6555,6 +9127,10 @@
     "F_dif_brut": 0.7,
     "F_dir_typical": 0.3,
     "F_dif_typical": 0.4,
+    "F_dir_exact": 0.43482750153378164,
+    "F_dif_exact": 0.7,
+    "F_dir_rond": 0.45,
+    "F_dif_rond": 0.7,
     "Rfl_dir": 0.4
    }
   },
@@ -6705,6 +9281,10 @@
     "F_dif_brut": 0.4740030649534363,
     "F_dir_typical": 0.21105301379811184,
     "F_dif_typical": 0.3566085693536674,
+    "F_dir_exact": 0.3171323388008058,
+    "F_dif_exact": 0.4740030649534363,
+    "F_dir_rond": 0.3,
+    "F_dif_rond": 0.45,
     "Rfl_dir": 0.44555555555555554
    }
   },
@@ -6855,6 +9435,10 @@
     "F_dif_brut": 0.3957406086313828,
     "F_dir_typical": 0.13951690821256038,
     "F_dif_typical": 0.26594202898550723,
+    "F_dir_exact": 0.012587141316045294,
+    "F_dif_exact": 0.3957406086313828,
+    "F_dir_rond": 0,
+    "F_dif_rond": 0.4,
     "Rfl_dir": 0.24833333333333332
    }
   }

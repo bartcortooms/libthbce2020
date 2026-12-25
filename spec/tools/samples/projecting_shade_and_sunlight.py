@@ -10,7 +10,7 @@ def material(rng):
 def draw(rng):
     H = pick(rng, 0.4, 2.6, 2)
     return {'conditions': rng.choice(['C-clim', 'C-ch', 'E']), 'L': pick(rng, 0.4, 4), 'H': H, 'd_pext': rng.choice(['0', '0.03', pick(rng, 0.05, 0.6, 2), pick(rng, 0.05, 0.6, 2)]),
-            'beta_b': rng.choice(['90', '90', '60', '75', pick(rng, 60, 120, 0)]), 'theta': rng.choice(['0', '90', '180', '270', pick(rng, 0, 359, 0), pick(rng, 0, 359, 0)]),
+            'beta_b': rng.choice(['90', '90', '90', '60', '75', '45', pick(rng, 60, 120, 0)]), 'theta': rng.choice(['0', '90', '180', '270', pick(rng, 0, 359, 0), pick(rng, 0, 359, 0)]),
             'l_pp': rng.choice([H, pick(rng, 0.1, 1.2, 2), pick(rng, 0.1, 4, 2)]), 'beta_pp': rng.choice(['45', '90', '30', '100', pick(rng, 45, 90, 0)]), **material(rng)}
 
 
@@ -44,7 +44,10 @@ NAMED = {
     'shade-that-points-up': {**CLOTH, 'beta_pp': '120'},
     'halfway-between-the-values': {**CORNER, 'theta': '45', 'l_pp': '0.75', 'beta_pp': '67.5', 'tau': '0.1', 'C_o': '0.1'},
     'no-material-at-all': {**CLOTH, 'tau': '1', 'C_o': '1'},
-    'refused-slope-below-60': {**CLOTH, 'beta_b': '59'},
+    'window-that-slopes-just-below-60': {**CLOTH, 'beta_b': '59'},
+    'window-in-a-roof': {**CLOTH, 'beta_b': '30', 'theta': '90'},
+    'window-that-lies-flat': {**CLOTH, 'beta_b': '0'},
+    'refused-negative-slope': {**CLOTH, 'beta_b': '-1'},
     'refused-slope-of-180': {**CLOTH, 'beta_b': '180'},
     'refused-no-shade': {**CLOTH, 'l_pp': '0'},
     'refused-angle-of-0': {**CLOTH, 'beta_pp': '0'},

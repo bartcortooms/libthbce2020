@@ -1,6 +1,6 @@
 id: fixed-slats-and-sunlight
 title: Sunlight through a window behind fixed slats
-version: 0.1.0
+version: 0.1.1
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
@@ -19,12 +19,14 @@ how_to_use: >
   Figure 115 (p. 212: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4) the rules print them, and with slats = typical the printed results are used, without weather.
   The rules do not cover slats that move (p. 67 calls them a movable protection), and movable protections more than 30° off the vertical, such as roll-out awnings and shutters that are pushed outwards, not at all (p. 66). Slats overhead, such as those of a pergola, are not parallel to the window, so this method is not for them (p. 65).
   projecting-shade-and-sunlight says what the text allows there.
+  The rules do not say what holds for slats together with a projecting shade, or for slats that cover only a part of the window. The formulas for the angle of the sun are those of an exactly vertical wall, so there is no slope among the inputs.
   These readings of projecting-shade-and-sunlight hold here too: near-masks-too, fins-and-other-masks, which-conditions-c and direct-and-diffuse-apart. Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
 
 indexes:
   hour: { meaning: 'an hour of the year with its sun, at Tours. All 8760, or at least all in which the sun shines', window: year }
 
 constants:
+  marge: { unit: '1', value: '1e-9', basis: 'Ours. The page says nothing of it', meaning: 'part of a step below the middle that still counts as the middle. Between two printed results the exact middle is common, and floating-point numbers can fall just below it' }
   pas: { unit: '1', value: '0.05', section: 3.3.2.3.2, page: 209, meaning: step to which the results are rounded }
   d_min: { unit: m, value: '0.05', section: 3.3.2.3.2, page: 205, meaning: depth of the glass below which the reveal does not count }
   Ks_open: { unit: '1', value: '25', table: '29', page: 205, meaning: form from which the reveal does not count }
@@ -91,7 +93,7 @@ functions:
 
 inputs:
   conditions: { unit: choice, one_of: [C-clim, C-ch, E], meaning: 'the conditions for which the factor is asked (p. 70). C-ch: energy, rooms without cooling, heating season only. C-clim: energy, cooled rooms, whole year. E: summer comfort' }
-  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 115 (p. 212), whose results are printed. own for all others. See the reading typical-slats' }
+  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 115 (p. 212), whose results are printed. own for all others. See the readings typical-slats and which-slats-are-typical' }
   L: { unit: m, meaning: width of the window }
   H: { unit: m, meaning: height of the window }
   d_pext: { unit: m, meaning: 'how far the outer face of the glass lies behind the outer face of the wall, insulation included (p. 204). 0 if it is flush' }
@@ -164,16 +166,12 @@ equations:
     is: between(between(T38[ligne, forme], T38[ligne, forme + 1], part_forme), between(T38[ligne_suivante, forme], T38[ligne_suivante, forme + 1], part_forme), part_ligne)
     meaning: printed result for the slats of Figure 115
   F_dif_typical: { unit: '1', basis: 'The same', is: 'between(T38_dif[forme], T38_dif[forme + 1], part_forme)', meaning: the same for diffuse and reflected sunlight }
-  Ffs_bati_dir:
-    unit: '1'
-    basis: 'Formula 209, p. 211, rounded as p. 209 says, or Table 38. See the readings what-is-rounded and half-way'
-    is: "floor(F_dir_brut / pas + 1 / 2) * pas if slats == 'own' else F_dir_typical"
-    meaning: 'factor for the direct sunlight. Printed Ffs,Cclim, Ffs,Cch or Ffs,E bati_dir. A value between two of Table 38 is not rounded'
-  Ffs_bati_dif:
-    unit: '1'
-    basis: 'The same'
-    is: "floor(F_dif_brut / pas + 1 / 2) * pas if slats == 'own' else F_dif_typical"
-    meaning: factor for the diffuse sunlight and that reflected by the ground
+  F_dir_exact: { unit: '1', basis: 'Formula 209, p. 211, or Table 38', is: "F_dir_brut if slats == 'own' else F_dir_typical", meaning: factor for direct sunlight before rounding }
+  F_dif_exact: { unit: '1', basis: 'The same', is: "F_dif_brut if slats == 'own' else F_dif_typical", meaning: factor for diffuse and reflected sunlight before rounding }
+  F_dir_rond: { unit: '1', basis: 'The sentence on rounding, p. 209. See the readings what-is-rounded and half-way', is: floor(F_dir_exact / pas + 1 / 2 + marge) * pas, meaning: the first one rounded to 0.05 }
+  F_dif_rond: { unit: '1', basis: 'The same', is: floor(F_dif_exact / pas + 1 / 2 + marge) * pas, meaning: the second one rounded to 0.05 }
+  Ffs_bati_dir: { unit: '1', basis: 'The sentence on rounding, p. 209. See the reading between-the-printed-results', is: F_dir_rond, meaning: 'factor for the direct sunlight. Printed Ffs,Cclim, Ffs,Cch or Ffs,E bati_dir' }
+  Ffs_bati_dif: { unit: '1', basis: 'The same', is: F_dif_rond, meaning: factor for the diffuse sunlight and that reflected by the ground }
   Rfs_dir: { unit: '1', basis: 'Table 28, p. 203, with its interpolation', is: 'between(T28[cote, jeu], T28[cote + 1, jeu], part_ligne)', meaning: 'share of the direct sunlight in all sunlight on the window, without the slats' }
   F_fs_b: { unit: '1', eq: '173, 175, 177, 179', page: '198, 199', is: Rfs_dir * Ffs_bati_dir + (1 - Rfs_dir) * Ffs_bati_dif, meaning: 'factor for all sunlight together, not rounded. The formulas also multiply each term by the correction for the angle of the sun, which is 1 behind fixed slats (Table 39, p. 213). The name is ours' }
 
@@ -197,6 +195,51 @@ readings:
       for a west window under conditions C only, and 0.50 and 0.55 in the last two columns for all others. For direct sunlight to the north, and to the south under conditions E, no single factor of the slats gives the three printed values, whatever the weather: to the north the first column asks for at least 0.50 and the last for less than 0.225.
       So one of the two is not what the other says. We keep each where it speaks.
     status: No official answer known. The two differ by one step of 0.05 for diffuse sunlight.
+  between-the-printed-results:
+    kind: wording
+    question: Is a value between two printed results of Table 38 rounded to 0.05 too?
+    where: p. 209, the sentence on rounding, with Table 38, p. 212
+    options:
+      rounded:
+        says: Yes, like every factor for slats.
+      not-rounded:
+        says: No. It stays as the straight line gives it.
+        sets:
+          Ffs_bati_dir: "F_dir_rond if slats == 'own' else F_dir_exact"
+          Ffs_bati_dif: "F_dif_rond if slats == 'own' else F_dif_exact"
+    chosen: rounded
+    because: >
+      Page 209 says that the factors of this method must be rounded, before it describes the steps, and the typical slats are one of its applications. It makes no exception for them. The page that allows straight lines (p. 203) says nothing of rounding.
+      A blind reader understood it so too, and we had first left these values unrounded.
+    status: No official answer known. The two differ by 0.025 at most.
+  which-slats-are-typical:
+    kind: wording
+    question: Do the printed results also hold for slats of another size with the same proportions?
+    where: Figure 115, p. 212, with p. 209
+    options:
+      same-proportions:
+        says: Yes, if the distance is twice the width, the tilt is 45°, the slats reflect 0.4 and the thickness is one fifteenth of the width.
+      same-size:
+        says: No. Only for slats 15 cm wide, 1 cm thick and 30 cm apart.
+        effect: elsewhere
+        in: caller
+    chosen: same-proportions
+    because: Page 209 calculates the slats from their tilt, their reflection and the ratio of distance to width. No length comes in by itself. The size of the slats changes nothing here, and the caller says which slats they are.
+    status: Page 209 settles it.
+  shares-that-do-not-add-up:
+    kind: contradiction
+    question: The shares of direct, sky and ground sunlight should make up the whole. For some windows they do not. Are they corrected?
+    where: Table 36, p. 211, with Table 28, p. 203
+    options:
+      as-printed:
+        says: No. Each is used as printed.
+      made-to-fit:
+        says: Yes. The rules do not say which of them is wrong, so this is not calculated here.
+        effect: not-calculated
+    chosen: as-printed
+    because: >
+      Together they give 1.05 to the east under both sets of conditions and 0.95 to the north under E. Everywhere else they give 1. Formula 208 divides by the sum of its two shares, so the result is a proper mean all the same.
+    status: No official answer known. The effect is small.
   which-reveal-tables:
     kind: contradiction
     question: From which tables does the effect of the reveal come?
@@ -238,8 +281,8 @@ readings:
       down:
         says: Down.
         sets:
-          Ffs_bati_dir: "-floor(1 / 2 - F_dir_brut / pas) * pas if slats == 'own' else F_dir_typical"
-          Ffs_bati_dif: "-floor(1 / 2 - F_dif_brut / pas) * pas if slats == 'own' else F_dif_typical"
+          F_dir_rond: -floor(1 / 2 - F_dir_exact / pas + marge) * pas
+          F_dif_rond: -floor(1 / 2 - F_dif_exact / pas + marge) * pas
     chosen: up
     because: The three examples (0.21, 0.23 and 0.27) go to the nearest step, and none lies in the middle. Up is the common way. It matters almost never.
     status: No official answer known.
@@ -284,7 +327,7 @@ readings:
         in: caller
     chosen: from-the-horizontal
     because: >
-      Page 209 names α in the text beside the figure in which it is drawn, and Annexe III measures the slats of a blind in the same way (p. 234). The definition on p. 65 gives a range of 0° to 90° from the glass and no symbol. α is used only for the transmissions by the standard XP P50-777, which we have not read: its own rule goes first. At 45°, as in Figure 115, both are the same.
+      Page 209 names α in the text beside the figure in which it is drawn, and Annexe III measures the slats of a blind in the same way (p. 234). The definition on p. 65 gives a range of 0° to 90° from the glass and no symbol. α is used only for the transmissions by the standard XP P50-777, which we have not read: its own rule goes first. At 45°, as in Figure 115, both are the same. The figure does not say which side is outside. Its slats fall outwards, or the direct sunlight of Table 37 could not become less with the height of the sun.
     status: No official answer known. No formula here uses the angle.
   other-slats:
     kind: gap
@@ -323,9 +366,8 @@ properties:
     true: (F_fs_b - Ffs_bati_dir) * (F_fs_b - Ffs_bati_dif) <= 0
   - name: rounding moves a result by half a step at most
     when: "slats == 'own'"
-    true: abs(Ffs_bati_dir - F_enc_dir * F_BS_dir) <= 1 / 40 and abs(Ffs_bati_dif - F_enc_dif * F_BS_dif) <= 1 / 40
-  - name: a rounded result is a whole number of twentieths
-    when: "slats == 'own'"
+    true: abs(Ffs_bati_dir - F_enc_dir * F_BS_dir) <= 1 / 40 + 1e-9 and abs(Ffs_bati_dif - F_enc_dif * F_BS_dif) <= 1 / 40 + 1e-9
+  - name: every result is a whole number of twentieths
     true: 20 * Ffs_bati_dir == floor(20 * Ffs_bati_dir) and 20 * Ffs_bati_dif == floor(20 * Ffs_bati_dif)
   - name: slats alone never let more through than at the best height of the sun
     when: "slats == 'own'"
@@ -359,4 +401,4 @@ accuracy:
   absolute: '1e-9'
   relative: 'yes'
   basis: >
-    Sums and one rounding to 0.05, which the rules ask for. A number that lies exactly in the middle of two steps can fall to either side in floating-point arithmetic. No test case depends on it.
+    Sums and one rounding to 0.05, which the rules ask for. A number in the middle of two steps goes up, and `marge` keeps floating-point arithmetic from sending it down. Only a number that lies a billionth of a step below the middle can go either way.

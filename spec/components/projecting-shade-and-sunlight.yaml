@@ -1,6 +1,6 @@
 id: projecting-shade-and-sunlight
 title: Sunlight through a window below a projecting shade
-version: 0.1.0
+version: 0.1.1
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
@@ -16,7 +16,7 @@ how_to_use: >
   multiply the parts for direct sunlight by Ffs_bati_dir and those for diffuse and reflected sunlight by Ffs_bati_dif (Formulas 181 to 200). What comes out is what window-factors calls the factors of the window. A person does this, so there is no link.
   The correction for the angle at which the sun strikes the glass is 1 with such a shade (Table 39, p. 213), so nothing else is multiplied. projecting-shade-and-daylight does the same for the light.
   The tables hold the reveal of the window too. Do not add the correction for a reveal alone that window-factors describes, see the reading reveal-and-shade. Without a shade, use that one and not this component.
-  A window that slopes less than 60° gets no correction for a shade (p. 204: every factor is 1), so do not run this for it.
+  A window that slopes less than 60° gets no correction for a shade: every factor is 1 (p. 204).
   This is for a fixed shade. The rules do not cover movable protections more than 30° off the vertical: roll-out awnings, and shutters that are pushed outwards (p. 66). One at less than 30° counts as an ordinary movable protection. Fixed slats in front
   of the window and parallel to it are another case: fixed-slats-and-sunlight. A pergola is not named anywhere in the rules. They define a projecting shade as an opaque, transparent or translucent mask, tilted from the vertical, that covers the window
   partly (p. 66). So a flat fixed cover that starts at the wall above the window fits the words, at 90°. Three things about it stay open, each with a reading: a length above the height of the window or a cover that lets more than 0.2 through (beyond-the-tables),
@@ -24,6 +24,7 @@ how_to_use: >
   Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
 
 constants:
+  beta_min: { unit: '1', value: '60', section: 3.3.2.3.2, page: 204, meaning: 'slope below which nothing is corrected, in degrees' }
   r_half: { unit: '1', value: '0.5', table: '31', page: 207, meaning: middle length in the table }
   r_last: { unit: '1', value: '1', table: '32', page: 208, meaning: greatest length in the table }
   d_min: { unit: m, value: '0.05', section: 3.3.2.3.2, page: 205, meaning: 'depth of the glass below which a reveal alone does not count. Only the option as-flush of the reading glass-near-the-outer-face uses it' }
@@ -42,7 +43,7 @@ tables:
     page: 207 and 208
     meaning: >
       factor for direct sunlight. rang: length 0, 0.5 and 1. forme: Ks 1.5, 7 and 25. ligne: 1 south C-clim, 2 south C-ch, 3 south E, 4 east and west, 5 north. colonne: 1 to 3 at 45° and 4 to 6 at 90°, each opaque, then τ = 0.2 with
-      an openness of 0, then of 0.2. For length 0 the page prints one value for all six columns
+      an openness of 0, then of 0.2. For length 0 the page prints one value for all six columns, for the south at Ks 7 one for both C, and at Ks 25 one for everything
     values:
       '1':
         '1':
@@ -194,15 +195,15 @@ equations:
   F_45: { unit: '1', basis: 'Between the three columns of the table. See the reading between-the-cloths', is: 'on_the_plane(F_45_opaque, F_45_closed, F_45_open, t_part, o_part)', meaning: 'factor for this material at 45°' }
   F_90: { unit: '1', basis: 'The same', is: 'on_the_plane(F_90_opaque, F_90_closed, F_90_open, t_part, o_part)', meaning: 'factor for this material at 90°' }
   part_pente: { unit: '1', basis: 'A straight line, with the end of the table beyond it, p. 203', is: '(min(max(beta_pp, beta_low), beta_high) - beta_low) / (beta_high - beta_low)', meaning: 'how far the shade is raised from 45° to 90°' }
-  Ffs_bati_dir: { unit: '1', basis: 'Tables 31 and 32, pp. 207 and 208', is: 'between(F_45, F_90, part_pente)', meaning: 'factor for the direct sunlight. Printed Ffs,Cclim, Ffs,Cch or Ffs,E bati_dir' }
+  Ffs_bati_dir: { unit: '1', basis: 'Tables 31 and 32, pp. 207 and 208', is: '1 if beta_b < beta_min else between(F_45, F_90, part_pente)', meaning: 'factor for the direct sunlight, and 1 for a window that slopes less than 60° (p. 204). Printed Ffs,Cclim, Ffs,Cch or Ffs,E bati_dir' }
   F_dif_long:
     unit: '1'
     basis: 'Table 33, p. 208, with the interpolation of p. 203'
     is: 'between(between(T33[forme, 1], T33[forme + 1, 1], part_forme), between(T33[forme, 2], T33[forme + 1, 2], part_forme), part_pente)'
     meaning: factor for diffuse and reflected sunlight as the table gives it
-  Ffs_bati_dif: { unit: '1', basis: 'Table 33, p. 208, which names no length. See the reading length-in-the-diffuse-table', is: F_dif_long, meaning: 'factor for the diffuse sunlight and that reflected by the ground' }
+  Ffs_bati_dif: { unit: '1', basis: 'Table 33, p. 208, which names no length. See the reading length-in-the-diffuse-table', is: 1 if beta_b < beta_min else F_dif_long, meaning: 'factor for the diffuse sunlight and that reflected by the ground. Also 1 below 60°' }
   jeu: { unit: '1', basis: 'The two columns of Table 28, numbered here', is: "2 if conditions == 'E' else 1", meaning: set of conditions }
-  part_inclinaison: { unit: '1', basis: 'A straight line, p. 203. A window that leans forward counts as vertical, for the end of the table holds', is: 'max(0, (90 - beta_b) / 45)', meaning: 'how far the window leans back from 90° to 45°' }
+  part_inclinaison: { unit: '1', basis: 'A straight line, p. 203. A window that leans forward counts as vertical, for the end of the table holds', is: 'min(1, max(0, (90 - beta_b) / 45))', meaning: 'how far the window leans back from 90° to 45°. Below 45° the value has no effect, for both factors are 1' }
   Rfs_dir:
     unit: '1'
     basis: 'Table 28, p. 203, with its interpolation'
@@ -276,7 +277,7 @@ readings:
           Yes, up to half the height of the window. Without a shade Table 30 holds, from there on Table 33, and between them a straight line.
         sets:
           Ffs_bati_dif: >
-            F_dif_long + max(0, 1 - r_pp / r_half) * ((0.55 + (Ks_table - 1.5) * 0.25 / 2.5 if Ks_table < 4 else (0.80 + (Ks_table - 4) * 0.10 / 3 if Ks_table < 7
+            1 if beta_b < beta_min else F_dif_long + max(0, 1 - r_pp / r_half) * ((0.55 + (Ks_table - 1.5) * 0.25 / 2.5 if Ks_table < 4 else (0.80 + (Ks_table - 4) * 0.10 / 3 if Ks_table < 7
             else (0.90 if Ks_table < 10 else 0.90 + (Ks_table - 10) * 0.10 / 15))) - F_dif_long)
     chosen: any-length
     because: >
@@ -315,8 +316,8 @@ readings:
         effect: not-calculated
     chosen: no-effect
     because: >
-      Figure 113 draws two more distances, h_pp from the window up to the shade and d_pp from the wall out to its beginning. No formula or table uses them, and the lists of symbols (pp. 69 and 72) leave them out. The page sets no limit either, so nothing refuses a high shade.
-      The tables do not say for which distances they were worked out. A shade far above the window shades less than they say, how much the rules do not tell. For an overhang, Annexe III does use such a distance (Eq. 20, p. 44).
+      Figure 113 draws two more distances, h_pp from the window up to the shade and d_pp from the wall out to its beginning. No formula or table uses them, and the lists of symbols (pp. 69 and 72) leave them out. H is the height of the window alone in the figure, so h_pp is not part of it. The page sets no limit either, so nothing refuses a high shade.
+      The tables do not say for which distances they were worked out. A shade far above the window shades less than they say, how much the rules do not tell. For an opaque overhang, Annexe III does use such a distance (Eq. 20, p. 44).
     status: No official answer known.
   width-of-the-shade:
     kind: gap
@@ -329,7 +330,7 @@ readings:
         says: The tables are for a shade that goes on far beyond both sides of the window. A narrow one has no value.
         effect: not-calculated
     chosen: no-effect
-    because: The page names no width, and Figure 113 draws a shade about as wide as the window. Annexe III says of its overhangs that they count as endless (p. 34). The Th-Bat rules do not say it of this shade, and give no other value for a narrow one.
+    because: The page names no width, and Figure 113 draws a shade about as wide as the window. The definition on p. 66 says that a shade covers the window partly. It gives no share and no rule for one. Annexe III says of its overhangs that they count as endless (p. 34). The Th-Bat rules do not say it of this shade, and give no other value for a narrow one.
     status: No official answer known.
   reveal-and-shade:
     kind: wording
@@ -479,7 +480,7 @@ domain:
   - { require: d_pext >= 0, because: 'glass in front of the wall has no reveal, and the page names no such case' }
   - { require: l_pp > 0, because: 'without a shade Tables 29 and 30 hold (pp. 205 and 206), and Table 33 would give a wrong value' }
   - { require: 0 < beta_pp and beta_pp < 180, because: 'it is the angle between the wall and the shade' }
-  - { require: 60 <= beta_b and beta_b < 180, because: 'below 60° there is no correction (p. 204), and slopes end before 180° (p. 65)' }
+  - { require: 0 <= beta_b and beta_b < 180, because: 'the range of p. 65' }
   - { require: 0 <= theta and theta < 360, because: 'the range of p. 66' }
   - { require: 0 <= C_o and C_o <= tau and tau <= 1, because: 'both are shares of the light, and what falls on a hole passes. That the openness is no larger is ours: p. 206 calls τ the whole transmission' }
 
@@ -498,6 +499,9 @@ properties:
   - name: beyond a transmission of 0.2 nothing changes
     when: tau >= 0.2 and tau <= 0.9
     shift: { by: '0.1', of: [tau], outputs: [] }
+  - name: a window that slopes less than 60° keeps all its sunlight
+    when: beta_b < 60
+    true: Ffs_bati_dir == 1 and Ffs_bati_dif == 1 and F_fs_b == 1
   - name: a longer shade never lets in more, from half the height of the window on
     when: l_pp >= 0.5 * H
     rises: { by: '-0.1', of: [l_pp], outputs: [Ffs_bati_dir, F_fs_b] }
@@ -523,7 +527,7 @@ properties:
     when: d_pext > 0 and Ks >= 25
     scale: { by: '1/2', of: [d_pext] }
   - name: the conditions change nothing for the direct sunlight from west over north to east
-    when: theta >= 90 and theta <= 270 and l_pp >= H and beta_pp >= 90 and d_pext == 0 and tau == 0
+    when: beta_b >= 60 and theta >= 90 and theta <= 270 and l_pp >= H and beta_pp >= 90 and d_pext == 0 and tau == 0
     zero: 90 * Ffs_bati_dir - (90 * 0.60 + (90 - abs(theta - 180)) * 0.35)
 
 accuracy:

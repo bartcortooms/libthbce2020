@@ -11,9 +11,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 237 |
-| Contradictions | Two places in the text disagree | 1036 |
+| Contradictions | Two places in the text disagree | 1037 |
 | Gaps | The text does not say what to do, or leaves something undefined | 839 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 948 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 951 |
 
 ## Errors
 
@@ -7062,6 +7062,15 @@ Status: No official answer known. No formula here uses the reflection.
 - `by-the-formulas`: Those of the formulas, with the transmissions of Table 37. The caller gives own for slats, and the weather.
 
 Status: No official answer known. The two differ by one step of 0.05 for diffuse sunlight.
+
+### The shares of direct, sky and ground sunlight should make up the whole. For some windows they do not. Are they corrected?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `shares-that-do-not-add-up` · Table 36, p. 211, with Table 28, p. 203
+
+- `as-printed` **(chosen)**: No. Each is used as printed.
+- `made-to-fit`: Yes. The rules do not say which of them is wrong, so this is not calculated here.
+
+Status: No official answer known. The effect is small.
 
 ### From which tables does the effect of the reveal come?
 
@@ -18840,7 +18849,7 @@ Status: No official answer known.
 - `from-60-degrees` **(chosen)**: Yes, from a slope of 60° on, as for the sun. Below 60° there is no value, and it is refused.
 - `vertical-only`: No. Only 90° counts. The caller refuses any other window.
 
-Status: No official answer known.
+Status: No official answer known. A window that is exactly vertical is not concerned.
 
 ### Which light factor holds below a shade if the wall is thinner than 5 cm?
 
@@ -25628,6 +25637,15 @@ In 2012: Eq. 876, pp. 523 and 524, prints the same.
 
 Status: Settled by Table 81. The number does not change.
 
+### Is a value between two printed results of Table 51 rounded to 0.05 too?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `between-the-printed-results` · p. 223, the sentence on rounding, with Table 51, p. 226
+
+- `rounded` **(chosen)**: Yes, like every factor for slats.
+- `not-rounded`: No. It stays as the straight line gives it.
+
+Status: No official answer known. The two differ by 0.025 at most.
+
 ### Which numbers for light are rounded to 0.05?
 
 [Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `what-is-rounded` · p. 223, the sentence on rounding
@@ -25636,6 +25654,24 @@ Status: Settled by Table 81. The number does not change.
 - `each-factor`: The factors of the slats alone too, before they are multiplied by those of the wall.
 
 Status: No official answer known.
+
+### Is a value between two printed results of Table 38 rounded to 0.05 too?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `between-the-printed-results` · p. 209, the sentence on rounding, with Table 38, p. 212
+
+- `rounded` **(chosen)**: Yes, like every factor for slats.
+- `not-rounded`: No. It stays as the straight line gives it.
+
+Status: No official answer known. The two differ by 0.025 at most.
+
+### Do the printed results also hold for slats of another size with the same proportions?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `which-slats-are-typical` · Figure 115, p. 212, with p. 209
+
+- `same-proportions` **(chosen)**: Yes, if the distance is twice the width, the tilt is 45°, the slats reflect 0.4 and the thickness is one fifteenth of the width.
+- `same-size`: No. Only for slats 15 cm wide, 1 cm thick and 30 cm apart.
+
+Status: Page 209 settles it.
 
 ### Which numbers are rounded to 0.05?
 

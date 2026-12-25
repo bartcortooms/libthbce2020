@@ -1,6 +1,6 @@
 id: fixed-slats-and-daylight
 title: Daylight through a window behind fixed slats
-version: 0.1.0
+version: 0.1.1
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
@@ -15,7 +15,7 @@ how_to_use: >
   transmission of the product by F_fl_b, and the part of it that turns direct light into diffuse light too (Formulas 210 to 213). For a venetian blind, multiply the two values for direct light by Ffl_bati_dir and the three for diffuse and reflected light by
   Ffl_bati_dif (Formulas 214 and 215). What comes out are the light factors that window-factors and window-heat-and-light ask for as data of the window. A person does this, so there is no link.
   The correction for the angle at which the light strikes the glass is 1 behind such slats (Table 52, p. 227). The effect of the wall is in the result: do not add the correction for a reveal alone that window-factors describes.
-  What fixed-slats-and-sunlight says holds here too, in its how_to_use (which slats the method is for, and what the rules do not cover) and in its readings what-is-rounded, half-way, sun-behind-the-wall, angle-of-the-slats and other-slats. Choose the same option for both. The words about the summer do not matter here, for the light is
+  What fixed-slats-and-sunlight says holds here too, in its how_to_use (which slats the method is for, and what the rules do not cover) and in its readings what-is-rounded, half-way, between-the-printed-results, which-slats-are-typical, sun-behind-the-wall, angle-of-the-slats and other-slats. Choose the same option for both. The words about the summer do not matter here, for the light is
   summed over the whole year. The reveal has another form here: K has the whole thickness of the wall, and Ks of the other component only the depth of the glass.
   These readings of projecting-shade-and-sunlight hold here too: near-masks-too, fins-and-other-masks and direct-and-diffuse-apart. Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
 
@@ -23,6 +23,7 @@ indexes:
   hour: { meaning: 'an hour of the year with its sun, at Tours. All 8760, or at least all in which the sun shines', window: year }
 
 constants:
+  marge: { unit: '1', value: '1e-9', basis: 'Ours. The page says nothing of it', meaning: 'part of a step below the middle that still counts as the middle. Between two printed results the exact middle is common, and floating-point numbers can fall just below it' }
   pas: { unit: '1', value: '0.05', section: 3.3.3.2.2, page: 223, meaning: step to which the results are rounded }
   e_thin: { unit: m, value: '0.05', section: 3.3.3.2.2, page: 220, meaning: thickness of the wall below which it has no effect }
   e_max: { unit: '1', value: '0.1', section: 3.3.3.2.2, page: 223, meaning: greatest thickness of a slat compared with its width }
@@ -57,7 +58,7 @@ functions:
   near: { of: { x: '1', head: '1' }, unit: '1', basis: 'The straight line of p. 224', is: 'max(0, 1 - abs(x - head) / step)', meaning: how much the value at this height of Table 48 counts }
 
 inputs:
-  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 124 (p. 226: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4), whose results are printed. own for all others. See the reading typical-slats' }
+  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 124 (p. 226: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4), whose results are printed. own for all others. See the reading typical-slats, and which-slats-are-typical in fixed-slats-and-sunlight' }
   L: { unit: m, meaning: width of the window }
   H: { unit: m, meaning: height of the window }
   e: { unit: m, meaning: 'thickness of the wall around the window, from its inner to its outer face, insulation included (p. 220)' }
@@ -119,16 +120,12 @@ equations:
     is: between(between(T51[ligne, forme], T51[ligne, forme + 1], part_forme), between(T51[ligne + 1, forme], T51[ligne + 1, forme + 1], part_forme), part_ligne)
     meaning: printed result for the slats of Figure 124. A wall thinner than 5 cm counts as the last form
   F_dif_typical: { unit: '1', basis: 'The same', is: 'between(T51_dif[forme], T51_dif[forme + 1], part_forme)', meaning: the same for diffuse and reflected light }
-  Ffl_bati_dir:
-    unit: '1'
-    basis: 'Formula 224, p. 225, rounded as p. 223 says, or Table 51. See the readings what-is-rounded and half-way'
-    is: "floor(F_dir_brut / pas + 1 / 2) * pas if slats == 'own' else F_dir_typical"
-    meaning: 'factor for the direct light of the sun. A value between two of Table 51 is not rounded'
-  Ffl_bati_dif:
-    unit: '1'
-    basis: 'The same'
-    is: "floor(F_dif_brut / pas + 1 / 2) * pas if slats == 'own' else F_dif_typical"
-    meaning: factor for diffuse light and light reflected by the ground
+  F_dir_exact: { unit: '1', basis: 'Formula 224, p. 225, or Table 51', is: "F_dir_brut if slats == 'own' else F_dir_typical", meaning: factor for direct light before rounding }
+  F_dif_exact: { unit: '1', basis: 'The same', is: "F_dif_brut if slats == 'own' else F_dif_typical", meaning: factor for diffuse and reflected light before rounding }
+  F_dir_rond: { unit: '1', basis: 'The sentence on rounding, p. 223. See the readings what-is-rounded and half-way', is: floor(F_dir_exact / pas + 1 / 2 + marge) * pas, meaning: the first one rounded to 0.05 }
+  F_dif_rond: { unit: '1', basis: 'The same', is: floor(F_dif_exact / pas + 1 / 2 + marge) * pas, meaning: the second one rounded to 0.05 }
+  Ffl_bati_dir: { unit: '1', basis: 'The sentence on rounding, p. 223. See the reading between-the-printed-results', is: F_dir_rond, meaning: 'factor for the direct light of the sun' }
+  Ffl_bati_dif: { unit: '1', basis: 'The same', is: F_dif_rond, meaning: factor for diffuse light and light reflected by the ground }
   Rfl_dir: { unit: '1', basis: 'Table 43, p. 219, with its interpolation', is: 'between(T43[ligne], T43[ligne + 1], part_ligne)', meaning: 'share of the direct light in all light on the window over the year, without the slats' }
   F_fl_b: { unit: '1', eq: '210 to 213', page: '216, 217', is: Rfl_dir * Ffl_bati_dir + (1 - Rfl_dir) * Ffl_bati_dif, meaning: 'factor for all light together, not rounded. The formulas also multiply each term by the correction for the angle of the light, which is 1 behind fixed slats (Table 52, p. 227). The name is ours' }
 
@@ -168,6 +165,23 @@ readings:
       Page 226 gives Table 51 as the result of the method for these slats, and it needs no weather. For diffuse light it does not follow from the formulas: Formula 223 with Tables 49 and 50 gives 0.54 to 0.57 for the slats alone, and Table 45 then 0.45 or 0.50 in the last column where 0.40 is printed. For direct light one factor of the slats can give each printed row.
       fixed-slats-and-sunlight has the same reading, and we answer both alike.
     status: No official answer known. The two differ by up to 0.10 for diffuse light.
+  between-the-printed-results:
+    kind: wording
+    question: Is a value between two printed results of Table 51 rounded to 0.05 too?
+    where: p. 223, the sentence on rounding, with Table 51, p. 226
+    options:
+      rounded:
+        says: Yes, like every factor for slats.
+      not-rounded:
+        says: No. It stays as the straight line gives it.
+        sets:
+          Ffl_bati_dir: "F_dir_rond if slats == 'own' else F_dir_exact"
+          Ffl_bati_dif: "F_dif_rond if slats == 'own' else F_dif_exact"
+    chosen: rounded
+    because: >
+      Page 223 says that the factors of this method must be rounded, before it describes the steps, and the typical slats are one of its applications. It makes no exception for them. The page that allows straight lines (p. 219) says nothing of rounding.
+      A blind reader understood it so too, and we had first left these values unrounded.
+    status: No official answer known. The two differ by 0.025 at most.
   which-reflection:
     kind: contradiction
     question: Are the transmissions for light calculated with the reflection of light or of sunlight by the slats?
@@ -208,8 +222,8 @@ readings:
       down:
         says: Down.
         sets:
-          Ffl_bati_dir: "-floor(1 / 2 - F_dir_brut / pas) * pas if slats == 'own' else F_dir_typical"
-          Ffl_bati_dif: "-floor(1 / 2 - F_dif_brut / pas) * pas if slats == 'own' else F_dif_typical"
+          F_dir_rond: -floor(1 / 2 - F_dir_exact / pas + marge) * pas
+          F_dif_rond: -floor(1 / 2 - F_dif_exact / pas + marge) * pas
     chosen: up
     because: The three examples (0.21, 0.23 and 0.27) go to the nearest step, and none lies in the middle. Up is the common way.
     status: No official answer known.
@@ -234,9 +248,8 @@ properties:
     true: (F_fl_b - Ffl_bati_dir) * (F_fl_b - Ffl_bati_dif) <= 0
   - name: rounding moves a result by half a step at most
     when: "slats == 'own'"
-    true: abs(Ffl_bati_dir - F_enc_dir * F_BS_dir) <= 1 / 40 and abs(Ffl_bati_dif - F_enc_dif * F_BS_dif) <= 1 / 40
-  - name: a rounded result is a whole number of twentieths
-    when: "slats == 'own'"
+    true: abs(Ffl_bati_dir - F_enc_dir * F_BS_dir) <= 1 / 40 + 1e-9 and abs(Ffl_bati_dif - F_enc_dif * F_BS_dif) <= 1 / 40 + 1e-9
+  - name: every result is a whole number of twentieths
     true: 20 * Ffl_bati_dir == floor(20 * Ffl_bati_dir) and 20 * Ffl_bati_dif == floor(20 * Ffl_bati_dif)
   - name: slats alone never let more through than at the best height of the sun
     when: "slats == 'own'"
@@ -270,4 +283,4 @@ accuracy:
   absolute: '1e-9'
   relative: 'yes'
   basis: >
-    Sums and one rounding to 0.05, which the rules ask for. A number that lies exactly in the middle of two steps can fall to either side in floating-point arithmetic. No test case depends on it.
+    Sums and one rounding to 0.05, which the rules ask for. A number in the middle of two steps goes up, and `marge` keeps floating-point arithmetic from sending it down. Only a number that lies a billionth of a step below the middle can go either way.

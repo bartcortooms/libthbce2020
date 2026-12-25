@@ -2520,3 +2520,22 @@ rounding-exactly-between-two-steps:
   members:
     fixed-slats-and-sunlight.half-way: { up: up, down: down }
     fixed-slats-and-daylight.half-way: { up: up, down: down }
+
+daylight-below-a-shade-for-a-window-that-leans:
+  question: 'The table for daylight below a shade is for a vertical window. Does it also hold for one that leans back a little?'
+  answers:
+    from-60-degrees: 'Yes, from a slope of 60 degrees on.'
+    vertical-only: 'No. There is no value for such a window.'
+  follows: from-60-degrees
+  members:
+    projecting-shade-and-daylight.windows-that-lean: { from-60-degrees: from-60-degrees, vertical-only: vertical-only }
+
+value-between-two-printed-results-for-slats:
+  question: 'The rules print results for one kind of fixed slats. Is a value between two of them rounded to 0.05 too?'
+  answers:
+    rounded: 'Yes.'
+    not-rounded: 'No.'
+  follows: rounded
+  members:
+    fixed-slats-and-sunlight.between-the-printed-results: { rounded: rounded, not-rounded: not-rounded }
+    fixed-slats-and-daylight.between-the-printed-results: { rounded: rounded, not-rounded: not-rounded }
