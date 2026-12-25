@@ -266,8 +266,8 @@ export function refusal(inputs: Inputs): string | undefined {
     )
   if (vent === 'hygro' && inputs.example === 'mine' && !hasHygro(roomsOf(inputs)))
     return L(
-      'Aucun système hygroréglable évalué ne correspond ici à ces pièces d’eau et à ce nombre de pièces.',
-      'No assessed humidity-controlled system here goes with these wet rooms and this number of rooms.'
+      'L’évaluation du système hygroréglable de cette page ne couvre pas ce nombre de pièces avec ces salles de bains et ces WC.',
+      'The assessment of the humidity-controlled system of this page does not cover this number of rooms with these bathrooms and WCs.'
     )
   if (stove && cooling)
     return L(

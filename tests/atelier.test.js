@@ -38,6 +38,8 @@ import {
 import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
+import { wetRooms } from '../examples/studio/rooms.ts'
+import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
 import { coldOf, garageWords, unitWords } from '../examples/studio/equipment-notes.ts'
 import { assumed } from '../examples/studio/own-form.ts'
@@ -57,6 +59,7 @@ import {
   settle,
   shapeOf,
   sideNames,
+  words,
   write
 } from '../examples/studio/own.ts'
 import { inWall } from '../examples/studio/own-glass.ts'
@@ -2253,6 +2256,37 @@ describe('A described house', () => {
     expect(airFlow({ rooms: 4, wet: 'shared', floors: [90] })).toBe(90)
     expect(airFlow({ rooms: 5, wet: 'two-two', floors: [90] })).toBe(135)
     expect(hasHygro({ rooms: 6, wet: 'shared', floors: [90] })).toBe(false)
+  })
+  it('finds the humidity-controlled system of every set of rooms that is assessed', { timeout: 120000 }, () => {
+    const set = wet => wetRooms[wet].join(),
+      extended = Object.values(BAHIA_V12_EXTENDED_ROWS),
+      isExtended = (rooms, wet) =>
+        extended.some(({ mainRooms, wetCounts: [a, b, , c] }) => mainRooms === rooms && [a, b, c].join() === set(wet))
+    let found = 0,
+      late = 0
+    // Every choice is another set of rooms, with a WC somewhere.
+    expect(new Set(words.wet.map(set)).size).toBe(words.wet.length)
+    expect(words.wet.every(wet => wetRooms[wet][0] + wetRooms[wet][2] > 0)).toBe(true)
+    for (const wet of words.wet)
+      for (let rooms = 2; rooms <= 7; rooms++) {
+        const inputs = { ...describedInputs({ rooms, wet, storeys: 'two', area: 118 }), vent: 'hygro' },
+          ok = hasHygro({ rooms, wet, floors: [59, 59] })
+        expect(Boolean(refusal(inputs)), [wet, rooms].join()).toBe(!ok)
+        if (isExtended(rooms, wet)) {
+          expect(ok).toBe(true)
+          late++
+        }
+        if (!ok) {
+          expect(refusal(inputs)).toContain('ne couvre pas')
+          continue
+        }
+        found++
+        const house = declare(inputs)
+        expect(() => prepare(house, teachingClimate(siteOf(house))), [wet, rooms].join()).not.toThrow()
+      }
+    // docs/ventilation.md: one row for each cell with a letter. The one with another wet room is no choice of the page.
+    expect(late).toBe(extended.length)
+    expect(found).toBe(4 * 4 + 6 + 3 + 5 * 5)
   })
   const withGarage = 'e1200.n900.w1200.s900_c1-200-600-350'
   it('refuses the equipment that the calculation refuses, and no other', { timeout: 240000 }, () => {

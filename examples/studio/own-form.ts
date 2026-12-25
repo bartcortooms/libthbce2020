@@ -40,6 +40,7 @@ import {
   typicalBox,
   typicalDoor,
   typicalGlazing,
+  words,
   write,
   zoneFor
 } from './own.ts'
@@ -57,11 +58,11 @@ import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from '.
 import { airLimits } from './air-living.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
-import { mostLiving, reach } from './rooms.ts'
+import { mostLiving, reach, wetRooms } from './rooms.ts'
 import { openFiles } from './open.ts'
 import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
-import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName } from './own.ts'
+import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName, Wet } from './own.ts'
 import type { Child } from './dom.ts'
 import type { Inputs, Shutters } from './types.ts'
 
@@ -644,6 +645,20 @@ const livingQuestion = ({ own, answers, floors }: Described) =>
           )
         : null)
   )
+/** The bathrooms and WCs of a choice, counted. */
+function wetWords(wet: Wet) {
+  const [withWc, withoutWc, wcs] = wetRooms[wet],
+    both = withWc + withoutWc > 1,
+    baths = !both
+      ? L('une salle de bains', 'one bathroom') + (withWc ? L(' avec WC', ' with a WC') : '')
+      : withWc === 2
+        ? L('deux salles de bains avec WC', 'two bathrooms with a WC each')
+        : L('deux salles de bains', 'two bathrooms') + (withWc ? L(' dont une avec WC', ', one with a WC') : ''),
+    // Beside a bathroom that has one, a WC says that it is another.
+    apart = withWc ? (wcs > 1 ? L(' séparés', ' apart') : L(' séparé', ' apart')) : ''
+  if (!wcs) return baths
+  return baths + ', ' + (wcs > 1 ? L('deux WC', 'two WCs') : L('un WC', 'one WC')) + apart
+}
 function insideQuestions(described: Described, inputs: Inputs) {
   const { own, answers } = described
   return [
@@ -673,13 +688,14 @@ function insideQuestions(described: Described, inputs: Inputs) {
     question(
       L('Pièces d’eau', 'Wet rooms'),
       'own-wet',
-      select('wet', answers, [
-        ['shared', L('une salle de bains avec WC', 'one bathroom with a WC')],
-        ['one', L('une salle de bains, un WC', 'one bathroom, one WC')],
-        ['two', L('deux salles de bains, un WC', 'two bathrooms, one WC')],
-        ['two-two', L('deux salles de bains, deux WC', 'two bathrooms, two WCs')]
-      ]),
-      mark(own, 'wet')
+      select(
+        'wet',
+        answers,
+        words.wet.map(wet => [wet, wetWords(wet)])
+      ),
+      mark(own, 'wet'),
+      // The longer ones do not fit in the field: they stand under it in full.
+      wetWords(answers.wet).length > 28 ? wetWords(answers.wet) : null
     ),
     question(
       L('Altitude', 'Altitude'),

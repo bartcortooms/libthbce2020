@@ -47,7 +47,24 @@ export const sideNames: readonly SideName[] = ['front', 'right', 'back', 'left']
 export type Beside = 'open' | 'joined' | 'house' | 'trees'
 export type Corner = 'none' | 'front-right' | 'back-right' | 'back-left' | 'front-left'
 export type Storeys = 'one' | 'two' | 'slopes'
-export type Wet = 'shared' | 'one' | 'two' | 'two-two'
+/**
+ * The bathrooms and WCs. The first four have the names that older files hold. The others say how many: bathrooms with a WC,
+ * bathrooms without one, separate WCs.
+ */
+export type Wet =
+  | 'shared'
+  | 'one'
+  | 'two'
+  | 'two-two'
+  | '1-0-1'
+  | '0-1-2'
+  | '1-0-2'
+  | '2-0-0'
+  | '1-1-0'
+  | '2-0-1'
+  | '1-1-1'
+  | '1-1-2'
+  | '2-0-2'
 /** When the hot water tank heats: at any time, at night, or in the afternoon. */
 export type Recharge = 'any' | 'night' | 'day'
 
@@ -165,7 +182,22 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   storeys: ['one', 'two', 'slopes'],
   corner: ['none', 'front-right', 'back-right', 'back-left', 'front-left'],
   roof: ['attic', 'flat'],
-  wet: ['shared', 'one', 'two', 'two-two'],
+  // One bathroom, then two, as the question lists them.
+  wet: [
+    'shared',
+    'one',
+    '1-0-1',
+    '0-1-2',
+    '1-0-2',
+    '2-0-0',
+    '1-1-0',
+    'two',
+    '2-0-1',
+    '1-1-1',
+    'two-two',
+    '1-1-2',
+    '2-0-2'
+  ],
   recharge: ['any', 'night', 'day'],
   frontBeside: besides,
   rightBeside: besides,
