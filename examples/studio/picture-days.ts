@@ -1,6 +1,6 @@
 // A figure seen hour by hour, over three days or as many as were chosen up to a week.
 import { h } from './dom.ts'
-import { L, n, upper } from './i18n.ts'
+import { L, n } from './i18n.ts'
 import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { annual } from './energy.ts'
@@ -23,7 +23,9 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     count = to - from,
     s = run.curves as Required<Curves>,
     b = before?.curves as Required<Curves> | undefined,
-    range = daysWords(days)
+    range = daysWords(days),
+    // A title gives the figure of these days.
+    within = L(' en ', ' in ') + daysCount(many)
   // The house under the sun of the hour stands beside the days, or over them on a phone.
   const beside = W >= 740,
     side = beside ? Math.round(Math.min(400, W * 0.33)) : Math.min(W, 420)
@@ -61,20 +63,17 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
       cool = span(need.cooling),
       hours = Array.from({ length: count }, (_, i) => around(from + i)).filter(r => tooHot(need, r)),
       top = hours.reduce((max, r) => Math.max(max, need.alone[r]), 0)
-    const title =
-      hot < 0.05 && cool < 0.05
-        ? hours.length
-          ? L('Trop chaud, mais aucun froid compté', 'Too hot, but no cooling counted')
-          : upper(daysCount(many)) + L(' sans besoin', ' without a need')
-        : hot >= cool
-          ? L('Le chauffage comble ce qui manque', 'Heating fills what is missing')
-          : L('Le froid retire ce qui est de trop', 'Cooling removes the excess')
     const amounts = [
-      hot >= 0.05 && L(`**${n(hot, 1)} kWh** de chauffage`, `**${n(hot, 1)} kWh** of heating`),
-      cool >= 0.05 && L(`**${n(cool, 1)} kWh** de froid`, `**${n(cool, 1)} kWh** of cooling`)
+      hot >= 0.05 && L(`${n(hot, 1)} kWh de chauffage`, `${n(hot, 1)} kWh of heating`),
+      cool >= 0.05 && L(`${n(cool, 1)} kWh de froid`, `${n(cool, 1)} kWh of cooling`)
     ]
       .filter(Boolean)
       .join(L(' et ', ' and '))
+    const title = amounts
+      ? amounts + within
+      : hours.length
+        ? L('Trop chaud, mais aucun froid compté', 'Too hot, but no cooling counted')
+        : L('Ni chauffage ni froid', 'No heating or cooling') + within
     // In these hours the two temperatures are one, so the gap between them has nothing to explain.
     const overheated = hours.length
       ? L(
@@ -85,8 +84,8 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     const gap =
       amounts || !hours.length
         ? L(
-            ` En pointillé, la température que la maison prendrait seule à chaque heure. L’écart avec la température tenue est le besoin : ${amounts || 'aucun ici'}.`,
-            ` Dashed: the temperature the house would take on its own at each hour. The gap to the temperature held is the need: ${amounts || 'none here'}.`
+            ` En pointillé, la température que la maison prendrait seule à chaque heure. L’écart avec la température tenue est le besoin${amounts ? '' : ' : aucun ici'}.`,
+            ` Dashed: the temperature the house would take on its own at each hour. The gap to the temperature held is the need${amounts ? '' : ': none here'}.`
           )
         : ''
     return [
@@ -99,10 +98,12 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
       was = b && span(b.summer.excess, 1)
     return [
       head(
-        L('La chaleur en trop, heure par heure', 'The excess heat, hour by hour'),
+        add >= 0.5
+          ? L(`${n(add, 0)} °C·h d’inconfort`, `${n(add, 0)} °C·h of discomfort`) + within
+          : L('Aucun inconfort compté', 'No discomfort counted') + within,
         L(
-          `${range}, année avec canicule. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en ${daysCount(many)}${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
-          `${range}, heatwave year. Orange is what DH adds up: **${n(add, 0)} °C·h** in ${daysCount(many)}${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
+          `${range}, année avec canicule. L’orange est ce que le DH additionne${was !== undefined ? ` : ${n(was, 0)} °C·h avant le changement` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
+          `${range}, heatwave year. Orange is what DH adds up${was !== undefined ? `: ${n(was, 0)} °C·h before the change` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
         )
       ),
       h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))
@@ -113,11 +114,8 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     ofPump = f.given > 1.05 * f.used.heating && span(s.energy.given) > 0.1
   return [
     head(
-      L('Quand la maison achète', 'When the house buys'),
-      L(
-        `${range}, ${typicalYear(run)} : **${n(bought, 1)} kWh** achetés.`,
-        `${range}, ${typicalYear(run)}: **${n(bought, 1)} kWh** bought.`
-      ) +
+      L(`${n(bought, 1)} kWh achetés`, `${n(bought, 1)} kWh bought`) + within,
+      `${range}, ${typicalYear(run)}.` +
         (ofPump
           ? L(
               ' Pour chauffer, une pompe à chaleur donne plus qu’elle ne consomme : ce rapport ([[cop|COP]]) change avec le temps qu’il fait.',
@@ -125,7 +123,10 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
             )
           : '') +
         (s.energy.produced
-          ? L(' Quand le soleil suffit, elle n’achète rien.', ' When the sun is enough, it buys nothing.')
+          ? L(
+              ' Aux heures où les panneaux suffisent, rien n’est acheté.',
+              ' In hours when the panels are enough, nothing is bought.'
+            )
           : '')
     ),
     h('div.frame', chart(energyLanes(run as EnergyRun, before as EnergyRun | undefined, narrow, ofPump)))

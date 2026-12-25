@@ -29,12 +29,14 @@ On a computer the picture, its sum and the whole year fit on the first screen, f
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. A house you describe has **Précision de l’estimation · How close the estimate is** in its place: how far such figures were from real studies, with a link to how that was found. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, and every picture comes before its explanation. The year waits there behind one line, **L’année entière · The whole year**, and opens when a part of it is asked for. The shortcuts to the peaks are under it. The line under the sum gives the smallest headroom as a share, and the amounts open from it. For a house you describe, how close the estimate is opens from the headline. The tabs give the ceiling in two words. The word **non officiel · unofficial** by the name leads to the origin and limits of the tool, on every screen. While you choose a setting there, the house stays in sight above the choices.
 
-The look follows [Radix Themes](https://www.radix-ui.com/themes) (MIT licence, in the page with the others): its scales of space, corners and shadows, and the way it draws a control. Its React components are not used. Colours, typeface and pictures are our own. All of it is set in the first part of `studio.css`, where each kind of control has one look:
+The controls follow [Radix Themes](https://www.radix-ui.com/themes) (MIT licence, in the page with the others): its scales of space, corners and shadows, and the way it draws a control. Its React components are not used. Colours, typeface and pictures are our own. All of it is set in the first part of `studio.css`, where each kind of control has one look:
 
-- **Strong colour belongs to the pictures**, to a gain, and to what is over its ceiling. One petrol blue marks what can be pressed.
-- **What is chosen from a few** lies as a white sheet in a grey groove. In a list it has a tint and a filled ring.
+- **Strong colour belongs to the pictures**, to a gain, and to what is over its ceiling. One blue marks what can be pressed.
+- **What is chosen from a few** lies as a light sheet in a darker groove. In a list it has a tint and a filled ring.
 - **What lies over a ceiling is hatched**, as the ground in the section of a building. A bar that enters it is too long.
-- **Areas and not lines** tell the parts apart: white is where one chooses, grey is where one looks.
+- **A picture stands in air of its own**, from edge to edge and up to the top of the screen: pale blue for the winter, pale sand for the summer, neutral for the rest. In the picture of Bbio the two meet in the middle, and what is said of a season stands over it. The chosen figure on the left has the same air. What adds up and the year lie under the picture, on the ground.
+- **Two looks, day and evening.** The page follows the computer until one is chosen, with the half-dark disc at the top or in the menu of a phone. Both are matte: by day nothing is pure white, in the evening nothing is pure black. A quantity keeps its hue. A magnitude goes away from the page, so the most is dark by day and bright in the evening: the windows that lose the most heat then light up. A printed page has the colours of the day.
+- **Every word can be read**: at least 4.5 to 1 on each ground in both looks, which a test holds.
 - Text has seven sizes and three weights. Only the words inside the pictures have their own.
 
 A filled button is what comes next.
@@ -453,4 +455,4 @@ The model is drawn with [three.js](https://threejs.org) (MIT licence), which is 
 
 ## Fonts
 
-The page embeds Radio Canada and Source Serif 4, both under the SIL Open Font License 1.1. The licence texts are in `examples/studio/fonts`.
+The page embeds Figtree for what is read, Bricolage Grotesque for titles and large figures, and Source Serif 4 for formulas, all under the SIL Open Font License 1.1. The licence texts are in `examples/studio/fonts`.

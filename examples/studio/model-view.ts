@@ -312,7 +312,7 @@ function build(model: Model, rotation: number) {
         ...shared,
         veils: { value: Array.from({ length: most }, (_, i) => veils[i] ?? none) },
         sides: { value: Array.from({ length: most }, (_, i) => (veils[i] ? model.veils[i].side - moved[i] : 0)) },
-        colour: { value: triple(palette.ink) },
+        colour: { value: triple(palette.cast) },
         reach: { value: model.radius },
         rim: { value: rim },
         plan: { value: plan },

@@ -3,6 +3,7 @@
 import { el, h } from './studio/dom.ts'
 import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
+import { dress, onLookChange } from './studio/look.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
 import { embed } from './studio/results.ts'
@@ -108,6 +109,10 @@ addEventListener('resize', () => {
   height = innerHeight
 })
 onPhoneChange(draw)
+onLookChange(() => {
+  dress()
+  emit('language')
+})
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but what the houses offer opens inside the page. */
@@ -133,6 +138,7 @@ function start() {
   bindSheet()
   bindTerms()
   setLanguage(language())
+  dress()
   // A reload prefers what this tab held to the link it came from. Another link adds its house.
   readAddress()
   const link = restoreSession()

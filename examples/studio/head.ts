@@ -5,6 +5,7 @@ import { Adding } from './so-far.ts'
 import type { SoFar } from './so-far.ts'
 import { cross, fold, menu, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
+import { look, setLook } from './look.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
@@ -53,6 +54,12 @@ const smallNav = () => {
         act: () => go({ sheet: 'save' })
       },
       {
+        key: 'look',
+        name: lookName(),
+        words: L('Sur cet appareil', 'On this device'),
+        act: changeLook
+      },
+      {
         key: 'origin',
         name: L('Origine et limites', 'Origin and limits'),
         words: L('Ce que cet outil n’est pas', 'What this tool is not'),
@@ -61,6 +68,20 @@ const smallNav = () => {
     ])
   )
 }
+const otherLook = () => (look() === 'night' ? 'day' : 'night')
+const lookName = () =>
+  otherLook() === 'night' ? L('Couleurs du soir', 'Evening colours') : L('Couleurs du jour', 'Daytime colours')
+function changeLook() {
+  setLook(otherLook())
+  emit('language')
+}
+/** A disc of which half is dark: the other half of the day is one click away. */
+const lookButton = () =>
+  h(
+    'button.lookButton',
+    { type: 'button', 'data-key': 'look', 'aria-label': lookName(), title: lookName(), onclick: changeLook },
+    h('i')
+  )
 const wideNav = () =>
   h(
     'nav',
@@ -86,7 +107,8 @@ const wideNav = () =>
           code.toUpperCase()
         )
       )
-    )
+    ),
+    lookButton()
   )
 export function renderTop() {
   show(

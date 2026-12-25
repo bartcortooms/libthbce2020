@@ -4,6 +4,7 @@ import { h, fill, tooltip } from './dom.ts'
 import { L, dayLabel, monthNames, monthStart, months, n, signed, stamp } from './i18n.ts'
 import { byMonth, most, paint, reading } from './band.ts'
 import { palette } from './color.ts'
+import { look } from './look.ts'
 import { slim } from './screen.ts'
 import {
   covers,
@@ -338,7 +339,7 @@ function build() {
     was = before && reading(fig, layer, before)
     const max = most(item, was),
       change = delta && was,
-      picture = [fig, layer, run, before, change ? 1 : 0]
+      picture = [fig, layer, run, before, change ? 1 : 0, look()]
     if (picture.some((part, i) => part !== painted[i])) gap = paint(canvas, item, max, change ? was : undefined)
     painted = picture
 

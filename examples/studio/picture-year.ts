@@ -6,6 +6,7 @@ import { gradient } from './band.ts'
 import { allowanceFrom, figuresOf } from './figures.ts'
 import { lossNames, monthsIn, partOf, tally } from './budget.ts'
 import { heat } from './color.ts'
+import { look } from './look.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
@@ -72,13 +73,24 @@ function seasonsTitle(run: NeedRun) {
     amount = (value: number, need: 'hot' | 'cold', unit: string) => h('b', { class: need }, n(value, 0) + unit),
     // The unit is said once, with the first amount: the title holds on one line beside the accounts.
     unit = hot >= 1 ? '' : ' kWh'
+  // Each season has its own words, which stand over its picture.
   return [
-    ...(hot >= 1
-      ? [L('L’hiver, il manque ', 'In winter '), amount(hot, 'hot', ' kWh'), L('. ', ' are missing. ')]
-      : [L('L’hiver, il ne manque rien. ', 'In winter nothing is missing. ')]),
-    ...(cool >= 1
-      ? [L('L’été, il y en a ', 'In summer '), amount(cool, 'cold', unit + L(' de trop', '')), L('.', ' are too many.')]
-      : [L('L’été, il n’y a rien de trop.', 'In summer nothing is too much.')])
+    h(
+      'span.season',
+      hot >= 1
+        ? [L('L’hiver, il manque ', 'In winter '), amount(hot, 'hot', ' kWh'), L('. ', ' are missing. ')]
+        : [L('L’hiver, il ne manque rien. ', 'In winter nothing is missing. ')]
+    ),
+    h(
+      'span.season',
+      cool >= 1
+        ? [
+            L('L’été, il y en a ', 'In summer '),
+            amount(cool, 'cold', unit + L(' de trop', '')),
+            L('.', ' are too many.')
+          ]
+        : [L('L’été, il n’y a rien de trop.', 'In summer nothing is too much.')]
+    )
   ]
 }
 /** The whole year in a sentence, with the months that stand in neither picture. */
@@ -91,24 +103,24 @@ function seasonsLead(run: NeedRun) {
     some = ({ hot, cool }: { hot: number; cool: number }) =>
       [hot >= 0.5 && kwh(hot) + heating, cool >= 0.5 && kwh(cool) + cooling].filter(Boolean).join(L(' et ', ' and ')),
     name = upper(monthNames()[months[0]])
-  return (
+  return [
     inTypical(run) +
-    L(', à la même échelle. ', ', on the same scale. ') +
-    (some(rest)
-      ? L(`${name}, entre les deux, ajoute ${some(rest)}. `, `${name}, between the two, adds ${some(rest)}. `)
-      : L(`${name}, entre les deux, n’ajoute rien. `, `${name}, between the two, adds nothing. `)) +
+      L(', à la même échelle. ', ', on the same scale. ') +
+      (some(rest)
+        ? L(`${name}, entre les deux, ajoute ${some(rest)}. `, `${name}, between the two, adds ${some(rest)}. `)
+        : L(`${name}, entre les deux, n’ajoute rien. `, `${name}, between the two, adds nothing. `)),
     L(
       `Le Bbio compte tout ce [[need|besoin]] : **${some(all) || 'aucun'}**`,
       `Bbio counts all of this [[need|need]]: **${some(all) || 'none'}**`
     ) +
-    (all.tooWarm
-      ? L(
-          `, mais pas ${tooWarmHours(all.tooWarm)} hors saison de refroidissement`,
-          `, but not ${tooWarmHours(all.tooWarm)} too hot outside the cooling season`
-        )
-      : '') +
-    '.'
-  )
+      (all.tooWarm
+        ? L(
+            `, mais pas ${tooWarmHours(all.tooWarm)} hors saison de refroidissement`,
+            `, but not ${tooWarmHours(all.tooWarm)} too hot outside the cooling season`
+          )
+        : '') +
+      '.'
+  ]
 }
 
 /** Which loss is the largest, beside what the colour of the house says: a dark part can be a small one. */
@@ -167,7 +179,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     plain = !massing(run.house),
     // One season has the room of both, under a line with its name.
     tall = phone() ? Math.round(within(300, size * 0.78, 420)) : H - 30,
-    key = [whole, narrow, plain, W, H, L('fr', 'en')].join()
+    key = [whole, narrow, plain, W, H, L('fr', 'en'), look()].join()
   if (kept?.key !== key)
     kept = {
       key,
@@ -196,7 +208,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     wider = 'wider' in drawing ? drawing.wider() : 1
   return [
     head(
-      whole ? seasonsTitle(run) : L('D’où vient la chaleur, par où elle part', 'Where heat comes from, where it goes'),
+      whole ? seasonsTitle(run) : L('Apports et pertes de chaleur', 'Heat gains and losses'),
       whole ? seasonsLead(run) : lead()
     ),
     h(
@@ -204,6 +216,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       'dial' in drawing
         ? h(
             'figure.half',
+            { class: state.period === 'winter' || state.period === 'summer' ? state.period : '' },
             h(
               'figcaption',
               h('b', span),
@@ -320,8 +333,8 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
   const lead = whole
     ? (hours
         ? L(
-            `Climatisation éteinte, année avec canicule. Chaque heure occupée au-dessus de la ${limit} ajoute ses degrés de trop : **${n(hours, 0)} heure${hours > 1 ? 's' : ''}**, jusqu’à **${n(hottest, 1)} °C** ressentis, **${year} °C·h**.`,
-            `Air conditioning off, a year with a heatwave. Each occupied hour above the ${limit} adds its excess degrees: **${n(hours, 0)} hour${hours > 1 ? 's' : ''}**, felt temperatures up to **${n(hottest, 1)} °C**, **${year} °C·h**.`
+            `Climatisation éteinte, année avec canicule. Chaque heure occupée au-dessus de la ${limit} ajoute ses degrés de trop : **${year} °C·h** en tout, jusqu’à **${n(hottest, 1)} °C** ressentis.`,
+            `Air conditioning off, a year with a heatwave. Each occupied hour above the ${limit} adds its excess degrees: **${year} °C·h** in all, with felt temperatures up to **${n(hottest, 1)} °C**.`
           )
         : L(
             `Climatisation éteinte, année avec canicule. Aucune heure occupée ne dépasse la ${limit}.`,
@@ -335,8 +348,8 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
           )
         : hours
           ? L(
-              `${upper(span)}, **${n(hours, 0)} heure${hours > 1 ? 's' : ''}** au-dessus de la ${limit}, jusqu’à **${n(hottest, 1)} °C** ressentis : **${n(added, 0)} °C·h** sur les ${year} de l’année.`,
-              `${upper(span)}, **${n(hours, 0)} hour${hours > 1 ? 's' : ''}** above the ${limit}, felt temperatures up to **${n(hottest, 1)} °C**: **${n(added, 0)} °C·h** of the year’s ${year}.`
+              `${upper(span)}, les heures au-dessus de la ${limit} ajoutent **${n(added, 0)} °C·h** sur les ${year} de l’année, jusqu’à **${n(hottest, 1)} °C** ressentis.`,
+              `${upper(span)}, the hours above the ${limit} add **${n(added, 0)} °C·h** of the year’s ${year}, with felt temperatures up to **${n(hottest, 1)} °C**.`
             )
           : L(
               `${upper(span)}, aucune heure occupée ne dépasse la ${limit}.`,
@@ -345,8 +358,13 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
   return [
     head(
       some || whole
-        ? L('Quand la maison devient trop chaude', 'When the house gets too hot')
-        : L('Ici, le DH ne compte rien', 'Here DH counts nothing'),
+        ? hours
+          ? L(
+              `${n(hours, 0)} heure${hours > 1 ? 's' : ''} au-dessus de la limite de confort`,
+              `${n(hours, 0)} hour${hours > 1 ? 's' : ''} above the comfort limit`
+            )
+          : L('Aucune heure au-dessus de la limite de confort', 'No hour above the comfort limit')
+        : L('Hors de la période comptée par le DH', 'Outside the period that DH counts'),
       lead
     ),
     h('div.frame', chart.svg),
@@ -432,11 +450,11 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
     ].filter(note => note !== null)
   return [
     head(
-      L('Ce qui est acheté, ce qui devient chaleur', 'What is bought, what becomes heat'),
+      L('Énergie achetée, par usage', 'Energy bought, by use'),
       inTypical(run, whole ? '' : upper(during(period))) +
         L(
-          `, la maison achète **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`,
-          `, the house buys **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`
+          `, on achète **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`,
+          `, **${fuelWords(f) || L('presque rien', 'almost nothing')}** is bought.`
         ) +
         second +
         third

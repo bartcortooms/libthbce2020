@@ -27,11 +27,13 @@ export const monthsBetween = () =>
 /** What the shadows on the model are those of. */
 export const lightOf = (when: string) => L('Ombres : ', 'Shadows: ') + when
 
-const gap = 28
+/** Each stands in the air of its season, which reaches a little past it: less in a narrow column, where the names need the room. */
+const isClose = (W: number) => W < 760
+const gapOf = (W: number) => (isClose(W) ? 28 : 44)
 const caption = 30
 /** The room of one of the two seasons. On a phone both stand on the first screen, to be compared at one glance. */
 const roomOf = (W: number, H: number, narrow: boolean): [number, number] =>
-  narrow ? [W, within(196, (innerHeight - 460) / 2, 268)] : [(W - gap) / 2, H - caption]
+  narrow ? [W, within(196, (innerHeight - 460) / 2, 268)] : [(W - gapOf(W)) / 2, H - caption]
 /** The thickness of the fullest season here: a season that is shown alone keeps it, in whatever room it has. */
 export const seasonThickness = (W: number, H: number, narrow: boolean) => thickness(...roomOf(W, H, narrow))
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
@@ -65,7 +67,7 @@ export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options
   })
   const [{ flow: first }] = halves
   return {
-    svg: h('div.halves', { class: narrow ? 'rows' : '' }, ...halves.map(({ figure }) => figure)),
+    svg: h('div.halves', { class: narrow ? 'rows' : isClose(W) ? 'snug' : '' }, ...halves.map(({ figure }) => figure)),
     show(run: NeedRun, before: NeedRun | undefined, others: NeedRun[]) {
       halves.forEach(({ id, flow, lightWords }, i) => {
         lightWords.textContent = lightOf(solstice(run, id).words)

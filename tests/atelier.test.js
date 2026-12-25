@@ -122,7 +122,7 @@ import {
   withEdge
 } from '../examples/studio/time.ts'
 import { byMonth, reading } from '../examples/studio/band.ts'
-import { palette } from '../examples/studio/color.ts'
+import { blank, heat, palette, wear } from '../examples/studio/color.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 
 const baseline = { ...defaults, json: 'private draft left in editor' }
@@ -1666,6 +1666,38 @@ describe('Atelier palette', () => {
     expect(palette['use-heating']).toBe(palette.heating)
     expect(palette.excess).not.toBe(palette.heating)
   })
+  it('can be read by day and in the evening, and a drawing takes the colours of the look on screen', () => {
+    const light = colour =>
+        [1, 3, 5]
+          .map(i => parseInt(colour.slice(i, i + 2), 16) / 255)
+          .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0),
+      contrast = (a, b) => {
+        const [low, high] = [light(a), light(b)].sort((x, y) => x - y)
+        return (high + 0.05) / (low + 0.05)
+      },
+      day = { ...palette },
+      nothing = blank(),
+      most = heat(1)
+    try {
+      for (const look of ['day', 'night']) {
+        wear(look)
+        for (const word of ['ink', 'soft', 'faint', 'accent', 'good', 'over', 'heating-word', 'cooling-word'])
+          for (const ground of ['paper', 'raised', 'scene', 'winter', 'summer', 'air'])
+            expect(contrast(palette[word], palette[ground]), [look, word, ground].join(' ')).toBeGreaterThanOrEqual(4.5)
+        for (const fill of ['heating', 'cooling', 'sun', 'excess', 'excess-pale', 'use-water', 'use-fans'])
+          expect(contrast(palette['on-fill'], palette[fill]), look + ' ' + fill).toBeGreaterThanOrEqual(4.5)
+        expect(palette['use-heating']).toBe(palette.heating)
+      }
+      expect(Object.keys(palette)).toEqual(Object.keys(day))
+      expect(blank()).not.toEqual(nothing)
+      // By day the most is dark, in the evening it is bright.
+      expect(heat(1)[0]).toBeGreaterThan(most[0])
+    } finally {
+      wear('day')
+    }
+    expect(palette).toEqual(day)
+  })
   it('is defined in one place', () => {
     const folder = new URL('../examples/studio/', import.meta.url),
       found = []
@@ -1690,6 +1722,7 @@ describe('Atelier palette', () => {
           name =>
             ![
               'hatched',
+              'here',
               'under',
               'at',
               'ui',

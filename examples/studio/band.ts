@@ -36,7 +36,7 @@ export interface Reading {
 export function reading(fig: Figure, layer: string, run: Run): Reading {
   // The band of a figure or of a layer is only drawn for a year that has it.
   const { need, summer, energy } = run.curves as Required<Curves>
-  const plain: Key[] = [[css(blank), L('rien', 'nothing')]]
+  const plain: Key[] = [[css(blank()), L('rien', 'nothing')]]
   if (layer.startsWith('use.')) {
     const use = layer.slice(4) as Use,
       ramp = towards(('use-' + use) as Colour),
@@ -45,7 +45,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
         .filter(Boolean) as Series[]
     return {
       read: i => parts.reduce((acc, part) => acc + part[i], 0),
-      cell: (v, i, max) => (v > 0.5 ? ramp(0.15 + 0.85 * curve(v / max)) : blank),
+      cell: (v, i, max) => (v > 0.5 ? ramp(0.15 + 0.85 * curve(v / max)) : blank()),
       unit: 'Wh',
       digits: 0,
       per: 1000,
@@ -100,7 +100,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
       per: 1000,
       total: 'kWh',
       cell: (v, i, max) =>
-        need.heating[i] > 0 ? heat(0.12 + 0.75 * curve(v / max)) : v > 0 ? cold(0.12 + 0.75 * curve(v / max)) : blank,
+        need.heating[i] > 0 ? heat(0.12 + 0.75 * curve(v / max)) : v > 0 ? cold(0.12 + 0.75 * curve(v / max)) : blank(),
       key: max => [
         [gradient(t => heat(0.12 + 0.75 * t)), L('chauffage', 'heating')],
         [gradient(t => cold(0.12 + 0.75 * t)), L('froid', 'cooling')],
@@ -122,13 +122,13 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
       digits: 1,
       per: 1,
       total: '°C·h',
-      cell: (v, i, max) => (v > 0 ? heat(0.25 + (0.7 * v) / max) : summer.counted[i] ? blank : uncounted),
+      cell: (v, i, max) => (v > 0 ? heat(0.25 + (0.7 * v) / max) : summer.counted[i] ? blank() : uncounted()),
       key: max => [
         [
           gradient(t => heat(0.25 + 0.7 * t)),
           L('heures trop chaudes, jusqu’à ', 'hours too hot, up to ') + n(max, 1) + ' °C ' + L('de trop', 'too much')
         ],
-        [css(uncounted), L('non comptées : logement vide, hors saison', 'not counted: empty dwelling, out of season')]
+        [css(uncounted()), L('non comptées : logement vide, hors saison', 'not counted: empty dwelling, out of season')]
       ],
       tip: i =>
         summer.excess[i] > 0
@@ -143,7 +143,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
     digits: 0,
     per: 1000,
     total: 'kWh',
-    cell: (v, i, max) => (v > 0.5 ? inkRamp(curve(v / max)) : blank),
+    cell: (v, i, max) => (v > 0.5 ? inkRamp(curve(v / max)) : blank()),
     key: max => [
       [
         gradient(inkRamp),
@@ -177,7 +177,7 @@ export function paint(canvas: HTMLCanvasElement, item: Reading, max: number, bef
       const colour = !before
         ? item.cell(value, i, max)
         : Math.abs(change) < 0.5 * 10 ** -item.digits
-          ? blank
+          ? blank()
           : (change < 0 ? lower : higher)(0.15 + 0.85 * curve(Math.abs(change) / gap))
       image.data.set([...colour.map(Math.round), 255], 4 * (clock * 365 + day))
     }

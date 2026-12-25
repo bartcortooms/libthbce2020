@@ -174,6 +174,7 @@ function drawStage() {
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.near = String(state.near)
   document.body.dataset.near = String(state.near)
+  document.body.dataset.fig = state.fig
   document.body.dataset.view = state.view
   root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)

@@ -10,7 +10,7 @@ import { heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { network, thermometer } from './moment.ts'
 import { head, outOfSeason, sentenceCase, typicalYear } from './picture-words.ts'
-import { twoColumns } from './screen.ts'
+import { twoColumns, within } from './screen.ts'
 import { legal, startOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, HeatRun, NeedRun, ShownRun } from './types.ts'
@@ -51,15 +51,15 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
   function day(lanes: Lane[]) {
     const linked: { point?: (row: number | undefined) => void } = {}
     // On a low screen both take less, so that the model stands above the year.
-    const low = !narrow && innerHeight < 820,
-      lower = low && innerHeight < 760
+    const room = narrow ? 1 : within(0, (innerHeight - 720) / 280, 1),
+      share = 0.46 + 0.54 * room
     const drawn = lanesChart({
       W: second,
       from: startOf(legal(hour)[0]),
       count: 24,
       hour,
       narrow: true,
-      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * (lower ? 0.46 : 0.62)) })) : lanes,
+      lanes: lanes.map(lane => ({ ...lane, height: Math.round(lane.height * share) })),
       off: state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ hour: at }),
       onPoint: row => linked.point?.(row)
@@ -67,7 +67,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     const model = heliodon({
       run,
       W: second,
-      H: Math.round(Math.min(lower ? 124 : low ? 140 : 280, second * 0.62)),
+      H: Math.round(Math.min(124 + 156 * room ** 2, second * 0.62)),
       hour,
       warm: state.fig === 'dh',
       rows: dayRows(hour),
