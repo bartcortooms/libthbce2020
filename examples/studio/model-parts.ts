@@ -1,5 +1,6 @@
 // The scale model as flat pieces of card in metres: x runs east, y north and z up, before the house is turned on its plot.
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
+import { blocksOf } from './shades.ts'
 import {
   BANK,
   EAVES,
@@ -233,8 +234,11 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
         points: [at(lerp(a, b, from / length), base + z), at(lerp(a, b, to / length), base + z)]
       })
   }
-  for (const bay of own)
+  for (const bay of own) {
     putWindow(bench, bay, openingOf(bay, a, b, length, base), out, Boolean(shutters), guess?.windows?.has(bay.index))
+    for (const { outline, low, high } of blocksOf(bay, a, b, out))
+      bench.slab('window:' + bay.index, 'trim', outline, base + low, base + high)
+  }
 }
 type Stretch = readonly [from: number, to: number]
 /** The stretches of a wall that stand outdoors, and those that a joined house covers. */

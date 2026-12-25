@@ -733,7 +733,7 @@ select, .rsee input { padding: 6px 8px; }
 .planOpening .gap { fill: var(--paper); } .planOpening:hover .gap { fill: var(--tint); } .planOpening .jamb { stroke: var(--ink); stroke-width: 1.2; fill: none; } .planOpening .pane { stroke: var(--cooling); stroke-width: 2.2; fill: none; } .planOpening.door .pane { stroke: var(--soft); stroke-width: 1.2; }
 .planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; }
 .planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
-.planSoil { fill: var(--card-soil); pointer-events: none; }
+.planSoil { fill: var(--card-soil); pointer-events: none; } .planShade { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
 .planOther { fill: none; stroke: var(--mark); stroke-width: 1; pointer-events: none; }
 .planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
 .planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }

@@ -698,3 +698,54 @@ describe('Soil against a wall', () => {
     expect(objection({ ...own, plan: plan.replace('b2-200', 'b2-260') })).toMatch(/plafond/)
   })
 })
+
+describe('What stands out above a window and beside it', () => {
+  const window = shades => `e1000k.n800k.w1000k.s800k_gw0-300-140-125-90${shades}`,
+    own = shades => ({ place: '49', plan: window(shades) }),
+    houseOf = shades => declare(describedInputs(own(shades))),
+    typeOf = ({ shape, envelope }) => envelope.windowTypes[shape.levels[0].openings[0].typeId]
+  it('is kept in the text of the plan', () => {
+    for (const shades of ['', 'o80-30', 'l50-10', 'o80-0l50-10r120-25'])
+      expect(planText(readPlan(window(shades)))).toBe(window(shades))
+    expect(readPlan(window('o80-30r50-10')).openings[0].shades).toEqual({
+      over: { out: 0.8, gap: 0.3 },
+      right: { out: 0.5, gap: 0.1 }
+    })
+    // Twice the same, without depth, too deep, and on a door.
+    for (const shades of ['o80-30o80-30', 'o0-30', 'o501-30']) expect(() => readPlan(window(shades))).toThrow(RangeError)
+    expect(() => readPlan(window('o80-30').replace('gw0', 'gd0'))).toThrow(RangeError)
+  })
+  it('reaches the calculation, with the values of the product that the method wants there', () => {
+    const bare = houseOf(''),
+      above = houseOf('o80-30'),
+      beside = houseOf('l50-10')
+    expect(above.shape.levels[0].openings[0]).toMatchObject({ overhang: { depthM: 0.8, aboveM: 0.3 } })
+    expect(beside.shape.levels[0].openings[0]).toMatchObject({ fins: { left: { depthM: 0.5, besideM: 0.1 } } })
+    const sun = house => Object.values(typeOf(house).assembledSolarFactors.c).reduce((sum, value) => sum + value, 0)
+    // Under an overhang Fbati = Friv = 1 (Annexe IV §3.3.2.3.2): Sw is that of the product, 0.54.
+    expect(sun(above)).toBeCloseTo(0.54, 9)
+    expect(typeOf(above).underOverhang).toEqual({ tlw: 0.67, glazingToExteriorPlaneM: 0.2 })
+    // Beside a fin only the reveal is left out. Facing south in a heated house Friv is 1 for the straight share of 0.55, and
+    // 0.95 for the rest (Tables 28 and 39).
+    expect(sun(beside)).toBeCloseTo(0.54 * (0.55 + 0.45 * 0.95), 9)
+    expect(typeOf(beside)).toMatchObject({ besideCorner: { tlw: 0.67 } })
+    expect(sun(bare)).toBeLessThan(sun(beside))
+    for (const house of [above, beside]) expect(() => compileShape(house, teachingClimate(siteOf(house)))).not.toThrow()
+  })
+  it('gives no fin where the other wing of the house stands', () => {
+    // The wall from the hollow corner on, seen from outside, has the other wing on its left.
+    const plan = shades => `e1000k.n400k.w500k.n400k.w500k.s800k_gw3-100-140-125-90${shades}`,
+      why = shades => objection({ place: '49', plan: plan(shades) })
+    expect([why(''), why('r50-10'), why('o80-30')]).toEqual([undefined, undefined, undefined])
+    expect(why('l50-10')).toMatch(/aile/)
+  })
+  it('takes sun from the house, in winter and in summer', { timeout: 60000 }, async () => {
+    const [bare, shaded] = await Promise.all(
+      ['', 'o150-20'].map(shades => {
+        const house = houseOf(shades)
+        return simulate(compileShape(house, teachingClimate(siteOf(house))))
+      })
+    )
+    expect(shaded.bbio.value).toBeGreaterThan(bare.bbio.value)
+  })
+})

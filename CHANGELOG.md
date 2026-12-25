@@ -23,6 +23,7 @@ Added:
 - `HouseShape.lowerRoof` can be left out when the upper floor covers the whole ground floor.
 - `exportRsee` writes a wall in the ground and a floor over an unheated space.
 - **Atelier:** a wall of the upper floor can be pulled out over the garage, and a wall of the ground floor can have soil against it. The plan and the scale model show both.
+- **Atelier:** a window of the plan can get an overhang above it and a fin on each side. The picture shows them, also for a house opened from a declaration.
 
 Changed:
 
