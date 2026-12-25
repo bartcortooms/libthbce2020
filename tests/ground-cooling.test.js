@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  compile, compileDeclaration, declaration, exampleFloorCooling, exampleGroundCooling, exampleGroundSource, exampleHouse, HouseInputError, simulate, siteOf, teachingClimate
+  compile, compileDeclaration, compileShape, declaration, exampleFloorCooling, exampleGroundCooling, exampleGroundSource, exampleHouse, HouseInputError, simulate, siteOf, teachingClimate
 } from 'libthbce2020'
 
 const total = (rows, value) => rows.reduce((sum, row) => sum + value(row), 0)
@@ -105,7 +105,7 @@ describe('a heated floor cooled with the ground', () => {
     expect(await refusal(hp => { hp.groundCooling.supplyWaterC = 14 })).toContain('system.heatPump.groundCooling.supplyWaterC')
     expect(await refusal(hp => { hp.groundSource.kind = 'REFRIGERANT_PIPES_IN_GROUND' })).toContain('system.heatPump.ground')
 
-    // A cooler or a ceiling fan beside it.
+    // A cooler beside it.
     const beside = (service, component, use) => {
       const copy = JSON.parse(JSON.stringify(full))
       copy.installation.components.push(component)
@@ -116,16 +116,6 @@ describe('a heated floor cooled with the ground', () => {
     const withCooler = declaration(compile({ ...exampleFloorCooling(), id: house.id }, climate))
     expect(await beside('COOLING', withCooler.installation.components.find(({ id }) => id === 'cooler'), { cooling: 'INDEPENDENT_COOLING_ONLY' }))
       .toMatch(/alone in a house without air conditioning/)
-    const fan = {
-      count: 1, mounting: 'CEILING_FIXED', period: 'DAY', control: 'MANUAL', maxFlow: 12000, maxPower: 40,
-      flowStatus: 'CERTIFIED', powerStatus: 'CERTIFIED', source: 'invented', basis: 'REFERENCE_EQUIPMENT',
-      servedRoom: { kind: 'ENCLOSED_LIVING_ROOM', activity: 'DAY', id: 'living', area: 40, ceilingHeight: 2.5, source: 'invented' }
-    }
-    const fanHouse = { ...exampleHouse('electric'), id: house.id }
-    Object.assign(fanHouse, { ceilingFan: fan }).scenario.actualEquipment.ceilingFans = 'CEILING_FAN'
-    const { components } = declaration(compile(fanHouse, climate)).installation
-    expect(await beside('CEILING_FANS', components.find(({ kind }) => kind === 'CEILING_FAN'), { ceilingFans: 'CEILING_FAN' }))
-      .toMatch(/whether ceiling fans change the set temperature/)
   }, 60000)
 
   it('refuses what the method does not calculate, at the address of the field', () => {
@@ -161,5 +151,53 @@ describe('a heated floor cooled with the ground', () => {
     i.hp.ecs.performance = { kind: 'DECLARED_COP', declaredCopPivot: 3, absorbedPowerPivotW: 1500 } })).toMatch(/Pipes with refrigerant cannot/)
     const onAir = exampleFloorCooling()
     expect(refusal(i => { i.hp.groundCooling = groundCooling }, onAir)).toContain('groundCooling')
+  })
+
+  it('refuses ceiling fans in every kind of declaration when it is compiled, and says where', () => {
+    const fan = {
+      count: 1, mounting: 'CEILING_FIXED', period: 'DAY', control: 'MANUAL', maxFlow: 12000, maxPower: 40,
+      flowStatus: 'CERTIFIED', powerStatus: 'CERTIFIED', source: 'invented', basis: 'REFERENCE_EQUIPMENT',
+      servedRoom: { kind: 'ENCLOSED_LIVING_ROOM', activity: 'DAY', id: 'living', area: 40, ceilingHeight: 2.5, source: 'invented' }
+    }
+    const { servedRoom, ...product } = fan
+    const several = { kind: 'SEPARATE_DAY_NIGHT_ROOMS', ensembleId: 'fans', ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source: 'invented' },
+      day: { ...fan, fanTypeId: 'living' },
+      night: { ...product, fanTypeId: 'bedroom', period: 'NIGHT', servedRooms: [{ ...servedRoom, kind: 'ENCLOSED_BEDROOM', activity: 'NIGHT', id: 'bedroom', area: 11 }] } }
+    const issue = run => {
+      try { run() } catch (error) {
+        expect(error).toBeInstanceOf(HouseInputError)
+        return error.issues.find(({ message }) => /whether ceiling fans change the set temperature.*AMB-140/.test(message))?.path
+      }
+      throw new Error('not refused')
+    }
+    const withFan = (house, fans = { ceilingFan: fan }) => {
+      const copy = { ...JSON.parse(JSON.stringify(house)), ...fans }
+      copy.scenario.actualEquipment.ceilingFans = 'CEILING_FAN'
+      return copy
+    }
+    const house = exampleGroundCooling(), climate = teachingClimate(siteOf(house)), path = 'installation.hp.groundCooling'
+    expect(issue(() => compile(withFan(house), climate))).toBe(path)
+    expect(issue(() => compile(withFan(house, { ceilingFanEnsemble: several }), climate))).toBe(path)
+    // The same fan is accepted beside the same floor when the ground does not cool it.
+    expect(compile(withFan(without()), climate).preflight.dh.status).toBe('ready')
+
+    const { geometry, envelope: { wall, roof, slab, windowTypes }, ...rest } = house, source = 'test'
+    const junction = { psiValue: 0.1, sfC: 0.002, sfE: 0.002, source }
+    const described = { ...rest,
+      shape: { outline: [[0, 0], [10.7, 0], [10.7, 8.3], [0, 8.3]].map(([xM, yM]) => ({ xM, yM })), rotationClockwiseDegrees: 0, wallThicknessM: 0.35,
+        sides: ['south', 'east', 'north', 'west'].map(id => ({ id, beyond: 'OUTSIDE' })), roof: { kind: 'FLAT' }, source,
+        levels: [{ heightM: geometry.ceilingHeightM ?? 2.5, habitableM2: 70, mainRooms: 4, openings: ['south', 'west', 'north'].map((sideId, i) =>
+          ({ id: 'window-' + i, sideId, typeId: 'clear', startM: 1, sillM: 0.5, widthM: 3, heightM: 1.5 })) }] },
+      envelope: { wall, roof, slab, windowTypes, ceiling: { uValue: 0.11, source }, attic: { aiuInsulation: 'INSULATED', aueInsulation: 'NON_INSULATED', uvUe: 3, source },
+        junctions: Object.fromEntries(['wallRoof', 'wallFloor', 'outsideCorner', 'insideCorner', 'intermediateFloor', 'ridge'].map(name => [name, junction])) } }
+    expect(compileShape(described, climate).preflight.dh.status).toBe('ready')
+    expect(issue(() => compileShape(withFan(described), climate))).toBe(path)
+
+    const full = declaration(compile(house, climate))
+    const { components } = declaration(compile({ ...withFan(exampleHouse('electric')), id: house.id }, climate)).installation
+    full.installation.components.push(components.find(({ kind }) => kind === 'CEILING_FAN'))
+    full.installation.services.CEILING_FANS = full.installation.components.at(-1).id
+    full.actualEquipment.ceilingFans = 'CEILING_FAN'
+    expect(issue(() => compileDeclaration(full, climate))).toMatch(/^installation\.components\[\d+\]\.system\.heatPump\.groundCooling$/)
   })
 })
