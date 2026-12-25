@@ -494,8 +494,9 @@ export function adopt(made: Omit<House, 'id'>) {
     known = openHouses().find(item => item.id === id)
   if (id) house.start = markOf(house)
   // On a first visit nothing is calculated yet: a link to the example as it is starts its year like any other house.
-  if ((state.run || state.busy) && known && markOf(known) === markOf(house) && known.content === house.content)
-    return show(id)
+  // A change whose year is not there yet is in no mark, so with one on screen the house is another one.
+  const settled = (state.run || base) && state.trial?.stage !== 'run'
+  if (settled && known && markOf(known) === markOf(house) && known.content === house.content) return show(id)
   const kept = replacedHouses(),
     left = settleIn(house)
   // The note speaks of what was just replaced. What was replaced before stays within reach in the settings.
