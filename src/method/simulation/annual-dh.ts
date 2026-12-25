@@ -1505,7 +1505,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const directHour = directTank ? directAssembly!.evaluate({ endHour: hour, previous: directPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour,
         temperature: forcing.coldWaterTemperature },
-      meanAirTemperature: heating.thermal.meanTemperatures.air }) : undefined;
+      meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature }) : undefined;
     const cetHour = cetTank ? cetAssembly!.evaluate({ endHour: hour, previous: cetPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
       meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature }) : undefined;

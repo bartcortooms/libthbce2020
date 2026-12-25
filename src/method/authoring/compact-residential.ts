@@ -59,6 +59,7 @@ import { SharedChargeExchangerInputError, resolveSharedChargeExchanger, indirect
 import { prepareResidentialSharedHpConnectedHour } from '../simulation/residential-shared-hp-connected-hour.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallationDeclaration } from '../simulation/heating-only-air-water-thd-floor-demand-hour.js';
 import type { ResidentialSharedHpStorageSystem } from '../simulation/residential-shared-hp-storage-hour.js';
+import { AIR_OF_UNHEATED_SPACE, tankPlaceIssue, tankPosition, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem } from '../simulation/dh-direct-joule-tank-hour.js';
 import { prepareThermodynamicWaterHeaterHour, type ThermodynamicWaterHeaterSystem, type ThermodynamicWaterHeaterCondenserCorrection } from '../simulation/thermodynamic-water-heater-tank-hour.js';
 import type { StandingLossDeclaration, ThermodynamicWaterHeaterStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -100,6 +101,7 @@ type TankOwnerKeys = 'assemblyId' | 'tankId' | 'groupId' | 'generationId' | 'gen
 type TankTechnical = RemoveOwner<Extract<IndirectHpStorageSystem, { productionType: 0 }>, TankOwnerKeys> |
   (RemoveOwner<Extract<IndirectHpStorageSystem, { productionType: 1 }>, TankOwnerKeys | 'backup'> & { backup: CompactSharedTankBackup });
 type SecondaryTechnical = Omit<DhStorageSecondaryDistributionDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
+type TankSecondaryTechnical = Omit<TankSecondaryDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
 type EcsEmitterTechnical = Omit<DhMiEcsDemandEmitter, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId' | 'groupArea' | 'usage'>;
 type HydraulicTechnical = Omit<UnderfloorHydraulicCircuitDeclaration, 'groupId' | 'groupCircuitId' | 'intergroupId' | 'generationId'>;
 type FloorEmitterTechnical = Pick<DhSingleUnderfloorEmitterInput, 'floorInertia' | 'ceilingBand' | 'temporalControl'> &
@@ -452,7 +454,7 @@ export type CompactDirectJouleHotWater =
       distribution: Omit<DhDomesticHotWaterDeclaration, 'kind' | 'groupId'>;
       tank?: never; secondary?: never; controller?: never }
   | { kind: 'STORAGE'; generator: CompactDirectJouleGeneratorTechnical;
-      secondary: SecondaryTechnical;
+      secondary: TankSecondaryTechnical;
       tank: CompactJouleTankDeclaration;
       controller: DhDirectJouleTankSystem['controller'];
       location: DhDirectJouleTankSystem['location']; backup: DhDirectJouleTankSystem['backup'];
@@ -480,7 +482,7 @@ export interface CompactThermodynamicWaterHeaterGenerator {
 /**
  * IdCET includes the tank UA_s in its triplet (« De fait, la valeur de UA_S est
  * certifiée », A:47106–47110). Declare the CERTIFIED or JUSTIFIED loss coefficient.
- * The domestic hot-water tank has an integrated condenser and sits in the heated volume.
+ * The domestic hot-water tank has an integrated condenser. It stands where the water heater stands.
  */
 export interface CompactThermodynamicWaterHeaterTank {
   volume: ThermodynamicWaterHeaterStorageSystem['volume'];
@@ -498,8 +500,8 @@ export interface CompactThermodynamicWaterHeaterTank {
 export interface CompactMeasuredThermodynamicWaterHeater {
   kind: 'HEAT_PUMP_STORAGE';
   /** Select NONE when no element is installed. Otherwise declare the complete type 1 backup. */
-  location: 'HEATED_VOLUME'; backup: 'NONE' | CompactSharedTankBackup;
-  secondary: SecondaryTechnical;
+  location: TankPlace; backup: 'NONE' | CompactSharedTankBackup;
+  secondary: TankSecondaryTechnical;
   generator: CompactThermodynamicWaterHeaterGenerator;
   tank: CompactThermodynamicWaterHeaterTank;
   /** z_base of the thermostat and the base programming; the IdCET test run's values are hints only. */
@@ -1519,8 +1521,8 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
       'installation.domesticHotWater.secondary.identicalNetworks', ONE_NETWORK_MESSAGE);
     need(isRecord(hotWater.controller), 'installation.domesticHotWater.controller',
       'Declare the tank thermostat sensor zone, programming and hysteresis status.');
-    need(hotWater.location === 'HEATED_VOLUME' && hotWater.backup === 'NONE', 'installation.domesticHotWater.location',
-      'The selected separate tank is inside the heated volume without backup.');
+    needTankPlace(hotWater, need);
+    need(hotWater.backup === 'NONE', 'installation.domesticHotWater.backup', 'The selected separate tank has no backup.');
     need(hotWater.distribution === undefined, 'installation.domesticHotWater.distribution',
       'Stored hot water cannot also declare an instantaneous distribution.');
   }
@@ -1529,6 +1531,11 @@ function validateSeparateHotWaterAndControls(input: CompactDirectJouleInput | Co
 }
 
 const CET_PATH = 'installation.domesticHotWater';
+/** AMB-115 and AMB-116: the place of the tank, and the pipe outside the heated volume that goes with it. */
+function needTankPlace({ location, secondary }: { location: unknown; secondary: unknown }, need: NeedWithExpertReason): void {
+  const issue = tankPlaceIssue(location, isRecord(secondary) ? secondary.outsidePipe : undefined);
+  if (issue !== undefined && (isRecord(secondary) || issue.field.startsWith('location'))) need(false, `${CET_PATH}.${issue.field}`, issue.message);
+}
 /**
  * 🔧 The direct storage calculation supports one secondary network per dwelling
  * for Joule and thermodynamic water heaters. Report other counts at the input path.
@@ -1618,8 +1625,7 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
     }
   };
   closed(hotWater as unknown as Record<string, unknown>, '');
-  need(hotWater.location === 'HEATED_VOLUME', `${CET_PATH}.location`,
-    'Attest the thermodynamic water heater inside the heated volume; other locations are outside this admission.');
+  needTankPlace(hotWater, need);
   // REQ-095 / AMB-066: the identified CET base is unchanged; an installed element uses REQ-094's native contract.
   const backup: unknown = hotWater.backup;
   need(backup === 'NONE' || isRecord(backup), `${CET_PATH}.backup`,
@@ -1660,7 +1666,7 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
     need(secondary.identicalNetworks === 1, `${CET_PATH}.secondary.identicalNetworks`, ONE_NETWORK_MESSAGE);
     need(Number.isFinite(secondary.distributionTemperature), `${CET_PATH}.secondary.distributionTemperature`,
       'Declare the secondary distribution temperature; it has no conventional value on this route.');
-    for (const field of ['outsidePipe', 'primaryNetwork', 'greywaterRecovery'] as const)
+    for (const field of ['primaryNetwork', 'greywaterRecovery'] as const)
       need(secondary[field] === 'NONE', `${CET_PATH}.secondary.${field}`, 'Only NONE is admitted on this route.');
     need(secondary.drawSchedule === 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND', `${CET_PATH}.secondary.drawSchedule`,
       'Select the residential conventional draw schedule.');
@@ -1671,7 +1677,7 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
   if (isRecord(generator)) {
     closed(generator, 'generator');
     need(generator.upstreamSource === 'EXTERIOR_AIR', `${CET_PATH}.generator.upstreamSource`,
-      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1406); ambient-air, extract-air and ground or water sources are outside this admission.');
+      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1406); ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
     need(generator.ducting === 'NON_DUCTED', `${CET_PATH}.generator.ducting`,
       'Attest a non-ducted unit (Eq1443); ducted upstream auxiliaries are not modelled.');
     const performance = generator.performance;
@@ -2111,7 +2117,7 @@ function authorCompactCet(hotWater: CompactThermodynamicWaterHeater, buildingId:
         productionType: 0, storageService: 'ECS_ONLY', backup: hotWater.backup, connection: 'INTEGRATED_CONDENSER',
         volume: hotWater.tank.volume, maximumTemperature: hotWater.tank.maximumTemperature,
         condenser: { relativeHeight: hotWater.tank.condenser.relativeHeight },
-        controller, position: { kind: hotWater.location }, ...loss },
+        controller, position: tankPosition(hotWater.location), ...loss },
       generator: cetGenerator, location: hotWater.location, backup: hotWater.backup,
       condenserCorrection };
   } else {
@@ -2125,7 +2131,7 @@ function authorCompactCet(hotWater: CompactThermodynamicWaterHeater, buildingId:
         productionType: 1, storageService: 'ECS_ONLY', backup, connection: 'INTEGRATED_CONDENSER',
         volume: hotWater.tank.volume, maximumTemperature: hotWater.tank.maximumTemperature,
         condenser: { relativeHeight: hotWater.tank.condenser.relativeHeight },
-        controller, position: { kind: hotWater.location }, ...loss },
+        controller, position: tankPosition(hotWater.location), ...loss },
       generator: cetGenerator, location: hotWater.location, backup,
       condenserCorrection };
   }

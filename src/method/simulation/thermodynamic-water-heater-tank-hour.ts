@@ -1,13 +1,15 @@
 /**
- * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062: one owned, indoor, exterior-air
- * thermodynamic water heater (CET), explicit type0 or type1 tank, in Th-C or Th-D.
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062: one owned, exterior-air
+ * thermodynamic water heater (CET), explicit type0 or type1 tank, in Th-C or Th-D,
+ * in the heated volume or outside it (AMB-115).
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
  * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
  */
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
-  resolveEcsHeatedPipeLength, type EcsHeatedLengthContext, type DhStorageSecondaryDistributionDeclaration } from '../core/thermal-model/dh-domestic-hot-water.js';
+  resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
+import { isAtPlace, prepareTankPlace, tankAmbientConvention, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
 import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
@@ -28,9 +30,9 @@ interface ThermodynamicWaterHeaterSystemBase {
   readonly kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER';
   readonly assemblyId: string;
   readonly emitter: DhMiEcsDemandEmitter;
-  readonly secondary: DhStorageSecondaryDistributionDeclaration;
+  readonly secondary: TankSecondaryDeclaration;
   readonly generator: ThermodynamicWaterHeaterGenerator;
-  readonly location: 'HEATED_VOLUME';
+  readonly location: TankPlace;
   readonly condenserCorrection: ThermodynamicWaterHeaterCondenserCorrection;
 }
 
@@ -125,9 +127,6 @@ export function prepareThermodynamicWaterHeaterHour(
   if (!system || system.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
     throw new Error('Thermodynamic water heater requires one explicit separate exterior-air CET assembly.');
   }
-  if (system.location !== 'HEATED_VOLUME') {
-    throw new Error('Thermodynamic water heater is admitted only inside the heated volume.');
-  }
   if (system.tank?.productionType === 0) {
     if (system.backup !== 'NONE' || system.tank.backup !== 'NONE')
       throw new Error('REQ-095 / AMB-066: type0 CET must attest backup NONE on both assembly and tank.');
@@ -148,7 +147,9 @@ export function prepareThermodynamicWaterHeaterHour(
   const generator = prepareThermodynamicWaterHeaterGenerator(system.generator);
   const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
   const emitter = prepareDhMiEcsDemand(system.emitter);
-  const lengthResolution = resolveEcsHeatedPipeLength(system.secondary, context, system.emitter);
+  const place = prepareTankPlace(system.location, system.secondary, compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
+  if (!isAtPlace(tank.position, system.location)) throw new Error('Thermodynamic water heater location and tank position must name the same place.');
+  const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
   if (tank.assemblyId !== system.assemblyId || tank.generatorId !== generator.generatorId ||
       tank.generationId !== generator.generationId || tank.groupId !== generator.groupId ||
@@ -166,13 +167,12 @@ export function prepareThermodynamicWaterHeaterHour(
     throw new Error('Thermodynamic water heater product maximum cannot be below the prescribed 50°C initial water.');
   }
   const condenser = resolveThermodynamicWaterHeaterCondenser(system);
-  const ambient = celsiusToKelvin(celsius(compareAmbient ? TH_D_CET_HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C));
   const setpoint = celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_SETPOINT_C));
   const owner = Object.freeze({ assemblyId: tank.assemblyId, tankId: tank.tankId, groupId: tank.groupId,
     generationId: tank.generationId, generatorId: tank.generatorId });
 
   /** AMB-062 named start tuple, as for the direct-Joule tank. */
-  const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(ambient);
+  const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(place.startAmbient);
 
   const evaluate = (input: ThermodynamicWaterHeaterHourInput) => {
     if (!input || input.coldWaterBasis !== 'SITE_CORRECTED' || input.coldWater?.endHour !== input.endHour) {
@@ -185,10 +185,11 @@ export function prepareThermodynamicWaterHeaterHour(
     if (typeof previous?.previousDrawOccurred !== 'boolean') {
       throw new Error('Thermodynamic water heater requires the previous draw occurrence in its checkpoint.');
     }
-    const secondaryHour = calculateDhStorageSecondaryDistributionHour(secondary, {
+    const ambient = place.ambient(input.outdoorAirC);
+    const secondaryHour = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
       hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
       drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
-    });
+    }), input.meanAirTemperature, input.outdoorAirC);
     const freshDraw = finite(demand.energyDemand + secondaryHour.pipeLoss, 'fresh draw including secondary');
     const plan = tank.planHour({ ...owner, endHour: input.endHour, previous, ambient,
       enteringWater: celsiusToKelvin(celsius(input.coldWater.temperature)),
@@ -228,8 +229,8 @@ export function prepareThermodynamicWaterHeaterHour(
     preparedSecondary: secondary,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
-    ambientConvention: compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C' as const
-      : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C' as const,
+    ambientConvention: tankAmbientConvention(system.location, compareAmbient ? 'OWN_HYPOTHESIS:TH_D_ECS_ONLY_INDOOR_20C'
+      : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
     controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
     condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'

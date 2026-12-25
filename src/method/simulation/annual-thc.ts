@@ -39,6 +39,7 @@ import { prepareResidentialThCSequence, captureHydronicPhotovoltaic, heatingOnly
   type ResidentialThCState, type ResidentialThermodynamicWaterHeaterThCConfiguration,
   type ResidentialAirToAirHeatingThCConfiguration, type ResidentialCooledAirToAirThCConfiguration,
   assessResidentialCooledThC, ThCCooledGroupDeclarationError, validThCAssessedVentilationYear } from './residential-thc-hour.js';
+import { tankAmbientConvention } from '../core/thermal-model/tank-place.js';
 import { resolveThermodynamicWaterHeaterCondenser } from './thermodynamic-water-heater-tank-hour.js';
 import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint, type prepareResidentialSharedThCSequence,
   type ResidentialSharedThCState } from './residential-thc-shared-hour.js';
@@ -1638,14 +1639,14 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
     ...(input.directJouleTank === undefined ? {} : { executedDirectJouleTank: {
       installation: globalThis.structuredClone(input.directJouleTank),
       ...(sequence.standingLossProvenance === undefined ? {} : { standingLossProvenance: sequence.standingLossProvenance }),
-      ambientConvention: 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const,
+      ambientConvention: tankAmbientConvention(input.directJouleTank.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
       controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
       reportEventCount: previous.directJouleTank!.reportEventCount,
       reportAlert: previous.directJouleTank!.reportEventCount > 24 } }),
     ...(input.thermodynamicWaterHeater === undefined ? {} : { executedThermodynamicWaterHeater: {
       installation: globalThis.structuredClone(input.thermodynamicWaterHeater),
       condenser: resolveThermodynamicWaterHeaterCondenser(input.thermodynamicWaterHeater),
-      ambientConvention: 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const,
+      ambientConvention: tankAmbientConvention(input.thermodynamicWaterHeater.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
       controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
       idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
       storageStandingLoss: resolveIndirectHpStandingLoss(input.thermodynamicWaterHeater.tank, CET_STORAGE_LABEL),

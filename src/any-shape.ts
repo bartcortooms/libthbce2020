@@ -13,6 +13,7 @@ import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
+import { placeTank, type ShapedInstallation } from './shape-tank.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
@@ -194,8 +195,9 @@ export interface ShapeEnvelope {
   }
 }
 
-type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits'> & {
+type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits' | 'installation'> & {
   shape: HouseShape
+  installation: ShapedInstallation<T['installation']>
   envelope: ShapeEnvelope
   /** The ceiling height and the low attic floor come from the shape. */
   limits?: { maxima: Omit<NonNullable<T['limits']>['maxima'], 'ceilingHeight' | 'finishedAtticFloorAreaBelow1p8'> }
@@ -992,16 +994,22 @@ function placeBehind(target: StudyDeclaration, { wall }: ShapeEnvelope, faces: r
 }
 
 /**
- * AMB-094. The wall behind the garage: its coefficient b comes from Annexe IV §1.5.2, by the area of that wall and the outer
- * area of the garage. A wall is insulated up to 0.5 W/(m²·K) (§4.1.3).
+ * AMB-094. The coefficient b of the garage comes from Annexe IV §1.5.2, by the area of the wall behind it and the outer area of
+ * the garage. A wall is insulated up to 0.5 W/(m²·K) (§4.1.3).
  */
-function placeGarage(target: StudyDeclaration, { shape, envelope }: ShapedHouse, { surfaces, behindGarage, faces }: Dimensions, route: Route | undefined) {
-  if (!shape.garage || !surfaces.garage) return
+function garageTable({ shape, envelope }: ShapedHouse, { surfaces }: Dimensions, buildingId: string) {
   const construction = envelope.garage ?? invalid('envelope.garage', 'This shape needs garage.'), spaceId = 'unheated-garage'
   requireKeys(construction, ['aueInsulation', 'uvUe', 'source'], 'envelope.garage')
   const aiuInsulation = envelope.wall.uValue <= 0.5 ? 'INSULATED' : 'NON_INSULATED'
-  const table = tableOf({ ...construction, aiuInsulation }, surfaces.garage.wallM2, shape.garage.outerM2)
-  const walls = placeBehind(target, envelope, faces, behindGarage, spaceId, selectAtticBFactor({ ...table, buildingId: target.building.id, atticId: spaceId }).value)
+  const table = tableOf({ ...construction, aiuInsulation }, surfaces.garage!.wallM2, shape.garage!.outerM2)
+  return { construction, spaceId, table, b: selectAtticBFactor({ ...table, buildingId, atticId: spaceId }).value }
+}
+
+/** AMB-094. The wall behind the garage. */
+function placeGarage(target: StudyDeclaration, house: ShapedHouse, dimensions: Dimensions, route: Route | undefined) {
+  if (!house.shape.garage || !dimensions.surfaces.garage) return
+  const { envelope } = house, { construction, spaceId, table, b } = garageTable(house, dimensions, target.building.id)
+  const walls = placeBehind(target, envelope, dimensions.faces, dimensions.behindGarage, spaceId, b)
   if (!route) return
   Object.assign(route, { nonSolarizedSpaces: [{ spaceId, kind: 'GARAGE', solarized: false, dhwHeatRejection: 0, method: 'DEFAULT_TABLE', table, walls }] })
   target.assumptions.push(...['aiuInsulation', 'aueInsulation', 'ratioSource', 'uvSource'].map(field =>
@@ -1082,7 +1090,9 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if ('geometry' in house || 'house' in house) invalid('shape', 'Choose one description of the house: a shape, a geometry or a drawing.')
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
-  const target = declaration(compile(hostOf(house, dimensions), climate))
+  const host = hostOf(house, dimensions)
+  placeTank(host, house.shape.garage && (() => garageTable(house, dimensions, house.id)))
+  const target = declaration(compile(host, climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)
   placeWindows(target, house, dimensions, route)

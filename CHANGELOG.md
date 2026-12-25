@@ -14,6 +14,7 @@ Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-coolin
 
 Added:
 
+- **A separate hot water tank outside the heated rooms**, electric or with its own heat pump: `installation.domesticHotWater.location` takes `OUTDOORS` or an unheated space with its coefficient b, and `secondary.outsidePipe` the length of pipe there. A [described house](docs/any-shape.md#the-hot-water-tank-in-the-garage) can say `GARAGE`. The report names what is not counted. A tank in the heated volume keeps its results. (AMB-115 to AMB-117, [#190](https://github.com/bartcortooms/libthbce2020/issues/190))
 - `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
 
 Changed:

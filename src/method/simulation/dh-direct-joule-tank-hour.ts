@@ -1,21 +1,22 @@
-/** REQ-073 / AMB-062: one owned, ECS-only indoor direct-Joule tank assembly. */
+/** REQ-073 / AMB-062: one owned, ECS-only direct-Joule tank assembly, in the heated volume or outside it (AMB-115). */
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
-  resolveEcsHeatedPipeLength, type EcsHeatedLengthContext, type DhStorageSecondaryDistributionDeclaration } from '../core/thermal-model/dh-domestic-hot-water.js';
+  resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
+import { prepareTankPlace, tankAmbientConvention, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
 import { prepareDhDirectJouleStorage, type DhDirectJouleStorageSystem, type DhStorageCheckpoint,
   type DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
-import { type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
+import { type Celsius, type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
 
 export interface DhDirectJouleTankSystem {
   readonly kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK';
   readonly assemblyId: string;
   readonly emitter: DhMiEcsDemandEmitter;
-  readonly secondary: DhStorageSecondaryDistributionDeclaration;
+  readonly secondary: TankSecondaryDeclaration;
   readonly tank: DhDirectJouleStorageSystem;
   readonly generator: DirectJouleGenerator;
-  readonly location: 'HEATED_VOLUME';
+  readonly location: TankPlace;
   readonly backup: 'NONE';
   readonly controller: {
     readonly sensorZone: 1 | 2 | 3 | 4;
@@ -47,6 +48,8 @@ export interface DhDirectJouleTankHourInput {
   readonly coldWaterBasis: 'SITE_CORRECTED';
   readonly coldWater: DhEcsColdWaterHour;
   readonly meanAirTemperature: Kelvin;
+  /** Needed only for a tank outside the heated volume. */
+  readonly outdoorAirC?: Celsius;
 }
 
 /** ✅ Eq1949 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
@@ -88,20 +91,21 @@ function identity(value: string, name: string): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`Direct Joule tank requires ${name}.`);
   return value;
 }
-function recovery(tankLoss: number, secondary: DhRecoveredWaterHeat): DhRecoveredWaterHeat {
-  return Object.freeze({ convective: watts(finite(.3 * tankLoss + secondary.convective, 'convective recovery')),
-    radiative: watts(finite(.3 * tankLoss + secondary.radiative, 'radiative recovery')) });
+function recovery(tank: number, secondary: DhRecoveredWaterHeat): DhRecoveredWaterHeat {
+  return Object.freeze({ convective: watts(finite(tank + secondary.convective, 'convective recovery')),
+    radiative: watts(finite(tank + secondary.radiative, 'radiative recovery')) });
 }
 
 export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
   if (!system || system.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK' ||
-      system.location !== 'HEATED_VOLUME' || system.backup !== 'NONE') {
-    throw new Error('Direct Joule tank requires one separate indoor ECS-only base generator without backup.');
+      system.backup !== 'NONE') {
+    throw new Error('Direct Joule tank requires one separate ECS-only base generator without backup.');
   }
   const assemblyId = identity(system.assemblyId, 'assemblyId');
   const tank = prepareDhDirectJouleStorage(system.tank);
   const emitter = prepareDhMiEcsDemand(system.emitter);
-  const lengthResolution = resolveEcsHeatedPipeLength(system.secondary, context, system.emitter);
+  const place = prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C);
+  const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
   const generator = system.generator;
   if (!secondary || secondary.kind !== 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS' ||
@@ -134,7 +138,7 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
   }
   const hysteresisK = hyst.status === 'SOURCE_DEFAULT_2K' ? 2 : finite(hyst.kelvin, 'declared hysteresis');
   if (hysteresisK < 0 || hysteresisK > 20) throw new Error('Direct Joule tank hysteresis must be within Table284 0..20K.');
-  const ambient = celsiusToKelvin(celsius(DIRECT_JOULE_ECS_AMBIENT_C));
+  const recoveredShare = place.heatsRooms ? .3 : 0; // Eq. 1961: Idpos_gen.
   const setpoint = celsiusToKelvin(celsius(DIRECT_JOULE_ECS_SETPOINT_C));
   const initialWater = celsiusToKelvin(celsius(FIRST_WATER_C));
   // Eq1815 divides by this capacity: IEEE overflow/underflow of that quotient saturates monotonically and
@@ -147,11 +151,11 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
   const initialCheckpoint = (): DhDirectJouleTankCheckpoint => {
     const temperatures: DhStorageTemperatures = Object.freeze([initialWater, initialWater, initialWater, initialWater]);
     const startOperands = { effectiveLossCoefficientWPerK: tank.effectiveLossCoefficient,
-      initialWaterMinusAmbientK: initialWater - ambient };
-    const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - ambient),
+      initialWaterMinusAmbientK: initialWater - place.startAmbient };
+    const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - place.startAmbient),
       'AMB-062 first previous sensor loss (W)', { ...startOperands, zones: ZONES }, 'FINITE');
-    const firstRecovery = derived(.3 * tank.effectiveLossCoefficient * (initialWater - ambient),
-      'AMB-062 first tank recovery (W)', { ...startOperands, recoveredShare: .3 }, 'FINITE');
+    const firstRecovery = derived(recoveredShare * tank.effectiveLossCoefficient * (initialWater - place.startAmbient),
+      'AMB-062 first tank recovery (W)', { ...startOperands, recoveredShare }, 'FINITE');
     return Object.freeze({ ...owner, endHour: 0,
       tank: Object.freeze({ tankId: tank.tankId, groupId: tank.groupId, generationId: tank.generationId,
         endHour: 0, temperatures }),
@@ -183,10 +187,11 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
     const demand = emitter.evaluate({ groupId: tank.groupId, emitterId: emitter.emitterId,
       endHour: input.endHour, coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater });
     const drawOccurred = demand.energyDemand > 0;
-    const secondaryHour = calculateDhStorageSecondaryDistributionHour(secondary, {
+    const ambient = place.ambient(input.outdoorAirC);
+    const secondaryHour = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
       hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
       drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
-    });
+    }), input.meanAirTemperature, input.outdoorAirC);
     const freshDraw = finite(demand.energyDemand + secondaryHour.pipeLoss, 'fresh draw including secondary');
     const requestedDraw = nonnegative(finite(freshDraw + previous.unservedDrawCarry, 'draw request including carry'),
       'draw request including carry');
@@ -220,7 +225,7 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
     if (belowSetpointHours > 168) {
       throw new Error('Direct Joule tank stayed below its55°C setpoint for more than168 consecutive hours.');
     }
-    const tankRecovery = .3 * plan.standingLoss;
+    const tankRecovery = recoveredShare * plan.standingLoss;
     const checkpoint: DhDirectJouleTankCheckpoint = Object.freeze({ ...owner, endHour: input.endHour,
       tank: tankHour.checkpoint, olderSensorTemperature: priorSensor,
       previousSensorLoss: plan.standingLossByZone[sensor! - 1],
@@ -232,7 +237,7 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
       plan, controller: Object.freeze({ programmingEligible: fp, eq1814, eq1815, active, hysteresisK,
         status: hyst.status, chargeRequest: wattHours(chargeRequest) }),
       machine, tank: tankHour, checkpoint,
-      recoveredForNextHour: recovery(plan.standingLoss, secondaryHour.recoveredForNextHour),
+      recoveredForNextHour: recovery(tankRecovery, secondaryHour.recoveredForNextHour),
       reportAlert: reportEventCount > 24,
       service: Object.freeze({ drawFresh: wattHours(freshDraw), drawRequestedIncludingCarry: wattHours(requestedDraw),
         drawDelivered: plan.deliveredEnergy, drawCarry: plan.remainingDemand,
@@ -245,7 +250,7 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
     preparedSecondary: secondary,
     tankId: tank.tankId, emitterId: emitter.emitterId,
     secondaryNetworkId: secondary.networkId, initialCheckpoint, evaluate,
-    ambientConvention: mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C' as const,
+    ambientConvention: tankAmbientConvention(system.location, mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
     controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const });
 }
 

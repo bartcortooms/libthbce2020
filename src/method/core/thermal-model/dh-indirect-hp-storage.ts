@@ -144,7 +144,7 @@ type ThermodynamicWaterHeaterStorageBase = IndirectHpStorageOwner & {
   readonly maximumTemperature: Kelvin;
   readonly condenser: { readonly relativeHeight: number };
   readonly controller: IndirectHpStorageBase['controller'];
-  readonly position: { readonly kind: 'HEATED_VOLUME' };
+  readonly position: IndirectHpStorageBase['position'];
 };
 /** REQ-095 / AMB-066 T1: IdCET characterises the base; an integrated element is declared separately. */
 export type ThermodynamicWaterHeaterStorageSystem = (ThermodynamicWaterHeaterStorageBase |
@@ -381,7 +381,7 @@ export class CetTankFieldError extends Error {
   }
 }
 
-/** REQ-082 / REQ-095: closed indoor type0/type1 integrated-condenser CET tanks; no charge-coil UA. */
+/** REQ-082 / REQ-095: closed type0/type1 integrated-condenser CET tanks; no charge-coil UA. */
 export function prepareThermodynamicWaterHeaterStorage(system: ThermodynamicWaterHeaterStorageSystem) {
   if (!system || !((system.kind === 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK' && system.productionType === 0 && system.backup === 'NONE') ||
       (system.kind === 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE' && system.productionType === 1 && typeof system.backup === 'object')) ||
@@ -399,7 +399,8 @@ export function prepareThermodynamicWaterHeaterStorage(system: ThermodynamicWate
   for (const key of Object.keys(system)) if (!allowed.includes(key))
     throw new CetTankFieldError(key, 'is not declarable.');
   for (const [path, value, keys] of [
-    ['condenser', system.condenser, ['relativeHeight']], ['position', system.position, ['kind']],
+    ['condenser', system.condenser, ['relativeHeight']], ['position', system.position,
+      system.position?.kind === 'OUTSIDE_HEATED_VOLUME' ? ['kind', 'bufferThermalCoefficient'] : ['kind']],
     ['controller', system.controller, ['baseSensorZone', 'programming', 'hysteresis']],
     ['controller.hysteresis', system.controller?.hysteresis,
       system.controller?.hysteresis?.status === 'ENTERED' ? ['status', 'kelvin'] : ['status']],
@@ -410,9 +411,6 @@ export function prepareThermodynamicWaterHeaterStorage(system: ThermodynamicWate
       throw new CetTankFieldError(`${path}.${key}`, 'is not declarable.');
     for (const key of keys) if (!Object.hasOwn(value, key))
       throw new CetTankFieldError(`${path}.${key}`, 'is required.');
-  }
-  if (system.position?.kind !== 'HEATED_VOLUME') {
-    throw new Error('Thermodynamic water heater storage is admitted only inside the heated volume.');
   }
   if (typeof system.condenser?.relativeHeight !== 'number') {
     throw new Error('Thermodynamic water heater storage requires the declared condenser relative height (IdCET h_rel_ech_base).');

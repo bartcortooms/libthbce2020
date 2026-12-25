@@ -4,6 +4,7 @@ import { indicators, measures, type Indicator, type Report, type RawIndicators }
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
+import { outsideTankStatements } from './method/core/thermal-model/tank-place.js'
 import { residentialAssumptionsUsed } from './method/authoring/residential-evaluation-trace.js'
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
 import type { ResidentialAssumption, ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
@@ -42,6 +43,10 @@ function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], bui
   })]
 }
 
+/** AMB-115 and AMB-117. What is not counted for a hot water tank outside the heated rooms. */
+const withTankOutside = (installation: { components?: readonly object[] } | undefined): ResidentialAssumption[] =>
+  outsideTankStatements(installation?.components ?? []).map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
+
 /**
  * Run one annual study. Cep and Cep,nr reuse the exact same Th-D and Th-C years.
  * Mutable temperatures, service balances and recordings are local to this invocation.
@@ -66,7 +71,7 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
     const { scenario, actualEquipment, assumptions, assumptionWarnings, limits } = result
     // Detach small public summaries. Device checkpoints and the full weather
     // years stay internal and are never cloned or serialized into the report.
-    return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions: withRevealsUncounted(assumptions, request.building), assumptionWarnings, limits,
+    return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withTankOutside(request.installation)], assumptionWarnings, limits,
       ...measures(result) }), ...finish(result) }
   }
 

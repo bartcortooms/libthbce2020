@@ -45,6 +45,31 @@ Expect a residual close to zero apart from rounding. A negative standing loss me
 
 Compare sums against `finalEnergy.detail.monthly[i].tankCharge` and `finalEnergy.detail.annual.tankCharge`. The period fields drop the `Wh` suffix, with `unservedChargeWh` named `unservedChargeDiagnostic`. For an installed backup compare its injected heat with `integratedTankBackup.supplied` in the same period. Temperatures and controller states describe individual hours.
 
+## A tank outside the heated rooms
+
+A separate electric tank and a separate heat pump water heater can stand outside the heated volume. Say where in `location`, and give the length of the hot water pipe that runs outside the rooms, in metres:
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const outside = exampleHouse('electric')
+Object.assign(outside.installation.domesticHotWater, {
+  // Or 'OUTDOORS', or 'HEATED_VOLUME' as in the examples.
+  location: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.9, source: 'Garage, Annexe IV §1.5.2' }
+})
+outside.installation.domesticHotWater.secondary.outsidePipe = { length: 2 }
+const outsideReport = await simulate(compile(outside, teachingClimate(siteOf(outside))), { hours: [0] })
+console.log(outsideReport.hours.energy[0].storage.ambientC, outsideReport.hours.energy[0].outdoorC)
+```
+
+`bufferThermalCoefficient` is the coefficient b of the space: 0 is as warm as indoors, 1 as cold as outdoors. A house [described by its shape](any-shape.md#the-hot-water-tank-in-the-garage) can say `GARAGE` and gets b from its garage.
+
+- **The air around the tank** is b × outdoor + (1 − b) × 23 °C, every hour. (AMB-115)
+- **The heat it loses** does not reach the rooms, in Th-C or in Th-D. It does not warm the garage either, because the method has no such term.
+- **The pipe outside** has no default length, so `NONE` is refused for a tank outside. `{ length: 0 }` says that the tank stands against the heated rooms. The heat that this pipe loses is added to what the tank must give. (AMB-116)
+- **Cold air blown into the garage** by a heat pump that takes outdoor air is not calculated: b stays the same. A heat pump that takes its air from the garage is refused. (AMB-117)
+- **Air ducts** are not calculated. The heat pump must be declared `NON_DUCTED`, which leaves out the electricity of a fan that pulls air through a duct.
+
 ## Method and scope
 
 The arrêté du 4 août 2021, Annexe III, §9.9.3.1 and Table 282 give the zone volumes and water properties. §9.9.3.2.1 gives the 50 °C initial water and Eqs. 1771–1772 give the signed losses. §§9.9.3.2.2–6 describe withdrawal, mixing, the temperature limit (Eq. 1780), injection and final temperatures (Eq. 1791). §9.10.3.1.1 covers unmet draws and §9.10.3.2 covers control and charge requests.

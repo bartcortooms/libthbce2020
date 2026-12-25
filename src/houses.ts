@@ -153,7 +153,7 @@ function controls(): Pick<Electric['installation'], 'heatingProgramming' | 'ecsE
 type ElectricStorage = Extract<Electric['installation']['domesticHotWater'], { kind: 'STORAGE' }>
 type WithTank = { installation: { domesticHotWater: ElectricStorage } }
 
-function distribution(): ElectricStorage['secondary'] {
+function distribution(): ElectricStorage['secondary'] & { outsidePipe: 'NONE' } {
   return {
     kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', heatedPipeLength: 6, pipeInternalDiameter: 0.012,
     identicalNetworks: 1, distributionTemperature: 53, outsidePipe: 'NONE', primaryNetwork: 'NONE',

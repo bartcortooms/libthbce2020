@@ -1525,7 +1525,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         // Eq835 holds and Q_sys_lat = 0 (Eq829 adds nothing); emitters with local fans are refused upstream.
         dehumidification: 'NONE' });
       const directTankHour = tank?.evaluate({ endHour: hour, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
-        coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air });
+        coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
         meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
