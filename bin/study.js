@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import {
   exampleHouse, exampleSystems, exampleDrawing, exampleShell, siteOf, teachingClimate, loadClimate, compile,
   compileDeclaration, compileBioclimatic, declaration, bioclimaticDeclaration, simulate, indicators,
-  examplePitched, exampleVariableFlow, exampleShading, exampleLogs, exampleCombi, exampleGasWater, exampleAttic, exampleCollective, exampleFloorCet, exampleFloorPv, exampleFloorCooling, exampleBbioParts,
+  examplePitched, exampleVariableFlow, exampleShading, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleAttic, exampleCollective, exampleFloorCet, exampleFloorPv, exampleFloorCooling, exampleBbioParts,
   simulateBbioParts, studyDesigns, distancesToMaxima, withComfortProfile, withBbioProfile, comfortProfileOf, version
 } from 'libthbce2020'
 
@@ -14,8 +14,10 @@ const examples = {
   drawing: exampleDrawing,
   'variable-flow': exampleVariableFlow,
   logs: exampleLogs,
+  'air-unit': exampleAirUnit,
   combi: exampleCombi,
   'gas-water': exampleGasWater,
+  'solar-water': exampleSolarWater,
   shutters: exampleShading,
   pitched: examplePitched,
   attic: exampleAttic,
@@ -147,7 +149,7 @@ function csvHours(report) {
     pumpFields.map(name => 'hp' + name[0].toUpperCase() + name.slice(1)).join(',') +
     ',hpLimitSelector,hpMinimumOutdoorAirC,hpMaximumDepartureWaterC,' +
     'comfortProfile,legalHour,occupied,adaptiveComfortPeriod,rawComfortC,opaqueSolarW,opaqueColdSkyW,bridgeSolarW,bridgeColdSkyW,' +
-    'supplyKgPerS,extractKgPerS,openingFlowM3PerHour,dhWaterRecoveryConvectiveW,dhWaterRecoveryRadiativeW,dhHeatPumpTankAmbientC,dhHeatPumpTankStandingLossW')
+    'supplyKgPerS,extractKgPerS,openingFlowM3PerHour,dhWaterRecoveryConvectiveW,dhWaterRecoveryRadiativeW,dhHeatPumpTankAmbientC,dhHeatPumpTankStandingLossW,collectorSunlightWh,collectorPumpWh')
   const rows = new Map()
   for (const key of ['bbio', 'comfort', 'energy']) {
     for (const row of hours[key]) {
@@ -174,7 +176,8 @@ function csvHours(report) {
       d?.solar.opaqueSolarW, d?.solar.opaqueColdSkyW, d?.solar.bridgeSolarW, d?.solar.bridgeColdSkyW,
       d?.supplyKgPerS, d?.extractKgPerS, d?.openingFlowM3PerHour,
       d?.hotWaterRecovery.convectiveW, d?.hotWaterRecovery.radiativeW,
-      d?.heatPumpWaterHeater?.ambientC, d?.heatPumpWaterHeater?.standingLossW].join(','))
+      d?.heatPumpWaterHeater?.ambientC, d?.heatPumpWaterHeater?.standingLossW,
+      tank?.solar?.sunlightWh, tank?.solar?.pumpWh].join(','))
   }
 }
 

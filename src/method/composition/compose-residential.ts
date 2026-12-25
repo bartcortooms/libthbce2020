@@ -250,7 +250,9 @@ export function compileInstallationGraph(raw: unknown, group: GroupContext): Ins
   }
   const ventilationLabel = ventilation.definition.label.ventilation!;
   const heatingLabel = componentDefinition(peers.HEATING, 'installation.services.HEATING').label.heating;
-  const hotWaterLabel = componentDefinition(peers.DOMESTIC_HOT_WATER, 'installation.services.DOMESTIC_HOT_WATER').label.domesticHotWater;
+  const hotWater = peers.DOMESTIC_HOT_WATER;
+  const hotWaterLabel = hotWater.kind === 'DIRECT_JOULE_TANK_HOT_WATER' && hotWater.system.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? 'SOLAR_STORAGE'
+    : componentDefinition(hotWater, 'installation.services.DOMESTIC_HOT_WATER').label.domesticHotWater;
   requireComposition(heatingLabel !== undefined && hotWaterLabel !== undefined, 'UNSUPPORTED_COMPOSITION', ['installation.services'],
     'Each bound component declares the equipment label it executes.');
   // Annexe III §13.3.1 « Groupe_is_climatisé »: the group is cooled exactly when a component cools it, which then serves COOLING.

@@ -1,3 +1,4 @@
+import { declaredAirFloors } from './compact-air-unit-with-heaters.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import { captureOwnData } from '../core/own-data.js';
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialResult, type CompactAuthoringRefusalCode, type CompactOneStoreyGeometry, type CompactTwoStoreyGeometry, type CompactOccupiedGableGeometry, type CompactOneLevelOccupiedGableGeometry, type CompactOrdinaryRoofSlope } from './compact-residential.js';
@@ -359,15 +360,14 @@ export function authorResidentialHouse(input: ExpertResidentialHouseInput | Expe
     // REQ-084/085. Check the floor areas in the drawing. Compact validation checks
     // the unit limit, rooms, ceiling and exclusive assignment to one floor.
     if (input.house.kind === 'ORTHOGONAL_PARTIAL_UPPER_STOREY' && input.installation.kind === 'AIR_TO_AIR_HEAT_PUMP') {
-      const floors = input.installation.emitter.twoStoreyPlacement?.floors;
-      if (Array.isArray(floors)) for (const [index, floor] of floors.entries()) {
-        if (!floor || (floor.level !== 'GROUND' && floor.level !== 'UPPER')) continue; // Existing closed validator owns malformed/unknown levels.
+      for (const floor of declaredAirFloors(input.installation)) {
+        if (floor.level !== 'GROUND' && floor.level !== 'UPPER') continue; // Existing closed validator owns malformed/unknown levels.
         const actualId = input.house.levels[floor.level === 'GROUND' ? 0 : 1].drawing.id;
         const actual = physicalHouse.levelReferenceSurfaces?.find(level => level.levelId === actualId);
         if (!actual) throw new HouseGeometryError({ code: 'MISSING_FACT', inputPath: 'regulatorySurface.levels', componentId: actualId,
           message: 'Reprepared actual useful level declaration required before own-floor equipment pairing.' });
         if (nonDuctedAirServedAreaSumIssue([floor.areaM2], actual.shabM2) !== undefined)
-          throw new HouseGeometryError({ code: 'CONFLICTING_DECLARATION', inputPath: `installation.emitter.twoStoreyPlacement.floors[${index}].areaM2`,
+          throw new HouseGeometryError({ code: 'CONFLICTING_DECLARATION', inputPath: floor.inputPath,
             componentId: actualId, message: 'Named own-floor service must match this actual partial level useful area under the existing float-rounding-only policy.' });
       }
     }
