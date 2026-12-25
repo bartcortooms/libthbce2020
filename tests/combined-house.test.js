@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleGroundCooling, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -96,6 +96,18 @@ const twoExtractions = target => {
   ] }
 }
 
+/** Air that is only blown in, with the default ducts, and outlets in the outside walls. The start gets the density of that air. */
+const suppliedAir = target => {
+  const { basis, wetRoomInventory } = target.ventilation, source = 'Invented teaching value'
+  target.ventilation = { kind: 'FIXED_SUPPLY_FLOW', basis, wetRoomInventory, productReference: source, preheater: 'NONE',
+    supply: { baseFlowM3PerHour: 130, peakFlowM3PerHour: 150, overrun: 'UNCERTIFIED', leakageClass: 'A', outsideDuctResistanceM2KPerW: 0.6, reference: source,
+      ducts: { kind: 'CONVENTIONAL_SINGLE_MOUTH', dwellingShab: 106, heatedVolumeLeakageRatio: { source: 'TABLE61_DEFAULT' } } },
+    ductAmbientReductionFactor: 0.9, ductAmbientReference: source,
+    fans: { baseW: 25, peakW: 40, peakHoursPerWeek: 14, reference: source }, outlets: { moduleM3PerHour: 150, reference: source } }
+  for (const start of [target.initial.thC, ...target.initial.thDStartupSeeds]) start.previousSupplyDensityKgPerM3 = 1.2
+  target.scenario.actualEquipment.ventilation = 'FIXED_SUPPLY_FLOW'
+}
+
 /** A sunspace before the kitchen window, on the other side from the overhang and beside neither the garage nor the fins. */
 const sunspace = ({ shape, envelope }) => {
   const source = 'Invented teaching value', glass = { uValue: 2.4, solarFactor: 0.6, lightFactor: 0.65, openShare: 0.2 }
@@ -141,8 +153,20 @@ const threePergolas = target => {
 }
 /** Slats before the bedroom window that looks over the garage. */
 const slats = target => { Object.assign(opening(target, 'bedroom-3'), { typeId: 'under-overhang', fixedSlats: { kind: 'TYPICAL' } }) }
+/** A ground-source heat pump whose water also cools the heated floor. No ceiling fan may stand beside a heated floor. */
+const groundCooling = target => {
+  const { installation, initial, scenario: { actualEquipment: { heating, domesticHotWater } } } = exampleGroundCooling()
+  withoutFans(target)
+  target.installation = { ...installation, floorEmitter: { ...installation.floorEmitter, storeyPlacement: 'GROUND_SLAB_ONLY' } }
+  Object.assign(target.scenario.actualEquipment, { heating, domesticHotWater })
+  Object.assign(target.initial, initial)
+  // The pipes are in the slab.
+  delete target.envelope.slab.physicalElection
+}
 
 const variants = [
+  { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
+  { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
   { name: 'automatic shutters on every window', edits: [automaticShutters] },
   { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
   { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
@@ -156,7 +180,9 @@ const variants = [
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
   { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] },
-  { name: 'two extraction systems', edits: [twoExtractions] }
+  { name: 'two extraction systems', edits: [twoExtractions] },
+  { name: 'ventilation that only blows air in', edits: [suppliedAir] },
+  { name: 'blown-in air, a sunspace and an air unit with electric heaters', edits: [suppliedAir, sunspace, airUnit] }
 ]
 
 const refused = [
@@ -170,6 +196,8 @@ const refused = [
   { name: 'a humidity-controlled system beside another extraction system',
     edit: target => { twoExtractions(target); target.ventilation.systems[0].kind = 'ASSESSED_HYGRO' },
     path: 'ventilation.systems[0].kind', reason: 'cannot stand beside another' },
+  { name: 'blown-in air that is preheated', edit: target => { suppliedAir(target); target.ventilation.preheater = { powerW: 1000 } },
+    path: 'ventilation.preheater', reason: 'no preheating' },
   { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
     path: 'shape.sunspace.sideId', reason: 'has soil against it' },
   { name: 'a garage as high as the upper floor', edit: target => { target.shape.garage.heightM = 4 },
@@ -254,6 +282,16 @@ describe('the house with every part', () => {
     expect.soft(total / 1000).toBeCloseTo(energy.electricityKWh, 6)
     expect.soft(energy.electricityKWh).toBeCloseTo(report.finalEnergy.value, 6)
     for (const use of ['heating', 'ecs', 'lighting', 'ventilationAuxiliary']) expect.soft(consumed[use], use).toBeGreaterThan(0)
+  }, 120000)
+
+  it('has its results with blown-in air too, and the balance of the air closes in every hour', async () => {
+    const { bbio, dh, cep, supply, extractions, hours } = await simulate(valid(house(suppliedAir)), { hours: 'all' })
+    expect(bbio.value).toBe((await whole()).bbio.value)
+    expect([dh.status, cep.status, extractions]).toEqual(['computed', 'computed', undefined])
+    // (150 × 14 + 130 × 154) / 168 × 1.3
+    expect(supply.ventsM3PerHour).toBeCloseTo(171.1666666667, 8)
+    expect(hours.comfort).toHaveLength(8760)
+    expect(worst(hours.comfort.map(({ pressureResidualKgPerS }) => pressureResidualKgPerS))).toBeLessThan(1e-9)
   }, 120000)
 
   it('keeps its Bbio with other equipment, and has a lower DH with the fans than without', async () => {

@@ -8,7 +8,9 @@ import { prepareIndirectHpStorage,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { calculateSharedAirWaterHeatPumpHour, sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
 import { prepareSharedHeatPump, type SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
-import { dispatchGroundHour, type GroundSourceState } from './ground-source-hour.js';
+import type { SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import type { ColdPipes, GroundCoolingHour, GroundCoolingOffer } from '../core/generation/ground-cooling.js';
+import { dispatchGroundHour, nominalHeatingPower, offerOfGround, type GroundSourceHour, type GroundSourceState } from './ground-source-hour.js';
 import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup,
   type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
@@ -24,6 +26,8 @@ export interface SharedHpHeatingDemand {
   readonly temperature: { readonly operatingWaterC: Celsius };
   readonly requestedHeatingIncludingCarry: WattHours;
   readonly distributionAuxiliaryElectricity: WattHours;
+  /** Only in a house whose floor is cooled with the ground. */
+  readonly groundCooling?: GroundCoolingHour;
 }
 
 export interface ResidentialSharedHpStorageSystem {
@@ -76,8 +80,24 @@ function recovered(a: DhRecoveredWaterHeat, b: DhRecoveredWaterHeat): DhRecovere
   return Object.freeze({ convective: watts(convective), radiative: watts(radiative) });
 }
 
+/** 🔧 AMB-138: the cold pipes are those of the heating circuit in heated rooms. Cold and warm water take the same way to the floor. */
+export function coldPipesOf(hydraulic: SharedHpGroupHydraulicCircuit): ColdPipes {
+  if ('network' in hydraulic) throw new Error('Only a heated floor can be cooled with the ground.');
+  return { lengthM: hydraulic.feeder.heatedLengthM, linearUWattsPerMK: hydraulic.feeder.heatedLinearUWattsPerMK };
+}
+
+/** ✅ Eq. 1632, p. 986, and §11.1 (Eqs. 2365 and 2366): half of it counts for the air and half for the surfaces, one hour later. */
+export function recoveredFromColdPipes(checkpoint: ResidentialSharedHpStorageCheckpoint | undefined): { readonly convective: number; readonly radiative: number } {
+  const taken = checkpoint?.ground?.cooling?.pipesWh ?? 0;
+  return taken === 0 ? { convective: 0, radiative: 0 } : { convective: -taken / 2, radiative: -taken / 2 };
+}
+
 const withGroundPump = (electricity: WattHours, pump: WattHours | undefined): WattHours =>
   pump === undefined ? electricity : wattHours(electricity + pump);
+
+/** ✅ Eqs. 1644 and 1645, p. 988: the pump of the floor and the share in that of the ground count as distribution. */
+const withCoolingPumps = (distribution: WattHours, hour: GroundSourceHour | undefined): WattHours =>
+  hour?.cooling === undefined ? distribution : wattHours(distribution + hour.cooling.floorPumpWh + hour.cooling.pumpGroundWh);
 
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
 export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext) {
@@ -89,7 +109,8 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }
   const storage = prepareIndirectHpStorage(system.storage);
-  const { machine: heatPump, ground, typology } = prepareSharedHeatPump(system.heatPump, heatingContext);
+  const { machine: heatPump, ground, cooling, typology } = prepareSharedHeatPump(system.heatPump, heatingContext);
+  const machinePowerW = cooling === undefined ? 0 : nominalHeatingPower(heatPump);
   const emitter = prepareDhMiEcsDemand(system.emitter);
   const backup = system.heatingBackup === undefined ? undefined
     : prepareSharedHpJouleHeatingBackup(system.heatingBackup, heatPump);
@@ -173,7 +194,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       downstreamTarget: celsiusToKelvin(celsius(secondary.distributionTemperature)),
       drawOccurred, freshDrawRequest: freshDraw });
     // A machine on the ground works with the temperature of the ground. The tank and the season keep the outdoor air.
-    const groundHour = dispatchGroundHour(ground, input.endHour, input.previous.ground);
+    const groundHour = dispatchGroundHour(ground, input.endHour, input.previous.ground, machinePowerW);
     const upstreamC = groundHour === undefined ? input.outdoorAirC : groundHour.sourceC;
     // 🔧 AMB-060: sample this same prepared ECS product once at the uncorrected view/current upstream.
     // Pmax includes actual point limits, but no authorization or reduced heating availability.
@@ -204,7 +225,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const heatingElectricity = heatingBackup === undefined ? machine.heating.consumedEnergy
       : wattHours(machine.heating.consumedEnergy + heatingBackup.consumedEnergy);
     // The pump of the ground belongs to the machine and is booked with its two services (§8.17.3.7, Eq. 1055).
-    const groundSource = groundHour?.finish(machine);
+    const groundSource = groundHour?.finish(machine, input.heatingDemand.groundCooling);
     const tank = storage.finishHour(plan, machine.ecs.suppliedEnergy, machine.ecs.remainingEnergy);
     const previousRecovery = recovered(input.previous.tank.recoveredForNextHour,
       input.previous.secondaryRecoveredForNextHour);
@@ -218,7 +239,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       ...(groundSource === undefined ? {} : { groundSource: groundSource.hour }), tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
       electricity: Object.freeze({ heating: withGroundPump(heatingElectricity, groundSource?.hour.pumpHeatingWh),
         ecs: withGroundPump(tank.integratedBackup === undefined ? machine.ecs.consumedEnergy
-          : wattHours(machine.ecs.consumedEnergy + tank.integratedBackup.consumedEnergy), groundSource?.hour.pumpEcsWh), distributionAuxiliary: input.heatingDemand.distributionAuxiliaryElectricity }),
+          : wattHours(machine.ecs.consumedEnergy + tank.integratedBackup.consumedEnergy), groundSource?.hour.pumpEcsWh), distributionAuxiliary: withCoolingPumps(input.heatingDemand.distributionAuxiliaryElectricity, groundSource?.hour) }),
       service: Object.freeze({ heatingFresh: input.heatingDemand.network.generationFreshRequest,
         heatingRequestedIncludingCarry: input.heatingDemand.requestedHeatingIncludingCarry,
         heatingSupplied, heatingCarry,
@@ -239,5 +260,9 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     tankId: storage.tankId, groupId: storage.groupId, generationId: storage.generationId,
     generatorId: storage.generatorId, storageStandingLoss: storage.standingLoss, chargeExchanger: storage.chargeExchanger,
     temperatureConvention: storage.temperatureConvention,
-    ...(backup === undefined ? {} : { heatingCascade: backup.heatingCascade }), initialCheckpoint, evaluate });
+    ...(backup === undefined ? {} : { heatingCascade: backup.heatingCascade }), initialCheckpoint, evaluate,
+    coolsWithGround: cooling !== undefined,
+    /** May the ground cool the floor in this hour, and how? Undefined where the house does not declare it. */
+    offerCooling: ({ hydraulic, ...hour }: Omit<Parameters<typeof offerOfGround>[2], 'pipes'> & { readonly hydraulic: SharedHpGroupHydraulicCircuit }): GroundCoolingOffer | undefined =>
+      ground === undefined || cooling === undefined ? undefined : offerOfGround(ground, cooling, { ...hour, pipes: coldPipesOf(hydraulic) }) });
 }

@@ -1,6 +1,6 @@
 /**
  * Residential temperature setpoints per REQ-004
- * @source Annexe III, Section 2.1.1.3 (standard AC) and Section 8.31.3 (geocooling)
+ * @source Annexe III, Section 2.1.1.3 (cooling). Section 8.31.3 takes the same values for cooling with the ground (AMB-138)
  */
 
 import { celsius, type Celsius } from './units.js';
@@ -8,7 +8,7 @@ import { celsius, type Celsius } from './units.js';
 /**
  * Temperature setpoints for residential buildings
  * REQ-004: Conventional setpoints from regulatory tables
- * AMB-008: Clarification on cooling setpoints (26°C for standard AC, 28°C for geocooling)
+ * AMB-008: 26°C for cooling in homes, not the 28°C that p. 978 recalls
  */
 export const RESIDENTIAL_SETPOINTS = {
   heating: {
@@ -27,27 +27,7 @@ export const RESIDENTIAL_SETPOINTS = {
     /** Cooling reduced setpoint (>48h) - REQ-004 */
     reducedLong: celsius(30),
   },
-  geocooling: {
-    /** Geocooling activation threshold - REQ-004, AMB-008
-     * @source Annexe III, Section 8.31.3.2.3
-     */
-    comfort: celsius(28),
-  },
 } as const;
-
-/**
- * Gets the cooling comfort setpoint based on system type
- * @param systemType - 'standard' for conventional AC, 'geocooling' for passive cooling
- * @returns The appropriate cooling setpoint in Celsius
- */
-export function getCoolingComfortSetpoint(
-  systemType: 'standard' | 'geocooling' = 'standard'
-): Celsius {
-  if (systemType === 'geocooling') {
-    return RESIDENTIAL_SETPOINTS.geocooling.comfort;
-  }
-  return RESIDENTIAL_SETPOINTS.cooling.comfort;
-}
 
 /**
  * Gets the normal (comfort) constant for Bbio calculations.
@@ -60,23 +40,6 @@ export function getBbioSetpoint(mode: 'heating' | 'cooling'): Celsius {
   if (mode === 'heating') {
     return RESIDENTIAL_SETPOINTS.heating.comfort;
   }
-  // AMB-008: ordinary normal cooling is 26°C, independently of geocooling.
+  // AMB-008: normal cooling is 26°C.
   return RESIDENTIAL_SETPOINTS.cooling.comfort;
-}
-
-/**
- * Gets a system-specific comfort constant, without selecting an hourly
- * occupation/absence/restart state or establishing a supported Cep/DH route.
- * @param mode - 'heating' or 'cooling'
- * @param systemType - The actual cooling system type installed
- * @returns The system-specific comfort constant
- */
-export function getOperationalSetpoint(
-  mode: 'heating' | 'cooling',
-  systemType: 'standard' | 'geocooling' = 'standard'
-): Celsius {
-  if (mode === 'heating') {
-    return RESIDENTIAL_SETPOINTS.heating.comfort;
-  }
-  return getCoolingComfortSetpoint(systemType);
 }

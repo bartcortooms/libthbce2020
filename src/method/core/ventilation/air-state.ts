@@ -34,7 +34,7 @@ const AIR_TO_WATER_MOLAR_MASS_RATIO = 28.976 / 18;
 export const REFERENCE_AIR_DENSITY = kilogramsPerCubicMeter(RHO_REF_KG_PER_M3);
 
 export type HumidityAwareAirRole = 'external' | 'internal' | 'supply';
-export type DryAirRole = 'natural-opening-external' | 'cta-air';
+export type DryAirRole = 'natural-opening-external' | 'cta-air' | 'supply-fan-air';
 export type VentilationHumidityRatio = KilogramsPerKilogram | ConventionalSiteWe | BbioCalculatedWater;
 export type HumidityRatioProvenance =
   | 'generic-nonnegative-kg-per-kg'
@@ -44,7 +44,8 @@ export type HumidityRatioProvenance =
 export type AirDensityConvention =
   | 'annex-iii-5.6-humidity-aware-19c'
   | 'annex-iii-5.13-dry-19c'
-  | 'annex-iii-6.3-dry-20c';
+  | 'annex-iii-6.3-dry-20c'
+  | 'annex-iii-6.5-dry-19c';
 
 export interface HumidityAwareAirState<Role extends HumidityAwareAirRole> {
   readonly role: Role;
@@ -58,8 +59,8 @@ export interface HumidityAwareAirState<Role extends HumidityAwareAirRole> {
 
 export interface DryAirState<Role extends DryAirRole> {
   readonly role: Role;
-  readonly densityConvention: 'annex-iii-5.13-dry-19c' | 'annex-iii-6.3-dry-20c';
-  readonly sourceEquation: '255' | '6.3-dry-air';
+  readonly densityConvention: 'annex-iii-5.13-dry-19c' | 'annex-iii-6.3-dry-20c' | 'annex-iii-6.5-dry-19c';
+  readonly sourceEquation: '255' | '6.3-dry-air' | '670';
   readonly temperature: Celsius;
   readonly density: KilogramsPerCubicMeter;
 }
@@ -73,8 +74,7 @@ export interface AirStateDiagnostic {
   readonly densityConvention: AirDensityConvention;
   readonly sourceEquation:
     | HumidityAwareAirState<HumidityAwareAirRole>['sourceEquation']
-    | '255'
-    | '6.3-dry-air';
+    | DryAirState<DryAirRole>['sourceEquation'];
   readonly temperatureC: number;
   readonly humidityRatioKgPerKg?: number;
   readonly humidityRatioProvenance?: HumidityRatioProvenance;
@@ -297,6 +297,16 @@ export function createCtaDryAirState(temperature: Celsius): DryAirState<'cta-air
     temperature,
     density: kilogramsPerCubicMeter(
       RHO_REF_KG_PER_M3 * ((273 + CTA_DRY_REFERENCE_TEMPERATURE_C) / (273 + theta))
+    ),
+  };
+}
+
+/** Annexe III §6.5 Eq. 670, p. 410: air blown in by a system without extraction, dry, at 19 °C. */
+export function createSupplyFanDryAirState(temperature: Celsius): DryAirState<'supply-fan-air'> {
+  return {
+    role: 'supply-fan-air', densityConvention: 'annex-iii-6.5-dry-19c', sourceEquation: '670', temperature,
+    density: kilogramsPerCubicMeter(
+      RHO_REF_KG_PER_M3 * ((273 + NATURAL_OPENING_REFERENCE_TEMPERATURE_C) / (273 + getRawValue(temperature)))
     ),
   };
 }

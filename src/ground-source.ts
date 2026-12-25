@@ -1,6 +1,8 @@
 import type { House } from './house.js'
+import { exampleFloorCooling } from './floor-cooling.js'
 import { exampleHouse } from './houses.js'
 
+type GroundFloor = Extract<House, { installation: { kind: 'SHARED_GROUND_WATER_HP_UNDERFLOOR_INDIRECT_TANK' } }>
 type GroundRadiators = Extract<House, { installation: { kind: 'SHARED_GROUND_WATER_HP_RADIATOR_INDIRECT_TANK' } }>
 
 /**
@@ -38,6 +40,41 @@ export function exampleGroundSource(): GroundRadiators {
           kind: 'WATER_CIRCUIT_IN_GROUND', source: 'Teaching example: one vertical probe of 100 m, assumed ground and resistance',
           minimumGroundC: 10, maximumGroundC: 12, coldestMonth: 2, thermalResistanceMKPerW: 0.1, totalLengthM: 100,
           coolingOfWater: { status: 'SOURCE_DEFAULT' }, pump: { control: 'ON_DEMAND', powerW: 50 }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * The house with a heated floor, with the machine and the probe of `exampleGroundSource()` and without its cooler. In summer
+ * the water of the probe cools the floor. Leave out `installation.hp.groundCooling` for the same house without it.
+ */
+export function exampleGroundCooling(): GroundFloor {
+  const { installation, ...house } = exampleFloorCooling()
+  delete installation.cooling
+  const { hp } = exampleGroundSource().installation
+  const id = 'lesson-ground-cooling'
+  return {
+    ...house, id,
+    scenario: {
+      kind: 'REFERENCE_EQUIPMENT', id: id + '-system', deviations: [],
+      actualEquipment: {
+        heating: 'HEAT_PUMP_DOUBLE_SERVICE', domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE',
+        cooling: 'NONE', ventilation: 'FIXED_SINGLE_FLOW', ceilingFans: 'NONE'
+      }
+    },
+    installation: {
+      ...installation, kind: 'SHARED_GROUND_WATER_HP_UNDERFLOOR_INDIRECT_TANK',
+      source: 'Teaching example: a ground-source heat pump and a floor that is also cooled with the ground',
+      hp: {
+        ...hp, heating: { ...hp.heating, compressor: { kind: 'ON_OFF', emitterTypology: 1 } },
+        groundCooling: {
+          kind: 'THROUGH_EXCHANGER', source: 'Teaching example: invented round values, not those of a product',
+          supplyWaterC: 18, warmestGroundWaterC: 16,
+          floor: { exchangeWPerK: 300, exchangeAtLowFlowWPerK: 230, nominalFlowM3PerHour: 0.9, shareFromBelow: 0.1 },
+          exchanger: { exchangeWPerK: 800, groundFlowM3PerHour: 0.9 },
+          pump: { control: 'CONSTANT_SPEED', powerW: 26 }
         }
       }
     }

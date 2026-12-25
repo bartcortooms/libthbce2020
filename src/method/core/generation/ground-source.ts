@@ -8,6 +8,7 @@
  * The text tells these two apart, and not a vertical probe from a horizontal collector (AMB-133).
  */
 import { type Celsius, type WattHours, celsius, wattHours } from '../../utils/units.js';
+import type { GroundCoolingState } from './ground-cooling.js';
 
 /** What both kinds of pipes in the ground need: the undisturbed ground over the year, and how well heat gets to the pipes. */
 interface GroundPipes {
@@ -49,6 +50,8 @@ export interface GroundPump {
 /** What the next hour needs to know. Heat put into the ground is positive, heat taken out is negative (`Φrejet`). */
 export interface GroundSourceState {
   readonly heatIntoGroundWh: WattHours;
+  /** Only with cooling: the part of the exchanger, already inside the sum above, and what the next hour of cooling needs. */
+  readonly cooling?: GroundCoolingState;
 }
 
 export interface GroundTemperatures {
@@ -80,8 +83,8 @@ const BATH_C: readonly number[] = [-4, 1.5, 4, 6.5];
 
 /** Keeps the address of the refused field, below the declaration of the source. */
 export class GroundSourceInputError extends Error {
-  constructor(readonly field: string, message: string) {
-    super(`Ground source ${field}: ${message}`);
+  constructor(readonly field: string, message: string, subject = 'Ground source') {
+    super(`${subject}${field === '' ? '' : ` ${field}`}: ${message}`);
     this.name = 'GroundSourceInputError';
   }
 }
@@ -150,9 +153,9 @@ export function bathTemperatureOfSoil(soilC: number): number {
 }
 
 /** ✅ Eqs. 1427 (p. 923) and 1440 (p. 926). 🔧 AMB-134: no difference after an hour in which no heat was exchanged. */
-function meanOfWater(fluidC: number, heatIntoGround: number, coolingK: number): number {
+function meanOfWater(fluidC: number, heatIntoGround: number, coolingK: number, warmingK: number): number {
   if (heatIntoGround === 0) return fluidC;
-  return fluidC + (heatIntoGround < 0 ? -coolingK : DEFAULT_WATER_DIFFERENCE_K) / 2;
+  return fluidC + (heatIntoGround < 0 ? -coolingK : warmingK) / 2;
 }
 
 /** ✅ Eqs. 1441, 1444, 1445 and 1448, pp. 926–927. 🔧 AMB-135: a permanent pump runs all year with a machine for hot water. */
@@ -162,7 +165,8 @@ function pumpPower({ control, powerW }: GroundPump, load: number): number {
   return control === 'ON_DEMAND' ? powerW : powerW * Math.max(load, LEAST_PUMP_SHARE);
 }
 
-export function prepareGroundSource(declaration: GroundSourceDeclaration): GroundSource {
+/** `warmingOfWaterK` is `ΔθCond_FR`: how much the water warms where it takes heat out of the house. */
+export function prepareGroundSource(declaration: GroundSourceDeclaration, warmingOfWaterK = DEFAULT_WATER_DIFFERENCE_K): GroundSource {
   validateGroundSource(declaration);
   const { thermalResistanceMKPerW, totalLengthM } = declaration;
   const circuit = declaration.kind === 'WATER_CIRCUIT_IN_GROUND' ? declaration : undefined;
@@ -180,7 +184,7 @@ export function prepareGroundSource(declaration: GroundSourceDeclaration): Groun
       if (fluidC < -50 || fluidC > 100) {
         throw new Error(`The fluid would leave the ground at ${fluidC.toFixed(1)} °C. Check totalLengthM and thermalResistanceMKPerW against the power of the machine.`);
       }
-      const sourceC = circuit === undefined ? bathTemperatureOfSoil(fluidC) : meanOfWater(fluidC, heat, coolingK);
+      const sourceC = circuit === undefined ? bathTemperatureOfSoil(fluidC) : meanOfWater(fluidC, heat, coolingK, warmingOfWaterK);
       return { groundC: celsius(groundC), fluidC: celsius(fluidC), sourceC: celsius(sourceC) };
     },
     pumpElectricity(load: number): WattHours {

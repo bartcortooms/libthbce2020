@@ -1,5 +1,7 @@
 import { gasWaterHeaterHour, type GasWaterHeaterHour, type GasWaterHeaterResult } from './gas-water-heater-hour.js';
 import type { StandaloneGasDhHotWaterCheckpoint } from './standalone-gas-hot-water.js';
+import type { GroundSourceHour } from './ground-source-hour.js';
+import type { GroundCoolingHour } from '../core/generation/ground-cooling.js';
 import type { WeatherData } from '../core/climate/types.js';
 import type { InternalGainDistribution } from '../core/internal-gains/types.js';
 import type { SaisonGpm } from '../core/solar/gpm-control.js';
@@ -109,6 +111,8 @@ export interface ComfortHour extends GroupDhContribution {
     readonly convectiveW: number;
     readonly radiativeW: number;
   };
+  /** Only in a house whose floor is cooled with the ground. `groundWaterC` is the water that comes out of the ground. */
+  readonly groundCooling?: GroundCoolingHour & { readonly groundWaterC: number };
   /** Dedicated outdoor-air heat-pump water heater, when present. */
   readonly heatPumpWaterHeater?: {
     readonly ambientC: number;
@@ -185,6 +189,7 @@ interface CompletedHour {
     readonly plan: { readonly standingLoss: number };
     readonly recoveredForNextHour: RecoveredHeat;
   };
+  readonly sharedHp?: { readonly groundSource?: GroundSourceHour };
   readonly heating: DhSingleEmitterHeatingStepResult;
   readonly moisture: DhMoistureHourResult;
   readonly airflow: ZoneGroupAirflow;
@@ -304,6 +309,7 @@ export function comfortHour(
       convectiveW: injectedRecoveredHeat.convective,
       radiativeW: injectedRecoveredHeat.radiative,
     },
+    ...(heating.groundCooling === undefined ? {} : { groundCooling: { ...heating.groundCooling, groundWaterC: result.sharedHp!.groundSource!.fluidC } }),
     ...(gasWaterHeater === undefined ? {} : { gasWaterHeater }),
     ...(tank === undefined ? {} : { heatPumpWaterHeater: {
       ambientC: kelvinToCelsius(tank.ambient),

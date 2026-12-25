@@ -57,6 +57,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Which uses receive roof generation? | [Two heat pumps and PV](docs/floor-pv.md) |
 | Can I declare humidity-controlled ventilation? | [Extraction with assessed values](docs/ventilation.md) |
 | My house has two extraction fans. How do I declare them? | [Two or more extraction systems](docs/ventilation.md#two-or-more-extraction-systems) |
+| Can I declare ventilation that only blows air in (VMI)? | [Air that is only blown in](docs/ventilation.md#air-that-is-only-blown-in) |
 | What does an extra corner cost in heat loss? | [Draw a plan and inspect its surfaces](docs/drawing.md) |
 | Can I describe my own house, with its neighbours and trees? | [A house described by its shape](docs/any-shape.md) |
 | What changes if the heated space ends at the ceiling? | [Two storeys under a pitched roof](docs/pitched.md) |

@@ -46,6 +46,8 @@ export interface DhGroupThermalStepInput {
   readonly sensorAirFraction: number;
   /** Actual current-hour heating emission; this component does not calculate demand. */
   readonly heatingEmission: Watts;
+  /** The emission is that of a floor cooled with the ground (§8.31), 0 or negative. It is no air conditioning. */
+  readonly cooledWithGround?: true;
 }
 
 export interface DhGroupTemperatures {
@@ -99,7 +101,7 @@ export function calculateDhGroupThermalStep(input: DhGroupThermalStepInput): DhG
   for (const name of ['φi', 'φs', 'φmq', 'φsl', 'φsh'] as const) {
     if (!Number.isFinite(input.baseFluxes?.[name])) throw new Error(`DH base flux ${name} must be explicit finite W.`);
   }
-  if (!Number.isFinite(input.heatingEmission) || input.heatingEmission < 0) {
+  if (!Number.isFinite(input.heatingEmission) || (input.cooledWithGround ? input.heatingEmission > 0 : input.heatingEmission < 0)) {
     throw new Error('DH total heating emission must be explicit finite nonnegative W.');
   }
   const inertia = resolveDhGroupInertia(input.inertia);
