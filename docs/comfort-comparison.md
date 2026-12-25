@@ -64,7 +64,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a house withou
 | `BRIDGE_HORIZONTAL_SUN` | The whole length receives the sun that falls on a horizontal surface. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, Eq. 298 | Simplified linear bridges |
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the signed group masses of §6.3, Eqs. 429 and 451, with dry air referenced to 20 °C and the previous supply and room states. | The pressure balance converts volumes with densities that depend on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed double flow |
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of Eq. 132 alone, referenced to 19 °C. | The density also depends on humidity. §5.6, Eqs. 131–133 and 154–157 | Fixed single-flow extraction |
-| `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the tank loss of Eq. 1771. | The room is at 23 °C for equipment that heats water only, §8.17.3.5.8. We extend this convention to Th-D (AMB-062). | A dedicated outdoor-air heat-pump water heater |
+| `TANK_ROOM_20C` | The room around the tank is at 20 °C, at startup and for the tank loss of Eq. 1770. | The room is at 23 °C for equipment that heats water only, §8.17.3.5.8. We extend this convention to Th-D (AMB-062). | A dedicated outdoor-air heat-pump water heater |
 
 What stays as published:
 

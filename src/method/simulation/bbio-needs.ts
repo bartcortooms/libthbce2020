@@ -168,7 +168,7 @@ export class BbioNeedsAccumulator {
   }
 }
 
-/** AMB-079 / Eqs2378–2379: explicit partition, with sole-child inheritance only. */
+/** AMB-079 / Eqs2377–2378: explicit partition, with sole-child inheritance only. */
 export function resolveBbioGroupReferenceSurfaces(building: Building, realHallZoneId?: string): Map<string, GroupRegulatoryReferenceSurface> {
   const parent = resolveBuildingRegulatoryReferenceSurface(building).surface;
   const groups = building.zones.flatMap(zone => zone.groups.map(group => ({ zone, group })));

@@ -224,7 +224,7 @@ export interface ReversibleAirToAirHeatPumpComponent {
   readonly coolingLink: DhInstalledReversibleAirToAirHpCooling;
   /**
    * The Th-C start, required exactly when the house declares Th-C: the heating service start and the cooled group's
-   * predecessors (Eq1016 cooling carry of this generation, Eq842 Aut_fr,eff, Eq848 relaunch target, Eq1063 counter).
+   * predecessors (Eq1015 cooling carry of this generation, Eq842 Aut_fr,eff, Eq848 relaunch target, Eq1062 counter).
    */
   readonly start: { readonly thc?: ServiceStart & { readonly cooling: ResidentialThCCoolingState } };
 }
@@ -248,8 +248,8 @@ export interface IndependentAirToAirCoolerComponent {
   /** REQ-050/089: the Th-D link of the actual cooling (system, zone, group, no live dependency); Th-D places it with this generator. */
   readonly coolingLink: DhInstalledCoolingOnlyService;
   /**
-   * The Th-C start, required exactly when the house declares Th-C: the cooled group's predecessors (Eq1016 cooling carry of
-   * this generation, Eq842 Aut_fr,eff, Eq848 relaunch target, Eq1063 counter).
+   * The Th-C start, required exactly when the house declares Th-C: the cooled group's predecessors (Eq1015 cooling carry of
+   * this generation, Eq842 Aut_fr,eff, Eq848 relaunch target, Eq1062 counter).
    */
   readonly start: { readonly thc?: { readonly cooling: ResidentialThCCoolingState } };
 }

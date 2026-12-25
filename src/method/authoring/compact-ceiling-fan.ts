@@ -152,7 +152,7 @@ export function captureCompactCeilingFanEnsemble(value: unknown): CapturedCeilin
   ensembleNeed(types.length > 0, path, 'Declare fans for the day, for the night or for both.');
   return { ensembleId: selected.ensembleId, ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source: owner.source }, types };
 }
-/** @source ✅ §8.32.1/§8.32.3.2, Eq1661/Eqs1666–1667; native producers own corrections/history. */
+/** @source ✅ §8.32.1/§8.32.3.2, Eq1660/Eqs1665–1666; native producers own corrections/history. */
 function authorCompactCeilingFanEnsemble(input: CapturedCeilingFanEnsemble,
   geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>): DhCeilingFanEnsemble {
   const { groupId } = geometry;
@@ -186,7 +186,7 @@ export function compactInstalledFans(single: CompactCeilingFan | undefined, ense
         .map(target => [`${fanPath}.fan${part}`, source, `Explicit compact input or selected initial convention: ${target}${part}.`] as const));
     },
     derivations: ensemble === undefined ? [] : [{ inputPath: 'ceilingFanEnsemble', outputPath: 'thc.ceilingFan / dh.comfortEnhancement',
-      rule: 'REQ-055/078 §8.32.1 actual disjoint rooms/distinct type controls; Eq1661 activity sums and Eqs1666–1667 group sums, AMB048–051 and AMB-106' }],
+      rule: 'REQ-055/078 §8.32.1 actual disjoint rooms/distinct type controls; Eq1660 activity sums and Eqs1665–1666 group sums, AMB048–051 and AMB-106' }],
     /** The assembled fans, or the reason why the method or this group does not admit them. */
     author(fanTypeId: string, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>):
       { readonly fan?: DhCeilingFanInstallation; readonly refused?: { inputPath: string; message: string } } {

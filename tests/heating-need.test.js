@@ -17,7 +17,7 @@ async function evaluate(house, hours) {
     const { usefulRoomWh, floorBackLossWh, emitterRequestWh } = period.heatingNeed
     expect(usefulRoomWh + floorBackLossWh).toBeCloseTo(emitterRequestWh, 6)
   }
-  // Annexe III §13.2.3.3 Eqs. 2419 and 2428. One residential group with a declared 76 m² SHAB.
+  // Annexe III §13.2.3.3 Eqs. 2418 and 2427. One residential group with a declared 76 m² SHAB.
   const monthlyBch = monthly.reduce((total, row) => total + row.heatingNeed.emitterRequestWh / 1000 / 76, 0)
   expect(monthlyBch).toBeCloseTo(heatingNeed.emitterRequestWh / 1000 / 76, 9)
   for (const key of counters) expect(sum(monthly, key)).toBeCloseTo(heatingNeed[key], 6)
@@ -52,7 +52,7 @@ describe('physical Th-C group heating need at the emitters', () => {
       for (const key of counters) expect(sum(hours, key)).toBeCloseTo(period.heatingNeed[key], 6)
     }
     expect(annual.heatingNeed.floorBackLossWh).toBeGreaterThan(0)
-    // §8.8.3.2.3 Eq. 881 and §13.4.3.1.2 Eqs. 2499–2500 separate the floor from its heated and unheated pipes.
+    // §8.8.3.2.3 Eq. 881 and §13.4.3.1.2 Eqs. 2498–2499 separate the floor from its heated and unheated pipes.
     expect(annual.services.heating.freshDemand).toBeGreaterThan(annual.heatingNeed.emitterRequestWh)
   }, 90000)
 

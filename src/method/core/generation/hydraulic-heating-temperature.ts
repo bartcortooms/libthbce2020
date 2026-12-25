@@ -19,7 +19,7 @@ export interface HydraulicHeatingTemperatureInput {
     readonly operatingWaterC: Celsius };
 }
 
-/** @source ✅ Annexe III §8.17.3.1 Eq984; §8.17.3.5.10.1 Eq1011. */
+/** @source ✅ Annexe III §8.17.3.1 Eq984; §8.17.3.5.10.1 Eq1010. */
 export function selectHydraulicHeatingTemperature(input: HydraulicHeatingTemperatureInput) {
   const control = input?.control;
   if (!input?.generationId?.trim() || !Number.isSafeInteger(input.endHour) || input.endHour < 1 ||

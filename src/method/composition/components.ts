@@ -107,7 +107,7 @@ export interface ThCSlotPlacement {
 }
 /**
  * What a cooling component places for COOLING: its generator in the cooling slot. Its start is not a service carry and
- * counter but the cooled group's own predecessor record (`state.cooling`: Eq1016 carry, Eq842, Eq848, Eq1063), placed in `state`.
+ * counter but the cooled group's own predecessor record (`state.cooling`: Eq1015 carry, Eq842, Eq848, Eq1062), placed in `state`.
  */
 export interface ThCCoolingSlotPlacement {
   readonly generator: unknown;
@@ -231,7 +231,7 @@ export interface StartKeys {
   readonly start: readonly ('thc' | 'dh')[];
   readonly thc: readonly string[];
 }
-/** A one-service start: the generation's Eq1015/1017 carry and its undersizing counter. */
+/** A one-service start: the generation's Eq1014/1016 carry and its undersizing counter. */
 const SERVICE_START_KEYS = ['carry', 'undersizedHours'] as const;
 /** Refuse every own key of `record` outside `allowed`, each at `<path>.<key>`. */
 function requireDeclaredKeys(record: unknown, allowed: readonly string[], path: string): void {
@@ -601,7 +601,7 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
     // Check standing losses at the tank's own declaration path (REQ-076).
     requireJouleTankLoss({ directJouleTank: component.system }, `${path}.system`);
     requireJouleGenerator(component.system.generator, 'ECS', group, `${path}.system`);
-    // The tank's own operands (and its group-dependent Eq1730 election) are checked by the engines that own it.
+    // The tank's own operands (and its group-dependent SOURCE_EQ1730 election) are checked by the engines that own it.
     requireStoredHotWaterGroup(component.system, group, path);
   },
   validateDh: () => undefined,
@@ -641,7 +641,7 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
     requireComponentKeys(component, ['id', 'kind', 'system', 'start'], path);
     const refused = assessThermodynamicWaterHeaterDeclaration(component.system, `${path}.system`);
     if (refused !== undefined) throw new ConsumerInputError(refused);
-    // The tank's own operands (and its group-dependent Eq1730 election) are checked by the engines that own it.
+    // The tank's own operands (and its group-dependent SOURCE_EQ1730 election) are checked by the engines that own it.
     requireStoredHotWaterGroup(component.system, group, path);
   },
   validateDh: () => undefined,
@@ -1060,7 +1060,7 @@ const airToAirHeatPump = defineComponent<AirToAirHeatPumpComponent>()({
   validateDh: () => undefined,
   validateThc(component, path) {
     const start = requireThcStart(component.start?.thc, path);
-    // REQ-090: an uncooled group carries no cooling state (Eq1016/Eq842/Eq848/Eq1063).
+    // REQ-090: an uncooled group carries no cooling state (Eq1015/Eq842/Eq848/Eq1062).
     const cooling = assessResidentialCooledCheckpoint({ cooling: (start as { cooling?: unknown }).cooling }, undefined);
     if (cooling !== undefined) throw cooledComponentRefusal(cooling, path);
     requireServiceStart(start, component.generator, path);
@@ -1079,7 +1079,7 @@ const airToAirHeatPump = defineComponent<AirToAirHeatPumpComponent>()({
  * water is a separate component. Binding it cools the group (§13.3.1), so the Cep conversion adds no forfait
  * (§13.3.3). Th-D runs the indoor units with the cooling disabled (§13.5.3.1) and keeps the link as provenance;
  * Th-C places the one machine in both slots, the cooled group, and the group's cooling predecessors this
- * generation owns (Eq1016 cooling carry per generation).
+ * generation owns (Eq1015 cooling carry per generation).
  */
 const reversibleAirToAirHeatPump = defineComponent<ReversibleAirToAirHeatPumpComponent>()({
   services: ['HEATING', 'COOLING'],

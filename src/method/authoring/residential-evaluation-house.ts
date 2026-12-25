@@ -190,7 +190,7 @@ export function requireSupportedLocalElectricity(installedUses: unknown, path: s
   const production = uses.localElectricityProduction;
   requireInput(production !== 'COGENERATION' && production !== 'PHOTOVOLTAIC_AND_COGENERATION', 'UNSUPPORTED_RESIDENTIAL_SCOPE',
     [`${path}.localElectricityProduction`],
-    'Cogeneration (Eqs2521–2523, 2532) is outside this slice; only building photovoltaic production is admitted.');
+    'Cogeneration (Eqs2520–2522, 2531) is outside this slice; only building photovoltaic production is admitted.');
 }
 /** Map only the regulatory screening declaration failure to its actual mode field. */
 export function requireRegulatoryScreening(declaration: InfiltrationScreeningDeclaration, path: string): void {
@@ -347,15 +347,15 @@ export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepa
     const value = new BbioCalculator().calculateFromSimulation(simulation, building);
     const permeabilityAreaRecaps = simulation.envelopePermeability?.zoneAreas;
     if (permeabilityAreaRecaps === undefined) {
-      throw new Error('The actual Th-B simulation must supply its owned Eq.2394 area recaps.');
+      throw new Error('The actual Th-B simulation must supply its owned Eq.2393 area recaps.');
     }
     const linearBridgeLengthRecaps = simulation.linearBridgeLengthRecaps;
     if (linearBridgeLengthRecaps === undefined) {
-      throw new Error('The actual Th-B simulation must supply its owned Eq.2400 linear-bridge length recaps.');
+      throw new Error('The actual Th-B simulation must supply its owned Eq.2399 linear-bridge length recaps.');
     }
     const envelopeSurfaceRecaps = simulation.envelopeSurfaceRecaps;
     if (envelopeSurfaceRecaps === undefined) {
-      throw new Error('The actual Th-B simulation must supply its owned Eqs.2389–2393 surface recaps.');
+      throw new Error('The actual Th-B simulation must supply its owned Eqs.2388–2392 surface recaps.');
     }
     const indicativeAirflow = simulation.indicativeAirflow;
     if (indicativeAirflow === undefined) {
@@ -363,7 +363,7 @@ export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepa
     }
     const winterEnvelopeLosses = simulation.winterEnvelopeLosses;
     if (winterEnvelopeLosses === undefined) {
-      throw new Error('The actual Th-B simulation must supply its owned Eq2408 winter defect report.');
+      throw new Error('The actual Th-B simulation must supply its owned Eq2407 winter defect report.');
     }
     const winterDefectLosses = { winterCoverage: { ...winterEnvelopeLosses.winterCoverage },
       zones: winterEnvelopeLosses.zones.map(zone => ({ zoneId: zone.zoneId, winterDefects: { ...zone.winterDefects } })) };

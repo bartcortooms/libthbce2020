@@ -182,8 +182,8 @@ export function captureDhCeilingFanEnsemble(value: unknown, geometry: Omit<DhCei
 }
 
 /**
- * @source ✅ §8.32 Eq1661 activity sums/Eq1662 selector, Eqs1666–1667 group sums;
- * §11.1 Table328/Eq2356: all motor heat is next-hour convective recovery.
+ * @source ✅ §8.32 Eq1660 activity sums/Eq1661 selector, Eqs1665–1666 group sums;
+ * §11.1 Table328/Eq2355: all motor heat is next-hour convective recovery.
  * AMB-048/049/050/051 retain raw endpoints, authorization, count once and own night history.
  */
 export function prepareDhCeilingFanEnsemble(system: DhCeilingFanEnsemble, geometry: DhCeilingFanGeometry) {
@@ -206,7 +206,7 @@ export function prepareDhCeilingFanEnsemble(system: DhCeilingFanEnsemble, geomet
       endHour: input.endHour, types: Object.freeze(results.map(({ state }) => state)) }), types: Object.freeze(results),
       power: watts(total(result => result.power)), electricity: wattHours(total(result => result.electricity)),
       recoveredForNextHour: watts(total(result => result.recoveredForNextHour)),
-      // Eq1661: the sum of the types of this activity. Never add the credit of the other one.
+      // Eq1660: the sum of the types of this activity. Never add the credit of the other one.
       comfortCorrection: kelvinDifference(results.reduce((sum, result, index) =>
         types[index].period === active ? sum + result.comfortCorrection : sum, 0)) });
   };

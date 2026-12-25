@@ -150,7 +150,7 @@ export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingS
  *   Rat_eff_fr = 1 and no back loss.
  * - Eqs826/827: the operative outputs subtract id_bfr·(δθvs_eq_fr + δθvt_eq_fr), raising θop by the
  *   negative cooling drift; the raw node states are untouched.
- * Neither the finite generator nor the carried remainder enters this step (Eq1016 is downstream).
+ * Neither the finite generator nor the carried remainder enters this step (Eq1015 is downstream).
  */
 function calculateCooledGroupStep(input: ThCHeatingStepInput, cooling: ThCCoolingStepInput) {
   if (typeof cooling.effectiveCoolingAuthorized !== 'boolean') {

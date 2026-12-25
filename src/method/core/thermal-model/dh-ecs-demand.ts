@@ -50,7 +50,7 @@ export interface DhMiEcsDemandHour {
 const APPLIANCE_GAINS: Readonly<Record<DhEcsApplianceClass, number>> = Object.freeze({
   SHOWERS_ONLY: .05, SMALL_BATH: .025, STANDARD_OR_OTHER: 0, LARGE_BATH: -.025,
 });
-/** @source ✅ Table277 / Eq1694: conventional mixed-water delivery temperature, °C. */
+/** @source ✅ Table277 / Eq1693: conventional mixed-water delivery temperature, °C. */
 const MIXED_WATER_C = 40;
 /** @source ✅ Table277: water density1kg/L × specific heat1.163Wh/(kg·K). */
 const WATER_HEAT_CAPACITY_WH_PER_LITRE_K = 1.163;
@@ -94,7 +94,7 @@ function residentialEcsFactors(day: number, weekday: number, hour: number) {
 }
 
 /**
- * @source ✅ §§9.5.3.1–.5 Tables274–276; §9.6.3.2 Eqs1683–1693.
+ * @source ✅ §§9.5.3.1–.5 Tables274–276; §9.6.3.2 Eqs1682–1693.
  * No tap count, network count, emitter heat loss or generator efficiency is
  * part of this demand. All shared occupancy operands are supplied explicitly.
  */
@@ -151,12 +151,12 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter) {
   const evaluate = (input: DhMiEcsDemandHourInput): DhMiEcsDemandHour => {
     const { cold, annualFactor, weeklyFactor } = resolveHour(input);
     const volume = mixedLitres(correctedWeeklyMixed40Litres * annualFactor * weeklyFactor);
-    // Eq1694 is signed, without an undocumented max(0,40−Tcw).
+    // Eq1693 is signed, without an undocumented max(0,40−Tcw).
     const energy = finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * volume * (MIXED_WATER_C - cold), 'hourly energy demand');
     return Object.freeze({ groupId, emitterId, endHour: input.endHour, annualFactor, weeklyFactor,
       mixedWater40Litres: volume, energyDemand: wattHours(energy) });
   };
-  /** @source ✅ §9.6.3.5.1 Eq1695: nominal weekly volume; pedagogical reporting ONLY. */
+  /** @source ✅ §9.6.3.5.1 Eq1694: nominal weekly volume; pedagogical reporting ONLY. */
   const evaluateGrossPedagogicalEnergyDemand = (input: DhMiEcsDemandHourInput): WattHours => {
     const { cold, annualFactor, weeklyFactor } = resolveHour(input);
     return wattHours(finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * nominalWeeklyMixed40Litres *

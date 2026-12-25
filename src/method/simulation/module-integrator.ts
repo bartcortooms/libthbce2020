@@ -339,7 +339,7 @@ export interface IntegratedVentilation {
   byGroup: Map<string, VentilationResults>;
   /** Actual ordinary defect-solver volumes, without inventing a passive-inlet inventory. */
   defectVolumeFlowsByGroup?: ReadonlyMap<string, GroupEnvelopeVolumeFlows>;
-  /** Final owned signed dry-air kg/s, copied from the actual defect solve for Eq2408 reporting only. */
+  /** Final owned signed dry-air kg/s, copied from the actual defect solve for Eq2407 reporting only. */
   defectMassFlowsByGroup?: ReadonlyMap<string, readonly number[]>;
   /** Sum of gross hourly Eq. 333 Hgei coefficients. */
   totalHourlyAirRenewalCoefficient: WattsPerKelvin;
@@ -2227,7 +2227,7 @@ export class ModuleIntegrator {
     return this.daylightC2ByZone.get(zoneId);
   }
 
-  /** Capture Eq.2394's owned SREF once, separately from Q4 and physical integration area. */
+  /** Capture Eq.2393's owned SREF once, separately from Q4 and physical integration area. */
   private preparePermeabilityAreaRecaps(
     observations: readonly ZonePermeabilityObservation[]
   ): NonNullable<EnvelopePermeabilityReport['zoneAreas']> {
@@ -2247,7 +2247,7 @@ export class ModuleIntegrator {
     }
   }
 
-  /** Detached static Eq.2401 readback and the separately owned Th-B Eq.2394 recaps. */
+  /** Detached static Eqs.2400–2401 readback and the separately owned Th-B Eq.2393 recaps. */
   getEnvelopePermeability(): EnvelopePermeabilityReport {
     return globalThis.structuredClone(this.envelopePermeability);
   }
@@ -2481,7 +2481,7 @@ export class ModuleIntegrator {
    * 411–413 with Crdbnr = 1 for Bbio, §6.2.3.2.1). The Th-B conventional
    * system is the constant-flow double-flux of Annexe II §5.2.1 (REQ-009),
    * so supply = extract. SREF^gr is the group's declared SU (§6.2.2
-   * nomenclature; §13.1.3.1 Eqs2378–2379), never an Eq27 floor-area share.
+   * nomenclature; §13.1.3.1 Eqs2377–2378), never an Eq27 floor-area share.
    *
    * Enseignement primaire/secondaire values exist (Eqs 400/401/403/404/406/
    * 407/409/410) but their ch. 15 Ivent scenario is not transcribed, so those
@@ -2956,7 +2956,7 @@ export class ModuleIntegrator {
 
         // Cfr — coefficient de fuite du réseau. For Bbio, Tableau 60 sets
         // Kres = 0 ("Cas de l'aération et du BBio"), so network leakage
-        // (Eqs 430-431) is exactly zero and Cfr = 1 (Eqs 2559/2560). No
+        // (Eqs 430-431) is exactly zero and Cfr = 1 (Eqs 2558/2559). No
         // duct-surface model is carried here (AcondRep = 0). The explicit
         // Kres = 0 records the regulatory reason.
         const Kres = 0; // m³/(s·m²) sous 1 Pa — Tableau 60, Bbio/aération row
@@ -3076,6 +3076,7 @@ export class ModuleIntegrator {
           }
         }
 
+        // AMB-165: this balance has no term for the air inlets of the project.
         const infiltration = solveGroupInfiltration({
           geometry: infiltrationGeometry,
           externalAir,

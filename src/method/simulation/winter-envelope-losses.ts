@@ -8,7 +8,7 @@ import {
   calculateOpaqueTransmission,
 } from '../core/thermal-model/envelope-transmission.js';
 
-/** ✅ Annexe III §13.1.3.5 Eqs. 2405/2408/2409, IMOIS ≤ 2; nonleap climate calendar (§3.1). */
+/** ✅ Annexe III §13.1.3.5 Eqs. 2404/2407/2408, IMOIS ≤ 2; nonleap climate calendar (§3.1). */
 const WINTER_HOURS = (31 + 28) * 24;
 
 /** W/K, including the producer's b_therm exactly once. No area normalization. */
@@ -44,7 +44,7 @@ type PermeabilityValue = {
 export interface EnvelopePermeabilityReport {
   zones: Array<{ zoneId: string; permeability: PermeabilityValue }>;
   building: PermeabilityValue;
-  /** Static Th-B Eq.2394 outputs, independent of Q4 and winter coverage. */
+  /** Static Th-B Eq.2393 outputs, independent of Q4 and winter coverage. */
   zoneAreas?: Array<{ zoneId: string; area: ZonePermeabilityAreaRecap }>;
 }
 
@@ -151,7 +151,7 @@ export interface ZoneBayOrientationRecap {
 /** ✅ Annexe III §13.1.3.3: m² totals and only the expressly defined m²/m² ratios. */
 export interface ZoneEnvelopeSurfaceRecap {
   zoneId: string;
-  /** Eq.2389 repeats Aopv/SREF; an Aop/SREF ratio is not defined by this patch. */
+  /** Eq.2388 repeats Aopv/SREF; an Aop/SREF ratio is not defined by this patch. */
   opaque: EnvelopeSurfaceTotal;
   verticalOpaque: NormalizedEnvelopeSurface;
   upperOpaque: NormalizedEnvelopeSurface;
@@ -305,7 +305,7 @@ function zoneBayOrientation(groups: GroupBayOrientationRecap[], total: EnvelopeS
     fractions: { south: fraction('south'), north: fraction('north'), west: fraction('west'), east: fraction('east') } };
 }
 
-/** ✅ Eqs.2389–2393, Eq.287 and Eqs.279/281/282; each actual group belongs to one zone. */
+/** ✅ Eqs.2388–2392, Eq.287 and Eqs.279/281/282; each actual group belongs to one zone. */
 export function calculateZoneEnvelopeSurfaceRecaps(
   zones: readonly ZoneEnvelopeSurfaceObservation[],
   referenceSurfaces: ReadonlyMap<string, number> | undefined
@@ -347,7 +347,7 @@ export function calculateZoneEnvelopeSurfaceRecaps(
         return sumEnvelopeAreas(group.bays.filter(area => select(area.inclinationDegrees)));
       };
       const verticalBays = classifiedBays(beta => beta >= 60), horizontalBays = classifiedBays(beta => beta < 60);
-      // Keep the printed group-first aggregation: Eqs.282 and2393, then zone sums.
+      // Keep the printed group-first aggregation: Eqs.282 and 2392, then zone sums.
       const bays = sumKnownEnvelopeAreas([verticalBays, horizontalBays]);
       const envelope: EnvelopeSurfaceTotal = opaque.status === 'available' && bays.status === 'available'
         ? sumKnownEnvelopeAreas([opaque, verticalBays, horizontalBays])
@@ -367,7 +367,7 @@ export function calculateZoneEnvelopeSurfaceRecaps(
   });
 }
 
-/** ✅ Annexe III §13.1.3.3 Eq.2400: all owned linear lengths, without psi or b weighting. */
+/** ✅ Annexe III §13.1.3.3 Eq.2399: all owned linear lengths, without psi or b weighting. */
 export function calculateZoneLinearBridgeLengthRecaps(
   zones: readonly ZoneLinearBridgeLengthObservation[],
   referenceSurfaces: ReadonlyMap<string, number> | undefined
@@ -391,7 +391,7 @@ export function calculateZoneLinearBridgeLengthRecaps(
     }
   }
   return zones.map(zone => {
-    // Eq.2400's empty/zero-length sum is the additive identity, not a missing-input default.
+    // Eq.2399's empty/zero-length sum is the additive identity, not a missing-input default.
     let lengthM = 0;
     let failure: 'missing-group-lengths' | 'invalid-linear-bridge-length' | 'unrepresentable-length-sum' | undefined;
     for (const group of zone.groups) {
@@ -437,7 +437,7 @@ export function calculateZoneLinearBridgeLengthRecaps(
   });
 }
 
-/** ✅ Annexe III §13.1.3.4 Eq.2401: Q4 weighting has no winter, SREF or thermal-b weight. */
+/** ✅ Annexe III §13.1.3.4 Eqs.2400–2401: Q4 weighting has no winter, SREF or thermal-b weight. */
 export function calculateEnvelopePermeabilityReport(
   zones: readonly ZonePermeabilityObservation[]
 ): EnvelopePermeabilityReport {
@@ -476,7 +476,7 @@ export function calculateEnvelopePermeabilityReport(
       permeability = !Number.isFinite(area)
         ? { status: 'unavailable', reason: 'unrepresentable-permeability-aggregation' }
         : area === 0 ? { status: 'unavailable', reason: 'zero-permeability-area' }
-          // Eq. 2401's exact sum identity for a common-Q4 zone.
+          // Eq. 2400's exact sum identity for a common-Q4 zone.
           : { status: 'available', permeabilityAreaM2: area, effectiveQ4PaSurf: q4 };
     }
     report.zones.push({ zoneId: zone.zoneId, permeability });
@@ -500,7 +500,7 @@ export function calculateEnvelopePermeabilityReport(
   return report;
 }
 
-/** ✅ Annexe III §13.1.3.3 Eq.2394: actual zone area / owned zone SREF, without a Q4 gate. */
+/** ✅ Annexe III §13.1.3.3 Eq.2393: actual zone area / owned zone SREF, without a Q4 gate. */
 export function calculateZonePermeabilityAreaRecaps(
   zones: readonly ZonePermeabilityObservation[],
   referenceSurfaces: ReadonlyMap<string, SquareMeters> | undefined
@@ -607,18 +607,18 @@ export interface WinterEnvelopeLossReport {
   winterCoverage: { observedHours: number; requiredHours: number };
   zones: Array<{
     zoneId: string;
-    /** Annexe III §13.1.3.5 Eqs. 2403/2404/2406/2407. */
+    /** Annexe III §13.1.3.5 Eqs. 2402/2403/2405/2406. */
     static: { status: 'available'; coefficients: StaticEnvelopeLosses } | Unavailable;
-    /** Eq. 2405: mean of the actual final group Hges after movable protection. */
+    /** Eq. 2404: mean of the actual final group Hges after movable protection. */
     winterBays: { status: 'available'; meanWPerK: number } | Unavailable;
-    /** Eq. 2409: actual owned conventional Eq. 382 Hvent over every hourly winter step. */
+    /** Eq. 2408: actual owned conventional Eq. 382 Hvent over every hourly winter step. */
     winterSpecificVentilation: { status: 'available'; meanWPerK: number } | WinterVentilationUnavailable;
-    /** Eq2408: signed owned defect masses, same-fiche Cpa1006, all actual hourly winter steps. */
+    /** Eq2407: signed owned defect masses, same-fiche Cpa1006, all actual hourly winter steps. */
     winterDefects: { status: 'available'; meanWPerK: number } | WinterDefectUnavailable;
   }>;
 }
 
-/** Eq2408 zone defect losses and winter coverage. */
+/** Eq2407 zone defect losses and winter coverage. */
 export type WinterDefectLossReport = Pick<WinterEnvelopeLossReport, 'winterCoverage'> & {
   zones: Array<Pick<WinterEnvelopeLossReport['zones'][number], 'zoneId' | 'winterDefects'>>;
 };
@@ -683,8 +683,8 @@ function sumStaticEnvelopeLosses(
  * Record completed hours only, excluding initialization. The four static
  * outputs require constant group coefficients, so a varying buffer factor b
  * is unsupported. Bay reporting requires every winter climate hour.
- * Eq. 2409 additionally needs actual hourly duration and conventional Hvent evidence.
- * Eq2408 uses all actual owned signed defect masses, separately from gross Hgei and Eq382/2409.
+ * Eq. 2408 additionally needs actual hourly duration and conventional Hvent evidence.
+ * Eq2407 uses all actual owned signed defect masses, separately from gross Hgei and Eq382/2408.
  */
 export class WinterEnvelopeLossAccumulator {
   private readonly owners: Map<string, string>;
@@ -836,7 +836,7 @@ export class WinterEnvelopeLossAccumulator {
             : this.nonHourlyWinterStep ? 'non-hourly-winter-step' : defectMoment.reason;
         // ✅ Original JORF §5.6.3.4.4 tag34 prints Cp; same-fiche Table21 gives Cpa1006 J/(kg.K).
         // Explicit contextual binding to that caloric symbol, not wind Cp or Eq333's moist Ca+Cv*w.
-        // §13.1.3.5.5, scenario2408/original2462: « Pour IMOIS ≤ 2 », without occupation/SREF masks.
+        // §13.1.3.5.5, Eq2407 (original JORF2462): « Pour IMOIS ≤ 2 », without occupation/SREF masks.
         const signedMassSum = defectMoment.sum + defectMoment.compensation;
         const winterDefectMean = defectMoment.scale *
           ((signedMassSum / WINTER_HOURS) * VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT);

@@ -40,7 +40,7 @@ export interface CompactAirToAirHeating {
 export interface CompactAirToAirCooling {
   /** SOURCE_DEFAULT_EER (Statut_val_pivot_fr = 2, 0,8 × 2,7 = 2,16) or DECLARED_EER, with Pabs at θamont 35 °C / θaval 27 °C. */
   performance: ConventionalCoolingPerformance;
-  /** Pngen_fr (Eqs1018–1019, A 23367–23368): « deux puissances nominales différentes sont nécessaires ». */
+  /** Pngen_fr (Eqs1017–1018, A 23367–23368): « deux puissances nominales différentes sont nécessaires ». */
   nominalCoolingPowerW: Watts;
   /** Lim_θ_fr (none, either or both); no conventional value. */
   limits: AirToAirCoolingLimits;
@@ -53,7 +53,7 @@ export interface CompactAirToAirCooling {
 export interface CompactAirToAirHeatPump {
   /** Attested: Sys_Thermo_Ch/Fr/Rev = 2 « air extérieur / air recyclé »; extract-air units are outside this route. */
   technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR';
-  /** Attested: non-ducted units, whose fans are inside Pabs (§8.26.1, Eq1443); ducted units (Eq1444) are refused. */
+  /** Attested: non-ducted units, whose fans are inside Pabs (§8.26.1, Eq1442); ducted units (Eq1443) are refused. */
   indoorUnits: 'NON_DUCTED'; outdoorUnit: 'NON_DUCTED';
   /** Rdim (A 27004); a multi-split is one machine with its indoor units. */
   identicalMachines: number;
@@ -120,7 +120,7 @@ export const AIR_TO_AIR_ROUTE_LITERALS = Object.freeze({
     election: 'Eq87 Aut_fr,pro = 0 in the first week; Eq846 θiifr_relance(h = 0) = 100 °C',
     anchors: ['A:3160-3164', 'A:19534'], authority: 'REGULATORY_TEXT' } as const satisfies Convention,
   coolingZeroCarry: { value: { remainingEnergy: 0, undersizedHours: 0 },
-    election: 'Hour-zero convention (initial.hourZeroConvention): zero Eq1016 cooling carry and zero Eq1063 undersizing ' +
+    election: 'Hour-zero convention (initial.hourZeroConvention): zero Eq1015 cooling carry and zero Eq1062 undersizing ' +
       'count, as the heating and ECS carries',
     anchors: ['A:23328', 'A:24502'], authority: 'ENGINEERING_ASSUMPTION' } as const satisfies Convention,
 });
@@ -266,7 +266,7 @@ export function validateCompactAirToAir(heatPump: unknown, emitter: unknown, nee
       'ventilation-coupled unit) is outside this route.');
     for (const key of ['indoorUnits', 'outdoorUnit'] as const)
       need(heatPump[key] === 'NON_DUCTED', `${HP}.${key}`,
-        'Attest non-ducted units (their fans are inside Pabs, §8.26.1, Eq1443); ducted fan power (Eq1444) is not modelled.');
+        'Attest non-ducted units (their fans are inside Pabs, §8.26.1, Eq1442); ducted fan power (Eq1443) is not modelled.');
     need(typeof heatPump.identicalMachines === 'number' && Number.isSafeInteger(heatPump.identicalMachines) &&
       heatPump.identicalMachines >= 1, `${HP}.identicalMachines`,
     'Declare Rdim, the number of identical machines, as a positive integer (A 27004); it has no conventional value.');

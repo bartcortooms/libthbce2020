@@ -35,6 +35,12 @@ For an hourly [heat balance](method.md), `Amq` is the equivalent daily mass exch
 | AMB-018 | For one to seven main rooms, start with the higher of the reduced kitchen plus wet-room total and the dwelling minimum, then boost the kitchen for 14 h per week (arrêté du 24 mars 1982, articles 3–4, FAQ RE2020-006 and equation 414). A dwelling with one main room, a bathroom and a separate WC needs an independently established flow because the outlets may be shared. |
 | AMB-019 | The office ventilation schedule in chapter 15 sets supply and extract to `4 × S` when active and `max(60, 0.42 × S)` m³/h otherwise, where S is the group's useful reference area in m² (§6.2.3.1.3). School schedules are unsupported. |
 
+- **AMB-165 · Air inlets in the Bbio** (§5.6.3, Eq. 167, p. 157, and Annexe II, pp. 36, 93 and 94). For a house with one group of rooms, the library leaves the air inlets of the project out of Bbio. They count in Cep and DH.
+  - *Why.* Bbio is calculated with the equipment « absent » and one ventilation system for all, which blows in and extracts constant flows (Annexe II, pp. 93 and 94). Such a system needs no inlets. Annexe II describes the inlets with the ventilation (p. 36), and does not have them in its list of what Bbio looks at: that names the airtightness of the envelope and the opening of windows (p. 93).
+  - *The other reading.* The inlets count. The air balance of Annexe III has their flow without a condition (Eq. 167), and p. 136 names them with the leaks as air that passes through the envelope. No page says that they are taken away for Bbio.
+  - *Doubt: medium.* Leaving them out is a little better supported. It matters: on a house of 108 m² with inlets of 60 m³/h together, Bbio is 2.63 points (5.8 %) lower without them.
+  - *Several groups that share air.* There the declaration of the shared zone says for itself which inlets count (`bbio.sharedZoneBbio.airInlets`).
+
 ## Ground and unheated attic
 
 | Key | Which dimensions and boundary conditions matter |

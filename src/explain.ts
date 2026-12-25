@@ -30,7 +30,7 @@ export interface Explanation {
 }
 
 const n = (value: number) => value.toLocaleString('en-GB', { maximumFractionDigits: 4 }).replace(/^-0$/, '0')
-const dhSource = 'Arrêté du 4 août 2021, annexe III §§13.5.2 and 13.5.3.7–8, equations 2548–2552'
+const dhSource = 'Arrêté du 4 août 2021, annexe III §§13.5.2 and 13.5.3.7–8, equations 2547–2551'
 
 /** Why one occupied hour may contribute zero, even when it is hot outside. */
 export function explainComfort(hour: ComfortHour): Explanation {
@@ -123,7 +123,7 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
         'Household appliances participate in the hourly PV allocation but are excluded from these purchases.' +
           (energy.productionKWh > 0 ? ' Exports of ' + n(energy.exportedKWh) + ' kWh receive no import credit.' : '')
       ],
-      sources: ['Annexe III §13.2.3 and equations 2520, 2530 and 2536']
+      sources: ['Annexe III §13.2.3 and equations 2519, 2529 and 2535']
     }
   }
   const result = report[key]

@@ -25,7 +25,7 @@ export interface JouleTankStandingLossProvenance {
   readonly volume: HotWaterLitres;
   readonly dailyStandingLossKwh: number;
   readonly effectiveLossCoefficient: WattsPerKelvin;
-  readonly source: 'ANNEXE_III_9.9.3.1_TABLE_283_EQ_1769';
+  readonly source: 'ANNEXE_III_9.9.3.1_TABLE_283_EQ_1768';
 }
 /** Boundary failure identifies the actual declaration field, not unrelated kernel execution. */
 export class JouleTankLossInputError extends Error {
@@ -34,7 +34,7 @@ export class JouleTankLossInputError extends Error {
     super(message); this.name = 'JouleTankLossInputError';
   }
 }
-/** ✅ REQ-058: Table283 (A40357), Eq1769 (A40366); Qpr kWh/day → W/K once. */
+/** ✅ REQ-058: Table283 (A40357), Eq1768 (A40366); Qpr kWh/day → W/K once. */
 export function resolveJouleTankStandingLoss(system: { readonly volume: unknown; readonly lossStatus: unknown; readonly lossCoefficient?: unknown; readonly orientation?: unknown }) {
   function fail(operand: JouleTankLossInputError['operand'], value: unknown, message: string): never {
     throw new JouleTankLossInputError(value === undefined || value === null ? 'MISSING_INPUT' : 'INVALID_DECLARATION', operand, message);
@@ -52,7 +52,7 @@ export function resolveJouleTankStandingLoss(system: { readonly volume: unknown;
     const effectiveLossCoefficient = wattsPerKelvin(sourceUa);
     const provenance: JouleTankStandingLossProvenance = Object.freeze({ lossStatus: system.lossStatus,
       orientation: system.orientation, volume: hotWaterLitres(system.volume), dailyStandingLossKwh, effectiveLossCoefficient,
-      source: 'ANNEXE_III_9.9.3.1_TABLE_283_EQ_1769' });
+      source: 'ANNEXE_III_9.9.3.1_TABLE_283_EQ_1768' });
     return { effectiveLossCoefficient, provenance };
   }
   if (system.lossStatus !== 'CERTIFIED' && system.lossStatus !== 'JUSTIFIED')
@@ -123,9 +123,9 @@ export interface DhDirectJouleStorageHourResult {
 const ZONES = 4;
 /** @source ✅ Table282 water volumetric heat capacity, Wh/(L.K). */
 const WATER_HEAT_CAPACITY = 1.163;
-/** @source ✅ Source hourly timestep; Eq1771W → Eq1787Wh. */
+/** @source ✅ Source hourly timestep; Eq1770W → Eq1786Wh. */
 const TIMESTEP_HOURS = 1;
-/** @source ✅ Eq1951: four direct-draw iterations for base alone. */
+/** @source ✅ Eq1950: four direct-draw iterations for base alone. */
 const MAX_DRAW_ITERATIONS = 4;
 
 function finite(value: number, name: string): number {
@@ -158,7 +158,7 @@ function owners(value: StorageOwner, expected: StorageOwner): void {
       value.generationId !== expected.generationId) throw new Error('DH storage tank/group/generation ownership mismatch.');
 }
 
-/** @source ✅ Eqs1779/1780: volume-weighted adjacent inversion pooling, then cap. */
+/** @source ✅ Eqs1778/1779: volume-weighted adjacent inversion pooling, then cap. */
 function mixAndCap(values: readonly number[], maximum: number, zoneCapacity: number) {
   // Equal-volume family: a pooled block's weight is its number of zones.
   const blocks: { mean: number; count: number }[] = [];
@@ -223,10 +223,10 @@ export function prepareDhDirectJouleStorage(system: DhDirectJouleStorageSystem) 
     let temperatures = previous, remaining = requested, draw = 0, delivered = 0, capRemoved = 0;
     const iterations: DhStorageDrawIteration[] = [];
     for (let i = 1; i <= MAX_DRAW_ITERATIONS && remaining > 0; i++) {
-      if (temperatures[3] <= target) break; // Eqs1796/1799, unchanged water cannot reopen the gate.
+      if (temperatures[3] <= target) break; // Eqs1795/1798, unchanged water cannot reopen the gate.
       const perLitre = positive(finite(WATER_HEAT_CAPACITY * (temperatures[3] - cold), 'draw energy per litre'), 'draw energy per litre');
       const available = finite(perLitre * zoneVolume, 'single-iteration available energy');
-      // Algebraic form of Eq1795 avoids a negative residual from quotient/product roundoff.
+      // Algebraic form of Eq1794 avoids a negative residual from quotient/product roundoff.
       const removed = Math.min(remaining, available);
       const litres = positive(Math.min(remaining / perLitre, zoneVolume), 'representable positive draw');
       const fraction = litres / zoneVolume;

@@ -59,7 +59,7 @@ export interface SolarHour {
 
 /** AMB-128: a generation in the heated volume that serves hot water only stands in air of 23 °C (p. 670). */
 const AMBIENT_C = 23;
-/** §11.1 (Eqs. 2358, 2365 and 2366): the share of the losses that warms the air, and the same for the surfaces, one hour later. */
+/** §11.1 (Eqs. 2362, 2364 and 2365): the share of the losses that warms the air, and the same for the surfaces, one hour later. */
 const RECOVERED_SHARE = 0.3;
 /** P. 1162: hours in a row below the set temperature before the method stops with an error. */
 const LONGEST_COLD_HOURS = 168;

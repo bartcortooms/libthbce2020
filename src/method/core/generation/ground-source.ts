@@ -75,7 +75,7 @@ export interface GroundSource {
 
 /** ✅ Table 243, p. 914: ΔθEvap_CH has 5 K as its default, and so has ΔθCond_FR. */
 const DEFAULT_WATER_DIFFERENCE_K = 5;
-/** ✅ Eq. 1445, p. 926: a pump of variable speed does not go below this share of its power while it runs. */
+/** ✅ Eq. 1445, p. 927: a pump of variable speed does not go below this share of its power while it runs. */
 const LEAST_PUMP_SHARE = 0.3;
 /** ✅ Table 245, p. 934: temperature of the soil, and of the test bath in which the machine performs the same. */
 const SOIL_C: readonly number[] = [-5, 0, 5, 10];

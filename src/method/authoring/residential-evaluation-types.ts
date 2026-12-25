@@ -250,15 +250,15 @@ export type ResidentialIndicatorOutcome<T> = { status: 'computed'; value: T; ass
   { status: 'execution_error'; error: { name: string; message: string } };
 export interface ResidentialBbioValue {
   needsOutputs: BbioSimulationResult['needsOutputs'];
-  /** Actual zone-owned Eq.2394 area/SREF recaps, independent of installed equipment. */
+  /** Actual zone-owned Eq.2393 area/SREF recaps, independent of installed equipment. */
   permeabilityAreaRecaps: NonNullable<EnvelopePermeabilityReport['zoneAreas']>;
-  /** Actual Eq.2400 linear lengths; zero psi does not remove declared length. */
+  /** Actual Eq.2399 linear lengths; zero psi does not remove declared length. */
   linearBridgeLengthRecaps: ZoneLinearBridgeLengthRecap[];
-  /** Actual Eqs.2389–2393 zone-owned geometry and only the defined SREF ratios. */
+  /** Actual Eqs.2388–2392 zone-owned geometry and only the defined SREF ratios. */
   envelopeSurfaceRecaps: ZoneEnvelopeSurfaceRecap[];
   /** Actual owned annual occupied-hour volume means, with independent missing-family status. */
   indicativeAirflow: IndicativeAirflowReport;
-  /** Actual signed owned defect-mass Eq2408 winter means, independent of all other recap families. */
+  /** Actual signed owned defect-mass Eq2407 winter means, independent of all other recap families. */
   winterDefectLosses: WinterDefectLossReport;
   /** Actual explicit-start moist annual summary; AMB-039 and any actual Hall's AMB-078 disclosures remain separate. */
   sharedZoneBbio?: SharedZoneBbioResult;

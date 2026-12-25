@@ -89,7 +89,7 @@ describe('shared floor heating and hot water with an independent split', () => {
     expect(annual.cooling.supplied).toBeGreaterThan(0)
     expect(annual.cooling.consumed).toBeGreaterThan(0)
     expect(rows.reduce((total, row) => total + row.importedWh.cooling, 0)).toBeCloseTo(annual.cooling.consumed, 6)
-    // Eqs. 1016 and 1029 carry the closing stock, counted once at each boundary.
+    // Eqs. 1015 and 1028 carry the closing stock, counted once at each boundary.
     for (const period of [...monthly, annual]) {
       const { freshDemand, supplied, openingRemainder, closingRemainder } = period.cooling
       expect(openingRemainder + freshDemand - supplied).toBeCloseTo(closingRemainder, 6)
