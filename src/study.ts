@@ -9,6 +9,7 @@ import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupp
   from './method/authoring/residential-evaluation-types.js'
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
+import { isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
 import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
@@ -204,6 +205,33 @@ export function withComfortProfile(study: Study, profile: ComfortProfile): Study
   const information = study.derived === undefined || study.provenance === undefined
     ? undefined : { derived: study.derived, provenance: study.provenance }
   return guarded(() => prepareHouse({ ...request, installation }, study.climate, information))
+}
+
+/**
+ * Change only one rule of Bbio, to see how much depends on it. Any profile but 'published' uses our own hypothesis,
+ * which is not in the published method and proves nothing about any other tool. DH and Cep keep their calculation.
+ */
+export function withBbioProfile(study: Study, profile: BbioProfile): Study {
+  const state = planOf(study)
+  if (profile !== 'published' && !isBbioComparisonProfile(profile)) {
+    invalid('bbio.comparisonProfile', unknownBbioProfile(profile))
+  }
+  if (state.kind === 'bioclimatic') {
+    const input = structuredClone(state.input)
+    return compileBioclimatic({ ...input, bbio: chooseBbioRule(input.bbio, profile) }, study.climate)
+  }
+  const information = study.derived === undefined || study.provenance === undefined
+    ? undefined : { derived: study.derived, provenance: study.provenance }
+  const request = structuredClone(state.request)
+  return guarded(() => prepareHouse({ ...request, bbio: chooseBbioRule(request.bbio, profile) }, study.climate, information))
+}
+
+function chooseBbioRule<Bbio extends { comparisonProfile?: BbioComparisonProfile }>(bbio: Bbio | undefined, profile: BbioProfile): Bbio {
+  if (bbio === undefined) invalid('bbio', 'Study has no bioclimatic declaration.')
+  const chosen = { ...bbio }
+  if (profile === 'published') delete chosen.comparisonProfile
+  else chosen.comparisonProfile = profile
+  return chosen
 }
 
 /** A detached declaration for JSON export, editing or reuse with compileDeclaration. */

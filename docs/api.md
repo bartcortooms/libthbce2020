@@ -45,7 +45,7 @@ The study captures the declaration. Later edits to `input`, a returned report or
 
 Change geometry, equipment or climate in the **input** and recompile. For example, an indirect storage tank outside the heated volume can use the first weather hour for its start. Reusing an expanded declaration under a different weather year can retain a start or a derived coefficient from the previous study.
 
-Use `withComfortProfile(model, 'hypotheses:opaque-sun')` to prepare a separate [Th-D comparison](comfort-comparison.md) under our own hypotheses, which are not in the published method. Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation.
+Use `withComfortProfile(model, 'hypotheses:opaque-sun')` to prepare a separate [Th-D comparison](comfort-comparison.md) under our own hypotheses, which are not in the published method. Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation. `withBbioProfile(model, 'hypotheses:windows-all-year')` does [the same for one rule of Bbio](comfort-comparison.md#the-same-for-bbio), and `bbioProfileOf(report)` reads it.
 
 ## Calculate the inputs of your own building
 
