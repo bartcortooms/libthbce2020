@@ -194,7 +194,8 @@ function moved(line: NonNullable<ReturnType<typeof answerLine>>) {
 }
 /**
  * On a computer, in the place of the words over the picture: what the last change did, and why. The picture under it
- * shows the same. The steps open over the page, so that nothing moves.
+ * shows the same. The steps open over the page, so that nothing moves. On a low screen the way to where the cause shows
+ * stands with them.
  */
 export function answerOver() {
   const { trial, fig } = state
@@ -203,16 +204,22 @@ export function answerOver() {
     years = landed(trial),
     both = years?.every(run => available(run, fig)) ? years : undefined,
     cause = both && causeOf(trial.setting, both[0], both[1], fig),
-    made = both && fall(both[0], both[1], fig)
+    made = both && fall(both[0], both[1], fig),
+    look = () => cause?.look && lookAt(cause.look, both![0])
   return h(
     'section.trial',
     { class: trial.stage },
     h(
       'div.answerHead',
       line ? moved(line) : title(line, Boolean(years && !both)),
-      cause?.look ? lookAt(cause.look, both![0]) : null,
+      look(),
       made
-        ? popover('steps', 'steps', L('D’où vient l’écart', 'What the change is made of'), h('div.readings', made))
+        ? popover(
+            'steps',
+            'steps',
+            L('D’où vient l’écart', 'What the change is made of'),
+            h('div.readings', made, h('p.lookLow', look()))
+          )
         : null
     ),
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),

@@ -2127,7 +2127,8 @@ it('shows the keyboard on the house as a thin line around its picture', { timeou
 })
 describe('The first screen of a laptop', () => {
   /** The height of a picture at each of these sizes: it leads, and gives nothing up for the rest. */
-  const least = { bbio: [285, 314, 321, 285], dh: [310, 310, 321, 310], cep: [326, 326, 326, 326] }
+  // The figures stand over the picture: on the two lowest screens it gives them some of its height.
+  const least = { bbio: [258, 314, 321, 271], dh: [298, 310, 321, 301], cep: [300, 326, 326, 274] }
   const sizes = [
     [1280, 720],
     [1280, 800],
@@ -2537,14 +2538,14 @@ describe('At the edges', () => {
             .map(part => part.getBoundingClientRect())
             .map(({ left, right, top, bottom }) => ({ left, right, top, bottom }))
         )
-        // One stands under the other, and all of them over the figures.
-        const figures = await page.locator('#tabs').evaluate(node => node.getBoundingClientRect().top)
+        // One stands under the other, and all of them over the settings.
+        const settings = await page.locator('#aside').evaluate(node => node.getBoundingClientRect().top)
         expect(parts.length).toBe(2)
         expect(parts[1].top, size[0] + ' px').toBeGreaterThanOrEqual(parts[0].bottom - 1)
         for (const { left, right, bottom } of parts) {
           expect(left).toBeGreaterThanOrEqual(0)
           expect(right).toBeLessThanOrEqual(await page.locator('#rail').evaluate(node => node.offsetWidth))
-          expect(bottom).toBeLessThanOrEqual(figures + 1)
+          expect(bottom).toBeLessThanOrEqual(settings + 1)
         }
         await close()
       }
@@ -2635,14 +2636,10 @@ describe('A changed figure', () => {
           language === 'fr' ? ['1 250', '1 346'] : ['1,250', '1,346']
         )
         expect(out, width + ' px').toBe(0)
-        // The three values stand on one line, however long the name above one of them. In the column of a computer they stand
-        // under one another and end on one line.
+        // The three values stand on one line, however long the name above one of them.
         const lines = await page
           .locator('.tabValue')
-          .evaluateAll(
-            (all, side) => all.map(node => node.getBoundingClientRect()[side]),
-            width < 960 ? 'top' : 'right'
-          )
+          .evaluateAll(all => all.map(node => node.getBoundingClientRect().top))
         expect(Math.max(...lines) - Math.min(...lines), width + ' px').toBeLessThanOrEqual(1)
       }
       await close()

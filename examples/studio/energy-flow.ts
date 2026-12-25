@@ -5,7 +5,7 @@ import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { formerSize } from './flow.ts'
 import { spread, text } from './tools.ts'
-import { ofWidth, phone, roomFor, within } from './screen.ts'
+import { givenToSum, ofWidth, phone, roomFor, within } from './screen.ts'
 import type { Flows } from './energy.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
@@ -63,7 +63,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   const tight = !narrow && W < 960,
     // In a narrow column of a computer the year stands under it on the first screen: its bands are a little shorter.
     short = narrow && !phone(),
-    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(326, within(326, ofWidth(W, 0.5), 760))),
+    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(326, within(326, ofWidth(W, 0.5), 760), givenToSum())),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit

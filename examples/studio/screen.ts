@@ -48,14 +48,16 @@ const largerYear = () => (innerHeight >= high ? within(0, (innerHeight - high) *
 /** The three figures stand over the picture. The stylesheet has the same heights. */
 const figuresRoom = () => (innerHeight > 830 ? 78 : 60)
 /** So little room that the pictures give some of theirs to what is said of them. */
-const given = () => (innerHeight < 760 ? 42 : innerHeight < 830 && el('stage').clientWidth < 760 ? 14 : 0)
+const given = () => (innerHeight < 760 ? 2 : innerHeight < 830 && el('stage').clientWidth < 760 ? 12 : 0)
+/** The sum of the energy bought has two rows of names with a change beside it: on a low screen its picture leaves them room. */
+export const givenToSum = () => (innerHeight < 760 ? 24 : innerHeight < 830 && el('stage').clientWidth < 760 ? 40 : 0)
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
-export const roomFor = (least: number, wanted: number) =>
+export const roomFor = (least: number, wanted: number, forSum = 0) =>
   phone()
     ? wanted
     : within(
-        least - given(),
-        innerHeight - given() - figuresRoom() - (innerHeight > 890 ? 422 : 376) - seriesRoom() - largerYear(),
+        least - given() - forSum,
+        innerHeight - given() - forSum - figuresRoom() - (innerHeight > 890 ? 410 : 366) - seriesRoom() - largerYear(),
         wanted
       )
 /** A picture can be higher for its width where the screen has the height for it. */
