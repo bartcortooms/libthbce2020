@@ -5,7 +5,8 @@ import { Buffer } from 'node:buffer'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
-import { defaults } from '../examples/studio/model.ts'
+import { defaults, describedInputs } from '../examples/studio/model.ts'
+import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
@@ -2500,8 +2501,9 @@ describe('One choice changes one thing', () => {
         expect(await settings(setting), setting).toEqual(before)
       }
       // The effect of each type of house stands beside it before one is chosen.
-      // Only the rectangle has a useful area and a side to choose.
-      const values = async () => (await settings('example')).filter(([key]) => !/width|open|size|turn/.test(key))
+      // Only the rectangle has a useful area and a side to choose. Above an unheated attic the colour of the roof counts for nothing.
+      const values = async () =>
+        (await settings('example')).filter(([key]) => !/width|open|size|turn|roofColour/.test(key))
       const kept = await values()
       if (phone) await openSettings(page)
       await page.locator('[data-key="set-example"]').click()
@@ -2511,6 +2513,7 @@ describe('One choice changes one thing', () => {
       await page.locator('.back').click()
       if (phone) await page.locator('#aside .close').click()
       expect(await values()).toEqual(kept)
+      expect((await settings('example')).map(([key]) => key)).not.toContain('set-roofColour')
       await sound(page, 'an attic house')
       expect(errors).toEqual([])
       await close()
@@ -2875,7 +2878,8 @@ describe('An estimate', () => {
         const left = await question()
         await leave()
         const seen = []
-        for (let turn = 0; turn < 11; turn++) {
+        // Every open setting is asked once, and the one that was left comes last.
+        for (let turn = undecided(describedInputs({})).length; turn > 0; turn--) {
           const name = await question()
           expect(seen).not.toContain(name)
           seen.push(name)
