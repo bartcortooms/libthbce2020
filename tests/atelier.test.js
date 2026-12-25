@@ -43,6 +43,7 @@ import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
 import { grounds } from '../examples/studio/ground.ts'
+import { fansOf } from '../examples/studio/numbers-air.ts'
 import {
   coldOf,
   garageDetail,
@@ -2326,7 +2327,8 @@ describe('A described house', () => {
       { width: 18, depth: 12 },
       { plan: withGarage, storeys: 'two', rooms: 5, area: 118 }
     ]
-    let refused = 0
+    let refused = 0,
+      tried = 0
     for (const own of houses)
       for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels', ...grounds])
         for (const water of [
@@ -2337,7 +2339,7 @@ describe('A described house', () => {
           'gas',
           ...(own.plan ? ['heat-pump-garage', 'tank-garage'] : [])
         ])
-          for (const vent of ['hygro', 'fixed', 'recovery']) {
+          for (const vent of ['hygro', 'fixed', 'fixed-apart', 'recovery']) {
             const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
               zone = siteOf(declare(describedInputs(own)))
             let fault
@@ -2351,9 +2353,11 @@ describe('A described house', () => {
             expect(Boolean(refusal(inputs)), name + ' ' + fault).toBe(Boolean(fault))
             expect(refusal(allowed(inputs)), name).toBeUndefined()
             refused += Number(Boolean(fault))
+            tried++
           }
     expect(refused).toBeGreaterThan(50)
-    expect(refused).toBeLessThan(1000)
+    // Most pairs of a heating and a water heater do not go together, but far from all.
+    expect(refused / tried, `${refused} of ${tried}`).toBeLessThan(0.75)
   })
   it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
     // Beside a living room of 40 m², 5 × 11 + 2 + 6 parts are 63. Of 120 m² the bathroom takes 7.6 and a bedroom 14.0:
@@ -2705,6 +2709,48 @@ describe('A described house', () => {
       expect(water({ size: 152 }).floor.exchangeWPerK).toBe(600)
       // Two floors: only the slab of the ground floor has pipes.
       expect(water({ example: 'pitched' }).floor.exchangeWPerK).toBe(150)
+    })
+  })
+  describe('a fan of its own in one bathroom', () => {
+    const inputs = { ...describedInputs({ wet: 'two', rooms: 5 }), vent: 'fixed' },
+      apart = { ...inputs, vent: 'fixed-apart' }
+    it('is one question under the fixed rate, only in a described house', () => {
+      const ids = (now, seen) => choices('vent', now, seen).map(({ id }) => id)
+      expect(ids(inputs)).toEqual(['hygro', 'fixed', 'recovery'])
+      expect(ids(apart)).toEqual(['hygro', 'fixed-apart', 'recovery'])
+      expect(formsOf('vent', inputs, inputs).answers.map(({ on, blocked }) => [on, blocked])).toEqual([
+        [true, undefined],
+        [false, undefined]
+      ])
+      expect(formsOf('vent', { ...inputs, vent: 'hygro' }, { ...inputs, vent: 'hygro' })).toBeUndefined()
+      expect(formsOf('vent', { ...defaults, vent: 'fixed' }, { ...defaults, vent: 'fixed' })).toBeUndefined()
+      expect(refusal({ ...defaults, vent: 'fixed-apart' })).toContain('maison décrite')
+      expect(allowed({ ...defaults, vent: 'fixed-apart' }).vent).toBe('fixed')
+    })
+    it('keeps the normal flow of the house, and gives each wet room to one fan', () => {
+      for (const wet of Object.keys(wetRooms)) {
+        const own = describedInputs({ wet, rooms: 5 }),
+          one = declare({ ...own, vent: 'fixed' }).ventilation,
+          { systems } = declare({ ...own, vent: 'fixed-apart' }).ventilation,
+          [withWc, withoutWc, wcs] = wetRooms[wet]
+        expect(systems.reduce((sum, { extract }) => sum + extract.baseFlowM3PerHour, 0)).toBe(
+          one.extract.baseFlowM3PerHour
+        )
+        expect(systems.flatMap(({ serves }) => serves)).toHaveLength(1 + withWc + withoutWc + wcs)
+        expect(systems[1].serves).toEqual([withoutWc ? 'BATHROOM_WITHOUT_WC' : 'BATHROOM_WITH_WC'])
+      }
+    })
+    it('shows the air and the electricity of each fan', { timeout: 60000 }, async () => {
+      const house = declare(apart),
+        { hours, ...report } = await simulate(prepare(house, teachingClimate(siteOf(house))), { hours: 'all' }),
+        fans = fansOf({ house, report })
+      expect(report.cep.status).toBe('computed')
+      expect(fans.map(({ name }) => name)).toEqual(['Cuisine, WC, salle de bains', 'Salle de bains'])
+      expect(fans[1].electricityKWh).toBeGreaterThan(0)
+      expect(fans[1].electricityKWh).toBeLessThan(fans[0].electricityKWh)
+      // The hours of the year count the same electricity.
+      const drawn = hours.energy.reduce((sum, { electricityWh }) => sum + electricityWh.ventilationAuxiliary, 0) / 1000
+      expect(fans.reduce((sum, { electricityKWh }) => sum + electricityKWh, 0)).toBeCloseTo(drawn, 6)
     })
   })
   describe('one air unit in the living room', () => {

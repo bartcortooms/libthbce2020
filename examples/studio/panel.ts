@@ -396,7 +396,8 @@ function askForm(key: Offered, inputs: Inputs, seen: Inputs) {
   return h(
     'div.forms',
     { role: 'group', 'aria-label': question },
-    h('span', question + L(' :', ':')),
+    // A yes and a no stay on one line, under a question that takes the line before.
+    h(answers.length > 2 ? 'span' : 'span.whole', question + L(' :', ':')),
     answers.map(({ name, on, patch, blocked }, i) =>
       h(
         'button.form',

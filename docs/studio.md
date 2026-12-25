@@ -422,6 +422,12 @@ In the picture of the energy the heat is **pris au sol · taken from the ground*
 
 **The floor cooled in summer** ([AMB-138 to AMB-140](choices-equipment.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. It says in the box of the choice that condensation is not calculated, and that a lower Cep comes from the summer allowance, not from electricity saved. In all the houses we tried, the electricity rises a little. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
 
+#### A fan of its own in a bathroom
+
+In a renovated house a duct cannot always reach every bathroom. Under ventilation at a fixed rate, the page asks of a described house whether a bathroom has [its own fan](ventilation.md#two-or-more-extraction-systems). It does not ask this of the example houses. The fan has the values of the library's guide: 15 m³/h and 2 W, or 30 m³/h and 5 W when the air is humid, without a duct. The other fan takes the rest of the air, with a power in proportion, so that the normal flow of the house stays the same. In the house of 89 m² that we tried with two bathrooms, no figure on the page moves. The page says so.
+
+“Le calcul” of Cep has a table for every house that takes air out: the air of each fan and its electricity. For a declaration that is opened, it names the rooms of each fan where the declaration says them.
+
 #### One unit in the living room
 
 **Pompe à chaleur air/air dans le séjour · Air-to-air heat pump in the living room** is one 4.5 kW unit with the default values of the method, and electric heaters in the other rooms ([AMB-110 to AMB-115](choices-equipment.md)). It goes with every house, also above 100 m². The calculation needs four values that depend on the house. The page works them out in `examples/studio/air-living.ts`, marks them as assumed, and lets a visitor correct them in a described house, under **Surface, pièces et altitude · Area, rooms and altitude**:

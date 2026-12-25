@@ -4,6 +4,7 @@ import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
 import { isGround, probe } from './ground.ts'
+import { wallFan } from './own-fan.ts'
 import { garagePipeM, inGarage } from './garage-water.ts'
 import type { InGarage } from './garage-water.ts'
 import { reach } from './rooms.ts'
@@ -104,6 +105,12 @@ const cooledFloorWords = () =>
     'Ce n’est pas une climatisation, et l’eau qui peut se déposer sur un sol froid n’est pas calculée. Si le Cep baisse face au même plancher non rafraîchi, c’est par le forfait d’été, pas par une économie d’électricité.',
     'This is no air conditioning, and the water that can settle on a cold floor is not calculated. If Cep is lower than with the same floor left uncooled, that is the summer allowance, not electricity saved.'
   )
+/** What is assumed of a fan in the wall of a bathroom. */
+const wallFanWords = () =>
+  L(
+    `Ce petit ventilateur est supposé : ${wallFan.baseM3PerHour} m³/h, ${wallFan.peakM3PerHour} quand l’air est humide. L’autre prend le reste de l’air, dans les autres pièces d’eau.`,
+    `This small fan is assumed: ${wallFan.baseM3PerHour} m³/h, ${wallFan.peakM3PerHour} when the air is humid. The other one takes the rest of the air, in the other wet rooms.`
+  )
 /** What is said of the choice in use, on the setting it belongs to. */
 export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
   if (key === 'water' && inputs.water === 'solar')
@@ -114,6 +121,7 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void): Chi
   if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
   if (key === 'heat' && isGround(inputs.heat))
     return inputs.heat === 'ground-cooled' ? cooledFloorWords() : groundWords()
+  if (key === 'vent' && inputs.vent === 'fixed-apart') return wallFanWords()
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
   if (inputs.example !== 'mine') return unitWords(cold)
