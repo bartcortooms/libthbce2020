@@ -14,6 +14,7 @@ Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-coolin
 
 Added:
 
+- A ground-source heat pump for heating and hot water, with probes or a collector in the ground or with refrigerant in the soil: the installations `SHARED_GROUND_WATER_HP_RADIATOR_INDIRECT_TANK` and `SHARED_GROUND_WATER_HP_UNDERFLOOR_INDIRECT_TANK`, the example `exampleGroundSource()` and `hours.energy[n].groundSource`. A buffer tank for heating is not calculated. Existing declarations keep their results. ([how to declare it](docs/ground-heat-pump.md), AMB-133 to AMB-137, part of [#193](https://github.com/bartcortooms/libthbce2020/issues/193))
 - A window of a shape takes an `overhang` above it and `fins` beside it. Its type gives `underOverhang` for the first. Declarations without them keep their results. ([how to declare them](docs/any-shape.md#an-overhang-above-a-window-and-fins-beside-it), AMB-103, part of [#183](https://github.com/bartcortooms/libthbce2020/issues/183))
 - `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
 
