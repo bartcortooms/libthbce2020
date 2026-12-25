@@ -327,7 +327,7 @@ const BAHIA_V12_HYGRO_ROWS = {
   BAHIA_V12_HYGRO_B_F2_1BATHWC_PREMIUM_MW: { mainRooms: 2, wetCounts: [1, 0, 0, 0],
     mouths: ['C36', 'BW21'], equivalentFlow: 39.6, cdep2: 1.06, smea: 52.3, peak: 120 },
   BAHIA_V12_HYGRO_B_F2_1BATH_1WC_PREMIUM_MW: { mainRooms: 2, wetCounts: [0, 1, 0, 1],
-    mouths: ['C36', 'B21', 'W13'], equivalentFlow: 40, cdep2: 1.12, smea: 51.4, peak: 150 },
+    mouths: ['C36', 'B21', 'W13'], equivalentFlow: 40, cdep2: 1.12, smea: 51.4, peak: 135 },
   BAHIA_V12_HYGRO_B_F3_1BATHWC_PREMIUM_MW: { mainRooms: 3, wetCounts: [1, 0, 0, 0],
     mouths: ['C21', 'BW21'], equivalentFlow: 56.8, cdep2: 1.05, smea: 72.2, peak: 165 },
   BAHIA_V12_HYGRO_B_F3_1BATH_1WC_PREMIUM_MW: { mainRooms: 3, wetCounts: [0, 1, 0, 1],
