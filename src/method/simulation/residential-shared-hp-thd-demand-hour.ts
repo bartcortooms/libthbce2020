@@ -6,6 +6,7 @@ import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum,
   type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
+import type { GroundCoolingOffer } from '../core/generation/ground-cooling.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, kelvinToCelsius, wattHours, watts } from '../utils/units.js';
 
 export interface SharedHpThDUnderfloorPredecessor {
@@ -24,6 +25,8 @@ export interface SharedHpThDUnderfloorDemandInput {
   readonly emitter: DhSharedHpGroupEmitterInput;
   readonly heatingSetpoint: Kelvin;
   readonly effectiveHeatingAuthorized: boolean;
+  /** Only in a house whose floor is cooled with the ground. */
+  readonly groundCooling?: GroundCoolingOffer;
   readonly hydraulic: SharedHpGroupHydraulicCircuit;
   readonly generationControl: HydraulicHeatingGenerationControl;
   readonly previous: SharedHpThDUnderfloorPredecessor;
@@ -74,11 +77,12 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     φi: watts(thermal.baseFluxes.φi + previous.recoveredHydraulicHeat.convective),
     φs: watts(thermal.baseFluxes.φs + routed.surfaceRadiativePower),
     φmq: watts(thermal.baseFluxes.φmq + routed.massRadiativePower) } };
-  const emission = (authorized: boolean) => calculateDhSingleEmitterHeatingStep({
+  const emission = (authorized: boolean, groundCooling?: GroundCoolingOffer) => calculateDhSingleEmitterHeatingStep({
     thermal: recoveredThermal, emitter: input.emitter, heatingSetpoint: input.heatingSetpoint,
     restart: { kind: 'NOT_APPLICABLE_TH_D' }, effectiveHeatingAuthorized: authorized,
+    ...(groundCooling === undefined ? {} : { groundCooling }),
   });
-  const physical = emission(input.effectiveHeatingAuthorized);
+  const physical = emission(input.effectiveHeatingAuthorized, input.groundCooling);
   const historyTrial = emission(true);
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
     groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
@@ -109,6 +113,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
       : wattHours(historyNetwork.generationFreshRequest + electricHistoryNeed),
     requestedHeatingIncludingCarry,
     distributionAuxiliaryElectricity: physicalNetwork.groupPumpElectricity,
+    ...(physical.groundCooling === undefined ? {} : { groundCooling: physical.groundCooling }),
     nextHeatingStateBeforeGeneration: Object.freeze({ groupId: thermal.groupId,
       generationId: hydraulic.generationId, endHour: thermal.endHour,
       recoveredHydraulicHeat: physicalNetwork.recoveredForNextHour,

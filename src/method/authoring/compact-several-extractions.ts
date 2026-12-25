@@ -4,6 +4,7 @@ import { resolveFixedSfPeakDuration } from '../core/ventilation/fixed-sf-peak-du
 import type { ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
 import { cubicMetersPerHour } from '../utils/units.js';
 import type { CompactFixedSingleFlowVentilation, CompactVentilation } from './compact-residential.js';
+import { SUPPLY_FLOW } from './compact-supply-flow.js';
 
 export const SEVERAL_EXTRACTIONS = 'SEVERAL_SINGLE_FLOW';
 
@@ -56,7 +57,8 @@ export function mixedExtractionReasons(v: unknown): Reason[] {
     if (system.kind === 'FIXED_SINGLE_FLOW') return [];
     return [{ inputPath: inputPath + '.kind', message: typeof system.kind === 'string' && system.kind.startsWith('ASSESSED_HYGRO')
       ? 'A humidity-controlled system cannot stand beside another one. Its evaluation gives the flow and the air inlets for all wet rooms of the dwelling, and no page of the method says how to add a second system to them.'
-      : 'Each system must be fixed extraction: FIXED_SINGLE_FLOW.' }];
+      : system.kind === SUPPLY_FLOW ? 'A system that blows air in cannot stand in this list of extraction systems. A house with only supply has the kind FIXED_SUPPLY_FLOW. A house with supply and extraction has the kind FIXED_DOUBLE_FLOW.'
+        : 'Each system must be fixed extraction: FIXED_SINGLE_FLOW.' }];
   });
 }
 

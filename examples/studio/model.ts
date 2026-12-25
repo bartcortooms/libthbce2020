@@ -1,5 +1,7 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
+import { withFans } from './fans.ts'
+import type { Colour } from './colours.ts'
 import { shadesOf, type Shades } from './shades.ts'
 import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped, measureShape } from '../../dist/index.js'
 import { L } from './i18n.ts'
@@ -20,6 +22,7 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   water: 'same',
   vent: 'hygro',
   cooling: false,
+  fans: 'none',
   solar: false,
   size: 76,
   width: 10,
@@ -29,6 +32,8 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   glass: 1.25,
   protectedU: 1.06,
   shutters: true,
+  wallColour: 'usual',
+  roofColour: 'usual',
   open: 40,
   side: 80,
   turn: 0,
@@ -77,7 +82,7 @@ export const largestBay = (example: Example) => (isSection(example) ? 10 : 16)
 
 /** `target` is any part of a declaration that names its source. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the parts have no type in common, and the library declares them read-only
-function change(target: any, key: string, value: number, description: string) {
+function change(target: any, key: string, value: number | string, description: string) {
   if (target[key] === value) return
   target[key] = value
   target.source += ' · Studio assumption for ' + description + ' = ' + value
@@ -153,8 +158,14 @@ const filed = ({ filing, size }: Inputs) => ({
       }
     : {})
 })
+/** The colours that somebody chose. The ceiling below an unheated attic has none. */
+function painted(wall: unknown, top: unknown, { wallColour, roofColour, example }: Inputs) {
+  if (wallColour !== 'usual') change(wall, 'colorClass', wallColour, 'the colour of the walls')
+  if (roofColour !== 'usual' && example !== 'attic') change(top, 'colorClass', roofColour, 'the colour of the roof')
+}
 /** Build the declaration for the current controls. Throws on invalid custom JSON. */
-export function declare(inputs: Inputs): Declared {
+export const declare = (inputs: Inputs): Declared => withFans(built(inputs), inputs)
+function built(inputs: Inputs): Declared {
   const type = inputs.example
   if (type === 'custom') return ownDeclaration(inputs.json)
   const drawn = isDrawn(type)
@@ -172,6 +183,7 @@ export function declare(inputs: Inputs): Declared {
   const top =
     type === 'attic' ? envelope.ceiling : type === 'pitched' ? envelope.roofConstructions.tiles : envelope.roof
   change(top, 'uValue', inputs.roof, (type === 'attic' ? 'ceiling' : 'roof') + ' U in W/(m²·K)')
+  painted(wall, top, inputs)
   const glazing = envelope.windowTypes.clear
   change(glazing, 'uValue', inputs.glass, 'window U in W/(m²·K)')
   change(glazing, 'aouvMaxFraction', inputs.open / 100, 'maximum opening fraction')
@@ -252,6 +264,8 @@ export interface Massing {
   pitch?: number
   /** Every window has a roller shutter. */
   shutters?: boolean
+  /** The colours that somebody chose, of the walls, of the roof and of a lower flat roof. */
+  tones?: { wall?: Colour; roof?: Colour; low?: Colour }
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
   /**

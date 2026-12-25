@@ -1,5 +1,6 @@
 // The house in words: which house the verdict is about, and what the reader has changed since the starting house.
 // A plain word always travels with the value the calculation uses.
+import { colourWords, hasColour } from './colours.ts'
 import { closedBehind } from './glazing.ts'
 import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
@@ -78,6 +79,8 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
     unit: ''
   }),
   shutters: inputs => plain(shutterWords(inputs)),
+  wallColour: inputs => plain(colourWords('wallColour', inputs)[0]),
+  roofColour: inputs => plain(colourWords('roofColour', inputs)[0]),
   protectedU: ({ protectedU }) => plain(n(protectedU, 2), uUnit),
   width: ({ width, size }) => plain(n(width, 1) + ' × ' + n((80 * size) / defaults.size / width, 2), 'm'),
   size: ({ size }) => plain(n(size, 0), 'm²'),
@@ -129,6 +132,7 @@ const labels = (): Record<Setting, string> => ({
   water: L('Eau chaude', 'Hot water'),
   vent: L('Ventilation', 'Ventilation'),
   cooling: L('Climatisation', 'Air conditioning'),
+  fans: L('Ventilateurs de plafond', 'Ceiling fans'),
   solar: L('Panneaux solaires', 'Solar panels'),
   zone: L('Lieu', 'Place'),
   future: L('Climat', 'Climate'),
@@ -142,6 +146,8 @@ const labels = (): Record<Setting, string> => ({
   open: L('Ouverture de la baie', 'Opening of the large window'),
   side: L('Ouverture des autres fenêtres', 'Opening of the other windows'),
   shutters: L('Volets roulants', 'Roller shutters'),
+  wallColour: L('Couleur des murs', 'Colour of the walls'),
+  roofColour: L('Couleur du toit', 'Colour of the roof'),
   protectedU: L('Uw volet fermé', 'Uw shutter closed'),
   turn: L('Rotation', 'Rotation'),
   filing: L('Date du permis', 'Permit date'),
@@ -161,6 +167,7 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'
   if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return inputs.shutters
+  if (key === 'roofColour') return hasColour(key, inputs)
   if (key === 'turn') return !isSection(type) && type !== 'mine'
   if (key === 'bay') return type !== 'mine'
   if (key === 'filing') return type === 'shell'
@@ -228,7 +235,20 @@ function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortene
   if (key === 'example') {
     // A declaration brings everything of its own: going back restores all of it together.
     if ([before.example, after.example].some(type => type === 'custom' || type === 'mine'))
-      return picked(before, 'example', 'bay', 'shutters', 'json', 'own', 'size', 'width', 'turn', ...equipmentKeys)
+      return picked(
+        before,
+        'example',
+        'bay',
+        'shutters',
+        'wallColour',
+        'roofColour',
+        'json',
+        'own',
+        'size',
+        'width',
+        'turn',
+        ...equipmentKeys
+      )
     return shortened ? picked(before, 'example', 'bay') : picked(before, 'example')
   }
   if (key === 'glass') {

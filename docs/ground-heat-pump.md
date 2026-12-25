@@ -111,10 +111,80 @@ The reference point is in bold. These are the mean temperatures of the water on 
 
 The ground has no memory beyond that one hour. If the ground cools over years of use, that has to be in the temperatures that are entered.
 
+## Cool the floor with the ground
+
+In summer the ground is colder than the house. Its water can cool a heated floor without the compressor: an exchanger passes the cold to the water of the floor, and two pumps do the work. `exampleGroundCooling()` is the [house with a heated floor](floor-cooling.md) with the machine and probe above, and without its air conditioner.
+
+```js
+import { compile, exampleGroundCooling, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const without = exampleGroundCooling()
+delete without.installation.hp.groundCooling
+for (const house of [without, exampleGroundCooling()]) {
+  const report = await simulate(compile(house, teachingClimate(siteOf(house))))
+  console.log({ bbio: report.bbio.value, dh: report.dh.value, cep: report.cep.value })
+}
+```
+
+| | Without | With |
+| --- | ---: | ---: |
+| Bbio | 109.3 | 109.3 |
+| DH | 1,765 °C·h | 201 °C·h |
+| Electricity, distribution in the house (with the pumps for cooling) | 18 kWh | 64 kWh |
+| Electricity, hot water | 937 kWh | 912 kWh |
+| Electricity, all uses | 2,139 kWh | 2,161 kWh |
+| Cep | 74.6 | 65.4 |
+
+The house uses 22 kWh **more** electricity, and yet its Cep is lower. That is a rule, not a saving. The method adds a sum to the Cep of a house without air conditioning that gets warm, 9.9 here. With a DH below 350 °C·h the sum is gone. From electricity alone, Cep rises from 64.7 to 65.4.
+
+Hot water takes less because the heat of the house warms the ground a little, and because it no longer pays for the pump of the ground alone. These are round teaching values. A larger floor or a colder probe gives other figures.
+
+### What to declare
+
+```js
+hp: {
+  // heating, ecs and groundSource as above
+  groundCooling: {
+    kind: 'THROUGH_EXCHANGER', source: 'design of the installation',
+    supplyWaterC: 18, warmestGroundWaterC: 16,
+    floor: { exchangeWPerK: 300, exchangeAtLowFlowWPerK: 230, nominalFlowM3PerHour: 0.9, shareFromBelow: 0.1 },
+    exchanger: { exchangeWPerK: 800, groundFlowM3PerHour: 0.9 },
+    pump: { control: 'CONSTANT_SPEED', powerW: 26 }
+  }
+}
+```
+
+| Field | What it is |
+| --- | --- |
+| `supplyWaterC` | Water that leaves for the floor, 15 to 25 °C. The control keeps it half a degree warmer |
+| `warmestGroundWaterC` | The ground cools only while its water is colder than this. Lower than `supplyWaterC` |
+| `floor.exchangeWPerK` | Heat that the floor takes up for each degree between the room and the water, for the whole floor |
+| `floor.exchangeAtLowFlowWPerK` | The same at 30 % of the flow |
+| `floor.shareFromBelow` | Share of the heat in the water that comes from below the floor, not from the room |
+| `exchanger` | Size of the exchanger, and the flow of the water of the ground through it |
+| `pump` | The pump of the floor: `CONSTANT_SPEED`, `VARIABLE_CONSTANT_PRESSURE` or `VARIABLE_REDUCED_PRESSURE`. The pump of the ground is that of `groundSource` |
+
+The method has no defaults for these. The pipes to the floor are those of `hydraulic.feeder`.
+
+### When it cools
+
+The ground cools the floor in an hour outside the heating season in which its water is colder than `warmestGroundWaterC`. The house asks for cold above 26 °C, or 30 °C while nobody is there. The floor gives what it can, which may be less than the house asks.
+
+`hours.energy[n].groundSource.cooling` shows each hour of the energy year, and `hours.comfort[n].groundCooling` each hour of the DH year: the `permission`, the heat that was `neededWh` and `removedWh`, the flow and the temperatures of the water. `pumpGroundWh`, the share of cooling in the pump of the ground, is only in the first.
+
+Hot water and cooling can use the ground in the same hour. Both get the same water, and what is left after one took heat and the other gave it sets the temperature of the next hour. The pump of the ground counts once.
+
+### What to keep in mind
+
+- **It is not air conditioning** for the method. The ceilings stay those of a house without it. (AMB-140)
+- **Condensation is not calculated.** The method allows no water below 15 °C for that reason. In humid weather a real floor may need warmer water.
+- **The set temperature is a choice.** One sentence of the method says 28 °C where the rest says 26 °C. With 28 °C the DH would be 373 °C·h. (AMB-138)
+- **Refused:** refrigerant in the soil, radiators, a floor without an exchanger, and air conditioning or ceiling fans in the same house.
+
 ## What is left out
 
 - **A buffer tank for heating.** The method can calculate one, as a second tank of the generation with layers, losses and a thermostat of its own (§9.14). The library cannot. The report says so among its assumptions. If a house has one, its losses are missing. (AMB-137)
-- **Cooling from the ground**, with or without the compressor. The source is a [module of its own](../src/method/core/generation/ground-source.ts) that also takes heat put into the ground, so that direct cooling can use it later ([#194](https://github.com/bartcortooms/libthbce2020/issues/194)).
+- **Cooling with the compressor of the ground-source machine**, and cooling with the ground through radiators, cooled ceilings or cold air.
 - **Ground water that is pumped up**, water loops and cooling towers. The library refuses them.
 - **Heating without hot water, or hot water without heating**, from one ground-source machine.
 
@@ -129,6 +199,7 @@ The source is the arrêté du 4 août 2021, Annexe III, in the consolidated text
 | Which temperature does the machine see? | Eqs. 1427 and 1440, pp. 923 and 926. For refrigerant Table 245, p. 934 |
 | How much does the pump use? | Eqs. 1441, 1444, 1445 and 1448, pp. 926–927 |
 | Which service pays for the pump? | Eq. 1055, p. 687 |
+| When and how much does the ground cool? | §8.31, Eqs. 1596–1645, pp. 971–988 |
 | Where do the tables come from? | §8.23.3: pp. 772–773, 778–779 and 790–793, with Eq. 1238 on p. 763 |
 
-The five [choices](choices-equipment.md#a-heat-pump-on-the-ground) are AMB-133 to AMB-137.
+The eight [choices](choices-equipment.md#a-heat-pump-on-the-ground) are AMB-133 to AMB-140.

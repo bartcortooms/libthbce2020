@@ -1,4 +1,5 @@
 // The settings of the house as choices: plain words, the value the calculation uses, and what each choice changes.
+import { colourChoices, colourWords, hasColour } from './colours.ts'
 import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, largestBay } from './model.ts'
 import { steps, inertiaNames, relevant, shutterWords } from './changes.ts'
@@ -24,6 +25,7 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   water: L('Eau chaude', 'Hot water'),
   vent: L('Ventilation', 'Ventilation'),
   cooling: L('Climatisation', 'Air conditioning'),
+  fans: L('Ventilateurs de plafond', 'Ceiling fans'),
   solar: L('Panneaux solaires', 'Solar panels'),
   wall: L('Isolation des murs', 'Wall insulation'),
   roof:
@@ -34,6 +36,8 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   bay: inputs && isDrawn(inputs.example) ? L('Baie du séjour', 'Living-room window') : L('Grande baie', 'Large window'),
   open: L('Ouverture des fenêtres', 'How the windows open'),
   shutters: L('Volets roulants', 'Roller shutters'),
+  wallColour: L('Couleur des murs', 'Colour of the walls'),
+  roofColour: L('Couleur du toit', 'Colour of the roof'),
   q4: L('Étanchéité à l’air', 'Airtightness'),
   inertia: L('Poids de la construction', 'Weight of the construction'),
   width: L('Largeur de la maison', 'Width of the house'),
@@ -48,7 +52,7 @@ export const groups = (inputs: Inputs) =>
   (
     [
       [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
-      [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia']],
+      [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia', 'wallColour', 'roofColour']],
       [L('Forme et fenêtres', 'Shape and windows'), ['example', 'size', 'width', 'turn', 'bay', 'open', 'shutters']],
       [L('Équipements', 'Equipment'), equipmentKeys]
     ] as [title: string, keys: Offered[]][]
@@ -201,6 +205,8 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
             )
     ]
   },
+  wallColour: inputs => colourWords('wallColour', inputs),
+  roofColour: inputs => colourWords('roofColour', inputs),
   inertia: ({ inertia }) => [
     inertiaNames()[inertia - 1],
     L('classe d’inertie quotidienne ', 'daily inertia class ') + inertia + L(' sur 5', ' of 5')
@@ -248,6 +254,8 @@ const toExample = (id: Example, inputs: Inputs): Patch =>
         example: id,
         bay: defaults.bay,
         shutters: defaults.shutters,
+        wallColour: defaults.wallColour,
+        roofColour: defaults.roofColour,
         ...Object.fromEntries((['size', 'width', 'turn', ...equipmentKeys] as const).map(key => [key, defaults[key]]))
       }
     : { example: id, bay: Math.min(inputs.bay, largestBay(id)) }
@@ -260,6 +268,9 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   glass: inputs => steps().glass.map(([glass]) => ({ glass, protectedU: closedBehind(inputs, glass) })),
   shutters: ({ example }) =>
     (example === 'mine' ? ([true, 'motor', 'auto', false] as const) : [true, false]).map(shutters => ({ shutters })),
+  wallColour: inputs => colourChoices('wallColour', inputs).map(wallColour => ({ wallColour })),
+  roofColour: inputs =>
+    hasColour('roofColour', inputs) ? colourChoices('roofColour', inputs).map(roofColour => ({ roofColour })) : [],
   inertia: () => [1, 2, 3, 4, 5].map(inertia => ({ inertia })),
   bay: inputs => [3, 6, 8.5, 11, 13.5, 16].filter(bay => bay <= largestBay(inputs.example)).map(bay => ({ bay })),
   width: () => [7, 10, 13, 16].map(width => ({ width })),

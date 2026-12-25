@@ -1,7 +1,9 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
 import { describe, expect, it } from 'vitest'
-import { compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
-import { declare, describedInputs } from '../examples/studio/model.ts'
+import { compile, compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { declare, defaults, describedInputs } from '../examples/studio/model.ts'
+import { choices, settingsOf } from '../examples/studio/options.ts'
+import { tonesOf } from '../examples/studio/colours.ts'
 import { describedBy, facts, objection, read, settle, write } from '../examples/studio/own.ts'
 import {
   areaOf,
@@ -752,5 +754,103 @@ describe('What stands out above a window and beside it', () => {
       })
     )
     expect(shaded.bbio.value).toBeGreaterThan(bare.bbio.value)
+  })
+})
+
+describe('The colours of walls and roof', () => {
+  const colours = more => {
+    const { wall, roof, wallConstructions, roofConstructions } = declare({ ...defaults, ...more }).envelope
+    return [(wall ?? wallConstructions.masonry).colorClass, (roof ?? roofConstructions?.tiles)?.colorClass]
+  }
+  const own = (answers, more = {}) => ({ ...describedInputs(answers), ...more })
+  it('stay those of the house until somebody chooses', () => {
+    expect(colours({})).toEqual(['MOYEN', 'CLAIR'])
+    expect(colours({ example: 'pitched' })).toEqual(['MOYEN', 'MOYEN'])
+    expect(declare(defaults)).toEqual(declare({ ...defaults, wallColour: 'usual', roofColour: 'usual' }))
+  })
+  it('reach the declaration, also of a described house and of its lower roof', () => {
+    for (const example of ['rectangle', 'shell', 'pitched'])
+      expect(colours({ example, wallColour: 'CLAIR', roofColour: 'NOIR' })).toEqual(['CLAIR', 'NOIR'])
+    const flat = declare(own({ roof: 'flat' }, { wallColour: 'NOIR', roofColour: 'SOMBRE' }))
+    expect([flat.envelope.wall.colorClass, flat.envelope.roof.colorClass]).toEqual(['NOIR', 'SOMBRE'])
+    expect(() => compileShape(flat, teachingClimate(siteOf(flat)))).not.toThrow()
+  })
+  it('are offered for a roof over heated rooms only', () => {
+    expect(choices('roofColour', defaults).map(({ now, words: [word] }) => [word, now])).toEqual([
+      ['claire', true],
+      ['moyenne', false],
+      ['foncée', false],
+      ['noire', false]
+    ])
+    for (const attic of [{ ...defaults, example: 'attic' }, own({ roof: 'attic' })]) {
+      expect(choices('roofColour', attic)).toEqual([])
+      expect(settingsOf(attic)).toContain('wallColour')
+      expect(settingsOf(attic)).not.toContain('roofColour')
+    }
+    expect(settingsOf(own({ roof: 'flat' }))).toContain('roofColour')
+  })
+  it('keep one choice in use when the type of house changes', () => {
+    // Medium was chosen on a flat roof, and is what the tiles of the other house have.
+    const now = choices('roofColour', { ...defaults, example: 'pitched', roofColour: 'MOYEN' }).filter(item => item.now)
+    expect(now.map(({ words: [word], own: extra }) => [word, extra])).toEqual([['moyenne', undefined]])
+  })
+  it('are drawn once they are known', () => {
+    expect(tonesOf(defaults)).toEqual({ tones: {} })
+    expect(tonesOf({ ...defaults, wallColour: 'SOMBRE' })).toEqual({ tones: { wall: 'SOMBRE' } })
+    // The visitor says that the assumed colour is right.
+    const said = own({ roof: 'attic', decided: ['wallColour', 'roofColour'] })
+    expect(tonesOf(said)).toEqual({ tones: { wall: 'MOYEN' } })
+  })
+  it('take in more sun when they are darker', { timeout: 60000 }, async () => {
+    const [light, dark] = await Promise.all(
+      ['CLAIR', 'NOIR'].map(colour => {
+        const house = declare({ ...defaults, wallColour: colour, roofColour: colour })
+        return simulate(compile(house, teachingClimate(siteOf(house))))
+      })
+    )
+    expect(dark.dh.value).toBeGreaterThan(light.dh.value)
+  })
+})
+
+describe('Ceiling fans', () => {
+  const mine = (answers, fans = 'both') => ({ ...describedInputs(answers), fans }),
+    fansOf = inputs => declare(inputs).ceilingFanEnsemble
+  it('are in no house until somebody hangs them', () => {
+    expect(defaults.fans).toBe('none')
+    expect(declare(defaults)).not.toHaveProperty('ceilingFanEnsemble')
+    // A file of before the setting.
+    const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: defaults, before: undefined })))
+    delete saved.current.fans
+    expect(readStudy(saved, true).current.fans).toBe('none')
+  })
+  it('hang by day in the living room and at night in the bedrooms', () => {
+    const { day, night } = fansOf(mine({ rooms: 4, area: 120 }))
+    expect(day.servedRoom.kind).toBe('ENCLOSED_LIVING_ROOM')
+    expect(night.servedRooms.map(({ kind }) => kind)).toEqual(Array(night.count).fill('ENCLOSED_BEDROOM'))
+    expect(fansOf(mine({}, 'living'))).not.toHaveProperty('night')
+    expect(fansOf(mine({}, 'bedrooms'))).not.toHaveProperty('day')
+  })
+  it('stay below 60 % of the area by day and 40 % at night, at 15 m² each', () => {
+    for (const rooms of [2, 3, 4, 5, 6, 7])
+      for (const storeys of ['one', 'two']) {
+        const inputs = mine({ rooms, storeys }),
+          area = describedBy(inputs).floors.reduce((sum, value) => sum + value, 0),
+          { day, night } = fansOf(inputs)
+        expect(Math.min(15 * day.count, day.servedRoom.area) / area).toBeLessThan(0.6)
+        const bedrooms = night.servedRooms.reduce((sum, room) => sum + room.area, 0)
+        expect(Math.min(15 * night.count, bedrooms) / area).toBeLessThan(0.4)
+        const house = declare(inputs)
+        expect(() => compileShape(house, teachingClimate(siteOf(house)))).not.toThrow()
+      }
+  })
+  it('make a hot summer feel less hot', { timeout: 60000 }, async () => {
+    const [still, moving] = await Promise.all(
+      ['none', 'both'].map(fans => {
+        const house = declare({ ...defaults, fans })
+        return simulate(compile(house, teachingClimate(siteOf(house))))
+      })
+    )
+    expect(moving.dh.value).toBeLessThan(still.dh.value)
+    expect(moving.bbio.value).toBe(still.bbio.value)
   })
 })

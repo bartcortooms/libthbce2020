@@ -1,6 +1,7 @@
 // The way from a change to a figure, for someone who made the change a moment ago: one sentence that begins with it, and
 // the quantities in the order in which one moves the next. A quantity between the two is only named when it moved the way
 // the figure did. The full account, with every amount, is in causes.ts and opens beside it.
+import { colourOf, type Colour } from './colours.ts'
 import { L, n } from './i18n.ts'
 import { annual } from './energy.ts'
 import { digits, figuresOf, names, visible } from './figures.ts'
@@ -68,6 +69,18 @@ const byNumber = (): Partial<Record<Setting, Pair>> => ({
     L('Avec une maison plus grande', 'With a larger house')
   ]
 })
+const wallTones: Record<Colour, [string, string]> = {
+  CLAIR: ['clairs', 'light'],
+  MOYEN: ['de couleur moyenne', 'medium-coloured'],
+  SOMBRE: ['foncés', 'dark'],
+  NOIR: ['noirs', 'black']
+}
+const roofTones: Record<Colour, [string, string]> = {
+  CLAIR: ['clair', 'light'],
+  MOYEN: ['de couleur moyenne', 'medium-coloured'],
+  SOMBRE: ['foncé', 'dark'],
+  NOIR: ['noir', 'black']
+}
 type Said = (a: Inputs, b: Inputs) => string
 const bySetting: Partial<Record<Setting, Said>> = {
   open: (a, b) =>
@@ -80,6 +93,14 @@ const bySetting: Partial<Record<Setting, Said>> = {
       : a.shutters
         ? L('Avec cette commande des volets', 'With this control of the shutters')
         : L('Avec des volets', 'With shutters'),
+  wallColour: (_, b) => {
+    const [fr, en] = wallTones[colourOf('wallColour', b)]
+    return L(`Avec des murs ${fr}`, `With ${en} walls`)
+  },
+  roofColour: (_, b) => {
+    const [fr, en] = roofTones[colourOf('roofColour', b)]
+    return L(`Avec un toit ${fr}`, `With a ${en} roof`)
+  },
   turn: () => L('Avec la maison tournée ainsi', 'With the house turned this way'),
   width: (a, b) =>
     b.width < a.width
@@ -98,6 +119,10 @@ const bySetting: Partial<Record<Setting, Said>> = {
     b.cooling
       ? L('Avec un climatiseur', 'With an air conditioner')
       : L('Sans climatiseur', 'Without an air conditioner'),
+  fans: (_, b) =>
+    b.fans === 'none'
+      ? L('Sans ventilateurs de plafond', 'Without ceiling fans')
+      : L('Avec ces ventilateurs de plafond', 'With these ceiling fans'),
   solar: (_, b) =>
     b.solar
       ? L('Avec des panneaux solaires', 'With solar panels')

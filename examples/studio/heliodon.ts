@@ -1,6 +1,7 @@
 // The house at one hour, as on a heliodon: the lamp of an architect that goes round a scale model, to see where the sun
 // comes in. The sun stands where it stood in the calculation, the shutters are as far down as the calculation has them.
 // The shadows are those of a clear sky: how much sun there was is in the charts beside it.
+import { cardOf } from './colours.ts'
 import { Vector3 } from 'three'
 import { fill, h, s } from './dom.ts'
 import { L, n } from './i18n.ts'
@@ -144,7 +145,7 @@ function build({ run: first, W, H }: Asked) {
       'La maison sous le soleil de cette heure. Flèches gauche et droite pour la tourner.',
       'The house under the sun of this hour. Left and right arrows turn it.'
     ),
-    paint: id => ({ label: '', colour: palette[id.startsWith('window') ? 'pane' : 'card'] }),
+    paint: id => ({ label: '', colour: palette[id.startsWith('window') ? 'pane' : cardOf(id, shape)] }),
     onTurn: turnAll,
     onDraw: around
   })

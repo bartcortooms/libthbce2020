@@ -1,5 +1,16 @@
 // The visitor's own house, asked in a few questions. Three come first, and each has an answer from the start: what is
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
+import { relevant } from './changes.ts'
+import {
+  cardOf,
+  colourChoices,
+  colourKeys,
+  colourWords,
+  hasColour,
+  tonesOf,
+  type ColourChoice,
+  type ColourKey
+} from './colours.ts'
 import { field } from './field.ts'
 import { drawn, h, show } from './live.ts'
 import { fold } from './controls.ts'
@@ -775,6 +786,18 @@ function shutterQuestion(own: Own, inputs: Inputs) {
       : null
   )
 }
+const colourQuestion = (key: ColourKey, own: Own, inputs: Inputs) =>
+  question(
+    key === 'wallColour' ? L('Couleur des murs', 'Colour of the walls') : L('Couleur du toit', 'Colour of the roof'),
+    'own-' + key,
+    pick<ColourChoice>(
+      key,
+      inputs[key],
+      colourChoices(key, inputs).map(choice => [choice, colourWords(key, { ...inputs, [key]: choice })[0]]),
+      choice => ({ [key]: choice })
+    ),
+    markSetting(own, key, { [key]: defaults[key] })
+  )
 function waterQuestion(own: Own, inputs: Inputs) {
   const free = !own.decided?.includes('heat'),
     now = waterWord(inputs),
@@ -870,7 +893,7 @@ export function assumed(inputs: Inputs) {
   return (
     asked.filter(key => own[key] === undefined).length +
     guessesOf(described) +
-    decisions.filter(key => !own.decided?.includes(key)).length
+    decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
 export const assumedWords = (inputs: Inputs) => {
@@ -904,8 +927,8 @@ const honest = (drawn: boolean, hours: boolean) =>
   )
 /** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
 let facing = -34
-export function viewOf(described: Described, shutters: boolean) {
-  const shape = { ...describedMassing(described), shutters },
+export function viewOf(described: Described, inputs: Inputs) {
+  const shape = { ...describedMassing(described), shutters: Boolean(inputs.shutters), ...tonesOf(inputs) },
     guess = shape.guess?.windows,
     [width, height] = [480, 300],
     house = standHouse(shape, {
@@ -918,7 +941,10 @@ export function viewOf(described: Described, shutters: boolean) {
       ),
       paint: id => ({
         label: '',
-        colour: palette[id.startsWith('window') ? (guess?.has(Number(id.split(':')[1])) ? 'void' : 'pane') : 'card']
+        colour:
+          palette[
+            id.startsWith('window') ? (guess?.has(Number(id.split(':')[1])) ? 'void' : 'pane') : cardOf(id, shape)
+          ]
       }),
       onTurn: next => (facing = next)
     })
@@ -939,7 +965,7 @@ export function renderForm(root: HTMLElement) {
     described = describedBy(inputs),
     { own, answers } = described,
     small = phone(),
-    sketch = JSON.stringify([write(own), inputs.shutters, language(), small])
+    sketch = JSON.stringify([write(own), inputs.shutters, inputs.wallColour, inputs.roofColour, language(), small])
   const done = (words: string) =>
     h(
       'button.primary.toYear',
@@ -974,7 +1000,7 @@ export function renderForm(root: HTMLElement) {
       h(
         'div.ownViews',
         drawn('plan' + sketch, () => planOf(described)),
-        small ? null : drawn('view' + sketch, () => viewOf(described, Boolean(inputs.shutters))),
+        small ? null : drawn('view' + sketch, () => viewOf(described, inputs)),
         greyWords(described)
       ),
       rangeBox({ inputs, files }, fig)
@@ -992,8 +1018,9 @@ export function renderForm(root: HTMLElement) {
         sideQuestions(described),
         h('small', productWords(inputs))
       ]),
-      fold('more-daily', L('Volets et eau chaude', 'Shutters and hot water'), () => [
+      fold('more-daily', L('Volets, couleurs et eau chaude', 'Shutters, colours and hot water'), () => [
         shutterQuestion(own, inputs),
+        colourKeys.filter(key => hasColour(key, inputs)).map(key => colourQuestion(key, own, inputs)),
         waterQuestion(own, inputs),
         asksRecharge(inputs) ? rechargeQuestion(own, answers) : null
       ]),

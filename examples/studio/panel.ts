@@ -1,4 +1,6 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
+import { placedFans, typicalFan } from './fans.ts'
+import { hasColour } from './colours.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
@@ -175,6 +177,36 @@ function about(key: Offered, inputs: Inputs, exception: string) {
         'Des volets roulants sur toutes les fenêtres, ou sur aucune.',
         'Roller shutters on every window, or on none.'
       )
+    case 'wallColour':
+    case 'roofColour':
+      return (
+        L(
+          'Une surface foncée prend plus de soleil : un peu de chaleur en hiver, et davantage en été. L’été, l’effet est sans doute plus fort ici que dans le calcul officiel.',
+          'A dark surface takes in more sun: a little heat in winter, and more of it in summer. In summer the effect is probably stronger here than in the official calculation.'
+        ) +
+        (key === 'wallColour' && !hasColour('roofColour', inputs)
+          ? L(
+              ' Le toit n’est pas proposé : au-dessus de combles non chauffés, sa couleur ne compte pas dans la méthode.',
+              ' The roof is not offered: over an unheated attic its colour does not count in the method.'
+            )
+          : '')
+      )
+    case 'fans': {
+      const { bedrooms } = placedFans(inputs, 'bedrooms'),
+        { flowM3PerHour, powerW } = typicalFan
+      return (
+        L(
+          `Un ventilateur ne rafraîchit pas la pièce : l’air qui bouge la fait paraître moins chaude. Un modèle est supposé : ${n(flowM3PerHour, 0)} m³/h, ${powerW} W, réglé à la main.`,
+          `A fan does not cool the room: moving air makes it feel less hot. A model is assumed: ${n(flowM3PerHour, 0)} m³/h, ${powerW} W, set by hand.`
+        ) +
+        (bedrooms!.rooms.length < bedrooms!.of
+          ? L(
+              ' La nuit, la méthode en compte sur moins de 40\u00a0% de la surface : ici, pas dans toutes les chambres.',
+              ' At night the method counts them over less than 40% of the area: here, not in every bedroom.'
+            )
+          : '')
+      )
+    }
     case 'vent':
       return L(
         'Une ventilation double flux réchauffe l’air neuf avec l’air qui sort.',

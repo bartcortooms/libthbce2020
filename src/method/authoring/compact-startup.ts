@@ -24,7 +24,7 @@ function record(value: unknown, path: string, keys: readonly string[], need: Nee
 }
 
 function validateThermalState(value: unknown, path: string, mode: 'Th-C' | 'Th-D',
-  doubleFlow: boolean, need: NeedWithExpertReason): void {
+  blown: boolean, need: NeedWithExpertReason): void {
   if (!record(value, path, mode === 'Th-C' ? THC_STATE_KEYS : COMMON_STATE_KEYS, need)) return;
   for (const field of ['airC', 'resolutionC', 'massC']) {
     need(validStartupTemperature(value[field]), path + '.' + field,
@@ -38,19 +38,19 @@ function validateThermalState(value: unknown, path: string, mode: 'Th-C' | 'Th-D
   const humidity = value.humidityKgPerKg;
   need(finite(humidity) && humidity >= 0, path + '.humidityKgPerKg',
     'Declare a finite nonnegative initial humidity ratio.', cause(humidity));
-  // The supply density is an independent Eq564 predecessor or stationary coordinate.
+  // The supply density is an independent Eq564 (or Eq. 670) predecessor or stationary coordinate.
   const density = value.previousSupplyDensityKgPerM3;
-  if (doubleFlow) {
+  if (blown) {
     need(finite(density) && density > 0, path + '.previousSupplyDensityKgPerM3',
-      'Declare a positive supply density for each double-flow starting state.', cause(density));
+      'Declare a positive density of the blown-in air for each starting state.', cause(density));
   } else {
     need(density === undefined, path + '.previousSupplyDensityKgPerM3',
-      'Single-flow systems have no supply density predecessor.', { code: 'CONFLICTING_DECLARATION' });
+      'Only a system that blows air in has a supply density before the start.', { code: 'CONFLICTING_DECLARATION' });
   }
 }
 
 /** Validate common predecessors. Generator and water circuit states belong to the selected installation. */
-export function validateCompactStartup(value: unknown, options: { doubleFlow: boolean; separateHeating: boolean },
+export function validateCompactStartup(value: unknown, options: { blown: boolean; separateHeating: boolean },
   need: NeedWithExpertReason): void {
   const keys = options.separateHeating ? [...INITIAL_KEYS, 'heating'] : INITIAL_KEYS;
   if (!record(value, 'initial', keys, need)) return;
@@ -62,14 +62,14 @@ export function validateCompactStartup(value: unknown, options: { doubleFlow: bo
   const opening = value.bayOpeningRatio;
   need(finite(opening) && opening >= 0 && opening <= 1, 'initial.bayOpeningRatio',
     'Declare the preceding fraction for every identical opening.', cause(opening));
-  validateThermalState(value.thC, 'initial.thC', 'Th-C', options.doubleFlow, need);
+  validateThermalState(value.thC, 'initial.thC', 'Th-C', options.blown, need);
 
   const seeds = value.thDStartupSeeds;
   need(Array.isArray(seeds) && seeds.length >= 2, 'initial.thDStartupSeeds',
     'Declare at least two independent numerical startup seeds.', cause(seeds));
   if (Array.isArray(seeds)) {
     for (const [index, seed] of seeds.entries()) {
-      validateThermalState(seed, 'initial.thDStartupSeeds[' + index + ']', 'Th-D', options.doubleFlow, need);
+      validateThermalState(seed, 'initial.thDStartupSeeds[' + index + ']', 'Th-D', options.blown, need);
     }
   }
   need(validStartupTemperature(value.bbioMassC), 'initial.bbioMassC',

@@ -58,7 +58,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export interface ResidentialEquipment {
   /** `HEAT_PUMP` is the REQ-083/084 heating-only non-ducted air/air heat pump with a separate hot-water system. */
   heating: 'MANUAL_LOG_PRINCIPAL_ELECTRIC' | 'PELLET_COMPLEMENTARY_ELECTRIC' | 'GAS_CONDENSING' | 'AIR_WATER_HEATING' | 'DIRECT_JOULE' | 'HEAT_PUMP' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
-  ventilation: 'FIXED_SINGLE_FLOW' | 'FIXED_DOUBLE_FLOW' | 'HYGRO_SINGLE_FLOW' | 'OTHER';
+  ventilation: 'FIXED_SINGLE_FLOW' | 'FIXED_DOUBLE_FLOW' | 'FIXED_SUPPLY_FLOW' | 'HYGRO_SINGLE_FLOW' | 'OTHER';
   domesticHotWater: 'INSTANTANEOUS_GAS_WATER_HEATER' | 'INSTANTANEOUS_GAS_BOILER' | 'INSTANTANEOUS_JOULE' | 'DIRECT_JOULE_STORAGE' | 'SOLAR_STORAGE' | 'HEAT_PUMP_STORAGE' | 'HEAT_PUMP_DOUBLE_SERVICE' | 'HEAT_PUMP_TRIPLE_SERVICE' | 'OTHER';
   /**
    * `REVERSIBLE_AIR_TO_AIR_HP_COOLING` (REQ-090) is the `HEAT_PUMP` machine declared reversible

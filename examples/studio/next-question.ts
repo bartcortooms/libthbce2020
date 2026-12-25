@@ -18,9 +18,12 @@ const usual: readonly Decision[] = [
   'vent',
   'shutters',
   'water',
+  'wallColour',
+  'roofColour',
   'inertia',
   'q4',
   'cooling',
+  'fans',
   'solar'
 ]
 /** The open settings, from the widest effect on one of `figs`, the figures whose ceiling is on both sides. */
