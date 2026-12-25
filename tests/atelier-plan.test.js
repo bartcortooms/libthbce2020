@@ -647,3 +647,59 @@ describe('The windows of a drawn roof', () => {
     expect(light).toBeCloseTo(0.95 * (0.6 * 0.68614 + 0.4 * 0.56023), 4)
   })
 })
+
+/** 6 × 9 m of rooms beside a garage of 6 × 5 m, with 12 × 9 m of rooms above that leave nothing uncovered below. */
+const overhung = 'e600k.n900k.w600k.s900k_w35_u0-0.e1100k.n900k.w1100k.s900k_c1-0-900-550.f.n_g'
+describe('Rooms over the garage', () => {
+  const own = { storeys: 'two', plan: overhung, place: '49' }
+  it('have the floor that lies beyond the walls below', () => {
+    const { surfaces, shape, lower } = describedBy({ own: write(own) })
+    // The upper floor ends 5 m past the ground floor, less its own wall.
+    expect(surfaces.overGarage.floorM2).toBeCloseTo((5 - 0.35) * (9 - 0.7), 9)
+    expect(lower).toBeUndefined()
+    expect(shape.lowerRoof).toBeUndefined()
+    // Three free walls of the garage and the 0.50 m of its roof with no rooms on it.
+    expect(shape.garage.outerM2).toBeCloseTo((9 + 2 * 5.5) * shape.garage.heightM + 0.5 * 9, 9)
+  })
+  it('are refused over the open air, too near a wall below and over a garage that ends below them', () => {
+    const why = plan => objection({ ...own, plan })
+    expect(why(overhung)).toBeUndefined()
+    expect(why(overhung.replaceAll('1100k', '1200k'))).toMatch(/au-dessus du vide/)
+    expect(why(overhung.replaceAll('1100k', '620k'))).toMatch(/0,40 m/)
+    expect(why(overhung.replace('550.', '550.h200.'))).toMatch(/plancher/)
+  })
+  it('are calculated, and lose more than the same rooms over heated ones', { timeout: 60000 }, async () => {
+    const house = declare(describedInputs(own)),
+      { bbio, dh, cep } = await simulate(compileShape(house, teachingClimate(siteOf(house))))
+    for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
+  })
+  it('keep an entrance door on the upper floor', () => {
+    const text = overhung + '_td2-100-90-215-0'
+    expect(planText(readPlan(text))).toBe(text)
+    expect(objection({ ...own, plan: text })).toBeUndefined()
+  })
+})
+describe('Soil against a wall', () => {
+  const plan = 'e1000k.n800k.w1000k.s800k_w35_b2-200.3-100_g',
+    own = { place: '49', plan }
+  it('is kept in the text of the plan', () => {
+    expect(planText(readPlan(plan))).toBe(plan)
+    for (const wrong of ['b4-200', 'b2-200.2-100', 'b2-5']) expect(() => readPlan(plan.replace('b2-200.3-100', wrong))).toThrow(/plan/)
+  })
+  it('makes a part of the wall one in the ground', () => {
+    const { surfaces } = describedBy({ own: write(own) })
+    expect(surfaces.earth.wallM2).toBeCloseTo((10 - 0.7) * 2 + (8 - 0.7) * 1, 9)
+    // Two sides of four have soil, and the slab reaches 0.25 m down everywhere.
+    expect(surfaces.earth.meanDepthM).toBeCloseTo((9.3 * 2 + 7.3 * 1) / (2 * (9.3 + 7.3)) + 0.25, 9)
+  })
+  it('leaves no window below it and ends at the ceiling', () => {
+    expect(objection(own)).toBeUndefined()
+    expect(objection({ ...own, plan: plan + 'w2-300-100-100-90' })).toMatch(/sous la terre/)
+    expect(objection({ ...own, plan: plan.replace('b2-200', 'b2-260') })).toMatch(/plafond/)
+    // Ground level with the floor above counts up to the ceiling.
+    const two = height => ({ ...own, storeys: 'two', plan: plan.replace('b2-200', 'b2-' + height) })
+    expect(objection(two(280))).toBeUndefined()
+    expect(objection(two(290))).toMatch(/étage/)
+    expect(describedBy({ own: write(two(280)) }).surfaces.earth.wallM2).toBeCloseTo(9.3 * 2.5 + 7.3, 9)
+  })
+})

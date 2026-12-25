@@ -22,7 +22,9 @@ import { cornersOf } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
-import { joinedSpan, onCompass } from './own.ts'
+import { isJoined, joinedSpan, onCompass } from './own.ts'
+import { soilOn } from './plan-soil.ts'
+import { bandOf, stripsOf } from './soil.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
@@ -282,8 +284,16 @@ function outlines(plan: Plan, floor: Floor) {
     garage = cornersOf(plan)
   return [
     below ? s('path.planOther', { d: area(plan.pts) }) : null,
-    garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null
+    garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null,
+    ...(below || desk.upstairs ? [] : ground())
   ]
+
+  /** Soil against a wall: a strip outside it. */
+  function ground() {
+    const soil = soilOn(plan, i => isJoined(seen().described.answers, plan, i)),
+      heights = plan.walls.map((_, i) => soil.find(({ wall }) => wall === i)?.height ?? 0)
+    return stripsOf(plan.pts, heights, garage).map(strip => s('path.planSoil', { d: area(bandOf(strip, 0.5) as XY[]) }))
+  }
 }
 function garageShape(plan: Plan) {
   const { garage } = plan,

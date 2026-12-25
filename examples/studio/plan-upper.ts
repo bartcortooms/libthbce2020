@@ -1,5 +1,5 @@
-// An upper floor smaller than the ground floor, and the roof beside it. It stands on the ground floor everywhere: a wall of
-// it is above a wall below, or steps back. The lower roof leans against it, and its size follows from the drawing.
+// An upper floor with walls of its own, and the roof beside it. It stands on the ground floor and can go on over the garage: a
+// wall of it is above a wall below, steps back, or stands out over the garage. The lower roof leans against it, and its size follows from the drawing.
 import { L } from './i18n.ts'
 import {
   along,
@@ -17,6 +17,7 @@ import {
   reach,
   thickOf
 } from './plan-house.ts'
+import { cornersOf } from './plan-garage.ts'
 import type { Floor, LowerRoof, Plan, XY } from './plan-house.ts'
 
 /** How far a wall steps back at least: more than the thickness of the wall below. */
@@ -34,15 +35,16 @@ const holds = (pts: Points, [x, y]: XY) =>
   }).length %
     2 ===
   1
-/** The area inside the first outline and outside the second, over the fields between the lines of both. */
-export function beyond(one: Points, other: Points) {
-  const lines = (axis: 0 | 1) => [...new Set([...one, ...other].map(point => point[axis]))].sort((a, b) => a - b),
+/** The area inside the first outline and outside the others, over the fields between the lines of all. */
+export function beyond(one: Points, ...others: Points[]) {
+  const lines = (axis: 0 | 1) =>
+      [...new Set([...one, ...others.flat()].map(point => point[axis]))].sort((a, b) => a - b),
     [xs, ys] = [lines(0), lines(1)]
   let area = 0
   xs.slice(1).forEach((x, i) =>
     ys.slice(1).forEach((y, j) => {
       const middle: XY = [(xs[i] + x) / 2, (ys[j] + y) / 2]
-      if (holds(one, middle) && !holds(other, middle)) area += (x - xs[i]) * (y - ys[j])
+      if (holds(one, middle) && !others.some(other => holds(other, middle))) area += (x - xs[i]) * (y - ys[j])
     })
   )
   return area
@@ -89,19 +91,29 @@ export const stepsOf = (upper: Floor, ground: Points): Step[][] =>
 
 const same = (one: Points, other: Points) =>
   one.length === other.length && one.every(([x, y]) => other.some(([u, v]) => close(x, u) && close(y, v)))
+/** The rooms over the garage, in m² of floor: what of the upper floor lies beyond the walls below. */
+export const overGarage = ({ pts, upper }: Plan) => (upper ? beyond(innerOf(upper), pts) : 0)
 /** Why the page cannot calculate this upper floor, in words. */
 export function upperTrouble(plan: Plan) {
   const { pts, upper } = plan
   if (!upper) return
-  if (beyond(upper.pts, pts) > 1e-6)
+  if (beyond(upper.pts, pts, cornersOf(plan) ?? []) > 1e-6)
+    return plan.garage
+      ? L(
+          'L’étage dépasserait du rez-de-chaussée et du garage : la page ne calcule pas de pièces au-dessus du vide.',
+          'The upper floor would go past the ground floor and the garage: the page does not calculate rooms above the open air.'
+        )
+      : L(
+          'L’étage dépasserait du rez-de-chaussée : la page ne calcule pas de pièces au-dessus du vide, sauf au-dessus d’un garage.',
+          'The upper floor would go past the ground floor: the page does not calculate rooms above the open air, except over a garage.'
+        )
+  // A wall that stands out over the garage keeps the same distance from the wall below.
+  const near = (one: Floor, other: Points) =>
+    stepsOf(one, other).some(list => list.some(({ depth }) => depth < leastStep(plan) - 0.005))
+  if (near(upper, pts) || near(plan, upper.pts))
     return L(
-      'L’étage dépasserait du rez-de-chaussée : la page ne calcule pas de pièces au-dessus du vide.',
-      'The upper floor would go past the ground floor: the page does not calculate rooms above the open air.'
-    )
-  if (stepsOf(upper, pts).some(list => list.some(({ depth }) => depth < leastStep(plan) - 0.005)))
-    return L(
-      `Un mur de l’étage est au-dessus du mur du bas, ou en retrait de ${metres(leastStep(plan))} m au moins.`,
-      `A wall of the upper floor stands above the wall below, or steps back by ${metres(leastStep(plan))} m at least.`
+      `Un mur de l’étage est au-dessus du mur du bas, ou à ${metres(leastStep(plan))} m de lui au moins.`,
+      `A wall of the upper floor stands above the wall below, or ${metres(leastStep(plan))} m from it at least.`
     )
 }
 

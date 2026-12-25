@@ -7,8 +7,9 @@
 // whoever brings it back decides in words what becomes of it.
 // Between the walls and the openings stand, where the plan has them:
 //   w28                          how thick the outer walls are, where somebody said so. They are assumed otherwise
-//   u0-300.e700.n600.w700.s600   a smaller upper floor, from its first corner. The openings of `t` are then on its walls
+//   u0-300.e700.n600.w700.s600   an upper floor with walls of its own, from its first corner. The openings of `t` are then on its walls
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
+//   b2-240.3-120                 soil against walls of the ground floor: the wall and the height
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
 import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
@@ -57,6 +58,10 @@ export function planText(plan: Plan): string {
     ground = round(plan),
     above = upper && round(upper),
     all = openingsOf(plan),
+    soil = plan.walls
+      .flatMap(({ id, soil }) => (soil ? [[ground.spots.get(id)!, whole(soil)] as const] : []))
+      .sort((a, b) => a[0] - b[0])
+      .map(item => item.join('-')),
     opening = ({ kind, wall, at, w, h, sill, assumed }: Opening, spots: Map<string, number>) =>
       kind[0] + [spots.get(wall)!, ...[at, w, h, sill].map(whole)].join('-') + (assumed ? '~' : ''),
     level = (name: Level) =>
@@ -70,6 +75,7 @@ export function planText(plan: Plan): string {
     ...(plan.thick === undefined ? [] : ['w' + whole(plan.thick)]),
     ...(above ? [`u${whole(above.first[0] - x0)}-${whole(above.first[1] - y0)}.${above.text}`] : []),
     ...(above && lower && (lower.kind ?? lower.rise ?? lower.u) ? [lowerText(lower)] : []),
+    ...(soil.length ? ['b' + soil.join('.')] : []),
     ...(garage ? [garageText(garage, ground.spots.get(garage.wall)!)] : []),
     ...levels.filter(name => plan.placed.includes(name)).map(level)
   ].join('_')
@@ -82,7 +88,7 @@ function readOpening(text: string, level: Level, id: string, walls: number): Ope
   const [, letter, wall, ...sizes] = /^([wbdr])(\d)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})(~?)$/.exec(text) ?? [],
     assumed = sizes.pop()
   check(
-    letter && Number(wall) < walls && (letter !== 'd' || level === 'ground') && (letter !== 'r' || level === 'slopes')
+    letter && Number(wall) < walls && (letter !== 'd' || level !== 'slopes') && (letter !== 'r' || level === 'slopes')
   )
   const [at, w, h, sill] = sizes.map(size => Number(size) / 100)
   check(w >= openingWidths[0] && w <= openingWidths[1] && h >= 0.3 && h <= 4)
@@ -128,6 +134,14 @@ function readLower(text: string): LowerRoof {
     ...(u ? { u: Number(u) / 1000 } : {})
   }
 }
+function readSoil(text: string, walls: Plan['walls']) {
+  for (const item of text.slice(1).split('.')) {
+    const [, wall, height] = /^(\d)-(\d{2,3})$/.exec(item) ?? [],
+      here = walls[Number(wall)]
+    check(wall && here && !here.soil && metric(height) >= 0.1)
+    here.soil = metric(height)
+  }
+}
 function readGarage(text: string, walls: number): Garage {
   const [, wall, at, w, d, height, roof, insulated, assumed] =
     /^c(\d)-(-?\d{1,4})-(\d{3,4})-(\d{3,4})(?:\.h(\d{3}))?(?:\.([fs]))?(?:\.([in]))?(~?)$/.exec(text) ?? []
@@ -160,6 +174,7 @@ export function readPlan(text: string): Plan {
       } else if (section[0] === 'u' && !plan.upper)
         plan.upper = { ...readUpper(section), ...(plan.thick === undefined ? {} : { thick: plan.thick }) }
       else if (section[0] === 'r' && plan.upper && !plan.lower) plan.lower = readLower(section)
+      else if (section[0] === 'b' && plan.walls.every(({ soil }) => !soil)) readSoil(section, plan.walls)
       else {
         check(section[0] === 'c' && !plan.garage)
         plan.garage = readGarage(section, plan.walls.length)

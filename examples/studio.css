@@ -384,6 +384,7 @@ p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
 /* Assumed: grey, thin and without the blue of glass, as on the plan. The pictures of the year keep their colours. */
 .house3d .guess :is(.face, .trim, .unheated, .reveal, .course):not(.glass) { stroke: var(--mark); stroke-width: .8px; }
 :is(.ownViews, .planView) .house3d .guess :is(.glass, .reveal) { fill: var(--void); } :is(.ownViews, .planView) .house3d .window.guess .frame { stroke: var(--edge); stroke-width: 1px; }
+.house3d .soil { pointer-events: none; } .house3d .bank { fill: var(--card-soil); stroke: color-mix(in srgb, var(--ink) 45%, transparent); }
 .house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
@@ -732,6 +733,7 @@ select, .rsee input { padding: 6px 8px; }
 .planOpening .gap { fill: var(--paper); } .planOpening:hover .gap { fill: var(--tint); } .planOpening .jamb { stroke: var(--ink); stroke-width: 1.2; fill: none; } .planOpening .pane { stroke: var(--cooling); stroke-width: 2.2; fill: none; } .planOpening.door .pane { stroke: var(--soft); stroke-width: 1.2; }
 .planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; }
 .planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
+.planSoil { fill: var(--card-soil); pointer-events: none; }
 .planOther { fill: none; stroke: var(--mark); stroke-width: 1; pointer-events: none; }
 .planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
 .planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }
@@ -798,7 +800,15 @@ select, .rsee input { padding: 6px 8px; }
 /* The change on trial. It stands under the settings, so the picture keeps its place. */
 .trial { flex: none; max-height: 68vh; overflow-y: auto; border-top: 2px solid var(--accent); background: var(--tint); padding: 12px 16px 14px; font-size: var(--t-small); }
 .trialOf { font-size: var(--t-small); color: var(--soft); } .trialOf b { color: var(--ink); font-weight: 600; } #aside .trial h2 { font-size: var(--t-title); margin: 2px 0 3px; } .trial h2:focus { outline: none; } .trial h2 .unit { font: 400 var(--t-small) var(--ui); color: var(--soft); }
-.cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
+.cause { line-height: 1.42; }
+/* From the change to the figure: each quantity moves the next one. */
+.because > p { color: var(--ink); } .because > p b { font-weight: 600; } .because ol { display: flex; flex-wrap: wrap; gap: 0 9px; margin: 2px 0 0; padding: 0; list-style: none; font-size: var(--t-small); color: var(--soft); } .because li { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; } .because li b { font-weight: 600; color: var(--ink); } .because li + li::before { content: ""; align-self: center; width: 6px; height: 6px; margin: 0 5px 0 0; border: solid var(--accent); border-width: 1.7px 1.7px 0 0; transform: rotate(45deg); }
+/* Under the choice that was made. The line goes from its mark down to the figure. */
+.whyHere { margin: 0 -8px 8px; padding: 6px 8px 10px 28px; background: var(--tint); border-radius: 0 0 var(--r-2) var(--r-2); font-size: var(--t-small); position: relative; } .whyHere::before { content: ""; position: absolute; left: 14px; top: -14px; bottom: 16px; width: 2px; background: var(--accent); }
+.option[aria-checked="true"]:has(+ .whyHere) { margin-bottom: 0; border-radius: var(--r-2) var(--r-2) 0 0; } .whyHere .cause.coming { min-height: 96px; } .optionWords small:empty { display: none; } #aside .choose .shared { margin: 2px 0 0; font-size: var(--t-small); color: var(--soft); }
+.whyHere .because ol { display: block; margin-top: 7px; font-size: var(--t-small); } .whyHere .because li { justify-content: space-between; padding: 3px 0; border-top: 1px solid var(--hair); } .whyHere .because li::before { content: none; }
+@media (max-height: 800px) { .whyHere { padding: 2px 8px 5px 28px; } .whyHere .because ol { margin-top: 3px; } .whyHere .because li { padding: 1px 0; } }
+p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
 .replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .link { font-size: var(--t-small); }
 /* From the house before to the house after, a step for each part that moved. */

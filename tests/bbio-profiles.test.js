@@ -3,8 +3,9 @@ import {
   bbioProfileOf, bioclimaticDeclaration, compare, compile, compileBioclimatic, compileDeclaration, declaration, exampleHouse, exampleShell,
   explain, simulate, siteOf, teachingClimate, withBbioProfile
 } from 'libthbce2020'
+import { calculateThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
 
-const windows = 'hypotheses:windows-all-year'
+const windows = 'hypotheses:windows-all-year', bridges = 'hypotheses:bridge-sun'
 const prepare = input => compile(input, teachingClimate(siteOf(input)))
 const bbioOf = (study, options) => simulate(study, { indicators: ['bbio'], ...options })
 
@@ -19,6 +20,29 @@ describe('the Bbio comparison', () => {
     expect(openedOutside(compared)).toBeGreaterThan(0)
     expect(bbioProfileOf(published)).toBe('published')
     expect(published.bbio.detail).not.toHaveProperty('comparison')
+  })
+
+  it('gives simplified bridges the sun of a horizontal surface, alone or with the windows', async () => {
+    const study = prepare(exampleShell()), noon = 4811
+    const run = profile => bbioOf(withBbioProfile(study, profile), { hours: [noon] })
+    const [published, sun, both] = await Promise.all(['published', bridges, `${windows}+bridge-sun`].map(run))
+    const ids = report => report.bbio.detail.comparison?.rules.map(rule => rule.id)
+    expect([ids(published), ids(sun), ids(both)]).toEqual([undefined, ['BRIDGE_HORIZONTAL_SUN'], ['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN']])
+    // On a clear summer noon the sun is high: a horizontal surface receives more than four walls on average.
+    const gain = report => report.hours.bbio[0].groups[0].flows.solarInjectedW
+    expect(gain(sun)).toBeGreaterThan(gain(published))
+    expect(sun.bbio.detail.components.coolingNeeds).toBeGreaterThan(published.bbio.detail.components.coolingNeeds)
+    expect(both.bbio.value).not.toBe(sun.bbio.value)
+  })
+
+  it('takes the full length and the horizontal sun at one hour, worked out by hand', () => {
+    const bridge = { id: 'b', groupIds: ['g'], length: 10, psiValue: 0.1, bFactor: 1, radiation: { mode: 'SIMPLIFIED', sfC: 0.01, sfE: 0.02 } }
+    const weather = { temperature: 24, skyTemperature: 10, directNormalRadiation: 600, diffuseHorizontalRadiation: 100 }
+    const gains = rule => calculateThermalBridgeRadiationByGroup([bridge], new Set(['g']), weather, { gamma: Math.PI / 6, psi: 0 }, 4320, undefined, rule).get('g').solar
+    // Eq. 298: a quarter of the length faces the beam. Diffuse and reflected light are 100/2 and (600/2 + 100) × 0.2/2.
+    expect(gains()).toBeCloseTo(10 * 0.01 * (600 * Math.cos(Math.PI / 6) / 4 + 50 + 40), 10)
+    // Horizontal: 600 × sin 30° + 100.
+    expect(gains('OWN_HYPOTHESIS:BRIDGE_SUN')).toBeCloseTo(10 * 0.01 * 400, 10)
   })
 
   it('is named with its result, its explanation and a comparison', async () => {
@@ -42,7 +66,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow(`Choose one of: published, ${windows}.`)
+    expect(() => withBbioProfile(study, 'windows')).toThrow(`Choose one of: published, ${windows}, ${bridges}, ${windows}+bridge-sun.`)
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)

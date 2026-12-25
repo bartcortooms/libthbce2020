@@ -1,6 +1,6 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
-import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped } from '../../dist/index.js'
+import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped, measureShape } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { shuttered } from './typical.ts'
@@ -8,6 +8,8 @@ import { equipment, equipped, sized } from './equip.ts'
 import { write, zoneFor, type Own } from './own.ts'
 import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
+import { stripsOf } from './soil.ts'
+import type { Strip } from './soil.ts'
 import type { BioclimaticDeclaration, Drawing, House, HouseShape } from '../../dist/index.js'
 
 export const defaults: Readonly<Inputs> = Object.freeze({
@@ -260,12 +262,14 @@ export interface Massing {
   beside?: { corners: Point[]; height: number }[]
   /** The number of its first edge, for a volume that stands on another one. */
   first?: number
-  /** An upper floor smaller than the ground floor. Its edges and windows are counted on from those below. */
+  /** An upper floor with walls of its own. Its edges and windows are counted on from those below. */
   upper?: Massing & { first: number }
-  /** What covers the ground floor beside it: a flat roof, or slopes that rise by some metres against the upper floor. */
+  /** What covers the ground floor beside it, if anything: a flat roof, or slopes that rise by some metres against the upper floor. */
   lower?: { rise?: number }
-  /** An unheated garage: its corners, counterclockwise from the house, and the slope of its roof. */
-  garage?: { corners: Point[]; height: number; slope: number }
+  /** An unheated garage: its corners, counterclockwise from the house, the slope of its roof, and whether rooms stand on it. */
+  garage?: { corners: Point[]; height: number; slope: number; under?: boolean }
+  /** The ground against walls of the ground floor and against the garage. */
+  soil?: Strip[]
   /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
   guess?: {
     roof?: boolean
@@ -323,7 +327,8 @@ export const describedInputs = (own: Own): Inputs => ({
 export function shapeMassing(shape: HouseShape): Massing {
   const { sides, levels, roof, intermediateFloorM = 0, rotationClockwiseDegrees } = shape,
     [ground, top] = levels
-  if (!top?.outline) return { ...volume(shape), ...(shape.garage ? { garage: garageBox(shape) } : {}) }
+  if (!top?.outline)
+    return { ...volume(shape), ...(shape.garage ? { garage: garageBox(shape) } : {}), ...soilOf(shape) }
   // Two volumes: the ground floor without a roof of its own, and the upper floor from there on.
   const main = volume({ ...shape, levels: [ground], roof: { kind: 'FLAT' } }),
     first = sides.length,
@@ -351,8 +356,9 @@ export function shapeMassing(shape: HouseShape): Massing {
     },
     screens: [...main.screens!, ...above.screens!.map(screen => ({ ...screen, edge: screen.edge + first }))],
     beside: [...main.beside!, ...above.beside!],
-    lower: {},
-    ...(shape.garage ? { garage: garageBox(shape) } : {})
+    ...(shape.lowerRoof ? { lower: {} } : {}),
+    ...(shape.garage ? { garage: { ...garageBox(shape), under: measureShape(shape).overGarage !== undefined } } : {}),
+    ...soilOf(shape)
   }
 }
 interface Against {
@@ -380,6 +386,21 @@ const garageBox = (shape: HouseShape) => ({
   ),
   slope: 0
 })
+/** The ground against the walls that have some, up to the height that is calculated or another one. */
+export function soilOf(
+  { earth, outline, sides, garage }: HouseShape,
+  heights?: readonly number[]
+): Pick<Massing, 'soil'> {
+  if (!earth) return {}
+  const at = (id: string) => sides.findIndex(side => side.id === id)
+  return {
+    soil: stripsOf(
+      outline.map(({ xM, yM }): Point => [xM, yM]),
+      heights ?? sides.map(({ id }) => earth.sides.find(({ sideId }) => sideId === id)?.heightM ?? 0),
+      garage && boxOn({ outline }, at(garage.sideId), garage).corners
+    )
+  }
+}
 type HeatedGable = Extract<HouseShape['roof'], { kind: 'HEATED_GABLE' }>
 const lying = ({ windows = [], pitchDegrees }: HeatedGable, sides: HouseShape['sides'], wallM: number, first: number) =>
   windows.map(({ sideId, startM, upM, widthM, heightM }, i): Skylight => {

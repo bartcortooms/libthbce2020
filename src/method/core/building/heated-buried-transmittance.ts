@@ -4,7 +4,7 @@
  * REQ-038. These coefficients do not calculate §5.2.4 through-soil solar bridges.
  */
 import type { EnvelopeOrientation, Floor, Roof, Wall } from './types.js';
-import type { SlabSurfaceConditions } from './slab-on-ground.js';
+import { calculateSlabOnGroundUValue, type SlabOnGroundInput, type SlabSurfaceConditions } from './slab-on-ground.js';
 import type { BuriedSubfloorWall } from './unheated-subfloor-transmittance.js';
 import {
   expressCalculatedOpaqueUValue, opaqueSurfaceResistanceSum, roundOpaqueSurfaceResistance,
@@ -121,6 +121,16 @@ export function calculateHeatedBasementFloorTransmittance(
     ? 2 * soil / (Math.PI * bPrime + thickness) * Math.log1p(Math.PI * bPrime / thickness)
     : soil / (0.457 * bPrime + thickness);
   return expressed(ue, context);
+}
+
+/** Ue of a ground floor: a slab level with the soil around it, or at a mean depth z below it. Only a continuous slab has both. */
+export function calculateGroundFloorUe(slab: SlabOnGroundInput, depth: Meters | undefined, context = 'Ground floor'): BuriedTransmittance {
+  if (depth === undefined) {
+    const unroundedUValue = calculateSlabOnGroundUValue(slab, context);
+    return { unroundedUValue, ...expressCalculatedOpaqueUValue(unroundedUValue, context) };
+  }
+  if (slab.insulation?.kind !== 'CONTINUOUS') throw new Error(`${context} below ground requires continuous insulation.`);
+  return calculateHeatedBasementFloorTransmittance({ ...slab, depth }, context);
 }
 
 /** Printed32/33: min(dw,dt) is ONLY the prefactor; the logarithm always uses dw. */

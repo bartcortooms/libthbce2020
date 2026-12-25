@@ -188,7 +188,8 @@ const stuffs: Partial<Record<Piece['stuff'], keyof typeof palette>> = {
   reveal: 'card-deep',
   frame: 'card',
   shutter: 'card-shutter',
-  neutral: 'card-plain'
+  neutral: 'card-plain',
+  soil: 'card-soil'
 }
 
 /** Two triangles or more for a flat outline with holes, all on the plane of the first. */
