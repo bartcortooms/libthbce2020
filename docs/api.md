@@ -115,6 +115,7 @@ Cep and Cep,nr reuse the same Th-D and Th-C calculations. Requesting only Cep le
 - `finalEnergy.detail.monthly[i].solarWaterHeater`, and the same in `annual`, has the [account of a solar water heater](solar-water.md#where-the-heat-goes): sun, element, pump, losses and the heat above the highest temperature of the tank.
 - `hours.energy[i].gasWaterHeater` and `hours.comfort[i].gasWaterHeater` expose the [fuel split and delayed heat](gas-water.md#follow-one-draw-into-the-room) for a dedicated gas water heater in the two years. Read these fields in the API or JSON report.
 - `cep.detail.physicalFinal` and `cep.detail.regulatoryFinal` are normalized kWh/m²/year. Compare them to identify a flat-rate cooling addition. The carrier factors live in `detail.byCarrier`.
+- `extractions` gives the flow, the duct area, the power and the yearly electricity of [each extraction system](ventilation.md#two-or-more-extraction-systems). It comes with DH or Cep, for a house with extract ventilation.
 - `climate` names the supplied years or the synthetic generator. `assumptions` includes the caller's source declarations and assumptions. `assumptionWarnings` identifies stale input paths. [Diagnostics](runtime.md) are bounded observations of the computation.
 
 ## Compare two designs

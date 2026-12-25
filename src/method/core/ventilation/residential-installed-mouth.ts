@@ -64,6 +64,14 @@ export interface FixedResidentialMouthResult {
   readonly signedFanFlowM3PerHour: number;
 }
 
+/** AMB-155 and AMB-156: what a network needs to know when the group has other networks on the same side. */
+export interface OneOfSeveralNetworks {
+  /** Its base flow over that of all networks (note on p. 340). Used for default ducts only. */
+  readonly ductShare: number;
+  /** Dugd, for a network with two flows. */
+  readonly peakHoursPerWeek: number;
+}
+
 /** @source ✅ Corrected Annexe III §6.2.3.4 Table60, m³/(s·m²) at 1Pa. */
 const NETWORK_LEAKAGE = { A: .027e-3, B: .009e-3, C: .003e-3, DEFAULT: .0675e-3 } as const;
 
@@ -81,11 +89,11 @@ function nonnegative(value: number, name: string): number {
  *   Eqs415/416: base=peak makes both give the same flow for every controller.
  * No Bbio Cdep=1 or zero-network convention enters an installed system.
  */
-export function calculateFixedResidentialMouth(input: FixedResidentialMouthInput): FixedResidentialMouthResult {
+export function calculateFixedResidentialMouth(input: FixedResidentialMouthInput, beside?: OneOfSeveralNetworks): FixedResidentialMouthResult {
   if (!input) throw new Error('Installed residential mouth input is required.');
   const base = nonnegative(input.baseFlow, 'base flow in m³/h');
   const peak = nonnegative(input.peakFlow, 'peak flow in m³/h');
-  if (base !== peak) {
+  if (base !== peak && beside === undefined) {
     throw new Error('Variable residential mouth flow remains unsupported: Eq414 versus Eqs415/416 control selection is unresolved; provide independently authored equal base/peak flows.');
   }
   let overrunFactor: number;
@@ -95,7 +103,13 @@ export function calculateFixedResidentialMouth(input: FixedResidentialMouthInput
     case 'CERTIFIED_AUTOREGULATING': overrunFactor = 1.15; break;
     default: throw new Error('Installed residential mouth requires an explicit supported Table59 certification branch.');
   }
-  return calculateResidentialMouthNetwork(input, base, peak, overrunFactor);
+  if (beside === undefined) return calculateResidentialMouthNetwork(input, base, peak, overrunFactor);
+  const { ductShare, peakHoursPerWeek: hours } = beside;
+  if (!(ductShare > 0 && ductShare <= 1)) throw new Error('A network beside others takes a share of the default ducts above 0 and at most 1.');
+  if (peak < base || !(hours >= 0 && hours <= 168)) throw new Error('Give a high flow that is not below the normal flow, and 0 to 168 hours a week for it.');
+  // AMB-156: Eq. 403, the mean over the week. Equal flows stay as they are given.
+  const regulated = base === peak ? base : (peak * hours + base * (168 - hours)) / 168;
+  return calculateResidentialMouthNetwork(input, regulated, peak, overrunFactor, ductShare);
 }
 
 /** REQ-061: actual assessed aggregate, without invented per-room allocation. */
@@ -153,7 +167,7 @@ export type AssessedHygroResidentialMouthResult = ReturnType<typeof calculateAss
 /** Shared actual duct/leakage chain; raw peak remains distinct from regulated flow. */
 function calculateResidentialMouthNetwork(
   input: Omit<FixedResidentialMouthInput, 'baseFlow' | 'peakFlow' | 'overrun'>,
-  regulated: number, peak: number, overrunFactor: number
+  regulated: number, peak: number, overrunFactor: number, ductShare = 1
 ): FixedResidentialMouthResult {
   if (!input || (input.usage !== 'INDIVIDUAL_HOUSE' && input.usage !== 'COLLECTIVE_HOUSING') ||
       (input.systemKind !== 'SINGLE_FLOW' && input.systemKind !== 'DOUBLE_FLOW')) {
@@ -187,7 +201,7 @@ function calculateResidentialMouthNetwork(
       if (input.usage !== 'INDIVIDUAL_HOUSE') throw new Error('MI SHAB duct-area branch cannot supply a collective circuit.');
       const shab = nonnegative(input.ducts.dwellingShab, 'dwelling SHAB in m²');
       if (shab === 0) throw new Error('Conventional single-mouth duct area requires positive dwelling SHAB.');
-      area = .05 * shab; // ✅ Eq432 / Table61: MI Ratsurfcond=.05.
+      area = .05 * shab * ductShare; // ✅ Eq432 / Table61: MI Ratsurfcond=.05.
       // AMB-053: the declared Ratfuitevc (nomenclature input bounded 0..1) is
       // consumed on the default-area branch; Table61's MI .25 (« Par défaut »)
       // applies only when the file declares none, and must be selected explicitly.
