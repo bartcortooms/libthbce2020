@@ -40,6 +40,8 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
+[`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades and equipment, as a `ShapedHouse` ready for `compileShape`.
+
 `HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, a smaller upper floor and a garage.
 
 ## What it can describe
