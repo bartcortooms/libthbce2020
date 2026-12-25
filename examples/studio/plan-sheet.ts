@@ -50,7 +50,7 @@ export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
     points = walking
       ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])]
       : // Both floors have one scale, so the house keeps its place from one to the other.
-        [...plan.pts, ...(cornersOf(plan) ?? [])],
+        [...plan.pts, ...(cornersOf(plan) ?? []), ...(placedOn(plan, plan.sunspace) ?? [])],
     { x0, x1, y0, y1 } = boxOf(points),
     // A walk that begins has a sheet of ten metres before it.
     wide = Math.max(x1 - x0, walking ? 10 : 4),
@@ -317,9 +317,7 @@ function besideShape(plan: Plan, kind: 'garage' | 'sunspace') {
     name = kind === 'garage' ? L('Garage', 'Garage') : L('Véranda', 'Sunspace')
   if (!item || !corners || desk.upstairs) return null
   const { x0, x1, y0, y1 } = boxOf(corners.map(spotOf)),
-    [ox, oy] = outward(plan, indexOf(plan, item.wall)),
-    // Clear of the length that is written along the wall.
-    [x, y] = [(x0 + x1) / 2 + ox * 6, (y0 + y1) / 2 - oy * 12],
+    [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2],
     size = `${metres(item.w)} × ${metres(item.d)}`,
     on = desk.chosen?.kind === kind
   return s(

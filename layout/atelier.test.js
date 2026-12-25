@@ -1336,6 +1336,21 @@ describe('The plan of the visitor’s house', () => {
       await sound(page, 'the sunspace')
       expect(await value(page)).not.toBe(figure)
       expect(await page.locator('.planGarage.glazed.guess').count()).toBe(1)
+      // The whole of it is on the sheet, and no length lies over its name.
+      expect(
+        await page.evaluate(() => {
+          const boxOf = node => node.getBoundingClientRect(),
+            sheet = boxOf(document.querySelector('.planSheet')),
+            own = boxOf(document.querySelector('.glazed .body')),
+            name = boxOf(document.querySelector('.glazed text')),
+            over = node =>
+              boxOf(node).left < name.right &&
+              name.left < boxOf(node).right &&
+              boxOf(node).top < name.bottom - 2 &&
+              name.top < boxOf(node).bottom - 2
+          return own.bottom <= sheet.bottom && ![...document.querySelectorAll('.planLength')].some(over)
+        })
+      ).toBe(true)
       // A window that it would cut in two is refused in words.
       await page.locator('#plan-sunspace-at').fill('0')
       await page.locator('#plan-sunspace-at').press('Enter')
