@@ -279,6 +279,7 @@ const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (valu
       max,
       step,
       value,
+      style: { '--at': (100 * (value - min)) / (max - min) + '%' },
       oninput: event => hold(event.target.valueAsNumber),
       onchange: event => {
         hold(undefined)
