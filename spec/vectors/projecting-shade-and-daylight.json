@@ -1,6 +1,6 @@
 {
  "component": "projecting-shade-and-daylight",
- "version": "0.1.0",
+ "version": "0.1.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -954,6 +954,56 @@
    }
   },
   {
+   "id": "very-small-window-in-a-very-thin-wall",
+   "origin": "evaluator",
+   "given": {
+    "L": 0.3,
+    "H": 0.3,
+    "e": 0.04,
+    "beta_b": 90,
+    "theta": 0,
+    "l_pp": 0.3,
+    "beta_pp": 45,
+    "tau": 0,
+    "C_o": 0
+   },
+   "expect": {
+    "Ffl_bati_dir": 0.1,
+    "Ffl_bati_dif": 0.25833333333333336,
+    "F_fl_b": 0.17916666666666667
+   },
+   "intermediate": {
+    "K": 3.75,
+    "K_table": 3.75,
+    "forme": 2,
+    "part_forme": 0.5833333333333334,
+    "r_pp": 1,
+    "r_table": 1,
+    "rang": 2,
+    "part_rang": 1,
+    "ecart": 0,
+    "ligne": 1,
+    "ligne_suivante": 2,
+    "part_ligne": 0,
+    "F_45_opaque": 0.1,
+    "F_45_closed": 0.12916666666666668,
+    "F_45_open": 0.15,
+    "F_90_opaque": 0.4583333333333333,
+    "F_90_closed": 0.4583333333333333,
+    "F_90_open": 0.3875,
+    "F_90_sieve": 0.3875,
+    "t_part": 0,
+    "o_part": 0,
+    "F_45": 0.1,
+    "F_90": 0.4583333333333333,
+    "part_pente": 0,
+    "F_dif_45": 0.25833333333333336,
+    "F_dif_90": 0.5875,
+    "part_inclinaison": 0,
+    "Rfl_dir": 0.5
+   }
+  },
+  {
    "id": "very-thick-wall",
    "origin": "evaluator",
    "given": {
@@ -1762,7 +1812,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-33",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "L": 2.6,
@@ -1812,7 +1862,7 @@
    }
   },
   {
-   "id": "random-34",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "L": 2.9,
@@ -1862,7 +1912,7 @@
    }
   },
   {
-   "id": "random-35",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "L": 3.6,
@@ -1912,7 +1962,7 @@
    }
   },
   {
-   "id": "random-36",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "L": 1.6,
@@ -1962,7 +2012,7 @@
    }
   },
   {
-   "id": "random-37",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "L": 1.6,
@@ -2012,7 +2062,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "L": 0.8,
@@ -2062,7 +2112,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "L": 3.2,
@@ -2112,7 +2162,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "L": 2,
@@ -2162,7 +2212,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "L": 2,
@@ -2212,7 +2262,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "L": 2.4,
@@ -2262,7 +2312,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "L": 0.6,
@@ -2312,7 +2362,7 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "L": 3,
@@ -2362,7 +2412,7 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "L": 2.7,
@@ -2412,7 +2462,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "L": 2.9,
@@ -2462,7 +2512,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "L": 1.3,
@@ -2512,7 +2562,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "L": 2.1,
@@ -2562,7 +2612,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "L": 1.5,
@@ -2612,7 +2662,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "L": 1.6,
@@ -2662,7 +2712,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "L": 1.1,
@@ -2712,7 +2762,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "L": 1.2,
@@ -2762,7 +2812,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "L": 2.4,
@@ -2812,7 +2862,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "L": 2.5,
@@ -2862,7 +2912,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "L": 3.3,
@@ -2912,7 +2962,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "L": 2.7,
@@ -2962,7 +3012,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "L": 3.6,
@@ -3012,7 +3062,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "L": 2.7,
@@ -3062,7 +3112,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "L": 1.9,
@@ -3112,7 +3162,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "L": 1.2,
@@ -3162,7 +3212,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "L": 1.7,
@@ -3212,7 +3262,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "L": 2.6,
@@ -3262,7 +3312,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "L": 1.5,
@@ -3312,7 +3362,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "L": 2.9,

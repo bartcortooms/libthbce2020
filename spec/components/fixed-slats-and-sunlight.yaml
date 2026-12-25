@@ -1,10 +1,10 @@
 id: fixed-slats-and-sunlight
 title: Sunlight through a window behind fixed slats
-version: 0.1.1
+version: 0.1.2
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
-  section: 3.3.2.3.1 and 3.3.2.3.2, with Formulas 173 to 194
+  section: 3.3.2.3.1 and 3.3.2.3.2, with Formulas 173 to 200
   sheet: Fascicule Parois vitrées
 summary: >
   Horizontal slats that do not move can hang in front of a window, parallel to it. How much sunlight they let through depends on the height of the sun. The Th-Bat rules follow the sun over a year of weather, find the mean share that passes, multiply it by the effect of the reveal, and
@@ -17,10 +17,11 @@ how_to_use: >
   The correction for the angle at which the sun strikes the glass is 1 behind such slats (Table 39, p. 213). The reveal is in the result: do not add the correction for a reveal alone that window-factors describes. fixed-slats-and-daylight does the same for the light.
   The method is for a vertical window and for slats that are flat boards, thinner than a tenth of their width (p. 209). How much sunlight such slats let through at each height of the sun follows from Annex A of the standard XP P50-777, which the rules name and do not print. Those numbers are inputs here. For the slats of
   Figure 115 (p. 212: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4) the rules print them, and with slats = typical the printed results are used, without weather.
-  The rules do not cover slats that move (p. 67 calls them a movable protection), and movable protections more than 30° off the vertical, such as roll-out awnings and shutters that are pushed outwards, not at all (p. 66). Slats overhead, such as those of a pergola, are not parallel to the window, so this method is not for them (p. 65).
+  This method is not for slats that move: they are a movable protection with factors of their own (pp. 67 and 200). The rules do not cover movable protections more than 30° off the vertical, such as roll-out awnings and shutters that are pushed outwards, at all (p. 66). Slats overhead, such as those of a pergola, are not parallel to the window, so this method is not for them (p. 65).
   projecting-shade-and-sunlight says what the text allows there.
   The rules do not say what holds for slats together with a projecting shade, or for slats that cover only a part of the window. The formulas for the angle of the sun are those of an exactly vertical wall, so there is no slope among the inputs.
   These readings of projecting-shade-and-sunlight hold here too: near-masks-too, fins-and-other-masks, which-conditions-c and direct-and-diffuse-apart. Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
+  The position of the sun is that which comes with the weather: see the reading moment-of-the-sun-position in sun-and-sky-on-a-surface.
 
 indexes:
   hour: { meaning: 'an hour of the year with its sun, at Tours. All 8760, or at least all in which the sun shines', window: year }
@@ -108,7 +109,7 @@ inputs:
   tau_75: { unit: '1', meaning: 'the same at 75°. At 90° it is 0 by convention (p. 209)' }
   tau_ciel: { unit: '1', meaning: 'share of the diffuse sunlight from the sky that they let through, printed τe,dif-ciel-h' }
   tau_sol: { unit: '1', meaning: 'share of the sunlight reflected by the ground that they let through, printed τe,ref-sol-h' }
-  t: { unit: '1', per: hour, meaning: 'number of the hour in the year, 1 to 8760. The list can be empty for typical slats' }
+  t: { unit: '1', per: hour, meaning: 'number of the hour in the year, 1 to 8760. The page does not say by which clock. It makes no difference: the periods of Table 35 begin and end at midnight, without sun. The list can be empty for typical slats' }
   psi: { unit: '1', per: hour, meaning: 'direction of the sun, in degrees from south and positive to the west, as theta (p. 210)' }
   gamma: { unit: '1', per: hour, meaning: 'height of the sun above the horizon, in degrees' }
   I_Dn: { unit: W/m**2, per: hour, meaning: 'direct sunlight on a surface that faces the sun, in the weather of zone H2b (Tours), wherever the building stands (p. 210). See the reading weather-of-the-summer' }
@@ -195,6 +196,11 @@ readings:
       for a west window under conditions C only, and 0.50 and 0.55 in the last two columns for all others. For direct sunlight to the north, and to the south under conditions E, no single factor of the slats gives the three printed values, whatever the weather: to the north the first column asks for at least 0.50 and the last for less than 0.225.
       So one of the two is not what the other says. We keep each where it speaks.
     status: No official answer known. The two differ by one step of 0.05 for diffuse sunlight.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-formulas
+      against: 'Formulas 207 to 209 (pp. 210 and 211) hold for all thin flat slats, these too, and p. 212 says that Table 38 follows from them. It does not: for diffuse sunlight they give 0.50 and 0.55 for most windows where 0.45 and 0.50 are printed.'
   between-the-printed-results:
     kind: wording
     question: Is a value between two printed results of Table 38 rounded to 0.05 too?
@@ -226,6 +232,23 @@ readings:
     chosen: same-proportions
     because: Page 209 calculates the slats from their tilt, their reflection and the ratio of distance to width. No length comes in by itself. The size of the slats changes nothing here, and the caller says which slats they are.
     status: Page 209 settles it.
+  diffuse-factor-and-the-conditions:
+    kind: wording
+    question: Does the factor for diffuse sunlight behind the slats depend on the conditions?
+    where: Formulas 208 and 209, p. 211, against Table 36 on the same page
+    options:
+      by-the-conditions:
+        says: Yes. Conditions E have their own shares of sky and ground.
+      one-for-all:
+        says: No. The shares for conditions C hold for E too.
+        sets:
+          R_dif: between(T36_dif[quart, 1], T36_dif[quart_suivant, 1], part_quart)
+          R_ref: between(T36_ref[quart, 1], T36_ref[quart_suivant, 1], part_quart)
+    chosen: by-the-conditions
+    because: >
+      Formula 209 prints one factor for diffuse sunlight and three for direct sunlight, and Formula 208 has shares without C or E. But the sentence above Table 36 says that the shares depend on the conditions, and the table has a pair for each. They weigh sky and ground differently to the west and a little to the north.
+      Table 38 has one row of diffuse factors for C and E together. That is a result for one kind of slats, after rounding.
+    status: Page 211 settles it.
   shares-that-do-not-add-up:
     kind: contradiction
     question: The shares of direct, sky and ground sunlight should make up the whole. For some windows they do not. Are they corrected?
@@ -268,7 +291,8 @@ readings:
           F_dif_brut: F_enc_dif * floor(F_BS_dif / pas + 1 / 2) * pas
     chosen: the-results
     because: >
-      The sentence speaks of the correction factors calculated by this method, and p. 209 uses that word for the factor that includes the effect of the wall. The page also calls that of the slats alone a correction factor (p. 210), so the other way is possible. To round once keeps closer to the calculation, and Table 38 does not decide it.
+      The sentence speaks of the correction factors calculated by this method, and p. 209 uses that word for the factor that includes the effect of the wall. The page also calls that of the slats alone a correction factor (p. 210), so the other way is possible. To round once keeps closer to the calculation, and one row of Table 38 fits only that: no multiple of 0.05 for the slats, times 0.65, 0.95 and 1 for the reveal, gives the printed 0.20, 0.35 and 0.35 (south, C-ch). A factor of 0.345 does. That is weak evidence, for
+      other rows of the table fit neither way.
       Page 209 asks for this rounding in so many words, so it is part of the method here, unlike elsewhere in this specification.
     status: No official answer known.
   half-way:
@@ -299,7 +323,7 @@ readings:
         in: caller
     chosen: same-year
     because: >
-      Page 210 names one set of weather data for the whole method, that of zone H2b, and lets only the period change with the conditions. Table 35 then cuts the period out of one year of 8760 hours. Annexe II describes one typical year for each zone (p. 18 of its PDF). It mentions extreme conditions for the summer comfort without describing other data.
+      Page 210 names one set of weather data for the whole method, that of zone H2b, and lets only the period change with the conditions. Table 35 then cuts the period out of one year of 8760 hours. Annexe II describes one typical year for each zone (page numbered 18). It mentions extreme conditions for the summer comfort without describing other data.
     status: Page 210 says it, without speaking of a second set of data.
   sun-behind-the-wall:
     kind: wording

@@ -29,6 +29,7 @@ NAMED = {
     'very-short-shade': {**CLOTH, 'l_pp': '0.05'},
     'deep-and-open-cover': {**CLOTH, 'l_pp': '3', 'beta_pp': '90', 'tau': '0.6', 'C_o': '0.6'},
     'very-thin-wall': {**CLOTH, 'e': '0.04'},
+    'very-small-window-in-a-very-thin-wall': {**CORNER, 'L': '0.3', 'H': '0.3', 'e': '0.04', 'l_pp': '0.3'},
     'very-thick-wall': {**CLOTH, 'e': '1'},
     'open-cloth-that-darkens': {**CORNER, 'beta_pp': '90', 'tau': '0.2', 'C_o': '0.2'},
     'no-material-at-all': {**CLOTH, 'tau': '1', 'C_o': '1'},

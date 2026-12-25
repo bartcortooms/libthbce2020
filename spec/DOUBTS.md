@@ -11,11 +11,11 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,064 readings 653 have a doubt: 181 high and 472 medium. Readings that rest on the same question count as one here, which leaves 584.
+Of 3,066 readings 655 have a doubt: 183 high and 472 medium. Readings that rest on the same question count as one here, which leaves 585.
 
 ## Which of these change a result?
 
-33 of the 584 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
+33 of the 585 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The others:
 | 35 | Measured: less than 1% in every building |
 | 59 | Measured, but none of our buildings comes where it matters |
 | 208 | No number: none of our buildings has this equipment or this use |
-| 171 | No number: it is about an input, which the project or the program gives |
+| 172 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 57 | No number: the other answer has no formula |
 | 2 | No number: with the other answer the calculation stops |
@@ -58,7 +58,7 @@ The others:
 | --- | --- | --- | --- |
 | high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 52 |
 | high | `probable-misprint` | We follow the print, but something else was probably meant | 30 |
-| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 99 |
+| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 101 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 227 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
@@ -662,6 +662,7 @@ The buildings do not have this, the answer has no formula, or the calculation st
 | Does the pump of the exchanger use electricity in an hour in which the ground does not cool?<br>[exchanger-for-cooling-with-the-ground.pump-while-the-ground-rests](components/exchanger-for-cooling-with-the-ground.yaml) = `as-printed` | No. No water of the building runs through the exchanger then. | Eq. 1593 (p. 970) has no condition, and Eq. 1574 gives the flow from the demand. | high, `conflict` | Not measured: our buildings do not have this. |
 | How are the values for part load corrected if they are certified, justified or declared?<br>[extract-air-heat-pump-part-load-data.correction-of-a-measured-value](components/extract-air-heat-pump-part-load-data.yaml) = `by-the-proof` | The smallest load gets 0.05 more and Ccp is multiplied by 0.9, whatever the proof. | The list on p. 1470 puts 0.9 behind a justified value, 0.8 behind a declared one and nothing behind a certified one. | high, `conflict` | Not measured: our buildings do not have this. |
 | If a house has two separate extract systems in one group, does each get the default ducts for the whole living area?<br>[extract-ventilation-of-a-dwelling.several-networks-in-a-group](components/extract-ventilation-of-a-dwelling.yaml) = `each-system` | No. The systems share them by normal flow. No formula changes. The caller divides the living area of the group over the systems, in proportion to the normal flow of their outlets. | The formula for the default duct area (Eq. 421, p. 339) is written for one group and one system. Read as printed, each system gets ducts for the whole living area. | high, `conflict` | No number: this is about an input. The difference lies in what the project or the program gives. |
+| The rules print the results for one kind of fixed slats, and these do not all follow from the formulas. Which count?<br>`results-of-the-typical-slats`, 2 places, among them [fixed-slats-and-sunlight.typical-slats](components/fixed-slats-and-sunlight.yaml) | The printed results. | Formulas 207 to 209 (pp. 210 and 211) hold for all thin flat slats, these too, and p. 212 says that Table 38 follows from them. It does not: for diffuse sunlight they give 0.50 and 0.55 for most windows where 0.45 and 0.50 are printed. | high, `conflict` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | What provides the rest of the heating of part B if there are only the stove and the exchanger, as in Table 350?<br>[flue-heat-exchanger-of-a-stove.night-rooms-without-another-heater](components/flue-heat-exchanger-of-a-stove.yaml) = `another-heater` | Nothing else. The stove has 0.5 and the exchanger Rat_Ech, together less than 1. Eq. 797 (p. 520) then divides by the sum of all shares, so all heaters of the house provide a little more. | The list on p. 1420 has a backup heater in part B, and marks only the exchanger beyond 100 m² as optional. Page 1419 says that another heating system covers a part of part B. | high, `conflict` | Not measured: our buildings do not have this. |
 | What is the floor area of the exchanger if not every room of part B, or of zone C, gets its air?<br>[flue-heat-exchanger-of-a-stove.rooms-without-warm-air](components/flue-heat-exchanger-of-a-stove.yaml) = `whole-part` | Only the rooms that get the air. In the other rooms the heating is shared out as without an exchanger. | Tables 350 to 354 print SB and SC, the whole floor area of the part, under the shares to apply. | high, `conflict` | Not measured: our buildings do not have this. |
 | Does the optimised control also take more fresh air outside the cooling season?<br>[fresh-air-of-an-air-handling-unit.optimised-control-in-winter](components/fresh-air-of-an-air-handling-unit.yaml) = `in-the-cooling-season` | Yes, whenever the outdoor air is above the upper limit and below the temperature of the rooms. | Page 369: « on maintient un débit d’air neuf supérieur au débit minimal en mode refroidissement si la température extérieure est inférieure » to the mean of the air drawn out. | high, `conflict` | Not calculated: this option has no formula. Its effect is unknown, not zero. |

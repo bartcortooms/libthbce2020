@@ -12,8 +12,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 237 |
 | Contradictions | Two places in the text disagree | 1037 |
-| Gaps | The text does not say what to do, or leaves something undefined | 839 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 951 |
+| Gaps | The text does not say what to do, or leaves something undefined | 840 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 952 |
 
 ## Errors
 
@@ -16578,6 +16578,15 @@ In 2012: Table 77, p. 506, has the same values and limits.
 
 Status: No official answer known.
 
+### Which printed result for light holds for the typical slats if the wall is thinner than 5 cm and the window very small?
+
+[Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `typical-slats-in-a-thin-wall` · Table 51, p. 226, against « Si e < 5 cm », p. 220
+
+- `last-form` **(chosen)**: That of the last form, K = 5 or more, whatever its K.
+- `by-its-form`: That of its K, as for any other wall.
+
+Status: No official answer known. Rare. It concerns windows such as 30 cm by 30 cm in a wall of 4 cm.
+
 ### Is a light factor exactly between two steps, such as 0.225, rounded up or down?
 
 [Daylight through a window behind fixed slats](components/fixed-slats-and-daylight.yaml), `half-way` · p. 223, the examples of rounding
@@ -18855,7 +18864,8 @@ Status: No official answer known. A window that is exactly vertical is not conce
 
 [Daylight through a window below a projecting shade](components/projecting-shade-and-daylight.yaml), `very-thin-wall` · p. 220, « Si e < 5 cm », against Tables 46 and 47, pp. 222 and 223
 
-- `last-form` **(chosen)**: That of the last form in the tables, as for any large K.
+- `by-its-form` **(chosen)**: That of its K, as for any other wall. For all but very small windows that is the last form in the tables.
+- `last-form`: That of the last form in the tables, whatever its K.
 - `no-reveal`: One without any effect of the wall. The tables have no such value, so this is not calculated here.
 
 Status: No official answer known. Rare, for few walls are so thin.
@@ -25672,6 +25682,15 @@ Status: No official answer known. The two differ by 0.025 at most.
 - `same-size`: No. Only for slats 15 cm wide, 1 cm thick and 30 cm apart.
 
 Status: Page 209 settles it.
+
+### Does the factor for diffuse sunlight behind the slats depend on the conditions?
+
+[Sunlight through a window behind fixed slats](components/fixed-slats-and-sunlight.yaml), `diffuse-factor-and-the-conditions` · Formulas 208 and 209, p. 211, against Table 36 on the same page
+
+- `by-the-conditions` **(chosen)**: Yes. Conditions E have their own shares of sky and ground.
+- `one-for-all`: No. The shares for conditions C hold for E too.
+
+Status: Page 211 settles it.
 
 ### Which numbers are rounded to 0.05?
 

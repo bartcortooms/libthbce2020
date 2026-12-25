@@ -1,6 +1,6 @@
 id: fixed-slats-and-daylight
 title: Daylight through a window behind fixed slats
-version: 0.1.1
+version: 0.1.2
 source:
   text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
   edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
@@ -18,6 +18,7 @@ how_to_use: >
   What fixed-slats-and-sunlight says holds here too, in its how_to_use (which slats the method is for, and what the rules do not cover) and in its readings what-is-rounded, half-way, between-the-printed-results, which-slats-are-typical, sun-behind-the-wall, angle-of-the-slats and other-slats. Choose the same option for both. The words about the summer do not matter here, for the light is
   summed over the whole year. The reveal has another form here: K has the whole thickness of the wall, and Ks of the other component only the depth of the glass.
   These readings of projecting-shade-and-sunlight hold here too: near-masks-too, fins-and-other-masks and direct-and-diffuse-apart. Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
+  The position of the sun is that which comes with the weather: see the reading moment-of-the-sun-position in sun-and-sky-on-a-surface.
 
 indexes:
   hour: { meaning: 'an hour of the year with its sun, at Tours. All 8760, or at least all in which the sun shines', window: year }
@@ -100,7 +101,7 @@ equations:
   R_ref: { unit: '1', basis: 'Table 49, p. 225', is: 'between(T49_ref[quart], T49_ref[quart_suivant], part_quart)', meaning: share of the light reflected by the ground }
   F_BS_dif: { unit: '1', eq: '223', page: 225, is: (R_dif * tau_ciel + R_ref * tau_sol) / (R_dif + R_ref), meaning: factor of the slats alone for diffuse and reflected light }
   K: { unit: '1', eq: '216', page: 219, is: L * H / (e * (L + H)), meaning: 'form of the window: small for a small window in a thick wall' }
-  K_table: { unit: '1', basis: 'The first and last forms, "1 (ou moins)" and "5 (ou plus)", p. 220', is: 'min(max(K, K_first), K_last)', meaning: form at which the tables are read }
+  K_table: { unit: '1', basis: 'The first and last forms, "1 (ou moins)" and "5 (ou plus)", p. 220', is: 'K_last if e < e_thin else min(max(K, K_first), K_last)', meaning: 'form at which the tables are read. The last one for a wall thinner than 5 cm: see the reading typical-slats-in-a-thin-wall' }
   forme: { unit: '1', basis: 'The columns of Tables 44, 45 and 51, numbered here', is: 1 if K_table < K_middle else 2, meaning: number of the column at or below K_table }
   part_forme: { unit: '1', basis: 'A straight line, p. 219', is: (K_table - K_first) / (K_middle - K_first) if forme == 1 else (K_table - K_middle) / (K_last - K_middle), meaning: how far K_table lies towards the next column }
   ecart: { unit: '1', basis: 'East and west share one line in Tables 43, 44 and 51', is: 'min(theta, 360 - theta)', meaning: 'how far the window is turned away from south, in degrees' }
@@ -165,6 +166,26 @@ readings:
       Page 226 gives Table 51 as the result of the method for these slats, and it needs no weather. For diffuse light it does not follow from the formulas: Formula 223 with Tables 49 and 50 gives 0.54 to 0.57 for the slats alone, and Table 45 then 0.45 or 0.50 in the last column where 0.40 is printed. For direct light one factor of the slats can give each printed row.
       fixed-slats-and-sunlight has the same reading, and we answer both alike.
     status: No official answer known. The two differ by up to 0.10 for diffuse light.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-formulas
+      against: 'Formulas 222 to 224 (p. 225) hold for all thin flat slats, these too, and p. 226 says that Table 51 follows from them. It does not: for diffuse light they give 0.40 and 0.45 or 0.50 where 0.35 and 0.40 are printed.'
+  typical-slats-in-a-thin-wall:
+    kind: gap
+    question: Which printed result for light holds for the typical slats if the wall is thinner than 5 cm and the window very small?
+    where: Table 51, p. 226, against « Si e < 5 cm », p. 220
+    options:
+      last-form:
+        says: That of the last form, K = 5 or more, whatever its K.
+      by-its-form:
+        says: That of its K, as for any other wall.
+        sets:
+          K_table: min(max(K, K_first), K_last)
+    chosen: last-form
+    because: >
+      Page 220 neglects the effect of so thin a wall, for the window without slats, and p. 225 takes the effect of the wall from there. Table 51 has no column without that effect. The last one has the least of it. For slats that are calculated the factor of the wall is 1, so the form does not matter.
+    status: No official answer known. Rare. It concerns windows such as 30 cm by 30 cm in a wall of 4 cm.
   between-the-printed-results:
     kind: wording
     question: Is a value between two printed results of Table 51 rounded to 0.05 too?
@@ -210,7 +231,7 @@ readings:
           F_dir_brut: F_enc_dir * floor(F_BS_dir / pas + 1 / 2) * pas
           F_dif_brut: F_enc_dif * floor(F_BS_dif / pas + 1 / 2) * pas
     chosen: the-results
-    because: The sentence is that of p. 209. fixed-slats-and-sunlight gives the reasons.
+    because: The sentence is that of p. 209. fixed-slats-and-sunlight gives the reasons. Here too a printed row speaks for it. No multiple of 0.05 for the slats, times 0.45, 0.70 and 0.85 for the wall, gives the printed 0.10, 0.15 and 0.20 (south, Table 51), if a half goes up.
     status: No official answer known.
   half-way:
     kind: gap
@@ -275,6 +296,12 @@ properties:
   - name: a thinner wall never lets in less
     when: e >= e_thin
     rises: { by: '-0.02', of: [e] }
+  - name: a wall of 5 cm or more takes away at least a tenth of the direct light and 0.15 of the diffuse light
+    when: e >= e_thin
+    true: F_enc_dir <= 0.9 and F_enc_dif <= 0.85
+  - name: in a wall thinner than 5 cm the typical slats have the last printed value for diffuse light, whatever the window
+    when: "slats == 'typical' and e < e_thin"
+    true: Ffl_bati_dif == 40 / 100
   - name: the typical slats need no weather and no transmissions
     when: "slats == 'typical'"
     scale: { by: '1/2', of: [tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol, E_Dn] }
