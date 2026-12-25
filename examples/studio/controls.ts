@@ -24,12 +24,14 @@ interface Fold {
   inside: () => Child
   /** Open until the visitor closes it. */
   open?: boolean
+  /** Built when it is opened, for what is long. The search of the browser does not find it before. */
+  late?: boolean
   /** Told of every turn, whoever gives this keeps `open` as well. */
   turned?: (open: boolean) => void
 }
 /** What the visitor opened or closed. It comes back that way. */
 const folds = new Map<string, boolean>()
-const Fold = ({ id, title, hint, inside, open: first = false, turned }: Fold) => {
+const Fold = ({ id, title, hint, inside, open: first = false, late, turned }: Fold) => {
   const [, again] = useState({}),
     open = turned ? first : (folds.get(id) ?? first)
   return h(
@@ -46,7 +48,7 @@ const Fold = ({ id, title, hint, inside, open: first = false, turned }: Fold) =>
     },
     h('summary', { 'data-key': id }, h('b', title), hint ? h('span', hint) : null),
     // There while it is closed as well: the search of the browser finds it and opens it.
-    h('div.foldIn', inside())
+    late && !open ? null : h('div.foldIn', inside())
   )
 }
 /** Unfolds in place, under its title. */
@@ -54,7 +56,7 @@ export const fold = (
   id: string,
   title: Child,
   inside: () => Child,
-  more: Pick<Fold, 'hint' | 'open' | 'turned'> = {}
+  more: Pick<Fold, 'hint' | 'open' | 'late' | 'turned'> = {}
 ) => part(Fold, { key: id, id, title, inside, ...more })
 
 export interface Item {

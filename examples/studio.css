@@ -872,7 +872,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #verdict { padding: 0 14px 8px; } #verdict { padding-top: 2px; } .houses { border-color: var(--rule); } .verdictLine h1 { font-size: var(--t-head); line-height: 1.22; margin: 7px 0 0; }
   /* One bold sentence at the top, the verdict. That of the picture is about the picture: only its amounts stand out. */
   .stageHead:not(.ofCalc) h2 { font-weight: 400; } .stageHead h2 strong { font-weight: 600; } .verdictLine > p { padding-top: 3px; }
-  .tab { padding: 7px 9px 10px; } .tabName { min-height: 0; font-weight: 400; color: var(--soft); font-size: var(--t-mark); } .tabName small { display: block; font-size: var(--t-small); font-weight: 600; color: var(--ink); } .tabValue b { font-size: 22px; } .gauge { margin: 7px 0 0; }
+  .tab { padding: 7px 9px 10px; } .tabName { min-height: 0; font-weight: 400; color: var(--soft); font-size: var(--t-mark); } .tabName small { display: block; font-size: var(--t-small); font-weight: 600; color: var(--ink); } .tabValue { margin-top: auto; } .tabValue b { font-size: 22px; } .gauge { margin: 7px 0 0; }
   /* The headline says it, the bar shows it, and the sum under the picture has the ceiling. It stays for who listens to the page. */
   .tabValue + .gauge + .standing { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
   #stage { padding-top: 12px; } .stageTop { margin-bottom: 5px; } .stageHead h2 { font-size: var(--t-head); line-height: 1.25; }

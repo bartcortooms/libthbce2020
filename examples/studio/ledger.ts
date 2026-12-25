@@ -79,7 +79,7 @@ export const rounded = () => L('Valeurs arrondies à l’affichage seulement.', 
 const opened = new Set<string>()
 /** A row to open. Its content is built when it is seen. */
 export const fold = (id: string, title: string, hint: string, build: () => Child) =>
-  unfold('open-' + id, title, build, { hint })
+  unfold('open-' + id, title, build, { hint, late: true })
 interface Parent {
   id: string
   name: Child
