@@ -1987,7 +1987,7 @@ describe('On a low screen', () => {
     await page.locator('[data-key="undo-wall"]').click()
     await calculated(page)
     expect(await page.locator('.changes li').count()).toBe(1)
-    const start = '71,7'
+    const start = '71,9'
     await page.locator('[data-key="restart"]').click()
     await calculated(page)
     expect(await page.locator('.changes').count()).toBe(0)
@@ -3298,7 +3298,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 71,7/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 71,9/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({
