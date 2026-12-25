@@ -45,9 +45,19 @@ const high = 1200
 const seriesRoom = () => (innerHeight >= 860 ? 61 : 29)
 /** A high screen draws the hours of the year larger, and has room for their key. */
 const largerYear = () => (innerHeight >= high ? within(0, (innerHeight - high) * 0.62, 380) + 46 : 0)
+/** The three figures stand over the picture. The stylesheet has the same heights. */
+const figuresRoom = () => (innerHeight > 830 ? 78 : 60)
+/** So little room that the pictures give some of theirs to what is said of them. */
+const given = () => (innerHeight < 760 || (innerHeight < 830 && el('stage').clientWidth < 760) ? 42 : 0)
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
 export const roomFor = (least: number, wanted: number) =>
-  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 422 : 376) - seriesRoom() - largerYear(), wanted)
+  phone()
+    ? wanted
+    : within(
+        least - given(),
+        innerHeight - given() - figuresRoom() - (innerHeight > 890 ? 422 : 376) - seriesRoom() - largerYear(),
+        wanted
+      )
 /** A picture can be higher for its width where the screen has the height for it. */
 export const ofWidth = (W: number, share: number) => W * share * (innerHeight >= high ? 1.3 : 1)
 /** What stands at the foot of the first screen of a computer: the year, with its key where the screen is high. */

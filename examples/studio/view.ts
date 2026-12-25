@@ -2,6 +2,7 @@
 // same house and the same moment, so the way between them changes nothing else.
 import { el, h } from './dom.ts'
 import { L } from './i18n.ts'
+import { phone } from './screen.ts'
 import { go, state } from './store.ts'
 import type { View } from './types.ts'
 
@@ -10,7 +11,8 @@ export function toView(view: View['view']) {
   // From under a picture, or from far down a table, to the start of the other.
   queueMicrotask(() => {
     const { top } = el('stage').getBoundingClientRect()
-    if (top < 0) scrollTo(0, scrollY + top)
+    const over = phone() ? 0 : el('tabs').offsetHeight
+    if (top < over) scrollTo(0, scrollY + top - over)
   })
 }
 export const viewSwitch = () =>

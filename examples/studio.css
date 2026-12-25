@@ -122,15 +122,17 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #verdict { flex: none; padding: 2px var(--side) 0; } .verdictLine { min-height: 136px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
   .verdictLine h1 { flex: 1 1 100%; margin-top: 6px; } .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   /* The settings under it name the place and the house. */
-  #tabs { flex: none; display: grid; }
-  .tab { padding: 9px var(--side) 9px; } .tab + .tab { border-top: 1px solid var(--hair); }
+  /* The figures stand over the picture that explains them, and stay there while the page scrolls. */
+  #tabs { position: sticky; top: 0; z-index: 6; height: 78px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--paper); } html { scroll-padding-top: 84px; }
+  .tab { padding: 9px 22px 8px; align-content: start; } .tab:first-child { padding-left: 30px; } .tab:last-child { padding-right: 30px; } .tab + .tab { border-left: 1px solid var(--hair); }
+  .tabName { display: flex; min-width: 0; white-space: nowrap; } .plainName { overflow: hidden; text-overflow: ellipsis; } .tabName small { flex: none; }
   .tab:hover { background: var(--raised); }
-  .tab[aria-selected="true"] { background: var(--scene); } .tab[aria-selected="true"], .tab[aria-selected="true"] + .tab { border-top-color: transparent; }
+  .tab[aria-selected="true"] { background: var(--scene); } .tab[aria-selected="true"], .tab[aria-selected="true"] + .tab { border-left-color: transparent; }
   .tab:focus-visible { outline-offset: -3px; }
   .tab[aria-selected="true"] .gauge { background: var(--scene-line); }
-  .tabName small { display: none; } .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #aside { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } .sideScroll { flex: 1 1 0; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; }
-  #stage { min-height: 100vh; padding: 22px 30px 0; display: flex; flex-direction: column; }
+  #stage { min-height: calc(100vh - 78px); padding: 22px 30px 0; display: flex; flex-direction: column; }
   #image { flex: 1 0 auto; }
   /* Never over the settings and their buttons. */
   body #toast { left: calc(var(--rail) + 30px); max-width: min(560px, calc(100vw - var(--rail) - 60px)); }
@@ -140,16 +142,30 @@ tr > :first-child { text-align: left; padding-left: 0; }
 }
 /* A narrow computer: the picture gets more of it. */
 @media (min-width: 960px) and (max-width: 1180px) {
+  .tab { padding-inline: 14px; } .tab:first-child { padding-left: 22px; } .tab:last-child { padding-right: 22px; }
+  /* With the figure before there is room for one name: that of the study. */
+  .tab:has(em) .plainName { display: none; } .tab:has(em) .tabName small { margin: 0; color: var(--ink); font-weight: 600; }
   body { --rail: 350px; --side: 18px; } #top { padding-right: 8px; } #top nav { gap: 7px; } #stage { padding-inline: 22px; } #year :is(.strip, .stripFoot) { margin-inline: -22px; padding-inline: 22px; }
 }
 /* A low screen: what is around the picture stands closer. */
 @media (min-width: 960px) and (max-height: 830px) {
   #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 126px; } .houses > button, .houseActs > summary { height: 36px; } .portrait { width: 40px; height: 26px; } .verdictLine h1 { font-size: var(--t-title); line-height: 1.15; }
-  .tab { padding-block: 6px; } .tabValue b { font-size: var(--t-large); } .gauge { margin: 5px 0 3px; } .standing { font-size: var(--t-small); }
-  #stage { padding-top: 13px; } .half figcaption { height: 26px; }
+  #tabs { height: 60px; } #stage { min-height: calc(100vh - 60px); }
+  .tab { padding-block: 5px; } .tabValue b { font-size: var(--t-large); } .gauge { margin: 5px 0 3px; } .standing { font-size: var(--t-small); }
+  #stage { padding-top: 13px; } [data-near="0"] .stageHead:not(.ofCalc) { min-height: 75px; margin-bottom: 0; } .half figcaption { height: 26px; }
   .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumBar strong { top: 1px; } .sumFoot { min-height: 16px; padding-top: 1px; }
 }
 
+/* What a change did, over the picture that shows it: it has the size and the place of the words it stands for. */
+@media (min-width: 960px) {
+  .stageSwitches { display: flex; flex: none; gap: 10px; margin-left: auto; } .stageSwitches .seg { margin-top: -5px; }
+  .changedHere { display: flex; min-width: 0; white-space: nowrap; align-items: baseline; gap: 0 12px; } .changedHere > * { overflow: hidden; text-overflow: ellipsis; } .changedHere .trialOf { flex: none; } .changedHere small { font-size: var(--t-small); color: var(--faint); }
+  #image > .trial { max-height: none; min-height: 71px; overflow: visible; border: 0; background: none; padding: 0; margin-bottom: 4px; }
+  .answerHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; } #image > .trial h2 { font: 600 var(--t-large)/1.15 var(--ui); letter-spacing: -.016em; } #image > .trial h2 .unit { font-size: var(--t-text); }
+  #image > .trial .cause { max-width: 112ch; margin-top: 3px; font-size: var(--t-text); line-height: 1.42; }
+  .steps > summary { color: var(--accent); font-size: var(--t-small); } .steps > .readings { right: auto; left: 0; width: 360px; }
+  #image > .trial ~ .stageHead:not(.ofCalc) { min-height: 0; margin: 0; }
+}
 /* What was changed stands with the settings, over the picture on a phone. */
 .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; font-size: var(--t-small); }
 .changes ul { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
@@ -238,7 +254,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 @keyframes lineIn { from { opacity: 0; } } @keyframes lineOut { to { opacity: 0; } }
 #image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
 /* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
-[data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image { opacity: .65; }
+[data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image > :not(.stageTop, .trial) { opacity: .65; }
 .tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
 /* Pale is old, grey is not concluded: the line under the bar says which, at full strength. */
 .standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }

@@ -580,7 +580,7 @@ export function renderTabs() {
       const label = h(
         'span.tabName',
         { title: meta[named].name },
-        phone() && key === 'cep' ? L('Énergie', 'Energy') : meta[key].name,
+        h('span.plainName', phone() && key === 'cep' ? L('Énergie', 'Energy') : meta[key].name),
         ' ',
         h('small', short)
       )
