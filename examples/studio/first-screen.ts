@@ -30,8 +30,10 @@ export function fitFirstScreen(root: HTMLElement) {
     // In a small column the names under the bar can take a second row with a change on trial: its room is kept, so that
     // the change moves nothing.
     spare = root.clientWidth < 700 ? 64 : 0
-  // Words of three lines are higher than the room of an answer: they would move the picture when that comes and goes.
-  const long = (node: HTMLElement) => node.matches('.stageHead p') && node.offsetHeight > 52
+  // A headline and words that are higher together than the room of an answer would move the picture when that comes and goes.
+  const long = (node: HTMLElement) =>
+    node.matches('.stageHead p') &&
+    (node.offsetHeight > 52 || (!study && (node.closest<HTMLElement>('.stageHead')?.offsetHeight ?? 0) > 80))
   for (const name of study ? [...words, ...last] : words) {
     const node = root.querySelector<HTMLElement>(name)
     if (!node || (over() <= -spare && !long(node))) continue
