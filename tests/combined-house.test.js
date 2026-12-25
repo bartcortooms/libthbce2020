@@ -77,7 +77,16 @@ const assessedVentilation = target => {
   target.scenario.actualEquipment.ventilation = 'HYGRO_SINGLE_FLOW'
 }
 
+/** A sunspace before the kitchen window, on the other side from the overhang and beside neither the garage nor the fins. */
+const sunspace = ({ shape, envelope }) => {
+  const source = 'Invented teaching value', glass = { uValue: 2.4, solarFactor: 0.6, lightFactor: 0.65, openShare: 0.2 }
+  shape.sunspace = { sideId: 'north', startM: 5, widthM: 4, depthM: 2.5, heightM: 2.4, roofPitchDegrees: 8 }
+  envelope.sunspace = { walls: glass, roof: glass, stackHeightM: 1.5, floor: { uValue: 0.5, source }, source }
+  envelope.junctions.sunspaceEdge = { psiValue: 0.1, sfC: 0, sfE: 0, source }
+}
+
 const variants = [
+  { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
   { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] }
@@ -88,6 +97,8 @@ const refused = [
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
   { name: 'the heat pump water heater outside the heated rooms', edit: target => { target.installation.domesticHotWater.location = 'OUTSIDE_HEATED_VOLUME' },
     path: 'installation.domesticHotWater.location', reason: 'inside the heated volume' },
+  { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
+    path: 'shape.sunspace.sideId', reason: 'has soil against it' },
   { name: 'a garage as high as the upper floor', edit: target => { target.shape.garage.heightM = 4 },
     path: 'shape.garage.heightM', reason: 'rises along the upper floor' }
 ]
