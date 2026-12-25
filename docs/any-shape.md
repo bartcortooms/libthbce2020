@@ -40,7 +40,7 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
-[`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades and equipment, as a `ShapedHouse` ready for `compileShape`.
+[`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades, walls of several types and equipment, as a `ShapedHouse` ready for `compileShape`.
 
 `HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, an upper floor with walls of its own, a garage and soil against the walls.
 
@@ -59,6 +59,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level, with an overhang above or fins beside them |
 | Roof windows | In the slopes over heated rooms |
+| Walls | One type for the house, for a side, or for a part of a side on one level or both. Inner walls that interrupt the insulation |
 
 Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
 
@@ -184,6 +185,45 @@ What the method does here is worth knowing before reading the figures ([AMB-104 
 - **Glass without blinds or openings gets very hot.** The method sets no upper limit. A space of clear glass can pass 100 °C at the teaching weather, which no real one does.
 - **The wall and the windows behind get two filters**: their own shade first, such as an overhang or trees, then the share that the sunspace lets through.
 
+### Walls of several types
+
+`envelope.wall` is the outer wall of the house. `envelope.wallTypes` names others: the wall of an extension, or one with another insulation. A side takes one with `wallTypeId`, as an opening takes a window type. A side without it has `envelope.wall`.
+
+`shape.wallParts` gives a type to a part of a side, from `startM` over `widthM`, measured as for an opening. `level` limits it to the ground floor (0) or the floor above (1). Without it, it holds for every level that has this side. This describes an extension that is flush with the old wall, or rooms that were insulated differently inside one old wall.
+
+```js
+const renovated = structuredClone(house)
+renovated.envelope.wallTypes = {
+  woodFibre: { uValue: 0.35, colorClass: 'MOYEN', source: 'Old wall, 100 mm of wood fibre inside' },
+  foam: { uValue: 0.21, colorClass: 'MOYEN', source: 'Old wall, 100 mm of polyurethane inside' }
+}
+renovated.shape.sides[4].wallTypeId = 'woodFibre' // The whole side `back`, on both levels.
+renovated.shape.wallParts = [
+  { sideId: 'garden', wallTypeId: 'woodFibre', startM: 0, widthM: 6, level: 0 },
+  { sideId: 'garden', wallTypeId: 'foam', startM: 0, widthM: 4, level: 1 }
+]
+// One inner wall of 2.50 m that meets the garden wall on each level.
+renovated.shape.innerWalls = [{ sideId: 'garden', level: 0, lengthM: 2.5 }, { sideId: 'garden', level: 1, lengthM: 2.5 }]
+renovated.envelope.junctions.innerWall = bridge(0.41, 0.012)
+const measured = measureShape(renovated.shape)
+console.table(measured.typedWalls)
+console.log(measured.innerWallsM) // 5
+const renovatedReport = await simulate(compileShape(renovated, climate))
+console.log(report.bbio.value, renovatedReport.bbio.value)
+```
+
+`measureShape` returns `typedWalls`: for each level, side and type the area with and without its openings, and the places (`spans`) along the side. An entry without `wallTypeId` is `envelope.wall`. `walls` stays one entry for each side and level.
+
+What lies against a wall follows the type at that place: soil, a garage, a lower attic or a sunspace. An opening over two types takes its area from both. For a lower attic, `wallsBehind` has one entry for each type on the side, with `wallTypeId`, because the outline does not tell which part the attic hides. A party wall has no loss, so its type changes nothing ([AMB-147](choices-envelope.md)).
+
+**One thickness.** `wallThicknessM` holds for the whole house, whatever the type. The areas lie between interior faces, so a wall that is really thicker makes the rooms behind it slightly smaller than calculated.
+
+**One ψ for each kind of junction.** Two types can meet in a corner or along a side. `outsideCorner` then holds for all corners: declare the mean by length when they differ. Nothing is added where two types meet in one plane ([AMB-148](choices-envelope.md)).
+
+**Inner walls.** With insulation on the inside, a load-bearing inner wall interrupts it, and heat leaves along that edge. `shape.innerWalls` gives the length of such edges for a side and a level, and `junctions.innerWall` their ψ. An edge of length L adds ψ × L to the losses and nothing to the area of the wall. Annexe IV §5.3.1.6.2 (p. 306) prints usual values: 0.41 W/(m·K) for masonry with insulation inside, 0.99 for concrete, and 0.08 or 0.11 with insulation outside. The outer end of an old wall that became an inner wall beside an extension is such an edge too. A light partition that leaves the insulation whole is not ([AMB-149](choices-envelope.md)).
+
+These are refused with their path: a type that is not declared, a part that reaches past its side or lies wholly inside the thickness of a corner, two parts in one place, and an inner wall on a party wall.
+
 ### An overhang above a window, and fins beside it
 
 A roof edge, a balcony or a canopy above a window is its `overhang`. Upright fins or a wall that stands out beside it are its `fins`.
@@ -240,6 +280,8 @@ No equation of the method is written here. The compact route first authors and c
 | Attic | Outer area = floor area / cos(pitch) + one triangle for each free end of the roof |
 | Lower roof | The interior area of the ground floor that is not under the upper floor and its walls (Annexe IV §1.3.5, Figure 5) |
 | Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
+| Walls of several types | The interior length and height of each type on its side, net of its part of the openings ([AMB-147](choices-envelope.md)) |
+| Inner wall on an outer wall | Its length times ψ, towards the outside ([AMB-149](choices-envelope.md)) |
 | Lower attic | Its own coefficient b, from its ceiling and the upper walls behind it ([AMB-093](choices-envelope.md)) |
 | Wall behind a garage | Its interior length behind the garage, up to the lower of the ceiling and `heightM`. It has the coefficient b of the garage and gets neither sun nor sky ([AMB-094](choices-envelope.md)) |
 | Floor over a garage | Its interior area beyond the walls of the ground floor. The walls behind the garage and this floor share one coefficient b ([AMB-101](choices-envelope.md)) |
@@ -249,7 +291,7 @@ No equation of the method is written here. The compact route first authors and c
 | Shade of a sunspace | For each of its four planes, 36 azimuthal sectors from its middle: the obstacle in front of the side, the house and what stands against it ([AMB-105](choices-envelope.md)) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of walls of several types](../tests/shape-walls.test.js) hold two typed sides against the same house with those walls written by hand, and the areas and losses against values worked out by hand. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 
