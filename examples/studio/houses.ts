@@ -172,7 +172,7 @@ function actions(mine: boolean): Item[] {
     ...(openHouses().some(house => !house.id && !untouched(house))
       ? [
           {
-            key: 'example',
+            key: 'example-again',
             name: L('Reprendre l’exemple du début', 'Take the example from the start'),
             words: L('Une maison à étage de 105 m²', 'A two-storey house of 105 m²'),
             act: openExample

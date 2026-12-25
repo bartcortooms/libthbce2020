@@ -47,6 +47,13 @@ async function visit([width, height], language = 'fr', reducedMotion = 'reduce',
   if (language === 'en') await toEnglish(page)
   return { page, errors, close: () => context.close() }
 }
+/** The plain box that the page opened with before, from a link. Only it and its like have a type, an area, a side and a bay to set. */
+const plainHouse =
+  '#study=' +
+  encodeURIComponent(
+    JSON.stringify(snapshot(true, { inputs: defaults, before: undefined, fig: 'bbio', near: 0, hour: null }))
+  )
+const visitPlain = (size, language, motion, query = '') => visit(size, language, motion, query + plainHouse)
 /** Waits until the picture on screen is that of the settings beside it. */
 async function calculated(page) {
   await page.waitForFunction(
@@ -364,7 +371,7 @@ describe('The files', () => {
       `${size[0]} px: saves the envelope as an RSEE and says what the file leaves out`,
       { timeout: 120000 },
       async () => {
-        const { page, errors, close } = await visit(size)
+        const { page, errors, close } = await visitPlain(size)
         const bbio = await page.locator('#value-bbio').innerText()
         await toSave(page)
         await page.getByText('Données et formats techniques').click()
@@ -1462,13 +1469,56 @@ describe('The plan of the visitor’s house', () => {
     await close()
   })
 })
+describe('The example', () => {
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
+    it(
+      `${size[0]} px, ${language}: can be changed in its plan, taken from the start again and copied`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          first = await value(page),
+          acts = async key => {
+            if (isPhone(size[0])) await openSettings(page)
+            await page.locator(`[data-key="${key}"]`).click()
+          }
+        // Nothing in it is assumed: its verdict is not that of an estimate.
+        const verdict = await page.locator('h1').innerText()
+        expect(verdict).toMatch(language === 'fr' ? /^Sous ses plafonds/ : /^Under its/)
+        await acts('example-plan')
+        await page.locator('[data-key="draw-plan"]').click()
+        await page.locator('[data-key="plan-opening-g0"]').focus()
+        await page.keyboard.press('Enter')
+        await page.locator('#plan-over-g0').fill('0')
+        await page.locator('#plan-over-g0').press('Enter')
+        await calculated(page)
+        expect(await value(page)).not.toBe(first)
+        expect(await page.locator('h1').innerText()).toBe(verdict)
+        await sound(page, 'the plan of the example')
+        await page.locator('[data-key="plan-done"]').click()
+        await page.locator('[data-key="described"]').click()
+        await fromMenu(page, 'example-again')
+        await calculated(page)
+        expect(await value(page)).toBe(first)
+        await acts('start-from')
+        await calculated(page)
+        expect(await value(page)).toBe(first)
+        expect(await page.locator('.houses [aria-pressed="true"]').getAttribute('data-key')).toBe('house-mine')
+        expect(await page.locator('h1').innerText()).not.toBe(verdict)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+})
 describe('A useful area of one’s own', () => {
   for (const size of [widths[0], widths[3]])
     it(
       size[0] + ' px: is typed, refused when out of range, and keeps the names apart',
       { timeout: 60000 },
       async () => {
-        const { page, errors, close } = await visit(size)
+        const { page, errors, close } = await visitPlain(size)
         if (isPhone(size[0])) await openSettings(page)
         await command(page, /76 m²/)
         await page.locator('#exact-size').fill('12')
@@ -1495,7 +1545,7 @@ describe('A useful area of one’s own', () => {
       }
     )
   it('keeps what is being typed, and what was wrong with it, while results come in', { timeout: 90000 }, async () => {
-    const { page, close } = await visit([1440, 900])
+    const { page, close } = await visitPlain([1440, 900])
     // A place that did not come with the page: its results come one by one while the visitor types.
     await page.locator('[data-key="set-zone"]').click()
     await page.locator('#aside .option[aria-checked="false"]').last().click()
@@ -1550,7 +1600,7 @@ describe('A useful area of one’s own', () => {
 
 describe('A reload', () => {
   it('keeps a change that was calculated', { timeout: 120000 }, async () => {
-    const { page, errors, close } = await visit(widths[2])
+    const { page, errors, close } = await visitPlain(widths[2])
     await choose(page, 'wall', 0)
     await goOn(page)
     const mine = await value(page)
@@ -2077,7 +2127,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '71,9'
+      const start = '46,8'
       await page.locator('[data-key="restart"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -2554,7 +2604,7 @@ describe('The equipment', () => {
 describe('One choice changes one thing', () => {
   for (const size of [widths[0], widths[2]])
     it(`${size[0]} px: the type of house, the equipment and the shutters`, { timeout: 120000 }, async () => {
-      const { page, errors, close } = await visit(size),
+      const { page, errors, close } = await visitPlain(size),
         phone = isPhone(size[0])
       // Every setting with its value, but for the one that is changed.
       const settings = async but => {
@@ -2596,7 +2646,7 @@ describe('One choice changes one thing', () => {
       await close()
     })
   it('the types of house come with their figures', { timeout: 60000 }, async () => {
-    const { page, close } = await visit(widths[2])
+    const { page, close } = await visitPlain(widths[2])
     await page.locator('[data-key="set-example"]').click()
     expect(await page.locator('.option .cell').count()).toBe(15)
     // A shell has a Bbio and nothing else.
@@ -2620,7 +2670,7 @@ describe('At the edges', () => {
     { timeout: 60000 },
     async () => {
       for (const size of [widths[2], widths[3]]) {
-        const { page, close } = await visit(size)
+        const { page, close } = await visitPlain(size)
         await choose(page, 'shutters', 1)
         await page.locator('button.back').click()
         await choose(page, 'heat', 6)
@@ -2652,7 +2702,7 @@ describe('A change on trial', () => {
       `${size[0]} px: answers and gives the house back, with the picture in its place`,
       { timeout: 120000 },
       async () => {
-        const { page, errors, close } = await visit(size),
+        const { page, errors, close } = await visitPlain(size),
           phone = isPhone(size[0])
         await pickSetting(page, phone, 'inertia', 4)
         const own = await values(page)
@@ -3108,7 +3158,7 @@ describe('The year chooses the time', () => {
     const need = await said(page, /^Du 15 novembre au 17 janvier/)
     // DH counts nothing in these days: it goes to its peak, over as many days. The other figures come back to them.
     for (const [figure, words] of [
-      ['dh', 'Du 4 juillet au 5 septembre'],
+      ['dh', 'Du 10 juillet au 11 septembre'],
       ['cep', 'Du 15 novembre au 17 janvier'],
       ['bbio', 'Du 15 novembre au 17 janvier']
     ]) {
@@ -3347,7 +3397,7 @@ describe('One scale, and what it says', () => {
   })
   it('fills the gable above an unheated attic', { timeout: 120000 }, async () => {
     // In lines, as a browser without WebGL shows it: what stands in a model is read in tests/atelier-model.test.js.
-    const { page, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
+    const { page, close } = await visitPlain(widths[2], 'fr', 'reduce', '?traits')
     await page.locator('[data-key="set-example"]').click()
     const count = await page.getByRole('radio').count()
     let found = 0
@@ -3478,7 +3528,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 71,9/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,8/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

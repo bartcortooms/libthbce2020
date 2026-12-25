@@ -158,13 +158,15 @@ function calculate(tasks, done) {
 async function knownResults() {
   const { declare, describedInputs, exampleStudy } = await import('./studio/model.ts')
   const { example } = await import('./studio/example-house.ts')
+  const { bothEnds } = await import('./studio/ends.ts')
   const { settingsOf, possible, signature } = await import('./studio/options.ts')
   const wanted = new Map(
     // The example house, and the one that a visitor starts to describe.
     [example, describedInputs({})]
       .flatMap(home => [
         home,
-        ...settingsOf(home).flatMap(key => possible(key, home).map(item => ({ ...home, ...item.patch })))
+        // A choice such as automatic shutters stands for two years.
+        ...settingsOf(home).flatMap(key => possible(key, home).flatMap(item => bothEnds({ ...home, ...item.patch })))
       ])
       .map(inputs => [signature(inputs), inputs])
   )

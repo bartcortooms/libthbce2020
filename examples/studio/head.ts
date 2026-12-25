@@ -446,7 +446,7 @@ export function renderVerdict() {
     // One height, before and after a change, with room for two lines and a button: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
-      { class: subject().example === 'mine' ? 'ofMine' : '' },
+      { class: isEstimate(subject()) ? 'ofMine' : '' },
       // Which house, then what is said of it.
       houseSwitch(),
       headline(),

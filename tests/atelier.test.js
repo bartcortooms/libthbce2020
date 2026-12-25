@@ -66,6 +66,7 @@ import {
 import { inWall } from '../examples/studio/own-glass.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
+import { example as opened } from '../examples/studio/example-house.ts'
 import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
 import { causeOf } from '../examples/studio/causes.ts'
 import { wayTo } from '../examples/studio/why.ts'
@@ -815,7 +816,7 @@ describe('Atelier: the example and one house of the visitor', () => {
     expect(houses[0]).toMatchObject({ origin: 'own', name: '', inputs: { roof: 0.1 } })
     expect(left.map(item => (item.id ? widthOfHouse(item) : item.inputs.wall))).toEqual([11, 9, 0.15])
     // What was never touched is no loss, and two houses stay as they are.
-    expect(onTwoPlaces([{ ...example, inputs: { ...defaults } }, linked], 3).left).toEqual([])
+    expect(onTwoPlaces([{ ...example, inputs: { ...opened } }, linked], 3).left).toEqual([])
     expect(onTwoPlaces([example, own(9)], 0)).toMatchObject({
       house: 0,
       houses: [{ inputs: example.inputs }, { id: 1 }],
@@ -823,7 +824,7 @@ describe('Atelier: the example and one house of the visitor', () => {
     })
     // A declaration written over the example, as the page once allowed, is a house of the visitor.
     const written = onTwoPlaces([{ ...example, inputs: { ...defaults, example: 'custom', json: '{}' } }], 0)
-    expect(written).toMatchObject({ house: 1, houses: [{ inputs: defaults }, { origin: 'declaration' }] })
+    expect(written).toMatchObject({ house: 1, houses: [{ inputs: opened }, { origin: 'declaration' }] })
   })
   it('keeps every house that gave way within reach, and goes through all of them', async () => {
     const saved = { ...state },

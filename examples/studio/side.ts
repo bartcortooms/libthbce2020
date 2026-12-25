@@ -71,7 +71,10 @@ function house(root: HTMLElement) {
     exampleChange(),
     isExample(inputs) && !state.describing ? exampleActs() : null,
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
-    contextRow(inputs, inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []),
+    contextRow(
+      inputs,
+      isExample(inputs) ? ['size'] : inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []
+    ),
     custom
       ? h(
           'p',
