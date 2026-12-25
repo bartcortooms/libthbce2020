@@ -7,7 +7,16 @@ export const wetRooms: Record<Wet, readonly [number, number, number]> = {
   shared: [1, 0, 0],
   one: [0, 1, 1],
   two: [0, 2, 1],
-  'two-two': [0, 2, 2]
+  'two-two': [0, 2, 2],
+  '1-0-1': [1, 0, 1],
+  '0-1-2': [0, 1, 2],
+  '1-0-2': [1, 0, 2],
+  '2-0-0': [2, 0, 0],
+  '1-1-0': [1, 1, 0],
+  '2-0-1': [2, 0, 1],
+  '1-1-1': [1, 1, 1],
+  '1-1-2': [1, 1, 2],
+  '2-0-2': [2, 0, 2]
 }
 /** The main rooms downstairs and upstairs. */
 export const roomsBy = (rooms: number, floors: number) =>

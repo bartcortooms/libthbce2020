@@ -396,7 +396,11 @@ export const lessons = (): Lesson[] => [
     key: 'heat',
     fig: 'cep',
     holds: (a, b) =>
-      same(a, b, 'bbio') && annual(a).air > 0 && annual(b).air < 1 && value(b, 'finalEnergy') > value(a, 'finalEnergy'),
+      same(a, b, 'bbio') &&
+      annual(a).air > 0 &&
+      annual(b).air < 1 &&
+      !annual(b).sunHeat &&
+      value(b, 'finalEnergy') > value(a, 'finalEnergy'),
     why: (a, b) =>
       L(
         `Le bâti n’a pas changé : le Bbio reste à ${n(value(b, 'bbio'), 1)}. Mais plus rien n’est pris à l’air : chaque kWh de chaleur doit être acheté. Les achats passent ${from(value(a, 'finalEnergy'), value(b, 'finalEnergy'))} kWh par an.`,
