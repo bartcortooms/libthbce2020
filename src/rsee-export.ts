@@ -207,9 +207,39 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     return alpha
   }
 
+  /** The U-value of a wall in the ground holds the soil. It receives neither sun nor sky. */
+  const inGround = (wall: Reader): boolean => {
+    if (wall.optional('opaqueSolar') === undefined) return false
+    const solar = wall.child('opaqueSolar')
+    if (solar.optional('exposure') !== 'NOT_EXPOSED') return false
+    solar.one('reason', 'GROUND_CONTACT')
+    solar.done()
+    return true
+  }
   // Opaque surfaces. Type_Paroi_Inclk is the heat-flow class of U: 1 vertical, 2 upward, 3 downward.
   const opaque: string[] = []
   let coloured = 0, grounded = 0, buffered = 0
+  /** What a surface outdoors takes of the sun. */
+  function exposed(item: Reader, u: number) {
+    if (item.optional('opaqueSolar') === undefined) throw item.fault('opaqueSolar', 'the solar exposure of the surface is expected.')
+    let sfC, sfE
+    const exposure = item.child('opaqueSolar')
+    exposure.one('exposure', 'EXTERIOR')
+    exposure.one('bSolar', 1)
+    if (exposure.one('factorSource', 'COLOR_CLASS', 'DECLARED') === 'COLOR_CLASS') {
+      // Annexe IV Formulas 259–260 and Tables 66–67, with the U-value the calculation uses.
+      const colour = exposure.one<OpaqueSurfaceColorClass>('colorClass', 'CLAIR', 'MOYEN', 'SOMBRE', 'NOIR')
+      sfC = calculateOpaqueSurfaceFactor(colour, u as WattsPerSquareMeterKelvin, item.path)
+      sfE = opaqueSolarAbsorptance(colour) * (u / (1 + 0.03 * u)) * 0.07
+      coloured++
+    } else {
+      sfC = exposure.number('sfC')
+      sfE = exposure.optional('sfE') === undefined ? sfC : exposure.number('sfE')
+    }
+    const masks = masksOf(exposure)
+    exposure.done()
+    return { sfC, sfE, masks }
+  }
   function surface(value: unknown, path: string, kind: 1 | 2 | 3) {
     const item = new Reader(value, path)
     const u = item.number('uValue'), size = item.number('area')
@@ -217,8 +247,9 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     if (kind === 3) item.optional('inclination')
     if (kind === 1 ? !(beta > 0 && beta <= 90) : kind === 2 && !(beta >= 0 && beta < 90)) throw item.fault('inclination', beta + '° cannot be written for this kind of surface.')
     let sfC = 0, sfE = 0, buffer = 0, masks = collection('Masque_Collection', [])
-    const type = kind === 3 ? item.one('type', 'GROUND_CONTACT', 'EXTERIOR') : undefined
-    const declared = item.optional('declaredEffectiveBoundary'), solar = item.optional('opaqueSolar')
+    const type = kind === 3 ? item.one('type', 'GROUND_CONTACT', 'EXTERIOR', 'UNHEATED_SPACE') : undefined
+    const declared = item.optional('declaredEffectiveBoundary')
+    item.optional('opaqueSolar')
     if (declared !== undefined) {
       const boundary = item.child('declaredEffectiveBoundary')
       boundary.one('kind', 'DECLARED_EFFECTIVE')
@@ -235,26 +266,15 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
         sfC = sfE = 0
       } else throw boundary.fault('bSolar', 'a surface outdoors (three factors of 1) or facing an unheated space (no sun, no sky) can be written.')
       boundary.done()
-    } else if (type === 'GROUND_CONTACT') {
+    } else if (type === 'GROUND_CONTACT' || (kind === 1 && inGround(item))) {
       grounded++
       item.one('bFactor', 1, undefined)
-    } else {
-      if (solar === undefined) throw item.fault('opaqueSolar', 'the solar exposure of the surface is expected.')
-      const exposure = item.child('opaqueSolar')
-      exposure.one('exposure', 'EXTERIOR')
-      exposure.one('bSolar', 1)
-      if (exposure.one('factorSource', 'COLOR_CLASS', 'DECLARED') === 'COLOR_CLASS') {
-        // Annexe IV Formulas 259–260 and Tables 66–67, with the U-value the calculation uses.
-        const colour = exposure.one<OpaqueSurfaceColorClass>('colorClass', 'CLAIR', 'MOYEN', 'SOMBRE', 'NOIR')
-        sfC = calculateOpaqueSurfaceFactor(colour, u as WattsPerSquareMeterKelvin, item.path)
-        sfE = opaqueSolarAbsorptance(colour) * (u / (1 + 0.03 * u)) * 0.07
-        coloured++
-      } else {
-        sfC = exposure.number('sfC')
-        sfE = exposure.optional('sfE') === undefined ? sfC : exposure.number('sfE')
-      }
-      masks = masksOf(exposure)
-      exposure.done()
+    } else if (type === 'UNHEATED_SPACE') throw item.fault('type', 'the factors of the unheated space are expected.')
+    else {
+      const sun = exposed(item, u)
+      sfC = sun.sfC
+      sfE = sun.sfE
+      masks = sun.masks
     }
     item.skip('id', 'name', 'groupId', 'perimeter', 'underAttic', 'bufferSpaceId', 'bFactor')
     const alpha = alphaOf(item)
@@ -379,7 +399,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   approximated.push({ code: 'ALTITUDE_CLASS', effect: 'none', message: 'The file holds an altitude class (' + ['up to 400 m', 'above 400 m up to 800 m', 'above 800 m'][altitudeClass] +
     ') and not the ' + altitude + ' m of the house. The method corrects a conventional weather year by that class (Annexe III §3.1.3.4). A teaching climate uses the exact altitude.' })
   if (coloured) approximated.push({ code: 'COLOUR_CLASS', effect: 'none', count: coloured, message: 'Colours of walls and roofs, written as the solar factors which the calculation derives from them (Annexe IV Formulas 259–260).' })
-  if (grounded) approximated.push({ code: 'GROUND_FLOOR', effect: 'none', count: grounded, message: 'Floors on the ground, written by their equivalent U-value, facing down and without sun, as study files do.' })
+  if (grounded) approximated.push({ code: 'GROUND_FLOOR', effect: 'none', count: grounded, message: 'Floors and walls in the ground, written by their equivalent U-value and without sun, as study files do for the floors.' })
 
   omitted.push({ code: 'EQUIPMENT', effect: 'none', message: 'All installed equipment: heating, hot water, ventilation units, photovoltaics. Bbio does not use it. Cep, Cep,nr and DH cannot be computed from this file.' })
   omitted.push({ code: 'RESULTS', effect: 'none', message: 'The results. In a study file they are those of the official engine, and this library is not that engine.' })

@@ -14,16 +14,18 @@ const without = <T extends object, K extends string>(value: T, ...keys: K[]) =>
 type WindowType = ShapedHouse['envelope']['windowTypes'][string]
 /**
  * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside
- * corner the method wants the light of the whole product and the depth of the reveal.
+ * corner or a fin, and under an overhang, the method wants the light of the whole product and the depth of the reveal.
  */
-function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpening, inputs: Inputs): WindowType {
+function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): WindowType {
   const { solar, light } = typicalGlazing,
+    { sideId, typeId, widthM, heightM, overhang, fins } = opening,
     { answers, shape } = describedBy(inputs),
     { front } = answers,
     wallM = shape.wallThicknessM,
-    corner = typeId.endsWith('-corner'),
+    under = Boolean(overhang),
+    corner = !under && (Boolean(fins) || typeId.endsWith('-corner')),
     towards = front + turns[sideId.split('-')[0] as SideName],
-    kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner }),
+    kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner, under }),
     // One sixth of the sun that comes in is first absorbed by the window, as in the example.
     parts = (left: number) => ({ sw1: (solar * left * 5) / 6, sw2: (solar * left) / 6, sw3: 0 }),
     { bareLight } = clear as { bareLight: { tliSp: number; tlidSp: number } },
@@ -36,12 +38,13 @@ function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpe
     ...(corner
       ? { besideCorner: { tlw: light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: setBackOf(wallM) } }
       : {}),
+    ...(under ? { underOverhang: { tlw: light, glazingToExteriorPlaneM: setBackOf(wallM) } } : {}),
     source:
       clear.source +
       ' · ' +
       note(
         `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
-          `${setBackOf(wallM)} m behind its face (Annexe IV, Formulas 173 to 176 and 210)`
+          `${setBackOf(wallM)} m behind its face (${under ? 'without correction, under an overhang: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
       ) +
       (typeId.startsWith('casement')
         ? ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
@@ -90,8 +93,9 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
     levels = shape.levels.map(level => ({
       ...level,
       openings: level.openings.map(opening => {
-        const { sideId, typeId, widthM, heightM } = opening,
-          own = [typeId, sideId.split('-')[0], Math.round(widthM * 100), Math.round(heightM * 100)].join('-')
+        const { sideId, typeId, widthM, heightM, overhang, fins } = opening,
+          shade = overhang ? ['under'] : fins ? ['beside'] : [],
+          own = [typeId, sideId.split('-')[0], Math.round(widthM * 100), Math.round(heightM * 100), ...shade].join('-')
         windowTypes[own] ??= placed(clear, opening, inputs)
         return { ...opening, typeId: own }
       })
@@ -140,7 +144,7 @@ function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) 
 }
 type Roof = Extract<House['envelope'], { roof: { uValue: number } }>['roof']
 /** The roof beside a smaller upper floor and the garage: what the plan says of them, and what is assumed. */
-function besideHouse({ plan, shape, answers }: Described, roof: Roof) {
+function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof) {
   const { lowerRoof, garage } = shape,
     u = plan?.lower?.u,
     covered = {
@@ -164,9 +168,20 @@ function besideHouse({ plan, shape, answers }: Described, roof: Roof) {
             source: note('unheated garage')
           }
         }
+      : {}),
+    // 0.17 m²·K/W on both faces of a floor over an unheated space (Annexe IV §1.3.2, Table 1, note 2).
+    ...(surfaces.overGarage
+      ? {
+          garageCeiling: {
+            uValue: Number((1 / (slabR + 0.34)).toFixed(3)),
+            source: note(`floor over the garage, assumed as well insulated as the ground slab, R = ${slabR} m²·K/W`)
+          }
+        }
       : {})
   }
 }
+/** The insulation of the ground slab, the same as in the example houses, in m²·K/W. */
+const slabR = 4.49
 const ventilated = {
   aiuInsulation: 'INSULATED',
   aueInsulation: 'NON_INSULATED',
@@ -192,8 +207,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     shape,
     envelope: {
       wall: withDoorBoxesAndSills(wall, inputs),
-      // The same insulation as the example houses: R = 4.49 m²·K/W.
-      slab: { ...slab, effectiveFloorResistance: 4.49, wallThickness: shape.wallThicknessM },
+      slab: { ...slab, effectiveFloorResistance: slabR, wallThickness: shape.wallThicknessM },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
             ceiling: { uValue: roof.uValue, source: roof.source },

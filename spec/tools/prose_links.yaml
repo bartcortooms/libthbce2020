@@ -66,6 +66,9 @@ comes-from:
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
 
 untaken:
+  - reason: 'It describes a whole veranda. The hourly calculation takes the value of each wall'
+    results:
+      veranda-mean-transmittance: [U_v]
   - reason: 'A person multiplies the factors of the product by them, before they enter window-factors and window-heat-and-light. how_to_use says how'
     results:
       fixed-slats-and-daylight: [Ffl_bati_dir, Ffl_bati_dif, F_fl_b]

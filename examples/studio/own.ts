@@ -1,6 +1,7 @@
 // A house that a visitor describes. Only the answers that were given are kept: everything else is assumed here, from
 // them, and stays marked as such. From both comes a shape in metres, which the library measures and the pictures draw.
 // The plan that a visitor draws is an answer as well: it then holds the walls, and the windows once one is placed.
+import { declaredShades } from './shades.ts'
 import { measureShape } from '../../dist/index.js'
 import { departments, zoneOf } from './departments.ts'
 import {
@@ -22,7 +23,8 @@ import {
 import { coveredBy, garageFacts, garageTrouble } from './plan-garage.ts'
 import { inRoof, trouble } from './plan-openings.ts'
 import { planText, readPlan } from './plan-text.ts'
-import { lowerFacts, upperTrouble } from './plan-upper.ts'
+import { slabM, soilOn, soilTrouble } from './plan-soil.ts'
+import { beyond, lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
@@ -346,7 +348,7 @@ const idOf = (floor: Floor, i: number, up: boolean) => sideOf(floor, i) + (inner
 /** The upper floor of a drawn plan, where it has walls of its own. */
 const upperOf = ({ storeys }: Pick<Answers, 'storeys'>, drawn: DrawnPlan | undefined) =>
   storeys === 'two' ? drawn?.upper : undefined
-/** The storeys of the house that have an outline: the ground floor, and an upper floor that is smaller. */
+/** The storeys of the house that have an outline: the ground floor, and an upper floor with walls of its own. */
 function storeysOf(answers: Plan & Pick<Answers, 'storeys'>, drawn: DrawnPlan | undefined): [Storey, Storey?] {
   const upper = upperOf(answers, drawn),
     ground = layOut(answers)
@@ -517,6 +519,7 @@ export function checkPlan(plan: DrawnPlan, answers: Answers) {
   // No roof beside an upper floor rises past that floor, whatever its windows leave.
   if ((plan.lower?.rise ?? 0) > floorM + answers.ceiling + 1e-6) tooHigh()
   refuse(garageTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
+  refuse(soilTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling + (answers.storeys === 'one' ? 0 : floorM)))
   for (const { floor, opening } of standing(plan, answers)) {
     const why = trouble(floor, opening, roomFor(answers, plan))
     if (why)
@@ -539,7 +542,7 @@ function span(floor: Floor, { id, wall, level, at, w }: Opening) {
   return { startM: at + from, widthM: w - from - to }
 }
 const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => {
-  const { id, wall, kind, h, sill } = opening,
+  const { id, wall, kind, h, sill, shades } = opening,
     i = indexOf(floor, wall)
   return {
     id,
@@ -547,7 +550,8 @@ const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => 
     typeId: (kind === 'bay' ? 'clear' : 'casement') + (inner(floor, i) ? '-corner' : ''),
     ...span(floor, opening),
     sillM: sill,
-    heightM: sill + h > cm(sill + h) ? h - 1e-9 : h
+    heightM: sill + h > cm(sill + h) ? h - 1e-9 : h,
+    ...declaredShades(shades ?? {})
   }
 }
 /** A window in a slope of the roof, along the slope from the inside of the wall below it. */
@@ -588,6 +592,8 @@ const tooHigh = () => {
   )
 }
 function lowerOf(answers: Answers, plan: DrawnPlan, upper: Floor, openings: readonly ShapeOpening[]) {
+  // Over a garage an upper floor can have walls of its own and still cover the whole ground floor.
+  if (beyond(innerOf(plan), upper.pts) < 1e-6) return
   const { ceiling, roof, pitch } = answers,
     facts = lowerFacts(upper, plan, plan.lower ?? {}, {
       openings: openings.map(({ sideId, startM, widthM, sillM }) => ({
@@ -637,7 +643,7 @@ function settled(own: Own): Settled {
   if (plan) checkPlan(plan, answers)
   const openings = windowsOf(answers, storeysOf(answers, plan), plan),
     kept = plan ? standing(plan, answers) : [],
-    doors = plan?.placed.includes('ground') ? kept.filter(({ opening }) => opening.kind === 'door') : []
+    doors = kept.filter(({ opening }) => opening.kind === 'door')
   levelsOf(answers).forEach((level, i) => {
     if (plan?.placed.includes(level))
       openings[i] = kept
@@ -839,6 +845,7 @@ export function shapeOf(
     floors = floorsOf(answers, wallM, upperOf(answers, plan)),
     byFloor = roomsBy(rooms, floors.length),
     garage = plan?.garage && garageOf(answers, plan),
+    soil = plan ? soilOn(plan, i => isJoined(answers, plan, i)) : [],
     corners = ground.outline.map(({ xM, yM }): XY => [xM, yM])
   const levels = floors.map((floor, i) => ({
     heightM: storeys === 'slopes' && i === 1 ? kneeM : ceiling,
@@ -879,12 +886,26 @@ export function shapeOf(
           }
         }
       : {}),
+    ...(soil.length
+      ? {
+          earth: {
+            floorThicknessM: slabM,
+            sides: soil.map(({ wall, height }) => ({
+              sideId: ground.sides[wall].id,
+              heightM: Math.min(height, answers.ceiling)
+            }))
+          }
+        }
+      : {}),
     source: 'Atelier · described by the visitor, with assumed values for what was not answered'
   }
 }
 /** The garage of the plan. Its roof is assumed like that of the house, and flat beside an upper floor. */
-export const garageOf = ({ storeys, roof, pitch }: Answers, plan: DrawnPlan) =>
-  garageFacts(plan, { roof: storeys === 'one' && roof === 'attic' ? 'sloped' : 'flat', pitch })
+export const garageOf = ({ storeys, roof, pitch, ceiling }: Answers, plan: DrawnPlan) =>
+  garageFacts(plan, {
+    ...{ pitch, ceiling, upstairs: storeys === 'two' },
+    roof: storeys === 'one' && roof === 'attic' ? 'sloped' : 'flat'
+  })
 
 // ---- What the rest of the page asks
 export interface Described extends Omit<Settled, 'openings' | 'roofWindows'> {

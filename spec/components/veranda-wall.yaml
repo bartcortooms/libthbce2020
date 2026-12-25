@@ -1,0 +1,389 @@
+id: veranda-wall
+title: Heat, sun and light through a wall or roof of an unheated veranda
+version: 0.1.1
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.2.16.1.1, 3.2.16.2.1, 3.2.16.2.3.1 and 3.2.16.3
+  sheet: Fascicule Parois vitrées, Vérandas
+summary: >
+  The outside of a veranda is a frame that holds windows, panes, opaque panels and sheets of polycarbonate. This component adds up what they and the frame let through in one wall or roof: its thermal transmittance, and the share of the sun and
+  of the light that enters, with and without blinds.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each wall or roof of the veranda with its own orientation or slope (p. 175). The five results go to glazed-buffer-space under the same names, with the same A_ue, and U_ue also to veranda-mean-transmittance. The rules for a heated veranda are others and are not
+  covered: its walls are windows of the house, and Formulas 160 to 167 and 171 split their factors. For an opaque wall without such a frame, as a low wall of masonry, see the reading wall-without-a-frame. Shade does not belong here: describe it to
+  shading-by-masks. An overhang of the veranda itself, such as its gutter, may be left out if it sticks out by less than a tenth of the height of the wall (pp. 191 and 193). What the walls can be opened (Rouv_max) is not in this section either.
+  Pages, tables and formulas are those of the Th-Bat rules. Annexe III is named where it is meant.
+
+constants:
+  half_step: { unit: m**2, value: '0.00005', section: 3.2.17.1, page: 194, meaning: 'the most that rounding to four decimals, as Table 24 asks, changes an area' }
+
+indexes:
+  window: { meaning: 'a complete window with its own frame, fixed in the wall' }
+  pane: { meaning: 'a pane that sits directly in the frame of the veranda. Panes of a window are not counted here' }
+  panel: { meaning: an opaque panel }
+  sheet: { meaning: a sheet of polycarbonate }
+  profile: { meaning: 'a post, rail or rafter of the veranda. One at a corner belongs to both walls: list it in each' }
+  pane_edge: { meaning: a junction between a profile and a pane }
+  panel_edge: { meaning: a junction between a profile and an opaque panel }
+  window_edge: { meaning: 'a junction between a profile and a window. A post between two windows has two' }
+
+inputs:
+  A_ue: { unit: m**2, meaning: 'inner area of the wall, between the lines where its inner plane meets those of the walls beside it (Figures 91 and 92, p. 177)' }
+  A_w: { unit: m**2, per: window, meaning: area of the window. See the reading area-of-a-window }
+  U_w: { unit: W/(m**2*K), per: window, meaning: 'thermal transmittance of the window without blind (§3.2.1.1, p. 76). See the reading slope-of-the-wall' }
+  S_w: { unit: '1', per: window, meaning: 'solar factor of the window without blind, for sun at a right angle (XP P50-777). See the reading conditions-of-the-solar-factor' }
+  S_ws: { unit: '1', per: window, meaning: 'the same with the blind fully closed. For a window without a blind give S_w' }
+  TL_w: { unit: '1', per: window, meaning: light transmission of the window without blind (XP P50-777) }
+  TL_ws: { unit: '1', per: window, meaning: 'the same with the blind fully closed. For a window without a blind give TL_w' }
+  A_g: { unit: m**2, per: pane, meaning: 'area of the pane: the smaller of the visible areas from both sides, without the seals' }
+  U_g: { unit: W/(m**2*K), per: pane, meaning: thermal transmittance in the middle of the pane. See the reading slope-of-the-wall }
+  S_g: { unit: '1', per: pane, meaning: 'solar factor in the middle of the pane without blind, for sun at a right angle (XP P50-777, §§ 11.2.1 to 11.2.3)' }
+  S_gs: { unit: '1', per: pane, meaning: 'the same with the blind fully closed. For a pane without a blind give S_g' }
+  TL_g: { unit: '1', per: pane, meaning: 'light transmission in the middle of the pane without blind (XP P50-777, §§ 11.3.1 and 11.3.2)' }
+  TL_gs: { unit: '1', per: pane, meaning: 'the same with the blind fully closed. For a pane without a blind give TL_g' }
+  A_p: { unit: m**2, per: panel, meaning: 'area of the panel: the smaller of the visible areas from both sides' }
+  U_p: { unit: W/(m**2*K), per: panel, meaning: 'thermal transmittance of the panel, with the thermal bridges inside it, from the rules for opaque walls' }
+  alpha_ep: { unit: '1', per: panel, meaning: 'share of the sun that the outside of the panel absorbs. 0.60 if it is not known (p. 190)' }
+  A_t: { unit: m**2, per: sheet, meaning: 'area of the sheet: the smaller of the visible areas from both sides, without the visible profiles between sheets' }
+  U_t: { unit: W/(m**2*K), per: sheet, from: veranda-polycarbonate, meaning: thermal transmittance of the sheet }
+  S_t: { unit: '1', per: sheet, from: veranda-polycarbonate, meaning: solar factor of the sheet }
+  TL_t: { unit: '1', per: sheet, from: veranda-polycarbonate, meaning: light transmission of the sheet }
+  l_mt: { unit: m, per: profile, meaning: 'length of the profile: along its axis, or at a corner along the line where the two inner planes meet' }
+  node: { unit: choice, one_of: [corner, plain], per: profile, meaning: 'corner between two walls with another orientation or slope, plain in all other places. See the readings corner-between-two-slopes and profile-against-the-house' }
+  psi_mt: { unit: W/(m*K), per: profile, from: veranda-profile-bridge, meaning: linear thermal transmittance of the whole profile }
+  alpha_e_mt: { unit: '1', per: profile, meaning: 'share of the sun that the outside of the profile absorbs. 0.60 if it is not known (p. 188)' }
+  l_g: { unit: m, per: pane_edge, meaning: length of the junction. See the reading length-of-an-edge }
+  psi_g: { unit: W/(m*K), per: pane_edge, from: veranda-fill-junction.psi_edge, meaning: extra heat at the edge of the pane }
+  l_p: { unit: m, per: panel_edge, meaning: length of the junction. See the reading length-of-an-edge }
+  psi_p: { unit: W/(m*K), per: panel_edge, from: veranda-fill-junction.psi_edge, meaning: extra heat at the edge of the panel }
+  l_mtf: { unit: m, per: window_edge, meaning: length of the junction }
+  psi_mtf: { unit: W/(m*K), per: window_edge, from: veranda-window-junction, meaning: extra heat between the profile and the frame of the window. It is not halved at a corner }
+  h_e: { unit: W/(m**2*K), meaning: 'heat exchange at the outer surface. 25 if it is not known (pp. 188 and 190)' }
+
+equations:
+  psi_mt_star: { unit: W/(m*K), per: profile, basis: 'The definition of Ψm,t* under Formula 148, p. 178', is: "psi_mt / 2 if node == 'corner' else psi_mt", meaning: the part of the profile that counts in this wall }
+  S_p: { unit: '1', per: panel, eq: '168', page: 190, is: alpha_ep * U_p / h_e, meaning: 'solar factor of the panel: the sun warms its outside, and a part of that heat comes in' }
+  HA_ue:
+    unit: W/K
+    basis: 'What Formula 148 has above the line, p. 178. Named here'
+    is: >
+      sum_over(window, A_w * U_w) + sum_over(pane, A_g * U_g) + sum_over(panel, A_p * U_p) + sum_over(sheet, A_t * U_t)
+      + sum_over(profile, l_mt * psi_mt_star) + sum_over(pane_edge, l_g * psi_g) + sum_over(panel_edge, l_p * psi_p) + sum_over(window_edge, l_mtf * psi_mtf)
+    meaning: heat loss of the wall per kelvin. The edges of polycarbonate are neglected (note 1, p. 178)
+  U_ue: { unit: W/(m**2*K), eq: '148', page: 178, is: HA_ue / A_ue, meaning: thermal transmittance of the wall }
+  A_S_opaque:
+    unit: m**2
+    basis: 'The terms of the panels, the sheets and the profiles, the same in Formulas 158 and 159, p. 188. Named here'
+    is: 'sum_over(panel, A_p * S_p) + sum_over(sheet, A_t * S_t) + sum_over(profile, l_mt * (alpha_e_mt * psi_mt_star / h_e))'
+    meaning: area that would let in as much sun as all parts without a blind. The junctions count for nothing (note 1, p. 189)
+  S_we_sp:
+    unit: '1'
+    eq: '158'
+    page: 188
+    is: '(sum_over(window, A_w * S_w) + sum_over(pane, A_g * S_g) + A_S_opaque) / A_ue'
+    meaning: 'share of the sun that enters without blinds. The angle of the sun on windows and panes is neglected (note 2, p. 189). That on polycarbonate is in S_t'
+  S_we_ap: { unit: '1', eq: '159', page: 188, is: '(sum_over(window, A_w * S_ws) + sum_over(pane, A_g * S_gs) + A_S_opaque) / A_ue', meaning: the same with all blinds fully closed }
+  T_le_sp: { unit: '1', eq: '169', page: 192, is: '(sum_over(window, A_w * TL_w) + sum_over(pane, A_g * TL_g) + sum_over(sheet, A_t * TL_t)) / A_ue', meaning: 'share of the light that enters without blinds. Panels and profiles let none through (p. 193). Printed TLe-sp,i' }
+  T_le_ap: { unit: '1', eq: '170', page: 192, is: '(sum_over(window, A_w * TL_ws) + sum_over(pane, A_g * TL_gs) + sum_over(sheet, A_t * TL_t)) / A_ue', meaning: the same with all blinds fully closed }
+
+outputs: [U_ue, S_we_sp, S_we_ap, T_le_sp, T_le_ap]
+
+readings:
+  corner-between-two-slopes:
+    kind: contradiction
+    question: Is the beam between a vertical wall and the roof above it, with the same orientation, a corner?
+    where: The definition of the two kinds of node, p. 175, against the first sentence of the section and Figure 92, p. 177
+    options:
+      corner:
+        says: Yes. Another orientation or another slope is enough.
+      plain:
+        says: No. A corner needs another orientation and another slope.
+        effect: elsewhere
+        in: caller
+    chosen: corner
+    because: >
+      Page 175 writes that a corner joins fillings "d'orientation et d'inclinaison différente". Taken literally that leaves out the beam, and also a post between two vertical walls, which Figure 89 marks as a corner. The first sentence of the section has "ou",
+      and p. 178 defines the length at a corner by the line where two inner planes meet. The beam belongs to both walls. With the other option it would count twice.
+    status: The first sentence of the section and Figure 89 on p. 175 agree with us. No official answer known.
+  profile-against-the-house:
+    kind: wording
+    question: Does a profile at the edge of the veranda, against the wall of the house, count in full?
+    where: The definition of Ψm,t* under Formula 148, p. 178, with Figures 90 and 92, pp. 176 and 177
+    options:
+      full:
+        says: Yes. It is plain.
+      half:
+        says: Half of it, because it holds something on one side only.
+        effect: elsewhere
+        in: caller
+    chosen: full
+    because: >
+      Page 178 halves the profile at a corner only, "sinon" it counts as it is. The half belongs to a neighbouring wall of the veranda, and there is none here. Figure 92 marks the length of such a profile. The heat that the wall of the house loses beside it is another
+      matter: the thermal bridges on p. 186 are for heated verandas only.
+    status: 'Page 178 settles it: the half is for a corner.'
+  conditions-of-the-solar-factor:
+    kind: gap
+    question: In which conditions are the solar factors of windows and panes taken, those for the energy use (C) or those for summer (E)?
+    where: The list under Formula 159, p. 188, with note 1 of Tables 14 and 15, p. 74, and pp. 189 and 198
+    options:
+      summer-behind-a-blind:
+        says: Without a blind those for the energy use, with a blind those for summer, in every calculation.
+      energy-use:
+        says: Those for the energy use, with and without a blind.
+        effect: elsewhere
+        in: caller
+      by-calculation:
+        says: As the first option, but in the calculation of summer comfort those for summer without a blind too. The component then runs twice.
+        effect: elsewhere
+        in: caller
+    chosen: summer-behind-a-blind
+    because: >
+      Page 188 names no condition for an unheated veranda. For all windows the note on p. 74 says that the factors with a blind in condition C are of no use for the regulation, which leaves E. Without a blind
+      both exist. Annexe III has one factor for each wall and blind position (Tables 14 and 19, pp. 105, 106 and 121), and p. 189 asks for the two conditions only if the veranda is heated, so there is one value. Page 189 calls C the reference.
+      Against the note, Formula 164 (p. 189) uses condition C behind a blind in a heated veranda.
+    status: No official answer known. For blinds the note on p. 74 speaks for all windows and does not name verandas.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-calculation
+      against: 'Page 198 of the Th-Bat rules gives windows of a house one solar factor for the energy use and another for summer comfort, also without a blind.'
+  parts-without-a-blind:
+    kind: gap
+    question: Which factors with blinds has a window or pane that has no blind, in a wall where others have one?
+    where: Formulas 159, p. 188, and 170, p. 192
+    options:
+      as-without-blinds:
+        says: The same as without blinds.
+      no-method:
+        says: None. The formulas are only for walls in which every window and pane has a blind.
+        effect: not-calculated
+    chosen: as-without-blinds
+    because: The formulas add up each window and pane with its own factor, and nothing changes at one without a blind when the others are closed. The text does not say it.
+    status: No official answer known.
+  blinds-with-slats:
+    kind: gap
+    question: Which factor has a blind with slats, whose effect depends on the height of the sun?
+    where: The lists on pp. 188 and 192, against Table 15, p. 74
+    options:
+      declared:
+        says: One value for sun at a right angle, which the project declares.
+      by-the-sun:
+        says: A value for each height of the sun and position of the slats.
+        effect: not-calculated
+    chosen: declared
+    because: Pages 188 and 192 ask for one factor at a right angle, and Annexe III has one for each wall. Table 15 has none at a right angle for these blinds, only values by height of the sun and position of the slats. No page says how to make one of them.
+    status: No official answer known.
+  slope-of-the-wall:
+    kind: gap
+    question: For which slope are the thermal transmittances of windows and panes in a sloping roof taken?
+    where: The list under Formula 148, p. 178, with pp. 7, 77 and 91
+    options:
+      horizontal-below-60-degrees:
+        says: The value for a horizontal position if the slope is less than 60°, otherwise the vertical one.
+      between-30-and-60-degrees:
+        says: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+        effect: elsewhere
+        in: caller
+      always-vertical:
+        says: The vertical value, for every slope.
+        effect: elsewhere
+        in: caller
+    chosen: horizontal-below-60-degrees
+    because: >
+      Page 178 sends to the paragraph on vertical windows and says nothing of a slope. But the value belongs to one slope (p. 175), and p. 77 asks for a horizontal value too if a pane slopes. Page 91 has one for roof windows. Page 7 defines a
+      wall below 60° as horizontal for these rules. Annexe III takes one value for each wall of a veranda and does not adjust it, so the line of the windows is not asked for here. veranda-polycarbonate asks the same for a sheet.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: between-30-and-60-degrees
+      against: 'Annexe III draws a straight line between the vertical and the horizontal value from 30° to 60° for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).'
+  area-of-a-window:
+    kind: wording
+    question: Is the area of a window that of its inner side, or the smaller of its two sides?
+    where: The definition of Aw, p. 178, "la plus petite surface intérieure de la fenêtre [...] vue des deux côtés"
+    options:
+      smaller-side:
+        says: The smaller of the areas seen from inside and from outside, with the fixed frame.
+      inner-side:
+        says: The area seen from inside.
+        effect: elsewhere
+        in: caller
+    chosen: smaller-side
+    because: >
+      The words "vue des deux côtés" and "la plus petite" ask to compare two sides, as for the pane and the panel in the same list. Figures 91 and 92 (p. 177) measure the window over its fixed frame, up to the profile. The word "intérieure" is then hard to place.
+    status: The definitions of Ag, Ap and At in the same list settle it.
+  bridges-beside-the-walls:
+    kind: wording
+    question: Do the profiles and junctions count in U_ue, although Annexe III leaves the thermal bridges of the glazed space out?
+    where: Formula 148, p. 178, with Annexe III, p. 125
+    options:
+      profiles-count:
+        says: Yes. Only bridges that no wall has in its U_ue are left out, such as those at the ground and at the house.
+      no-bridges:
+        says: No. U_ue has only the areas of the fillings.
+        effect: elsewhere
+        in: caller
+    chosen: profiles-count
+    because: >
+      Page 125 of Annexe III says that the thermal bridges of the space towards outdoors are not counted. Its Eq. 115 on the same page has no term for them beside U_ue. But it takes U_ue as a given value, and Formula 148 defines that value with
+      the profiles and junctions. Without them the frame would lose nothing, although A_ue includes its area.
+    status: Formula 148 is the only definition of the value that Eq. 115 takes. No official answer known.
+  length-of-an-edge:
+    kind: gap
+    question: Is the edge of a pane or panel measured on the side where it is longer?
+    where: The definitions of lg and lp, p. 178, with those for windows, p. 77
+    options:
+      longer-side:
+        says: Yes. It is the larger of the visible perimeters from both sides.
+      shorter-side:
+        says: No. It is the perimeter of the area A_g or A_p, which is the smaller one.
+        effect: elsewhere
+        in: caller
+    chosen: longer-side
+    because: >
+      Page 178 says only that it is the length of the junction. Page 77 defines the same two symbols for a window, as the largest sum of the visible perimeters, beside the same smallest area of the pane.
+    status: No official answer known for verandas.
+  wall-without-a-frame:
+    kind: gap
+    question: Which values has an opaque wall of the veranda that has no frame, such as a low wall of masonry?
+    where: Formulas 148, 158 and 168, pp. 178 to 190, with §4.3.1.3.1, pp. 257 and 258
+    options:
+      as-a-panel:
+        says: Those of a wall that is one opaque panel, with A_p = A_ue and no profile. A low wall under a frame is a panel of that wall.
+      no-sun:
+        says: Its thermal transmittance, and 0 for the sun.
+        effect: elsewhere
+        in: caller
+    chosen: as-a-panel
+    because: >
+      The section speaks only of a frame and what it holds. Annexe III counts every wall towards outdoors (p. 121), and calls a space glazed if most of its outside is glass (p. 118), so a part can be opaque. For any opaque wall Formula 259 (p. 257) gives
+      the share of the sun as absorption × transmittance × outer surface resistance. That is Formula 168, with 0.04 m²K/W (p. 258, condition C) for 1/25. The 0.07 for summer on the same page has no place in it: Formula 168 has one value for both.
+    status: No official answer known.
+  whole-node-as-one-value:
+    kind: gap
+    question: How do the solar factors follow if a node is calculated as one value, which the note allows?
+    where: The note on p. 176, with Formulas 158 and 159, p. 188
+    options:
+      parts:
+        says: The node is split into the profile and its junctions, as in Formula 148.
+      one-value:
+        says: One linear value for the whole node, by NF EN ISO 12631. U_ue follows with psi_mt as that value and all junctions 0. The solar factors would then count the junctions too.
+        effect: elsewhere
+        in: caller
+    chosen: parts
+    because: >
+      The note allows the other way for the thermal transmittance. Formulas 158 and 159 need the profile alone, because note 1 on p. 189 leaves the junctions out, and no page says how to take it out of one value. So this component asks for the parts.
+    status: No official answer known.
+  blind-on-polycarbonate:
+    kind: gap
+    question: What if a blind covers a sheet of polycarbonate?
+    where: The first sentences of §3.2.16.2, p. 187, and §3.2.16.3, p. 191
+    options:
+      no-method:
+        says: This wall cannot be calculated. Do not use the component.
+      blind-ignored:
+        says: The sheet keeps its factors, as if it had no blind.
+        effect: elsewhere
+        in: caller
+    chosen: no-method
+    because: >
+      Both pages say that the method is valid only if the blinds belong to panes. They name no other one. Formulas 159 and 170 have the same factor of the sheet with and without blinds, and would thus ignore the blind.
+    status: No official answer known.
+  units-of-the-factors:
+    kind: wording
+    question: Are the solar factors of panels and sheets, and the light transmission of sheets, in W/(m²K)?
+    where: The definitions of Sp and St, p. 188, and of TLt, p. 192
+    options:
+      without-unit:
+        says: No. They are shares.
+      as-printed:
+        says: Yes, as printed.
+        effect: none
+    chosen: without-unit
+    because: >
+      Formula 168 (p. 190) divides a transmittance by a transmittance, and Formulas 158 and 169 add these terms to shares. Page 192 also calls TLt a solar factor. The words "avec ou sans protection" stand in the opposite order to the symbols Sw and Sws.
+      Formulas 158 and 159 show which is which. No result depends on it.
+    status: Settled by the formulas.
+  rounding:
+    kind: gap
+    question: Are the results rounded before the next formula uses them?
+    where: The sentence on p. 76 that sends to §3.2.17, with Table 24, p. 194
+    options:
+      what-the-table-lists:
+        says: 'What Table 24 lists is rounded when it is handed on: Ug to one decimal, Uw, Up, Uf and linear transmittances to two significant digits, widths in a drawing to three, areas and lengths to four decimals. The results here stay as they are.'
+      never:
+        says: Nothing is rounded.
+        effect: elsewhere
+        in: caller
+      results-too:
+        says: The thermal transmittance of a wall gets two significant digits, as that of the whole veranda.
+        effect: elsewhere
+        in: caller
+    chosen: what-the-table-lists
+    because: >
+      Page 76 says that these rules are to be used when something is calculated, and the table lists values that serve only on the way to others. The heat of a drawing per kelvin is one, with four decimals. For the box of a shutter p. 107 rounds such values too, to three digits. The table has Uv of the whole veranda but not Uue of a wall, and no solar factor or light transmission. The components
+      for the parts of a veranda give exact numbers, and the caller rounds them. The title of the section, "Présentation des résultats", speaks for the second option.
+    status: No official answer known. No formula changes.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: never
+      against: 'The section with the rounding rules is called « Présentation des résultats » (Th-Bat rules, p. 194), so they can be meant for results that are shown and not for steps in between.'
+
+domain:
+  - { require: A_ue > 0, because: every result divides by it }
+  - { per: window, require: A_w >= 0 and U_w >= 0, because: an area and a thermal transmittance are not negative }
+  - { per: pane, require: A_g >= 0 and U_g >= 0, because: the same }
+  - { per: panel, require: A_p >= 0 and U_p >= 0, because: the same }
+  - { per: sheet, require: A_t >= 0 and U_t >= 0, because: the same }
+  - { per: window, require: 0 <= S_w and S_w <= 1 and 0 <= S_ws and S_ws <= 1 and 0 <= TL_w and TL_w <= 1 and 0 <= TL_ws and TL_ws <= 1, because: they are shares }
+  - { per: pane, require: 0 <= S_g and S_g <= 1 and 0 <= S_gs and S_gs <= 1 and 0 <= TL_g and TL_g <= 1 and 0 <= TL_gs and TL_gs <= 1, because: they are shares }
+  - { per: sheet, require: 0 <= S_t and S_t <= 1 and 0 <= TL_t and TL_t <= 1, because: they are shares }
+  - { per: panel, require: 0 <= alpha_ep and alpha_ep <= 1, because: it is a share }
+  - { per: profile, require: 0 <= alpha_e_mt and alpha_e_mt <= 1, because: it is a share }
+  - { per: profile, require: l_mt >= 0 and psi_mt >= 0, because: 'veranda-profile-bridge refuses a negative psi_mt' }
+  - { per: pane_edge, require: l_g >= 0, because: it is a length }
+  - { per: panel_edge, require: l_p >= 0, because: it is a length }
+  - { per: window_edge, require: l_mtf >= 0, because: it is a length }
+  - { require: h_e > 0, because: Formulas 158 and 168 divide by it }
+  - { require: 'sum_over(window, A_w) + sum_over(pane, A_g) + sum_over(panel, A_p) + sum_over(sheet, A_t) <= A_ue + (count(window) + count(pane) + count(panel) + count(sheet) + 1) * half_step', because: 'the fillings lie side by side within the wall, with the frame between them (Figures 91 and 92, p. 177). Where there is no frame, their rounded areas can add up to a little more than the rounded A_ue: at most half a step for each filling and for the wall. See the reading rounding' }
+  - { require: U_ue >= 0, because: 'junctions can have a negative value, a wall cannot. glazed-buffer-space refuses it' }
+  - { require: S_we_sp <= 1 and S_we_ap <= 1, because: 'no more sun enters than falls on the wall. Annexe III has 1 as the maximum (Table 19, p. 121)' }
+  - { require: T_le_sp <= 1 and T_le_ap <= 1, because: 'the same for light. Only a wall of nothing but openings could pass 1 through the rounding of its areas' }
+
+properties:
+  - name: a wall of one window without a frame lets in sun and light as that window does
+    when: 'count(window) == 1 and sum_over(window, A_w) == A_ue and sum_over(profile, l_mt) == 0 and sum_over(window_edge, l_mtf) == 0 and sum_over(pane_edge, l_g) == 0 and sum_over(panel_edge, l_p) == 0'
+    zero: 'abs(S_we_sp - sum_over(window, S_w)) + abs(S_we_ap - sum_over(window, S_ws)) + abs(T_le_sp - sum_over(window, TL_w)) + abs(T_le_ap - sum_over(window, TL_ws))'
+  - name: the wall loses what its parts lose, and a corner profile counts for half
+    zero: >
+      U_ue * A_ue - sum_over(window, U_w * A_w) - sum_over(pane, U_g * A_g) - sum_over(panel, U_p * A_p) - sum_over(sheet, U_t * A_t) - sum_over(pane_edge, psi_g * l_g) - sum_over(panel_edge, psi_p * l_p)
+      - sum_over(window_edge, psi_mtf * l_mtf) - sum_over(profile, psi_mt * l_mt * (0.5 if node == 'corner' else 1))
+  - name: the blinds change the sun only through windows and panes
+    zero: (S_we_sp - S_we_ap) * A_ue - sum_over(window, A_w * (S_w - S_ws)) - sum_over(pane, A_g * (S_g - S_gs))
+  - name: and the light in the same way
+    zero: (T_le_sp - T_le_ap) * A_ue - sum_over(window, A_w * (TL_w - TL_ws)) - sum_over(pane, A_g * (TL_g - TL_gs))
+  - name: the sun that enters is what passes the glass and the share of the absorbed sun that flows in
+    zero: >
+      h_e * (S_we_sp * A_ue - sum_over(window, A_w * S_w) - sum_over(pane, A_g * S_g) - sum_over(sheet, A_t * S_t)) - sum_over(panel, A_p * alpha_ep * U_p)
+      - sum_over(profile, l_mt * alpha_e_mt * psi_mt * (0.5 if node == 'corner' else 1))
+  - name: twice as much of everything is the same wall
+    scale: { by: '2', of: [A_ue, A_w, A_g, A_p, A_t, l_mt, l_g, l_p, l_mtf] }
+  - name: twice every conductance doubles the heat loss
+    scale: { by: '2', of: [U_w, U_g, U_p, U_t, psi_mt, psi_g, psi_p, psi_mtf, h_e], grows: [U_ue] }
+  - name: the light that enters is a share of the light that falls
+    true: '0 <= T_le_sp and T_le_sp <= 1 and 0 <= T_le_ap and T_le_ap <= 1'
+  - name: a wall that absorbs nothing and has no glass keeps the sun out
+    when: 'count(window) + count(pane) + count(sheet) + sum_over(panel, alpha_ep) + sum_over(profile, alpha_e_mt) == 0'
+    true: S_we_sp == 0 and S_we_ap == 0
+  - name: blinds that change nothing give the same result twice
+    when: 'sum_over(window, abs(S_w - S_ws) + abs(TL_w - TL_ws)) + sum_over(pane, abs(S_g - S_gs) + abs(TL_g - TL_gs)) == 0'
+    true: S_we_sp == S_we_ap and T_le_sp == T_le_ap
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: Sums of products and one division for each result. See the reading rounding for what the caller rounds before.

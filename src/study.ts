@@ -9,6 +9,7 @@ import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupp
   from './method/authoring/residential-evaluation-types.js'
 import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
 import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
+import { isBbioComparisonProfile, unknownBbioProfile, type BbioComparisonProfile, type BbioProfile } from './method/simulation/bbio-comparison.js'
 import { isDhComparisonProfile, unknownComfortProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
@@ -206,6 +207,33 @@ export function withComfortProfile(study: Study, profile: ComfortProfile): Study
   return guarded(() => prepareHouse({ ...request, installation }, study.climate, information))
 }
 
+/**
+ * Change one or two rules of Bbio, to see how much depends on them. Any profile but 'published' uses our own hypotheses,
+ * which are not in the published method and prove nothing about any other tool. DH and Cep keep their calculation.
+ */
+export function withBbioProfile(study: Study, profile: BbioProfile): Study {
+  const state = planOf(study)
+  if (profile !== 'published' && !isBbioComparisonProfile(profile)) {
+    invalid('bbio.comparisonProfile', unknownBbioProfile(profile))
+  }
+  if (state.kind === 'bioclimatic') {
+    const input = structuredClone(state.input)
+    return compileBioclimatic({ ...input, bbio: chooseBbioRule(input.bbio, profile) }, study.climate)
+  }
+  const information = study.derived === undefined || study.provenance === undefined
+    ? undefined : { derived: study.derived, provenance: study.provenance }
+  const request = structuredClone(state.request)
+  return guarded(() => prepareHouse({ ...request, bbio: chooseBbioRule(request.bbio, profile) }, study.climate, information))
+}
+
+function chooseBbioRule<Bbio extends { comparisonProfile?: BbioComparisonProfile }>(bbio: Bbio | undefined, profile: BbioProfile): Bbio {
+  if (bbio === undefined) invalid('bbio', 'Study has no bioclimatic declaration.')
+  const chosen = { ...bbio }
+  if (profile === 'published') delete chosen.comparisonProfile
+  else chosen.comparisonProfile = profile
+  return chosen
+}
+
 /** A detached declaration for JSON export, editing or reuse with compileDeclaration. */
 export function declaration(model: Study): StudyDeclaration {
   const state = planOf(model)
@@ -215,10 +243,34 @@ export function declaration(model: Study): StudyDeclaration {
   return structuredClone(input) as unknown as StudyDeclaration
 }
 
+/**
+ * A declaration saved before 0.8.0 has one type of fan `day` and one type `night`, each with one `servedRoom`.
+ * They become the list `types`, and their sources follow (AMB-106).
+ */
+function listFanTypes(declaration: StudyDeclaration): StudyDeclaration {
+  const { installation, assumptions } = declaration
+  if (!Array.isArray(installation?.components) || !Array.isArray(assumptions)) return declaration
+  const at = installation.components.findIndex(component => component?.kind === 'CEILING_FAN_ENSEMBLE')
+  const fan = (installation.components[at] as { fan?: unknown } | undefined)?.fan as Record<string, unknown> | undefined
+  if (!fan || 'types' in fan || ![fan.day, fan.night].every(type => type !== null && typeof type === 'object' && 'servedRoom' in type)) return declaration
+  const { day, night, ...ensemble } = fan
+  const types = [day, night].map(type => {
+    const { servedRoom, ...product } = type as Record<string, unknown>
+    return { ...product, servedRooms: [servedRoom] }
+  })
+  const prefix = `installation.components[${at}].fan.`
+  const moved = (path: string) => !path.startsWith(prefix) ? path
+    : prefix + path.slice(prefix.length).replace(/^day\b/, 'types[0]').replace(/^night\b/, 'types[1]').replace(/\.servedRoom\b/, '.servedRooms[0]')
+  return {
+    ...declaration, assumptions: assumptions.map(item => ({ ...item, inputPath: moved(item.inputPath) })),
+    installation: { ...installation, components: installation.components.map((component, i) => i === at ? { ...component, fan: { ...ensemble, types } } : component) }
+  } as unknown as StudyDeclaration
+}
+
 /** Advanced input with explicit service bindings, per-mode starts and envelope inventories. */
 export function compileDeclaration(input: StudyDeclaration, climate: Climate): Study {
   return guarded(() => {
-    const captured = snapshot(input, 'declaration')
+    const captured = listFanTypes(snapshot(input, 'declaration'))
     requireKeys(captured, declarationKeys)
     distinguishWindows(captured)
     matchSite(captured.building?.location, 'building.location', climate)

@@ -13,6 +13,12 @@ export interface ShapeStep {
   lowerSpans: { start: number, end: number }[][]
   /** On each side of the upper floor, the length that stands on the ceiling of the ground floor and not on its wall. */
   stepsM: number[]
+  /** The interior area of the upper floor that is over the garage, beyond the ground floor and its walls. */
+  overM2: number
+  /** On each side of the upper floor, the length that stands over the garage. */
+  overM: number[]
+  /** On each side of the ground floor, the length that has rooms over the garage beyond its wall. */
+  underM: number[]
 }
 export type StepFault = 'OVERHANG' | 'NO_LOWER_ROOF' | 'NARROW'
 
@@ -29,14 +35,14 @@ function holds(outline: readonly PlanPoint[], { xM, yM }: PlanPoint): boolean {
 
 const ascending = (values: number[]) => [...new Set(values)].sort((a, b) => a - b)
 
-/** The area that lies inside the first outline and outside the second, summed over the cells of their common grid. */
-function areaBeyond(inside: readonly PlanPoint[], outside: readonly PlanPoint[]): number {
-  const all = [...inside, ...outside]
+/** The area that lies inside the first outline and outside all the others, summed over the cells of their common grid. */
+function areaBeyond(inside: readonly PlanPoint[], ...others: (readonly PlanPoint[])[]): number {
+  const all = [...inside, ...others.flat()]
   const xs = ascending(all.map(point => point.xM)), ys = ascending(all.map(point => point.yM))
   let area = 0
   for (const [i, x] of xs.slice(1).entries()) for (const [j, y] of ys.slice(1).entries()) {
     const fromX = xs[i]!, fromY = ys[j]!, middle = { xM: (fromX + x) / 2, yM: (fromY + y) / 2 }
-    if (holds(inside, middle) && !holds(outside, middle)) area += (x - fromX) * (y - fromY)
+    if (holds(inside, middle) && !others.some(other => holds(other, middle))) area += (x - fromX) * (y - fromY)
   }
   return area
 }
@@ -63,26 +69,42 @@ function opposedLength(part: { start: number, end: number }, length: number, opp
   return Math.max(0, (part.end < length ? Math.min(part.end, opposed.endM) : opposed.endM) - start)
 }
 
-/** Compare the two plans. The upper floor stands wholly on the ground floor, and steps back by the thickness of a wall or more. */
-export function stepBetween(ground: LevelPlan, upper: LevelPlan, wallThicknessM: number): ShapeStep | StepFault {
-  if (areaBeyond(upper.exterior, ground.exterior) > hair) return 'OVERHANG'
-  const lowerRoofM2 = areaBeyond(ground.interior, upper.exterior)
-  if (lowerRoofM2 < hair) return 'NO_LOWER_ROOF'
-  const stepsM: number[] = []
+/**
+ * Compare the two plans. The upper floor stands on the ground floor, or on it and an unheated garage beside it. It steps back, or
+ * goes out over the garage, by the thickness of a wall or more.
+ */
+export function stepBetween(ground: LevelPlan, upper: LevelPlan, wallThicknessM: number, garage: readonly PlanPoint[] = []): ShapeStep | StepFault {
+  if (areaBeyond(upper.exterior, ground.exterior, garage) > hair) return 'OVERHANG'
+  const overM2 = areaBeyond(upper.interior, ground.exterior), roofM2 = areaBeyond(ground.interior, upper.exterior)
+  const lowerRoofM2 = roofM2 < hair ? 0 : roofM2
+  const stepsM: number[] = [], overM: number[] = [], underM: number[] = []
   for (const [i, opposed] of upper.opposed.entries()) {
-    let onCeiling = 0
+    let onCeiling = 0, overGarage = 0
     const length = lengthOf(upper.exterior, i)
     for (const part of stretches(upper.exterior, i, ground.exterior, 0, length)) {
+      if (!holds(ground.exterior, part.outward(-hair))) overGarage += opposedLength(part, length, opposed)
       if (!holds(ground.exterior, part.outward(hair))) continue
       if (!holds(ground.exterior, part.outward(wallThicknessM - hair))) return 'NARROW'
       onCeiling += opposedLength(part, length, opposed)
     }
     stepsM.push(onCeiling)
+    overM.push(overGarage)
   }
+  for (const [i, opposed] of ground.opposed.entries()) {
+    let under = 0
+    const length = lengthOf(ground.exterior, i)
+    for (const part of stretches(ground.exterior, i, upper.exterior, 0, length)) {
+      if (!holds(upper.exterior, part.outward(hair))) continue
+      if (!holds(upper.exterior, part.outward(wallThicknessM - hair))) return 'NARROW'
+      under += opposedLength(part, length, opposed)
+    }
+    underM.push(under)
+  }
+  if (!lowerRoofM2 && overM2 < hair) return 'NO_LOWER_ROOF'
   const lowerSpans = ground.opposed.map((opposed, i) => [...stretches(ground.exterior, i, upper.exterior, opposed.startM, opposed.endM)]
     .filter(part => !holds(upper.exterior, part.outward(-hair))).map(({ start, end }) => ({ start, end })))
   const lowerEdgesM = lowerSpans.map(spans => spans.reduce((total, { start, end }) => total + end - start, 0))
-  return { lowerRoofM2, lowerEdgesM, lowerSpans, stepsM }
+  return { lowerRoofM2, lowerEdgesM, lowerSpans, stepsM, overM2, overM, underM }
 }
 
 /** What a garage touches of one side of the house. */

@@ -1,5 +1,6 @@
 import { captureOwnData, captureOwnedField } from '../core/own-data.js';
-import type { DhCeilingFanSystem } from '../core/thermal-model/dh-ceiling-fan.js';
+import { validateCeilingFanInstallation, type DhCeilingFanSystem, type DhFanRoom } from '../core/thermal-model/dh-ceiling-fan.js';
+import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { prepareNaturalGasCondensingBoiler, calculateNaturalGasCondensingBoilerHour, type NaturalGasCondensingBoilerHourRequest, type PreparedNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
   type NaturalGasCondensingBoilerState } from '../core/generation/natural-gas-condensing-boiler.js';
 import { deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
@@ -8,6 +9,7 @@ import type { DhSingleHydronicRadiatorEmitterInput } from '../core/thermal-model
 import { requireHeatingOnlyHydraulicControl } from './heating-only-air-water-thd-floor-demand-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
+import type { Building } from '../core/building/types.js';
 import { celsius, wattHours, type Celsius, type WattHours } from '../utils/units.js';
 
 export const GAS_RADIATOR_TOPOLOGY = 'NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ELECTRIC_ECS' as const;
@@ -96,8 +98,19 @@ export function requireGasHeatingCheckpoint(checkpoint: GasHeatingCheckpoint, in
 
 /** REQ-055/078: one explicitly installed gas-house MANUAL DAY fan; no fan law is redefined. */
 export type GasDayCeilingFan = Extract<DhCeilingFanSystem, { readonly control: 'MANUAL' }> & {
-  readonly count: 1; readonly period: 'DAY'; readonly usage: 'INDIVIDUAL_HOUSE';
+  readonly count: 1; readonly period: 'DAY'; readonly usage: 'INDIVIDUAL_HOUSE'; readonly servedRoom: DhFanRoom;
 };
+/** The fans of a house with a gas boiler, a gas water heater or a heating-only heat pump on radiators: that one fan, or an ensemble (AMB-106). */
+export type HouseCeilingFans = GasDayCeilingFan | DhCeilingFanEnsemble;
+/** Capture and check the installed fans against the one group of the house. Undefined when it has none. */
+export function captureHouseCeilingFans(owner: object & { readonly building: Building }, key: 'ceilingFan' | 'comfortEnhancement'): HouseCeilingFans | undefined {
+  const geometry = () => { const { id, area, volume } = owner.building.zones[0].groups[0]; return { groupId: id, area, volume }; };
+  if (isDhCeilingFanEnsemble(Object.getOwnPropertyDescriptor(owner, key)?.value))
+    return captureDhCeilingFanEnsemble(captureOwnedField(owner, key, key), geometry(), key);
+  const fan = captureGasDayCeilingFan(owner, key, key);
+  if (fan !== undefined) validateCeilingFanInstallation(fan, geometry());
+  return fan;
+}
 /** Inspect selected own-data before annual/public spreads; explicit D NONE differs from omitted C. */
 export function captureGasDayCeilingFan(owner: object, key: 'ceilingFan' | 'comfortEnhancement', path: string): GasDayCeilingFan | undefined {
   const descriptor = Object.getOwnPropertyDescriptor(owner, key);
@@ -112,5 +125,5 @@ export function captureGasDayCeilingFan(owner: object, key: 'ceilingFan' | 'comf
   const keys = ['kind', 'fanTypeId', 'groupId', 'count', 'mounting', 'usage', 'period', 'control', 'servedRoom', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus'];
   for (const field of Object.keys(fan)) if (!keys.includes(field)) throw new Error(`${path}.${field} is not a declared MANUAL DAY fan operand.`);
   for (const field of Object.keys(fan.servedRoom)) if (!['activity', 'id', 'groupId', 'area', 'ceilingHeight'].includes(field)) throw new Error(`${path}.servedRoom.${field} is not a declared room operand.`);
-  return { ...fan, count: 1, period: 'DAY', control: 'MANUAL', usage: 'INDIVIDUAL_HOUSE' };
+  return { ...fan, count: 1, period: 'DAY', control: 'MANUAL', usage: 'INDIVIDUAL_HOUSE' } as GasDayCeilingFan;
 }

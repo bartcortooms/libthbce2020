@@ -2,6 +2,7 @@
  * Type definitions for annual simulation in Th-BCE 2020
  */
 
+import type { BbioComparisonProfile } from './bbio-comparison.js';
 import type { Building, NoiseZone } from '../core/building/types.js';
 import type { ClimateData } from '../core/climate/types.js';
 import type { OwnSeasonDates, SeasonalAuthorization } from '../core/seasonal/types.js';
@@ -31,6 +32,8 @@ export interface SimulationConfig {
   initialHumidity?: BbioInitialHumidity;
   /** AMB-039 selected topology; AMB-078 only for FICTITIOUS Hall. Own starts remain inside this declaration. */
   sharedZoneBbio?: SharedZoneBbioInput;
+  /** Our own hypothesis in place of a published rule. Absent for the published method. */
+  comparisonProfile?: BbioComparisonProfile;
   /** Called synchronously after a completed hour, independently of retention. */
   onHour?: (hour: BbioHour) => void;
   /** Capture individual bay terms only for hours selected for observation. */

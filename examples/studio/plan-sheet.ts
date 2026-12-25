@@ -22,7 +22,10 @@ import { cornersOf } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
-import { joinedSpan, onCompass } from './own.ts'
+import { isJoined, joinedSpan, onCompass } from './own.ts'
+import { soilOn } from './plan-soil.ts'
+import { blocksOf } from './shades.ts'
+import { bandOf, stripsOf } from './soil.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
@@ -114,6 +117,18 @@ function lyingShape(plan: Floor, opening: Opening) {
     s('path.hit', { d: box })
   ]
 }
+/** What stands out of the wall at an opening, seen from above. */
+function shadeShape(plan: Floor, opening: Opening) {
+  const { at: start, w: width, h: height, sill, shades, wall } = opening,
+    i = indexOf(plan, wall)
+  if (!shades) return
+  return blocksOf(
+    { ...{ start, width, height, sill, shades } },
+    plan.pts[i],
+    plan.pts[(i + 1) % plan.pts.length],
+    outward(plan, i)
+  ).map(({ outline }) => s('path.planShade', { d: line(outline.map(([x, y]) => spotOf([x, y]))) + 'Z' }))
+}
 /** The gap of an opening in its wall, with its leaves. */
 function wallShape(plan: Floor, { wall, at, w, kind }: Opening) {
   const thick = thickOf(plan),
@@ -152,6 +167,7 @@ function openingShape(plan: Floor, opening: Opening) {
           L('Flèches pour la déplacer.', 'Arrows move it.')
       )
     },
+    shadeShape(plan, opening),
     (kind === 'roof' ? lyingShape : wallShape)(plan, opening)
   )
 }
@@ -282,8 +298,16 @@ function outlines(plan: Plan, floor: Floor) {
     garage = cornersOf(plan)
   return [
     below ? s('path.planOther', { d: area(plan.pts) }) : null,
-    garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null
+    garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null,
+    ...(below || desk.upstairs ? [] : ground())
   ]
+
+  /** Soil against a wall: a strip outside it. */
+  function ground() {
+    const soil = soilOn(plan, i => isJoined(seen().described.answers, plan, i)),
+      heights = plan.walls.map((_, i) => soil.find(({ wall }) => wall === i)?.height ?? 0)
+    return stripsOf(plan.pts, heights, garage).map(strip => s('path.planSoil', { d: area(bandOf(strip, 0.5) as XY[]) }))
+  }
 }
 function garageShape(plan: Plan) {
   const { garage } = plan,

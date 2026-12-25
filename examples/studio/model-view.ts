@@ -188,7 +188,8 @@ const stuffs: Partial<Record<Piece['stuff'], keyof typeof palette>> = {
   reveal: 'card-deep',
   frame: 'card',
   shutter: 'card-shutter',
-  neutral: 'card-plain'
+  neutral: 'card-plain',
+  soil: 'card-soil'
 }
 
 /** Two triangles or more for a flat outline with holes, all on the plane of the first. */
@@ -468,6 +469,19 @@ export function modelView(massing: Massing) {
       }
     }
   }
+  /** One edge, without the stretches that the house stands before. */
+  function strokeSeen(from: Vector3, to: Vector3) {
+    const count = Math.max(1, Math.min(32, Math.ceil(from.distanceTo(to) / 0.4))),
+      at = (share: number) => spot(from.clone().lerp(to, share)).slice(0, 2) as [number, number]
+    let drawing = false
+    for (let i = 0; i < count; i++) {
+      // An edge lies in the faces it belongs to: only what stands clearly before it hides it.
+      const seen = !hidden(from.clone().lerp(to, (i + 0.5) / count), 0.9)
+      if (seen && !drawing) paper.moveTo(...at(i / count))
+      if (seen) paper.lineTo(...at((i + 1) / count))
+      drawing = seen
+    }
+  }
   function strokeParts(on: (id: string) => boolean) {
     const eye = camera.position
     paper.strokeStyle = palette.accent
@@ -478,18 +492,25 @@ export function modelView(massing: Massing) {
       const first = made.house.localToWorld(new Vector3(...piece.points[0])),
         way = new Vector3(...facing(piece.points)).transformDirection(made.house.matrixWorld)
       if (way.dot(eye.clone().sub(first)) <= 0) continue
+      const corners = piece.points.map(p => made.house.localToWorld(new Vector3(...p)))
       paper.beginPath()
-      piece.points.forEach((p, i) => paper[i ? 'lineTo' : 'moveTo'](...(inHouse(p).slice(0, 2) as [number, number])))
-      paper.closePath()
+      // A floor or a low roof goes on under the walls that stand on it: there its edge is not drawn.
+      if (way.z > 0.3) corners.forEach((from, i) => strokeSeen(from, corners[(i + 1) % corners.length]))
+      else {
+        corners.forEach((p, i) => paper[i ? 'lineTo' : 'moveTo'](...(spot(p).slice(0, 2) as [number, number])))
+        paper.closePath()
+      }
       paper.stroke()
     }
   }
   /** Whether the house stands between the eye and a place. */
-  function hidden(at: Vector3) {
+  function hidden(at: Vector3, slack = 0) {
     made.scene.updateMatrixWorld()
     const way = at.clone().sub(camera.position)
     ray.set(camera.position, way.clone().normalize())
-    return ray.intersectObjects(made.parts.map(({ mesh }) => mesh)).some(({ distance }) => distance < way.length())
+    return ray
+      .intersectObjects(made.parts.map(({ mesh }) => mesh))
+      .some(({ distance }) => distance < way.length() - slack)
   }
   return {
     canvas,

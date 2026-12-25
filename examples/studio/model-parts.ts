@@ -1,5 +1,6 @@
 // The scale model as flat pieces of card in metres: x runs east, y north and z up, before the house is turned on its plot.
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
+import { blocksOf } from './shades.ts'
 import {
   EAVES,
   normal,
@@ -15,6 +16,7 @@ import {
 import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
+import { banksOf } from './soil.ts'
 import type { Corner, Plane } from './house-scene.ts'
 import { edgeOf, type Bay, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
@@ -24,7 +26,7 @@ export type Vec = [x: number, y: number, z: number]
  * What a piece is made of. A `face` and a `glass` take the colour of what they lose; the others are white card, whatever
  * the house loses.
  */
-export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'neutral'
+export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'neutral' | 'soil'
 export interface Piece {
   /** The part of the house, such as `wall:0` or `window:3`. Without one the piece cannot be pointed at. */
   id: string | undefined
@@ -232,8 +234,11 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
         points: [at(lerp(a, b, from / length), base + z), at(lerp(a, b, to / length), base + z)]
       })
   }
-  for (const bay of own)
+  for (const bay of own) {
     putWindow(bench, bay, openingOf(bay, a, b, length, base), out, Boolean(shutters), guess?.windows?.has(bay.index))
+    for (const { outline, low, high } of blocksOf(bay, a, b, out))
+      bench.slab('window:' + bay.index, 'trim', outline, base + low, base + high)
+  }
 }
 type Stretch = readonly [from: number, to: number]
 /** The stretches of a wall that stand outdoors, and those that a joined house covers. */
@@ -481,8 +486,9 @@ function putLower(bench: Bench, massing: Massing, upper: NonNullable<Massing['up
   })
 }
 /** An unheated garage: it stands with the house and has no part in its balance. */
-function putGarage(bench: Bench, { garage, guess }: Massing) {
-  const { corners, height, slope } = garage!,
+function putGarage(bench: Bench, { garage, guess, height: floor }: Massing) {
+  const { corners, slope, under } = garage!,
+    height = under ? Math.min(garage!.height, floor) : garage!.height,
     [a, , , d] = corners,
     wide = Math.hypot(a[0] - d[0], a[1] - d[1]),
     own = new Bench(),
@@ -498,7 +504,15 @@ function putGarage(bench: Bench, { garage, guess }: Massing) {
         : {})
     }
   putVolume(own, body, 0)
-  putRoof(own, body, 0)
+  // With rooms on it, it ends at their floor, without eaves.
+  if (under)
+    own.add(
+      undefined,
+      'face',
+      corners.map(p => at(p, height)),
+      up
+    )
+  else putRoof(own, body, 0)
   for (const piece of own.pieces)
     bench.pieces.push({
       ...piece,
@@ -506,6 +520,11 @@ function putGarage(bench: Bench, { garage, guess }: Massing) {
       stuff: piece.stuff === 'face' ? 'neutral' : piece.stuff,
       ...(guess?.garage ? { guess: true } : {})
     })
+}
+/** The ground against the walls. */
+function putSoil(bench: Bench, { soil = [] }: Massing) {
+  for (const { points, facing } of soil.flatMap(strip => banksOf(strip, -PLINTH_DEPTH)))
+    bench.add(undefined, 'soil', points, facing)
 }
 function putVolume(bench: Bench, massing: Massing, base: number) {
   const { footprint, first = 0 } = massing,
@@ -527,11 +546,12 @@ export function modelOf(massing: Massing): Model {
   if (upper) {
     const { shutters, guess } = massing,
       above = { ...upper, ...(shutters ? { shutters } : {}), ...(guess ? { guess } : {}) }
-    putLower(bench, massing, upper)
+    if (massing.lower) putLower(bench, massing, upper)
     putVolume(bench, above, height)
     putRoof(bench, above, height)
   } else putRoof(bench, massing, 0)
   if (garage) putGarage(bench, massing)
+  putSoil(bench, massing)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     centre: Point = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],
     all = bench.pieces.flatMap(({ points }) => points),

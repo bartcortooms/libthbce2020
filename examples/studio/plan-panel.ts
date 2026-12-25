@@ -41,6 +41,7 @@ import {
 import { upperPanel } from './plan-upper-panel.ts'
 import { beginWalk, walkPanel } from './plan-walk.ts'
 import { kindName, wallName } from './plan-words.ts'
+import { shadeFits, shadeSides, typicalShade, type Shade, type ShadeSide } from './shades.ts'
 import type { Floor, Opening, OpeningKind, Plan } from './plan-house.ts'
 import type { Own } from './own.ts'
 
@@ -126,6 +127,87 @@ export const head = (title: Child, note?: Child, close = true) =>
   )
 
 // ---- A wall and what stands on it
+const shadeWords: Record<ShadeSide, () => readonly [add: string, out: string, gap: string]> = {
+  over: () => [
+    L('Avancée au-dessus', 'Overhang above'),
+    L('Avancée au-dessus, de', 'Overhang above, by'),
+    L('Plus haut que la fenêtre, de', 'Higher than the window, by')
+  ],
+  left: () => [
+    L('Joue à gauche', 'Fin on the left'),
+    L('Joue à gauche, de', 'Fin on the left, by'),
+    L('À gauche de la fenêtre, à', 'Left of the window, at')
+  ],
+  right: () => [
+    L('Joue à droite', 'Fin on the right'),
+    L('Joue à droite, de', 'Fin on the right, by'),
+    L('À droite de la fenêtre, à', 'Right of the window, at')
+  ]
+}
+/** The other wing of the house already shades this side of the window. */
+const besideWing = ({ wall }: Opening, side: ShadeSide) => {
+  const { floor } = seen(),
+    i = indexOf(floor, wall)
+  return side !== 'over' && inside(floor, side === 'left' ? i : (i + 1) % floor.pts.length)
+}
+/** What shades this window from the wall itself: the fields of what it has, and the buttons for what it can have. */
+function shadeFields(opening: Opening, change: (patch: Partial<Opening>) => Own): Child[] {
+  const { id, kind, shades = {} } = opening
+  if (kind === 'door' || kind === 'roof') return []
+  const give = (side: ShadeSide, shade: Shade | undefined) => {
+      const next = { ...shades }
+      if (shade) next[side] = shade
+      else delete next[side]
+      return change({ shades: next })
+    },
+    set = (side: ShadeSide, name: keyof Shade) => (value: number, place: string) =>
+      attemptOwn(() => {
+        const shade = { ...shades[side]!, [name]: value }
+        // Without depth it is not there.
+        if (name === 'out' && value === 0) return give(side, undefined)
+        if (!shadeFits(shade))
+          refuse(
+            name === 'out'
+              ? L('De 0,05 à 5 m, ou 0 pour l’enlever.', 'From 0.05 to 5 m, or 0 to remove it.')
+              : L('De 0 à 5 m.', 'From 0 to 5 m.')
+          )
+        return give(side, shade)
+      }, place),
+    has = shadeSides.filter(side => shades[side]),
+    can = shadeSides.filter(side => !shades[side] && !besideWing(opening, side))
+  return [
+    ...has.flatMap(side => {
+      const [, out, gap] = shadeWords[side]()
+      return [
+        field(`${side}-${id}`, out, shades[side]!.out, 'm', set(side, 'out')),
+        field(`${side}-gap-${id}`, gap, shades[side]!.gap, 'm', set(side, 'gap'))
+      ]
+    }),
+    has.length
+      ? h(
+          'p.planNote',
+          L(
+            'Le calcul les prend sans fin, au-delà de la fenêtre. Si elles sont courtes, il compte trop d’ombre.',
+            'The calculation takes them as endless, on past the window. If they are short, it counts too much shade.'
+          )
+        )
+      : null,
+    can.length
+      ? h(
+          'div.planActs',
+          h('span', L('Ajouter', 'Add')),
+          can.map(side =>
+            button(
+              shadeWords[side]()[0],
+              `add-${side}-${id}`,
+              () => attemptOwn(() => give(side, typicalShade[side])),
+              'link'
+            )
+          )
+        )
+      : null
+  ]
+}
 function openingRow(opening: Opening) {
   const { id, kind, at, w, h: high, sill, assumed, wall } = opening,
     on = desk.chosen?.kind === 'opening' && desk.chosen.id === id,
@@ -188,6 +270,7 @@ function openingRow(opening: Opening) {
             set('at'),
             { guess }
           ),
+          ...shadeFields(opening, change),
           h(
             'div.planActs',
             guess ? button(L('C’est exact', 'This is right'), 'sure-' + id, () => attemptOwn(() => change({}))) : null,
@@ -282,7 +365,7 @@ function shiftOf(plan: Floor, i: number) {
 }
 function wallPanel(plan: Floor, i: number) {
   const { answers, own } = seen().described,
-    { id, joined } = plan.walls[i],
+    { id, joined, soil } = plan.walls[i],
     back = backOf(seen().plan, plan, i)
   return [
     head(
@@ -301,6 +384,11 @@ function wallPanel(plan: Floor, i: number) {
     ),
     openingList(plan, i),
     joined ? shiftOf(plan, i) : null,
+    soil && !desk.upstairs && !joined
+      ? field('soil', L('Terre contre ce mur, sur', 'Soil against this wall, up to'), soil, 'm', (value, place) =>
+          attemptOwn(() => triedValue(soil, value, next => setSoil(id, next)), place)
+        )
+      : null,
     h(
       'div.planActs.planMore',
       inner(plan, i) || back > 0.005
@@ -315,10 +403,26 @@ function wallPanel(plan: Floor, i: number) {
           ),
       desk.upstairs || joined || seen().plan.garage
         ? null
-        : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link')
-    )
+        : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link'),
+      desk.upstairs || joined || soil
+        ? null
+        : button(
+            L('Terre contre ce mur', 'Soil against this wall'),
+            'soil-here',
+            () => attemptOwn(() => setSoil(id, 1), 'soil-here'),
+            'link'
+          )
+    ),
+    refusedAt('soil-here')
   ]
 }
+/** The ground outside against a wall. At 0 there is none. */
+const setSoil = (id: string, height: number) =>
+  tried((_, next) => {
+    const wall = next.walls.find(item => item.id === id)!
+    if (height < 0.1) delete wall.soil
+    else wall.soil = height
+  })
 
 // ---- Nothing chosen
 /** Where the bottom of the plan looks, which is the front of the house. */

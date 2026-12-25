@@ -9,10 +9,9 @@ import type { Building, Window } from '../core/building/types.js';
 import { SolarizedBufferRuntime } from '../core/building/solarized-buffer-runtime.js';
 import { validateEquivalentContourMaskOwnership, validateWindowRevealAndBareBayGeometry,
   validateWindowRevealNearMask } from '../core/solar/reveal-near-mask.js';
-import { calculateSlabOnGroundUValue } from '../core/building/slab-on-ground.js';
+import { calculateBuriedWallTransmittance, calculateGroundFloorUe } from '../core/building/heated-buried-transmittance.js';
 import { resolveSlabSoilConductivity, SlabSoilConductivityInputError,
   type SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
-import { expressCalculatedOpaqueUValue } from '../core/building/opaque-surface-resistance.js';
 import { calculateUnheatedBufferLossReduction } from '../core/building/unheated-buffer-reduction.js';
 import { selectAtticBFactor } from '../core/building/attic-b-factor.js';
 import { resolveDeclaredEffectiveOpaqueBoundary } from '../core/solar/opaque-surface-solar.js';
@@ -355,6 +354,7 @@ export function composedHeatingFloor(stage: InstallationGraphStage): Residential
 }
 
 type LaterWall = Building['envelope']['walls'][number];
+type LaterFloor = Building['envelope']['floors'][number];
 type SpaceWalls = { walls?: { wallId: string; wallPath: string }[] };
 const lists = (space: SpaceWalls | undefined, wall: LaterWall, path: string) =>
   Array.isArray(space?.walls) && space.walls.some(entry => entry?.wallId === wall.id && entry.wallPath === path);
@@ -363,11 +363,14 @@ const lists = (space: SpaceWalls | undefined, wall: LaterWall, path: string) =>
 function assessShelteredWall(wall: LaterWall, path: string, owner: string, expected: number | undefined): Reason | undefined {
   if (wall.inclination !== 90 || wall.isInterior === true || wall.mixedGroundVoid !== undefined || wall.bFactor !== undefined || wall.opaqueSolar !== undefined)
     return boundary([path], `A wall behind ${owner} is vertical and has no competing selector.`);
-  const declared = wall.declaredEffectiveBoundary;
+  return assessReduction(wall.declaredEffectiveBoundary, path, `A wall behind ${owner}`, expected);
+}
+
+function assessReduction(declared: LaterWall['declaredEffectiveBoundary'], path: string, what: string, expected: number | undefined): Reason | undefined {
   if (declared?.kind !== 'DECLARED_EFFECTIVE' || declared.factorSource !== 'DECLARED' || declared.bSolar !== 0 || declared.bVoute !== 0 ||
       declared.sfE === undefined || expected === undefined || Math.abs(declared.bTherm - expected) > 1e-12) {
     return mismatch([`${path}.declaredEffectiveBoundary`],
-      `A wall behind ${owner} receives neither sun nor sky and has the thermal reduction of that space.`);
+      `${what} receives neither sun nor sky and has the thermal reduction of that space.`);
   }
   return undefined;
 }
@@ -385,16 +388,70 @@ function assessWallBehindSpace(wall: LaterWall, path: string, route: Residential
     const ceiling = request.building.envelope.roofs.find(roof => roof.id === attics[0].roofId && roof.bufferSpaceId === wall.bufferSpaceId);
     return assessShelteredWall(wall, path, 'an attic', ceiling?.declaredEffectiveBoundary?.bTherm);
   }
-  const [space] = spaces, entry = `cep.thermalInputRoute.nonSolarizedSpaces[${route.nonSolarizedSpaces!.indexOf(space)}]`;
+  return assessGarage(spaces[0], route, request, b => assessShelteredWall(wall, path, 'a garage', b));
+}
+
+type LaterSpace = NonNullable<ResidentialCepAssembledEnvelope2026['nonSolarizedSpaces']>[number];
+/** The reduction b of a garage, computed again from its declared areas, for each surface towards it. */
+function assessGarage(space: LaterSpace, route: ResidentialCepAssembledEnvelope2026, request: ResidentialHouseRequest,
+  assess: (b: number) => Reason | undefined): Reason | undefined {
+  const entry = `cep.thermalInputRoute.nonSolarizedSpaces[${route.nonSolarizedSpaces!.indexOf(space)}]`;
   if (space.kind !== 'GARAGE' || space.solarized !== false || space.dhwHeatRejection !== 0 || space.method !== 'DEFAULT_TABLE')
     return boundary([entry], 'Only a non-solarized garage without heat rejection, with the default table, was audited.');
   try {
-    return assessShelteredWall(wall, path, 'a garage', selectAtticBFactor({ ...space.table, buildingId: request.building.id, atticId: space.spaceId }).value);
+    return assess(selectAtticBFactor({ ...space.table, buildingId: request.building.id, atticId: space.spaceId }).value);
   } catch (error) {
     return boundary([`${entry}.table`], `Selected reduction of the garage is incomplete or invalid: ${String(error)}.`);
   }
 }
 
+/**
+ * AMB-104, Annexe III §5.4.1 and Table 48. A wall that gives on a solarised space takes the hourly b of that space for its loss and its
+ * sun, and no sky. What stays its own are its U and the two solar factors, which the engine reads from a declared boundary.
+ */
+function assessWallBehindSunspace(wall: LaterWall, path: string, sourceFor: (path: string, componentId: string) => Reason | undefined): Reason | undefined {
+  const declared = wall.declaredEffectiveBoundary;
+  if (wall.inclination !== 90 || wall.isInterior === true || wall.bufferSpaceId !== undefined || wall.mixedGroundVoid !== undefined ||
+      wall.bFactor !== undefined || wall.opaqueSolar !== undefined || declared?.kind !== 'DECLARED_EFFECTIVE' ||
+      declared.factorSource !== 'DECLARED' || declared.sfE === undefined)
+    return boundary([path], 'A wall behind a solarized space is vertical, has complete declared solar factors c and e, and has no competing selector.');
+  for (const field of ['uValue', 'declaredEffectiveBoundary.sfC', 'declaredEffectiveBoundary.sfE']) {
+    const missing = sourceFor(`${path}.${field}`, wall.id);
+    if (missing !== undefined) return missing;
+  }
+  return undefined;
+}
+
+/** AMB-101, Annexe IV §§1.3.3 and 1.5.2. The floor of heated rooms over a garage takes the reduction b of that garage. */
+function assessFloorOverSpace(floor: LaterFloor, path: string, route: ResidentialCepAssembledEnvelope2026, request: ResidentialHouseRequest): Reason | undefined {
+  const spaces = (route.nonSolarizedSpaces ?? []).filter(({ floors }) =>
+    Array.isArray(floors) && floors.some(entry => entry?.floorId === floor.id && entry.floorPath === path));
+  if (spaces.length !== 1 || spaces[0].spaceId !== floor.bufferSpaceId)
+    return boundary([path, 'cep.thermalInputRoute'], 'A floor over an unheated space needs exactly one declared space that lists it.');
+  if (floor.type !== 'UNHEATED_SPACE' || floor.bFactor !== undefined || floor.perimeter !== undefined)
+    return boundary([path], 'A floor over a garage has no contact with the ground and no competing selector.');
+  return assessGarage(spaces[0], route, request, b => assessReduction(floor.declaredEffectiveBoundary, path, 'A floor over a garage', b));
+}
+
+/** AMB-102. A part of a wall with soil against it: its Ue is computed again from the slab and the depth of the ground floor. */
+function assessBuriedWall(wall: LaterWall, path: string, route: ResidentialCepAssembledEnvelope2026, request: ResidentialHouseRequest): Reason | undefined {
+  const entries = (route.buriedWalls ?? []).filter(item => item?.wallId === wall.id && item.wallPath === path);
+  if (entries.length !== 1 || wall.inclination !== 90 || wall.isInterior === true || wall.mixedGroundVoid !== undefined ||
+      wall.declaredEffectiveBoundary !== undefined || wall.bFactor !== 1)
+    return boundary([path, 'cep.thermalInputRoute.buriedWalls'], 'A wall in the ground is vertical, has b = 1 and needs exactly one entry that lists it.');
+  const [ground] = route.groundFloorUe, itemPath = `cep.thermalInputRoute.buriedWalls[${route.buriedWalls!.indexOf(entries[0])}]`;
+  if (route.groundFloorUe.length !== 1 || !('slab' in ground) || ground.basementDepth === undefined)
+    return boundary([itemPath, 'cep.thermalInputRoute.groundFloorUe'], 'A wall in the ground needs one ground floor with its slab and its depth.');
+  try {
+    const { slab } = resolveSlabSoilConductivity(ground.slab, { partId: request.building.id, groupId: wall.groupId, floorId: ground.floorId });
+    const { uValue } = calculateBuriedWallTransmittance({ soilConductivity: slab.soilConductivity, depth: ground.basementDepth, floor: slab,
+      wall: { layerResistance: entries[0].layerResistance, surfaceConditions: { kind: 'CONVENTIONAL' } } }, `Buried wall ${wall.id}`);
+    return uValue === wall.uValue ? undefined : mismatch([itemPath, `${path}.uValue`], 'A wall in the ground must have the equivalent Ue of §4.3.1.2.2.2.4.');
+  } catch (error) {
+    return boundary([itemPath], `The wall in the ground is incomplete or invalid: ${String(error)}.`);
+  }
+}
+const isBuried = (wall: LaterWall) => wall.opaqueSolar?.exposure === 'NOT_EXPOSED' && wall.opaqueSolar.reason === 'GROUND_CONTACT';
 
 /** Check assembled envelope declarations against the heating emission and actual floor. */
 export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating: ResidentialHeatingFloor,
@@ -458,13 +515,19 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
   if (envelope.vrBoxes?.some(box => active(box))) {
     return boundary(['building.envelope.vrBoxes'], 'Selected roller-shutter-box product transmittance is outside this audited assembled route.');
   }
+  // REQ-101 / AnnexeIII §5.4.1: only a fully validated actual interface owner admits the buffer receiver.
+  const solarized = physicalBuilding === undefined ? undefined : new SolarizedBufferRuntime(physicalBuilding, 'TH_C');
   for (const wall of walls) {
     const index = envelope.walls.indexOf(wall);
     const path = `building.envelope.walls[${index}]`;
-    if (wall.bufferSpaceId !== undefined) {
-      const refused = assessWallBehindSpace(wall, path, route, request);
+    if (physicalBuilding?.id === request.building.id && solarized?.ownsInterface(wall.id) === true) {
+      const refused = assessWallBehindSunspace(wall, path, sourceFor);
       if (refused !== undefined) return refused;
-      const missing = sourceFor(`${path}.uValue`, wall.id);
+      continue;
+    }
+    if (wall.bufferSpaceId !== undefined || isBuried(wall)) {
+      const refused = wall.bufferSpaceId === undefined ? assessBuriedWall(wall, path, route, request) : assessWallBehindSpace(wall, path, route, request);
+      const missing = refused ?? sourceFor(`${path}.uValue`, wall.id);
       if (missing !== undefined) return missing;
       continue;
     }
@@ -479,6 +542,8 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       if (missing !== undefined) return missing;
     }
   }
+  if ((route.buriedWalls ?? []).length !== walls.filter(isBuried).length)
+    return mismatch(['cep.thermalInputRoute.buriedWalls'], 'The listed walls in the ground must match exactly those of the envelope.');
   for (const [index, space] of (route.nonSolarizedSpaces ?? []).entries()) for (const field of ['aiuInsulation', 'aueInsulation', 'ratioSource', 'uvSource']) {
     const missing = sourceFor(`cep.thermalInputRoute.nonSolarizedSpaces[${index}].table.${field}`, space.spaceId);
     if (missing !== undefined) return missing;
@@ -600,8 +665,13 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
   for (const floor of floors) {
     const index = envelope.floors.indexOf(floor);
     const path = `building.envelope.floors[${index}]`;
+    if (floor.bufferSpaceId !== undefined) {
+      const missing = assessFloorOverSpace(floor, path, route, request) ?? sourceFor(`${path}.uValue`, floor.id);
+      if (missing !== undefined) return missing;
+      continue;
+    }
     if (floor.type !== 'GROUND_CONTACT' || floor.declaredEffectiveBoundary !== undefined ||
-        floor.bufferSpaceId !== undefined || (floor.bFactor !== undefined && floor.bFactor !== 1)) {
+        (floor.bFactor !== undefined && floor.bFactor !== 1)) {
       return boundary([path], 'Only a declared ground-contact equivalent Ue is admitted; mixed, void and effective-boundary routes were not audited.');
     }
     const uPath = `${path}.uValue`;
@@ -647,7 +717,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
             return mismatch([soilPath, 'assumptions'], 'The soil election evidence and the actual floor-bound source claim must agree.');
           resolvedSoil = resolved.provenance;
         }
-        producedUValue = expressCalculatedOpaqueUValue(calculateSlabOnGroundUValue(resolved.slab, context), context).uValue;
+        producedUValue = calculateGroundFloorUe(resolved.slab, declared.basementDepth, context).uValue;
       } catch (error) {
         if (error instanceof SlabSoilConductivityInputError) return { code: error.code,
           inputPaths: [`${itemPath}.slab.${error.operand}`], message: error.message };
@@ -693,7 +763,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
             return mismatch([soilPath, 'assumptions'], 'The soil election evidence and the actual floor-bound source claim must agree.');
           resolvedSoil = resolved.provenance;
         }
-        producedUValue = expressCalculatedOpaqueUValue(calculateSlabOnGroundUValue(resolved.slab, context), context).uValue;
+        producedUValue = calculateGroundFloorUe(resolved.slab, declared.basementDepth, context).uValue;
       } catch (error) {
         if (error instanceof SlabSoilConductivityInputError) return { code: error.code,
           inputPaths: [`${itemPath}.slab.${error.operand}`], message: error.message };
@@ -710,6 +780,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
         if (missing !== undefined) return missing;
       }
     }
+    if ('basementDepth' in declared && declared.basementDepth !== undefined) {
+      const missing = sourceFor(`cep.thermalInputRoute.groundFloorUe[${route.groundFloorUe.indexOf(declared)}].basementDepth`, floor.id);
+      if (missing !== undefined) return missing;
+    }
     if (resolvedSoil !== undefined) soilProvenance?.push(resolvedSoil);
     declaredGround.add(floor.id);
     const missing = (declared.meaning === 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE' ? exclusiveSourceFor : sourceFor)(uPath, floor.id);
@@ -719,8 +793,6 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
     return mismatch(['cep.thermalInputRoute.groundFloorUe'],
       'Typed ground-Ue declarations must match exactly the selected ground-floor IDs and paths.');
   }
-  // REQ-101 / AnnexeIII §5.4.1: only a fully validated actual interface owner admits the buffer receiver.
-  const solarized = physicalBuilding === undefined ? undefined : new SolarizedBufferRuntime(physicalBuilding, 'TH_C');
   for (const window of windows) {
     const index = envelope.windows.indexOf(window);
     const path = `building.envelope.windows[${index}]`;

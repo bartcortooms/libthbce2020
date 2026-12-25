@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import {
+  bbioProfileOf, bioclimaticDeclaration, compare, compile, compileBioclimatic, compileDeclaration, declaration, exampleHouse, exampleShell,
+  explain, simulate, siteOf, teachingClimate, withBbioProfile
+} from 'libthbce2020'
+import { calculateThermalBridgeRadiationByGroup } from '../dist/method/core/solar/thermal-bridge-radiation.js'
+
+const windows = 'hypotheses:windows-all-year', bridges = 'hypotheses:bridge-sun'
+const prepare = input => compile(input, teachingClimate(siteOf(input)))
+const bbioOf = (study, options) => simulate(study, { indicators: ['bbio'], ...options })
+
+describe('the Bbio comparison', () => {
+  it('opens a window on days without the authorisation to cool, and changes nothing by default', async () => {
+    const study = prepare(exampleShell()), hours = 'all'
+    const published = await bbioOf(study, { hours }), compared = await bbioOf(withBbioProfile(study, windows), { hours })
+    // An opening outside the cooling season is what Eq. 244 rules out.
+    const openedOutside = report => report.hours.bbio.filter(hour => hour.groups.some(group => !group.coolingAuthorized &&
+      group.bays.some(bay => (bay.opening?.actualM2 ?? 0) > 0))).length
+    expect(openedOutside(published)).toBe(0)
+    expect(openedOutside(compared)).toBeGreaterThan(0)
+    expect(bbioProfileOf(published)).toBe('published')
+    expect(published.bbio.detail).not.toHaveProperty('comparison')
+  })
+
+  it('gives simplified bridges the sun of a horizontal surface, alone or with the windows', async () => {
+    const study = prepare(exampleShell()), noon = 4811
+    const run = profile => bbioOf(withBbioProfile(study, profile), { hours: [noon] })
+    const [published, sun, both] = await Promise.all(['published', bridges, `${windows}+bridge-sun`].map(run))
+    const ids = report => report.bbio.detail.comparison?.rules.map(rule => rule.id)
+    expect([ids(published), ids(sun), ids(both)]).toEqual([undefined, ['BRIDGE_HORIZONTAL_SUN'], ['WINDOWS_ALL_YEAR', 'BRIDGE_HORIZONTAL_SUN']])
+    // On a clear summer noon the sun is high: a horizontal surface receives more than four walls on average.
+    const gain = report => report.hours.bbio[0].groups[0].flows.solarInjectedW
+    expect(gain(sun)).toBeGreaterThan(gain(published))
+    expect(sun.bbio.detail.components.coolingNeeds).toBeGreaterThan(published.bbio.detail.components.coolingNeeds)
+    expect(both.bbio.value).not.toBe(sun.bbio.value)
+  })
+
+  it('takes the full length and the horizontal sun at one hour, worked out by hand', () => {
+    const bridge = { id: 'b', groupIds: ['g'], length: 10, psiValue: 0.1, bFactor: 1, radiation: { mode: 'SIMPLIFIED', sfC: 0.01, sfE: 0.02 } }
+    const weather = { temperature: 24, skyTemperature: 10, directNormalRadiation: 600, diffuseHorizontalRadiation: 100 }
+    const gains = rule => calculateThermalBridgeRadiationByGroup([bridge], new Set(['g']), weather, { gamma: Math.PI / 6, psi: 0 }, 4320, undefined, rule).get('g').solar
+    // Eq. 298: a quarter of the length faces the beam. Diffuse and reflected light are 100/2 and (600/2 + 100) × 0.2/2.
+    expect(gains()).toBeCloseTo(10 * 0.01 * (600 * Math.cos(Math.PI / 6) / 4 + 50 + 40), 10)
+    // Horizontal: 600 × sin 30° + 100.
+    expect(gains('OWN_HYPOTHESIS:BRIDGE_SUN')).toBeCloseTo(10 * 0.01 * 400, 10)
+  })
+
+  it('is named with its result, its explanation and a comparison', async () => {
+    const study = prepare(exampleShell())
+    const published = await bbioOf(study), compared = await bbioOf(withBbioProfile(study, windows))
+    expect(bbioProfileOf(compared)).toBe(windows)
+    expect(compared.bbio.detail.comparison.rules).toMatchObject([{ id: 'WINDOWS_ALL_YEAR', status: 'OWN_HYPOTHESIS', source: expect.stringContaining('244') }])
+    expect(explain(compared, 'bbio').notes.join(' ')).toContain('our own hypotheses')
+    expect(explain(published, 'bbio').notes.join(' ')).not.toContain('hypothes')
+    expect(compare(published, compared).notes.join(' ')).toContain(`Bbio profiles differ (published and ${windows})`)
+  })
+
+  it('goes with the declaration of a shell and of a house, and comes off again', () => {
+    const shell = prepare(exampleShell()), house = prepare(exampleHouse('electric'))
+    for (const [study, exported, restore] of [[shell, bioclimaticDeclaration, compileBioclimatic], [house, declaration, compileDeclaration]]) {
+      const saved = JSON.parse(JSON.stringify(exported(withBbioProfile(study, windows))))
+      expect(saved.bbio.comparisonProfile).toBe(windows)
+      expect(exported(withBbioProfile(restore(saved, study.climate), 'published'))).toEqual(exported(study))
+    }
+  })
+
+  it('refuses an unknown name, chosen or saved', () => {
+    const study = prepare(exampleShell())
+    expect(() => withBbioProfile(study, 'windows')).toThrow(`Choose one of: published, ${windows}, ${bridges}, ${windows}+bridge-sun.`)
+    const saved = bioclimaticDeclaration(study)
+    saved.bbio.comparisonProfile = 'windows'
+    expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)
+  })
+})

@@ -2,8 +2,11 @@
 // ground, walls with set-back windows and a roof slab with eaves. Each loss surface is one SVG group that a
 // view colours. Light is carried by hatching and shadows, never by the fills, so every surface keeps the
 // legend's colour. x runs east, y north and z up, in metres.
+import { blocksOf, type Block } from './shades.ts'
 import { s } from './dom.ts'
 import { wingsOf } from './model.ts'
+import { banksOf } from './soil.ts'
+import type { Strip } from './soil.ts'
 import type { Massing, Point, Skylight } from './model.ts'
 
 /** A corner in plan with its height. */
@@ -265,10 +268,34 @@ export function scene(
   } else if (planes) roofCorners = planes.flatMap(plane => plane.corners)
   else roofCorners = flatRoof.map((p): Corner => [p, height])
 
+  /** How far back in the view a block stands. */
+  const back = ({ outline }: Block) => Math.max(...outline.map(p => toView(p)[1]))
+  /** What stands out of the wall at a window: its faces that look this way, and its top. */
+  const putBlock = (node: SVGElement, { outline, low, high }: Block) => {
+    outline.forEach((p, i) => {
+      const q = outline[(i + 1) % outline.length]
+      if (viewNormal(normal(p, q, 1))[1] >= 0) return
+      node.append(s('path.trim', { d: path([P(p, low), P(q, low), P(q, high), P(p, high)]) }))
+    })
+    node.append(s('path.trim', { d: path(outline.map(p => P(p, high))) }))
+  }
+
   // A frame that does not change with the azimuth, so the house turns in place.
   const plinth = offset(footprint, PLINTH, orient)
   const radius = Math.max(
     least.radius,
+    // What stands out over the windows.
+    ...windows
+      .flatMap(bay => {
+        const [a, b] = [footprint[bay.edge - first], footprint[(bay.edge - first + 1) % footprint.length]]
+        return bay.shades && a && b ? blocksOf(bay, a, b, normal(a, b, orient)) : []
+      })
+      .flatMap(({ outline }) => outline.map(p => Math.hypot(p[0] - cx, p[1] - cy))),
+    // The feet of the ground that stands against the house.
+    ...(massing.soil ?? [])
+      .flatMap(strip => banksOf(strip, ground))
+      .flatMap(({ points }) => points)
+      .map(([x, y]) => Math.hypot(x - cx, y - cy)),
     ...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy))
   )
   const top = Math.max(least.top, ridge === undefined ? roofTop : ridge + SLAB)
@@ -322,6 +349,28 @@ export function scene(
   ring(floor)
   layers.push(floor)
 
+  /** The ground against a wall, by its surfaces that are seen. */
+  const bankOf = (strip: Strip) => {
+    const node = s('g.soil') as Part
+    for (const {
+      points,
+      facing: [x, y, z]
+    } of banksOf(strip, ground)) {
+      const n = viewNormal([x, y]),
+        outline = points.map(([u, v, w]) => P([u, v], w))
+      if (z * sinE - n[1] * cosE < 1e-9) continue
+      node.append(s('path.bank', { d: path(outline) }))
+      if (x || y) shade(node, outline, shadeOf(n) * 0.6)
+    }
+    return node
+  }
+  const bank = (i: number) => {
+    for (const strip of massing.soil ?? []) if (strip.edge === first + i) layers.push(bankOf(strip))
+  }
+  // Behind the house first.
+  footprint.forEach((a, i) => {
+    if (viewNormal(normal(a, footprint[(i + 1) % footprint.length], orient))[1] >= -1e-9) bank(i)
+  })
   // Walls, each followed by its windows.
   const gableEnd = (a: Point, b: Point) =>
     gabled && (across ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
@@ -436,9 +485,14 @@ export function scene(
         const lip = (p: Point): Point => [p[0] + out[0] * 0.06, p[1] + out[1] * 0.06]
         node.append(s('path.trim.sill', { d: path([P(s0, zLow), P(s1, zLow), P(lip(s1), zLow), P(lip(s0), zLow)]) }))
       }
+      for (const block of blocksOf(bay, a, b, out).toSorted(
+        (p, q) => p.low + p.high - q.low - q.high || back(q) - back(p)
+      ))
+        putBlock(node, block)
       ring(node)
       layers.push(node)
     }
+    bank(i)
   }
 
   const roofKind = guess?.roof ? 'roof guess' : 'roof'
@@ -646,6 +700,7 @@ export function scene(
   return {
     viewBox: [minX, minY, width, maxY - minY].map(v => v.toFixed(3)).join(' '),
     nodes: [defs, ...drawn],
+    bankOf,
     groups: groups.filter(node => node.parts.length)
   }
 }

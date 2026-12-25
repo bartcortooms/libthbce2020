@@ -1,5 +1,6 @@
 // The plan of a described house: one outline with walls at right angles, and openings on the walls. No drawing here.
 // It is seen from above with the front at the bottom: x runs to the right, y to the back, in metres, outside.
+import type { Shades } from './shades.ts'
 import { fixed, L } from './i18n.ts'
 
 export type XY = readonly [x: number, y: number]
@@ -9,6 +10,8 @@ export interface Wall {
   given?: boolean
   /** A joined house stands against it. */
   joined?: boolean
+  /** How high the ground outside stands against it, above the floor inside. Only on the ground floor. */
+  soil?: number
 }
 export type OpeningKind = 'window' | 'bay' | 'door' | 'roof'
 /** The ground floor, a full upper floor, and rooms under the slopes. A house keeps the windows of all three. */
@@ -26,6 +29,8 @@ export interface Opening {
   h: number
   /** Its lower edge above the floor, also in a slope. */
   sill: number
+  /** What shades it from above and from its sides. Nobody assumes any: a window has them when somebody says so. */
+  shades?: Shades
   assumed?: boolean
 }
 /** An unheated garage against a wall of the ground floor. What nobody said of it is assumed in plan-garage.ts. */

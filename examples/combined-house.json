@@ -1,0 +1,336 @@
+{
+  "id": "combined-house",
+  "permitDepositDate": "2026-09-10",
+  "site": {
+    "climateZone": "H2b",
+    "altitude": 120,
+    "latitude": 47.2,
+    "longitude": 2.6,
+    "timeZone": 1,
+    "department": "18",
+    "postalCode": "18000"
+  },
+  "shape": {
+    "outline": [
+      { "xM": 0, "yM": 0 },
+      { "xM": 10.7, "yM": 0 },
+      { "xM": 10.7, "yM": 6.7 },
+      { "xM": 0, "yM": 6.7 }
+    ],
+    "rotationClockwiseDegrees": 15,
+    "wallThicknessM": 0.35,
+    "sides": [
+      { "id": "south", "beyond": "OUTSIDE", "obstacle": { "distanceM": 20, "heightM": 8 } },
+      { "id": "east", "beyond": "OUTSIDE" },
+      { "id": "north", "beyond": "OUTSIDE" },
+      { "id": "west", "beyond": "OUTSIDE" }
+    ],
+    "levels": [
+      {
+        "heightM": 2.5,
+        "habitableM2": 54,
+        "mainRooms": 2,
+        "openings": [
+          {
+            "id": "living",
+            "sideId": "south",
+            "typeId": "under-overhang",
+            "startM": 1,
+            "sillM": 0.1,
+            "widthM": 3,
+            "heightM": 2.1,
+            "overhang": { "depthM": 1, "aboveM": 0.3 }
+          },
+          { "id": "study", "sideId": "south", "typeId": "clear", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
+          {
+            "id": "living-west",
+            "sideId": "west",
+            "typeId": "beside-fins",
+            "startM": 2,
+            "sillM": 0.1,
+            "widthM": 2,
+            "heightM": 2.1,
+            "fins": { "left": { "depthM": 0.6, "besideM": 0.1 }, "right": { "depthM": 0.4, "besideM": 0.2 } }
+          },
+          { "id": "kitchen", "sideId": "north", "typeId": "clear", "startM": 6, "sillM": 1, "widthM": 1.2, "heightM": 1.1 }
+        ]
+      },
+      {
+        "heightM": 2.5,
+        "habitableM2": 52,
+        "mainRooms": 3,
+        "openings": [
+          { "id": "bedroom-1", "sideId": "south", "typeId": "clear", "startM": 1.5, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
+          { "id": "bedroom-2", "sideId": "south", "typeId": "clear", "startM": 7, "sillM": 0.9, "widthM": 1.6, "heightM": 1.3 },
+          { "id": "bedroom-3", "sideId": "east", "typeId": "clear", "startM": 3, "sillM": 0.9, "widthM": 1.4, "heightM": 1.3 },
+          { "id": "bathroom", "sideId": "north", "typeId": "clear", "startM": 4, "sillM": 1, "widthM": 0.8, "heightM": 1 }
+        ]
+      }
+    ],
+    "intermediateFloorM": 0.3,
+    "roof": { "kind": "UNHEATED_ATTIC", "pitchDegrees": 35 },
+    "garage": { "sideId": "east", "startM": 0.35, "widthM": 6, "depthM": 3.5, "heightM": 2.4, "outerM2": 52.2 },
+    "source": "Invented teaching value: no real house was measured"
+  },
+  "envelope": {
+    "wall": { "uValue": 0.2, "colorClass": "MOYEN", "source": "Invented teaching value: insulated masonry" },
+    "ceiling": { "uValue": 0.12, "source": "Invented teaching value: insulation on the ceiling" },
+    "attic": {
+      "aiuInsulation": "INSULATED",
+      "aueInsulation": "NON_INSULATED",
+      "uvUe": 3,
+      "source": "Invented teaching value: ventilated attic under tiles"
+    },
+    "garage": { "aueInsulation": "NON_INSULATED", "uvUe": 3, "source": "Invented teaching value: bare walls and a flat roof" },
+    "slab": {
+      "wallThickness": 0.35,
+      "soilConductivity": 2,
+      "effectiveFloorResistance": 3.2,
+      "insulation": { "kind": "CONTINUOUS" },
+      "source": "Invented teaching value: insulated slab on the ground",
+      "physicalElection": {
+        "kind": "ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB",
+        "source": "Invented teaching value: no pipes in the slab"
+      }
+    },
+    "windowTypes": {
+      "clear": {
+        "basis": "REFERENCE_EQUIPMENT",
+        "source": "Invented teaching value: double glazing as installed, without shutters",
+        "uValue": 1.3,
+        "hasSecondPM": false,
+        "assembledSolarFactors": { "c": { "sw1": 0.45, "sw2": 0.09, "sw3": 0 }, "e": { "sw1": 0.4, "sw2": 0.08, "sw3": 0 } },
+        "bareLight": { "kind": "declared-integrated", "tliSp": 0.62, "tlidSp": 0.08 },
+        "revealNearMask": { "kind": "none" },
+        "aouvMaxFraction": 0.4,
+        "openingType": "coulissant"
+      },
+      "under-overhang": {
+        "basis": "REFERENCE_EQUIPMENT",
+        "source": "Invented teaching value: the same glazing, with the solar factors of the product itself",
+        "uValue": 1.3,
+        "hasSecondPM": false,
+        "assembledSolarFactors": { "c": { "sw1": 0.5, "sw2": 0.1, "sw3": 0 }, "e": { "sw1": 0.5, "sw2": 0.1, "sw3": 0 } },
+        "bareLight": { "kind": "declared-integrated", "tliSp": 0.62, "tlidSp": 0.08 },
+        "revealNearMask": { "kind": "none" },
+        "aouvMaxFraction": 0.4,
+        "openingType": "coulissant",
+        "underOverhang": { "tlw": 0.65, "glazingToExteriorPlaneM": 0.2 }
+      },
+      "beside-fins": {
+        "basis": "REFERENCE_EQUIPMENT",
+        "source": "Invented teaching value: the same glazing, corrected for the angle of the sun only",
+        "uValue": 1.3,
+        "hasSecondPM": false,
+        "assembledSolarFactors": { "c": { "sw1": 0.45, "sw2": 0.09, "sw3": 0 }, "e": { "sw1": 0.4, "sw2": 0.08, "sw3": 0 } },
+        "bareLight": { "kind": "declared-integrated", "tliSp": 0.62, "tlidSp": 0.08 },
+        "revealNearMask": { "kind": "none" },
+        "aouvMaxFraction": 0.4,
+        "openingType": "coulissant",
+        "besideCorner": { "tlw": 0.65, "glazingPosition": "OTHER", "glazingToExteriorPlaneM": 0.2 }
+      }
+    },
+    "junctions": {
+      "wallRoof": { "psiValue": 0.1, "sfC": 0.003, "sfE": 0.003, "source": "Invented teaching value: wall and roof" },
+      "wallFloor": { "psiValue": 0.15, "sfC": 0.004, "sfE": 0.004, "source": "Invented teaching value: wall and slab" },
+      "outsideCorner": { "psiValue": 0.05, "sfC": 0.002, "sfE": 0.002, "source": "Invented teaching value: outside corner" },
+      "intermediateFloor": {
+        "psiValue": 0.1,
+        "sfC": 0.003,
+        "sfE": 0.003,
+        "source": "Invented teaching value: edge of the floor between the levels"
+      },
+      "garageEdge": { "psiValue": 0.05, "sfC": 0.002, "sfE": 0.002, "source": "Invented teaching value: garage on the wall" }
+    }
+  },
+  "inertia": {
+    "daily": { "inertiaClass": 3 },
+    "sequential": { "type": 1 },
+    "annual": { "type": 1 },
+    "sequentialExchangeAreaRatio": 2.5,
+    "annualExchangeAreaRatio": 2.5
+  },
+  "openingStackHeight": { "kind": "GENERAL" },
+  "q4PaSurf": 0.5,
+  "noiseZone": "BR1",
+  "windExposure": "average",
+  "bbioHumidity": { "kgPerKg": 0.006, "source": "Invented teaching value: 6 g of water per kg of dry air at the start" },
+  "seasonalNetworkConnections": {
+    "kind": "UNIFORM",
+    "connection": "ISOLATABLE",
+    "source": "Invented teaching value: all generators can be isolated"
+  },
+  "scenario": {
+    "kind": "REFERENCE_EQUIPMENT",
+    "id": "combined-house-system",
+    "deviations": [],
+    "actualEquipment": {
+      "heating": "DIRECT_JOULE",
+      "domesticHotWater": "HEAT_PUMP_STORAGE",
+      "cooling": "NONE",
+      "ventilation": "FIXED_SINGLE_FLOW",
+      "ceilingFans": "CEILING_FAN"
+    }
+  },
+  "ventilation": {
+    "kind": "FIXED_SINGLE_FLOW",
+    "basis": "REFERENCE_EQUIPMENT",
+    "wetRoomInventory": {
+      "numberOfMainRooms": 5,
+      "numberOfBathroomsWithWc": 0,
+      "numberOfBathroomsWithoutWc": 1,
+      "numberOfOtherWetRooms": 1,
+      "numberOfSeparateWcs": 2
+    },
+    "productReference": "Invented teaching value: fixed extraction unit",
+    "extract": {
+      "baseFlowM3PerHour": 130,
+      "peakFlowM3PerHour": 130,
+      "overrun": "UNCERTIFIED",
+      "leakageClass": "A",
+      "ducts": { "kind": "DECLARED", "area": 10, "heatedVolumeLeakageFraction": 0.25, "airtightnessTestAtReception": "PERFORMED" },
+      "flowReference": "Invented teaching value: one fixed flow"
+    },
+    "fans": {
+      "baseW": 20,
+      "peakW": 45,
+      "peakHoursPerWeek": 14,
+      "reference": "Invented teaching value: two speeds, two hours a day at the high one"
+    },
+    "inlets": {
+      "kind": "FIXED_EXTERIOR",
+      "moduleM3PerHour": 150,
+      "reverseFlowFactor": 0.25,
+      "reference": "Invented teaching value: all air inlets together"
+    }
+  },
+  "installation": {
+    "kind": "DIRECT_JOULE",
+    "source": "Invented teaching value: electric heaters, with hot water of its own",
+    "basis": "REFERENCE_EQUIPMENT",
+    "emitter": {
+      "convectionCategory": "WALL_RADIANT",
+      "spatialClass": "B3",
+      "ceilingBand": "BELOW_4",
+      "temporalControl": "TOTAL_SHUTOFF",
+      "source": "Invented teaching value: panels in every room"
+    },
+    "heatingGenerator": { "nominalPowerW": 7000, "source": "Invented teaching value: all panels together" },
+    "heatingProgramming": { "kind": "CLOCK_WITH_ROOM_CONTROL", "exteriorBaseTemperature": { "kind": "SOURCE_DEPARTMENT_ALTITUDE" } },
+    "ecsEmitter": {
+      "kind": "FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER",
+      "servedAreaShare": 1,
+      "servedDwellingCount": 1,
+      "mixingShares": { "ordinary": 0, "economic": 1, "timed": 0 },
+      "applianceClass": "STANDARD_OR_OTHER",
+      "greywaterRecovery": "NONE"
+    },
+    "domesticHotWater": {
+      "kind": "HEAT_PUMP_STORAGE",
+      "location": "HEATED_VOLUME",
+      "backup": "NONE",
+      "secondary": {
+        "kind": "SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS",
+        "heatedPipeLength": 6,
+        "pipeInternalDiameter": 0.012,
+        "identicalNetworks": 1,
+        "distributionTemperature": 53,
+        "outsidePipe": "NONE",
+        "primaryNetwork": "NONE",
+        "greywaterRecovery": "NONE",
+        "drawSchedule": "RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND"
+      },
+      "generator": {
+        "upstreamSource": "EXTERIOR_AIR",
+        "ducting": "NON_DUCTED",
+        "compressorControl": "ON_OFF",
+        "performance": { "kind": "SOURCE_DEFAULT_COP", "absorbedPowerPivotW": 450 },
+        "limits": { "selector": "NONE" },
+        "idleRatio": { "status": "SOURCE_DEFAULT" },
+        "seasonalOperation": "ALL_YEAR",
+        "source": "Invented teaching value: water heater of its own that takes its heat from outdoor air",
+        "basis": "REFERENCE_EQUIPMENT"
+      },
+      "tank": {
+        "volume": 200,
+        "maximumTemperature": 363.15,
+        "condenser": { "relativeHeight": 0 },
+        "standingLossStatus": "SOURCE_DEFAULT_OTHER_TANK",
+        "source": "Invented teaching value: integrated 200 L tank",
+        "basis": "REFERENCE_EQUIPMENT"
+      },
+      "controller": {
+        "baseSensorZone": 1,
+        "programming": "PERMANENT",
+        "hysteresis": { "status": "ENTERED", "kelvin": 3 },
+        "source": "Invented teaching value: thermostat with a band of 3 K",
+        "basis": "REFERENCE_EQUIPMENT"
+      },
+      "condenserCorrection": { "kind": "AMB_063_CONVENTIONAL_UAHX" }
+    }
+  },
+  "ceilingFanEnsemble": {
+    "kind": "SEPARATE_DAY_NIGHT_ROOMS",
+    "ensembleId": "fans",
+    "ownership": { "kind": "DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES", "source": "Invented teaching value: closed rooms, each with its own fan" },
+    "day": {
+      "fanTypeId": "living-fan",
+      "count": 1,
+      "mounting": "CEILING_FIXED",
+      "period": "DAY",
+      "control": "MANUAL",
+      "maxFlow": 10000,
+      "maxPower": 30,
+      "flowStatus": "DECLARED",
+      "powerStatus": "DECLARED",
+      "servedRooms": [
+        { "kind": "ENCLOSED_LIVING_ROOM", "activity": "DAY", "id": "living", "area": 35, "ceilingHeight": 2.5, "source": "Invented teaching value: closed room" }
+      ],
+      "source": "Invented teaching value: one fan on the ceiling of each room",
+      "basis": "REFERENCE_EQUIPMENT"
+    },
+    "night": {
+      "fanTypeId": "bedroom-fan",
+      "count": 3,
+      "mounting": "CEILING_FIXED",
+      "period": "NIGHT",
+      "control": "MANUAL",
+      "maxFlow": 10000,
+      "maxPower": 30,
+      "flowStatus": "DECLARED",
+      "powerStatus": "DECLARED",
+      "servedRooms": [
+        { "kind": "ENCLOSED_BEDROOM", "activity": "NIGHT", "id": "bedroom-1", "area": 14, "ceilingHeight": 2.5, "source": "Invented teaching value: closed room" },
+        { "kind": "ENCLOSED_BEDROOM", "activity": "NIGHT", "id": "bedroom-2", "area": 12, "ceilingHeight": 2.5, "source": "Invented teaching value: closed room" },
+        { "kind": "ENCLOSED_BEDROOM", "activity": "NIGHT", "id": "bedroom-3", "area": 11, "ceilingHeight": 2.5, "source": "Invented teaching value: closed room" }
+      ],
+      "source": "Invented teaching value: one fan on the ceiling of each room",
+      "basis": "REFERENCE_EQUIPMENT"
+    }
+  },
+  "initial": {
+    "hourZeroConvention": { "kind": "EMPTY_SHUTTER_HISTORY_HEATING_AUTHORIZED", "source": "Invented teaching value: a start in winter" },
+    "bayOpeningRatio": 0,
+    "thC": {
+      "airC": 19,
+      "resolutionC": 19,
+      "massC": 19,
+      "operativeC": 19,
+      "humidityKgPerKg": 0.006,
+      "origin": "Invented teaching value: 19 °C everywhere at the start"
+    },
+    "thDStartupSeeds": [
+      { "airC": 15, "resolutionC": 15, "massC": 15, "humidityKgPerKg": 0.006 },
+      { "airC": 25, "resolutionC": 25, "massC": 25, "humidityKgPerKg": 0.006 }
+    ],
+    "bbioMassC": 18,
+    "heatingScenarioTail": { "selectors": [0, 0, 0, 0, 0, 1], "source": "Invented teaching value: the hours after the year" }
+  },
+  "limits": {
+    "maxima": {
+      "applicability": "ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4",
+      "noiseBasis": "CHAPTER_V_ESTABLISHED",
+      "constraint": { "basis": "CHAPTER_V_ESTABLISHED", "category": 1 }
+    }
+  }
+}

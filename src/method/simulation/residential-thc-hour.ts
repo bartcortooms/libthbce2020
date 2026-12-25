@@ -3,7 +3,6 @@ import { captureHeatingOnlyRadiatorBackup, requireHeatingOnlyRadiatorBackup } fr
 import { captureRadiatorCoolingField, captureRadiatorIndependentMode, requireRadiatorCoolerOwners } from './heating-only-radiator-cooling.js';
 import { prepareSharedHpJouleHeatingBackup, calculateSharedHpJouleHeatingBackupHour, type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { assessBuildingPhotovoltaicInstallation, type BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
-import { validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan.js';
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
@@ -12,7 +11,7 @@ import type { SolarizedBufferState } from '../core/building/solarized-buffer.js'
 import { preparePelletComplementaryHeating, calculatePelletComplementaryHeatingHour, requirePelletHeatingCheckpoint, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareManualLogComplementaryHeating, calculateManualLogComplementaryHeatingHour, requireManualLogHeatingCheckpoint, type ManualLogComplementaryHeatingInstallation, type ManualLogHeatingCheckpoint } from './manual-log-complementary-heating.js';
 import { captureOwnData, captureOwnedField } from '../core/own-data.js';
-import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureGasDayCeilingFan, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasHeatingCheckpoint } from './gas-radiator-heating.js';
+import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasHeatingCheckpoint } from './gas-radiator-heating.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration } from './heating-only-air-water-thd-floor-demand-hour.js';
 import { calculateResidentialUnderfloorHeatingDemandHour, type ResidentialUnderfloorHeatingDemandInput } from './residential-underfloor-heating-hour.js';
 import { calculateAirWaterHeatPumpHour } from '../core/generation/air-water-heat-pump.js';
@@ -1001,11 +1000,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
 
   if ('gasHeatingInstallation' in input || 'sharedGasHeatingInstallation' in input || 'standaloneGasHotWaterInstallation' in input) {
-    const ceilingFan = captureGasDayCeilingFan(input, 'ceilingFan', 'ceilingFan');
-    if (ceilingFan !== undefined) {
-      const group = input.building.zones[0].groups[0];
-      validateCeilingFanInstallation(ceilingFan, { groupId: group.id, area: group.area, volume: group.volume });
-    }
+    captureHouseCeilingFans(input, 'ceilingFan');
   }
   // REQ-101: native callers own the selected history prefix before validation or cloning.
   if (input && input.building && 'solarizedBuffers' in input.building) {
@@ -1039,12 +1034,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     const heatingBackup = captureHeatingOnlyRadiatorBackup(input, radiator, 'heatingBackup');
     if (heatingBackup !== undefined) companionData.heatingBackup = heatingBackup;
     if (radiator) {
-      const ceilingFan = captureGasDayCeilingFan(input, 'ceilingFan', 'ceilingFan');
-      if (ceilingFan !== undefined) {
-        const group = input.building.zones[0].groups[0];
-        validateCeilingFanInstallation(ceilingFan, { groupId: group.id, area: group.area, volume: group.volume });
-        companionData.ceilingFan = ceilingFan;
-      }
+      const ceilingFan = captureHouseCeilingFans(input, 'ceilingFan');
+      if (ceilingFan !== undefined) companionData.ceilingFan = ceilingFan;
     }
     const pv = captureHydronicPhotovoltaic(input, (path, message) => new Error(`${path}: ${message}`));
     if (pv !== undefined) companionData.photovoltaic = pv;

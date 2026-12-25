@@ -39,6 +39,7 @@ import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { assumed } from '../examples/studio/own-form.ts'
+import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
 import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
 import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
 import { testOf } from '../examples/studio/water-test.ts'
@@ -62,6 +63,7 @@ import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
 import { causeOf } from '../examples/studio/causes.ts'
+import { wayTo } from '../examples/studio/why.ts'
 import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
@@ -121,7 +123,7 @@ import {
   widthOf,
   withEdge
 } from '../examples/studio/time.ts'
-import { byMonth, reading } from '../examples/studio/band.ts'
+import { byMonth, reading, layersOf } from '../examples/studio/band.ts'
 import { blank, heat, palette, wear } from '../examples/studio/color.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 
@@ -1406,6 +1408,73 @@ describe('Atelier pictures add up to the figure beside them', () => {
     }
   )
 
+  it('an answer does not leave a surprise or a contradiction unexplained', { timeout: 120000 }, async () => {
+    // The 8,760 records of a year are large: only its curves and its report are kept.
+    const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
+      a = await lean({})
+    const said = async (key, fig, patch) => {
+      const b = await lean(patch)
+      return { b, id: lessonFor(key, fig, a, b)?.id, text: words(() => causeOf(key, a, b, fig).words)[0] }
+    }
+    // Bbio rises and Cep falls, because the cooling needed is not bought.
+    const wide = await said('bay', 'cep', { bay: 16 })
+    expect([
+      wide.id,
+      wide.b.report.bbio.value > a.report.bbio.value,
+      wide.b.report.cep.value < a.report.cep.value
+    ]).toEqual(['apart', true, true])
+    // Heat recovery saves no heating beside a smaller flow, and its fans take more.
+    const recovery = await said('vent', 'cep', { vent: 'recovery' })
+    expect(recovery.id).toBe('unrecovered')
+    expect(recovery.b.report.cep.value).toBeGreaterThan(a.report.cep.value)
+    // A heavy house saves mostly cooling.
+    const heavy = await said('inertia', 'bbio', { inertia: 5 })
+    expect(heavy.id).toBe('mass')
+    expect(heavy.text).toContain('surtout le froid qui baisse')
+    // More is bought and Cep falls: both sides of the sum are given, and they add up to it.
+    const open = await said('open', 'cep', { open: 80, side: 80 }),
+      [bought, allowance] = [...open.text.matchAll(/\s:\s([+−][\d,]+)/g)].map(([, x]) =>
+        Number(x.replace('−', '-').replace(',', '.'))
+      )
+    expect(bought).toBeGreaterThan(0)
+    expect(open.text).toContain('le forfait l’emporte')
+    expect(Math.abs(bought + allowance - (open.b.report.cep.value - a.report.cep.value))).toBeLessThan(0.11)
+    // Two amounts never read the same, and more sun is not given beside a lower DH.
+    const [, now, before] = (await said('width', 'bbio', { width: 7 })).text.match(/([\d,]+)\skWh\*\* au lieu de ([\d,]+)/)
+    expect(now).not.toBe(before)
+    expect((await said('glass', 'dh', { glass: 1.8, protectedU: 1.44 })).text).not.toContain('le soleil apporte')
+    // A link to a layer of the year leads to one that the figure has.
+    for (const { fig, look } of lessons())
+      if (look?.[1].layer)
+        expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(look[1].layer)
+    // Cep is counted by the square metre.
+    expect((await said('size', 'cep', { size: 120 })).text).toMatch(/par\sm²/)
+  })
+
+  it('the reason begins with the change and names what moved the figure', { timeout: 120000 }, async () => {
+    const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
+      a = await lean({}),
+      told = (key, fig, b) => words(() => wayTo(key, a, b, fig))[0]
+    const comma = value => value.toFixed(1).replace('.', ',')
+    const wide = await lean({ bay: 16 }),
+      bbio = told('bay', 'bbio', wide)
+    expect(bbio.change).toBe('Avec une baie plus grande')
+    expect(bbio.then).toMatch(/^il entre plus de soleil\s: .*le froid en plus l’emporte\.$/)
+    // The steps go from the first quantity to the figure itself, and leave out what did not move.
+    expect(bbio.steps[0].name).toBe('soleil d’hiver')
+    expect(bbio.steps.at(-1)).toMatchObject({ name: 'Bbio', from: comma(a.report.bbio.value), to: comma(wide.report.bbio.value) })
+    for (const { from, to } of bbio.steps) expect(from).not.toBe(to)
+    expect(told('bay', 'cep', wide).then).toContain('personne ne l’achète')
+    // The larger part comes first: a heavy house saves more on the allowance than on what is bought.
+    expect(told('inertia', 'cep', await lean({ inertia: 5 })).then).toMatch(/^le forfait d’été baisse avec le DH, et /)
+    // In Trappes the allowance falls while DH rises: the sentence does not tie the two.
+    const trappes = await lean({ zone: 'H1a' })
+    expect(trappes.report.dh.value).toBeGreaterThan(a.report.dh.value)
+    expect(told('zone', 'cep', trappes).then).toContain('le forfait d’été baisse. ')
+    // A figure that stays has no reason to give.
+    expect(told('vent', 'bbio', await lean({ vent: 'recovery' }))).toBeUndefined()
+  })
+
   it('a figure calculated alone is the figure of the whole year', { timeout: 60000 }, async () => {
     for (const patch of [{}, { heat: 'pellet', water: 'tank', example: 'attic' }]) {
       const inputs = { ...defaults, ...patch },
@@ -2585,5 +2654,22 @@ describe('A described house', () => {
       expect(writeStudy(declare(describedInputs(own))).xml).toContain('<Entree_Projet>')
     // The format has no place for the light of a window beside an inside corner.
     expect(() => writeStudy(declare(describedInputs({ corner: 'front-left' })))).toThrow(/angle rentrant/)
+  })
+})
+
+describe('The next question of an estimate', () => {
+  const house = describedInputs({})
+  it('is an open setting, in a fixed order while its effects are not calculated', () => {
+    const open = openQuestions({ inputs: house, files: {} }, ['bbio'])
+    expect(open[0]).toBe('heat')
+    const decided = describedInputs({ decided: ['heat'] })
+    expect(openQuestions({ inputs: decided, files: {} }, ['bbio'])).toEqual(open.slice(1))
+  })
+  it('comes back to what was left without an answer when nothing else is open', () => {
+    const left = new Set()
+    expect(pickNext(['heat', 'wall'], '', left)).toBe('heat')
+    expect(pickNext(['heat', 'wall'], 'heat', left)).toBe('wall')
+    expect(pickNext(['heat'], 'wall', left)).toBe('heat')
+    expect(pickNext([], 'heat', left)).toBeUndefined()
   })
 })

@@ -6,7 +6,7 @@ import {
   exampleHouse, exampleSystems, exampleDrawing, exampleShell, siteOf, teachingClimate, loadClimate, compile,
   compileDeclaration, compileBioclimatic, declaration, bioclimaticDeclaration, simulate, indicators,
   examplePitched, exampleVariableFlow, exampleShading, exampleLogs, exampleCombi, exampleGasWater, exampleAttic, exampleCollective, exampleFloorCet, exampleFloorPv, exampleFloorCooling, exampleBbioParts,
-  simulateBbioParts, studyDesigns, distancesToMaxima, withComfortProfile, comfortProfileOf, version
+  simulateBbioParts, studyDesigns, distancesToMaxima, withComfortProfile, withBbioProfile, comfortProfileOf, version
 } from 'libthbce2020'
 
 const examples = {
@@ -45,6 +45,10 @@ Use --bbio-only for a Th-BC file without cold water. Only examples imply --teach
                                        hypotheses:opaque-sun+bridge-sun
                                        hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
                                        They are not in the method and prove nothing about any other tool.
+--bbio-profile PROFILE                Choose published (default) or our own hypotheses for Bbio
+                                       hypotheses:windows-all-year
+                                       hypotheses:bridge-sun
+                                       hypotheses:windows-all-year+bridge-sun
 --hours 0,1,8759  or  --hours all        Select zero-based UTC observations
 --ledger                               Add signed, cited Th-B and Th-D heat flows to the selected JSON hours
 --heat-budget                          Add Th-B monthly and annual heat flows to a JSON report
@@ -78,11 +82,16 @@ async function climateFor(options, location) {
 }
 
 function printProfile(report) {
-  const { dh, cep, cepNr } = report
+  const { bbio, dh, cep, cepNr } = report
+  if (bbio?.detail?.comparison) printRules('Bbio', bbio.detail.comparison)
   const basis = [dh?.detail, cep?.detail?.rawDh, cepNr?.detail?.rawDh].find(year => year?.calculationBasis)?.calculationBasis
   if (basis === undefined) return
   if (basis.kind === 'PUBLISHED_METHOD') return console.log('Th-D · published method')
-  console.log('Th-D · ' + basis.profile + ' · our own hypotheses, not in the published method, no proof about any other tool')
+  printRules('Th-D', basis)
+}
+
+function printRules(calculation, basis) {
+  console.log(calculation + ' · ' + basis.profile + ' · our own hypotheses, not in the published method, no proof about any other tool')
   for (const rule of basis.rules) {
     console.log('  Our hypothesis · ' + rule.changes)
     console.log('    Published · ' + rule.published + ' ' + rule.source + '. Applies to: ' + rule.appliesTo + '.')
@@ -243,7 +252,7 @@ async function main() {
   const { values: options } = parseArgs({ options: {
     help: { type: 'boolean', short: 'h' }, example: string, input: string, teaching: flag, 'th-bc': string,
     'th-d': string, 'bbio-only': flag, only: string, hours: string, ledger: flag, format: string,
-    'heat-budget': flag, 'comfort-profile': string, compare: { type: 'string', multiple: true }
+    'heat-budget': flag, 'comfort-profile': string, 'bbio-profile': string, compare: { type: 'string', multiple: true }
   } })
   if (options.help) return console.log(usage)
   if (Boolean(options.example) === Boolean(options.input)) throw new Error('Choose --example or --input. See --help.')
@@ -262,6 +271,10 @@ async function main() {
       throw new Error('--comfort-profile requires DH, Cep or Cep,nr.')
     }
   }
+  const bbioProfile = options['bbio-profile']
+  if (bbioProfile !== undefined && (options.compare || 'parts' in input || !['summary', 'json', 'expanded'].includes(format))) {
+    throw new Error('--bbio-profile requires one house and --format summary, json or expanded, which name the profile.')
+  }
   if (options.compare) return compareFiles(input, options, format)
   if (format === 'input') return console.log(JSON.stringify(input, null, 2))
   if ('parts' in input) return studyParts(input, options, format)
@@ -269,7 +282,8 @@ async function main() {
   const climate = await climateFor(options, siteOf(input))
   const build = 'building' in input ? ('scenario' in input || 'installation' in input ? compileDeclaration : compileBioclimatic) : compile
   const compiled = build(input, climate)
-  const model = profile === undefined ? compiled : withComfortProfile(compiled, profile)
+  const comfort = profile === undefined ? compiled : withComfortProfile(compiled, profile)
+  const model = bbioProfile === undefined ? comfort : withBbioProfile(comfort, bbioProfile)
   if (format === 'expanded') {
     const expanded = model.kind === 'bioclimatic' ? bioclimaticDeclaration(model) : declaration(model)
     return console.log(JSON.stringify(expanded, null, 2))

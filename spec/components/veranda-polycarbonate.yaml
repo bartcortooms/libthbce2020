@@ -1,0 +1,123 @@
+id: veranda-polycarbonate
+title: A polycarbonate sheet of a veranda
+version: 0.1.0
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.2.16.1.3.3, 3.2.16.2.3.2, 3.2.16.3.1.1 and 3.2.8.2
+  sheet: Fascicule Parois vitrées, Vérandas
+summary: >
+  Roofs of verandas are often made of hollow polycarbonate sheets. This component gives the heat, the sun and the light that such a sheet lets through, for veranda-wall.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each kind of sheet and each slope. See the reading slope-of-the-sheet. U_t, S_t and TL_t go to veranda-wall. If the sheets are joined without a visible profile, the values hold for the whole surface, and the drawing for phi has the joint in its
+  middle and the width of a sheet. A visible profile, also a translucent one, is no part of the sheet: it counts as a frame profile with a psi_mt, and lets no light through (pp. 186, 190 and 193). The properties of the
+  material come from NF EN 16153. Pages and formulas are those of the Th-Bat rules.
+
+constants:
+  F_iv_PCA: { unit: '1', value: '0.85', section: 3.2.8.2, page: 114, meaning: 'correction for sun that does not fall at a right angle. The page gives it for a horizontal sheet, and note 1 on p. 191 for every slope' }
+  F_light: { unit: '1', value: '0.85', eq: '172', page: 193, meaning: the same correction for light. The formula prints the number }
+
+inputs:
+  phi: { unit: W/m, meaning: 'heat that passes through a drawing of the sheet, per metre. See the reading declared-value' }
+  dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
+  b_t: { unit: m, meaning: width of the drawing }
+  tau_e_nh: { unit: '1', meaning: 'share of the solar energy that passes straight through, for sun at a right angle (normal-hemispherical)' }
+  q_i: { unit: '1', meaning: share of the solar energy that the sheet absorbs and gives off to the inside }
+  tau_v_nh: { unit: '1', meaning: 'share of the light that passes, for light at a right angle (normal-hemispherical)' }
+
+equations:
+  U_t: { unit: W/(m**2*K), eq: '157', page: 186, is: phi / (dT * b_t), meaning: thermal transmittance }
+  S_t1: { unit: '1', eq: '31', page: 114, is: F_iv_PCA * tau_e_nh, meaning: solar factor of what passes straight through }
+  S_t2: { unit: '1', eq: '32', page: 114, is: F_iv_PCA * q_i, meaning: solar factor of what is absorbed and given off to the inside }
+  S_t: { unit: '1', basis: 'The first sentence of §3.2.16.2.3.2, p. 190', is: S_t1 + S_t2, meaning: solar factor }
+  TL_t: { unit: '1', eq: '172', page: 193, is: F_light * tau_v_nh, meaning: light transmission }
+
+outputs: [U_t, S_t, TL_t]
+
+readings:
+  correction-of-the-light:
+    kind: contradiction
+    question: Is the light through the sheet reduced by 0.85?
+    where: Formula 172, p. 193, against Formula 33, p. 114
+    options:
+      reduced:
+        says: Yes, in a veranda.
+      not-reduced:
+        says: No, as for a sheet alone.
+        sets: { TL_t: tau_v_nh }
+    chosen: reduced
+    because: >
+      Formula 172 is the one for verandas, and the note on p. 193 confirms that a correction for the angle of the light is applied. Formula 33 is for a sheet alone at a right angle, and leaves that correction to later steps, which a veranda does not have.
+    status: Formula 172 and the note on p. 193 are explicit for verandas. No official answer known on why the two differ.
+  declared-value:
+    kind: contradiction
+    question: May the thermal transmittance that a manufacturer declares replace the drawing?
+    where: Formula 157, p. 186, against §3.2.8.1, p. 113
+    options:
+      drawing:
+        says: No. In a veranda it is calculated from a drawing.
+      declared:
+        says: 'Yes, for a sheet with a CE mark and without hidden joints, turned to a horizontal value for a roof with the table on p. 113. The caller gives phi = U × dT × b_t.'
+        effect: elsewhere
+        in: caller
+    chosen: drawing
+    because: >
+      Page 178 sends to this section for the value, and it has the drawing only. The drawing includes the joints between sheets, which a declared value for the middle of a sheet does not. Page 113 takes the declared value in general, and makes the drawing the way for sheets without a CE mark.
+      Where nothing joins the sheets, both should be nearly the same.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: declared
+      against: 'Page 113 of the Th-Bat rules gives a sheet with a CE mark its declared value, and keeps the drawing for sheets without one. Only a drawing of a hidden joint shows more than the declared value.'
+
+  slope-of-the-sheet:
+    kind: gap
+    question: For which slope is the thermal transmittance of a sheet in a sloping roof taken?
+    where: Formula 157, p. 186, with §3.2.8.1, p. 113, and p. 7
+    options:
+      horizontal-below-60-degrees:
+        says: The value for a horizontal position, with heat that rises, if the slope is less than 60°, otherwise the vertical one.
+      between-30-and-60-degrees:
+        says: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+        effect: elsewhere
+        in: caller
+      always-vertical:
+        says: The vertical value, for every slope.
+        effect: elsewhere
+        in: caller
+    chosen: horizontal-below-60-degrees
+    because: >
+      Page 186 does not name a slope. Page 113 asks for a horizontal and a vertical value of a sheet, with rising heat in its hollows for the first and level heat for the second, and has nothing in between. Page 7 defines a wall below 60° as horizontal
+      for these rules. The choice is the same for windows and panes, see the reading slope-of-the-wall of veranda-wall.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: between-30-and-60-degrees
+      against: 'Annexe III draws a straight line between the vertical and the horizontal value from 30° to 60° for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).'
+
+domain:
+  - { require: phi >= 0, because: heat passes from the warm side to the cold side }
+  - { require: dT > 0 and b_t > 0, because: Formula 157 divides by both }
+  - { require: tau_e_nh >= 0 and q_i >= 0, because: they are shares }
+  - { require: tau_e_nh + q_i <= 1, because: no more energy comes in than falls on the sheet }
+  - { require: 0 <= tau_v_nh and tau_v_nh <= 1, because: it is a share }
+
+properties:
+  - name: the sheet carries the heat of the drawing
+    zero: U_t * dT * b_t - phi
+  - name: a wider drawing with as much more heat is the same sheet
+    scale: { by: '2', of: [phi, b_t] }
+  - name: 15 % of the energy is lost by the angle of the sun
+    zero: (tau_e_nh + q_i) * (1 - 15 / 100) - S_t
+  - name: 15 % of the light is lost in the same way
+    zero: tau_v_nh * (1 - 15 / 100) - TL_t
+  - name: the factors are shares
+    true: 0 <= S_t and S_t <= 1 and 0 <= TL_t and TL_t <= 1
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: A few products and one division.

@@ -162,7 +162,8 @@ These parts have no calculation of their own:
 Sheets 4.2 to 4.4 (pp. 64–70) print no equation, but rules that decide on results: [contact-between-dwellings](components/contact-between-dwellings.yaml) says which homes are one building, [kind-of-residential-building](components/kind-of-residential-building.yaml) tells a house from collective housing, and [extension-of-a-building](components/extension-of-a-building.yaml) says what counts as an extension.
 Two things there are not covered. The maximum values of a building with several uses are weighted by the floor areas of its zones (p. 65): those values stand in the arrêté and not in the Annexe. And two steps of §4.3.3 (p. 69) are left to the person who describes the building: which parts the regulation leaves out (step 2), and which type of room stands in for one that is not on the list, namely the one with the nearest internal gains (step 4).
 
-Seven components come from other texts: [unheated-space-factor](components/unheated-space-factor.yaml) and [unheated-space-factor-default](components/unheated-space-factor-default.yaml) from the Règles Th-Bat, as are [projecting-shade-and-sunlight](components/projecting-shade-and-sunlight.yaml), [projecting-shade-and-daylight](components/projecting-shade-and-daylight.yaml), [fixed-slats-and-sunlight](components/fixed-slats-and-sunlight.yaml) and [fixed-slats-and-daylight](components/fixed-slats-and-daylight.yaml), and [greenhouse-gas-of-energy](components/greenhouse-gas-of-energy.yaml) from Annexe II.
+Thirteen components come from other texts: [unheated-space-factor](components/unheated-space-factor.yaml), [unheated-space-factor-default](components/unheated-space-factor-default.yaml), [projecting-shade-and-sunlight](components/projecting-shade-and-sunlight.yaml), [projecting-shade-and-daylight](components/projecting-shade-and-daylight.yaml), [fixed-slats-and-sunlight](components/fixed-slats-and-sunlight.yaml), [fixed-slats-and-daylight](components/fixed-slats-and-daylight.yaml) and six on verandas from the Règles Th-Bat, and [greenhouse-gas-of-energy](components/greenhouse-gas-of-energy.yaml) from Annexe II.
+The six on verandas cover §3.2.16 of the Th-Bat rules for a veranda without heating: [veranda-fill-junction](components/veranda-fill-junction.yaml), [veranda-mean-transmittance](components/veranda-mean-transmittance.yaml), [veranda-polycarbonate](components/veranda-polycarbonate.yaml), [veranda-profile-bridge](components/veranda-profile-bridge.yaml), [veranda-wall](components/veranda-wall.yaml) and [veranda-window-junction](components/veranda-window-junction.yaml). For a heated veranda the solar factors (formulas 160 to 167), the diffuse light (formula 171) and the junctions with the building (§3.2.16.1.4) are not covered.
 
 ## Rules in words
 
@@ -186,7 +187,7 @@ The introductions and limits of use of all sheets of parts 6 to 16 were read fro
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,856 are cited by at least one of the 350 components.
+- 2,856 are cited by at least one of the 356 components.
 - Of the others, 530 repeat another equation or need no calculation, missing: 1, and not looked at one by one: 8. A number on two sheets counts twice here.
 <!-- end -->
 

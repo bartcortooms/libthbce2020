@@ -39,6 +39,7 @@ import { howFar } from './estimate.ts'
 import { setBackOf } from './own-glass.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { planOf, sideWords } from './own-plan.ts'
+import { overGarage } from './plan-upper.ts'
 import { nearest, Refused } from './plan-house.ts'
 import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
 import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
@@ -339,7 +340,12 @@ function firstQuestions(described: Described) {
         [
           'two',
           plan?.upper
-            ? L('avec un étage plus petit, selon le plan', 'a smaller upper floor, from the plan')
+            ? overGarage(plan)
+              ? L(
+                  'avec un étage qui va sur le garage, selon le plan',
+                  'an upper floor that goes over the garage, from the plan'
+                )
+              : L('avec un étage plus petit, selon le plan', 'a smaller upper floor, from the plan')
             : L('avec un étage', 'a full upper floor')
         ],
         // The page calculates rooms under the slopes for a rectangle only.
@@ -849,7 +855,9 @@ export function renderForm(root: HTMLElement) {
         L(
           'Tout a déjà une réponse. Corrigez ce que vous savez : les trois chiffres suivent.',
           'Everything has an answer already. Correct what you know: the three figures follow.'
-        )
+        ),
+        ' ',
+        h('span.assumedCount', assumedWords(inputs) + '.')
       ),
       done(L('Voir ses images', 'See its pictures'))
     ),

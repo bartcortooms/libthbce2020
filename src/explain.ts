@@ -1,6 +1,7 @@
 import { BBIO_COEFFICIENTS } from './method/indicators/bbio/types.js'
 import { indicators, type Indicator, type Report } from './report.js'
-import type { DhCalculationBasis } from './method/simulation/dh-comparison.js'
+import type { BbioHypothesis } from './method/simulation/bbio-comparison.js'
+import type { ComfortHypothesis, DhCalculationBasis } from './method/simulation/dh-comparison.js'
 import type { ComfortHour } from './method/simulation/comfort-hour.js'
 import type { BbioGroupHour } from './method/simulation/bbio-hour.js'
 
@@ -8,6 +9,10 @@ function comfortNotes(basis: DhCalculationBasis): string[] {
   if (basis.kind === 'PUBLISHED_METHOD') {
     return ['The published method selects the summer opaque solar factor during the adaptive period.']
   }
+  return hypothesisNotes(basis)
+}
+
+function hypothesisNotes(basis: { readonly profile: string, readonly rules: readonly (ComfortHypothesis | BbioHypothesis)[] }): string[] {
   return [
     'Comparison under our own hypotheses (' + basis.profile + '). They are not in the published method and prove nothing about any other tool.',
     ...basis.rules.map(rule => 'Our hypothesis: ' + rule.changes + ' Published method: ' + rule.published +
@@ -81,7 +86,8 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
         beta + ' × ' + n(lightingNeeds)].join(' + ') + ' ≈ ' + n(result.value) + ' points',
       notes: [
         'Each need is in kWh/m²/year using ' + n(area.value) + ' m² of ' + area.basis + '.',
-        'Th-B uses conventional equipment. The same envelope can have a cooling need without an installed air conditioner.'
+        'Th-B uses conventional equipment. The same envelope can have a cooling need without an installed air conditioner.',
+        ...(result.detail.comparison === undefined ? [] : hypothesisNotes(result.detail.comparison))
       ],
       sources: ['Arrêté du 4 août 2021, annexe II §5.2.1, equation 126']
     }

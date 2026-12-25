@@ -7,10 +7,30 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **The cooling season can start earlier**, because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
+- **Heated rooms over an unheated garage** are calculated by `compileShape`. The floor and the walls towards the garage share its coefficient b. Such a house was refused before. (AMB-101)
+- **Soil against the walls of the ground floor** is calculated by `compileShape`, with the formulas of Annexe IV for a wall in the ground and for the floor of a heated basement. There was no way to describe it in a shape before. (AMB-102)
+- **A sunspace in a full declaration** can pass 100 °C. The calculation stopped there with an error, but the method sets no limit. Results that existed do not change. (AMB-104, [#185](https://github.com/bartcortooms/libthbce2020/issues/185))
 
-Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
+Rooms over a garage and soil against walls change no declaration that was accepted before. Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
 
 ### Declarations and interface
+
+Added:
+
+- A window of a shape takes an `overhang` above it and `fins` beside it. Its type gives `underOverhang` for the first. Declarations without them keep their results. ([how to declare them](docs/any-shape.md#an-overhang-above-a-window-and-fins-beside-it), AMB-103, part of [#183](https://github.com/bartcortooms/libthbce2020/issues/183))
+- A shape takes an unheated `sunspace` against one side of the ground floor, with its glass, blinds and openings in `envelope.sunspace`. The walls and windows behind it follow from its place. A full declaration with a `solarizedBuffers` that has a wall behind it now gives Cep too. Declarations without one keep their results. ([how to declare it](docs/any-shape.md#an-unheated-sunspace-against-the-house), AMB-104 and AMB-105, part of [#185](https://github.com/bartcortooms/libthbce2020/issues/185))
+- `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
+- `HouseShape.earth` ([soil against the walls](docs/any-shape.md#soil-against-the-walls)). `measureShape` then returns `earth`.
+- An upper floor may go past the ground floor over the garage ([how to describe it](docs/any-shape.md#heated-rooms-over-the-garage)). It needs `ShapeEnvelope.garageCeiling` and the junction `garageCeilingEdge`. `measureShape` then returns `overGarage`.
+- `HouseShape.lowerRoof` can be left out when the upper floor covers the whole ground floor.
+- `exportRsee` writes a wall in the ground and a floor over an unheated space.
+- **Atelier:** a wall of the upper floor can be pulled out over the garage, and a wall of the ground floor can have soil against it. The plan and the scale model show both.
+- **Atelier:** a window of the plan can get an overhang above it and a fin on each side. The picture shows them, also for a house opened from a declaration.
+- `ventilation.kind: 'ASSESSED_HYGRO'` declares humidity-controlled extraction, type A or B, with the values of its own evaluation: equivalent flow, peak flow, Cdep, inlets and fan. The document, version, table and page are required, and the report shows them. (AMB-130, AMB-131, [ventilation](docs/ventilation.md), [#192](https://github.com/bartcortooms/libthbce2020/issues/192))
+- 33 layouts of the BAHIA hygro B list, among them five main rooms with two bathrooms and one WC, and with a bathroom with WC, a bathroom and a WC. The 18 earlier ones keep their values. (AMB-132, [the list](docs/ventilation.md#layouts-in-the-list), [#192](https://github.com/bartcortooms/libthbce2020/issues/192))
+- `ceilingFanEnsemble` takes fans in several rooms: `servedRooms` lists the rooms of one type, `day` and `night` can be a list of types, and either can be left out. A study or another day room is an `ENCLOSED_DAY_ROOM`. ([how to declare them](docs/comfort.md#fans-in-the-living-room-and-the-bedrooms), AMB-106, [#186](https://github.com/bartcortooms/libthbce2020/issues/186))
+- `ceilingFanEnsemble` is accepted in every house that accepts `ceilingFan`. Before, it needed electric heaters, an instantaneous water heater and no cooling. Declarations that were accepted keep their results.
+- A full declaration (`declaration(study)`) lists the fans of several rooms as `types`, each with `servedRooms`. A saved one with `day` and `night` is still read.
 
 Changed:
 

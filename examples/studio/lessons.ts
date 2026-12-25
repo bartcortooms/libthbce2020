@@ -1,6 +1,6 @@
 // What a change teaches: the known cause of a figure that moved, or that stayed, with the numbers of these two houses.
 // A lesson is only given when the two years show what it says. Otherwise causes.ts gives what was measured.
-import { L, n } from './i18n.ts'
+import { L, n, signed } from './i18n.ts'
 import { figuresOf, visible } from './figures.ts'
 import { tally } from './budget.ts'
 import { annual, type Panels } from './energy.ts'
@@ -42,6 +42,17 @@ const cold = (a: NeedRun, b: NeedRun) => from(needs(a).coolingNeeds, needs(b).co
 /** Which way the needs went: 1 is more. */
 const warmer = (a: NeedRun, b: NeedRun) => Math.sign(needs(b).heatingNeeds - needs(a).heatingNeeds)
 const cooler = (a: NeedRun, b: NeedRun) => Math.sign(needs(b).coolingNeeds - needs(a).coolingNeeds)
+
+/** Cep in two parts: what is bought, and the allowance that a house without air conditioning gets for a hot summer. */
+export const cepParts = ({ report }: EnergyRun) => {
+  const { coolingForfait, byCarrier } = report.cep.detail,
+    allowance =
+      (coolingForfait && 'finalKwhPerM2' in coolingForfait ? coolingForfait.finalKwhPerM2 : 0) *
+      byCarrier.electricity.factor
+  return { allowance, bought: report.cep.value - allowance }
+}
+/** The heat that the mass of the house puts aside over a year, in kWh. It gives as much back. */
+export const putAside = (run: NeedRun) => run.curves.need.store.reduce((sum, w) => sum + Math.max(0, w), 0) / 1000
 
 const winterLosses = (): Look => [
   L('Voir les pertes de l’hiver', 'See the winter losses'),
@@ -103,6 +114,68 @@ export const lessons = (): Lesson[] => [
       )
     },
     look: [L('Voir l’été seul', 'See summer alone'), { near: 0, period: 'summer' }]
+  },
+  {
+    // Bbio counts a need for cooling that nobody buys: the two figures can go opposite ways.
+    id: 'apart',
+    key: 'bay',
+    fig: 'cep',
+    holds: (a, b) => {
+      const [bbio, cep] = (['bbio', 'cep'] as const).map(key => visible(key, value(b, key) - value(a, key))),
+        bought = visible('cep', cepParts(b).bought - cepParts(a).bought)
+      return (
+        !a.inputs.cooling &&
+        !b.inputs.cooling &&
+        bbio * cep < 0 &&
+        bbio * cooler(a, b) > 0 &&
+        bought * cep > 0 &&
+        cepParts(b).allowance > 0
+      )
+    },
+    why: (a, b) => {
+      const [before, after] = [cepParts(a), cepParts(b)],
+        up = value(b, 'bbio') > value(a, 'bbio'),
+        bought = signed(after.bought - before.bought, 1),
+        allowance = signed(after.allowance - before.allowance, 1)
+      return L(
+        `Le Bbio ${up ? 'monte' : 'baisse'}, ${from(value(a, 'bbio'), value(b, 'bbio'), 1)}, mais le Cep ne suit pas. Le Bbio compte double le besoin de froid, qui passe ${cold(a, b)} kWh/m². Sans climatiseur, ce froid n’est pas acheté : le Cep ne compte qu’un forfait d’été (${allowance}) à côté des achats (${bought}).`,
+        `Bbio ${up ? 'rises' : 'falls'}, ${from(value(a, 'bbio'), value(b, 'bbio'), 1)}, but Cep does not follow. Bbio counts the need for cooling double, and it goes ${cold(a, b)} kWh/m². Without an air conditioner this cooling is not bought: Cep only counts a summer allowance (${allowance}) beside the purchases (${bought}).`
+      )
+    },
+    look: [L('Voir le besoin de froid', 'See the need for cooling'), { fig: 'bbio', near: 0, period: 'summer' }]
+  },
+  {
+    id: 'mass',
+    key: 'inertia',
+    fig: 'bbio',
+    holds: (a, b) => {
+      const heavier = b.inputs.inertia - a.inputs.inertia
+      return heavier * (putAside(b) - putAside(a)) > 0 && heavier * warmer(a, b) <= 0 && heavier * cooler(a, b) < 0
+    },
+    why: (a, b) => {
+      const heavier = b.inputs.inertia > a.inputs.inertia,
+        [ofHeat, ofCold] = (['heatingNeeds', 'coolingNeeds'] as const).map(key =>
+          Math.abs(needs(b)[key] - needs(a)[key])
+        )
+      return (
+        L(
+          `La masse de la maison absorbe la chaleur quand il y en a trop et la rend plus tard : ${n(putAside(b), 0)} kWh par an au lieu de ${n(putAside(a), 0)}. Le besoin de froid passe ${cold(a, b)} kWh/m², celui de chauffage ${heat(a, b)}.`,
+          `The mass of the house absorbs heat when there is too much and gives it back later: ${n(putAside(b), 0)} kWh a year instead of ${n(putAside(a), 0)}. The need for cooling goes ${cold(a, b)} kWh/m², that for heating ${heat(a, b)}.`
+        ) +
+        (ofCold > 2 * ofHeat
+          ? L(
+              ` **Dans cette maison, c’est surtout le froid qui ${heavier ? 'baisse' : 'monte'}.**`,
+              ` **In this house it is mostly the cooling that ${heavier ? 'falls' : 'rises'}.**`
+            )
+          : ofHeat > 2 * ofCold
+            ? L(
+                ` **Dans cette maison, c’est surtout le chauffage qui ${heavier ? 'baisse' : 'monte'}.**`,
+                ` **In this house it is mostly the heating that ${heavier ? 'falls' : 'rises'}.**`
+              )
+            : '')
+      )
+    },
+    look: [L('Voir la température de la masse', 'See the temperature of the mass'), { near: 0, layer: 'need.mass' }]
   },
   part(
     'wall',
@@ -187,6 +260,25 @@ export const lessons = (): Lesson[] => [
       )
     },
     look: [L('Comparer trois jours d’hiver', 'Compare three winter days'), { near: 1, jump: 'first' }]
+  },
+  {
+    // Extraction that follows humidity has a smaller assessed flow (61 m³/h in the example, against 90), so heat recovery
+    // may save no heating at all, and its fans remain.
+    id: 'unrecovered',
+    key: 'vent',
+    fig: 'cep',
+    holds: (a, b) =>
+      a.inputs.vent === 'hygro' &&
+      b.inputs.vent === 'recovery' &&
+      annual(b).used.heating >= annual(a).used.heating &&
+      annual(b).used.fans > annual(a).used.fans &&
+      value(b, 'cep') > value(a, 'cep'),
+    why: (a, b) =>
+      L(
+        `Dans le calcul, la ventilation hygroréglable renouvelle moins d’air que le double flux. Elle perd donc déjà peu de chaleur, et le double flux n’en économise pas ici : le chauffage demande ${kwh(annual(b).used.heating)} kWh par an au lieu de ${kwh(annual(a).used.heating)}. Les ventilateurs et les pompes en prennent ${kwh(annual(b).used.fans)} au lieu de ${kwh(annual(a).used.fans)}. **Ici, les ventilateurs l’emportent.**`,
+        `In the calculation, extraction that follows humidity renews less air than heat recovery does. It already loses little heat, so heat recovery saves none here: heating takes ${kwh(annual(b).used.heating)} kWh a year instead of ${kwh(annual(a).used.heating)}. Fans and pumps take ${kwh(annual(b).used.fans)} instead of ${kwh(annual(a).used.fans)}. **Here the fans win.**`
+      ),
+    look: [L('Voir l’électricité des ventilateurs', 'See the electricity of the fans'), { near: 0, layer: 'use.fans' }]
   },
   {
     id: 'inertia',
