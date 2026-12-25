@@ -1,6 +1,7 @@
 // The calculation behind a heat pump on the ground: what it takes there, and what its water takes out of the rooms in summer.
 import { L, n, p } from './i18n.ts'
 import { fold, label, row, table, unit } from './ledger.ts'
+import { libraryExample } from './ground.ts'
 import { sum } from './tools.ts'
 import type { Flows } from './energy.ts'
 import type { EnergyRun, HeatRun } from './types.ts'
@@ -105,8 +106,26 @@ export function cooledFloor({ report, curves: { energy } }: EnergyRun) {
             'DH stays below 350, so the method adds no summer allowance to Cep. That is a rule, not electricity saved.'
           ),
       p(
-        'Deux choses dépendent de valeurs supposées : la surface de tube dans la dalle et la température du sol l’été. Avec un sol plus chaud, comme près de la surface, le plancher rafraîchit beaucoup moins.',
-        'Two things depend on assumed values: the pipes in the slab and the temperature of the ground in summer. With warmer ground, as near the surface, the floor cools much less.'
+        'L’effet repose sur des valeurs supposées : les tubes dans la dalle et la température du sol. Avec un sol plus chaud l’été, comme près de la surface, le plancher rafraîchit beaucoup moins. Voici le DH d’une autre maison, celle de l’exemple de la bibliothèque, dont les valeurs sont inventées.',
+        'The effect rests on assumed values: the pipes in the slab and the temperature of the ground. With ground that is warmer in summer, as near the surface, the floor cools much less. This is the DH of another house, the example of the library, whose values are invented.'
+      ),
+      table(
+        undefined,
+        ['', L('DH, en °C·h', 'DH, in °C·h')],
+        libraryExample.map(({ groundC, dh }, i) =>
+          row([
+            !groundC
+              ? L('Plancher non rafraîchi', 'Floor not cooled')
+              : i === 1
+                ? L(`Sonde, sol de ${groundC.join(' à ')} °C`, `Probe, ground of ${groundC.join(' to ')} °C`)
+                : L(
+                    `Près de la surface, sol de ${groundC.join(' à ')} °C`,
+                    `Near the surface, ground of ${groundC.join(' to ')} °C`
+                  ),
+            [n(dh, 0), '.res']
+          ])
+        ),
+        { cls: 'narrow' }
       ),
       p(
         'Quand l’air est humide, de l’eau peut se déposer sur un sol froid. Ce risque n’est pas calculé.',

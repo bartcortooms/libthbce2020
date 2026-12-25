@@ -36,3 +36,12 @@ export function coolSlab(installation: object, slabM2: number) {
   scale(cooling.exchanger, 'exchangeWPerK', 'groundFlowM3PerHour')
   scale(cooling.pump, 'powerW')
 }
+/**
+ * What the cooled floor does to DH in the library's own example, with its probe and with ground as warm in summer as it can
+ * be near the surface. Without temperatures the floor is not cooled. A test calculates these again.
+ */
+export const libraryExample: readonly { groundC?: readonly [winter: number, summer: number]; dh: number }[] = [
+  { dh: 1765 },
+  { groundC: [probe.minimumGroundC, probe.maximumGroundC], dh: 201 },
+  { groundC: [5, 17], dh: 1194 }
+]

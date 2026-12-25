@@ -396,8 +396,7 @@ function askForm(key: Offered, inputs: Inputs, seen: Inputs) {
   return h(
     'div.forms',
     { role: 'group', 'aria-label': question },
-    // A yes and a no stay on one line, under a question that takes the line before.
-    h(answers.length > 2 ? 'span' : 'span.whole', question + L(' :', ':')),
+    h('span', question + L(' :', ':')),
     answers.map(({ name, on, patch, blocked }, i) =>
       h(
         'button.form',
@@ -416,10 +415,12 @@ function askForm(key: Offered, inputs: Inputs, seen: Inputs) {
     reasons.map(words => h('small', words))
   )
 }
+/** The year on screen, if it is the one of this house: another one can still be on its way. */
+const current = (inputs: Inputs) => (state.run?.inputs.heat === inputs.heat ? state.run : undefined)
 /** What holds for the choice in use, with the question about it. They stand in the box of the choice, as the reason of a
  * change does. On a phone the question stands under the row of choices, and what is said under the answer. */
 function notesOn(key: Offered, before: Inputs, inputs: Inputs, small: boolean) {
-  const said = noteUnder(key, inputs, openMine),
+  const said = noteUnder(key, inputs, openMine, state.before, current(inputs)),
     form = askForm(key, before, inputs)
   if (small) return { form, note: said && h('p.choiceNote', said) }
   return { form: null, note: (form || said) && h('div.noteHere', form, said && h('p', said)) }

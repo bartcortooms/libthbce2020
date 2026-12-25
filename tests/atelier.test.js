@@ -6,6 +6,8 @@ import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import {
   compile,
+  declaration,
+  exampleGroundCooling,
   exampleHouse,
   importRsee,
   loadClimate,
@@ -43,13 +45,14 @@ import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
-import { grounds } from '../examples/studio/ground.ts'
+import { grounds, libraryExample } from '../examples/studio/ground.ts'
 import { air, fansOf } from '../examples/studio/numbers-air.ts'
 import {
   coldOf,
   garageDetail,
   garageWords,
   limitWords,
+  allowanceWords,
   noteUnder,
   unitWords
 } from '../examples/studio/equipment-notes.ts'
@@ -981,8 +984,6 @@ describe('One choice changes one thing', () => {
         if (machine.solar && refusal(inputs)) continue
         // So are the fans.
         if (machine.fans !== 'none' && refusal({ ...inputs, fans: 'none' })) continue
-        // The library refuses this pair only when the year is calculated: see the heat pump on the ground.
-        if (machine.fans !== 'none' && machine.heat === 'ground-cooled') continue
         expect(accepted(inputs), JSON.stringify(machine)).toBe(!refusal(inputs))
       }
     }
@@ -2340,7 +2341,7 @@ describe('A described house', () => {
           'gas',
           ...(own.plan ? ['heat-pump-garage', 'tank-garage'] : [])
         ])
-          for (const vent of ['hygro', 'fixed', 'fixed-apart', 'recovery']) {
+          for (const vent of ['hygro', 'fixed', 'recovery']) {
             const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
               zone = siteOf(declare(describedInputs(own)))
             let fault
@@ -2689,21 +2690,49 @@ describe('A described house', () => {
       const { words } = causeOf('heat', plain, cooled, 'cep')
       expect(words).toContain('forfait')
       expect(words).not.toMatch(/climatiseur|économi/)
-      const note = noteUnder('heat', { ...defaults, ...inputs }, () => {})
+      const note = noteUnder('heat', { ...defaults, ...inputs }, () => {}, plain, cooled)
       expect(note).toContain('pas une climatisation')
+      expect(note).toContain('du sol et de la sonde, supposés ici')
+      expect(note).toContain('forfait d’été, pas par une économie')
+      expect(noteUnder('heat', { ...defaults, ...inputs }, () => {})).not.toContain('forfait')
       expect(note).toContain('n’est pas calculée')
     })
-    it(
-      'takes no ceiling fans beside a cooled floor, which the library says only for the year',
-      { timeout: 60000 },
-      async () => {
-        const inputs = { ...defaults, heat: 'ground-cooled', fans: 'both' },
-          house = declare(inputs),
-          { cep } = await simulate(prepare(house, teachingClimate(siteOf(house))), { indicators: ['cep'] })
-        expect(refusal(inputs)).toBeTruthy()
-        expect(cep.status).not.toBe('computed')
+    it('compares with shallow ground as the example of the library does', { timeout: 60000 }, async () => {
+      for (const { groundC, dh } of libraryExample) {
+        const house = exampleGroundCooling(),
+          { hp } = house.installation
+        if (groundC) [hp.groundSource.minimumGroundC, hp.groundSource.maximumGroundC] = groundC
+        else delete hp.groundCooling
+        const report = await simulate(compile(house, teachingClimate(siteOf(house))), { indicators: ['dh'] })
+        expect(Math.round(report.dh.value)).toBe(dh)
       }
-    )
+    })
+    it('speaks of the summer allowance only where Cep falls by it', () => {
+      const run = (allowance, value) => ({
+          report: {
+            cep: {
+              ...{ status: 'computed', value },
+              detail: { coolingForfait: { finalKwhPerM2: allowance }, byCarrier: { electricity: { factor: 2.3 } } }
+            }
+          }
+        }),
+        warm = run(2, 60)
+      // 2 × 2.3 = 4.6 less allowance, with purchases that rise by 0.6.
+      expect(allowanceWords(warm, run(0, 56))).toBe(
+        ' Le Cep baisse par le forfait d’été, pas par une économie d’électricité.'
+      )
+      // The purchases fall as well.
+      expect(allowanceWords(warm, run(0, 50))).toContain('en partie')
+      // Cep rises, the allowance stays, or there is nothing to compare with.
+      for (const [before, after] of [
+        [warm, run(0, 61)],
+        [warm, run(2, 58)],
+        [run(0, 60), run(0, 58)],
+        [undefined, warm],
+        [warm, undefined]
+      ])
+        expect(allowanceWords(before, after)).toBe('')
+    })
     it('cools a slab of another size with pipes in proportion', () => {
       const water = inputs => declare({ ...defaults, heat: 'ground-cooled', ...inputs }).installation.hp.groundCooling
       expect(water({}).floor.exchangeWPerK).toBe(300)
@@ -2712,47 +2741,35 @@ describe('A described house', () => {
       expect(water({ example: 'pitched' }).floor.exchangeWPerK).toBe(150)
     })
   })
-  describe('a fan of its own in one bathroom', () => {
-    const inputs = { ...describedInputs({ wet: 'two', rooms: 5 }), vent: 'fixed' },
-      apart = { ...inputs, vent: 'fixed-apart' }
-    it('is one question under the fixed rate, only in a described house', () => {
-      const ids = (now, seen) => choices('vent', now, seen).map(({ id }) => id)
-      expect(ids(inputs)).toEqual(['hygro', 'fixed', 'recovery'])
-      expect(ids(apart)).toEqual(['hygro', 'fixed-apart', 'recovery'])
-      expect(formsOf('vent', inputs, inputs).answers.map(({ on, blocked }) => [on, blocked])).toEqual([
-        [true, undefined],
-        [false, undefined]
-      ])
-      expect(formsOf('vent', { ...inputs, vent: 'hygro' }, { ...inputs, vent: 'hygro' })).toBeUndefined()
-      expect(formsOf('vent', { ...defaults, vent: 'fixed' }, { ...defaults, vent: 'fixed' })).toBeUndefined()
-      expect(refusal({ ...defaults, vent: 'fixed-apart' })).toContain('maison décrite')
-      expect(allowed({ ...defaults, vent: 'fixed-apart' }).vent).toBe('fixed')
-    })
-    it('keeps the normal flow of the house, and gives each wet room to one fan', () => {
-      for (const wet of Object.keys(wetRooms)) {
-        const own = describedInputs({ wet, rooms: 5 }),
-          one = declare({ ...own, vent: 'fixed' }).ventilation,
-          { systems } = declare({ ...own, vent: 'fixed-apart' }).ventilation,
-          [withWc, withoutWc, wcs] = wetRooms[wet]
-        expect(systems.reduce((sum, { extract }) => sum + extract.baseFlowM3PerHour, 0)).toBe(
-          one.extract.baseFlowM3PerHour
-        )
-        expect(systems.flatMap(({ serves }) => serves)).toHaveLength(1 + withWc + withoutWc + wcs)
-        expect(systems[1].serves).toEqual([withoutWc ? 'BATHROOM_WITHOUT_WC' : 'BATHROOM_WITH_WC'])
-      }
-    })
-    it('shows the air and the electricity of each fan', { timeout: 60000 }, async () => {
-      const house = declare(apart),
-        { hours, ...report } = await simulate(prepare(house, teachingClimate(siteOf(house))), { hours: 'all' }),
-        fans = fansOf({ house, report })
-      expect(report.cep.status).toBe('computed')
-      expect(fans.map(({ name }) => name)).toEqual(['Cuisine, WC, salle de bains', 'Salle de bains'])
-      expect(fans[1].electricityKWh).toBeGreaterThan(0)
-      expect(fans[1].electricityKWh).toBeLessThan(fans[0].electricityKWh)
-      // The hours of the year count the same electricity.
-      const drawn = hours.energy.reduce((sum, { electricityWh }) => sum + electricityWh.ventilationAuxiliary, 0) / 1000
-      expect(fans.reduce((sum, { electricityKWh }) => sum + electricityKWh, 0)).toBeCloseTo(drawn, 6)
-    })
+  it('shows the air and the electricity of each fan of a declaration', { timeout: 60000 }, async () => {
+    const house = exampleHouse('electric'),
+      { basis, wetRoomInventory, inlets, extract, fans, productReference } = house.ventilation,
+      system = (id, serves, flow, power) => ({
+        ...{ id, kind: 'FIXED_SINGLE_FLOW', serves, productReference },
+        extract: { ...extract, baseFlowM3PerHour: flow, peakFlowM3PerHour: flow },
+        fans: { ...fans, baseW: power, peakW: power }
+      })
+    house.ventilation = {
+      ...{ kind: 'SEVERAL_SINGLE_FLOW', basis, wetRoomInventory, inlets },
+      systems: [
+        system('ducted', ['KITCHEN', 'SEPARATE_WC'], 75, 15),
+        system('bathroom', ['BATHROOM_WITHOUT_WC'], 15, 3)
+      ]
+    }
+    const study = compile(house, teachingClimate(siteOf(house))),
+      { hours, ...report } = await simulate(study, { hours: 'all' }),
+      listed = fansOf({ house, report })
+    expect(air({ house, report }).props.title).toBe('L’air de chaque ventilateur')
+    expect(listed.map(({ name }) => name)).toEqual(['Cuisine, WC', 'Salle de bains'])
+    // A full declaration does not say the rooms.
+    expect(fansOf({ house: declaration(study), report }).map(({ name }) => name)).toEqual([
+      'Ventilateur 1',
+      'Ventilateur 2'
+    ])
+    expect(listed[0].electricityKWh).toBeCloseTo(5 * listed[1].electricityKWh, 6)
+    // The hours of the year count the same electricity.
+    const drawn = hours.energy.reduce((sum, { electricityWh }) => sum + electricityWh.ventilationAuxiliary, 0) / 1000
+    expect(listed.reduce((sum, { electricityKWh }) => sum + electricityKWh, 0)).toBeCloseTo(drawn, 6)
   })
   it('tells a house that only blows air in from one that takes it out', { timeout: 60000 }, async () => {
     const house = exampleHouse('electric'),

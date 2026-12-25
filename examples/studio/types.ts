@@ -49,8 +49,7 @@ export type Heat =
 /** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
 export type Water =
   'same' | 'heat-pump' | 'heat-pump-garage' | 'tank' | 'tank-garage' | 'gas' | 'solar' | 'heat-pump-only'
-/** `fixed-apart` is a fixed rate with a fan of its own in one bathroom. */
-export type Vent = 'hygro' | 'fixed' | 'fixed-apart' | 'recovery'
+export type Vent = 'hygro' | 'fixed' | 'recovery'
 /** Where ceiling fans hang. */
 export type Fans = 'none' | 'living' | 'bedrooms' | 'both'
 export interface Equipment {

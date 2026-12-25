@@ -1,7 +1,6 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
 import { withFans } from './fans.ts'
-import { withWallFan } from './own-fan.ts'
 import type { Colour } from './colours.ts'
 import { shadesOf, type Shades } from './shades.ts'
 import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped, measureShape } from '../../dist/index.js'
@@ -165,7 +164,7 @@ function painted(wall: unknown, top: unknown, { wallColour, roofColour, example 
   if (roofColour !== 'usual' && example !== 'attic') change(top, 'colorClass', roofColour, 'the colour of the roof')
 }
 /** Build the declaration for the current controls. Throws on invalid custom JSON. */
-export const declare = (inputs: Inputs): Declared => withFans(withWallFan(built(inputs), inputs), inputs)
+export const declare = (inputs: Inputs): Declared => withFans(built(inputs), inputs)
 function built(inputs: Inputs): Declared {
   const type = inputs.example
   if (type === 'custom') return ownDeclaration(inputs.json)

@@ -6,8 +6,7 @@ import { describedBy } from './own.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { garaged, garagePipeM, inGarage, machineOf } from './garage-water.ts'
 import { grounds, isGround, probe } from './ground.ts'
-import { canHaveWallFan } from './own-fan.ts'
-import { reach, wetRooms } from './rooms.ts'
+import { reach } from './rooms.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -121,10 +120,6 @@ const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
     L('simple flux à débit fixe', 'extraction at a fixed rate'),
     L(`${flow} m³/h en permanence`, `${flow} m³/h at all times`)
   ],
-  'fixed-apart': [
-    L('débit fixe, deux ventilateurs', 'fixed rate, two fans'),
-    L(`${flow} m³/h, dont une salle de bains à part`, `${flow} m³/h, one bathroom apart`)
-  ],
   recovery: [
     L('double flux', 'heat recovery'),
     L(`échangeur à 75 %, ${flow} m³/h, deux ventilateurs`, `75% exchanger, ${flow} m³/h, two fans`)
@@ -134,11 +129,6 @@ const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
 const roomsOf = (inputs: Inputs) => {
   const { answers, floors } = describedBy(inputs)
   return { ...answers, floors }
-}
-/** How many bathrooms a described house has. */
-const bathroomsOf = (inputs: Inputs) => {
-  const [withWc, withoutWc] = wetRooms[roomsOf(inputs).wet]
-  return withWc + withoutWc
 }
 const flowOf = (inputs: Inputs) => (inputs.example === 'mine' ? airFlow(roomsOf(inputs)) : 90)
 /** What two storeys change in the heating. It is said before the choice is made. */
@@ -269,7 +259,7 @@ export const hasGarage = (inputs: Inputs) => inputs.example === 'mine' && Boolea
 export const isEquipment = (value: Equipment) =>
   Object.hasOwn(together, value.heat) &&
   Object.values(together).flat().includes(machineOf(value.water)) &&
-  (['hygro', 'fixed', 'fixed-apart', 'recovery'] as unknown[]).includes(value.vent) &&
+  (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
   typeof value.cooling === 'boolean' &&
   fanPlaces.includes(value.fans) &&
   typeof value.solar === 'boolean'
@@ -346,20 +336,6 @@ function fanRefusal({ fans, heat, water, cooling }: Inputs) {
     )
   return undefined
 }
-/** Why the ventilation cannot be taken in this house, or nothing. */
-function ventRefusal(inputs: Inputs) {
-  if (inputs.vent === 'fixed-apart' && !canHaveWallFan(inputs))
-    return L(
-      'Un ventilateur à part ne se choisit que dans une maison décrite.',
-      'A separate fan can only be chosen in a described house.'
-    )
-  if (inputs.vent === 'hygro' && inputs.example === 'mine' && !hasHygro(roomsOf(inputs)))
-    return L(
-      'L’évaluation du système hygroréglable de cette page ne couvre pas ce nombre de pièces avec ces salles de bains et ces WC.',
-      'The assessment of the humidity-controlled system of this page does not cover this number of rooms with these bathrooms and WCs.'
-    )
-  return undefined
-}
 /** Why the calculation refuses this equipment in this house, or nothing. */
 export function refusal(inputs: Inputs): string | undefined {
   const { heat, water, vent, cooling } = inputs,
@@ -374,8 +350,11 @@ export function refusal(inputs: Inputs): string | undefined {
       `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode. Avec des radiateurs électriques dans les autres pièces, la maison se calcule.`,
       `A single split heats no more than ${reach} m² in the method. With electric heaters in the other rooms the house can be calculated.`
     )
-  const unvented = ventRefusal(inputs)
-  if (unvented) return unvented
+  if (vent === 'hygro' && inputs.example === 'mine' && !hasHygro(roomsOf(inputs)))
+    return L(
+      'L’évaluation du système hygroréglable de cette page ne couvre pas ce nombre de pièces avec ces salles de bains et ces WC.',
+      'The assessment of the humidity-controlled system of this page does not cover this number of rooms with these bathrooms and WCs.'
+    )
   if (stove && cooling)
     return L(
       'Un poêle et une climatisation ne se calculent pas ensemble.',
@@ -390,7 +369,7 @@ export function refusal(inputs: Inputs): string | undefined {
   if (still) return still
   const unpaired = pairRefusal(inputs)
   if (unpaired) return unpaired
-  if (slab && water !== 'same' && (!isFixed(vent) || cooling))
+  if (slab && water !== 'same' && (vent !== 'fixed' || cooling))
     return L(
       'Avec un plancher chauffant, seulement en ventilation à débit fixe et sans climatisation.',
       'With a heated floor, only with fixed-rate ventilation and no air conditioning.'
@@ -438,19 +417,6 @@ export interface Forms {
 }
 /** `inputs` is the house before the change, `seen` the one on screen. */
 export function formsOf(key: string, inputs: Inputs, seen: Inputs): Forms | undefined {
-  if (key === 'vent' && isFixed(seen.vent) && canHaveWallFan(seen)) {
-    const several = bathroomsOf(seen) > 1
-    return {
-      question: several
-        ? L('Une salle de bains a son propre ventilateur', 'One bathroom has its own fan')
-        : L('La salle de bains a son propre ventilateur', 'The bathroom has its own fan'),
-      answers: (['fixed', 'fixed-apart'] as const).map(vent => ({
-        ...simpleOffer('vent', vent, inputs),
-        name: vent === 'fixed' ? L('non', 'no') : L('oui', 'yes'),
-        on: vent === seen.vent
-      }))
-    }
-  }
   if (key !== 'heat' || !isGround(seen.heat)) return undefined
   const names = {
     ground: L('les radiateurs', 'the radiators'),
@@ -462,29 +428,20 @@ export function formsOf(key: string, inputs: Inputs, seen: Inputs): Forms | unde
     answers: grounds.map(heat => ({ ...heatOffer(heat, inputs), name: names[heat], on: heat === seen.heat }))
   }
 }
-const isFixed = (vent: Vent) => vent === 'fixed' || vent === 'fixed-apart'
-/** One choice in the list, like the heat pump on the ground. */
-const ventsFor = (now: Vent, seen: Vent) =>
-  (['hygro', 'fixed', 'recovery'] as const).flatMap((vent): Vent[] => {
-    const used = vent === 'fixed' ? [now, seen].filter(isFixed) : []
-    return used.length ? [...new Set(used)] : [vent]
-  })
-/** A value that nothing follows. */
-function simpleOffer(key: EquipmentKey, value: unknown, inputs: Inputs): Offer {
-  const patch = { [key]: value } as Patch
-  return { patch, blocked: value === inputs[key] ? undefined : refusal({ ...inputs, ...patch }) }
-}
 /** Every value of a setting of the equipment, for this house. `seen` is the house on trial. */
 export function offers(key: EquipmentKey, inputs: Inputs, seen: Inputs = inputs): Offer[] {
   if (key === 'heat') return heatsFor(inputs.heat, seen.heat).map(heat => heatOffer(heat, inputs))
   const values = {
     water: offeredWaters.filter(water => !inGarage(water) || hasGarage(inputs)),
-    vent: ventsFor(inputs.vent, seen.vent),
+    vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
     fans: fanPlaces,
     solar: [false, true]
   }
-  return values[key].map(value => simpleOffer(key, value, inputs))
+  return values[key].map(value => {
+    const patch = { [key]: value } as Patch
+    return { patch, blocked: value === inputs[key] ? undefined : refusal({ ...inputs, ...patch }) }
+  })
 }
 
 /** The same house, with other equipment where the calculation refuses the present one beside the rest. */
