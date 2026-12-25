@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleGroundCooling, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -153,8 +153,20 @@ const threePergolas = target => {
 }
 /** Slats before the bedroom window that looks over the garage. */
 const slats = target => { Object.assign(opening(target, 'bedroom-3'), { typeId: 'under-overhang', fixedSlats: { kind: 'TYPICAL' } }) }
+/** A ground-source heat pump whose water also cools the heated floor. No ceiling fan may stand beside a heated floor. */
+const groundCooling = target => {
+  const { installation, initial, scenario: { actualEquipment: { heating, domesticHotWater } } } = exampleGroundCooling()
+  withoutFans(target)
+  target.installation = { ...installation, floorEmitter: { ...installation.floorEmitter, storeyPlacement: 'GROUND_SLAB_ONLY' } }
+  Object.assign(target.scenario.actualEquipment, { heating, domesticHotWater })
+  Object.assign(target.initial, initial)
+  // The pipes are in the slab.
+  delete target.envelope.slab.physicalElection
+}
 
 const variants = [
+  { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
+  { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
   { name: 'automatic shutters on every window', edits: [automaticShutters] },
   { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
   { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },

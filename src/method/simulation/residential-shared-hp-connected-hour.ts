@@ -4,7 +4,7 @@ import { calculateResidentialUnderfloorHeatingDemandHour,
   type ResidentialUnderfloorHeatingDemandInput } from './residential-underfloor-heating-hour.js';
 import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem,
-  type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
+  recoveredFromColdPipes, type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
 import { advanceElectricEmitter, electricEmitterStart, type ElectricEmitterPredecessor } from './electric-emitter-hour.js';
@@ -30,6 +30,8 @@ export interface ResidentialSharedHpConnectedHourInput extends
   Omit<ResidentialSharedHpStorageHourInput, 'previous' | 'heatingDemand' | 'heatingAuthorized'> {
   readonly previous: ResidentialSharedHpConnectedCheckpoint;
   readonly heatingDemand: HeatingCurrent;
+  /** The set temperature of the scenario for cooling. Needed by a house whose floor is cooled with the ground. */
+  readonly coolingSetpoint?: Kelvin;
 }
 
 /** Combine signed tank and secondary recovery separately from nonnegative hydraulic recovery. */
@@ -39,8 +41,9 @@ function storageRecovery(checkpoint: ResidentialSharedHpStorageCheckpoint): { co
   if (![tank?.convective, tank?.radiative, secondary?.convective, secondary?.radiative].every(Number.isFinite)) {
     throw new Error('Connected shared HP hour requires finite prior tank and secondary recovery.');
   }
-  const convective = tank.convective + secondary.convective;
-  const radiative = tank.radiative + secondary.radiative;
+  const cold = recoveredFromColdPipes(checkpoint);
+  const convective = tank.convective + secondary.convective + cold.convective;
+  const radiative = tank.radiative + secondary.radiative + cold.radiative;
   if (!Number.isFinite(convective) || !Number.isFinite(radiative)) {
     throw new Error('Connected shared HP hour combined prior storage recovery must remain finite.');
   }
@@ -108,6 +111,12 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
       heating: Object.freeze({ ...heating }),
       ...(emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? { electric: electricEmitterStart(emitter) } : {}) });
   };
+  const coolingOffer = ({ endHour, previous, coolingSetpoint, ambientDispatch, heatingDemand }: ResidentialSharedHpConnectedHourInput) => {
+    if (!assembly.coolsWithGround) return undefined;
+    if (coolingSetpoint === undefined) throw new Error('Cooling with the ground needs the set temperature of the scenario.');
+    const heatingSeason = heatingDemand.thermal.effectiveHeatingAuthorized || (ambientDispatch.kind === 'TH_C' && ambientDispatch.generationHeatingSeason);
+    return assembly.offerCooling({ endHour, previous: previous.storage.ground, heatingSeason, setpoint: coolingSetpoint, hydraulic: heatingDemand.hydraulic });
+  };
   const evaluate = (input: ResidentialSharedHpConnectedHourInput) => {
     const previous = input?.previous;
     const heating = input?.heatingDemand;
@@ -129,9 +138,10 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     if (!before || ![before.φi, before.φs, before.φmq, before.φsl, before.φsh].every(Number.isFinite)) {
       throw new Error('Connected shared HP hour requires assessed base forcing before delayed storage recovery.');
     }
+    const groundCooling = coolingOffer(input);
     const demand = calculateResidentialUnderfloorHeatingDemandHour({ ...heating,
       previous: previous.heating,
-      thermal: { ...thermal, previous: previous.heating.thermal,
+      thermal: { ...thermal, previous: previous.heating.thermal, ...(groundCooling === undefined ? {} : { groundCooling }),
         baseFluxes: { ...before,
           φi: watts(before.φi + priorStorageRecovery.convective),
           φs: watts(before.φs + routed.surface), φmq: watts(before.φmq + routed.mass) } } });

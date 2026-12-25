@@ -3,6 +3,7 @@
  * of the house with a heat pump on outdoor air. Only the machine and its source differ, so this file checks those two and
  * hands the house to the same assembly.
  */
+import { validateGroundCooling, type GroundCoolingDeclaration } from '../core/generation/ground-cooling.js';
 import { validateGroundSource, GroundSourceInputError, type GroundSourceDeclaration } from '../core/generation/ground-source.js';
 import { GROUND_TABLES, GroundPerformanceInputError, prepareGroundTables, type GroundHeatPumpPerformance, type GroundTable } from '../core/generation/ground-heat-pump-tables.js';
 import type { GroundHeatingMode, GroundHotWaterMode, SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
@@ -17,6 +18,8 @@ export interface CompactGroundHeatPump {
   readonly ecs: GroundHotWaterMode;
   /** The pipes in the ground. Separate from the machine, which only sees the temperature that comes out of them. */
   readonly groundSource: GroundSourceDeclaration;
+  /** The water of the ground also cools the heated floor in summer, without the compressor. */
+  readonly groundCooling?: GroundCoolingDeclaration;
   readonly source: string;
   readonly basis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
 }
@@ -77,7 +80,7 @@ function check(need: NeedWithExpertReason, path: string, run: () => void): void 
 export function validateGroundPump(value: unknown, need: NeedWithExpertReason): boolean {
   if (!isGroundPump(value)) return false;
   const path = 'installation.hp', closed = productRecord(need);
-  const hp = closed(value, path, ['heating', 'ecs', 'groundSource', 'source', 'basis']);
+  const hp = closed(value, path, ['heating', 'ecs', 'groundSource', 'source', 'basis'], ['groundCooling']);
   if (hp === undefined) return true;
   need(named(hp.source), `${path}.source`, 'Attribute the declared heat pump.');
   need(hp.basis === 'ACTUAL_DECLARATION' || hp.basis === 'REFERENCE_EQUIPMENT', `${path}.basis`, 'Declare actual or reference equipment.');
@@ -103,11 +106,24 @@ export function validateGroundPump(value: unknown, need: NeedWithExpertReason): 
   return true;
 }
 
+/** Cooling with the ground needs a floor, and a house without air conditioning. */
+export function validateGroundCoolingOfHouse({ installation }: CompactSharedHeatPumpInput | CompactSharedRadiatorInput, need: NeedWithExpertReason): void {
+  const hp: unknown = installation?.hp;
+  if (!isGroundPump(hp) || hp.groundCooling === undefined) return;
+  const path = 'installation.hp.groundCooling', circuit: unknown = installation.hydraulic, feeder = isRecord(circuit) ? circuit.feeder : undefined;
+  need('floorEmitter' in installation, path, 'Only a heated floor can be cooled with the ground. Radiators are not calculated with cold water.');
+  need(installation.cooling === undefined, path, 'The method cools with the ground alone in a house without air conditioning (Annexe III §8.31). Leave out one of the two.');
+  const pipes = isRecord(feeder) && typeof feeder.heatedLengthM === 'number' && typeof feeder.heatedLinearUWattsPerMK === 'number'
+    ? { lengthM: feeder.heatedLengthM, linearUWattsPerMK: feeder.heatedLinearUWattsPerMK } : undefined;
+  check(need, path, () => validateGroundCooling(hp.groundCooling!, isRecord(hp.groundSource) ? hp.groundSource.kind : undefined, pipes));
+}
+
 /** Give the machine its names in the study. */
 export function sharedPumpDeclaration(hp: HpTechnical | CompactGroundHeatPump,
   owner: Pick<SharedAirWaterHeatPumpDeclaration, 'groupId' | 'generationId' | 'generatorId'>): SharedHeatPumpDeclaration {
   return isGroundPump(hp)
-    ? { kind: 'SHARED_GROUND_WATER', ...owner, heating: { ...hp.heating, ...owner, service: 'HEATING' }, ecs: hp.ecs, groundSource: hp.groundSource }
+    ? { kind: 'SHARED_GROUND_WATER', ...owner, heating: { ...hp.heating, ...owner, service: 'HEATING' }, ecs: hp.ecs, groundSource: hp.groundSource,
+      ...(hp.groundCooling === undefined ? {} : { groundCooling: hp.groundCooling }) }
     : { kind: 'SHARED_AIR_OUTDOOR_WATER', ...owner, heating: { ...hp.heating, ...owner, service: 'HEATING' }, ecs: hp.ecs };
 }
 
@@ -117,6 +133,9 @@ export function groundPumpAssumptions(hp: HpTechnical | CompactGroundHeatPump, s
   const path = `${systemPath}.heatPump`;
   return [
     [`${path}.groundSource`, hp.groundSource.source, 'Temperatures, resistance and length of the pipes in the ground, as declared. The method has no default for them.'],
+    ...(hp.groundCooling === undefined ? [] : [
+      [`${path}.groundCooling`, hp.groundCooling.source, 'Size of the cooled floor and of the exchanger, flows, water temperatures and pump, as declared. The method has no default for them.'] as const,
+      [`${path}.groundCooling`, 'docs/ground-heat-pump.md', 'The pipes to the floor are those of the heating circuit in heated rooms (AMB-138). Condensation on the floor is not calculated (AMB-140).'] as const]),
     [path, 'docs/ground-heat-pump.md', 'A buffer tank for heating is not calculated (AMB-137). If the house has one, its heat losses are missing.']
   ];
 }

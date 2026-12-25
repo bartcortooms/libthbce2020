@@ -12,6 +12,8 @@ import { requireDhTemperature } from './dh-inertia.js';
 import { resolveDhSingleHeatingEmitter, type DhSingleHeatingEmitterInput } from './dh-heating-emission.js';
 import { resolveThCCoolingEmitter, type ThCSingleAirCoolingEmitterInput } from './thc-cooling-emission.js';
 import type { DhDailyThermalState, DhGroupTemperatures } from './dh-group-thermal-step.js';
+import { COOLED_FLOOR_CONVECTIVE_SHARE, type GroundCoolingHour, type GroundCoolingOffer } from '../generation/ground-cooling.js';
+import { coolRoomsWithGround } from './ground-cooling-demand.js';
 
 export interface ThCDailyInertia extends GroupDailyInertiaDeclaration { readonly area: Area }
 export interface ThCHeatingStepInput {
@@ -34,6 +36,8 @@ export interface ThCHeatingStepInput {
    * REQ-089. Required for a cooled group (i_clim = 1). Omit for heating alone.
    */
   readonly cooling?: ThCCoolingStepInput;
+  /** The floor cooled with the ground, in a group without air conditioning (§8.31). */
+  readonly groundCooling?: GroundCoolingOffer;
 }
 /** REQ-089: the cooled group's equivalent cooling emitter and its Eq801 operands for this hour. */
 export interface ThCCoolingStepInput {
@@ -59,8 +63,8 @@ export function resolveThCDailyInertia(input: ThCDailyInertia) {
 }
 
 /** Actual cooled and uncooled return shapes; keep the cooled member through union inference. */
-export type ThCHeatingStepResult = ReturnType<typeof calculateCooledGroupStep>
-  | (Omit<ReturnType<typeof calculateCooledGroupStep>, 'cooling'> & { readonly cooling?: never });
+export type ThCHeatingStepResult = (ReturnType<typeof calculateCooledGroupStep> & { readonly groundCooling?: never })
+  | (Omit<ReturnType<typeof calculateCooledGroupStep>, 'cooling'> & { readonly cooling?: never; readonly groundCooling?: GroundCoolingHour });
 
 /**
  * @source ✅ Annexe III §8.1.3.5 « les émetteurs équivalents sont aptes à fournir une puissance infinie »;
@@ -74,6 +78,7 @@ export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingS
     throw new Error('Th-C emission requires matching group, contiguous predecessor and explicit effective authorization.');
   }
   if (input.emitter.kind === 'ORDINARY_JOULE_AND_WALL_RADIANT_TOWEL' && (input.cooling !== undefined || input.emitter.groupId !== input.groupId || input.emitter.groupAreaM2 !== input.inertia.area)) throw new Error('Paired Joule requires its actual uncooled thermal group/area.');
+  if (input.cooling !== undefined && input.groundCooling !== undefined) throw new Error('Direct cooling with the ground belongs to a group without air conditioning (Annexe III §8.31).');
   if (input.cooling !== undefined) return calculateCooledGroupStep(input, input.cooling);
   const inertia = resolveThCDailyInertia(input.inertia);
   const emitter = resolveDhSingleHeatingEmitter(input.emitter);
@@ -89,9 +94,9 @@ export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingS
   const externalTemp = kelvinToCelsius(requireDhTemperature(input.externalTemperature, 'Th-C exterior'));
   const coefficients: HeatTransferCoefficients = { ...input.externalConductances, Hgis: inertia.Hgis, Hgmqs: inertia.Hgmqs };
   const network = new RCNetwork3Node(input.inertia.area, inertia.capacityPerArea);
-  const behaviorLine = computeDynamicBehaviorLine({ rcNetwork: network, currentState,
-    baseFluxes: input.baseFluxes, coefficients, externalTemp, area: input.inertia.area, deltaTimeS: 3600,
-    Pem: emitter.convectiveFraction, Psd: emitter.sensorAirFraction });
+  const lineOf = (Pem: number, Psd: number) => computeDynamicBehaviorLine({ rcNetwork: network, currentState,
+    baseFluxes: input.baseFluxes, coefficients, externalTemp, area: input.inertia.area, deltaTimeS: 3600, Pem, Psd });
+  const behaviorLine = lineOf(emitter.convectiveFraction, emitter.sensorAirFraction);
   const selected = Math.max(requireDhTemperature(input.heatingSetpoint, 'Th-C heating target'),
     requireDhTemperature(input.restartHeatingSetpoint, 'Th-C relaunch target'));
   const correctedHeatingSetpoint = requireDhTemperature(kelvin(selected + emitter.spatialVariation +
@@ -100,10 +105,16 @@ export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingS
     ? Math.max(0, behaviorLine.a0 + behaviorLine.a1 * kelvinToCelsius(correctedHeatingSetpoint)) : 0;
   if (!Number.isFinite(ungatedPower)) throw new Error('Th-C ideal demand is not finite.');
   const heatingPower = watts(input.effectiveHeatingAuthorized ? ungatedPower : 0);
-  const radiative = heatingPower * (1 - emitter.convectiveFraction);
+  const ground = coolRoomsWithGround(input.groundCooling, heatingPower > 0, { line: lineOf, free: () => {
+    const { θi, θs } = network.stepDetailedTyped(currentState, input.baseFluxes, coefficients, externalTemp, seconds(3600)).meanTemperatures;
+    return { airC: θi, radiantC: celsius(network.calculateMeanRadiantTemperature(θs, θi)) };
+  } });
+  const cooled = ground !== undefined && ground.power < 0;
+  const power = cooled ? ground.power : heatingPower, convective = cooled ? COOLED_FLOOR_CONVECTIVE_SHARE : emitter.convectiveFraction;
+  const radiative = power * (1 - convective);
   // REQ-025/AMB-040: Eq372 retains its bay-loss share, identical to the trial.
   const fluxes: HeatFluxes = { ...input.baseFluxes,
-    φi: watts(input.baseFluxes.φi + heatingPower * emitter.convectiveFraction),
+    φi: watts(input.baseFluxes.φi + power * convective),
     φs: watts(input.baseFluxes.φs + behaviorLine.frs * radiative),
     φmq: watts(input.baseFluxes.φmq + behaviorLine.frm * radiative) };
   const step = network.stepDetailedTyped(currentState, fluxes, coefficients, externalTemp, seconds(3600));
@@ -121,7 +132,7 @@ export function calculateThCHeatingStep(input: ThCHeatingStepInput): ThCHeatingS
     floorBackLoss: wattHours(heatingPower * emitter.backLossFraction / (1 - emitter.backLossFraction)),
     emitterEnergyRequest: wattHours(heatingPower / (1 - emitter.backLossFraction)),
     ungatedEmitterEnergyRequest: wattHours(ungatedPower / (1 - emitter.backLossFraction)),
-    finalState, meanTemperatures, behaviorLine, operativeDrift,
+    finalState, meanTemperatures, behaviorLine, operativeDrift, ...(ground === undefined ? {} : { groundCooling: ground.hour }),
     operativeTemperature: kelvin(finalState.operative - operativeDrift),
     meanOperativeTemperature: kelvin(meanTemperatures.operative - operativeDrift) };
 }

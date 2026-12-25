@@ -19,6 +19,7 @@ import type { InternalGainDistribution } from '../../core/internal-gains/types.j
 import type { RoutedInternalGains } from '../../core/internal-gains/internal-gain-routing.js';
 import type { AttributedEnvelopeTransmissionComponent } from '../../core/thermal-model/envelope-transmission-adapter.js';
 import type { DhSingleEmitterHeatingStepResult } from '../../core/thermal-model/dh-heating-emission.js';
+import { COOLED_FLOOR_CONVECTIVE_SHARE } from '../../core/generation/ground-cooling.js';
 import type { HeatTransferCoefficients } from '../../core/types.js';
 import { orientationKey } from '../../core/solar/orientation-conventions.js';
 import { VENTILATION_CONSTANTS } from '../../core/ventilation/types.js';
@@ -37,6 +38,8 @@ export type ComfortLedgerComponent =
   | 'window-cold-sky' | 'opaque-cold-sky' | 'bridge-cold-sky'
   // equipment
   | 'heating-system' | 'hot-water-recovery' | 'generator-recovery' | 'heating-network-recovery' | 'ceiling-fan'
+  // a floor cooled with the ground, and the cold pipes that lead to it
+  | 'ground-cooling' | 'ground-cooling-pipes'
   // shares of radiant gains taken by the glazing before they reach a node
   | 'internal-gain-radiative-bay-loss' | 'recovery-radiative-bay-loss' | 'system-radiative-bay-loss'
   // air, by the path through which it enters
@@ -75,6 +78,8 @@ export interface ComfortHeatSources {
     readonly air: { readonly temperature: number; readonly humidityRatio: number };
   }[];
   readonly hotWater: Heat;
+  /** Heat that cold pipes to a floor cooled with the ground took out in the preceding hour, 0 or negative. */
+  readonly coldPipes: Heat;
   readonly generator: Heat | undefined;
   readonly heatingNetwork: Heat | undefined;
   readonly fanW: number | undefined;
@@ -147,12 +152,16 @@ export function comfortLedgerHour(input: ComfortLedgerHour): ComfortLedgerEntry[
   recovery('hot-water-recovery', sources.hotWater, 'Annexe III §11.1 Eqs. 2358 and 2365–2366, §9.7 Eq. 1733, from the preceding hour');
   recovery('generator-recovery', sources.generator, 'Annexe III §11.1.3.2 Eqs. 2363 and 2365–2366, from the preceding hour');
   recovery('heating-network-recovery', sources.heatingNetwork, 'Annexe III §11.1.3.1 Eq. 2359 and Eqs. 2365–2366, from the preceding hour');
+  const cold = sources.coldPipes, removedW = heating.groundCooling?.removedWh ?? 0;
+  recoveredRadiantW += cold.radiative;
+  line('loss', 'ground-cooling-pipes', -(cold.convective + cold.radiative), 'Annexe III §8.31.3.5.1 Eq. 1632 and §11.1 Eqs. 2365–2366, from the preceding hour');
+  line('loss', 'ground-cooling', removedW, 'Annexe III §8.31.3.3.3 Eq. 1612');
   line('loss', 'recovery-radiative-bay-loss', recoveredRadiantW * recoveryRouting.bayLossRadiativePower,
     'Annexe III §5.21.3.11 Eq. 361 (AMB-040), all recovered radiant heat');
   line('gain', 'ceiling-fan', sources.fanW ?? 0, 'Annexe III §11.1 Eqs. 2356 and 2365–2366, from the preceding hour');
   line('gain', 'heating-system', heatingPower, 'Annexe III §8.1.3.4–5 Eqs. 807–809');
   line('loss', 'system-radiative-bay-loss',
-    heatingPower * (1 - heating.emitter.convectiveFraction) * thermal.behaviorLine.bayLossShare, 'Annexe III Eq. 372 (AMB-040)');
+    (heatingPower * (1 - heating.emitter.convectiveFraction) - removedW * (1 - COOLED_FLOOR_CONVECTIVE_SHARE)) * thermal.behaviorLine.bayLossShare, 'Annexe III Eq. 372 (AMB-040)');
 
   for (const [path, citation] of airPaths) {
     let lossW = 0;
