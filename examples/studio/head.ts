@@ -21,7 +21,7 @@ import { hasFigures, printed } from './study-figures.ts'
 import { houseSwitch } from './houses.ts'
 import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
-import { assumedWords, openMargins, openMine } from './own-form.ts'
+import { assumedWords, isEstimate, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { canAnswer, openNext } from './next-question.ts'
 import { hoursOpen } from './own-water.ts'
@@ -150,11 +150,9 @@ const currentEnds = (item: Figures) => endsFor(subject(), house().files, undefin
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
-/** Whether the figures are an estimate: those of a described house, but for the example whose values are all given. */
-const isEstimate = (inputs = subject()) => inputs.example === 'mine' && onScreen().origin !== 'good'
 /** What can be said of each ceiling of a described house, whose figures are an estimate. Nothing for any other house. */
 const estimated = (item: Figures) =>
-  isEstimate()
+  isEstimate(subject())
     ? standsOf(item, key => yearsOf({ inputs: subject(), files: house().files }, key === 'cepNr' ? 'cep' : key))
     : undefined
 /** The headline of an estimate concludes only what no gap seen so far would turn around. */

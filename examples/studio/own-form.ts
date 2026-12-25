@@ -15,7 +15,7 @@ import { field } from './field.ts'
 import { drawn, h, show } from './live.ts'
 import { fold } from './controls.ts'
 import { L, language, n, upper } from './i18n.ts'
-import { adopt, describe, draw, fromHere, go, state } from './store.ts'
+import { adopt, describe, draw, fromHere, go, onScreen, state } from './store.ts'
 import { palette } from './color.ts'
 import { standHouse } from './standing.ts'
 import { departments } from './departments.ts'
@@ -788,6 +788,9 @@ export function assumed(inputs: Inputs) {
     decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
+/** Whether the figures of this house are an estimate: it is described, and not the example whose values are all given. */
+export const isEstimate = (inputs: Inputs | undefined) =>
+  inputs?.example === 'mine' && (onScreen().origin !== 'good' || assumed(inputs) > 0)
 export const assumedWords = (inputs: Inputs) => {
   const count = assumed(inputs)
   return count
@@ -940,7 +943,7 @@ export function renderForm(root: HTMLElement) {
             L(' : à gauche, dans les réglages. ', ': on the left, in the settings. '),
             openSettings(inputs)
           ),
-      honest(Boolean(described.plan), hoursOpen(inputs))
+      isEstimate(inputs) ? honest(Boolean(described.plan), hoursOpen(inputs)) : null
     )
   )
   if (!form.isConnected) root.replaceChildren(form)

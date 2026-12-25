@@ -14,7 +14,7 @@ import { backToList, panel } from './panel.ts'
 import { answerLine, attend, trialPanel, whyHere } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
-import { ownSummary } from './own-form.ts'
+import { isEstimate, ownSummary } from './own-form.ts'
 import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -147,7 +147,7 @@ function ask(setting: Offered | '') {
       undefined,
       undefined,
       first,
-      state.inputs.example === 'mine'
+      isEstimate(state.inputs)
         ? [state.fig, ...mains.filter(key => key !== state.fig)].flatMap(fig => rangeProbes(state, fig))
         : []
     )

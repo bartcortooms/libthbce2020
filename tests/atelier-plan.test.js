@@ -1,5 +1,6 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
 import { refusal } from '../examples/studio/equipment.ts'
+import { assumed } from '../examples/studio/own-form.ts'
 import { features, goodInputs } from '../examples/studio/good-house.ts'
 import { describe, expect, it } from 'vitest'
 import { compile, compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
@@ -866,6 +867,7 @@ describe('The good example house', () => {
     const inputs = goodInputs(),
       { answers, own } = describedBy(inputs)
     expect(own.decided).toHaveLength(14)
+    expect(assumed(inputs)).toBe(0)
     expect(answers).toMatchObject({ area: 105, storeys: 'two', rooms: 5 })
     expect(refusal(inputs)).toBeUndefined()
     expect(features().every(({ has }) => has(inputs))).toBe(true)

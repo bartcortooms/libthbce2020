@@ -10,7 +10,7 @@ import type { Inputs } from './types.ts'
 /** Over the two large windows: how far it stands out, and how far above them, in cm. */
 const overhang = 'o120-20'
 const plan =
-  'e980k.n680k.w980k.s680k_c2-150-600-300.h250.f.n' +
+  'e980k.n680k.w980k.s680k_w35_c2-150-600-300.h250.f.n' +
   `_gb0-120-300-215-0${overhang}.b0-560-240-215-0${overhang}.w1-250-120-125-90.d2-50-90-215-0.w3-250-120-125-90` +
   '_tw0-100-120-125-90.w0-430-120-125-90.w0-760-120-125-90.w1-300-100-125-90.w2-600-60-75-140.w3-300-100-125-90'
 const own: Own = {
