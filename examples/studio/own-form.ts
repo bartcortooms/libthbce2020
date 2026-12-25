@@ -113,13 +113,32 @@ function refuse(key: Answer, words: string) {
   fault = { key, words }
   draw()
 }
-/** Gives an answer, or says at its field why it cannot be. */
+/** What `more` adds to a refusal. The reason itself is said even when this fails. */
+function added(more: () => string) {
+  try {
+    return more()
+  } catch (error) {
+    console.error(error)
+    return ''
+  }
+}
+/** Gives an answer, or says at its field why it cannot be, also when the reason is an error that nobody foresaw. */
 function orSay(key: Answer, change: (own: Own) => Own, more: () => string = () => '') {
+  const before = state.inputs
   try {
     give(change)
   } catch (error) {
-    if (!(error instanceof Refused)) throw error
-    refuse(key, error.message + more())
+    if (error instanceof Refused) return refuse(key, error.message + added(more))
+    // Once the answer is taken, what fails is something else than the answer.
+    if (state.inputs !== before) throw error
+    console.error(error)
+    refuse(
+      key,
+      L(
+        'La page n’a pas su prendre cette réponse : l’erreur est de notre côté. La précédente reste.',
+        'The page could not take this answer: the error is on our side. The one before stays.'
+      )
+    )
   }
 }
 const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))

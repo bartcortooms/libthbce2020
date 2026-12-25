@@ -793,6 +793,34 @@ describe('The visitor’s own house', () => {
     await fromMenu(page, 'entry')
     await calculated(page)
   }
+  it(
+    'says that an answer failed for a reason nobody foresaw, and keeps the one before',
+    { timeout: 60000 },
+    async () => {
+      const { page, close } = await visit(widths[2])
+      await describeIt(page)
+      const width = page.locator('#own-width'),
+        before = await width.inputValue()
+      // Once only, so that the page can draw again.
+      await page.evaluate(() => {
+        const { hypot } = Math
+        Math.hypot = () => {
+          Math.hypot = hypot
+          throw new TypeError('on purpose')
+        }
+      })
+      await width.fill('11')
+      await width.press('Enter')
+      expect(await page.locator('.own .bad').innerText()).toMatch(/l’erreur est de notre côté/)
+      expect(await page.locator('#own-width').inputValue()).toBe(before)
+      await page.locator('#own-width').fill('11')
+      await page.locator('#own-width').press('Enter')
+      await calculated(page)
+      expect(await page.locator('.own .bad').count()).toBe(0)
+      expect(await page.locator('#own-width').inputValue()).toBe('11')
+      await close()
+    }
+  )
   for (const size of widths)
     for (const language of ['fr', 'en'])
       it(`${size[0]} px, ${language}: is drawn and judged from its answers`, { timeout: 120000 }, async () => {
