@@ -5,6 +5,7 @@ import { show } from './live.ts'
 import { L } from './i18n.ts'
 import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, thickOf } from './plan-house.ts'
 import { cornersOf } from './plan-garage.ts'
+import { sunspaceCorners } from './plan-sunspace.ts'
 import { beside, dial, frame, heart, openingsHere, placeDepth, spotOf } from './plan-sheet.ts'
 import { attemptOwn, desk, goTo, seen, tried, triedValue } from './plan-state.ts'
 import { wallName } from './plan-words.ts'
@@ -65,7 +66,9 @@ function obstacles(plan: Floor): Box[] {
           depth = placeDepth(plan, opening)
         return around([spot(0, depth), spot(lengthOf(plan, i), depth + 18 / frame.k)])
       }),
-    ...(desk.upstairs ? [] : [cornersOf(seen().plan)]).flatMap(garage => (garage ? [around(garage.map(spotOf))] : [])),
+    ...(desk.upstairs ? [] : [cornersOf(seen().plan), sunspaceCorners(seen().plan)]).flatMap(corners =>
+      corners ? [around(corners.map(spotOf))] : []
+    ),
     { x0: hx - 48, x1: hx + 48, y0: hy - 16, y1: hy + 20 },
     { x0: x - 20, x1: x + 20, y0: y - 30, y1: y + 20 }
   ]

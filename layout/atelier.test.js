@@ -1329,6 +1329,50 @@ describe('The plan of the visitor’s house', () => {
       }
     )
   for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
+    it(`${size[0]} px, ${language}: has a sunspace against the house`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`)
+      await drawIt(page)
+      await calculated(page)
+      const figure = await value(page)
+      await part('sunspace-add').click()
+      await calculated(page)
+      await sound(page, 'the sunspace')
+      expect(await value(page)).not.toBe(figure)
+      expect(await page.locator('.planGarage.glazed.guess').count()).toBe(1)
+      // The whole of it is on the sheet, and no length lies over its name.
+      expect(
+        await page.evaluate(() => {
+          const boxOf = node => node.getBoundingClientRect(),
+            sheet = boxOf(document.querySelector('.planSheet')),
+            own = boxOf(document.querySelector('.glazed .body')),
+            name = boxOf(document.querySelector('.glazed text')),
+            over = node =>
+              boxOf(node).left < name.right &&
+              name.left < boxOf(node).right &&
+              boxOf(node).top < name.bottom - 2 &&
+              name.top < boxOf(node).bottom - 2
+          return own.bottom <= sheet.bottom && ![...document.querySelectorAll('.planLength')].some(over)
+        })
+      ).toBe(true)
+      // A window that it would cut in two is refused in words.
+      await page.locator('#plan-sunspace-at').fill('0')
+      await page.locator('#plan-sunspace-at').press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/en partie|partly/)
+      await page.keyboard.press('Escape')
+      await part('sunspace-sure').click()
+      expect(await page.locator('.planGarage.glazed.guess').count()).toBe(0)
+      await part('sunspace-gone').click()
+      await calculated(page)
+      expect(await page.locator('.planGarage.glazed').count()).toBe(0)
+      expect(await value(page)).toBe(figure)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const [size, language] of [
     [widths[2], 'fr'],
     [widths[2], 'en'],
     [widths.find(([width]) => isPhone(width)), 'fr'],

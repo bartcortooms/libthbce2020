@@ -124,6 +124,8 @@ function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
         }
       : {}),
     ...(shape.garage ? { garageEdge: junction(ours.garageEdge) } : {}),
+    // The frame of a sunspace meets the wall as the wall of a garage does.
+    ...(shape.sunspace ? { sunspaceEdge: junction(ours.garageEdge) } : {}),
     ...(surfaces.overGarage
       ? {
           garageCeilingEdge: junction({

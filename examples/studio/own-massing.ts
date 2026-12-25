@@ -10,7 +10,7 @@ import type { Described } from './own.ts'
 function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boolean): Massing['guess'] {
   // The short questions say beside each answer what is assumed: only a drawn house has it in its picture.
   if (!plan) return
-  const { garage, lower: said } = plan,
+  const { garage, sunspace, lower: said } = plan,
     sure = new Set(
       openingsOf(plan).flatMap(({ opening }) =>
         opening.assumed ? [] : [(opening.kind === 'roof' ? 'roof-' : opening.level) + opening.id]
@@ -26,6 +26,7 @@ function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boo
     roof: (answers.storeys !== 'slopes' && !own.roof) || (pitched && own.pitch === undefined),
     lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),
     garage: Boolean(garage) && Boolean(garage!.assumed || !garage!.height || !garage!.roof),
+    sunspace: Boolean(sunspace?.assumed),
     walls: new Set(walls.flatMap((given, i) => (given ? [] : [i]))),
     windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
   }

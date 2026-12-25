@@ -123,7 +123,7 @@ function readPlan(run: NeedRun): Plan | undefined {
       const own = walls.filter(({ sideId }) => sideId === side),
         // Behind a garage or a lower attic, or in the ground, it is a part of its own.
         names = own.flatMap(({ level }) =>
-          ['', '-unheated-garage', '-unheated-lower-attic', '-in-ground'].map(
+          ['', '-sunspace', '-unheated-garage', '-unheated-lower-attic', '-in-ground'].map(
             space => [run.house.id, 'part', side, level].join('-') + space
           )
         )

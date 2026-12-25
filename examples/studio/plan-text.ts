@@ -11,12 +11,14 @@
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
 //   b2-240.3-120                 soil against walls of the ground floor: the wall and the height
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
+//   v0-150-400-300.h250.b~       the sunspace: its wall, place, width, depth, height, with outside b(linds) or n(one)
 import { shadeFits, shadeSides, type Shades } from './shades.ts'
 import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
+import { sunspaceFits } from './plan-sunspace.ts'
 import { openingWidths } from './plan-openings.ts'
 import { leastUpperM2 } from './plan-upper.ts'
-import type { Floor, Garage, Level, LowerRoof, Opening, OpeningKind, Plan, XY } from './plan-house.ts'
+import type { Floor, Garage, Level, LowerRoof, Opening, OpeningKind, Plan, Sunspace, XY } from './plan-house.ts'
 
 const headings: Record<string, XY> = { e: [1, 0], n: [0, 1], w: [-1, 0], s: [0, -1] }
 const letters: Record<Level, string> = { ground: 'g', two: 't', slopes: 's' }
@@ -52,9 +54,15 @@ const garageText = ({ at, w, d, height, roof, insulated, assumed }: Garage, spot
     ...(roof ? [roof[0]] : []),
     ...(insulated === undefined ? [] : [insulated ? 'i' : 'n'])
   ].join('.') + (assumed ? '~' : '')
+const sunspaceText = ({ at, w, d, height, blinds, assumed }: Sunspace, spot: number) =>
+  [
+    'v' + [spot, ...[at, w, d].map(whole)].join('-'),
+    ...(height ? ['h' + whole(height)] : []),
+    ...(blinds === undefined ? [] : [blinds ? 'b' : 'n'])
+  ].join('.') + (assumed ? '~' : '')
 /** One text for one plan. */
 export function planText(plan: Plan): string {
-  const { upper, lower, garage } = plan,
+  const { upper, lower, garage, sunspace } = plan,
     { x0, y0 } = boxOf(plan.pts),
     ground = round(plan),
     above = upper && round(upper),
@@ -82,6 +90,7 @@ export function planText(plan: Plan): string {
     ...(above && lower && (lower.kind ?? lower.rise ?? lower.u) ? [lowerText(lower)] : []),
     ...(soil.length ? ['b' + soil.join('.')] : []),
     ...(garage ? [garageText(garage, ground.spots.get(garage.wall)!)] : []),
+    ...(sunspace ? [sunspaceText(sunspace, ground.spots.get(sunspace.wall)!)] : []),
     ...levels.filter(name => plan.placed.includes(name)).map(level)
   ].join('_')
 }
@@ -176,6 +185,19 @@ function readGarage(text: string, walls: number): Garage {
   check(garageFits(garage))
   return garage
 }
+function readSunspace(text: string, walls: number): Sunspace {
+  const [, wall, at, w, d, height, blinds, assumed] =
+    /^v(\d)-(\d{1,4})-(\d{3,4})-(\d{3})(?:\.h(\d{3}))?(?:\.([bn]))?(~?)$/.exec(text) ?? []
+  check(wall && Number(wall) < walls)
+  const sunspace: Sunspace = {
+    ...{ wall: 'm' + wall, at: metric(at), w: metric(w), d: metric(d) },
+    ...(height ? { height: metric(height) } : {}),
+    ...(blinds ? { blinds: blinds === 'b' } : {}),
+    ...(assumed ? { assumed: true } : {})
+  }
+  check(sunspaceFits(sunspace))
+  return sunspace
+}
 /** Reads such a text. Throws when it is not the plan of a house that the page can calculate. */
 export function readPlan(text: string): Plan {
   const [outline, ...sections] = text.split('_'),
@@ -195,6 +217,7 @@ export function readPlan(text: string): Plan {
         plan.upper = { ...readUpper(section), ...(plan.thick === undefined ? {} : { thick: plan.thick }) }
       else if (section[0] === 'r' && plan.upper && !plan.lower) plan.lower = readLower(section)
       else if (section[0] === 'b' && plan.walls.every(({ soil }) => !soil)) readSoil(section, plan.walls)
+      else if (section[0] === 'v' && !plan.sunspace) plan.sunspace = readSunspace(section, plan.walls.length)
       else {
         check(section[0] === 'c' && !plan.garage)
         plan.garage = readGarage(section, plan.walls.length)
@@ -208,5 +231,7 @@ export function readPlan(text: string): Plan {
     check(list.length <= mostOpenings)
     list.forEach((item, i) => floor.openings.push(readOpening(item, level, level[0] + i, floor.walls.length)))
   }
+  // Which windows stand behind it is known only once they have their places.
+  check(!plan.sunspace || plan.placed.includes('ground'))
   return plan
 }

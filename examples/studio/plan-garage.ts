@@ -13,21 +13,20 @@ export const garageFits = ({ w, d, height = usualGarage.height }: Garage) =>
   within(w, garageLimits.w) && within(d, garageLimits.d) && within(height, garageLimits.height)
 export const heightOf = ({ height }: Garage) => height ?? usualGarage.height
 
-/** The corners of the garage, clockwise from where it leaves its wall. */
-export function cornersOf(floor: Floor): XY[] | undefined {
-  const { garage } = floor,
-    i = garage ? indexOf(floor, garage.wall) : -1
-  if (!garage || i < 0) return
+/** The corners of what stands against a wall, clockwise from where it leaves that wall. */
+export function placedOn(floor: Floor, item: Pick<Garage, 'wall' | 'at' | 'w' | 'd'> | undefined): XY[] | undefined {
+  const i = item ? indexOf(floor, item.wall) : -1
+  if (!item || i < 0) return
   const [a] = ends(floor, i),
     t = along(floor, i),
     o = outward(floor, i),
     at = (u: number, v: number): XY => [cm(a[0] + t[0] * u + o[0] * v), cm(a[1] + t[1] * u + o[1] * v)],
-    { at: from, w, d } = garage
+    { at: from, w, d } = item
   return [at(from, 0), at(from, d), at(from + w, d), at(from + w, 0)]
 }
+export const cornersOf = (floor: Floor) => placedOn(floor, floor.garage)
 /** The part of a wall that has the garage before it, from the left end of the wall. */
-export function coveredBy(floor: Floor, i: number): [from: number, to: number] | undefined {
-  const corners = cornersOf(floor)
+export function coveredBy(floor: Floor, i: number, corners = cornersOf(floor)): [from: number, to: number] | undefined {
   if (!corners) return
   const [a] = ends(floor, i),
     t = along(floor, i),

@@ -18,7 +18,7 @@ import {
   trace,
   thickOf
 } from './plan-house.ts'
-import { cornersOf } from './plan-garage.ts'
+import { cornersOf, placedOn } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
@@ -50,7 +50,7 @@ export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
     points = walking
       ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])]
       : // Both floors have one scale, so the house keeps its place from one to the other.
-        [...plan.pts, ...(cornersOf(plan) ?? [])],
+        [...plan.pts, ...(cornersOf(plan) ?? []), ...(placedOn(plan, plan.sunspace) ?? [])],
     { x0, x1, y0, y1 } = boxOf(points),
     // A walk that begins has a sheet of ten metres before it.
     wide = Math.max(x1 - x0, walking ? 10 : 4),
@@ -295,10 +295,12 @@ function areaWords(plan: Floor) {
 /** The other floor, and the garage: what this one stands on or under. */
 function outlines(plan: Plan, floor: Floor) {
   const below = floor !== plan,
-    garage = cornersOf(plan)
+    garage = cornersOf(plan),
+    sunspace = placedOn(plan, plan.sunspace)
   return [
     below ? s('path.planOther', { d: area(plan.pts) }) : null,
     garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null,
+    sunspace && desk.upstairs ? s('path.planOther', { d: area(sunspace) }) : null,
     ...(below || desk.upstairs ? [] : ground())
   ]
 
@@ -309,30 +311,31 @@ function outlines(plan: Plan, floor: Floor) {
     return stripsOf(plan.pts, heights, garage).map(strip => s('path.planSoil', { d: area(bandOf(strip, 0.5) as XY[]) }))
   }
 }
-function garageShape(plan: Plan) {
-  const { garage } = plan,
-    corners = cornersOf(plan)
-  if (!garage || !corners || desk.upstairs) return null
+function besideShape(plan: Plan, kind: 'garage' | 'sunspace') {
+  const item = plan[kind],
+    corners = placedOn(plan, item),
+    name = kind === 'garage' ? L('Garage', 'Garage') : L('Véranda', 'Sunspace')
+  if (!item || !corners || desk.upstairs) return null
   const { x0, x1, y0, y1 } = boxOf(corners.map(spotOf)),
     [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2],
-    size = `${metres(garage.w)} × ${metres(garage.d)}`,
-    on = desk.chosen?.kind === 'garage'
+    size = `${metres(item.w)} × ${metres(item.d)}`,
+    on = desk.chosen?.kind === kind
   return s(
-    'g.planGarage',
+    'g.planGarage' + (kind === 'sunspace' ? '.glazed' : ''),
     {
-      class: (garage.assumed ? 'guess ' : '') + (on ? 'on' : ''),
+      class: (item.assumed ? 'guess ' : '') + (on ? 'on' : ''),
       ...handle(
-        'garage',
-        'garage',
+        kind,
+        kind,
         on,
-        L('Garage', 'Garage') +
-          (garage.assumed ? L(', supposé', ', assumed') : '') +
+        name +
+          (item.assumed ? L(', supposé', ', assumed') : '') +
           `, ${size} m. ` +
           L('Flèches pour le déplacer.', 'Arrows move it.')
       )
     },
     s('path.body', { d: area(corners) }),
-    s('text', { x, y: y - 2, 'text-anchor': 'middle' }, L('garage', 'garage')),
+    s('text', { x, y: y - 2, 'text-anchor': 'middle' }, name.toLowerCase()),
     s('text.small', { x, y: y + 14, 'text-anchor': 'middle' }, size)
   )
 }
@@ -431,7 +434,8 @@ export function drawSheet(svg: SVGElement) {
       held = chosen?.kind === 'opening' ? here.find(({ id }) => id === chosen.id) : undefined
     nodes.push(
       outlines(plan, floor),
-      garageShape(plan),
+      besideShape(plan, 'garage'),
+      besideShape(plan, 'sunspace'),
       wallShapes(floor),
       levelNow() === 'slopes' ? ridgeLine(floor) : null,
       areaWords(floor),

@@ -117,7 +117,7 @@ function describedPart(id: string) {
       'floor-unheated-garage': L('plancher au-dessus du garage', 'floor above the garage')
     }[tail ?? ''],
     [, side, inner, level, space] =
-      /^(front|right|back|left)(-inner)?(?:-up)?-([01])(?:-(unheated-garage|unheated-lower-attic|in-ground))?$/.exec(
+      /^(front|right|back|left)(-inner)?(?:-up)?-([01])(?:-(sunspace|unheated-garage|unheated-lower-attic|in-ground))?$/.exec(
         tail ?? ''
       ) ?? []
   if (roof || !side) return roof
@@ -132,6 +132,7 @@ function describedPart(id: string) {
     (level === '1' ? L(', étage', ', upper floor') : '') +
     (space
       ? {
+          sunspace: L(', derrière la véranda', ', behind the sunspace'),
           'unheated-garage': L(', derrière le garage', ', behind the garage'),
           'unheated-lower-attic': L(', derrière le toit bas', ', behind the lower roof'),
           'in-ground': L(', dans la terre', ', in the ground')

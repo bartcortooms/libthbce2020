@@ -1,7 +1,8 @@
 // A house of several volumes: an upper floor with walls of its own on the ground floor, the roof beside it, and a garage. Each volume is a
 // scene of its own, and they are laid over each other from far to near.
+import { frameOf } from './sunspace-frame.ts'
 import { s } from './dom.ts'
-import { EAVES, elevation, path, scene } from './house-scene.ts'
+import { EAVES, elevation, path, PLINTH_DEPTH, scene } from './house-scene.ts'
 import { boxOf, inside, lengthOf, along, outward, next, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import type { Part } from './house-scene.ts'
@@ -49,8 +50,8 @@ export function stacked(
   size: [width: number, height: number],
   dial: [right: number, down: number] = [0, 0]
 ) {
-  const { upper, garage, lower, footprint, height, guess } = massing
-  if (!upper && !garage) return scene(massing, azimuth, uid, size, dial)
+  const { upper, garage, sunspace, lower, footprint, height, guess } = massing
+  if (!upper && !garage && !sunspace) return scene(massing, azimuth, uid, size, dial)
   const origin = centre(footprint),
     turn = ((azimuth - (massing.rotation ?? 0)) * Math.PI) / 180,
     spin = ([x, y]: Point): Point => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)],
@@ -73,7 +74,7 @@ export function stacked(
         )
       }
     },
-    corners = garage?.corners ?? [],
+    corners = [...(garage?.corners ?? []), ...(sunspace?.corners ?? [])],
     peak = upper ? height + (upper.ridge ?? upper.height) : (massing.ridge ?? height),
     main = scene(massing, azimuth, uid, size, dial, {
       radius: Math.max(...corners.map(p => Math.hypot(p[0] - origin[0], p[1] - origin[1])), 0),
@@ -166,10 +167,23 @@ export function stacked(
       ...near.map(main.bankOf)
     )
   }
+  /** The frame of the sunspace, its planes from the farthest to the nearest. */
+  const glaze = (item: NonNullable<Massing['sunspace']>) => {
+    const node = s(greyed('g.sunspace', guess?.sunspace)),
+      planes = frameOf(item, -PLINTH_DEPTH).map(({ points, holes }, i) => ({
+        // The roof lies over the others.
+        far: i === 3 ? Infinity : points.reduce((sum, [x, y]) => sum + view([x, y])[1], 0),
+        rings: [points, ...holes].map(ring => ring.map(([x, y, z]) => P([x, y], z)))
+      }))
+    for (const { rings } of planes.sort((a, b) => a.far - b.far))
+      node.append(s('path.bars', { d: rings.map(path).join(' ') }))
+    nodes.splice(placeOf(nodes, footprint, item.corners, view) ?? nodes.length, 0, node)
+  }
   // What rooms stand on is drawn before them.
   if (garage?.under) park(garage)
   if (upper) raise(upper)
   if (garage && !garage.under) park(garage)
+  if (sunspace) glaze(sunspace)
   return { viewBox: main.viewBox, nodes: [...nodes, compass], groups }
 }
 

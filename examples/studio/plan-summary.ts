@@ -42,20 +42,21 @@ export function windowsLine(name: SideName, { shape, answers }: Described) {
     : L('aucune', 'none')
 }
 /** The garage of the plan, in words. */
-export const garageLine = ({ w, d, assumed }: Garage) =>
+export const garageLine = ({ w, d, assumed }: Pick<Garage, 'w' | 'd' | 'assumed'>) =>
   h(
     'span',
     { class: assumed ? 'guessed' : '' },
     `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
-export const lostWords = ({ upper, garage, openings, placed, thick }: Plan) =>
+export const lostWords = ({ upper, garage, sunspace, openings, placed, thick }: Plan) =>
   L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
   (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
   (placed.includes('slopes') && openings.some(({ kind }) => kind === 'roof')
     ? L(', celles du toit disparaissent', ', those in the roof go')
     : '') +
   (garage ? L(', le garage disparaît', ', the garage goes') : '') +
+  (sunspace ? L(', la véranda disparaît', ', the sunspace goes') : '') +
   (thick === undefined
     ? ''
     : L(', l’épaisseur des murs est de nouveau supposée', ', the thickness of the walls is assumed again')) +
@@ -63,7 +64,7 @@ export const lostWords = ({ upper, garage, openings, placed, thick }: Plan) =>
 /** How many lengths, openings and other values of the plan nobody gave. */
 export function guessesOf({ plan, answers, lower }: Described) {
   if (!plan) return 0
-  const { upper, garage, lower: said = {} } = plan,
+  const { upper, garage, sunspace, lower: said = {} } = plan,
     floors = [plan, ...(upper && answers.storeys === 'two' ? [upper] : [])],
     missing = (...values: unknown[]) => values.filter(value => value === undefined).length
   return (
@@ -71,6 +72,7 @@ export function guessesOf({ plan, answers, lower }: Described) {
     standing(plan, answers).filter(({ opening }) => opening.assumed).length +
     missing(plan.thick) +
     (garage ? Number(Boolean(garage.assumed)) + missing(garage.height, garage.roof, garage.insulated) : 0) +
+    (sunspace ? Number(Boolean(sunspace.assumed)) + missing(sunspace.height, sunspace.blinds) : 0) +
     (lower ? missing(said.kind, said.u, ...(lower.kind === 'attic' ? [said.rise] : [])) : 0)
   )
 }

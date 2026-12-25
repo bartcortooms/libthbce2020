@@ -286,6 +286,8 @@ export interface Massing {
   lower?: { rise?: number }
   /** An unheated garage: its corners, counterclockwise from the house, the slope of its roof, and whether rooms stand on it. */
   garage?: { corners: Point[]; height: number; slope: number; under?: boolean }
+  /** An unheated sunspace: its corners, counterclockwise from the house, and its height at the house and at its front. */
+  sunspace?: { corners: Point[]; height: number; front: number }
   /** The ground against walls of the ground floor and against the garage. */
   soil?: Strip[]
   /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
@@ -293,6 +295,7 @@ export interface Massing {
     roof?: boolean
     lower?: boolean
     garage?: boolean
+    sunspace?: boolean
     walls?: ReadonlySet<number>
     windows?: ReadonlySet<number>
   }
@@ -346,7 +349,12 @@ export function shapeMassing(shape: HouseShape): Massing {
   const { sides, levels, roof, intermediateFloorM = 0, rotationClockwiseDegrees } = shape,
     [ground, top] = levels
   if (!top?.outline)
-    return { ...volume(shape), ...(shape.garage ? { garage: garageBox(shape) } : {}), ...soilOf(shape) }
+    return {
+      ...volume(shape),
+      ...(shape.garage ? { garage: garageBox(shape) } : {}),
+      ...sunspaceOf(shape),
+      ...soilOf(shape)
+    }
   // Two volumes: the ground floor without a roof of its own, and the upper floor from there on.
   const main = volume({ ...shape, levels: [ground], roof: { kind: 'FLAT' } }),
     first = sides.length,
@@ -376,6 +384,7 @@ export function shapeMassing(shape: HouseShape): Massing {
     beside: [...main.beside!, ...above.beside!],
     ...(shape.lowerRoof ? { lower: {} } : {}),
     ...(shape.garage ? { garage: { ...garageBox(shape), under: measureShape(shape).overGarage !== undefined } } : {}),
+    ...sunspaceOf(shape),
     ...soilOf(shape)
   }
 }
@@ -394,6 +403,22 @@ function boxOn({ outline }: Pick<HouseShape, 'outline'>, i: number, { startM, wi
   return {
     corners: [at(startM, 0), at(startM, depthM), at(startM + widthM, depthM), at(startM + widthM, 0)],
     height: heightM
+  }
+}
+function sunspaceOf(shape: HouseShape): Pick<Massing, 'sunspace'> {
+  const { sunspace } = shape
+  if (!sunspace) return {}
+  const { corners, height } = boxOn(
+    shape,
+    shape.sides.findIndex(({ id }) => id === sunspace.sideId),
+    sunspace
+  )
+  return {
+    sunspace: {
+      corners,
+      height,
+      front: height - sunspace.depthM * Math.tan((sunspace.roofPitchDegrees * Math.PI) / 180)
+    }
   }
 }
 const garageBox = (shape: HouseShape) => ({
