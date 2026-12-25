@@ -40,7 +40,7 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
-[`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades and equipment, as a `ShapedHouse` ready for `compileShape`.
+[`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades, a pergola and equipment, as a `ShapedHouse` ready for `compileShape`.
 
 `HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, an upper floor with walls of its own, a garage and soil against the walls.
 
@@ -57,7 +57,8 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Soil | Against walls of the ground floor, up to its ceiling |
 | Sunspace | One unheated glazed space (« véranda ») against one side of the ground floor |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
-| Openings | Vertical, placed on a side of a level, with an overhang above or fins beside them |
+| Openings | Vertical, placed on a side of a level, with an overhang above, fins beside or fixed slats before them |
+| Pergolas | Any number, each against a side of a level, with a solid cover, a cloth or sheet, slats or climbing plants |
 | Roof windows | In the slopes over heated rooms |
 
 Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
@@ -112,7 +113,7 @@ The outline of the upper floor may go past the ground floor, as long as the gara
 
 ```js
 const dug = structuredClone(house)
-dug.shape.earth = { floorThicknessM: 0.3, sides: [{ sideId: 'west', heightM: 1.2 }] }
+dug.shape.earth = { floorThicknessM: 0.3, sides: [{ sideId: 'back', heightM: 1.2 }] }
 console.table(measureShape(dug.shape).earth)
 ```
 
@@ -208,7 +209,71 @@ The window then needs other values of its product, because the masks take in the
 
 The library cannot see whether the solar factors were made this way. Factors with the reveal in them count it twice.
 
-The method takes each shade as endless: an overhang goes on past both sides of the window, and a fin goes on above and below it. A narrow canopy therefore shades more here than outside. The wall around the window keeps its full sun ([AMB-103](choices-envelope.md)). A fin on the side of an inside corner is refused, because the other wing is already the shade of that edge. A shade that lets light through, such as a pergola or an awning, is not an overhang and cannot be declared yet ([#183](https://github.com/bartcortooms/libthbce2020/issues/183)).
+The method takes each shade as endless: an overhang goes on past both sides of the window, and a fin goes on above and below it. A narrow canopy therefore shades more here than outside. The wall around the window keeps its full sun ([AMB-103](choices-envelope.md)). A fin on the side of an inside corner is refused, because the other wing is already the shade of that edge. A shade that lets a part of the sun through is not an overhang: see the next section.
+
+### A pergola, and fixed slats before a window
+
+`shape.pergolas` lists what stands out from a wall with a flat cover that does not move: a pergola, or a sunshade above one window. Each has a place on a side of a level. The windows under it follow from that place.
+
+```js
+const withPergola = structuredClone(house)
+withPergola.shape.pergolas = [{
+  id: 'terrace', sideId: 'garden', level: 0, startM: 1.5, widthM: 5, depthM: 3, heightM: 2.4,
+  cover: { kind: 'SLATS', solarTransmission: 0.15, lightTransmission: 0.15, openness: 0.1, source: 'Teaching value' }
+}]
+const [terraceWindow] = withPergola.shape.levels[0].openings
+// The product as in the section above: solar factors without any correction, TLw and the depth of the glass.
+const uncorrected = { sw1: 0.5, sw2: 0.1, sw3: 0 }
+withPergola.envelope.windowTypes.uncorrected = { ...envelope.windowTypes.clear, assembledSolarFactors: { c: uncorrected, e: uncorrected },
+  underOverhang: { tlw: 0.6, glazingToExteriorPlaneM: 0.2 } }
+terraceWindow.typeId = 'uncorrected'
+console.log(measureShape(withPergola.shape).pergolas)
+
+const pergolaReport = await simulate(compileShape(withPergola, climate))
+console.log(pergolaReport.bbio.value, pergolaReport.dh.value)
+for (const { source, description } of pergolaReport.assumptions) if (source.startsWith('AMB-15')) console.log(description)
+```
+
+`level` is 0 for the ground floor and 1 for the upper floor. `startM` and `widthM` run along the side as for an opening, and may go past its ends. `depthM` runs from the outer face of the wall, and 0 means no pergola. `heightM` is the underside of the cover, above the inside of the floor of that level.
+
+| `cover.kind` | How it counts |
+| --- | --- |
+| `SOLID` | As an overhang over each window under it ([AMB-103](choices-envelope.md)) |
+| `SHEET` | A cloth that stays out, glass or a plastic sheet, by what it lets through |
+| `SLATS` | Slats or battens overhead, by what they let through as a whole |
+| `PLANTS` | Climbing plants. Say how they count in `counts`: `ALWAYS_IN_LEAF`, with what the leaves let through, or `NOT_AT_ALL` |
+
+`solarTransmission` and `lightTransmission` are the shares of the sun and of the light that pass, through the holes and through the material. `openness` is the share that is holes. They come from a test or a calculation of the product. The rules have no way to find them from the size and colour of slats.
+
+**Plants have no seasons here.** The method knows trees that lose their leaves only as distant masks. A shade near the window has one value for heating and one for summer comfort, whatever the month. `ALWAYS_IN_LEAF` helps the summer comfort and takes winter sun that the house really gets. `NOT_AT_ALL` keeps that sun and gives no shade in summer. There is no default.
+
+**Fixed slats before the window**, parallel to it, are a field of the opening:
+
+```js
+const withSlats = structuredClone(withPergola)
+delete withSlats.shape.pergolas
+withSlats.shape.levels[0].openings[0].fixedSlats = { kind: 'TYPICAL' }
+const slatsReport = await simulate(compileShape(withSlats, climate))
+console.log(slatsReport.bbio.value, slatsReport.dh.value)
+```
+
+`TYPICAL` stands for the slats whose results the rules print: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4, or others with the same proportions. For other thin slats, `CALCULATED` takes `widthM`, `thicknessM` and what they let through by Annex A of XP P50-777: `solar` and `light`, each with `direct` (the sun at 0, 15, 30, 45, 60 and 75° across the slats), `sky` and `ground`. The rules average that over a year of sun in Tours, wherever the house stands. The library has no such year, so give it: `compileShape(house, climate, { slatsYear })`, where `slatsYear` is a climate of zone H2b from `loadClimate`.
+
+**The window type** needs `underOverhang`, as under an overhang. Its solar factors are those of the product, without a correction for the reveal or for the angle of the sun, and so are those with the shutter closed and its light with the shutter closed. The library multiplies them by the factors of the shade, which have the reveal in them. A type with factors as installed counts the reveal twice.
+
+**What the method does not see.** The report says it in its assumptions, for each window concerned:
+
+- It takes no account of the distance between the window and a cover above it, nor of the width of the cover.
+- Its tables end at a transmission of 0.2. A cover that lets more through counts as 0.2, so it shades more here than outside. An open pergola of battens is nearly always such a cover.
+- They end at a depth equal to the height of the window. A deeper cover counts as that.
+- It gives one value for the needs and the energy of the whole year and one for the summer comfort, not one for each hour.
+- Slats overhead count as an even cover, and plants as you declared them.
+
+The wall around the window keeps its full sun, as under an overhang.
+
+The house above has a Bbio of 69.7 and a DH of 2,948 without shade, 71.8 and 2,560 with this pergola, and 75.1 and 1,997 with the slats. These are teaching values, also for the glass.
+
+**With another shade.** Fins, an inside corner or an overhang keep their own place beside a pergola or slats, measured from the outer face of the wall ([AMB-152](choices-envelope.md)). These are refused with a reason, because the rules say nothing of them: a window only partly under a cover or higher than it, a window under two covers, slats under a pergola, a pergola over a sunspace, slats behind one, an overhang under a solid cover, and a venetian blind. An **awning that rolls out** is refused too: the rules do not cover movable protections that stand out from the wall (Annexe IV, p. 66). A cover that slopes cannot be described.
 
 ### Windows in the slopes
 
@@ -233,6 +298,7 @@ No equation of the method is written here. The compact route first authors and c
 | Areas and lengths | Between interior faces (Annexe IV §1.3.5). A wall is net of its openings |
 | Windows beside an inside corner | The other wing is a lateral mask (Annexe III §3.2.3.11). Their type needs `besideCorner`, because the method then takes the light from the transmission of the product (Annexe IV §3.3.3.2.2). The depth of the reveal, `glazingToExteriorPlaneM`, is part of the masks ([AMB-095](choices-envelope.md)) |
 | Window under an overhang or beside a fin | Near masks (Annexe III §3.2.3.11 to §3.2.3.13) with the reveal in them. An overhang needs `underOverhang` ([AMB-103](choices-envelope.md)) |
+| Window under a pergola or behind fixed slats | Its solar and light factors times those of Annexe IV §3.3.2.3 and §3.3.3.2, once for the year ([AMB-150 to AMB-154](choices-envelope.md)) |
 | Inside corner | A receiver 0.30 m wide beside the other wing (Annexe III §3.2.3) |
 | Shade in front of a side | 36 azimuthal sectors for the walls and windows of that side ([AMB-085](choices-envelope.md)) |
 | Window in a slope | The tilt and the bearing of its slope, its U at that tilt, and the shade in front of the side below it, from its own middle ([AMB-097](choices-envelope.md)) |
@@ -249,7 +315,7 @@ No equation of the method is written here. The compact route first authors and c
 | Shade of a sunspace | For each of its four planes, 36 azimuthal sectors from its middle: the obstacle in front of the side, the house and what stands against it ([AMB-105](choices-envelope.md)) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of pergolas](../tests/shape-pergola.test.js) hold the factors of one window against values worked out by hand from the tables, and all three figures against the same house with those factors written by hand. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 
