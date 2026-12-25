@@ -777,8 +777,8 @@ export function writeStudy(house: Declared) {
     // The one refusal that a house of the page can meet: windows beside an inside corner, under an overhang or beside a fin.
     const why = error.path.endsWith('bareLight.kind')
       ? L(
-          'Ce format n’a pas de place pour la lumière d’une fenêtre sous une avancée, ou à côté d’une joue ou d’un angle rentrant.',
-          'This format has no place for the light of a window under an overhang, or beside a fin or an inside corner.'
+          'Ce format n’a pas de place pour la lumière d’une fenêtre sous une avancée ou une pergola, ou à côté d’une joue ou d’un angle rentrant.',
+          'This format has no place for the light of a window under an overhang or a pergola, or beside a fin or an inside corner.'
         )
       : error.message
     throw new Error(

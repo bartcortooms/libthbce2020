@@ -3,14 +3,15 @@
 import { soilOn } from './plan-soil.ts'
 import { garageOf, inSlopesOf, isJoined, levelsOf } from './own.ts'
 import { known, openingsOf } from './plan-house.ts'
-import { shapeMassing, soilOf, type Massing } from './model.ts'
+import { usualPergola } from './plan-pergola.ts'
+import { pergolaOf, shapeMassing, soilOf, type Massing } from './model.ts'
 import type { Described } from './own.ts'
 
 /** What nobody said of a drawn house: the parts whose place, size or kind the page assumes. */
 function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boolean): Massing['guess'] {
   // The short questions say beside each answer what is assumed: only a drawn house has it in its picture.
   if (!plan) return
-  const { garage, sunspace, lower: said } = plan,
+  const { garage, sunspace, pergola, lower: said } = plan,
     sure = new Set(
       openingsOf(plan).flatMap(({ opening }) =>
         opening.assumed ? [] : [(opening.kind === 'roof' ? 'roof-' : opening.level) + opening.id]
@@ -27,6 +28,7 @@ function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boo
     lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),
     garage: Boolean(garage) && Boolean(garage!.assumed || !garage!.height || !garage!.roof),
     sunspace: Boolean(sunspace?.assumed),
+    pergola: Boolean(pergola) && Boolean(pergola!.assumed || !pergola!.cover),
     walls: new Set(walls.flatMap((given, i) => (given ? [] : [i]))),
     windows: new Set(names.flatMap((name, i) => (sure.has(name) ? [] : [i])))
   }
@@ -40,6 +42,7 @@ export function describedMassing(described: Described): Massing {
     ...(massing.lower && lower?.kind === 'attic' ? { lower: { rise: lower.rise } } : {}),
     ...(massing.garage && plan ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } } : {}),
     // Up to the floor above, of which the calculation takes the part below the ceiling.
+    ...(plan?.pergola && shape.pergolas ? pergolaOf(shape, plan.pergola.cover ?? usualPergola.cover) : {}),
     ...(plan && shape.earth
       ? soilOf(
           shape,

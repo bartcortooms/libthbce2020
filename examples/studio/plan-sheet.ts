@@ -50,7 +50,12 @@ export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
     points = walking
       ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])]
       : // Both floors have one scale, so the house keeps its place from one to the other.
-        [...plan.pts, ...(cornersOf(plan) ?? []), ...(placedOn(plan, plan.sunspace) ?? [])],
+        [
+          ...plan.pts,
+          ...(cornersOf(plan) ?? []),
+          ...(placedOn(plan, plan.sunspace) ?? []),
+          ...(placedOn(plan, plan.pergola) ?? [])
+        ],
     { x0, x1, y0, y1 } = boxOf(points),
     // A walk that begins has a sheet of ten metres before it.
     wide = Math.max(x1 - x0, walking ? 10 : 4),
@@ -296,11 +301,13 @@ function areaWords(plan: Floor) {
 function outlines(plan: Plan, floor: Floor) {
   const below = floor !== plan,
     garage = cornersOf(plan),
-    sunspace = placedOn(plan, plan.sunspace)
+    sunspace = placedOn(plan, plan.sunspace),
+    pergola = placedOn(plan, plan.pergola)
   return [
     below ? s('path.planOther', { d: area(plan.pts) }) : null,
     garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null,
     sunspace && desk.upstairs ? s('path.planOther', { d: area(sunspace) }) : null,
+    pergola && desk.upstairs ? s('path.planOther', { d: area(pergola) }) : null,
     ...(below || desk.upstairs ? [] : ground())
   ]
 
@@ -311,17 +318,17 @@ function outlines(plan: Plan, floor: Floor) {
     return stripsOf(plan.pts, heights, garage).map(strip => s('path.planSoil', { d: area(bandOf(strip, 0.5) as XY[]) }))
   }
 }
-function besideShape(plan: Plan, kind: 'garage' | 'sunspace') {
+function besideShape(plan: Plan, kind: 'garage' | 'sunspace' | 'pergola') {
   const item = plan[kind],
     corners = placedOn(plan, item),
-    name = kind === 'garage' ? L('Garage', 'Garage') : L('Véranda', 'Sunspace')
+    name = { garage: 'Garage', sunspace: L('Véranda', 'Sunspace'), pergola: 'Pergola' }[kind]
   if (!item || !corners || desk.upstairs) return null
   const { x0, x1, y0, y1 } = boxOf(corners.map(spotOf)),
     [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2],
     size = `${metres(item.w)} × ${metres(item.d)}`,
     on = desk.chosen?.kind === kind
   return s(
-    'g.planGarage' + (kind === 'sunspace' ? '.glazed' : ''),
+    'g.planGarage' + { garage: '', sunspace: '.glazed', pergola: '.glazed.airy' }[kind],
     {
       class: (item.assumed ? 'guess ' : '') + (on ? 'on' : ''),
       ...handle(
@@ -436,6 +443,7 @@ export function drawSheet(svg: SVGElement) {
       outlines(plan, floor),
       besideShape(plan, 'garage'),
       besideShape(plan, 'sunspace'),
+      besideShape(plan, 'pergola'),
       wallShapes(floor),
       levelNow() === 'slopes' ? ridgeLine(floor) : null,
       areaWords(floor),

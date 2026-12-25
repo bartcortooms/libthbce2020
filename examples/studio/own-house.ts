@@ -15,6 +15,11 @@ const note = (text: string) => 'Atelier described house — illustrative value �
 const without = <T extends object, K extends string>(value: T, ...keys: K[]) =>
   Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>
 type WindowType = ShapedHouse['envelope']['windowTypes'][string]
+/** Whether a pergola that counts is above this window. */
+function shadedBy(inputs: Inputs, id: string) {
+  const { plan, surfaces } = describedBy(inputs)
+  return plan?.pergola?.cover !== 'none' && Boolean(surfaces.pergolas?.some(({ windowIds }) => windowIds.includes(id)))
+}
 /**
  * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside
  * corner or a fin, and under an overhang, the method wants the light of the whole product and the depth of the reveal.
@@ -25,7 +30,7 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     { answers, shape } = describedBy(inputs),
     { front } = answers,
     wallM = shape.wallThicknessM,
-    under = Boolean(overhang),
+    under = Boolean(overhang) || shadedBy(inputs, opening.id),
     corner = !under && (Boolean(fins) || typeId.endsWith('-corner')),
     towards = front + turns[sideId.split('-')[0] as SideName],
     kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner, under }),
@@ -47,7 +52,7 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
       ' · ' +
       note(
         `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
-          `${setBackOf(wallM)} m behind its face (${under ? 'without correction, under an overhang: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
+          `${setBackOf(wallM)} m behind its face (${under ? 'without correction, under an overhang or a pergola: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
       ) +
       (typeId.startsWith('casement')
         ? ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
@@ -97,7 +102,7 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
       ...level,
       openings: level.openings.map(opening => {
         const { sideId, typeId, widthM, heightM, overhang, fins } = opening,
-          shade = overhang ? ['under'] : fins ? ['beside'] : [],
+          shade = overhang || shadedBy(inputs, opening.id) ? ['under'] : fins ? ['beside'] : [],
           own = [typeId, sideId.split('-')[0], Math.round(widthM * 100), Math.round(heightM * 100), ...shade].join('-')
         windowTypes[own] ??= placed(clear, opening, inputs)
         return { ...opening, typeId: own }

@@ -1332,6 +1332,46 @@ describe('The plan of the visitor’s house', () => {
     [widths[0], 'en'],
     [widths[2], 'fr']
   ])
+    it(`${size[0]} px, ${language}: has a pergola before the windows`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`),
+        cover = page.locator('#plan-pergola-cover'),
+        note = () => page.locator('.planSide .planNote').last().innerText()
+      await drawIt(page)
+      await calculated(page)
+      const figure = await value(page)
+      await part('pergola-add').click()
+      await calculated(page)
+      await sound(page, 'the pergola')
+      expect(await value(page)).not.toBe(figure)
+      expect(await page.locator('.planGarage.airy.guess').count()).toBe(1)
+      expect(await note()).toMatch(/20\s%/)
+      // Plants have no seasons in the method: one of the two choices counts for nothing, and says so.
+      await cover.selectOption('none')
+      await calculated(page)
+      expect(await value(page)).toBe(figure)
+      expect(await note()).toMatch(/ne change rien|changes nothing/)
+      await cover.selectOption('full')
+      await calculated(page)
+      expect(await value(page)).not.toBe(figure)
+      await sound(page, 'a solid roof')
+      await page.locator('#plan-pergola-at').fill('0')
+      await page.locator('#plan-pergola-at').press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/en partie|partly/)
+      await page.keyboard.press('Escape')
+      await part('pergola-sure').click()
+      expect(await page.locator('.planGarage.airy.guess').count()).toBe(0)
+      await part('pergola-gone').click()
+      await calculated(page)
+      expect(await page.locator('.planGarage.airy').count()).toBe(0)
+      expect(await value(page)).toBe(figure)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
     it(`${size[0]} px, ${language}: has a sunspace against the house`, { timeout: 120000 }, async () => {
       const { page, errors, close } = await visit(size, language),
         part = key => page.locator(`[data-key="plan-${key}"]`)

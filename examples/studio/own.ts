@@ -1,6 +1,7 @@
 // A house that a visitor describes. Only the answers that were given are kept: everything else is assumed here, from
 // them, and stays marked as such. From both comes a shape in metres, which the library measures and the pictures draw.
 // The plan that a visitor draws is an answer as well: it then holds the walls, and the windows once one is placed.
+import { declaredPergola, pergolaTrouble } from './plan-pergola.ts'
 import { sunspaceHeight, sunspacePitch, sunspaceTrouble } from './plan-sunspace.ts'
 import { declaredShades } from './shades.ts'
 import { measureShape } from '../../dist/index.js'
@@ -575,6 +576,7 @@ export function checkPlan(plan: DrawnPlan, answers: Answers) {
   if ((plan.lower?.rise ?? 0) > floorM + answers.ceiling + 1e-6) tooHigh()
   refuse(garageTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
   refuse(sunspaceTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
+  refuse(pergolaTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling))
   refuse(soilTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling + (answers.storeys === 'one' ? 0 : floorM)))
   for (const { floor, opening } of standing(plan, answers)) {
     const why = trouble(floor, opening, roomFor(answers, plan))
@@ -954,6 +956,7 @@ export function shapeOf(
           }
         }
       : {}),
+    ...(plan?.pergola ? declaredPergola(plan.pergola, ground.sides[indexOf(plan, plan.pergola.wall)].id, ceiling) : {}),
     ...(soil.length
       ? {
           earth: {

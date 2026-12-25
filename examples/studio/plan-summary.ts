@@ -49,7 +49,7 @@ export const garageLine = ({ w, d, assumed }: Pick<Garage, 'w' | 'd' | 'assumed'
     `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
-export const lostWords = ({ upper, garage, sunspace, openings, placed, thick }: Plan) =>
+export const lostWords = ({ upper, garage, sunspace, pergola, openings, placed, thick }: Plan) =>
   L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
   (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
   (placed.includes('slopes') && openings.some(({ kind }) => kind === 'roof')
@@ -57,6 +57,7 @@ export const lostWords = ({ upper, garage, sunspace, openings, placed, thick }: 
     : '') +
   (garage ? L(', le garage disparaît', ', the garage goes') : '') +
   (sunspace ? L(', la véranda disparaît', ', the sunspace goes') : '') +
+  (pergola ? L(', la pergola disparaît', ', the pergola goes') : '') +
   (thick === undefined
     ? ''
     : L(', l’épaisseur des murs est de nouveau supposée', ', the thickness of the walls is assumed again')) +
@@ -64,7 +65,7 @@ export const lostWords = ({ upper, garage, sunspace, openings, placed, thick }: 
 /** How many lengths, openings and other values of the plan nobody gave. */
 export function guessesOf({ plan, answers, lower }: Described) {
   if (!plan) return 0
-  const { upper, garage, sunspace, lower: said = {} } = plan,
+  const { upper, garage, sunspace, pergola, lower: said = {} } = plan,
     floors = [plan, ...(upper && answers.storeys === 'two' ? [upper] : [])],
     missing = (...values: unknown[]) => values.filter(value => value === undefined).length
   return (
@@ -73,6 +74,7 @@ export function guessesOf({ plan, answers, lower }: Described) {
     missing(plan.thick) +
     (garage ? Number(Boolean(garage.assumed)) + missing(garage.height, garage.roof, garage.insulated) : 0) +
     (sunspace ? Number(Boolean(sunspace.assumed)) + missing(sunspace.height, sunspace.blinds) : 0) +
+    (pergola ? Number(Boolean(pergola.assumed)) + missing(pergola.height, pergola.cover) : 0) +
     (lower ? missing(said.kind, said.u, ...(lower.kind === 'attic' ? [said.rise] : [])) : 0)
   )
 }
