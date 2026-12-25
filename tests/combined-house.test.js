@@ -13,7 +13,7 @@ import {
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 83.28901, dh: 1326.37210, cep: 127.64183, cepNr: 127.64183 }
+const recorded = { bbio: 82.49244, dh: 1273.83990, cep: 130.40088, cepNr: 130.40088 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
@@ -50,6 +50,8 @@ const parts = [
       window.fins.left.depthM = window.fins.right.depthM = 0
       window.typeId = 'clear'
     } },
+  { name: 'pergola', without: target => { delete target.shape.pergolas; opening(target, 'study').typeId = 'clear' },
+    nothing: target => { target.shape.pergolas[0].depthM = 0; opening(target, 'study').typeId = 'clear' } },
   // Lower than the middle of every window and wall behind it, an obstacle gives no shade.
   { name: 'obstacle', without: target => { delete side(target, 'south').obstacle }, nothing: target => { side(target, 'south').obstacle.heightM = 0.1 } },
   { name: 'heat pump water heater', equipment: true,
@@ -85,7 +87,20 @@ const sunspace = ({ shape, envelope }) => {
   envelope.junctions.sunspaceEdge = { psiValue: 0.1, sfC: 0, sfE: 0, source }
 }
 
+const cloth = { solarTransmission: 0.15, lightTransmission: 0.15, openness: 0.05, source: 'Invented teaching value' }
+/** Over the window with fins, over two windows of the upper floor together, and over the study. */
+const threePergolas = target => {
+  const common = { level: 0, startM: 0, widthM: 4.5, depthM: 3, heightM: 2.4 }
+  target.shape.pergolas.push({ ...common, id: 'west', sideId: 'west', cover: { kind: 'PLANTS', counts: 'ALWAYS_IN_LEAF', ...cloth } },
+    { ...common, id: 'balcony', sideId: 'south', level: 1, widthM: 10, depthM: 1.2, cover: { kind: 'SHEET', ...cloth } })
+  for (const id of ['living-west', 'bedroom-1', 'bedroom-2']) opening(target, id).typeId = 'under-overhang'
+}
+/** Slats before the bedroom window that looks over the garage. */
+const slats = target => { Object.assign(opening(target, 'bedroom-3'), { typeId: 'under-overhang', fixedSlats: { kind: 'TYPICAL' } }) }
+
 const variants = [
+  { name: 'three pergolas, one of them before a window with fins', edits: [threePergolas] },
+  { name: 'fixed slats', edits: [slats] },
   { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
@@ -93,6 +108,8 @@ const variants = [
 ]
 
 const refused = [
+  { name: 'a pergola over the sunspace', edit: target => { sunspace(target); target.shape.pergolas[0].sideId = 'north' },
+    path: 'shape.pergolas', reason: 'stands over the sunspace' },
   { name: 'fans in bedrooms of more than 40 % of the house', edit: target => { target.ceilingFanEnsemble.night.servedRooms[0].area = 22; target.ceilingFanEnsemble.night.count = 4 },
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
   { name: 'the heat pump water heater outside the heated rooms', edit: target => { target.installation.domesticHotWater.location = 'OUTSIDE_HEATED_VOLUME' },
