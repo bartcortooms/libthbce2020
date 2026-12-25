@@ -115,7 +115,7 @@ export interface ResidentialCepAssembledEnvelope2026 {
   >;
   /** AMB-102: parts of walls with soil against them. Their Ue (Formulas 32 and 33) takes the slab and the depth z of the one ground floor. */
   buriedWalls?: { wallId: string; wallPath: string; layerResistance: SquareMeterKelvinPerWatt }[];
-  /** Closed ordinary-roof admission: two fully heated, centred equal-eave cardinal slopes. */
+  /** Closed ordinary-roof admission: two centred equal-eave slopes over heated rooms. Beside them other rooms may lie under an attic (AMB-144). */
   occupiedGableRoof?: {
     kind: 'CENTRED_EQUAL_EAVE_FULLY_HEATED';
     slopes: [{ roofId: string; roofPath: string; construction: 'ORDINARY_DECLARED_ASSEMBLED';
@@ -127,7 +127,9 @@ export interface ResidentialCepAssembledEnvelope2026 {
   nonSolarizedAttics?: Array<({ roofId: string; roofPath: string; atticId: string;
     solarized: false; dhwHeatRejection: 0;
     /** AMB-093: walls of a higher heated level with this attic behind them. Its areas Aiu contain them. */
-    walls?: { wallId: string; wallPath: string }[] } & (
+    walls?: { wallId: string; wallPath: string }[];
+    /** AMB-144: junctions between two surfaces that both give on this attic. They take its b (Annexe IV §1.4.1). */
+    bridges?: { bridgeId: string; bridgePath: string }[] } & (
     { method?: 'EXPLICIT_LOSSES'; losses: UnheatedBufferLossInput; table?: never } |
     { method: 'DEFAULT_TABLE'; table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; losses?: never }
   ))>;
