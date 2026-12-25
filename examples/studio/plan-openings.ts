@@ -1,6 +1,6 @@
 // The windows and doors of a drawn plan: how large they are, what they need around them, and why one cannot stand somewhere.
 import { L } from './i18n.ts'
-import { along, cm, indexOf, measuresOf, metres, reach, refuse } from './plan-house.ts'
+import { along, cm, indexOf, inside, measuresOf, metres, reach, refuse } from './plan-house.ts'
 import { coveredBy, heightOf } from './plan-garage.ts'
 import type { Floor, Level, Opening, OpeningKind } from './plan-house.ts'
 
@@ -95,6 +95,11 @@ export function trouble(plan: Floor, opening: Opening, room: Room): string | und
     return roof ? L('Dépasse de la pente.', 'Goes past the slope.') : L('Dépasse du mur.', 'Goes past the wall.')
   const why = (roof ? roofTrouble : wallTrouble)(plan, i, opening, room)
   if (why) return why
+  if ((opening.shades?.left && inside(plan, i)) || (opening.shades?.right && inside(plan, (i + 1) % plan.pts.length)))
+    return L(
+      'De ce côté de la fenêtre, l’autre aile fait déjà de l’ombre : la page n’y calcule pas de joue en plus.',
+      'On this side of the window the other wing already gives shade: the page calculates no fin there as well.'
+    )
   if (behindGarage(plan, i, opening))
     return L(
       'Derrière le garage : la page ne calcule pas une ouverture vers un local non chauffé.',

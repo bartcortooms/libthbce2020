@@ -1,0 +1,124 @@
+id: veranda-fill-junction
+title: Extra heat where a pane or panel meets the frame of a veranda
+version: 0.1.0
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.2.16.1.2
+  sheet: Fascicule Parois vitrées, Vérandas
+summary: >
+  Where a pane or an opaque panel sits directly in the frame of a veranda, its edge lets through more heat than its middle. This component gives that extra heat per metre of edge, from a numerical calculation of a drawing with the
+  profile and what it holds.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each different junction. The result is psi_g of veranda-wall for a pane and psi_p for an opaque panel. Leave out panes that belong to a window: the transmittance of the window has their edges already (p. 179). A sheet of
+  polycarbonate has no such value (note 1, p. 178). The numerical calculation is not part of this component. For rounding see the reading rounding of veranda-wall. Pages and formulas are those of the Th-Bat rules.
+
+inputs:
+  phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile' }
+  dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
+  b_1: { unit: m, meaning: 'width of the pane or panel in the drawing. The text prints lg or lp, the same letters as for the length of the edge in Formula 148, and no least width. Page 182 has 0.19 m for the panels of another drawing' }
+  U_1: { unit: W/(m**2*K), meaning: 'thermal transmittance in the middle of the pane (NF EN 673), or of the panel (rules for opaque walls)' }
+  other_side: { unit: choice, one_of: [nothing, pane-or-panel, polycarbonate], meaning: 'what the drawing holds on the other side of the profile. For a window see the reading window-on-the-other-side' }
+  b_2: { unit: m, meaning: width of what is on the other side. 0 with nothing }
+  U_2: { unit: W/(m**2*K), meaning: 'its thermal transmittance, for polycarbonate that of the sheet without a joint. No effect with nothing. See the reading transmittance-of-polycarbonate' }
+  psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: 'linear thermal transmittance of the profile itself. Always the whole value, also at a corner: the drawing has the whole profile, and only veranda-wall halves it' }
+
+equations:
+  rest: { unit: W/(m*K), basis: 'What Formulas 149 to 152 have above the line, p. 179. Named here', is: phi / dT - b_1 * U_1 - b_2 * U_2 - psi_mt, meaning: extra heat of all edges in the drawing }
+  psi_edge: { unit: W/(m*K), eq: '149 to 152', page: 179, is: "rest if other_side == 'nothing' else rest / 2", meaning: 'extra heat of one edge, printed Ψg for a pane and Ψp for a panel. It can be less than 0 and is then not refused: veranda-wall takes it' }
+
+outputs: [psi_edge]
+
+readings:
+  polycarbonate-on-the-other-side:
+    kind: gap
+    question: Which share does the edge of a pane get when a sheet of polycarbonate is on the other side of the profile?
+    where: Formulas 149 to 152, p. 179, with note 1, p. 178
+    options:
+      all:
+        says: All of the extra heat.
+        sets: { psi_edge: "rest / 2 if other_side == 'pane-or-panel' else rest" }
+      half:
+        says: Half of it, as between two panes. The other half is left out, because Formula 148 has no term for the edge of polycarbonate.
+        effect: as-printed
+    chosen: all
+    because: >
+      The formulas divide by two because two edges share the extra heat and each counts later in Formula 148. Note 1 on p. 178 neglects the edge of polycarbonate, since it has no spacer. One edge remains. The other option would lose
+      half of the heat that the drawing shows.
+    status: No official answer known.
+  transmittance-of-polycarbonate:
+    kind: gap
+    question: Which thermal transmittance is subtracted for a sheet of polycarbonate, if its U_t in Formula 148 includes a hidden joint?
+    where: Formulas 149 to 152, p. 179, with pp. 113, 178 and 186
+    options:
+      without-the-joint:
+        says: That of the sheet without a joint, as the drawing shows it.
+      with-the-joint:
+        says: The U_t that veranda-wall takes, with the joint spread over the width of the sheet.
+        effect: elsewhere
+        in: caller
+    chosen: without-the-joint
+    because: >
+      The formulas do not name polycarbonate. They take from the heat of the drawing (p. 179) what its fillings lose without the profile, and for a pane that is the value of its middle (p. 178). Page 186 puts a hidden joint in U_t, with a drawing of its own
+      centred on the joint. The strip of sheet beside the pane does not have that joint, so U_t would subtract heat that is not in phi, and the edge of the pane would come out too low. Page 113 has the value for the middle of a sheet, declared or by Formula 30.
+      veranda-polycarbonate gives it too, from a drawing without a joint. For sheets without a hidden joint both options are the same.
+    status: No official answer known.
+  a-pane-beside-a-panel:
+    kind: gap
+    question: How is the extra heat shared between a pane on one side and an opaque panel on the other?
+    where: Formulas 151 and 152, p. 179, which have two panes or two panels
+    options:
+      halves:
+        says: Each edge gets half of it.
+      one-by-one:
+        says: Two drawings, each with only one of them. Each edge gets the extra heat of its own drawing.
+        effect: elsewhere
+        in: caller
+    chosen: halves
+    because: >
+      The sentence above the formulas speaks of two fillings on both sides of the profile, without asking for the same kind. In one plane the shares do not matter, because Formula 148 adds both edges with the same length. At a corner they move
+      a little heat from one wall to the other.
+    status: No official answer known.
+  window-on-the-other-side:
+    kind: gap
+    question: What stands in the drawing for a window on the other side of the profile?
+    where: Formula 149, p. 179, with §3.2.16.1.2.3, pp. 180 to 182
+    options:
+      no-heat-flow:
+        says: A zone without heat flow, as in the drawing for the profile. other_side is then nothing.
+      the-window:
+        says: The window itself. Its heat would then have to be subtracted too.
+        effect: not-calculated
+    chosen: no-heat-flow
+    because: >
+      Formula 149 subtracts one pane and Ψm,t, and no heat of a window. Ψm,t comes from a drawing in which the window is such a zone (p. 180), and the junction of the window has a value of its own, Ψm,t,f. Only this choice counts each heat once.
+    status: No official answer known.
+
+domain:
+  - { require: phi >= 0, because: heat passes from the warm side to the cold side }
+  - { require: dT > 0, because: the formulas divide by it }
+  - { require: b_1 > 0, because: the drawing has at least the pane or panel itself }
+  - { require: "b_2 == 0 if other_side == 'nothing' else b_2 > 0", because: 'a width belongs to something on the other side' }
+  - { require: U_1 >= 0 and U_2 >= 0, because: they are thermal transmittances }
+  - { require: psi_mt >= 0, because: 'veranda-profile-bridge refuses less' }
+
+properties:
+  - name: with one edge all parts carry the heat of the drawing
+    when: "other_side == 'nothing'"
+    zero: dT * (b_1 * U_1 + psi_mt + psi_edge) - phi
+  - name: with two edges they do so together
+    when: "other_side == 'pane-or-panel'"
+    zero: dT * (b_1 * U_1 + b_2 * U_2 + psi_mt + 2 * psi_edge) - phi
+  - name: beside polycarbonate the one edge has it all
+    when: "other_side == 'polycarbonate'"
+    zero: dT * (b_1 * U_1 + b_2 * U_2 + psi_mt + psi_edge) - phi
+  - name: another difference in temperature changes the heat and not the edge
+    scale: { by: '2', of: [phi, dT] }
+  - name: more heat through the same drawing means a worse edge
+    rises: { by: '1', of: [phi], outputs: [psi_edge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: One division and two products. The caller rounds psi_edge to two significant digits before it is used elsewhere (Table 24, p. 194). See the reading rounding of veranda-wall.

@@ -1,0 +1,987 @@
+{
+ "component": "veranda-polycarbonate",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-v17",
+   "why": "Polycarbonate U from a model over the panel width",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "phi": 38.22,
+    "dT": 20,
+    "b_t": 0.98,
+    "tau_e_nh": 0,
+    "q_i": 0,
+    "tau_v_nh": 0
+   },
+   "expect": {
+    "U_t": 1.9500000000000002
+   }
+  },
+  {
+   "id": "reader-v20",
+   "why": "Polycarbonate solar and light factors",
+   "origin": "independent-reading",
+   "note": "The reader has no drawing here, so phi is 0 and the widths are 1.",
+   "given": {
+    "phi": 0,
+    "dT": 1,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.08,
+    "tau_v_nh": 0.7
+   },
+   "expect": {
+    "S_t": 0.5780000000000001,
+    "TL_t": 0.595
+   }
+  },
+  {
+   "id": "clear-sheet",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": {
+    "U_t": 2.4,
+    "S_t": 0.595,
+    "TL_t": 0.51
+   },
+   "intermediate": {
+    "S_t1": 0.51,
+    "S_t2": 0.085
+   }
+  },
+  {
+   "id": "white-sheet",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.24,
+    "q_i": 0.16,
+    "tau_v_nh": 0.2
+   },
+   "expect": {
+    "U_t": 2.4,
+    "S_t": 0.34,
+    "TL_t": 0.17
+   },
+   "intermediate": {
+    "S_t1": 0.204,
+    "S_t2": 0.136
+   }
+  },
+  {
+   "id": "narrow-drawing",
+   "origin": "evaluator",
+   "given": {
+    "phi": 12,
+    "dT": 20,
+    "b_t": 0.25,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": {
+    "U_t": 2.4,
+    "S_t": 0.595,
+    "TL_t": 0.51
+   },
+   "intermediate": {
+    "S_t1": 0.51,
+    "S_t2": 0.085
+   }
+  },
+  {
+   "id": "all-light-passes",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 1,
+    "q_i": 0,
+    "tau_v_nh": 1
+   },
+   "expect": {
+    "U_t": 2.4,
+    "S_t": 0.85,
+    "TL_t": 0.85
+   },
+   "intermediate": {
+    "S_t1": 0.85,
+    "S_t2": 0
+   }
+  },
+  {
+   "id": "nothing-passes",
+   "origin": "evaluator",
+   "given": {
+    "phi": 0,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0,
+    "q_i": 0,
+    "tau_v_nh": 0
+   },
+   "expect": {
+    "U_t": 0,
+    "S_t": 0,
+    "TL_t": 0
+   },
+   "intermediate": {
+    "S_t1": 0,
+    "S_t2": 0
+   }
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi": -1,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-a-difference",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 0,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-width",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 0,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": -0.1,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat-inside",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": -0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-energy-than-sun",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.95,
+    "q_i": 0.1,
+    "tau_v_nh": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-light",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-light-than-falls",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48,
+    "dT": 20,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.1,
+    "tau_v_nh": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 19.1,
+    "b_t": 0.47,
+    "tau_e_nh": 0.31,
+    "q_i": 0.12,
+    "tau_v_nh": 0.87
+   },
+   "expect": {
+    "U_t": 2.005124206305002,
+    "S_t": 0.3655,
+    "TL_t": 0.7395
+   },
+   "intermediate": {
+    "S_t1": 0.2635,
+    "S_t2": 0.102
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "phi": 33.1,
+    "dT": 20,
+    "b_t": 0.37,
+    "tau_e_nh": 0.34,
+    "q_i": 0.1,
+    "tau_v_nh": 0.63
+   },
+   "expect": {
+    "U_t": 4.472972972972973,
+    "S_t": 0.374,
+    "TL_t": 0.5355
+   },
+   "intermediate": {
+    "S_t1": 0.289,
+    "S_t2": 0.085
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "phi": 47.8,
+    "dT": 16.8,
+    "b_t": 0.57,
+    "tau_e_nh": 0.43,
+    "q_i": 0.14,
+    "tau_v_nh": 0.43
+   },
+   "expect": {
+    "U_t": 4.991645781119465,
+    "S_t": 0.4845,
+    "TL_t": 0.3655
+   },
+   "intermediate": {
+    "S_t1": 0.3655,
+    "S_t2": 0.119
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "phi": 59.7,
+    "dT": 20,
+    "b_t": 1.27,
+    "tau_e_nh": 0.08,
+    "q_i": 0.11,
+    "tau_v_nh": 0.27
+   },
+   "expect": {
+    "U_t": 2.3503937007874014,
+    "S_t": 0.1615,
+    "TL_t": 0.2295
+   },
+   "intermediate": {
+    "S_t1": 0.068,
+    "S_t2": 0.0935
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "phi": 41.5,
+    "dT": 16.5,
+    "b_t": 1.1,
+    "tau_e_nh": 0.34,
+    "q_i": 0.03,
+    "tau_v_nh": 0.33
+   },
+   "expect": {
+    "U_t": 2.286501377410468,
+    "S_t": 0.3145,
+    "TL_t": 0.2805
+   },
+   "intermediate": {
+    "S_t1": 0.289,
+    "S_t2": 0.0255
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "phi": 55,
+    "dT": 26.4,
+    "b_t": 1.13,
+    "tau_e_nh": 0.5,
+    "q_i": 0.17,
+    "tau_v_nh": 0.39
+   },
+   "expect": {
+    "U_t": 1.8436578171091444,
+    "S_t": 0.5695,
+    "TL_t": 0.3315
+   },
+   "intermediate": {
+    "S_t1": 0.425,
+    "S_t2": 0.1445
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "phi": 37.6,
+    "dT": 20,
+    "b_t": 0.63,
+    "tau_e_nh": 0.45,
+    "q_i": 0.09,
+    "tau_v_nh": 0.06
+   },
+   "expect": {
+    "U_t": 2.984126984126984,
+    "S_t": 0.459,
+    "TL_t": 0.051
+   },
+   "intermediate": {
+    "S_t1": 0.3825,
+    "S_t2": 0.0765
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "phi": 14.9,
+    "dT": 20,
+    "b_t": 1.07,
+    "tau_e_nh": 0.27,
+    "q_i": 0.14,
+    "tau_v_nh": 0.65
+   },
+   "expect": {
+    "U_t": 0.6962616822429907,
+    "S_t": 0.3485,
+    "TL_t": 0.5525
+   },
+   "intermediate": {
+    "S_t1": 0.2295,
+    "S_t2": 0.119
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "phi": 5.9,
+    "dT": 20,
+    "b_t": 0.79,
+    "tau_e_nh": 0.01,
+    "q_i": 0.01,
+    "tau_v_nh": 0.62
+   },
+   "expect": {
+    "U_t": 0.37341772151898733,
+    "S_t": 0.017,
+    "TL_t": 0.527
+   },
+   "intermediate": {
+    "S_t1": 0.0085,
+    "S_t2": 0.0085
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "phi": 36.1,
+    "dT": 20,
+    "b_t": 0.63,
+    "tau_e_nh": 0.07,
+    "q_i": 0.04,
+    "tau_v_nh": 0.06
+   },
+   "expect": {
+    "U_t": 2.865079365079365,
+    "S_t": 0.0935,
+    "TL_t": 0.051
+   },
+   "intermediate": {
+    "S_t1": 0.0595,
+    "S_t2": 0.034
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18.2,
+    "dT": 18.4,
+    "b_t": 0.77,
+    "tau_e_nh": 0.09,
+    "q_i": 0.03,
+    "tau_v_nh": 0.78
+   },
+   "expect": {
+    "U_t": 1.284584980237154,
+    "S_t": 0.102,
+    "TL_t": 0.663
+   },
+   "intermediate": {
+    "S_t1": 0.0765,
+    "S_t2": 0.0255
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "phi": 52.5,
+    "dT": 20,
+    "b_t": 0.47,
+    "tau_e_nh": 0.31,
+    "q_i": 0.2,
+    "tau_v_nh": 0.29
+   },
+   "expect": {
+    "U_t": 5.585106382978723,
+    "S_t": 0.4335,
+    "TL_t": 0.2465
+   },
+   "intermediate": {
+    "S_t1": 0.2635,
+    "S_t2": 0.17
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "phi": 6.1,
+    "dT": 10.3,
+    "b_t": 0.44,
+    "tau_e_nh": 0.43,
+    "q_i": 0.14,
+    "tau_v_nh": 0.09
+   },
+   "expect": {
+    "U_t": 1.3459841129744043,
+    "S_t": 0.4845,
+    "TL_t": 0.0765
+   },
+   "intermediate": {
+    "S_t1": 0.3655,
+    "S_t2": 0.119
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "phi": 35.8,
+    "dT": 9.8,
+    "b_t": 0.86,
+    "tau_e_nh": 0.78,
+    "q_i": 0.16,
+    "tau_v_nh": 0.35
+   },
+   "expect": {
+    "U_t": 4.247745609871855,
+    "S_t": 0.799,
+    "TL_t": 0.2975
+   },
+   "intermediate": {
+    "S_t1": 0.663,
+    "S_t2": 0.136
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "phi": 42.2,
+    "dT": 26.7,
+    "b_t": 0.62,
+    "tau_e_nh": 0.03,
+    "q_i": 0.05,
+    "tau_v_nh": 0.65
+   },
+   "expect": {
+    "U_t": 2.549232813821433,
+    "S_t": 0.068,
+    "TL_t": 0.5525
+   },
+   "intermediate": {
+    "S_t1": 0.0255,
+    "S_t2": 0.0425
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "phi": 17.6,
+    "dT": 20,
+    "b_t": 0.59,
+    "tau_e_nh": 0.04,
+    "q_i": 0.14,
+    "tau_v_nh": 0.78
+   },
+   "expect": {
+    "U_t": 1.4915254237288136,
+    "S_t": 0.153,
+    "TL_t": 0.663
+   },
+   "intermediate": {
+    "S_t1": 0.034,
+    "S_t2": 0.119
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "phi": 10.1,
+    "dT": 29.6,
+    "b_t": 0.49,
+    "tau_e_nh": 0.44,
+    "q_i": 0.05,
+    "tau_v_nh": 0.86
+   },
+   "expect": {
+    "U_t": 0.6963596249310535,
+    "S_t": 0.4165,
+    "TL_t": 0.731
+   },
+   "intermediate": {
+    "S_t1": 0.374,
+    "S_t2": 0.0425
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "phi": 34.1,
+    "dT": 20,
+    "b_t": 1.25,
+    "tau_e_nh": 0.35,
+    "q_i": 0.16,
+    "tau_v_nh": 0.72
+   },
+   "expect": {
+    "U_t": 1.364,
+    "S_t": 0.4335,
+    "TL_t": 0.612
+   },
+   "intermediate": {
+    "S_t1": 0.2975,
+    "S_t2": 0.136
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "phi": 51.6,
+    "dT": 13.4,
+    "b_t": 1.05,
+    "tau_e_nh": 0.45,
+    "q_i": 0.03,
+    "tau_v_nh": 0.57
+   },
+   "expect": {
+    "U_t": 3.6673773987206824,
+    "S_t": 0.408,
+    "TL_t": 0.4845
+   },
+   "intermediate": {
+    "S_t1": 0.3825,
+    "S_t2": 0.0255
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "phi": 54.2,
+    "dT": 5.1,
+    "b_t": 0.81,
+    "tau_e_nh": 0.07,
+    "q_i": 0.04,
+    "tau_v_nh": 0.29
+   },
+   "expect": {
+    "U_t": 13.120309852335996,
+    "S_t": 0.0935,
+    "TL_t": 0.2465
+   },
+   "intermediate": {
+    "S_t1": 0.0595,
+    "S_t2": 0.034
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "phi": 16.9,
+    "dT": 20,
+    "b_t": 0.2,
+    "tau_e_nh": 0.8,
+    "q_i": 0.17,
+    "tau_v_nh": 0.07
+   },
+   "expect": {
+    "U_t": 4.225,
+    "S_t": 0.8245,
+    "TL_t": 0.0595
+   },
+   "intermediate": {
+    "S_t1": 0.68,
+    "S_t2": 0.1445
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "phi": 51.8,
+    "dT": 8.2,
+    "b_t": 1.1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.18,
+    "tau_v_nh": 0.22
+   },
+   "expect": {
+    "U_t": 5.74279379157428,
+    "S_t": 0.663,
+    "TL_t": 0.187
+   },
+   "intermediate": {
+    "S_t1": 0.51,
+    "S_t2": 0.153
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "phi": 20.2,
+    "dT": 20,
+    "b_t": 0.71,
+    "tau_e_nh": 0.49,
+    "q_i": 0.13,
+    "tau_v_nh": 0.3
+   },
+   "expect": {
+    "U_t": 1.4225352112676057,
+    "S_t": 0.527,
+    "TL_t": 0.255
+   },
+   "intermediate": {
+    "S_t1": 0.4165,
+    "S_t2": 0.1105
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "phi": 16.7,
+    "dT": 20,
+    "b_t": 0.69,
+    "tau_e_nh": 0.22,
+    "q_i": 0.09,
+    "tau_v_nh": 0.07
+   },
+   "expect": {
+    "U_t": 1.210144927536232,
+    "S_t": 0.2635,
+    "TL_t": 0.0595
+   },
+   "intermediate": {
+    "S_t1": 0.187,
+    "S_t2": 0.0765
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "phi": 45.7,
+    "dT": 20,
+    "b_t": 0.73,
+    "tau_e_nh": 0.45,
+    "q_i": 0.04,
+    "tau_v_nh": 0.36
+   },
+   "expect": {
+    "U_t": 3.1301369863013697,
+    "S_t": 0.4165,
+    "TL_t": 0.306
+   },
+   "intermediate": {
+    "S_t1": 0.3825,
+    "S_t2": 0.034
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "phi": 17.7,
+    "dT": 5.9,
+    "b_t": 0.61,
+    "tau_e_nh": 0.06,
+    "q_i": 0.06,
+    "tau_v_nh": 0.17
+   },
+   "expect": {
+    "U_t": 4.918032786885246,
+    "S_t": 0.102,
+    "TL_t": 0.1445
+   },
+   "intermediate": {
+    "S_t1": 0.051,
+    "S_t2": 0.051
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "phi": 53.8,
+    "dT": 21.7,
+    "b_t": 0.26,
+    "tau_e_nh": 0.42,
+    "q_i": 0.12,
+    "tau_v_nh": 0.84
+   },
+   "expect": {
+    "U_t": 9.535625664657923,
+    "S_t": 0.459,
+    "TL_t": 0.714
+   },
+   "intermediate": {
+    "S_t1": 0.357,
+    "S_t2": 0.102
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "phi": 19.9,
+    "dT": 28.4,
+    "b_t": 1.25,
+    "tau_e_nh": 0.68,
+    "q_i": 0.19,
+    "tau_v_nh": 0.29
+   },
+   "expect": {
+    "U_t": 0.5605633802816902,
+    "S_t": 0.7395,
+    "TL_t": 0.2465
+   },
+   "intermediate": {
+    "S_t1": 0.578,
+    "S_t2": 0.1615
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "phi": 35.3,
+    "dT": 19.5,
+    "b_t": 1.14,
+    "tau_e_nh": 0.08,
+    "q_i": 0.15,
+    "tau_v_nh": 0.42
+   },
+   "expect": {
+    "U_t": 1.587944219523167,
+    "S_t": 0.1955,
+    "TL_t": 0.357
+   },
+   "intermediate": {
+    "S_t1": 0.068,
+    "S_t2": 0.1275
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "phi": 36,
+    "dT": 20,
+    "b_t": 0.95,
+    "tau_e_nh": 0.6,
+    "q_i": 0.19,
+    "tau_v_nh": 0.26
+   },
+   "expect": {
+    "U_t": 1.894736842105263,
+    "S_t": 0.6715,
+    "TL_t": 0.221
+   },
+   "intermediate": {
+    "S_t1": 0.51,
+    "S_t2": 0.1615
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "phi": 17.1,
+    "dT": 20,
+    "b_t": 1.09,
+    "tau_e_nh": 0.06,
+    "q_i": 0.04,
+    "tau_v_nh": 0.57
+   },
+   "expect": {
+    "U_t": 0.7844036697247706,
+    "S_t": 0.085,
+    "TL_t": 0.4845
+   },
+   "intermediate": {
+    "S_t1": 0.051,
+    "S_t2": 0.034
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "phi": 27,
+    "dT": 20,
+    "b_t": 0.98,
+    "tau_e_nh": 0.78,
+    "q_i": 0.05,
+    "tau_v_nh": 0.35
+   },
+   "expect": {
+    "U_t": 1.3775510204081634,
+    "S_t": 0.7055,
+    "TL_t": 0.2975
+   },
+   "intermediate": {
+    "S_t1": 0.663,
+    "S_t2": 0.0425
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "phi": 16.2,
+    "dT": 20,
+    "b_t": 0.25,
+    "tau_e_nh": 0.64,
+    "q_i": 0.09,
+    "tau_v_nh": 0.29
+   },
+   "expect": {
+    "U_t": 3.24,
+    "S_t": 0.6205,
+    "TL_t": 0.2465
+   },
+   "intermediate": {
+    "S_t1": 0.544,
+    "S_t2": 0.0765
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "phi": 22.9,
+    "dT": 16.2,
+    "b_t": 0.27,
+    "tau_e_nh": 0.34,
+    "q_i": 0.06,
+    "tau_v_nh": 0.87
+   },
+   "expect": {
+    "U_t": 5.235482395976224,
+    "S_t": 0.34,
+    "TL_t": 0.7395
+   },
+   "intermediate": {
+    "S_t1": 0.289,
+    "S_t2": 0.051
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "phi": 52.4,
+    "dT": 13.2,
+    "b_t": 0.58,
+    "tau_e_nh": 0,
+    "q_i": 0.15,
+    "tau_v_nh": 0.35
+   },
+   "expect": {
+    "U_t": 6.844305120167189,
+    "S_t": 0.1275,
+    "TL_t": 0.2975
+   },
+   "intermediate": {
+    "S_t1": 0,
+    "S_t2": 0.1275
+   }
+  }
+ ]
+}

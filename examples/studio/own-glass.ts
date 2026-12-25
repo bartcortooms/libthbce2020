@@ -79,10 +79,13 @@ export interface Placed {
   cooled: boolean
   /** Beside an inside corner the library puts the frame of wall in the hourly shade, so that it is not in these factors. */
   corner: boolean
+  /** Under an overhang the method wants the product as it is, also without the correction for slanting rays. */
+  under?: boolean
 }
 const offSouth = (towards: number) => Math.abs(((((towards + 180) % 360) + 360) % 360) - 180)
 /** What is left of Sw in winter and in summer, and of TLw (Formulas 173 to 176, 201, 210, 211 and 216, Tables 39 and 52). */
-export function inWall({ widthM, heightM, towards, wallM, cooled, corner }: Placed) {
+export function inWall({ widthM, heightM, towards, wallM, cooled, corner, under }: Placed) {
+  if (under) return { winter: 1, summer: 1, light: 0.95 }
   const angle = offSouth(towards),
     size = (widthM * heightM) / (widthM + heightM),
     deep = size / setBackOf(wallM),

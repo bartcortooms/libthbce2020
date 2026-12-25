@@ -10,10 +10,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1029 |
-| Gaps | The text does not say what to do, or leaves something undefined | 826 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 935 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 236 |
+| Contradictions | Two places in the text disagree | 1032 |
+| Gaps | The text does not say what to do, or leaves something undefined | 848 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 939 |
 
 ## Errors
 
@@ -2244,6 +2244,15 @@ Status: Shown from the same step. No official correction known.
 - `start-of-the-hour`: By that at the start of the hour, θz_B(h−1), as Eq. 3108 prints.
 
 Status: No official correction known.
+
+### What is subtracted when the profile has a panel on both sides, as a rafter between two panes does?
+
+[Heat through a frame profile of a veranda](components/veranda-profile-bridge.yaml), `second-panel` · Formula 154, p. 182, with the paragraph below Formula 153, p. 181
+
+- `first-only`: Only the heat through the first panel, as printed.
+- `both` **(chosen)**: The heat through both panels.
+
+Status: No official answer known.
 
 ### From which column are the powers of the other two columns made?
 
@@ -11803,6 +11812,33 @@ In 2012: Pages 263 and 283 are the same.
 
 Status: Pages 182 and 192 say the chosen option, pp. 194 and 212 speak for the other. No official answer known.
 
+### Is the light through the sheet reduced by 0.85?
+
+[A polycarbonate sheet of a veranda](components/veranda-polycarbonate.yaml), `correction-of-the-light` · Formula 172, p. 193, against Formula 33, p. 114
+
+- `reduced` **(chosen)**: Yes, in a veranda.
+- `not-reduced`: No, as for a sheet alone.
+
+Status: Formula 172 and the note on p. 193 are explicit for verandas. No official answer known on why the two differ.
+
+### May the thermal transmittance that a manufacturer declares replace the drawing?
+
+[A polycarbonate sheet of a veranda](components/veranda-polycarbonate.yaml), `declared-value` · Formula 157, p. 186, against §3.2.8.1, p. 113
+
+- `drawing` **(chosen)**: No. In a veranda it is calculated from a drawing.
+- `declared`: Yes, for a sheet with a CE mark and without hidden joints, turned to a horizontal value for a roof with the table on p. 113. The caller gives phi = U × dT × b_t.
+
+Status: No official answer known.
+
+### Is the beam between a vertical wall and the roof above it, with the same orientation, a corner?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `corner-between-two-slopes` · The definition of the two kinds of node, p. 175, against the first sentence of the section and Figure 92, p. 177
+
+- `corner` **(chosen)**: Yes. Another orientation or another slope is enough.
+- `plain`: No. A corner needs another orientation and another slope.
+
+Status: The first sentence of the section and Figure 89 on p. 175 agree with us. No official answer known.
+
 ### Which calculations use this sheet?
 
 [Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `calculations-that-use-it` · §6.7.2, p. 430, which names the Cep only
@@ -20295,6 +20331,208 @@ Status: No official answer known. No effect with one buffer space or none.
 - `always`: Yes, as in the other three cases.
 
 In 2012: Eqs. 374 and 375, p. 284, have the same difference.
+
+Status: No official answer known.
+
+### Which share does the edge of a pane get when a sheet of polycarbonate is on the other side of the profile?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `polycarbonate-on-the-other-side` · Formulas 149 to 152, p. 179, with note 1, p. 178
+
+- `all` **(chosen)**: All of the extra heat.
+- `half`: Half of it, as between two panes. The other half is left out, because Formula 148 has no term for the edge of polycarbonate.
+
+Status: No official answer known.
+
+### Which thermal transmittance is subtracted for a sheet of polycarbonate, if its U_t in Formula 148 includes a hidden joint?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `transmittance-of-polycarbonate` · Formulas 149 to 152, p. 179, with pp. 113, 178 and 186
+
+- `without-the-joint` **(chosen)**: That of the sheet without a joint, as the drawing shows it.
+- `with-the-joint`: The U_t that veranda-wall takes, with the joint spread over the width of the sheet.
+
+Status: No official answer known.
+
+### How is the extra heat shared between a pane on one side and an opaque panel on the other?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `a-pane-beside-a-panel` · Formulas 151 and 152, p. 179, which have two panes or two panels
+
+- `halves` **(chosen)**: Each edge gets half of it.
+- `one-by-one`: Two drawings, each with only one of them. Each edge gets the extra heat of its own drawing.
+
+Status: No official answer known.
+
+### What stands in the drawing for a window on the other side of the profile?
+
+[Extra heat where a pane or panel meets the frame of a veranda](components/veranda-fill-junction.yaml), `window-on-the-other-side` · Formula 149, p. 179, with §3.2.16.1.2.3, pp. 180 to 182
+
+- `no-heat-flow` **(chosen)**: A zone without heat flow, as in the drawing for the profile. other_side is then nothing.
+- `the-window`: The window itself. Its heat would then have to be subtracted too.
+
+Status: No official answer known.
+
+### For which slope is the thermal transmittance of a sheet in a sloping roof taken?
+
+[A polycarbonate sheet of a veranda](components/veranda-polycarbonate.yaml), `slope-of-the-sheet` · Formula 157, p. 186, with §3.2.8.1, p. 113, and p. 7
+
+- `horizontal-below-60-degrees` **(chosen)**: The value for a horizontal position, with heat that rises, if the slope is less than 60°, otherwise the vertical one.
+- `between-30-and-60-degrees`: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+- `always-vertical`: The vertical value, for every slope.
+
+Status: No official answer known.
+
+### How thick is the panel that replaces a filling in the drawing?
+
+[Heat through a frame profile of a veranda](components/veranda-profile-bridge.yaml), `thickness-of-the-panel` · The first paragraph of §3.2.16.1.2.3, p. 180, with Figures 96 and 97, pp. 182 and 183
+
+- `as-the-filling` **(chosen)**: As thick as the filling that it replaces.
+- `free`: Any thickness.
+
+Status: No official answer known.
+
+### In which conditions are the solar factors of windows and panes taken, those for the energy use (C) or those for summer (E)?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `conditions-of-the-solar-factor` · The list under Formula 159, p. 188, with note 1 of Tables 14 and 15, p. 74, and pp. 189 and 198
+
+- `summer-behind-a-blind` **(chosen)**: Without a blind those for the energy use, with a blind those for summer, in every calculation.
+- `energy-use`: Those for the energy use, with and without a blind.
+- `by-calculation`: As the first option, but in the calculation of summer comfort those for summer without a blind too. The component then runs twice.
+
+Status: No official answer known. For blinds the note on p. 74 speaks for all windows and does not name verandas.
+
+### Which factors with blinds has a window or pane that has no blind, in a wall where others have one?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `parts-without-a-blind` · Formulas 159, p. 188, and 170, p. 192
+
+- `as-without-blinds` **(chosen)**: The same as without blinds.
+- `no-method`: None. The formulas are only for walls in which every window and pane has a blind.
+
+Status: No official answer known.
+
+### Which factor has a blind with slats, whose effect depends on the height of the sun?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `blinds-with-slats` · The lists on pp. 188 and 192, against Table 15, p. 74
+
+- `declared` **(chosen)**: One value for sun at a right angle, which the project declares.
+- `by-the-sun`: A value for each height of the sun and position of the slats.
+
+Status: No official answer known.
+
+### For which slope are the thermal transmittances of windows and panes in a sloping roof taken?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `slope-of-the-wall` · The list under Formula 148, p. 178, with pp. 7, 77 and 91
+
+- `horizontal-below-60-degrees` **(chosen)**: The value for a horizontal position if the slope is less than 60°, otherwise the vertical one.
+- `between-30-and-60-degrees`: A straight line between the two values from 30° to 60°, as Annexe III does for the windows of a house (Table 35, p. 228, and Eq. 207, p. 231).
+- `always-vertical`: The vertical value, for every slope.
+
+Status: No official answer known.
+
+### Is the edge of a pane or panel measured on the side where it is longer?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `length-of-an-edge` · The definitions of lg and lp, p. 178, with those for windows, p. 77
+
+- `longer-side` **(chosen)**: Yes. It is the larger of the visible perimeters from both sides.
+- `shorter-side`: No. It is the perimeter of the area A_g or A_p, which is the smaller one.
+
+Status: No official answer known for verandas.
+
+### Which values has an opaque wall of the veranda that has no frame, such as a low wall of masonry?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `wall-without-a-frame` · Formulas 148, 158 and 168, pp. 178 to 190, with §4.3.1.3.1, pp. 257 and 258
+
+- `as-a-panel` **(chosen)**: Those of a wall that is one opaque panel, with A_p = A_ue and no profile. A low wall under a frame is a panel of that wall.
+- `no-sun`: Its thermal transmittance, and 0 for the sun.
+
+Status: No official answer known.
+
+### How do the solar factors follow if a node is calculated as one value, which the note allows?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `whole-node-as-one-value` · The note on p. 176, with Formulas 158 and 159, p. 188
+
+- `parts` **(chosen)**: The node is split into the profile and its junctions, as in Formula 148.
+- `one-value`: One linear value for the whole node, by NF EN ISO 12631. U_ue follows with psi_mt as that value and all junctions 0. The solar factors would then count the junctions too.
+
+Status: No official answer known.
+
+### What if a blind covers a sheet of polycarbonate?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `blind-on-polycarbonate` · The first sentences of §3.2.16.2, p. 187, and §3.2.16.3, p. 191
+
+- `no-method` **(chosen)**: This wall cannot be calculated. Do not use the component.
+- `blind-ignored`: The sheet keeps its factors, as if it had no blind.
+
+Status: No official answer known.
+
+### Are the results rounded before the next formula uses them?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `rounding` · The sentence on p. 76 that sends to §3.2.17, with Table 24, p. 194
+
+- `what-the-table-lists` **(chosen)**: What Table 24 lists is rounded when it is handed on: Ug to one decimal, Uw, Up, Uf and linear transmittances to two significant digits, widths in a drawing to three, areas and lengths to four decimals. The results here stay as they are.
+- `never`: Nothing is rounded.
+- `results-too`: The thermal transmittance of a wall gets two significant digits, as that of the whole veranda.
+
+Status: No official answer known. No formula changes.
+
+### Does a default value count once for each window at the profile, or once for the profile?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `default-for-each-window` · Tables 22 and 23, p. 185, with Formulas 148, p. 178, and 156, p. 184
+
+- `each-window` **(chosen)**: Once for each window. A post between two windows has it twice.
+- `each-profile`: Once for the profile. Each of two windows gets half of it.
+
+Status: No official answer known.
+
+### Which formula holds for a post or rail with a window on one side and a pane, panel or sheet on the other?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `window-beside-another-filling` · Formulas 155 and 156, pp. 183 and 184, with the sentences above them
+
+- `formula-155` **(chosen)**: Formula 155, with the other filling as the second panel. The window gets all of the extra heat.
+- `formula-156`: Formula 156 without a second frame. The window gets half of it.
+
+Status: No official answer known.
+
+### What does Formula 155 subtract on the side of the wall, if the profile touches a masonry wall?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `profile-against-a-wall` · Formula 155 and Figure 97, p. 183
+
+- `nothing` **(chosen)**: Nothing. l_p2 is 0, and the drawing lets no heat through the masonry.
+- `the-wall`: The heat through the masonry, with its width and its thermal transmittance.
+
+Status: No official answer known.
+
+### Which default holds for a post at an angle of 120° or more?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `wide-corner` · Table 23, p. 185, "Montant angle < 120°"
+
+- `as-a-post` **(chosen)**: The rows for a post.
+- `as-a-corner`: The rows for a corner below 120°.
+
+Status: No official answer known.
+
+### Which default holds for a rail between two windows, one above the other?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `rail-between-windows` · Table 23, p. 185, with Figure 90, p. 176
+
+- `as-a-post` **(chosen)**: The rows for a post.
+- `calculate`: None. The junction has to be calculated.
+
+Status: No official answer known.
+
+### Which default holds for a pair of windows that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, for one window beside a pane at a corner, or for a fixed window under the plate?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `cases-without-a-row` · Table 23, p. 185
+
+- `calculate` **(chosen)**: None. The junction has to be calculated.
+- `the-highest`: The highest value of the tables, 0.30 W/(mK).
+
+Status: No official answer known.
+
+### Which default holds for a frame or window of wood or plastic, which needs no thermal break?
+
+[Extra heat where a window meets the frame of a veranda](components/veranda-window-junction.yaml), `frames-without-metal` · Tables 22 and 23, p. 185
+
+- `calculate` **(chosen)**: None. The junction has to be calculated.
+- `as-with-a-break`: That of a profile with a thermal break.
 
 Status: No official answer known.
 
@@ -29570,6 +29808,42 @@ Status: Eqs. 49 to 53 (p. 62) settle it: the two always agree.
 In 2012: The list on p. 275 and Eqs. 372 to 375, pp. 283 and 284, are the same.
 
 Status: The text itself, by the equations and the tables.
+
+### Does a profile at the edge of the veranda, against the wall of the house, count in full?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `profile-against-the-house` · The definition of Ψm,t* under Formula 148, p. 178, with Figures 90 and 92, pp. 176 and 177
+
+- `full` **(chosen)**: Yes. It is plain.
+- `half`: Half of it, because it holds something on one side only.
+
+Status: Page 178 settles it: the half is for a corner.
+
+### Is the area of a window that of its inner side, or the smaller of its two sides?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `area-of-a-window` · The definition of Aw, p. 178, "la plus petite surface intérieure de la fenêtre [...] vue des deux côtés"
+
+- `smaller-side` **(chosen)**: The smaller of the areas seen from inside and from outside, with the fixed frame.
+- `inner-side`: The area seen from inside.
+
+Status: The definitions of Ag, Ap and At in the same list settle it.
+
+### Do the profiles and junctions count in U_ue, although Annexe III leaves the thermal bridges of the glazed space out?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `bridges-beside-the-walls` · Formula 148, p. 178, with Annexe III, p. 125
+
+- `profiles-count` **(chosen)**: Yes. Only bridges that no wall has in its U_ue are left out, such as those at the ground and at the house.
+- `no-bridges`: No. U_ue has only the areas of the fillings.
+
+Status: Formula 148 is the only definition of the value that Eq. 115 takes. No official answer known.
+
+### Are the solar factors of panels and sheets, and the light transmission of sheets, in W/(m²K)?
+
+[Heat, sun and light through a wall or roof of an unheated veranda](components/veranda-wall.yaml), `units-of-the-factors` · The definitions of Sp and St, p. 188, and of TLt, p. 192
+
+- `without-unit` **(chosen)**: No. They are shares.
+- `as-printed`: Yes, as printed.
+
+Status: Settled by the formulas.
 
 ### Which flow enters through the windows?
 
