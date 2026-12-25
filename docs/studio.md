@@ -104,6 +104,29 @@ Windows with roller shutters show the first slats under the lintel, and windows 
 
 A part of the year (a season, any days, one hour) is followed by the figure of the whole year. After a change the tables also give the points before and the difference. Rows to open hold the rest: the heat balance month by month and wall by wall, the equations with their operands, the windows, one hour solved again with more or less power, the tank, the heat pump and the full record. A row stays open from one hour, house or language to the next. Figures are rounded for display only; exports keep every decimal.
 
+## The bioclimatic house
+
+The menu beside the houses opens a second example, on the place of the first: a two-storey house of 105 m² near Tours. It is invented, and [`good-house.ts`](../examples/studio/good-house.ts) holds its values. It is a described house with every answer given, so its plan, its questions and its settings work like those of one's own, and its figures are not called an estimate. When the visitor marks a value as unknown again, they are.
+
+Its choices stand in a list. One press takes one away or puts it back, and nothing is said of its effect but the figures. With the bundled weather of today it has a Bbio of 46.1 (ceiling 62.1), a DH of 217 and a Cep,nr of 36.7 (ceiling 48.5). Without the choice alone:
+
+| Taken away | Bbio | DH | Cep,nr |
+| --- | --- | --- | --- |
+| Large windows to the south (then to the west) | 56.8 | 219 | 39.7 |
+| Overhang of 1.20 m | 45.1 | 267 | 35.2 |
+| Roller shutters | 43.3 | 387 | 35.3 |
+| Trees to the west | 46.2 | 220 | 36.7 |
+| Windows that open wide (then to 40 %) | 46.8 | 438 | 37.7 |
+| Heavy inside (then very light) | 54.7 | 560 | 40.8 |
+| Light walls (then dark) | 45.5 | 245 | 36.2 |
+| Ceiling fans | 46.1 | 361 | 36.9 |
+| Well insulated walls (then U = 0.25) | 53.0 | 226 | 39.4 |
+| Solar panels | 46.1 | 217 | 42.4 |
+
+An overhang, shutters and light walls cool the summer and take some sun in winter. The insulation, the airtightness and the products are values of our own for a careful new house, with no source that says how usual they are.
+
+**Partir de cette maison pour la vôtre · Start your own from this house** copies it to the visitor's place. The house that stood there can be taken back.
+
 ## Try a change
 
 One list beside the picture holds everything that can be changed. The example and your own house have the same list. Each row gives the value now, a bar, and how far the setting can take the figure on screen: **jusqu’à 61,5 · down to 61.5**. The black mark is the house on screen, green is lower and plum is higher. The dashed line is the ceiling.

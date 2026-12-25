@@ -1,4 +1,4 @@
-// What makes the good house good: its features beside the picture. One press takes a feature away or puts it back, and the
+// The choices of the good house beside the picture. One press takes a feature away or puts it back, and the
 // three figures show what that does. Nothing is promised here: the calculation says it.
 import { L } from './i18n.ts'
 import { h } from './live.ts'
@@ -19,12 +19,12 @@ export function startFrom() {
 export const goodList = () =>
   h(
     'div.good',
-    h('h3', L('Ce qui la rend bonne', 'What makes it good')),
+    h('h3', L('Ses choix', 'Its choices')),
     h(
       'p',
       L(
-        'Retirez un élément : les trois chiffres montrent ce qu’il fait.',
-        'Take one away: the three figures show what it does.'
+        'Retirez-en un : les trois chiffres montrent ce qu’il apporte, et ce qu’il coûte.',
+        'Take one away: the three figures show what it brings, and what it costs.'
       )
     ),
     h(
