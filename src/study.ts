@@ -1,3 +1,4 @@
+import { refuseUnknownFields } from './declaration-check.js'
 import { assertClimateLocation, weatherFor, type Climate } from './climate.js'
 import { prepareBbioLimit } from './bbio-limit.js'
 import { authorDrawing, type Drawing } from './drawing.js'
@@ -139,6 +140,7 @@ export function compile(input: DesignInput, climate: Climate): Study {
   return guarded(() => {
     const house = snapshot(input, 'house')
     if (isShell(house)) return compileShell(house, climate)
+    refuseUnknownFields(house)
     matchSite(house.site, 'site', climate)
     const { bbioHumidity, ...construction } = house
     if (!bbioHumidity || !Number.isFinite(bbioHumidity.kgPerKg) || bbioHumidity.kgPerKg < 0 ||
@@ -261,5 +263,6 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
 
 /** Prepare an annual Th-B study directly from a house shell or dimensioned drawing. */
 export function compileShell(input: Shell | ShellDrawing, climate: Climate): Study {
+  guarded(() => refuseUnknownFields(snapshot(input, 'house')))
   return compileBioclimatic(authorBioclimatic(input), climate)
 }
