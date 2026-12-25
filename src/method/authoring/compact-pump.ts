@@ -45,7 +45,12 @@ export function validatePumpMode(raw: unknown, path: string, mode: 'heating' | '
   const thresholds = ['minimumOutdoorAirC', heating ? 'maximumDepartureWaterC' : 'maximumDownstreamWaterC'];
   const inactive = isRecord(limits) && limits.selector === 'NONE';
   closed(limits, `${path}.limits`, inactive ? ['selector'] : ['selector', ...thresholds], inactive ? thresholds : []);
-  if (!heating) return;
+  if (heating) validateCompressorAndIdle(product, path, need);
+}
+
+/** The part of a heating mode that does not depend on the source of the heat (§8.23.3.6). */
+export function validateCompressorAndIdle(product: Record<string, unknown>, path: string, need: NeedWithExpertReason): void {
+  const closed = productRecord(need);
   const idle = product.idleRatio;
   closed(idle, `${path}.idleRatio`, isRecord(idle) && idle.status === 'SOURCE_DEFAULT' ? ['status'] : ['status', 'ratio']);
   if (isRecord(idle)) need(['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(idle.status as string),

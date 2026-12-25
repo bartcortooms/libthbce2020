@@ -21,7 +21,8 @@ import { authorCompactGasRadiator, type CompactGasRadiatorInput } from './compac
 import { type CompactPlanarBridge } from './planar-bridge-authoring.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfPeakDuration, type FixedSfPeakDurationProvenance } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HeatingEmitterTypologyProvenance, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
-import { resolveSharedHeatingEmitterTypology } from '../core/generation/shared-air-water-heat-pump.js';
+import { resolveSharedHeatPump } from '../core/generation/shared-ground-heat-pump.js';
+import { groundPumpAssumptions, layoutOfSharedPump, sharedPumpDeclaration, validateGroundPump, type CompactGroundInput } from './compact-ground-pump.js';
 import { resolveSiteExteriorBaseTemperature, SiteExteriorBaseTemperatureInputError, type SiteExteriorBaseTemperatureProvenance } from '../core/climate/site-base-temperature.js';
 import { UsageType, type Location, type Window, type BuildingBayNoiseExposure } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
@@ -89,7 +90,7 @@ type WindowType = Pick<Window, 'uValue' | 'assembledSolarFactors' | 'bareLight' 
 };
 type Site = Location & { timeZone: number };
 type RemoveOwner<T, K extends PropertyKey> = T extends unknown ? Omit<T, Extract<keyof T, K>> : never;
-type HpTechnical = {
+export type HpTechnical = {
   heating: RemoveOwner<SharedAirWaterHeatPumpDeclaration['heating'], 'generatorId' | 'generationId' | 'groupId' | 'service'>;
   ecs: SharedAirWaterHeatPumpDeclaration['ecs'];
   source: string; basis: Basis;
@@ -661,7 +662,9 @@ export type CompactResidentialConstructionInput = CompactSharedHeatPumpInput | C
 export interface CompactCallerAssumptions {
   assumptions?: ResidentialHouseRequest['assumptions'];
 }
-export type CompactResidentialInput = (CompactResidentialConstructionInput | CompactStandaloneGasHotWaterInput | CompactSharedGasRadiatorInput | CompactGasRadiatorInput | CompactPelletComplementaryInput | CompactManualLogInput) & CompactCallerAssumptions;
+/** What the assembly works with. A house with a ground-source heat pump is brought into this form first. */
+export type CompactAssembledInput = (CompactResidentialConstructionInput | CompactStandaloneGasHotWaterInput | CompactSharedGasRadiatorInput | CompactGasRadiatorInput | CompactPelletComplementaryInput | CompactManualLogInput) & CompactCallerAssumptions;
+export type CompactResidentialInput = CompactAssembledInput | (CompactGroundInput & CompactCallerAssumptions);
 
 export interface CompactResidentialProvenance {
   kind: 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_RADIATORS_SEPARATE_STORAGE' | 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_RADIATORS_SEPARATE_CET' | 'PHYSICAL_HOUSE_SINGLE_GROUP' | 'COMPACT_RECTANGLE_STANDALONE_GAS_ECS' | 'COMPACT_RECTANGLE_SHARED_GAS_CONDENSING_RADIATORS' | 'COMPACT_RECTANGLE_PELLET_COMPLEMENTARY_ELECTRIC' | 'COMPACT_RECTANGLE_MANUAL_LOG_PRINCIPAL_ELECTRIC' | 'COMPACT_RECTANGLE_GAS_CONDENSING_RADIATORS' | 'COMPACT_RECTANGLE_HEATING_ONLY_AIR_WATER_SEPARATE_CET' | 'COMPACT_RECTANGLE_OCCUPIED_GABLE' | 'COMPACT_RECTANGLE_OCCUPIED_GABLE_DIRECT_JOULE' |
@@ -1121,6 +1124,7 @@ function validateHeatingOnlyAirWaterFamily(input: CompactHeatingOnlyAirWaterInpu
 
 /** Validate the selected shared machine's technical records before assigning adapter-owned identities. */
 function validateCompactSharedHeatPumpProducts(value: unknown, need: NeedWithExpertReason): void {
+  if (validateGroundPump(value, need)) return;
   const closed = productRecord(need);
   const hp = closed(value, 'installation.hp', ['heating', 'ecs', 'source', 'basis']);
   if (hp === undefined) return;
@@ -1853,10 +1857,14 @@ export function authorCompactResidential(input: CompactResidentialInput,
   weather: ResidentialEvaluationWeather): CompactResidentialResult {
   const reasons = validateCompactInput(input);
   if (reasons.length > 0) return { status: 'invalid', reasons };
+  // A heat pump on the ground has the layout of one on outdoor air.
+  const layout = layoutOfSharedPump(input);
+  if ('reason' in layout) return { status: 'invalid', reasons: [layout.reason] };
+  input = layout.input;
   try {
     const seasonalNetworkConnections = captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
     input = Object.create(Object.getPrototypeOf(input), { ...Object.getOwnPropertyDescriptors(input),
-      seasonalNetworkConnections: { value: seasonalNetworkConnections, enumerable: true, writable: true, configurable: true } });
+      seasonalNetworkConnections: { value: seasonalNetworkConnections, enumerable: true, writable: true, configurable: true } }) as CompactAssembledInput;
   } catch (error) {
     if (error instanceof ThCSeasonalNetworkInputError) return { status: 'invalid', reasons: [{
       inputPath: error.inputPath, code: 'INVALID_DECLARATION', message: error.message }] };
@@ -1884,7 +1892,7 @@ function completeNativeComposed(native: ComposedRequestOutcome,
   for (const claim of callerAssumptions) if (!assumptions.some(existing => sameDeclaration(existing, claim))) assumptions.push(claim);
   return { ...native, request: { ...native.request, assumptions } };
 }
-function authorCompactResidentialFamily(input: CompactResidentialInput,
+function authorCompactResidentialFamily(input: CompactAssembledInput,
   weather: ResidentialEvaluationWeather): CompactNativeFamilyResult {
   // Inspect selected heat-pump and assessed ventilation records before reading their values.
   // Leave descriptors on unrelated fields intact.
@@ -1914,7 +1922,7 @@ function authorCompactResidentialFamily(input: CompactResidentialInput,
         catch (error) { return { status: 'invalid', reasons: [{ inputPath: error instanceof OwnDataInputError ? error.inputPath : 'ventilation', message: String(error) }] }; }
       }
     }
-    input = Object.create(Object.getPrototypeOf(input), descriptors) as CompactResidentialInput;
+    input = Object.create(Object.getPrototypeOf(input), descriptors) as CompactAssembledInput;
   }
   if (isCompactStandaloneGasHotWater(input)) return authorCompactStandaloneGasHotWater(input, weather, authorCompactHouse);
   if (isCompactManualLog(input)) return authorCompactManualLog(input, weather, authorCompactHouse);
@@ -3297,9 +3305,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         message: 'The source typology choice applies only to the actual hydronic heating emitter.' }] };
     }
   }
-  const heatPump: SharedAirWaterHeatPumpDeclaration = { kind: 'SHARED_AIR_OUTDOOR_WATER', groupId, generationId, generatorId,
-    heating: { ...i.hp.heating, groupId, generationId, generatorId,
-      service: 'HEATING' }, ecs: i.hp.ecs };
+  const heatPump = sharedPumpDeclaration(i.hp, { groupId, generationId, generatorId });
   // Type1 native closure excludes adapter tank metadata; the backup retains its own source/basis.
   const nativeType1Tank = (tank: Extract<CompactSharedHeatPumpInstallation['tank'], { productionType: 1 }>) => {
     const { source: _tankSource, basis: _tankBasis, ...native } = tank;
@@ -3338,11 +3344,11 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     : radiatorsWithElectric(i, i.electricEmitter, buildingId, groupId);
   const hydraulic: SharedHpGroupHydraulicCircuitDeclaration = { ...i.hydraulic, groupId,
     groupCircuitId: `${buildingId}-hydraulic-group`, intergroupId: `${buildingId}-hydraulic-intergroup`, generationId };
-  let heatingResolution: ReturnType<typeof resolveSharedHeatingEmitterTypology>;
+  let heatingResolution: ReturnType<typeof resolveSharedHeatPump>;
   let resolvedHydraulic: ReturnType<typeof resolveSiteHeatingCircuit>['circuit'];
   try {
     resolvedHydraulic = resolveSiteHeatingCircuit(hydraulic, selected.site, selected.site.altitude).circuit;
-    heatingResolution = resolveSharedHeatingEmitterTypology(heatPump,
+    heatingResolution = resolveSharedHeatPump(heatPump,
       { groupId, generationId, emitter, hydraulic: resolvedHydraulic });
   } catch (error) {
     const inputPath = error instanceof HeatingEmitterTypologyInputError
@@ -3420,7 +3426,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       v.kind === 'ASSESSED_HYGRO_B_F4'
         ? 'Arrêté 24 March 1982 Articles3–4; FAQ RE2020-006 Dugd14; selected F4/1SdB/1WC inventory'
         : 'Arrêté 24 March 1982 Articles3–4; FAQ RE2020-006 Dugd14; caller wet-room inventory'],
-    [`${graphPaths.heating}.system.heatPump`, i.hp.source, `Explicit compact input or selected initial convention: thc.sharedSystem.heatPump.`], [`${graphPaths.heating}.system.storage`, i.tank.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.`],
+    [`${graphPaths.heating}.system.heatPump`, i.hp.source, `Explicit compact input or selected initial convention: thc.sharedSystem.heatPump.`], ...groundPumpAssumptions(i.hp, `${graphPaths.heating}.system`), [`${graphPaths.heating}.system.storage`, i.tank.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.`],
     [`${graphPaths.heating}.system.storage.chargeExchanger`, chargeExchanger.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.chargeExchanger.`],
     [`${graphPaths.heating}.system.storage.chargeExchanger`, chargeExchanger.source, `Explicit compact input or selected initial convention: dh.sharedHp.storage.chargeExchanger.`],
     ...(selected.ceilingFan === undefined ? [] : [

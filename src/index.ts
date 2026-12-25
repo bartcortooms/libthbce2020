@@ -37,6 +37,7 @@ export { explain, explainBalance, explainComfort, type Explanation } from './exp
 export { compare, comfortProfileOf, bbioProfileOf, distancesToMaxima, type Change, type Comparison } from './comparison.js'
 export { exampleBbioParts, simulateBbioParts, type BbioPartDeclaration, type BbioPartsDeclaration, type BbioPartsReport } from './parts.js'
 export { exampleFloorCooling } from './floor-cooling.js'
+export { exampleGroundSource } from './ground-source.js'
 export { examplePitched, exampleAttic } from './pitched.js'
 export { exampleCollective } from './collective.js'
 export { exampleFloorCet } from './floor-cet.js'

@@ -175,6 +175,9 @@ function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefi
   };
 }
 
+const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
+  storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };
+
 /** Called after both period ledgers have used the original hour. A sink receives only new objects and scalars. */
 export function recordEnergyHour(
   trace: EnergyTrace | undefined,
@@ -222,7 +225,7 @@ export function recordEnergyHour(
     ecsPipeLossWh: row.ecsPipeLoss,
     ...(storage === undefined ? {} : { storage }),
     ...(airWater === undefined ? {} : { airWater }),
-    ...(executedStorage?.groundSource === undefined ? {} : { groundSource: { ...executedStorage.groundSource } }),
+    ...groundOf(executedStorage),
     ...(row.electricEmitter === undefined ? {} : { electricEmitter: { freshWh: row.electricEmitter.fresh,
       requestedWh: row.electricEmitter.requested, suppliedWh: row.electricEmitter.supplied,
       remainingWh: row.electricEmitter.remaining, consumedWh: row.electricEmitter.consumed } }),

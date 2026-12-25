@@ -13,8 +13,9 @@ const circuit = {
   kind: 'WATER_CIRCUIT_IN_GROUND', minimumGroundC: 10, maximumGroundC: 10, coldestMonth: 2, thermalResistanceMKPerW: 0.1, totalLengthM: 100,
   coolingOfWater: { status: 'SOURCE_DEFAULT' }, pump: { control: 'PERMANENT', powerW: 0 }, source: 'test'
 }
-const { coolingOfWater: _cooling, pump: _pump, ...pipes } = circuit
-const soil = { ...pipes, kind: 'REFRIGERANT_PIPES_IN_GROUND' }
+const soil = { ...circuit, kind: 'REFRIGERANT_PIPES_IN_GROUND' }
+delete soil.coolingOfWater
+delete soil.pump
 const still = (source, given) => ({
   ...source, minimumGroundC: given.theta_b, maximumGroundC: given.theta_b, thermalResistanceMKPerW: given.R_b, totalLengthM: given.L
 })
