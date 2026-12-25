@@ -1,0 +1,174 @@
+id: veranda-window-junction
+title: Extra heat where a window meets the frame of a veranda
+version: 0.1.0
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.2.16.1.3.1 and 3.2.16.1.3.2
+  sheet: Fascicule Parois vitrées, Vérandas
+summary: >
+  A complete window that is fixed to the frame of a veranda makes an extra path for heat where the two profiles touch, above all if their thermal breaks are not in line. This component gives that heat per metre of junction, from
+  a numerical calculation of a drawing or from the default tables.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each different junction. psi_mtf goes to veranda-wall, once for each window at the profile. The tables may be used if nothing was calculated (p. 185). In the drawing every filling, the panes of the windows too, is replaced by a panel with a conductivity of
+  0.035 W/(mK) (p. 183). The numerical calculation is not part of this component. For rounding see the reading rounding of veranda-wall. Pages, tables and formulas are those of the Th-Bat rules.
+
+constants:
+  l_min: { unit: m, value: '0.19', section: 3.2.16.1.3.1, page: '184, 185', meaning: least width of a replacing panel in the drawing }
+
+tables:
+  T22_23:
+    unit: W/(m*K)
+    by: [case]
+    table: '22, 23'
+    page: 185
+    meaning: default values. The first four rows are Table 22, the others Table 23
+    values:
+      break-in-the-frame-only: '0.30'
+      break-in-the-window-only: '0.30'
+      breaks-not-in-line: '0.30'
+      no-break-at-all: '0.05'
+      plate-hinged: '0.10'
+      plate-sliding-two-leaves: '0.15'
+      plate-sliding-three-leaves: '0.30'
+      post-inside-sliding-three-leaves-and-hinged: '0.30'
+      post-inside-sliding-two-leaves-and-hinged: '0.15'
+      post-other: '0.05'
+      corner-two-inside-sliding-two-leaves: '0.05'
+      corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each: '0.15'
+      corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves: '0.30'
+
+inputs:
+  method: { unit: choice, one_of: [calculated, default], meaning: 'calculated for Formulas 155 and 156, default for Tables 22 and 23' }
+  case:
+    unit: choice
+    one_of:
+      - break-in-the-frame-only
+      - break-in-the-window-only
+      - breaks-not-in-line
+      - no-break-at-all
+      - plate-hinged
+      - plate-sliding-two-leaves
+      - plate-sliding-three-leaves
+      - post-inside-sliding-three-leaves-and-hinged
+      - post-inside-sliding-two-leaves-and-hinged
+      - post-other
+      - corner-two-inside-sliding-two-leaves
+      - corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each
+      - corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves
+    meaning: >
+      row of the tables. A break is the thermal break of a profile, printed RPT. The rows that start with plate (sablière, the beam that carries the roof), post or corner are for a break of the fixed part of the window in line with that of the frame. corner is a post at an angle
+      below 120°. No effect with calculated. See the readings cases-without-a-row and wide-corner
+  phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile. This and all that follows has no effect with default' }
+  dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
+  windows: { unit: choice, one_of: [one, two], meaning: how many windows touch the profile. Formula 155 has one and Formula 156 two }
+  l_p1: { unit: m, meaning: 'width of the panel that replaces the pane of the first window, at least 0.19 m' }
+  U_p1: { unit: W/(m**2*K), meaning: 'its thermal transmittance, from the rules for opaque walls' }
+  l_p2: { unit: m, meaning: 'width of the panel on the other side: in place of the pane of the second window, or of the roof. 0 if the profile touches a masonry wall there' }
+  U_p2: { unit: W/(m**2*K), meaning: its thermal transmittance }
+  b_f1: { unit: m, meaning: 'width of the frame of the first window (NF EN ISO 10077-2)' }
+  U_f1: { unit: W/(m**2*K), meaning: its thermal transmittance }
+  b_f2: { unit: m, meaning: width of the frame of the second window. 0 with one window }
+  U_f2: { unit: W/(m**2*K), meaning: its thermal transmittance }
+  psi_mt: { unit: W/(m*K), from: veranda-profile-bridge, meaning: linear thermal transmittance of the profile itself }
+
+equations:
+  psi_mtf:
+    unit: W/(m*K)
+    eq: '155, 156'
+    page: '183, 184'
+    is: >
+      T22_23[case] if method == 'default'
+      else (phi / dT - l_p1 * U_p1 - l_p2 * U_p2 - b_f1 * U_f1 - b_f2 * U_f2 - psi_mt) / (2 if windows == 'two' else 1)
+    meaning: 'extra heat of the junction of one window, printed Ψm,t,f. See the reading default-for-each-window'
+
+outputs: [psi_mtf]
+
+readings:
+  default-for-each-window:
+    kind: gap
+    question: Does a default value count once for each window at the profile, or once for the profile?
+    where: Tables 22 and 23, p. 185, with Formulas 148, p. 178, and 156, p. 184
+    options:
+      each-window:
+        says: Once for each window. A post between two windows has it twice.
+      each-profile:
+        says: Once for the profile. Each of two windows gets half of it.
+        effect: elsewhere
+        in: caller
+    chosen: each-window
+    because: >
+      The tables give a value for the coefficient that Formulas 155 and 156 would give, and Formula 156 divides by two so that it belongs to one window. Figure 91 (p. 177) marks a length lm,t,f for each window at the same post. Against it, some rows of Table 23
+      describe a pair of windows, and the page does not say that the value is for one of them.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: each-profile
+      against: 'Several rows of Table 23 (Th-Bat rules, p. 185) describe a pair of windows at one post. A value for a pair would be shared by the two.'
+  wide-corner:
+    kind: gap
+    question: Which default holds for a post at an angle of 120° or more?
+    where: Table 23, p. 185, "Montant angle < 120°"
+    options:
+      as-a-post:
+        says: The rows for a post.
+      as-a-corner:
+        says: The rows for a corner below 120°.
+        effect: elsewhere
+        in: caller
+    chosen: as-a-post
+    because: The limit in the name of the row would have no use otherwise, and a post at a wide angle is still a post.
+    status: No official answer known.
+  cases-without-a-row:
+    kind: gap
+    question: Which default holds for a case that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, or a rail between two windows one above the other?
+    where: Table 23, p. 185
+    options:
+      calculate:
+        says: None. The junction has to be calculated.
+      the-highest:
+        says: The highest value of the tables, 0.30 W/(mK).
+        effect: elsewhere
+        in: caller
+      a-rail-as-a-post:
+        says: A rail takes the rows for a post. Other cases have to be calculated.
+        effect: elsewhere
+        in: caller
+    chosen: calculate
+    because: >
+      The defaults stand in for a calculation that is always possible. The page gives no rule for other cases. For the post alone the table has a row for all others. Figure 90 (p. 176) shows a rail with the same name as a post, "H de jonction", which speaks for the last option.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: a-rail-as-a-post
+      against: 'Figure 90 (Th-Bat rules, p. 176) gives a rail between two windows the same name as a post between two windows, and Table 23 has a row for all other posts.'
+
+domain:
+  - { require: phi >= 0, because: heat passes from the warm side to the cold side }
+  - { require: method == 'default' or dT > 0, because: the formulas divide by it }
+  - { require: method == 'default' or l_p1 >= l_min, because: 'p. 184 asks for at least 0.19 m' }
+  - { require: method == 'default' or l_p2 >= l_min or (l_p2 == 0 and windows == 'one'), because: 'the same for the second panel (p. 185). A second window always has one' }
+  - { require: "method == 'default' or (b_f1 > 0 and (b_f2 > 0 if windows == 'two' else b_f2 == 0))", because: each window has a frame }
+  - { require: U_p1 >= 0 and U_p2 >= 0 and U_f1 >= 0 and U_f2 >= 0, because: they are thermal transmittances }
+  - { require: psi_mt >= 0, because: 'veranda-profile-bridge refuses less' }
+
+properties:
+  - name: with one window all parts carry the heat of the drawing
+    when: method == 'calculated' and windows == 'one'
+    zero: dT * (l_p1 * U_p1 + l_p2 * U_p2 + b_f1 * U_f1 + psi_mt + psi_mtf) - phi
+  - name: with two windows they do so with a junction for each
+    when: method == 'calculated' and windows == 'two'
+    zero: dT * (l_p1 * U_p1 + l_p2 * U_p2 + b_f1 * U_f1 + b_f2 * U_f2 + psi_mt + 2 * psi_mtf) - phi
+  - name: another difference in temperature changes the heat and not the junction
+    scale: { by: '2', of: [phi, dT] }
+  - name: a default does not depend on any drawing
+    when: method == 'default'
+    scale: { by: '3', of: [phi, U_p1, U_p2, U_f1, U_f2, psi_mt] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: One division and four products, or a value of a table. The caller rounds a calculated psi_mtf to two significant digits before it is used elsewhere (Table 24, p. 194). See the reading rounding of veranda-wall.

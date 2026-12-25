@@ -1,0 +1,928 @@
+{
+ "component": "veranda-fill-junction",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "pane-in-the-beam",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": 0.08
+   },
+   "intermediate": {
+    "rest": 0.08
+   }
+  },
+  {
+   "id": "rafter-between-two-panes",
+   "origin": "evaluator",
+   "given": {
+    "phi": 26,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": 1.6,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": 0.08
+   },
+   "intermediate": {
+    "rest": 0.16
+   }
+  },
+  {
+   "id": "pane-beside-an-opaque-panel",
+   "origin": "evaluator",
+   "given": {
+    "phi": 26,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": 0.6,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": 0.18
+   },
+   "intermediate": {
+    "rest": 0.36
+   }
+  },
+  {
+   "id": "pane-beside-polycarbonate",
+   "origin": "evaluator",
+   "given": {
+    "phi": 26,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "polycarbonate",
+    "b_2": 0.2,
+    "U_2": 2.4,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": 0
+   },
+   "intermediate": {
+    "rest": 0
+   }
+  },
+  {
+   "id": "edge-without-extra-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi": 16.4,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": 0
+   },
+   "intermediate": {
+    "rest": 0
+   }
+  },
+  {
+   "id": "edge-with-less-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi": 16,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": -0.02
+   },
+   "intermediate": {
+    "rest": -0.02
+   }
+  },
+  {
+   "id": "profile-without-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.58
+   },
+   "intermediate": {
+    "rest": 0.58
+   }
+  },
+  {
+   "id": "transmittances-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "phi": 26,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 0,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": 0.4
+   },
+   "intermediate": {
+    "rest": 0.8
+   }
+  },
+  {
+   "id": "no-heat-at-all",
+   "origin": "evaluator",
+   "given": {
+    "phi": 0,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_edge": -0.82
+   },
+   "intermediate": {
+    "rest": -0.82
+   }
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi": -1,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-a-difference",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 0,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-pane-without-width",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 20,
+    "b_1": 0,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-width-of-nothing",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0.2,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-second-pane-without-width",
+   "origin": "evaluator",
+   "given": {
+    "phi": 26,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "pane-or-panel",
+    "b_2": 0,
+    "U_2": 1.6,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-transmittance",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": -0.1,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-second-transmittance",
+   "origin": "evaluator",
+   "given": {
+    "phi": 26,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": -0.1,
+    "psi_mt": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-profile",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 1.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "phi": 10.2,
+    "dT": 20,
+    "b_1": 0.24,
+    "U_1": 2.8,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 1.1,
+    "psi_mt": 0.49
+   },
+   "expect": {
+    "psi_edge": -0.652
+   },
+   "intermediate": {
+    "rest": -0.652
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "phi": 21.1,
+    "dT": 10.1,
+    "b_1": 0.24,
+    "U_1": 3,
+    "other_side": "pane-or-panel",
+    "b_2": 0.19,
+    "U_2": 3,
+    "psi_mt": 1.29
+   },
+   "expect": {
+    "psi_edge": -0.24544554455445544
+   },
+   "intermediate": {
+    "rest": -0.4908910891089109
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "phi": 38.1,
+    "dT": 20,
+    "b_1": 0.27,
+    "U_1": 2.3,
+    "other_side": "polycarbonate",
+    "b_2": 0.37,
+    "U_2": 2,
+    "psi_mt": 0.4
+   },
+   "expect": {
+    "psi_edge": 0.144
+   },
+   "intermediate": {
+    "rest": 0.144
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "phi": 48.5,
+    "dT": 20,
+    "b_1": 0.35,
+    "U_1": 1.9,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 1.6,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 1.76
+   },
+   "intermediate": {
+    "rest": 1.76
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "phi": 19.8,
+    "dT": 20,
+    "b_1": 0.34,
+    "U_1": 2.2,
+    "other_side": "polycarbonate",
+    "b_2": 0.37,
+    "U_2": 1.7,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": -0.387
+   },
+   "intermediate": {
+    "rest": -0.387
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "phi": 52.2,
+    "dT": 25.8,
+    "b_1": 0.37,
+    "U_1": 0.7,
+    "other_side": "polycarbonate",
+    "b_2": 0.27,
+    "U_2": 1.9,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 1.2512558139534884
+   },
+   "intermediate": {
+    "rest": 1.2512558139534884
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "phi": 54.8,
+    "dT": 9.1,
+    "b_1": 0.34,
+    "U_1": 2.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 2,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 5.137978021978022
+   },
+   "intermediate": {
+    "rest": 5.137978021978022
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "phi": 31.8,
+    "dT": 20.5,
+    "b_1": 0.28,
+    "U_1": 2.1,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 1.4,
+    "psi_mt": 0.49
+   },
+   "expect": {
+    "psi_edge": 0.4732195121951219
+   },
+   "intermediate": {
+    "rest": 0.4732195121951219
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "phi": 25.7,
+    "dT": 20,
+    "b_1": 0.27,
+    "U_1": 2.7,
+    "other_side": "pane-or-panel",
+    "b_2": 0.4,
+    "U_2": 2.1,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": -0.142
+   },
+   "intermediate": {
+    "rest": -0.284
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "phi": 33.1,
+    "dT": 20,
+    "b_1": 0.35,
+    "U_1": 2.5,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 2.7,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.78
+   },
+   "intermediate": {
+    "rest": 0.78
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "phi": 32,
+    "dT": 20,
+    "b_1": 0.24,
+    "U_1": 2.1,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": 2.6,
+    "psi_mt": 0.85
+   },
+   "expect": {
+    "psi_edge": -0.137
+   },
+   "intermediate": {
+    "rest": -0.274
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "phi": 29.8,
+    "dT": 20,
+    "b_1": 0.26,
+    "U_1": 1.6,
+    "other_side": "polycarbonate",
+    "b_2": 0.26,
+    "U_2": 2.2,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.502
+   },
+   "intermediate": {
+    "rest": 0.502
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "phi": 40.3,
+    "dT": 11.3,
+    "b_1": 0.34,
+    "U_1": 0.7,
+    "other_side": "pane-or-panel",
+    "b_2": 0.31,
+    "U_2": 1.4,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 1.4471858407079645
+   },
+   "intermediate": {
+    "rest": 2.894371681415929
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "phi": 41.4,
+    "dT": 8.7,
+    "b_1": 0.33,
+    "U_1": 2.1,
+    "other_side": "pane-or-panel",
+    "b_2": 0.39,
+    "U_2": 0.5,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 1.9353103448275861
+   },
+   "intermediate": {
+    "rest": 3.8706206896551723
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "phi": 17.3,
+    "dT": 8.6,
+    "b_1": 0.27,
+    "U_1": 0.5,
+    "other_side": "polycarbonate",
+    "b_2": 0.24,
+    "U_2": 1.4,
+    "psi_mt": 1.17
+   },
+   "expect": {
+    "psi_edge": 0.3706279069767442
+   },
+   "intermediate": {
+    "rest": 0.3706279069767442
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "phi": 54,
+    "dT": 23.4,
+    "b_1": 0.37,
+    "U_1": 2.8,
+    "other_side": "polycarbonate",
+    "b_2": 0.27,
+    "U_2": 2.8,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.5156923076923077
+   },
+   "intermediate": {
+    "rest": 0.5156923076923077
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "phi": 58.6,
+    "dT": 20,
+    "b_1": 0.32,
+    "U_1": 2.1,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0.8,
+    "psi_mt": 0.37
+   },
+   "expect": {
+    "psi_edge": 1.888
+   },
+   "intermediate": {
+    "rest": 1.888
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "phi": 46.4,
+    "dT": 20,
+    "b_1": 0.37,
+    "U_1": 1.8,
+    "other_side": "polycarbonate",
+    "b_2": 0.34,
+    "U_2": 1.2,
+    "psi_mt": 0.51
+   },
+   "expect": {
+    "psi_edge": 0.736
+   },
+   "intermediate": {
+    "rest": 0.736
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "phi": 46.5,
+    "dT": 17.8,
+    "b_1": 0.2,
+    "U_1": 2.3,
+    "other_side": "polycarbonate",
+    "b_2": 0.25,
+    "U_2": 0.9,
+    "psi_mt": 0.92
+   },
+   "expect": {
+    "psi_edge": 1.0073595505617978
+   },
+   "intermediate": {
+    "rest": 1.0073595505617978
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "phi": 47,
+    "dT": 28.1,
+    "b_1": 0.27,
+    "U_1": 2.1,
+    "other_side": "pane-or-panel",
+    "b_2": 0.34,
+    "U_2": 1.6,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.2807989323843416
+   },
+   "intermediate": {
+    "rest": 0.5615978647686832
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "phi": 58.3,
+    "dT": 13.4,
+    "b_1": 0.36,
+    "U_1": 1.4,
+    "other_side": "pane-or-panel",
+    "b_2": 0.33,
+    "U_2": 2.7,
+    "psi_mt": 1.03
+   },
+   "expect": {
+    "psi_edge": 0.9628731343283582
+   },
+   "intermediate": {
+    "rest": 1.9257462686567164
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "phi": 19.3,
+    "dT": 20,
+    "b_1": 0.3,
+    "U_1": 0.6,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": 2,
+    "psi_mt": 1.31
+   },
+   "expect": {
+    "psi_edge": -0.4625
+   },
+   "intermediate": {
+    "rest": -0.925
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "phi": 59.9,
+    "dT": 26.1,
+    "b_1": 0.37,
+    "U_1": 1.2,
+    "other_side": "polycarbonate",
+    "b_2": 0.21,
+    "U_2": 1.4,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 1.5570191570881227
+   },
+   "intermediate": {
+    "rest": 1.5570191570881227
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "phi": 27.4,
+    "dT": 20,
+    "b_1": 0.37,
+    "U_1": 1,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 1.8,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 1
+   },
+   "intermediate": {
+    "rest": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "phi": 21.9,
+    "dT": 12.4,
+    "b_1": 0.37,
+    "U_1": 3,
+    "other_side": "pane-or-panel",
+    "b_2": 0.37,
+    "U_2": 1.4,
+    "psi_mt": 1.25
+   },
+   "expect": {
+    "psi_edge": -0.5559354838709677
+   },
+   "intermediate": {
+    "rest": -1.1118709677419354
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "phi": 42.4,
+    "dT": 16.3,
+    "b_1": 0.35,
+    "U_1": 2.1,
+    "other_side": "pane-or-panel",
+    "b_2": 0.34,
+    "U_2": 2.3,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.5421134969325153
+   },
+   "intermediate": {
+    "rest": 1.0842269938650306
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "phi": 46.7,
+    "dT": 9.9,
+    "b_1": 0.26,
+    "U_1": 1.3,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 1.9,
+    "psi_mt": 0.85
+   },
+   "expect": {
+    "psi_edge": 3.529171717171717
+   },
+   "intermediate": {
+    "rest": 3.529171717171717
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "phi": 38.2,
+    "dT": 20.4,
+    "b_1": 0.23,
+    "U_1": 1,
+    "other_side": "polycarbonate",
+    "b_2": 0.36,
+    "U_2": 2.6,
+    "psi_mt": 0.29
+   },
+   "expect": {
+    "psi_edge": 0.41654901960784313
+   },
+   "intermediate": {
+    "rest": 0.41654901960784313
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18.4,
+    "dT": 20,
+    "b_1": 0.37,
+    "U_1": 1.4,
+    "other_side": "polycarbonate",
+    "b_2": 0.38,
+    "U_2": 1.8,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": -0.282
+   },
+   "intermediate": {
+    "rest": -0.282
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "phi": 18.1,
+    "dT": 14,
+    "b_1": 0.36,
+    "U_1": 2.6,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 1.5,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.3568571428571429
+   },
+   "intermediate": {
+    "rest": 0.3568571428571429
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "phi": 13.2,
+    "dT": 20,
+    "b_1": 0.31,
+    "U_1": 0.7,
+    "other_side": "polycarbonate",
+    "b_2": 0.24,
+    "U_2": 1.7,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_edge": 0.035
+   },
+   "intermediate": {
+    "rest": 0.035
+   }
+  }
+ ]
+}

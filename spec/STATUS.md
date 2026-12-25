@@ -8,6 +8,7 @@ This page says how each component was checked. **Reader, reviewer and judge mean
 - **Planted errors:** the tests notice every one in 249 components. In the others the column says how many they miss.
 - **Implemented blind:** 344 of 346 components, all but electricity-of-one-machine and reference-area.
 - **Compared with the library in `src/`:** 120 components, some of them in part. For the other 226 the library has nothing to compare, or nobody compared.
+- **Not finished:** veranda-fill-junction, veranda-mean-transmittance, veranda-polycarbonate, veranda-profile-bridge, veranda-wall and veranda-window-junction. They are in `components/` but have no row here, and nothing on this page or in the other lists counts them.
 <!-- end -->
 
 **Not checked at all:**

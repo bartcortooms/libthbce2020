@@ -1,0 +1,75 @@
+id: veranda-profile-bridge
+title: Heat through a frame profile of a veranda
+version: 0.1.0
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.2.16.1.2.1 to 3.2.16.1.2.3
+  sheet: Fascicule Parois vitrées, Vérandas
+summary: >
+  The posts, rails and rafters of a veranda lead heat between its windows, panes and panels. A drawing of the profile is calculated by a numerical program. This component takes from its result the heat that passes through the profile
+  itself, per metre of length.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each different profile. psi_mt goes to veranda-wall, veranda-fill-junction and veranda-window-junction. The text gives no default for it. In the drawing the frames of the windows are replaced by zones without heat flow, as large as the
+  contact with the profile allows, and every other filling by a panel with a conductivity of 0.035 W/(mK) (pp. 180 to 182). Reduced surface conditions reach at most 30 mm on both sides of an angle (p. 179). The numerical calculation follows
+  NF EN ISO 10077-2 and is not part of this component. For rounding see the reading rounding of veranda-wall. Pages and formulas are those of the Th-Bat rules.
+
+constants:
+  l_min: { unit: m, value: '0.19', section: 3.2.16.1.2.3, page: 182, meaning: least width of a replacing panel in the drawing }
+
+inputs:
+  phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile' }
+  dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
+  l_p1: { unit: m, meaning: 'width of the replacing panel in the drawing, at least 0.19 m (p. 182). 0 if windows are on both sides: Formula 153 has no panel' }
+  U_p1: { unit: W/(m**2*K), meaning: 'thermal transmittance of that panel, from the rules for opaque walls. No effect without a panel' }
+  l_p2: { unit: m, meaning: 'the same for a second panel on the other side of the profile. 0 if there is none' }
+  U_p2: { unit: W/(m**2*K), meaning: thermal transmittance of the second panel }
+
+equations:
+  psi_mt: { unit: W/(m*K), eq: '153, 154', page: '181, 182', is: phi / dT - l_p1 * U_p1, meaning: 'linear thermal transmittance of the profile, printed Ψm,t. Formula 153 is the case without a panel. See the reading second-panel' }
+
+outputs: [psi_mt]
+
+readings:
+  second-panel:
+    kind: error
+    question: What is subtracted when the profile has a panel on both sides, as a rafter between two panes does?
+    where: Formula 154, p. 182, with the paragraph below Formula 153, p. 181
+    options:
+      first-only:
+        says: Only the heat through the first panel, as printed.
+        effect: as-printed
+      both:
+        says: The heat through both panels.
+        sets: { psi_mt: phi / dT - l_p1 * U_p1 - l_p2 * U_p2 }
+    chosen: both
+    because: >
+      The paragraph on p. 181 lets the formula serve for a profile between two fillings, and both are then in the drawing. As printed, the heat through the second panel would count as heat of the profile. Formula 148 (p. 178) adds the heat through that same filling
+      by its area, so it would count twice. Page 179 says that Ψm,t is the heat due to the profile. Formulas 151, 152, 155 and 156 subtract both sides. With one panel the two options agree.
+    status: No official answer known.
+
+domain:
+  - { require: phi >= 0, because: heat passes from the warm side to the cold side }
+  - { require: dT > 0, because: the formulas divide by it }
+  - { require: l_p1 == 0 or l_p1 >= l_min, because: 'p. 182 asks for at least 0.19 m. 0 means no panel' }
+  - { require: l_p2 == 0 or l_p2 >= l_min, because: 'the same, as p. 185 asks for a second panel' }
+  - { require: l_p2 == 0 or l_p1 > 0, because: 'a single panel is the first one: Formula 154 names it 1' }
+  - { require: U_p1 >= 0 and U_p2 >= 0, because: they are thermal transmittances }
+  - { require: psi_mt >= 0, because: 'it is the heat that the profile lets through (p. 179). Less than 0 means that the widths do not belong to the drawing' }
+
+properties:
+  - name: the profile and the panels together carry all the heat of the drawing
+    zero: dT * (psi_mt + l_p1 * U_p1 + l_p2 * U_p2) - phi
+  - name: it does not matter which panel is called the first
+    when: l_p1 == l_p2 and U_p1 == U_p2
+    zero: phi / dT - psi_mt - 2 * l_p1 * U_p1
+  - name: another difference in temperature changes the heat and not the profile
+    scale: { by: '2', of: [phi, dT] }
+  - name: more heat through the same drawing means a worse profile
+    rises: { by: '1', of: [phi], outputs: [psi_mt] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: One division and two products. The caller rounds psi_mt to two significant digits before it is used elsewhere (Table 24, p. 194). See the reading rounding of veranda-wall.
