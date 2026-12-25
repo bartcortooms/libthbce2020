@@ -1,5 +1,5 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
 import { L, fixed, n, upper } from './i18n.ts'
@@ -7,21 +7,59 @@ import { attempt, change, describe, go, shown, startOf, state } from './store.ts
 import { lossNames, monthsIn } from './budget.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
-import { choices, exacts, titles } from './options.ts'
+import { choices, exacts, titles, wordsFor } from './options.ts'
+import { phone } from './screen.ts'
 import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
 import { isSection, largestBay } from './model.ts'
 import { decide, decisions, describedBy } from './own.ts'
+import type { Child } from './dom.ts'
 import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
 import type { Choice, Exact, Offered } from './options.ts'
 import type { Figure, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
 
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
-const Radios = ({ name, current, option }: { name: string; current: number; option: (tab: number) => VNode[] }) => {
-  const [at, stand] = useState(current)
-  useEffect(() => stand(current), [current])
+interface Radios {
+  name: string
+  current: number
+  option: (tab: number) => VNode[]
+  /** What is chosen and its value, for the row of a phone. */
+  chosen: string
+  /** Why a choice cannot be taken, or what else it changes. The row has no room for it in the choice itself. */
+  notes: readonly (string | undefined)[]
+}
+/** The names over the three figures of each choice. */
+const cellHead = () =>
+  h(
+    'div.cellHead',
+    { 'aria-hidden': 'true' },
+    mains.map(k => h('span', { class: k === state.fig ? 'on' : '' }, names()[k].short))
+  )
+const Radios = ({ name, current, option, chosen, notes }: Radios) => {
+  const [at, stand] = useState(current),
+    // On a phone the choices stand in one row, with the figure on screen, so that the picture and the answer fit beside.
+    [all3, spread] = useState(false),
+    row = phone() && !all3,
+    // One that cannot be taken says why when it is pressed.
+    [pressed, press] = useState<number>(),
+    note = row && notes[pressed ?? current],
+    group = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    stand(current)
+    press(undefined)
+  }, [current])
+  useEffect(() => {
+    const box = group.current,
+      on = box?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (row && box && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2
+  }, [current, row])
+  const which = (event: MouseEvent) => {
+    const all = [...(event.currentTarget as HTMLElement).querySelectorAll('[role="radio"]')],
+      at = all.indexOf((event.target as HTMLElement).closest('[role="radio"]')!)
+    press(at < 0 ? undefined : at)
+  }
   const walk = (event: KeyboardEvent) => {
     const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
     if (!by) return
@@ -31,7 +69,33 @@ const Radios = ({ name, current, option }: { name: string; current: number; opti
     stand(next)
     all[next].focus()
   }
-  return h('div', { role: 'radiogroup', 'aria-label': name, onkeydown: walk }, option(at))
+  return [
+    row ? null : cellHead(),
+    h(
+      'div',
+      {
+        ref: group,
+        class: row ? 'choiceRow' : '',
+        role: 'radiogroup',
+        'aria-label': name,
+        onkeydown: walk,
+        onclick: which
+      },
+      option(at)
+    ),
+    phone()
+      ? h(
+          'div.chosen',
+          h('span', row ? chosen : ''),
+          h(
+            'button.link',
+            { type: 'button', 'data-key': 'all3', 'aria-expanded': String(all3), onclick: () => spread(!all3) },
+            L('Les trois chiffres', 'All three figures')
+          )
+        )
+      : null,
+    note ? h('p.choiceNote', { role: 'status' }, upper(note) + '.') : null
+  ]
 }
 /** What another type of house changes and what it keeps, before one is chosen. */
 function withShape(inputs: Inputs) {
@@ -257,7 +321,12 @@ const stacked = (range: string) => {
   const [low, high] = range.split('–')
   return high ? [low + '–', h('br'), high] : low
 }
-export function panel(key: Offered) {
+export const backToList = (words: string) => {
+  const name = L('Tous les réglages', 'All settings')
+  return h('button.back', { type: 'button', 'aria-label': name, title: name, onclick: () => go({ panel: '' }) }, words)
+}
+/** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
+export function panel(key: Offered, answer: Child = null) {
   const { inputs, files } = startOf(key),
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
@@ -288,6 +357,7 @@ export function panel(key: Offered) {
       'span.cell',
       {
         class: (over ? 'over ' : '') + (k === fig ? 'on' : ''),
+        'data-of': names()[k].short,
         title: !over
           ? ''
           : near(i, k)!.key === 'cepNr'
@@ -357,27 +427,27 @@ export function panel(key: Offered) {
     dh = (i: number) => (list[i] ? figures(i, 'dh')?.values.dh : undefined),
     intro = about(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
+  const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
+    small = phone()
   return h(
     'section.house.choose',
-    h(
-      'button.back',
-      { type: 'button', onclick: () => go({ panel: '' }) },
-      '‹ ' + L('Tous les réglages', 'All settings')
-    ),
-    h('h2', name),
-    intro ? h('p', intro) : null,
-    lossHere(key),
-    knownHere(key),
+    small ? null : [backToList('‹ ' + L('Tous les réglages', 'All settings')), h('h2', name), words],
     list.length
       ? [
-          h(
-            'div.cellHead',
-            { 'aria-hidden': 'true' },
-            mains.map(k => h('span', { class: k === fig ? 'on' : '' }, names()[k].short))
-          ),
-          part(Radios, { key, name, current, option: tab => list.map((item, i) => option(item, i, tab)) })
+          part(Radios, {
+            key,
+            name,
+            current,
+            option: tab => list.map((item, i) => option(item, i, tab)),
+            notes: list.map(item => item.blocked ?? item.follows),
+            chosen: wordsFor(key, tried ?? inputs)
+              .filter(Boolean)
+              .join(L(' : ', ': '))
+          })
         ]
       : null,
+    answer,
+    small ? words : null,
     key === 'future'
       ? h(
           'button.second.under',

@@ -11,6 +11,7 @@ import {
 } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
+import { fold } from './controls.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { state, onScreen, replace } from './store.ts'
@@ -222,16 +223,17 @@ const unknownLine = (item: RseeUnrecognised) =>
 function reportBox({ last: { report, declaration } }: OpenedStudy) {
   const line = (text: string, item: Effect) =>
     h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
-  const group = (title: string, notes: readonly RseeNote[], open: boolean) =>
+  const group = (id: string, title: string, notes: readonly RseeNote[], open: boolean) =>
     notes.length
-      ? h(
-          'details',
-          { open },
-          h('summary', title + ' · ' + notes.length),
-          h(
-            'ul',
-            notes.map(note => line(sentence(note, declaration.building), note))
-          )
+      ? fold(
+          'rsee-' + id,
+          title + ' · ' + notes.length,
+          () =>
+            h(
+              'ul',
+              notes.map(note => line(sentence(note, declaration.building), note))
+            ),
+          { open }
         )
       : null
   const { read, unused, unrecognised } = report.coverage
@@ -251,20 +253,21 @@ function reportBox({ last: { report, declaration } }: OpenedStudy) {
       )
     ),
     report.unrecognised.length
-      ? h(
-          'details',
-          { open: true },
-          h('summary', L('Non reconnu', 'Not recognised') + ' · ' + report.unrecognised.length),
-          h(
-            'ul',
-            report.unrecognised.map(item => line(unknownLine(item), { effect: 'direction-unknown' }))
-          )
+      ? fold(
+          'rsee-unknown',
+          L('Non reconnu', 'Not recognised') + ' · ' + report.unrecognised.length,
+          () =>
+            h(
+              'ul',
+              report.unrecognised.map(item => line(unknownLine(item), { effect: 'direction-unknown' }))
+            ),
+          { open: true }
         )
       : null,
-    group(L('Approché', 'Approximated'), report.approximated, true),
-    group(L('Valeurs absentes du fichier', 'Values the file does not hold'), report.defaults, true),
-    group(L('Laissé de côté', 'Dropped'), report.dropped, false),
-    group(L('Repris du fichier', 'Read from the file'), report.mapped, false)
+    group('near', L('Approché', 'Approximated'), report.approximated, true),
+    group('absent', L('Valeurs absentes du fichier', 'Values the file does not hold'), report.defaults, true),
+    group('dropped', L('Laissé de côté', 'Dropped'), report.dropped, false),
+    group('mapped', L('Repris du fichier', 'Read from the file'), report.mapped, false)
   ]
 }
 

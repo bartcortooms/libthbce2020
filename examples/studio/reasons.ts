@@ -1,5 +1,6 @@
 // Why an indicator has no value, in the page's language. The library's own wording stays one click away.
 import { h } from './live.ts'
+import { fold } from './controls.ts'
 import { L } from './i18n.ts'
 import type { AnnualReport, AnyFigure } from './types.ts'
 
@@ -33,11 +34,7 @@ export function whyNodes(measure: Unavailable | undefined, shell = false) {
   return [
     h('p.lede', text),
     raw
-      ? h(
-          'details.raw',
-          h('summary', L('Message de la bibliothèque (en anglais)', 'Message from the library')),
-          h('p', raw)
-        )
+      ? fold('raw', L('Message de la bibliothèque (en anglais)', 'Message from the library'), () => h('p', raw))
       : null
   ]
 }

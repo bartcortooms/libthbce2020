@@ -3,6 +3,7 @@
 import { download } from './dom.ts'
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { h, named } from './live.ts'
+import { fold } from './controls.ts'
 import { L, n } from './i18n.ts'
 import { state, go, openHouses, pairOnScreen, replace, useFiles } from './store.ts'
 import { declare, isExpanded, siteOfDeclaration } from './model.ts'
@@ -280,23 +281,17 @@ function yearsForm(redraw: () => void) {
     both && apart ? h('h3', L('La maison avec ses changements', 'The house with its changes')) : null,
     places(slots),
     both
-      ? h(
-          'details.fold',
+      ? fold(
+          'start',
+          L('La maison de départ utilisait d’autres fichiers', 'The starting house used other files'),
+          () => places(start),
           {
             open: apart,
-            ontoggle: (event: Event) => {
-              const { open } = event.target as HTMLDetailsElement
-              if (open === apart) return
+            turned(open) {
               apart = open
               redraw()
             }
-          },
-          h(
-            'summary',
-            { 'data-key': 'start' },
-            L('La maison de départ utilisait d’autres fichiers', 'The starting house used other files')
-          ),
-          apart ? places(start) : null
+          }
         )
       : null,
     h(

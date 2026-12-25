@@ -108,10 +108,10 @@ addEventListener('resize', () => {
 onPhoneChange(draw)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
-/** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but the houses opens inside the page. */
+/** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but what the houses offer opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
   document.querySelectorAll('#verdict .pop[open]').forEach(node => {
-    if ((phone() && !node.matches('.houses')) || node.contains(except as Node)) return
+    if ((phone() && !node.matches('.houseActs')) || node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
     // Closed from the keyboard, it hands the focus back to its own button.

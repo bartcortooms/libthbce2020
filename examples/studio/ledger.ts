@@ -1,6 +1,7 @@
 // How an account is written: a table whose last line is the figure, its legal reference under it, and rows to open.
 import { described, h, part } from './live.ts'
 import { useState } from 'preact/hooks'
+import { fold as unfold } from './controls.ts'
 import { L, fixed, rich } from './i18n.ts'
 import type { Colour } from './color.ts'
 import type { Child } from './dom.ts'
@@ -76,29 +77,9 @@ export const rounded = () => L('Valeurs arrondies à l’affichage seulement.', 
 
 // What the reader opened stays open from one hour, house or language to the next.
 const opened = new Set<string>()
-interface Fold {
-  id: string
-  title: string
-  hint: string
-  build: () => Child
-}
-const Fold = ({ id, title, hint, build }: Fold) => {
-  const [open, turn] = useState(opened.has(id))
-  const toggle = (event: Event) => {
-    const { open: now } = event.target as HTMLDetailsElement
-    opened[now ? 'add' : 'delete'](id)
-    turn(now)
-  }
-  return h(
-    'details',
-    { open, ontoggle: toggle },
-    h('summary', { 'data-key': 'open-' + id }, h('b', title), hint ? h('span', hint) : null),
-    open ? h('div.body', build()) : null
-  )
-}
 /** A row to open. Its content is built when it is seen. */
 export const fold = (id: string, title: string, hint: string, build: () => Child) =>
-  part(Fold, { key: id, id, title, hint, build })
+  unfold('open-' + id, title, build, { hint, late: true })
 interface Parent {
   id: string
   name: Child

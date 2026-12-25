@@ -4,6 +4,7 @@ import { L } from './i18n.ts'
 import { go, stale, state } from './store.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresOf, names } from './figures.ts'
+import { phone } from './screen.ts'
 import type { Run, View } from './types.ts'
 
 const valueOf = ({ inputs, files, report }: Run) =>
@@ -23,7 +24,8 @@ export function beforeAfter() {
     { role: 'group', 'aria-label': L('Maison montrée', 'House shown') },
     sides.map(([id, words, house]) => {
       // While the next year is on its way its figure is not that of the picture.
-      const value = stale() ? '' : valueOf(house)
+      // On a phone the figure itself says both, over the picture.
+      const value = stale() || phone() ? '' : valueOf(house)
       return h(
         'button',
         {

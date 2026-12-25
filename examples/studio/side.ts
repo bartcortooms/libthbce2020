@@ -5,14 +5,13 @@ import { h, show } from './live.ts'
 import { cross } from './controls.ts'
 import { L } from './i18n.ts'
 import { state, go, change, startOf } from './store.ts'
-import { settingsOf } from './options.ts'
+import { settingsOf, titles } from './options.ts'
 import { look } from './effects.ts'
 import { mains } from './figures.ts'
 import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.ts'
-import { panel } from './panel.ts'
+import { backToList, panel } from './panel.ts'
 import { answerLine, attend, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
-import { alone } from './houses.ts'
 import { changeBar } from './changed.ts'
 import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
@@ -152,7 +151,7 @@ const settingsName = () =>
     ? studyName()
     : state.describing
       ? L('Isolation et équipements', 'Insulation, equipment')
-      : L('Changer la maison', 'Change the house')
+      : L('Essayer un changement', 'Try a change')
 /** The way to the settings of a phone. */
 const toSettings = () =>
   h(
@@ -169,18 +168,27 @@ const shut = () => go({ sheet: '', panel: '' })
 function place(small: boolean, open: boolean) {
   const root = el('aside')
   document.body.dataset.sheet = open ? 'house' : ''
+  // The list takes the room under the figures; a setting leaves the picture in sight.
+  root.classList.toggle('whole', open && !state.panel)
+  if (open) root.style.setProperty('--tabs', el('tabs').offsetHeight + 'px')
   root.hidden = small && !open
   root.setAttribute('aria-label', settingsName())
   return root
 }
-const choice = (small: boolean) => h('div.sideHead', h('h2', settingsName()), small ? cross(shut) : null)
+/** The name of what is open. On a phone a setting has one line for the way back, its name and the way out. */
+const choice = (small: boolean, setting: Offered | '') =>
+  h(
+    'div.sideHead',
+    small && setting ? [backToList('‹'), h('h2', titles(startOf(setting).inputs)[setting])] : h('h2', settingsName()),
+    small ? cross(shut) : null
+  )
 /** What was changed, over the list. On a phone it stands over the picture, which stays in sight. */
 const changesHere = (small: boolean, setting: string) => (small || setting ? null : changeBar())
 export function renderSide() {
+  if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
   const small = phone(),
     open = small && state.sheet === 'house',
     root = place(small, open)
-  if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
   const setting = state.panel as Offered | '',
     // The sheet of a phone scrolls as a whole; beside the picture the settings scroll above the answer.
     scroller = () => (small ? root : (root.querySelector('.sideScroll') ?? root)),
@@ -190,18 +198,18 @@ export function renderSide() {
     keepOrder(startOf(setting))
   }
   const answer = trialPanel(),
-    // On a phone the answer comes first in the sheet, over the other choices of its setting.
-    over = open && answer ? (state.trial?.setting === setting ? answer : waiting()) : null
+    // On a phone the answer comes right under the choices of its setting, and over the list one line leads to it.
+    here = open && state.trial?.setting === setting,
+    over = open && answer && !here ? waiting() : null
   show(
     root,
-    choice(small),
+    choice(small, setting),
     changesHere(small, setting),
-    h('div.sideScroll', over, setting ? panel(setting) : house(root)),
+    h('div.sideScroll', over, setting ? panel(setting, here ? answer : null) : house(root)),
     open ? null : answer
   )
   attend()
-  const shown = over === answer && state.trial?.to
-  scrollFor(scroller(), JSON.stringify([open, setting, shown]), setting, at)
+  scrollFor(scroller(), JSON.stringify([open, setting, here && state.trial?.to]), setting, at)
   if (!small) keepChoiceInSight(scroller())
   turnSheet(root, open, small)
   renderFoot()
@@ -222,21 +230,12 @@ const answerWords = () => {
 const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
-/** The bar at the foot of a phone: the settings and the visitor's own house, or the answer of a trial that waits for one. */
+/** The bar at the foot of a phone: the settings, or the answer of a trial that waits for one. */
 function renderFoot() {
   show(
     el('foot'),
     state.trial
       ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())
-      : [
-          toSettings(),
-          alone()
-            ? h(
-                'button',
-                { type: 'button', 'data-key': 'own-entry', onclick: () => go({ sheet: 'own' }) },
-                L('Votre maison', 'Your house')
-              )
-            : null
-        ]
+      : [toSettings()]
   )
 }

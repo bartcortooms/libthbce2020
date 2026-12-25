@@ -43,7 +43,7 @@ async function visit([width, height], language = 'fr', reducedMotion = 'reduce',
   })
   await page.goto(address + link)
   await calculated(page)
-  if (language === 'en') await page.getByRole('button', { name: 'EN', exact: true }).click()
+  if (language === 'en') await toEnglish(page)
   return { page, errors, close: () => context.close() }
 }
 /** Waits until the picture on screen is that of the settings beside it. */
@@ -61,7 +61,36 @@ const top = (page, selector) =>
     .first()
     .evaluate(node => node.getBoundingClientRect().top + scrollY)
 /** Shows the figure as its picture, or as the calculation behind it. */
-const view = (page, which) => page.locator(`[data-key="view-${which}"]`).click()
+async function view(page, which) {
+  const key = page.locator(`[data-key="view-${which}"]`)
+  // The picture of a phone leads to its calculation by the link beside the sum.
+  await (which === 'calc' && !(await key.isVisible()) ? page.locator('.toNumbers').first() : key).click()
+}
+/** A phone names the other language in full. */
+const toEnglish = page => page.getByRole('button', { name: /^(EN|English)$/ }).click()
+/** Help and files stand at the top, behind one word on a phone. */
+async function fromTop(page, key, name) {
+  const more = page.locator('.more summary')
+  if (!(await more.isVisible())) return page.getByRole('button', { name, exact: true }).click()
+  await more.click()
+  await page.locator(`.more [data-key="${key}"]`).click()
+}
+const toSave = (page, language = 'fr') => fromTop(page, 'save', { fr: 'Enregistrer', en: 'Save' }[language])
+/** What is said of a picture is folded under it on a phone. */
+async function openReading(page) {
+  const fold = page.locator('[data-key="reading"]')
+  if ((await fold.count()) && !(await fold.evaluate(node => node.closest('details').open))) await fold.click()
+}
+/** On a phone the year waits behind one line. */
+async function openYear(page) {
+  const line = page.locator('.yearLine')
+  if ((await line.count()) && (await line.getAttribute('aria-expanded')) === 'false') await line.click()
+}
+/** Shows this length of time, from the year under the picture. */
+async function zoomTo(page, name) {
+  await openYear(page)
+  await page.getByRole('button', { name, exact: true }).click()
+}
 /** Opens the settings of a phone. With a change on trial its button leads to the answer, which leads on to them. */
 async function openSettings(page) {
   await page.locator('#foot button').first().click()
@@ -71,10 +100,14 @@ async function openSettings(page) {
 async function toFiles(page) {
   await fromMenu(page, 'own-file')
 }
-/** The menu of the houses, over the headline of a computer and under that of a phone, where a sheet can cover it. */
-async function openHouses(page) {
+/** The houses stand over the headline, where a sheet of a phone can cover them. */
+async function toHouses(page) {
   if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
-  if (!(await page.locator('.houses[open]').count())) await page.locator('.houses summary').click()
+}
+/** What can be done with the house of the visitor. */
+async function openHouses(page) {
+  await toHouses(page)
+  if (!(await page.locator('.houseActs[open]').count())) await page.locator('.houseActs summary').click()
 }
 async function fromMenu(page, key) {
   await openHouses(page)
@@ -83,11 +116,12 @@ async function fromMenu(page, key) {
 /** A setting of the list. Those that hardly count for the figure on screen are folded under it. */
 async function openRow(page, setting) {
   const row = page.locator(`[data-key="set-${setting}"]`)
-  if (!(await row.isVisible())) await page.locator('.unmoved summary').click()
+  if (!(await row.isVisible())) await page.locator('[data-key="unmoved"]').click()
   await row.click()
 }
 /** A sentence of the picture, wherever it stands: on a low screen it can give way to the accounts. It is there once. */
 async function said(page, words) {
+  await openReading(page)
   const found = page
     .locator('.stageHead p, .flowLead, .sum > p, .sumFoot > strong, .fromPicture > p')
     .filter({ hasText: words })
@@ -124,7 +158,7 @@ async function copiedLink(page) {
       value: { writeText: text => void (window.copied = text) }
     })
   )
-  await command(page, 'Enregistrer')
+  await toSave(page)
   await command(page, 'Copier le lien')
   await page.locator('.kept').waitFor()
   await page.locator('dialog .close').click()
@@ -139,7 +173,7 @@ describe('The page draws everything', () => {
         for (const figure of ['bbio', 'dh', 'cep']) {
           await page.locator('#tab-' + figure).click()
           for (const zoom of zooms[language]) {
-            await page.getByRole('button', { name: zoom, exact: true }).click()
+            await zoomTo(page, zoom)
             await sound(page, [figure, zoom].join(', '))
           }
         }
@@ -190,7 +224,7 @@ describe('The page keeps still', () => {
         for (const figure of ['bbio', 'dh', 'cep', 'bbio']) {
           await page.locator('#tab-' + figure).click()
           for (const zoom of near) {
-            await page.getByRole('button', { name: zoom, exact: true }).click()
+            await zoomTo(page, zoom)
             await page.evaluate(() => scrollTo(0, 0))
             const now = await top(page, '.canvas')
             before ??= now
@@ -225,13 +259,13 @@ describe('The page keeps still', () => {
     expect(await places()).toEqual(before)
     // Another figure, an hour, another language and back: what was opened is still open.
     await page.locator('#tab-cep').click()
-    await page.getByRole('button', { name: 'Une heure', exact: true }).click()
-    await page.getByRole('button', { name: 'EN', exact: true }).click()
+    await zoomTo(page, 'Une heure')
+    await toEnglish(page)
     await page.locator('#tab-bbio').click()
     await page.locator('#numbers summary').first().click()
     await page.getByRole('button', { name: 'Forward one hour' }).click()
     expect((await open())[0]).toBe(true)
-    await page.getByRole('button', { name: 'The year', exact: true }).click()
+    await zoomTo(page, 'The year')
     expect(await open()).toEqual([true])
     expect(await page.locator('#numbers .monthly button[aria-expanded="true"]').count()).toBe(1)
     await close()
@@ -243,7 +277,7 @@ describe('The page keeps still', () => {
       for (const figure of ['bbio', 'dh', 'cep'])
         for (const zoom of zooms.fr) {
           await page.locator('#tab-' + figure).click()
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           await page.locator('.toNumbers').click()
           expect(
             await page.locator('#numbers').evaluate(node => {
@@ -293,7 +327,7 @@ describe('The files', () => {
         )
       }, syntheticRsee())
       expect(cancelled).toEqual([true, true])
-      await page.locator('.houses summary', { hasText: 'etude.xml' }).waitFor()
+      await page.locator('.houses [aria-pressed="true"]', { hasText: 'etude.xml' }).waitFor()
       await calculated(page)
       expect(await page.locator('h1').innerText()).toMatch(/^Dans l’étude, Bbio est sous son plafond$/)
       expect(errors).toEqual([])
@@ -303,7 +337,7 @@ describe('The files', () => {
   it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)
-    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+    await toSave(page)
     // Without the right to copy, the link is given to be copied by hand.
     await page.evaluate(() =>
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } })
@@ -321,7 +355,7 @@ describe('The files', () => {
       async () => {
         const { page, errors, close } = await visit(size)
         const bbio = await page.locator('#value-bbio').innerText()
-        await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+        await toSave(page)
         await page.getByText('Données et formats techniques').click()
         const [file] = await Promise.all([
           page.waitForEvent('download'),
@@ -365,11 +399,11 @@ async function open(page, files) {
   await calculated(page)
 }
 /** The way to the other house, in words. Nothing when there is one house. */
-const elsewhere = '.houses .item[data-key^="house-"]:not([aria-current])'
+const elsewhere = '.houses [data-key^="house-"][aria-pressed="false"]'
 const other = async page =>
   (await page.locator(elsewhere).count()) ? page.locator(elsewhere + ' b').textContent() : ''
 const swap = async page => {
-  await openHouses(page)
+  await toHouses(page)
   await page.locator(elsewhere).click()
   await calculated(page)
 }
@@ -397,7 +431,7 @@ describe('The example and the house of the visitor', () => {
     expect(await focused(page)).toBe('headline')
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
-    expect(await other(page)).toBe('L’exemple modifié')
+    expect(await other(page)).toBe('L’exemple')
     // One step: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
@@ -424,7 +458,7 @@ describe('The example and the house of the visitor', () => {
     }
     const widthNow = () => page.locator('#own-width').inputValue()
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('La maison d’exemple')
+    expect(await other(page)).toBe('L’exemple')
     // Asked again and again, each of them comes back.
     const found = []
     for (let i = 0; i < 3; i++) {
@@ -460,7 +494,7 @@ describe('The example and the house of the visitor', () => {
         await sound(page, 'the way back to a long name ' + size)
         // On a phone the headline of each house has its own number of lines.
         if (!isPhone(size[0])) expect(await top(page, '#image'), size + language).toBe(before)
-        await command(page, { fr: 'Enregistrer', en: 'Save' }[language])
+        await toSave(page, language)
         await sound(page, 'save ' + size)
         expect(errors).toEqual([])
         await close()
@@ -521,7 +555,7 @@ describe('Opening', () => {
   })
   it('a file dropped on a sheet or on the margin opens', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await command(page, 'Glossaire')
+    await fromTop(page, 'glossary', 'Glossaire')
     for (const [spot, name] of [
       ['#sheet', 'une.xml'],
       ['body', 'deux.xml']
@@ -557,7 +591,7 @@ describe('Opening', () => {
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
     await page.locator('.choices button').nth(1).click()
     await calculated(page)
-    expect(await other(page)).toBe('La maison d’exemple')
+    expect(await other(page)).toBe('L’exemple')
     // The other house of the file is one choice away, beside the picture.
     const which = page.locator('#aside [data-key="building"]')
     expect(await which.inputValue()).toBe('1')
@@ -585,7 +619,7 @@ describe('The visitor’s own weather', () => {
     await page.waitForFunction(() => document.querySelector('#aside').innerText.includes('Th-BC-x.csv'))
     await calculated(page)
     const mine = await value(page)
-    await command(page, 'Enregistrer')
+    await toSave(page)
     expect(await page.locator('.way').first().innerText()).toMatch(/Pas de lien/)
     const [file] = await Promise.all([page.waitForEvent('download'), command(page, 'Enregistrer le fichier')])
     const saved = { name: 'gardee.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
@@ -697,7 +731,7 @@ describe('A study that the visitor received', () => {
       expect(await page.locator('.heatScale').count()).toBe(0)
       await page.locator('[data-key="to-example"]').click()
       await calculated(page)
-      expect(await headline(page)).toMatch(/^La maison d’exemple/)
+      expect(await headline(page)).toMatch(/^Sous ses plafonds/)
       expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
       expect(errors).toEqual([])
       await close()
@@ -843,7 +877,7 @@ describe('The visitor’s own house', () => {
         await calculated(page)
         expect(await value(page)).not.toBe(first)
         // The part that was opened stays open, and the ✕ of the first answer is still there.
-        expect(await page.locator('details.more[open]').count()).toBe(2)
+        expect(await page.locator('#image .fold[open]').count()).toBe(2)
         expect(await page.locator('[data-key="forget-storeys"]').count()).toBe(1)
         await page.locator('[data-key="more-daily"]').click()
         expect(await page.locator('.honest').innerText()).toMatch(/heures de chauffe|tank heating hours/)
@@ -961,7 +995,7 @@ describe('The visitor’s own house', () => {
     await page.locator('[data-key="keep"]').click()
     expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('La maison d’exemple')
+    expect(await other(page)).toBe('L’exemple')
     // One answer of its own: the place. The rest is counted as assumed.
     expect(await page.locator('#verdict').innerText()).toMatch(/\d+ valeurs supposées/)
     // How close it is opens in the column, whole.
@@ -1476,8 +1510,7 @@ describe('A useful area of one’s own', () => {
     { timeout: 90000 },
     async () => {
       const { page, errors, close } = await visit([1440, 900])
-      await page.locator('.houses summary').click()
-      await page.locator('[data-key="entry"]:visible').first().click()
+      await fromMenu(page, 'entry')
       const field = page.locator('#own-width'),
         reach = () => page.locator('.reach').innerHTML(),
         // Another place: the years of the range come one by one.
@@ -1660,7 +1693,7 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await page.locator('.ofStudy').innerText()).toContain('deux.xml')
-    expect(await other(page)).toBe('L’exemple modifié')
+    expect(await other(page)).toBe('L’exemple')
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
@@ -1726,7 +1759,7 @@ describe('Nothing changes or misleads unannounced', () => {
     await page.getByRole('button', { name: 'Pic de froid' }).click()
     for (const zoom of zooms.fr) {
       await page.locator('#tab-bbio').click()
-      await page.getByRole('button', { name: zoom, exact: true }).click()
+      await zoomTo(page, zoom)
       const chosen = await time()
       for (const figure of ['dh', 'cep', 'bbio']) {
         await page.locator('#tab-' + figure).click()
@@ -1742,7 +1775,7 @@ describe('Nothing changes or misleads unannounced', () => {
       async () => {
         const { page, errors, close } = await visit(size),
           time = () => page.locator('.timeHead h2').innerText(),
-          zoom = name => page.getByRole('button', { name, exact: true }).click(),
+          zoom = name => zoomTo(page, name),
           note = page.locator('.movedNote')
         for (const name of ['Une heure', 'Trois jours', 'Un mois']) {
           await page.locator('#tab-bbio').click()
@@ -1971,7 +2004,7 @@ describe('The words of the pictures', () => {
         for (const zoom of zooms[language]) {
           await page.setViewportSize({ width: 1440, height: 900 })
           await page.locator('#tab-' + figure).click()
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           // The widest watts of the network of Bbio are those of the hour that needs most cooling.
           if (figure === 'bbio' && zoom === zooms[language][4]) await page.locator('.peaks .jump').nth(1).click()
           const seen = {}
@@ -1997,10 +2030,10 @@ describe('The words of the pictures', () => {
 })
 
 describe('The house of the visitor', () => {
-  it('has its entry in the bar of a phone, in 44 px', { timeout: 60000 }, async () => {
+  it('has its entry at the top of a phone, in 44 px', { timeout: 60000 }, async () => {
     for (const language of ['fr', 'en']) {
       const { page, errors, close } = await visit(widths[0], language),
-        entry = page.locator('#foot [data-key="own-entry"]')
+        entry = page.locator('.houses [data-key="describe"]')
       expect((await entry.boundingBox()).height).toBeGreaterThanOrEqual(44)
       await entry.click()
       expect(await page.locator('#sheet [data-key="own-file"]').isVisible()).toBe(true)
@@ -2012,7 +2045,7 @@ describe('The house of the visitor', () => {
       await close()
     }
   })
-  it('has its entry in the menu of the houses, beside the calculation as well', { timeout: 60000 }, async () => {
+  it('has its place next to the example, beside the calculation as well', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     await view(page, 'calc')
     expect(await page.locator('[data-key="describe"]').isVisible()).toBe(true)
@@ -2020,8 +2053,33 @@ describe('The house of the visitor', () => {
     expect(await page.locator('.houses [data-key="own-file"]').isVisible()).toBe(true)
     // It closes with Escape, and hands the focus back.
     await page.keyboard.press('Escape')
-    expect(await page.locator('.houses[open]').count()).toBe(0)
+    expect(await page.locator('.houseActs[open]').count()).toBe(0)
     await close()
+  })
+  it('stands next to the example, each drawn as it is and named in full', { timeout: 120000 }, async () => {
+    for (const width of widths)
+      for (const language of ['fr', 'en']) {
+        const { page, errors, close } = await visit(width, language),
+          lines = key => page.locator(`[data-key="${key}"] .portrait`).evaluate(node => node.innerHTML),
+          cut = () =>
+            page.evaluate(() =>
+              [
+                document.documentElement.scrollWidth > document.documentElement.clientWidth ? 'the page' : '',
+                ...[...document.querySelectorAll('.houses > button :is(b, small)')]
+                  .filter(node => node.scrollWidth > node.clientWidth)
+                  .map(node => node.textContent)
+              ].filter(Boolean)
+            )
+        expect(await cut(), [width, language].join()).toEqual([])
+        await fromMenu(page, 'entry')
+        const before = await lines('house-mine')
+        expect(before).not.toBe(await lines('house-example'))
+        await page.locator('#own-storeys').selectOption({ index: 1 })
+        await expect.poll(() => lines('house-mine')).not.toBe(before)
+        expect(await cut(), [width, language].join()).toEqual([])
+        expect(errors).toEqual([])
+        await close()
+      }
   })
 })
 it('shows the keyboard on the house as a thin line around its picture', { timeout: 60000 }, async () => {
@@ -2214,7 +2272,7 @@ describe('The figure as a picture or as its calculation', () => {
     const { page, close } = await visit([1440, 900])
     for (const figure of ['bbio', 'dh', 'cep']) {
       await page.locator('#tab-' + figure).click()
-      await page.getByRole('button', { name: 'Trois jours', exact: true }).click()
+      await zoomTo(page, 'Trois jours')
       const chart = page.locator('#image svg.lanes').first(),
         places = new Set(),
         words = new Set()
@@ -2239,12 +2297,12 @@ describe('The figure as a picture or as its calculation', () => {
       for (const figure of ['bbio', 'dh', 'cep']) {
         await page.locator('#tab-' + figure).click()
         for (const zoom of zooms[language].slice(0, 3)) {
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           await page.evaluate(() => scrollTo(0, 0))
           const foot = await page.locator('.strip').evaluate(node => node.getBoundingClientRect().bottom)
           expect(foot, figure + ', ' + zoom).toBeLessThanOrEqual(768)
         }
-        await page.getByRole('button', { name: zooms[language][0], exact: true }).click()
+        await zoomTo(page, zooms[language][0])
       }
       // The names of a season stay apart in its narrower column.
       await page.locator('#tab-bbio').click()
@@ -2269,6 +2327,7 @@ describe('The largest loss', () => {
     it(`${size[0]} px: is named under the picture, and is the largest one in it`, { timeout: 90000 }, async () => {
       const { page, close } = await visit(size)
       const agrees = async where => {
+        await openReading(page)
         const said = await page.locator('.largest').innerText(),
           number = text => Number(text.replace(/\D/g, '')),
           losses = await page
@@ -2298,9 +2357,11 @@ describe('The top of a phone', () => {
         const { bottom, bar, strip } = await page.evaluate(() => ({
           bottom: document.querySelector('#image .frame > :first-child').getBoundingClientRect().bottom,
           bar: document.querySelector('#foot').getBoundingClientRect().top,
-          strip: document.querySelector('.strip').getBoundingClientRect().top
+          strip: document.querySelector('.strip')?.getBoundingClientRect().top
         }))
-        expect(bottom, figure).toBeLessThanOrEqual(Math.min(bar, strip))
+        expect(bottom, figure).toBeLessThanOrEqual(bar)
+        // The year waits behind its line until it is asked for.
+        expect(strip, figure).toBe(undefined)
       }
       // That the tool is not official is said without a scroll, and leads to its limits.
       const notice = page.locator('.unofficial'),
@@ -2322,7 +2383,7 @@ describe('The top of a phone', () => {
           const box = selector => document.querySelector(selector).getBoundingClientRect()
           return {
             brand: box('.unofficial').right,
-            links: document.querySelectorAll('#top nav .link').length,
+            links: document.querySelectorAll('#top nav > .link, #top nav > .more').length,
             nav: box('#top nav').left,
             end: box('#top nav').right
           }
@@ -2346,15 +2407,16 @@ describe('The equipment', () => {
         await openRow(page, 'water')
         const gas = page.locator('[data-key="watergas"]')
         expect(await gas.getAttribute('aria-disabled')).toBe('true')
-        expect(await gas.innerText()).toContain('ne connaît pas cette paire')
+        // Beside the picture every choice says it; in the row of a phone the one that is pressed does.
+        const said = choice => (isPhone(size[0]) ? page.locator('.choiceNote') : choice).innerText()
         await gas.click({ force: true })
+        expect(await said(gas)).toContain('ne connaît pas cette paire')
         expect(await page.locator('.option[aria-checked="true"]').getAttribute('data-key')).toBe('watersame')
         await page.locator('button.back').click()
         await openRow(page, 'heat')
         const radios = page.getByRole('radio')
         expect(await radios.count()).toBe(7)
         const air = page.locator('[data-key="heatair"]')
-        expect(await air.innerText()).toContain('L’eau chaude suit')
         // The arrows walk through the choices without starting a year; Enter takes one.
         await radios.first().focus()
         for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown')
@@ -2363,6 +2425,7 @@ describe('The equipment', () => {
         await page.keyboard.press('Enter')
         await calculated(page)
         expect(await air.getAttribute('aria-checked')).toBe('true')
+        expect(await said(air)).toContain('L’eau chaude suit')
         await page.locator('button.back').click()
         expect(await page.locator('[data-key="set-water"]').textContent()).toContain('thermodynamique')
         await close()
@@ -2610,7 +2673,7 @@ describe('A changed figure', () => {
         after = await values()
       await page.locator('[data-key="side-before"]:visible').click()
       expect(await values()).not.toEqual(after)
-      expect(await headline(page)).toMatch(/^La maison d’exemple /)
+      expect(await headline(page)).toMatch(/^Sous ses plafonds/)
       expect(await page.locator('.movedNote').innerText()).toMatch(/avant votre changement/)
       await page.locator('[data-key="side-after"]:visible').click()
       expect(await values()).toEqual(after)
@@ -2632,6 +2695,93 @@ describe('A changed figure', () => {
     await page.locator('[data-key="side-before"]:visible').click()
     expect(await page.locator('.former, .formerKey').count()).toBe(0)
     await close()
+  })
+})
+
+describe('A phone', () => {
+  for (const height of [844, 664])
+    it(`390 × ${height}: keeps the choices, the answer and the house together`, { timeout: 90000 }, async () => {
+      const { page, errors, close } = await visit([390, height])
+      // The list has the room under the figures, which stay in sight.
+      await openSettings(page)
+      const [figures, list] = [await page.locator('#tabs').boundingBox(), await page.locator('#aside').boundingBox()]
+      expect(figures.y).toBeGreaterThanOrEqual(0)
+      expect(Math.abs(list.y - figures.y - figures.height)).toBeLessThanOrEqual(2)
+      expect(Math.abs(list.y + list.height - height)).toBeLessThanOrEqual(1)
+      await openRow(page, 'wall')
+      const inSight = () =>
+        page.evaluate(() => {
+          // What is asked is what a finger would touch there.
+          const seen = node => {
+            const { left, top, width } = node.getBoundingClientRect()
+            return node.contains(document.elementFromPoint(left + width / 2, top + 6))
+          }
+          return Object.fromEntries(
+            ['#aside [role="radio"]', '#answer', '.cause', '[data-key="keep"]', '.half.winter svg'].map(part => [
+              part,
+              [...document.querySelectorAll(part)].filter(node => node.checkVisibility()).map(seen)
+            ])
+          )
+        })
+      // One choice after the other, without a scroll in between.
+      for (const choice of [0, 3]) {
+        await page.getByRole('radio').nth(choice).click()
+        await calculated(page)
+        await page.locator('.trial.done .cause:not(.coming)').waitFor()
+        const seen = await inSight()
+        expect(seen['#aside [role="radio"]'], 'the choices').toEqual([true, true, true, true])
+        for (const [part, all] of Object.entries(seen)) expect(all[0], part).toBe(true)
+      }
+      // The three figures of every choice are one step away.
+      expect(await page.locator('.option .cell:visible').count()).toBe(4)
+      await page.locator('[data-key="all3"]').click()
+      expect(await page.locator('.option .cell:visible').count()).toBe(12)
+      await sound(page, 'all three figures')
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('opens the year when a part of it is asked for, and keeps it open', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0]),
+      open = () => page.locator('.canvas').isVisible()
+    expect(await open()).toBe(false)
+    await zoomTo(page, 'Un mois')
+    await page.getByRole('button', { name: 'L’année', exact: true }).click()
+    expect(await open()).toBe(true)
+    await page.locator('.yearLine').click()
+    expect(await open()).toBe(false)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('says all that a computer says, one step further', { timeout: 90000 }, async () => {
+    const told = async (size, before) => {
+      const { page, errors, close } = await visit(size)
+      const said = {}
+      for (const house of ['example', 'mine']) {
+        if (house === 'mine') {
+          await fromMenu(page, 'entry')
+          await page.locator('[data-key="described"]').click()
+          await calculated(page)
+        }
+        await before(page)
+        // The words of the picture and the amounts under the ceilings, the opened ones included.
+        said[house] = await page
+          .locator('.stageHead p:not(.ours), .flowLead, .largest, .readings span, .readings p')
+          .evaluateAll(nodes => nodes.map(node => node.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean))
+      }
+      expect(errors).toEqual([])
+      await close()
+      return said
+    }
+    const wide = await told(widths[3], async page => page.locator('.exactly summary').click())
+    const small = await told(widths[0], async page => {
+      await openReading(page)
+      const amounts = page.locator('[data-key="amounts"], .exactly summary').first()
+      if (!(await amounts.evaluate(node => node.closest('details').open))) await amounts.click()
+    })
+    for (const house of ['example', 'mine']) {
+      expect(wide[house].length, house).toBeGreaterThan(3)
+      for (const words of wide[house]) expect(small[house], house).toContain(words)
+    }
   })
 })
 
@@ -2856,6 +3006,7 @@ describe('The year chooses the time', () => {
       page = await context.newPage()
     await page.goto(address)
     await calculated(page)
+    await openYear(page)
     await page.touchscreen.tap(...(await spot(page, 219.5)))
     await becomes(page, /^Du \d+ .*août/)
     // The page goes to the picture of these days by itself, just after it is drawn.
@@ -2880,7 +3031,7 @@ describe('The year chooses the time', () => {
     await swipe(await spot(page, 219.4), to)
     await becomes(page, /janvier/)
     // An edge, from the end of July to the 10th of September.
-    await page.getByRole('button', { name: 'Un mois', exact: true }).click()
+    await zoomTo(page, 'Un mois')
     while ((await shown(page)) !== 'Juillet') await page.locator('.stepper button').last().click()
     const end = await grip(page, 'end')
     await swipe(end, end[0] + ((253 - 212) * width) / 365)
@@ -2892,7 +3043,7 @@ describe('The year chooses the time', () => {
     for (const figure of ['bbio', 'dh', 'cep']) {
       await page.locator('#tab-' + figure).click()
       for (const zoom of zooms.fr) {
-        await page.getByRole('button', { name: zoom, exact: true }).click()
+        await zoomTo(page, zoom)
         expect(await page.locator('.stageHead .seg').count(), figure + zoom).toBe(0)
         expect(await page.getByRole('button', { name: zoom, exact: true }).count()).toBe(1)
       }
@@ -2970,7 +3121,7 @@ describe('One scale, and what it says', () => {
       for (const language of ['fr', 'en']) {
         const { page, close } = await visit(size, language)
         for (const period of zooms[language].slice(0, 3)) {
-          await page.getByRole('button', { name: period, exact: true }).click()
+          await zoomTo(page, period)
           const hit = await page.evaluate(() => {
             const notes = [...document.querySelectorAll('.scale, .turnHint')].map(node => node.getBoundingClientRect())
             return [...document.querySelectorAll('#image .frame text')]
@@ -3018,7 +3169,7 @@ describe('The house under the sun of an hour', () => {
       for (const figure of ['bbio', 'dh']) {
         await page.locator('#tab-' + figure).click()
         for (const zoom of zooms.fr.slice(3)) {
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           expect(await caption(), figure + zoom).toMatch(/Volets (ouverts|fermés)/)
         }
       }
@@ -3098,7 +3249,7 @@ describe('The house under the sun of an hour', () => {
   it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     expect(await page.locator('.half svg.house3d').count()).toBe(2)
-    await page.getByRole('button', { name: 'Trois jours', exact: true }).click()
+    await zoomTo(page, 'Trois jours')
     expect(await page.locator('.heliodon').count()).toBe(0)
     expect(errors).toEqual([])
     await close()
@@ -3113,6 +3264,7 @@ describe('The year adding up', () => {
       async () => {
         const { page, errors, close } = await visit(size, 'fr', 'no-preference'),
           line = await page.locator('h1').innerText()
+        await openYear(page)
         await page.locator('#replay').click()
         await page.waitForFunction(() => /^Du 1er janvier au \d+/.test(document.querySelector('h1').textContent))
         const cold = await page
@@ -3182,7 +3334,7 @@ describe('A phone gives its height to the picture', () => {
         const { page, close } = await visit([width, 844], language)
         // The whole year, a season and a month lie in the page. Closer, the year holds to the foot of the screen.
         for (const zoom of zooms[language].slice(3)) {
-          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await zoomTo(page, zoom)
           const taken = await page.evaluate(
             () => innerHeight - document.querySelector('.strip').getBoundingClientRect().top
           )
@@ -3238,11 +3390,11 @@ describe('A phone gives its height to the picture', () => {
               return document.activeElement === button
             }).length
         )
-    expect(await reached()).toBe(2)
+    expect(await reached()).toBe(1)
     await openSettings(page)
     expect(await reached()).toBe(0)
     await page.locator('#aside .close').click()
-    expect(await reached()).toBe(2)
+    expect(await reached()).toBe(1)
     await close()
   })
   it('and every button of the settings as well', { timeout: 60000 }, async () => {

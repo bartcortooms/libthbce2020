@@ -14,6 +14,7 @@ import { describedBy } from './own.ts'
 import { assumedWords, describeNew, openMine } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
+import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
 import type { House, Inputs, Site } from './types.ts'
 
@@ -130,7 +131,6 @@ function tookPlace(): Item[] {
   return [
     {
       key: 'take-back',
-      icon: 'back',
       name: left.id
         ? L('Reprendre celle d’avant', 'Take back the previous one')
         : L('Reprendre l’exemple modifié', 'Take back the changed example'),
@@ -142,73 +142,94 @@ function tookPlace(): Item[] {
     }
   ]
 }
+/** What can be done with the house of the visitor. */
+function actions(mine: boolean): Item[] {
+  const items: Item[] = [
+    {
+      key: 'entry',
+      name: mine
+        ? L('Décrire une autre maison', 'Describe another house')
+        : L('Décrire votre maison', 'Describe your house'),
+      words: mine
+        ? L('Elle prend la place de la vôtre', 'It takes the place of yours')
+        : L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'),
+      act: describeNew
+    },
+    {
+      key: 'own-file',
+      name: L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
+      words: L('Le fichier RSEE, ou un plan Sweet Home 3D', 'The RSEE file, or a Sweet Home 3D plan'),
+      act: () => go({ sheet: 'open' })
+    },
+    ...tookPlace()
+  ]
+  if (state.inputs.example === 'mine' && !state.describing)
+    items.unshift({ key: 'own', name: L('Modifier la description', 'Edit the description'), act: openMine })
+  return items
+}
+/** The name of a house beside its drawing, where a few letters fit. */
+const shortName = (house: House) =>
+  house.origin === 'own'
+    ? L('L’exemple', 'The example')
+    : house.origin === 'link'
+      ? L('Maison du lien', 'House of the link')
+      : nameOf(house)
+/** What tells it from the other: what was changed, or its place and size. */
+function shortNature({ inputs, before, from, study }: House) {
+  if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
+  if (inputs.example === 'custom') return L('déclaration', 'declaration')
+  if (inputs.example === 'mine') return n(describedBy(inputs).answers.area, 0) + ' m²'
+  return changesBetween(before?.inputs ?? from?.inputs ?? defaults, inputs).length
+    ? L('modifié', 'changed')
+    : L('à ', 'in ') + cityOf(inputs.zone)
+}
 /**
- * Which house the page is about, over all that is said of it. The one place to go to the other house, to describe one or
- * to open its study: the settings under it are only those of this house.
+ * Which house the page is about, over all that is said of it: the example and that of the visitor, each with its own
+ * drawing. The place of the visitor's is there before the house is. What can be done with it is behind the arrow.
  */
-export function houseMenu() {
-  const mine = !alone(),
-    here = onScreen(),
-    { example } = state.inputs,
-    house = openHouses().find(({ id }) => id === here.id)!,
-    // What is assumed stands under the headline, with the way to answer it.
-    nature = example === 'mine' ? measureOf(state.inputs) : natureOf(house),
-    choices = openHouses()
-      // The house of the visitor first: it is what they came for.
-      .toReversed()
-      .map(house => ({
-        key: 'house-' + (house.id ? 'mine' : 'example'),
-        name: nameOf(house),
-        words: natureOf(house),
-        chosen: house.id === state.house,
-        act: () => (house.id === state.house ? undefined : reach(house.id))
-      })),
-    actions: Item[] = [
-      {
-        key: 'entry',
-        icon: 'add',
-        name: mine
-          ? L('Décrire une autre maison', 'Describe another house')
-          : L('Décrire votre maison', 'Describe your house'),
-        words: mine
-          ? L('Elle prend la place de la vôtre', 'It takes the place of yours')
-          : L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'),
-        act: describeNew
-      },
-      {
-        key: 'own-file',
-        icon: 'file',
-        name: L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
-        words: L('Le fichier RSEE, ou un plan Sweet Home 3D', 'The RSEE file, or a Sweet Home 3D plan'),
-        act: () => go({ sheet: 'open' })
-      },
-      ...tookPlace()
-    ]
-  if (example === 'mine' && !state.describing)
-    actions.unshift({
-      key: 'own',
-      icon: 'write',
-      name: L('Modifier la description', 'Edit the description'),
-      act: openMine
-    })
-  return [
-    menu(
-      'houses',
-      'houses' + (mine ? ' wide' : ''),
-      [h('b', nameOf(house)), mine && !phone() ? h('span', nature) : null],
-      // One house is no choice.
-      mine ? choices : [],
-      actions
-    ),
-    // The example is where one starts. The step from it to one's own house stays in sight.
-    mine || phone()
+export function houseSwitch() {
+  const open = openHouses(),
+    here = onScreen().id,
+    mine = !alone(),
+    place = (house: House) => {
+      const chosen = house.id === here
+      return h(
+        'button',
+        {
+          type: 'button',
+          'data-key': 'house-' + (house.id ? 'mine' : 'example'),
+          'aria-pressed': String(chosen),
+          title: nameOf(house) + L(' : ', ': ') + natureOf(house),
+          onclick: () => (chosen ? undefined : reach(house.id))
+        },
+        portrait(house.inputs),
+        h('span', h('b', shortName(house)), h('small', shortNature(house)))
+      )
+    }
+  return h(
+    'div.houses',
+    { role: 'group', 'aria-label': L('La maison', 'The house') },
+    open.map(place),
+    mine
       ? null
       : h(
-          'button.second.toMine',
-          { type: 'button', 'data-key': 'describe', onclick: describeNew },
-          L('Décrire la vôtre', 'Describe yours')
-        )
-  ]
+          'button',
+          {
+            type: 'button',
+            'data-key': 'describe',
+            // The two ways to it need more room than the head of a phone.
+            onclick: () => (phone() ? go({ sheet: 'own' }) : describeNew())
+          },
+          plot(),
+          h('span', h('b', L('Votre maison', 'Your house')), h('small', L('à décrire', 'to describe')))
+        ),
+    menu(
+      'houses',
+      'houseActs',
+      h('span.unseen', L('Votre maison : que faire', 'Your house: what to do')),
+      actions(mine)
+    )
+  )
 }
 
 /** Notes in the corner, over the page: they move nothing. */

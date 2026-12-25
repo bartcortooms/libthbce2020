@@ -1,6 +1,7 @@
 // The one list of settings. Each row gives its value and how far it can take the figure on screen; the settings that
 // can still help come first. The order belongs to a house and a figure, and never changes under a finger.
 import { h } from './live.ts'
+import { fold } from './controls.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference } from './store.ts'
 import { changesBetween } from './changes.ts'
@@ -34,8 +35,7 @@ const listed = (inputs: Inputs) =>
 const shown = new Map<Figure, Order>(),
   drawn = new Map<string, Effect>()
 let onScreen: Figure | undefined,
-  moved = false,
-  unfolded = false
+  moved = false
 /** Someone is on the list: a pointer over it, the keyboard in it, or a finger on its sheet. */
 function held(root: HTMLElement) {
   return !root.hidden && (touch() || root.matches(':hover') || root.contains(document.activeElement))
@@ -245,22 +245,13 @@ export function leverList(root: HTMLElement) {
         ]
       : null,
     order.still.length
-      ? h(
-          'details.unmoved',
-          {
-            // Kept for when the list comes back from one of its settings.
-            open: unfolded,
-            ontoggle: (event: Event) => (unfolded = (event.target as HTMLDetailsElement).open)
-          },
-          h(
-            'summary',
-            { 'data-key': 'unmoved' },
-            L(
-              `Presque sans effet sur le ${short} (${order.still.length})`,
-              `Hardly any effect on ${short} (${order.still.length})`
-            )
+      ? fold(
+          'unmoved',
+          L(
+            `Presque sans effet sur le ${short} (${order.still.length})`,
+            `Hardly any effect on ${short} (${order.still.length})`
           ),
-          order.still.map(quiet)
+          () => order.still.map(quiet)
         )
       : null
   ]

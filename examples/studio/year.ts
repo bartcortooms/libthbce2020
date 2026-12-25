@@ -23,6 +23,38 @@ const move = (patch: Partial<View>) => {
   go(patch)
   if (closer) toPicture()
 }
+/** On a phone the year waits behind one line that says what it is for, until someone asks about a part of it. */
+let unfolded = false
+const home = () => {
+  const root = el('year')
+  if (!phone()) return root
+  const open = unfolded || state.near > 0 || state.period !== 'year' || Boolean(state.layer),
+    line = h(
+      'button.yearLine',
+      {
+        type: 'button',
+        'data-key': 'year',
+        'aria-expanded': String(open),
+        onclick: () => {
+          unfolded = !open
+          go({ near: 0, period: 'year', layer: '' })
+          if (unfolded)
+            requestAnimationFrame(() => root.querySelector('.yearLine')!.scrollIntoView({ block: 'center' }))
+        }
+      },
+      h('b', L('L’année entière', 'The whole year')),
+      h('span', L('un mois, trois jours, une heure', 'a month, three days, one hour'))
+    ),
+    held = root.querySelector<HTMLElement>('.yearHome') ?? h('div.yearHome')
+  const focused = document.activeElement?.classList.contains('yearLine')
+  if (held.parentNode !== root) root.replaceChildren(line, held)
+  else root.firstElementChild!.replaceWith(line)
+  if (focused) line.focus({ preventScroll: true })
+  // It stays open on the way back to the whole year.
+  unfolded = open
+  if (!open) held.replaceChildren()
+  return open ? held : undefined
+}
 /** A year is being calculated: the next one that is drawn is new. */
 let coming = false
 export function renderYear(run?: Run, before?: ShownRun) {
@@ -31,6 +63,8 @@ export function renderYear(run?: Run, before?: ShownRun) {
   const root = el('year')
   root.hidden = !run || !available(run, state.fig)
   if (root.hidden) return root.replaceChildren()
+  const place = home()
+  if (!place) return
   const { near, hour, period, fig } = state as State,
     layers = layersOf(fig, run!)
   if (state.layer && !layers.some(([key]) => key === state.layer)) state.layer = ''
@@ -79,7 +113,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
   const others = h(
     'div.layers',
     { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') },
-    h('span', L('Sur la même année : ', 'Over the same year: ')),
+    h('span', phone() ? L('Voir aussi : ', 'See also: ') : L('Sur la même année : ', 'Over the same year: ')),
     [['', names()[fig].short], ...layers].map(([key, name]) =>
       h(
         'button.chip',
@@ -88,7 +122,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
       )
     )
   )
-  const strip = yearStrip(root, {
+  const strip = yearStrip(place, {
     fig,
     layer: state.layer,
     run: run!,
