@@ -1,4 +1,6 @@
 /** REQ-073 / AMB-062: one owned, ECS-only indoor direct-Joule tank assembly. */
+import type { WeatherData } from '../core/climate/types.js';
+import { prepareSolarTankHour, type SolarTankSystem } from './solar-tank-hour.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
@@ -8,7 +10,9 @@ import { prepareDhDirectJouleStorage, type DhDirectJouleStorageSystem, type DhSt
   type DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
 import { type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, watts, wattHours } from '../utils/units.js';
 
-export interface DhDirectJouleTankSystem {
+/** A tank for hot water that an electric element heats alone, or with the sun. */
+export type DhDirectJouleTankSystem = ElectricTankSystem | SolarTankSystem;
+export interface ElectricTankSystem {
   readonly kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK';
   readonly assemblyId: string;
   readonly emitter: DhMiEcsDemandEmitter;
@@ -47,6 +51,8 @@ export interface DhDirectJouleTankHourInput {
   readonly coldWaterBasis: 'SITE_CORRECTED';
   readonly coldWater: DhEcsColdWaterHour;
   readonly meanAirTemperature: Kelvin;
+  /** Only solar collectors need the weather. */
+  readonly climate?: WeatherData;
 }
 
 /** ✅ Eq1949 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
@@ -94,6 +100,10 @@ function recovery(tankLoss: number, secondary: DhRecoveredWaterHeat): DhRecovere
 }
 
 export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
+  return system?.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? prepareSolarTankHour(system, mode, context) : prepareElectricTankHour(system, mode, context);
+}
+
+function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
   if (!system || system.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK' ||
       system.location !== 'HEATED_VOLUME' || system.backup !== 'NONE') {
     throw new Error('Direct Joule tank requires one separate indoor ECS-only base generator without backup.');

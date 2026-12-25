@@ -47,6 +47,9 @@ export type { AirWaterHeatingResult } from './method/simulation/air-water-heatin
 export { exampleVariableFlow } from './variable-flow.js'
 export { exampleLogs } from './logs.js'
 export { exampleCombi, exampleGasWater } from './gas-water.js'
+export { exampleSolarWater } from './solar-water.js'
+export type { CompactSolarHotWater } from './method/authoring/compact-solar-water.js'
+export type { SolarWaterHeaterPeriod } from './method/simulation/solar-period.js'
 export { exampleShading } from './shading.js'
 export { exportRsee, RseeExportError, type RseeExport, type RseeExportNote } from './rsee-export.js'
 export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeImportOptions, type RseeAutomaticProtection, type RseeImportReport,

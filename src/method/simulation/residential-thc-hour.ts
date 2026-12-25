@@ -1524,7 +1524,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         // AMB-064 (R2): the cooled group's split emitter has no local fans (Gest_VCV = 0), so Q_m_recirc_eff = 0,
         // Eq835 holds and Q_sys_lat = 0 (Eq829 adds nothing); emitters with local fans are refused upstream.
         dehumidification: 'NONE' });
-      const directTankHour = tank?.evaluate({ endHour: hour, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
+      const directTankHour = tank?.evaluate({ endHour: hour, climate, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air });
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
@@ -1719,7 +1719,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         householdAppliances: wattHours(equipment),
         electricity: { heating: heatingCascade !== undefined ? heatingCascade.consumedEnergy : manualLogHeating !== undefined ? manualLogHeating.consumedElectricity : pelletHeating !== undefined ? pelletHeating.consumedElectricity : pairedJouleHeating === undefined ? generation.heating.consumedEnergy : pairedJouleHeating.consumedElectricity,
           // REQ-095 / Eq1961: preserve the base ledger; add the separate Joule element once on ECS.
-          ecs: thermodynamicWaterHeaterHour?.tank.integratedBackup === undefined ? generation.ecs.consumedEnergy
+          ecs: directTankHour !== undefined && 'solar' in directTankHour
+            ? wattHours(generation.ecs.consumedEnergy + directTankHour.solar.pumpWh) // Eq. 1972 (p. 1170)
+            : thermodynamicWaterHeaterHour?.tank.integratedBackup === undefined ? generation.ecs.consumedEnergy
             : wattHours(generation.ecs.consumedEnergy + thermodynamicWaterHeaterHour.tank.integratedBackup.consumedEnergy),
           lighting: wattHours(lighting), ventilationAuxiliary: wattHours(ventilation.diagnostics.fanElectricityWh +
             ('exchangerElectricityWh' in ventilation.diagnostics ? ventilation.diagnostics.exchangerElectricityWh : 0)) },

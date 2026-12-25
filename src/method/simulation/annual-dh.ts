@@ -1502,7 +1502,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         directPrevious.tank.endHour !== hour - 1)) {
       throw new Error('Direct Joule Th-D requires one frozen contiguous storage/controller predecessor.');
     }
-    const directHour = directTank ? directAssembly!.evaluate({ endHour: hour, previous: directPrevious!,
+    const directHour = directTank ? directAssembly!.evaluate({ endHour: hour, climate: forcing.climate, previous: directPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour,
         temperature: forcing.coldWaterTemperature },
       meanAirTemperature: heating.thermal.meanTemperatures.air }) : undefined;
