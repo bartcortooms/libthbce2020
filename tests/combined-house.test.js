@@ -8,12 +8,12 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, HouseInputError, exampleSolarWater, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleGasWater, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 83.28901, dh: 1326.37210, cep: 127.64183, cepNr: 127.64183 }
+const recorded = { bbio: 87.45014, dh: 1291.76900, cep: 136.77752, cepNr: 136.77752 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
@@ -50,8 +50,13 @@ const parts = [
       window.fins.left.depthM = window.fins.right.depthM = 0
       window.typeId = 'clear'
     } },
+  { name: 'pergola', without: target => { delete target.shape.pergolas; opening(target, 'study').typeId = 'clear' },
+    nothing: target => { target.shape.pergolas[0].depthM = 0; opening(target, 'study').typeId = 'clear' } },
   // Lower than the middle of every window and wall behind it, an obstacle gives no shade.
   { name: 'obstacle', without: target => { delete side(target, 'south').obstacle }, nothing: target => { side(target, 'south').obstacle.heightM = 0.1 } },
+  { name: 'wall types', without: target => { delete target.shape.wallParts; delete side(target, 'west').wallTypeId; delete target.envelope.wallTypes } },
+  { name: 'inner walls', without: target => { delete target.shape.innerWalls; delete target.envelope.junctions.innerWall },
+    nothing: target => { target.shape.innerWalls = []; delete target.envelope.junctions.innerWall } },
   { name: 'heat pump water heater', equipment: true,
     without: target => hotWater(target, 'DIRECT_JOULE_STORAGE', exampleHouse('electric').installation.domesticHotWater) },
   { name: 'ceiling fans', equipment: true, without: withoutFans }
@@ -77,12 +82,35 @@ const assessedVentilation = target => {
   target.scenario.actualEquipment.ventilation = 'HYGRO_SINGLE_FLOW'
 }
 
+/** Two extraction systems with the default ducts, in place of the one: the bathroom upstairs has a fan with a humidity switch in its wall. */
+const twoExtractions = target => {
+  const { basis, wetRoomInventory, inlets, extract, fans, productReference } = target.ventilation
+  const ducts = { kind: 'CONVENTIONAL_SINGLE_MOUTH', dwellingShab: 106, heatedVolumeLeakageRatio: { source: 'TABLE61_DEFAULT' } }
+  const system = (id, serves, flows, power) => ({ id, kind: 'FIXED_SINGLE_FLOW', serves, productReference,
+    extract: { ...extract, ...flows, ducts }, fans: { ...fans, ...power } })
+  target.ventilation = { kind: 'SEVERAL_SINGLE_FLOW', basis, wetRoomInventory, inlets, systems: [
+    system('ducted', ['KITCHEN', 'SEPARATE_WC', 'SEPARATE_WC', 'OTHER_WET_ROOM'], { baseFlowM3PerHour: 105, peakFlowM3PerHour: 180 }, { baseW: 17, peakW: 40 }),
+    system('bathroom', ['BATHROOM_WITHOUT_WC'], { baseFlowM3PerHour: 15, peakFlowM3PerHour: 30 }, { baseW: 2, peakW: 5, peakHoursPerWeek: {
+      kind: 'SOURCE_TABLE58_FIXED_SF_PEAK_DURATION', control: 'HUMIDITY_SWITCH', operation: 'INDEPENDENT', scope: 'SINGLE_ACTUAL_EXTRACTION_MOUTH',
+      source: 'Invented: fan with a humidity switch' } })
+  ] }
+}
+
 /** A sunspace before the kitchen window, on the other side from the overhang and beside neither the garage nor the fins. */
 const sunspace = ({ shape, envelope }) => {
   const source = 'Invented teaching value', glass = { uValue: 2.4, solarFactor: 0.6, lightFactor: 0.65, openShare: 0.2 }
   shape.sunspace = { sideId: 'north', startM: 5, widthM: 4, depthM: 2.5, heightM: 2.4, roofPitchDegrees: 8 }
   envelope.sunspace = { walls: glass, roof: glass, stackHeightM: 1.5, floor: { uValue: 0.5, source }, source }
   envelope.junctions.sunspaceEdge = { psiValue: 0.1, sfC: 0, sfE: 0, source }
+}
+
+/** A shutter with an automatic control on every window. The settings are invented: the method has none (Table 33). */
+const automaticShutters = ({ envelope }) => {
+  const { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission } = exampleShading().envelope.windowTypes.clear
+  for (const type of Object.values(envelope.windowTypes)) {
+    Object.assign(type, { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission,
+      gpmControl: 'auto', gpmClockType: 1, pmDetecPres: false, gpmAutoController: { eclimAutoLux: 32000, tophLimHighC: 25, tophLimLowC: 24 } })
+  }
 }
 
 /** The water heater in the garage, with 2 m of pipe up to the rooms. */
@@ -103,19 +131,45 @@ const airUnit = target => {
 /** Solar collectors with their own tank, in place of the heat pump water heater. */
 const solarWater = target => { hotWater(target, exampleSolarWater().scenario.actualEquipment.domesticHotWater, exampleSolarWater().installation.domesticHotWater) }
 
+const cloth = { solarTransmission: 0.15, lightTransmission: 0.15, openness: 0.05, source: 'Invented teaching value' }
+/** Over the window with fins, over two windows of the upper floor together, and over the study. */
+const threePergolas = target => {
+  const common = { level: 0, startM: 0, widthM: 4.5, depthM: 3, heightM: 2.4 }
+  target.shape.pergolas.push({ ...common, id: 'west', sideId: 'west', cover: { kind: 'PLANTS', counts: 'ALWAYS_IN_LEAF', ...cloth } },
+    { ...common, id: 'balcony', sideId: 'south', level: 1, widthM: 10, depthM: 1.2, cover: { kind: 'SHEET', ...cloth } })
+  for (const id of ['living-west', 'bedroom-1', 'bedroom-2']) opening(target, id).typeId = 'under-overhang'
+}
+/** Slats before the bedroom window that looks over the garage. */
+const slats = target => { Object.assign(opening(target, 'bedroom-3'), { typeId: 'under-overhang', fixedSlats: { kind: 'TYPICAL' } }) }
+
 const variants = [
+  { name: 'automatic shutters on every window', edits: [automaticShutters] },
+  { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
+  { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
+  { name: 'automatic shutters with a solar water heater', edits: [solarWater, automaticShutters] },
   { name: 'a solar water heater', edits: [solarWater] },
   { name: 'the water heater in the garage', edits: [tankInGarage] },
   { name: 'an air unit with electric heaters, and the water heater in the garage', edits: [airUnit, tankInGarage] },
+  { name: 'three pergolas, one of them before a window with fins', edits: [threePergolas] },
+  { name: 'fixed slats', edits: [slats] },
   { name: 'a sunspace', edits: [sunspace] },
   { name: 'one fan in the living room, declared alone', edits: [singleFan] },
   { name: 'hot water without a tank', edits: [instantWater] },
-  { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] }
+  { name: 'humidity-controlled ventilation with its own assessed values', edits: [assessedVentilation] },
+  { name: 'two extraction systems', edits: [twoExtractions] }
 ]
 
 const refused = [
+  { name: 'automatic shutters without the light limit of their control',
+    edit: target => { automaticShutters(target); target.envelope.windowTypes.clear.gpmAutoController = { tophLimHighC: 25, tophLimLowC: 24 } },
+    path: 'envelope.windowTypes.clear.gpmAutoController.eclimAutoLux', reason: 'no conventional value (Table 33)' },
+  { name: 'a pergola over the sunspace', edit: target => { sunspace(target); target.shape.pergolas[0].sideId = 'north' },
+    path: 'shape.pergolas', reason: 'stands over the sunspace' },
   { name: 'fans in bedrooms of more than 40 % of the house', edit: target => { target.ceilingFanEnsemble.night.servedRooms[0].area = 22; target.ceilingFanEnsemble.night.count = 4 },
     path: 'ceilingFanEnsemble.night', reason: 'p. 997' },
+  { name: 'a humidity-controlled system beside another extraction system',
+    edit: target => { twoExtractions(target); target.ventilation.systems[0].kind = 'ASSESSED_HYGRO' },
+    path: 'ventilation.systems[0].kind', reason: 'cannot stand beside another' },
   { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
     path: 'shape.sunspace.sideId', reason: 'has soil against it' },
   { name: 'a garage as high as the upper floor', edit: target => { target.shape.garage.heightM = 4 },
@@ -141,10 +195,12 @@ const whole = () => year ??= simulate(valid(house()), { hours: 'all', ledger: tr
 
 describe('the house with every part', () => {
   it('has two storeys, five main rooms and each part', () => {
-    const { shape } = house(), { garage, habitableM2 } = measureShape(shape)
+    const { shape } = house(), { garage, habitableM2, typedWalls, innerWallsM } = measureShape(shape)
     expect(shape.levels.map(({ mainRooms }) => mainRooms)).toEqual([2, 3])
     expect(habitableM2).toBe(106)
     expect(garage.wallM2).toBeCloseTo(6 * 2.4, 10)
+    expect(new Set(typedWalls.map(({ wallTypeId }) => wallTypeId))).toEqual(new Set([undefined, 'extension', 'renovated']))
+    expect(innerWallsM).toBe(5)
   })
 
   it.each(parts)('can leave out: $name', ({ without }) => {

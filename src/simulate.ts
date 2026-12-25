@@ -1,6 +1,7 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
 import { indicators, measures, type Indicator, type Report, type RawIndicators } from './report.js'
+import { extractionsOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
@@ -29,14 +30,14 @@ function selection(study: Study, input: SimulationOptions['indicators']): readon
   return input.slice()
 }
 
-interface DeclaredWindows { envelope: { windows: readonly { revealNearMask?: { kind: string, reveal?: unknown }, baySolar?: { nearMasks?: readonly { depth: number }[] } }[] } }
+interface DeclaredWindows { envelope: { windows: readonly { revealNearMask?: { kind: string, reveal?: unknown, fixedShade?: unknown }, baySolar?: { nearMasks?: readonly { depth: number }[] } }[] } }
 /**
  * AMB-095. The near masks of a window take in its reveal (Annexe IV §3.3.2.3.2). A declaration can give them without saying how
  * deep the reveal is. They are then used as they are, and the report says so.
  */
 function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], building: DeclaredWindows): ResidentialAssumption[] {
   return [...assumptions, ...building.envelope.windows.flatMap(({ revealNearMask, baySolar }, i): ResidentialAssumption[] => {
-    const field = revealNearMask?.kind === 'equivalent-contour-inclusive' ? revealNearMask.reveal === undefined && 'revealNearMask'
+    const field = revealNearMask?.kind === 'equivalent-contour-inclusive' ? revealNearMask.reveal === undefined && revealNearMask.fixedShade === undefined && 'revealNearMask'
       : baySolar?.nearMasks?.some(({ depth }) => depth > 0) && 'baySolar.nearMasks'
     return field ? [{ inputPath: 'building.envelope.windows[' + i + '].' + field, basis: 'CALLER_ASSUMPTION', source: 'AMB-095',
       description: 'No reveal is counted beside the declared near masks. They are used as if the reveal were part of them.' }] : []
@@ -46,6 +47,13 @@ function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], bui
 /** AMB-116, AMB-118 and AMB-119. What is not counted for a hot water tank outside the heated rooms. */
 const withTankOutside = (installation: { components?: readonly object[] } | undefined): ResidentialAssumption[] =>
   outsideTankStatements(installation?.components ?? []).map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
+
+/** Only beside a result that uses the installed ventilation, so the declaration has passed its checks. */
+function reportedExtractions({ dh, finalEnergy }: RawIndicators, request: Parameters<typeof extractionsOf>[0]): Pick<Report, 'extractions'> {
+  if (dh?.status !== 'computed' && finalEnergy?.status !== 'computed') return {}
+  const extractions = extractionsOf(request)
+  return extractions.length === 0 ? {} : { extractions }
+}
 
 /**
  * Run one annual study. Cep and Cep,nr reuse the exact same Th-D and Th-C years.
@@ -72,7 +80,7 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
     // Detach small public summaries. Device checkpoints and the full weather
     // years stay internal and are never cloned or serialized into the report.
     return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withTankOutside(request.installation)], assumptionWarnings, limits,
-      ...measures(result) }), ...finish(result) }
+      ...measures(result) }), ...reportedExtractions(result, request), ...finish(result) }
   }
 
   const raw: RawIndicators = {}
