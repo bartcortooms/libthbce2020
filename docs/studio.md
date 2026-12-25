@@ -288,7 +288,7 @@ The house takes the place of the one that was described, which can be taken back
 - whether a closed space without a room is in the house, and whether the upper floor is under the slopes of the roof. The answer reads the plan again. It is refused once the plan was changed by hand, because the change would be lost
 - whether there is a garage within the walls, only when the file shows a garage door, or a closed space or a room without a name; and what the file does not say of a garage
 
-**Tout ce qui a changé ou manque · All that changed or is missing** has the rest. What was read is dark on the plan and what is assumed is grey, as everywhere. These notes and questions stay with the house, also after a reload of the page, until they are closed. For that the browser keeps the walls, rooms, doors and windows that were read, never the file. A saved study or a link holds the house without them.
+**Tout ce qui a changé ou manque · All that changed or is missing** has the rest. What was read is dark on the plan and what is assumed is grey, as everywhere. These notes and questions stay beside the plan of the house until they are closed, also after a reload of the page. For that the browser keeps the walls, rooms, doors and windows that were read, never the file. A saved study or a link holds the house without them.
 
 In the code, `importSweetHome3D` in `plan-import.ts` takes the bytes of an `.sh3d` file and returns a drawn plan, with lists of what was read, what was simplified, what could not be used and what is left to ask. It refuses with a reason in words. `plan-import-brief.ts` is what the page shows of it.
 

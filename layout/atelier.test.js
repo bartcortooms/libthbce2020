@@ -3331,6 +3331,9 @@ describe('A house drawn in Sweet Home 3D', () => {
     // The notes, the answer and what can still be answered are found again.
     await page.waitForTimeout(600)
     await page.reload()
+    await calculated(page)
+    await fromMenu(page, 'own')
+    await page.locator('[data-key="draw-plan"]').click()
     await page.locator('.planBrief').waitFor()
     expect(await page.locator('[data-key="import-down-kept-yes"]').getAttribute('aria-pressed')).toBe('true')
     await page.locator('[data-key="import-down-kept-no"]').click()
