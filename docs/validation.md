@@ -70,6 +70,8 @@ Each row is a place where this library is known or suspected to compute differen
 | Small shared heat pumps with backup, §8 | As printed | Cep: lower here | Open, [#77](https://github.com/bartcortooms/libthbce2020/issues/77) |
 | First day of the heating season, §8.4.3 | As printed | October heating: slightly lower here | Likely, [#78](https://github.com/bartcortooms/libthbce2020/issues/78) |
 
+The cold delivered by an air conditioner is well above the cooling need in the Bbio. That is not a row of this table: the two calculations prescribe different conditions, and [Following a Th-C hour](energy.md#why-is-more-cold-delivered-than-the-bbio-asks-for) shows what each of them adds.
+
 In a few places the library departs from the printed method. The default standby loss of a condensing boiler uses the 2012 correlation, because the printed expression (Eq. 1074) gives implausible losses. A boiler for heating and hot water rests once in an hour, not twice (AMB-098), and gives no more heat than its gas holds (AMB-100). Heat pumps and their electric backup keep the electricity of a restart in the total (AMB-081). The [equipment choices](choices-equipment.md) and the reading guide describe both.
 
 These rows come from comparisons on a limited set of cases. They are not a complete list, and none has been confirmed against the engine's own code.
