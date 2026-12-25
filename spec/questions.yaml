@@ -2433,3 +2433,14 @@ lukewarm-water-before-another-heater:
   members:
     tank-draw-with-a-separate-backup.leaving-the-loop: { stops: stops, goes-on: goes-on }
     variable-tank-draw.after-lukewarm-water: { stops: stops, goes-on: goes-on }
+
+slope-of-a-veranda-roof:
+  question: 'For which slope is the thermal transmittance of the windows, panes and polycarbonate in the sloping roof of a veranda taken?'
+  answers:
+    horizontal-below-60-degrees: 'The horizontal value if the slope is less than 60°, otherwise the vertical one.'
+    between-30-and-60-degrees: 'A straight line between the two values from 30° to 60°, as for the windows of a house.'
+    always-vertical: 'The vertical value, for every slope.'
+  follows: horizontal-below-60-degrees
+  members:
+    veranda-wall.slope-of-the-wall: { horizontal-below-60-degrees: horizontal-below-60-degrees, between-30-and-60-degrees: between-30-and-60-degrees, always-vertical: always-vertical }
+    veranda-polycarbonate.slope-of-the-sheet: { horizontal-below-60-degrees: horizontal-below-60-degrees, between-30-and-60-degrees: between-30-and-60-degrees, always-vertical: always-vertical }

@@ -16,7 +16,8 @@ summary: >
   gain, compared with outdoors. The veranda also takes away part of the sun and light on those windows.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for each glazed space, after buffer-space-heated-side and glazed-buffer-space-control. Pass theta_et to the next hour. Give b_therm and b_solaire
+  Run it once per hour for each glazed space, after buffer-space-heated-side and glazed-buffer-space-control. veranda-wall gives U_ue and the four factors of the sun and light for each wall with the frame of a veranda.
+  The project gives them for other walls. Pass theta_et to the next hour. Give b_therm and b_solaire
   to every wall and bridge that faces the space: opaque-walls calls them b_therm_k and b_solaire_k, and thermal-bridges b_therm_l and
   b_solaire_l. window-heat-and-light takes the three names that end in _b. A water heater cannot take its heat from a glazed space (p. 124). A space
   counts as glazed if most of its outer surface, without the floor, is glass (p. 118). One that is heated below 12 °C counts too, but its heating is not in this balance.
@@ -40,11 +41,11 @@ constants:
 
 inputs:
   A_ue: { unit: m**2, per: face, meaning: area }
-  U_ue: { unit: W/(m**2*K), per: face, meaning: thermal transmittance. Blinds do not change it (p. 113) }
-  S_we_sp: { unit: '1', per: face, meaning: 'share of the sun that enters without a blind, 0 to 1' }
-  S_we_ap: { unit: '1', per: face, meaning: 'the same behind a closed blind. Eq. 118 has one blind position for all walls, so give S_we_sp for a wall without a blind: that is our rule' }
-  T_le_sp: { unit: '1', per: face, meaning: 'share of the light that enters without a blind, 0 to 1' }
-  T_le_ap: { unit: '1', per: face, meaning: 'the same behind a closed blind. As above, give T_le_sp for a wall without a blind' }
+  U_ue: { unit: W/(m**2*K), per: face, from: veranda-wall, meaning: thermal transmittance. Blinds do not change it (p. 113) }
+  S_we_sp: { unit: '1', per: face, from: veranda-wall, meaning: 'share of the sun that enters without a blind, 0 to 1' }
+  S_we_ap: { unit: '1', per: face, from: veranda-wall, meaning: 'the same behind a closed blind. Eq. 118 has one blind position for all walls, so give S_we_sp for a wall without a blind: that is our rule' }
+  T_le_sp: { unit: '1', per: face, from: veranda-wall, meaning: 'share of the light that enters without a blind, 0 to 1' }
+  T_le_ap: { unit: '1', per: face, from: veranda-wall, meaning: 'the same behind a closed blind. As above, give T_le_sp for a wall without a blind' }
   Rouv_max: { unit: '1', per: face, meaning: 'share of the area that can be opened at most, 0 to 1' }
   Drp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: direct sunlight on the wall after shading. Printed Drp* }
   Dfp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: the same for diffuse light from the sky }

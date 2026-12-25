@@ -1,0 +1,1483 @@
+{
+ "component": "veranda-window-junction",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-v14",
+   "why": "Window/frame junction at the eaves beam (one window)",
+   "origin": "independent-reading",
+   "note": "The word in case has no effect here.",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 20.4,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.19,
+    "U_p1": 1.2,
+    "l_p2": 0.2,
+    "U_p2": 1.2,
+    "b_f1": 0.1,
+    "U_f1": 2.0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.22
+   },
+   "expect": {
+    "psi_mtf": 0.1320000000000001
+   }
+  },
+  {
+   "id": "reader-v15",
+   "why": "Window/frame junction, two windows: halved",
+   "origin": "independent-reading",
+   "note": "The word in case has no effect here.",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 26.2,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.19,
+    "U_p1": 1.2,
+    "l_p2": 0.19,
+    "U_p2": 1.2,
+    "b_f1": 0.1,
+    "U_f1": 2.0,
+    "b_f2": 0.12,
+    "U_f2": 2.2,
+    "psi_mt": 0.2
+   },
+   "expect": {
+    "psi_mtf": 0.09500000000000006
+   }
+  },
+  {
+   "id": "reader-v16-break-in-the-frame-only",
+   "why": "Table 22: frame with thermal break, window without",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-frame-only",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-break-in-the-window-only",
+   "why": "Table 22: frame without thermal break, window with",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-window-only",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-breaks-not-in-line",
+   "why": "Table 22: both with thermal break, not aligned (window fixed part vs frame)",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "breaks-not-in-line",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-no-break-at-all",
+   "why": "Table 22: both without thermal break",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "no-break-at-all",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   }
+  },
+  {
+   "id": "reader-v16-plate-hinged",
+   "why": "Table 23: sabliere (eaves beam) / casement (frappe)",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "plate-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.1
+   }
+  },
+  {
+   "id": "reader-v16-plate-sliding-two-leaves",
+   "why": "Table 23: sabliere (eaves beam) / sliding, two leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-two-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   }
+  },
+  {
+   "id": "reader-v16-plate-sliding-three-leaves",
+   "why": "Table 23: sabliere (eaves beam) / sliding, three leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-three-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-post-inside-sliding-three-leaves-and-hinged",
+   "why": "Table 23: montant (post) / inner sliding three leaves + casement",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-three-leaves-and-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-post-inside-sliding-two-leaves-and-hinged",
+   "why": "Table 23: montant (post) / inner sliding two leaves + casement",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-two-leaves-and-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   }
+  },
+  {
+   "id": "reader-v16-post-other",
+   "why": "Table 23: montant (post) / others",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "post-other",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   }
+  },
+  {
+   "id": "reader-v16-corner-two-inside-sliding-two-leaves",
+   "why": "Table 23: corner post, angle < 120 deg / two inner sliding, two leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "corner-two-inside-sliding-two-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   }
+  },
+  {
+   "id": "reader-v16-corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each",
+   "why": "Table 23: corner post, angle < 120 deg / two outer sliding two leaves, or two casements, or casement + sliding two leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   }
+  },
+  {
+   "id": "reader-v16-corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+   "why": "Table 23: corner post, angle < 120 deg / two outer sliding three leaves, or casement + sliding three leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "beam-with-one-window",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": {
+    "psi_mtf": 0.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "post-between-two-windows",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 30,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0.1,
+    "U_f2": 3,
+    "psi_mt": 0.25
+   },
+   "expect": {
+    "psi_mtf": 0.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "window-beside-masonry",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 24,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": {
+    "psi_mtf": 0.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "panels-of-the-smallest-width",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 30,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.19,
+    "U_p1": 1.25,
+    "l_p2": 0.19,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0.1,
+    "U_f2": 3,
+    "psi_mt": 0.25
+   },
+   "expect": {
+    "psi_mtf": 0.1125
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "junction-with-less-heat",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 26,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": {
+    "psi_mtf": -0.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "transmittances-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 30,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.2,
+    "U_p1": 0,
+    "l_p2": 0.2,
+    "U_p2": 0,
+    "b_f1": 0.1,
+    "U_f1": 0,
+    "b_f2": 0.1,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-break-in-the-frame-only",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-frame-only",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-break-in-the-window-only",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-window-only",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-breaks-not-in-line",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "breaks-not-in-line",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-no-break-at-all",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "no-break-at-all",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-plate-hinged",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "plate-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-plate-sliding-two-leaves",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-two-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-plate-sliding-three-leaves",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-three-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-post-inside-sliding-three-leaves-and-hinged",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-three-leaves-and-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-post-inside-sliding-two-leaves-and-hinged",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-two-leaves-and-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-post-other",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "post-other",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-corner-two-inside-sliding-two-leaves",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "corner-two-inside-sliding-two-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "default-corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": -1,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-a-difference",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-panel-too-narrow",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.18,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-second-panel-too-narrow",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.18,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-second-window-without-a-panel",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 30,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0.1,
+    "U_f2": 3,
+    "psi_mt": 0.25
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-window-without-a-frame",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-second-window-without-a-frame",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 30,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 3,
+    "psi_mt": 0.25
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-frame-without-a-second-window",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0.1,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-first-panel",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": -0.1,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-second-panel",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": -0.1,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-first-frame",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": -0.1,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-second-frame",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 30,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0.1,
+    "U_f2": -0.1,
+    "psi_mt": 0.25
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-profile",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 29,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.2,
+    "U_p1": 1.25,
+    "l_p2": 0.2,
+    "U_p2": 1.25,
+    "b_f1": 0.1,
+    "U_f1": 2.5,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-two-leaves-and-hinged",
+    "phi": 57.4,
+    "dT": 25.9,
+    "windows": "two",
+    "l_p1": 0.34,
+    "U_p1": 1.46,
+    "l_p2": 0.32,
+    "U_p2": 0.68,
+    "b_f1": 0.11,
+    "U_f1": 3.8,
+    "b_f2": 0.07,
+    "U_f2": 4.5,
+    "psi_mt": 0.62
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "plate-hinged",
+    "phi": 42,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.3,
+    "U_p1": 1.16,
+    "l_p2": 0.34,
+    "U_p2": 0.51,
+    "b_f1": 0.06,
+    "U_f1": 2,
+    "b_f2": 0.12,
+    "U_f2": 1.7,
+    "psi_mt": 0.79
+   },
+   "expect": {
+    "psi_mtf": 0.2323
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "corner-two-inside-sliding-two-leaves",
+    "phi": 37,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.22,
+    "U_p1": 1.74,
+    "l_p2": 0.33,
+    "U_p2": 1.99,
+    "b_f1": 0.07,
+    "U_f1": 3.5,
+    "b_f2": 0.07,
+    "U_f2": 3.9,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.14625
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "plate-sliding-two-leaves",
+    "phi": 48.6,
+    "dT": 10.8,
+    "windows": "one",
+    "l_p1": 0.26,
+    "U_p1": 1.43,
+    "l_p2": 0.35,
+    "U_p2": 1.85,
+    "b_f1": 0.05,
+    "U_f1": 3.1,
+    "b_f2": 0,
+    "U_f2": 2,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 3.3257
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "plate-sliding-three-leaves",
+    "phi": 21.7,
+    "dT": 20.3,
+    "windows": "one",
+    "l_p1": 0.38,
+    "U_p1": 1.35,
+    "l_p2": 0,
+    "U_p2": 1.66,
+    "b_f1": 0.13,
+    "U_f1": 2.4,
+    "b_f2": 0,
+    "U_f2": 1.6,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.2439655172413793
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+    "phi": 38.1,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.27,
+    "U_p1": 1.95,
+    "l_p2": 0.2,
+    "U_p2": 0.83,
+    "b_f1": 0.1,
+    "U_f1": 3.8,
+    "b_f2": 0.13,
+    "U_f2": 4.9,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-window-only",
+    "phi": 45.2,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.3,
+    "U_p1": 2,
+    "l_p2": 0.22,
+    "U_p2": 1.56,
+    "b_f1": 0.09,
+    "U_f1": 1.6,
+    "b_f2": 0,
+    "U_f2": 3.4,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-three-leaves-and-hinged",
+    "phi": 35,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.35,
+    "U_p1": 1.69,
+    "l_p2": 0.23,
+    "U_p2": 1.94,
+    "b_f1": 0.13,
+    "U_f1": 1,
+    "b_f2": 0,
+    "U_f2": 1.5,
+    "psi_mt": 0.44
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "break-in-the-frame-only",
+    "phi": 38.1,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.25,
+    "U_p1": 1.49,
+    "l_p2": 0.23,
+    "U_p2": 1.01,
+    "b_f1": 0.06,
+    "U_f1": 1,
+    "b_f2": 0.12,
+    "U_f2": 4.1,
+    "psi_mt": 0.94
+   },
+   "expect": {
+    "psi_mtf": -0.0959
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-three-leaves",
+    "phi": 26.3,
+    "dT": 21.6,
+    "windows": "one",
+    "l_p1": 0.35,
+    "U_p1": 1.64,
+    "l_p2": 0.34,
+    "U_p2": 1.61,
+    "b_f1": 0.13,
+    "U_f1": 4.8,
+    "b_f2": 0,
+    "U_f2": 2.4,
+    "psi_mt": 0.27
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-two-leaves-and-hinged",
+    "phi": 32.5,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.31,
+    "U_p1": 1.17,
+    "l_p2": 0.23,
+    "U_p2": 1.53,
+    "b_f1": 0.11,
+    "U_f1": 2.3,
+    "b_f2": 0.08,
+    "U_f2": 3.2,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "break-in-the-frame-only",
+    "phi": 35.6,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.21,
+    "U_p1": 1.91,
+    "l_p2": 0.36,
+    "U_p2": 1.22,
+    "b_f1": 0.15,
+    "U_f1": 4.4,
+    "b_f2": 0.05,
+    "U_f2": 3.9,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.04235
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+    "phi": 56,
+    "dT": 13.9,
+    "windows": "one",
+    "l_p1": 0.38,
+    "U_p1": 1.88,
+    "l_p2": 0,
+    "U_p2": 0.83,
+    "b_f1": 0.1,
+    "U_f1": 4.8,
+    "b_f2": 0,
+    "U_f2": 4.5,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 2.834376978417266
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 19.3,
+    "dT": 17.2,
+    "windows": "two",
+    "l_p1": 0.36,
+    "U_p1": 1.25,
+    "l_p2": 0.39,
+    "U_p2": 1.17,
+    "b_f1": 0.13,
+    "U_f1": 1,
+    "b_f2": 0.11,
+    "U_f2": 3.8,
+    "psi_mt": 0.8
+   },
+   "expect": {
+    "psi_mtf": -0.566103488372093
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-three-leaves",
+    "phi": 16.6,
+    "dT": 9.2,
+    "windows": "one",
+    "l_p1": 0.36,
+    "U_p1": 0.5,
+    "l_p2": 0.22,
+    "U_p2": 1.63,
+    "b_f1": 0.09,
+    "U_f1": 1.8,
+    "b_f2": 0,
+    "U_f2": 2.6,
+    "psi_mt": 0.38
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "method": "calculated",
+    "case": "post-inside-sliding-two-leaves-and-hinged",
+    "phi": 36.1,
+    "dT": 16.6,
+    "windows": "two",
+    "l_p1": 0.2,
+    "U_p1": 1.5,
+    "l_p2": 0.25,
+    "U_p2": 1.15,
+    "b_f1": 0.11,
+    "U_f1": 3.2,
+    "b_f2": 0.15,
+    "U_f2": 3.4,
+    "psi_mt": 0.5
+   },
+   "expect": {
+    "psi_mtf": 0.11259939759036144
+   },
+   "intermediate": {}
+  }
+ ]
+}
