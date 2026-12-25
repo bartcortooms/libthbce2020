@@ -72,7 +72,7 @@ export function exampleChange() {
     now = wordsFor(key, inputs)[0],
     then = wordsFor(key, { ...inputs, ...patch })[0]
   return h(
-    'section.example',
+    'section.firstChange',
     { 'aria-label': L('Un exemple de changement', 'An example of a change') },
     h(
       'div',
