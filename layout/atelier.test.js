@@ -3135,6 +3135,46 @@ describe('One scale, and what it says', () => {
     await said(page, /Mai, entre les deux, ajoute \d+ kWh de froid/)
     await close()
   })
+  it('draws no edge that the house hides, and points at nothing while it turns', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit([1440, 900])
+    await page.locator('.winter canvas.model').waitFor()
+    /** The upper half of the house as drawn: the floor lies behind the walls and the roof there. */
+    const upper = () =>
+      page.evaluate(() => {
+        const canvas = document.querySelector('.winter canvas.model'),
+          { width, height } = canvas,
+          { data } = canvas.getContext('2d').getImageData(0, 0, width, height),
+          spots = Array.from({ length: width * height }, (_, i) => i).filter(i => data[4 * i + 3] > 250),
+          [xs, ys] = [spots.map(i => i % width), spots.map(i => Math.floor(i / width))].map(all => {
+            const sorted = all.toSorted((a, b) => a - b)
+            return [sorted[0], sorted.at(-1)]
+          }),
+          wide = xs[1] - xs[0]
+        return [
+          ...canvas.getContext('2d').getImageData(xs[0] + wide * 0.15, ys[0], wide * 0.7, (ys[1] - ys[0]) * 0.48).data
+        ]
+      })
+    await page.waitForTimeout(500)
+    const before = await upper()
+    await page.locator('.winter [data-id="floor"]').focus()
+    await page.waitForTimeout(500)
+    const after = await upper()
+    expect(before.some(Boolean)).toBe(true)
+    expect(after.filter((value, i) => Math.abs(value - before[i]) > 8).length).toBe(0)
+    await page.evaluate(() => document.activeElement.blur())
+    // From a band across the picture.
+    const band = await page.locator('.winter .name[data-part="sun"]').first().boundingBox(),
+      [x, y] = [band.x + band.width / 2, band.y + band.height / 2]
+    await page.mouse.move(x, y)
+    expect(await page.locator('.flow.lit').count()).toBeGreaterThan(0)
+    await page.mouse.down()
+    await page.mouse.move(x + 200, y + 90, { steps: 6 })
+    expect(await page.locator('[data-turning]').count()).toBe(1)
+    expect(await page.locator('.flow.lit').count()).toBe(0)
+    await page.mouse.up()
+    expect(errors).toEqual([])
+    await close()
+  })
   it('points at the same part in both seasons, and turns the house in both', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     // At its tail: the middle of its box lies beside a band that bends.
