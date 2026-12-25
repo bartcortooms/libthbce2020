@@ -1905,7 +1905,7 @@ export function authorCompactResidential(input: CompactResidentialInput,
     : globalThis.structuredClone(descriptor.value as ResidentialHouseRequest['assumptions']);
   const placed = placeSeveralExtractions(input.ventilation);
   if ('reasons' in placed) return { status: 'invalid', reasons: placed.reasons };
-  if (placed.ventilation !== input.ventilation) input = { ...input, ventilation: placed.ventilation } as CompactResidentialInput;
+  if (placed.ventilation !== input.ventilation) input = { ...input, ventilation: placed.ventilation } as CompactAssembledInput;
   const authored = authorCompactResidentialFamily(input, weather);
   if (authored.status !== 'authored') return authored;
   const composed = completeNativeComposed(authored.graph, callerAssumptions);

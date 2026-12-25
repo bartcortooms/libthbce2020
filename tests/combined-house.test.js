@@ -13,7 +13,7 @@ import {
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
 // method is right. If the house is the same and one of them moves, a calculated result changed: see docs/releases.md.
-const recorded = { bbio: 83.28901, dh: 1326.37210, cep: 127.64183, cepNr: 127.64183 }
+const recorded = { bbio: 88.06295, dh: 1342.71865, cep: 133.85911, cepNr: 133.85911 }
 const tolerance = 1e-5
 
 const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
@@ -52,6 +52,9 @@ const parts = [
     } },
   // Lower than the middle of every window and wall behind it, an obstacle gives no shade.
   { name: 'obstacle', without: target => { delete side(target, 'south').obstacle }, nothing: target => { side(target, 'south').obstacle.heightM = 0.1 } },
+  { name: 'wall types', without: target => { delete target.shape.wallParts; delete side(target, 'west').wallTypeId; delete target.envelope.wallTypes } },
+  { name: 'inner walls', without: target => { delete target.shape.innerWalls; delete target.envelope.junctions.innerWall },
+    nothing: target => { target.shape.innerWalls = []; delete target.envelope.junctions.innerWall } },
   { name: 'heat pump water heater', equipment: true,
     without: target => hotWater(target, 'DIRECT_JOULE_STORAGE', exampleHouse('electric').installation.domesticHotWater) },
   { name: 'ceiling fans', equipment: true, without: withoutFans }
@@ -159,10 +162,12 @@ const whole = () => year ??= simulate(valid(house()), { hours: 'all', ledger: tr
 
 describe('the house with every part', () => {
   it('has two storeys, five main rooms and each part', () => {
-    const { shape } = house(), { garage, habitableM2 } = measureShape(shape)
+    const { shape } = house(), { garage, habitableM2, typedWalls, innerWallsM } = measureShape(shape)
     expect(shape.levels.map(({ mainRooms }) => mainRooms)).toEqual([2, 3])
     expect(habitableM2).toBe(106)
     expect(garage.wallM2).toBeCloseTo(6 * 2.4, 10)
+    expect(new Set(typedWalls.map(({ wallTypeId }) => wallTypeId))).toEqual(new Set([undefined, 'extension', 'renovated']))
+    expect(innerWallsM).toBe(5)
   })
 
   it.each(parts)('can leave out: $name', ({ without }) => {
