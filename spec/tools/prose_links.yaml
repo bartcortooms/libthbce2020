@@ -69,6 +69,12 @@ untaken:
   - reason: 'It describes a whole veranda. The hourly calculation takes the value of each wall'
     results:
       veranda-mean-transmittance: [U_v]
+  - reason: 'A person multiplies the factors of the product by them, before they enter window-factors and window-heat-and-light. how_to_use says how'
+    results:
+      fixed-slats-and-daylight: [Ffl_bati_dir, Ffl_bati_dif, F_fl_b]
+      fixed-slats-and-sunlight: [Ffs_bati_dir, Ffs_bati_dif, F_fs_b]
+      projecting-shade-and-daylight: [Ffl_bati_dir, Ffl_bati_dif, F_fl_b]
+      projecting-shade-and-sunlight: [Ffs_bati_dir, Ffs_bati_dif, F_fs_b]
   - reason: 'They say what the works on an existing building are, and which list of p. 70 has them. is_extension is made from genre'
     results:
       extension-of-a-building: [genre, liste]
