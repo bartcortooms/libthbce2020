@@ -1,5 +1,6 @@
 // The scale model as flat pieces of card in metres: x runs east, y north and z up, before the house is turned on its plot.
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
+import { frameOf } from './sunspace-frame.ts'
 import { blocksOf } from './shades.ts'
 import {
   EAVES,
@@ -523,6 +524,16 @@ function putGarage(bench: Bench, { garage, guess, height: floor }: Massing) {
       ...(guess?.garage ? { guess: true } : {})
     })
 }
+/** An unheated sunspace: its frame. What the house loses behind it is drawn on the house. */
+function putSunspace(bench: Bench, { sunspace, guess }: Massing) {
+  const [a, b] = sunspace!.corners,
+    away: Vec = [b[0] - a[0], b[1] - a[1], 0],
+    ways: Vec[] = [[a[0] - sunspace!.corners[3][0], a[1] - sunspace!.corners[3][1], 0], [0, 0, 0], away, up]
+  ways[1] = ways[0].map(value => -value) as Vec
+  frameOf(sunspace!, -PLINTH_DEPTH).forEach(({ points, holes }, i) =>
+    bench.add(undefined, 'frame', points, ways[i], { holes, ...(guess?.sunspace ? { guess: true } : {}) })
+  )
+}
 /** The ground against the walls. */
 function putSoil(bench: Bench, { soil = [] }: Massing) {
   for (const { points, facing } of soil.flatMap(strip => banksOf(strip, -PLINTH_DEPTH)))
@@ -553,6 +564,7 @@ export function modelOf(massing: Massing): Model {
     putRoof(bench, above, height)
   } else putRoof(bench, massing, 0)
   if (garage) putGarage(bench, massing)
+  if (massing.sunspace) putSunspace(bench, massing)
   putSoil(bench, massing)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     centre: Point = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],

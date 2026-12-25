@@ -1,5 +1,6 @@
 // The plan while it is being drawn: what is chosen on it, what is being pulled, and the way every change goes. A change is
 // made on a copy, checked, and given to the page as an answer about the house, like those of the form.
+import { settleSunspace } from './plan-sunspace.ts'
 import { L } from './i18n.ts'
 import { draw, state } from './store.ts'
 import { checkPlan, describe, describedBy, levelsOf, objection, roomFor, write } from './own.ts'
@@ -13,7 +14,10 @@ import type { Described, Own } from './own.ts'
 import type { Floor, Leg, Level, Plan } from './plan-house.ts'
 
 export type Chosen =
-  { kind: 'wall' | 'opening'; id: string } | { kind: 'garage' } | { kind: 'corner'; at: number } | { kind: 'north' }
+  | { kind: 'wall' | 'opening'; id: string }
+  | { kind: 'garage' | 'sunspace' }
+  | { kind: 'corner'; at: number }
+  | { kind: 'north' }
 export interface Walk {
   legs: Leg[]
   /** The length being typed. */
@@ -109,6 +113,7 @@ function changed(change: (floor: Floor, plan: Plan) => void, places: boolean): O
   for (const { floor } of openingsOf(plan))
     floor.openings = floor.openings.filter(({ level }) => plan.placed.includes(level))
   if (plan.garage?.assumed) settleGarage(plan)
+  if (plan.sunspace?.assumed) settleSunspace(plan)
   for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])]) settleOpenings(floor, roomFor(answers, plan))
   // Before the plan is written: its text holds no place that is far from the house.
   checkPlan(plan, answers)

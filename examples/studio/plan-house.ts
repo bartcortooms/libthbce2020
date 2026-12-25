@@ -46,6 +46,19 @@ export interface Garage {
   roof?: 'flat' | 'sloped'
   insulated?: boolean
 }
+/** An unheated glazed space against a wall of the ground floor. What nobody said of it is assumed in plan-sunspace.ts. */
+export interface Sunspace {
+  wall: string
+  /** From the left end of the wall, seen from outside, along the wall and away from it. */
+  at: number
+  w: number
+  d: number
+  /** Its place and size are a guess. */
+  assumed?: boolean
+  height?: number
+  /** Outside blinds on its sides and its roof. */
+  blinds?: boolean
+}
 /** The roof beside a smaller upper floor. What nobody said of it is assumed in plan-upper.ts. */
 export interface LowerRoof {
   kind?: 'flat' | 'attic'
@@ -60,6 +73,7 @@ export interface Floor {
   walls: Wall[]
   openings: Opening[]
   garage?: Garage
+  sunspace?: Sunspace
   /** How thick the outer walls are, for whoever said so. Both floors have the same. */
   thick?: number
 }
@@ -72,7 +86,11 @@ export interface Plan extends Floor {
   placed: Level[]
 }
 /** What stands on a wall or against it, from a place along the wall. */
-const standing = (floor: Floor) => [...floor.openings, ...(floor.garage ? [floor.garage] : [])]
+const standing = ({ openings, garage, sunspace }: Floor) => [
+  ...openings,
+  ...(garage ? [garage] : []),
+  ...(sunspace ? [sunspace] : [])
+]
 /** The floor that a level has its walls from. */
 export const floorOf = (plan: Plan, level: Level | undefined): Floor => (level === 'two' && plan.upper) || plan
 /** The openings of every level, each with the floor it stands on. */
@@ -281,6 +299,7 @@ export function tidy(plan: Floor) {
       const [gone] = plan.walls.splice(i, 1)
       plan.openings = plan.openings.filter(({ wall }) => wall !== gone.id)
       if (plan.garage?.wall === gone.id) delete plan.garage
+      if (plan.sunspace?.wall === gone.id) delete plan.sunspace
       i = -1
     }
   for (let i = 0; i < plan.pts.length && plan.pts.length > 4; i++) {

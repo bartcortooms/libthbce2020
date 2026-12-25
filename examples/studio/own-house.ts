@@ -1,4 +1,5 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
+import { sunspaceMade } from './plan-sunspace.ts'
 import { describedBy, garageOf, inSlopesOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
 import { inSlope, inWall, setBackOf, typicalRoofWindow } from './own-glass.ts'
 import { junctionsOf, usual } from './own-junctions.ts'
@@ -169,6 +170,7 @@ function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof) 
           }
         }
       : {}),
+    ...(plan?.sunspace ? { sunspace: sunspaceMade(plan.sunspace, note('unheated sunspace')) } : {}),
     // 0.17 m²·K/W on both faces of a floor over an unheated space (Annexe IV §1.3.2, Table 1, note 2).
     ...(surfaces.overGarage
       ? {

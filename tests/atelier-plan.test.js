@@ -1,6 +1,7 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
 import { describe, expect, it } from 'vitest'
 import { compile, compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { refusal } from '../examples/studio/equipment.ts'
 import { declare, defaults, describedInputs } from '../examples/studio/model.ts'
 import { choices, settingsOf } from '../examples/studio/options.ts'
 import { tonesOf } from '../examples/studio/colours.ts'
@@ -22,6 +23,7 @@ import {
   walked
 } from '../examples/studio/plan-house.ts'
 import { inSlope } from '../examples/studio/own-glass.ts'
+import { sunspaceTrouble } from '../examples/studio/plan-sunspace.ts'
 import { coveredBy, garageFacts, garageTrouble } from '../examples/studio/plan-garage.ts'
 import { insist, inRoof, place, settleOpenings, trouble } from '../examples/studio/plan-openings.ts'
 import { follow, lowerFacts, merge, raise, stepsOf, upperTrouble } from '../examples/studio/plan-upper.ts'
@@ -852,5 +854,57 @@ describe('Ceiling fans', () => {
     )
     expect(moving.dh.value).toBeLessThan(still.dh.value)
     expect(moving.bbio.value).toBe(still.bbio.value)
+  })
+})
+
+describe('A sunspace against the house', () => {
+  const house = (sunspace, openings = 'b0-300-240-215-0.w1-300-120-125-90') =>
+      `e1000k.n800k.w1000k.s800k_w35${sunspace}_g${openings}`,
+    own = sunspace => ({ storeys: 'one', plan: house(sunspace) }),
+    why = (text, { joined = () => false, ceiling = 2.5, up = false } = {}) =>
+      sunspaceTrouble(readPlan(text), joined, ceiling, up)
+  it('is kept in the text of the plan', () => {
+    for (const text of ['_v0-200-500-300', '_v0-200-500-300.h240.b', '_v0-200-500-300.n~'])
+      expect(planText(readPlan(house(text)))).toBe(house(text))
+    // Which windows stand behind it has to be known.
+    expect(() => readPlan('e1000k.n800k.w1000k.s800k_v0-200-500-300')).toThrow()
+  })
+  it('gives the library its place, and takes the window behind it', () => {
+    const { shape } = describedBy(describedInputs(own('_v0-200-500-300')))
+    expect(shape.sunspace).toMatchObject({ sideId: 'front', startM: 2, widthM: 5, depthM: 3, heightM: 2.5 })
+    const { sunspace } = measureShape(shape)
+    expect(sunspace.floorM2).toBeCloseTo(15, 9)
+    // 5 m of wall up to the ceiling, without the window of 2.40 × 2.15 m.
+    expect(sunspace.wallM2).toBeCloseTo(5 * 2.5 - 2.4 * 2.15, 6)
+    expect(sunspace.windowIds).toHaveLength(1)
+  })
+  it('is refused in words where the library refuses it', () => {
+    expect(why(house('_v0-200-500-300'))).toBeUndefined()
+    expect(why(house('_v0-400-500-300'))).toMatch(/en partie/)
+    expect(why(house('_v0-600-500-300'))).toMatch(/dépasserait/)
+    expect(why(house('_v0-200-500-300'), { joined: i => i === 0 })).toMatch(/voisine/)
+    expect(why(house('_b0-100_v0-200-500-300'))).toMatch(/terre/)
+    expect(why(house('_c0-700-300-500_v0-200-500-300'))).toMatch(/garage/)
+    expect(why(house('_v0-200-500-300.h300'))).toMatch(/plus haut/)
+    expect(why(house('_v0-200-500-600.h210'))).toMatch(/trop bas/)
+  })
+  it('changes the three figures, and more in summer without blinds', { timeout: 90000 }, async () => {
+    const [none, bare, blinds] = await Promise.all(
+      ['', '_v0-200-500-300', '_v0-200-500-300.b'].map(text => {
+        const declared = declare(describedInputs(own(text)))
+        return simulate(compileShape(declared, teachingClimate(siteOf(declared))))
+      })
+    )
+    for (const figure of ['bbio', 'dh', 'cepNr']) expect(bare[figure].value).not.toBe(none[figure].value)
+    expect(blinds.dh.value).toBeLessThan(bare.dh.value)
+  })
+  it('goes with every heating that the page offers', () => {
+    for (const heat of ['pump', 'floor', 'air', 'gas', 'pellet', 'logs', 'panels'])
+      for (const water of ['same', 'heat-pump', 'tank', 'gas']) {
+        const inputs = { ...describedInputs(own('_v0-200-500-300')), heat, water, vent: 'fixed' }
+        if (refusal(inputs)) continue
+        const declared = declare(inputs)
+        expect(() => compileShape(declared, teachingClimate(siteOf(declared))), heat + ' ' + water).not.toThrow()
+      }
   })
 })
