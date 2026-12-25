@@ -6,7 +6,9 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-The calculation is unchanged. The 21 examples keep their results.
+- **The cooling season can start earlier**, because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
+
+Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
 
 ### Declarations and interface
 
