@@ -67,6 +67,13 @@ const waters = (): Record<Water, Words> => ({
   ],
   tank: [L('ballon électrique', 'electric tank'), L('200 L, une résistance', '200 L, an immersion element')],
   gas: [L('chauffe-eau gaz', 'gas water heater'), L('instantané, 21 kW, sans ballon', 'instantaneous, 21 kW, no tank')],
+  solar: [
+    L('chauffe-eau solaire', 'solar water heater'),
+    L(
+      '4 m² de capteurs vers le sud, inclinés à 40°, ballon de 300 L, appoint électrique',
+      '4 m² of collectors facing south at 40°, 300 L tank, electric backup'
+    )
+  ],
   'heat-pump-only': [
     L('chauffe-eau thermodynamique sans appoint', 'heat pump water heater, no backup'),
     L('200 L, sans résistance', '200 L, no immersion element')
@@ -177,7 +184,7 @@ const together: Record<Heat, Water[]> = {
   gas: ['same', 'heat-pump', 'tank'],
   pellet: ['heat-pump', 'tank'],
   logs: ['tank'],
-  panels: ['heat-pump', 'tank', 'gas'],
+  panels: ['heat-pump', 'tank', 'solar', 'gas'],
   'pump-default': ['same', 'heat-pump', 'tank'],
   'pump-reset': ['same'],
   'floor-default': ['same', 'heat-pump', 'heat-pump-only']
@@ -243,7 +250,12 @@ export function refusal(inputs: Inputs): string | undefined {
   if (!together[heat].includes(water))
     return water === 'same'
       ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
-      : L('Le calcul ne connaît pas cette paire.', 'The calculation does not know this pair.')
+      : water === 'solar'
+        ? L(
+            'Un chauffe-eau solaire ne se calcule ici qu’avec des radiateurs électriques.',
+            'A solar water heater can only be calculated here with electric heaters.'
+          )
+        : L('Le calcul ne connaît pas cette paire.', 'The calculation does not know this pair.')
   if (slab && water !== 'same' && (vent !== 'fixed' || cooling))
     return L(
       'Avec un plancher chauffant, seulement en ventilation à débit fixe et sans climatisation.',
@@ -258,7 +270,7 @@ export interface Offer {
   follows?: string | undefined
 }
 const offeredHeats: Heat[] = ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels']
-const offeredWaters: Water[] = ['same', 'heat-pump', 'tank', 'gas']
+const offeredWaters: Water[] = ['same', 'heat-pump', 'tank', 'solar', 'gas']
 /** The heating with the hot water that goes with it: the present one if it can stay. */
 function heatOffer(heat: Heat, inputs: Inputs): Offer {
   if (heat === inputs.heat) return { patch: { heat } }
@@ -302,12 +314,12 @@ export function allowed(inputs: Inputs): Inputs {
   return [{}, ...patches].map(patch => ({ ...inputs, ...patch })).find(house => !refusal(house)) ?? inputs
 }
 /** What can heat the water, as somebody says it who does not know the machine. */
-export type WaterWord = 'same' | 'heat-pump' | 'tank' | 'gas'
+export type WaterWord = 'same' | 'heat-pump' | 'tank' | 'solar' | 'gas'
 export const waterWord = ({ heat, water }: Inputs): WaterWord =>
   heat === 'gas' && water === 'same' ? 'gas' : water === 'heat-pump-only' ? 'heat-pump' : water
 /**
  * The equipment that goes with this answer. The heating follows only while nobody has decided it: gas for the water is
- * then a boiler that does both. Without a result the present heating rules the answer out.
+ * then a boiler that does both, and the sun goes with electric heaters. Without a result the present heating rules the answer out.
  */
 export function waterBy(
   word: WaterWord,
@@ -322,11 +334,13 @@ export function waterBy(
             ...(heat === 'gas' ? [{ heat, water: 'same' } as const] : [{ heat, water: 'gas' } as const]),
             ...(freeHeat ? [{ heat: 'gas', water: 'same' } as const] : [])
           ]
-        : [
-            // The boiler that heats the water is called gas above, and no heat pump.
-            ...(word === 'same' && heat === 'gas' ? [] : [{ heat, water: word }]),
-            ...(freeHeat ? [{ heat: 'pump', water: word } as const] : [])
-          ]
+        : word === 'solar'
+          ? [{ heat, water: word }, ...(freeHeat ? [{ heat: 'panels', water: word } as const] : [])]
+          : [
+              // The boiler that heats the water is called gas above, and no heat pump.
+              ...(word === 'same' && heat === 'gas' ? [] : [{ heat, water: word }]),
+              ...(freeHeat ? [{ heat: 'pump', water: word } as const] : [])
+            ]
   return pairs.find(pair => !refusal({ ...inputs, ...pair }) || !refusal({ ...inputs, ...pair, vent: 'fixed' }))
 }
 /** The useful areas on offer, in m². The example has 76. */

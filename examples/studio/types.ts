@@ -43,7 +43,7 @@ export type Heat =
   | 'pump-reset'
   | 'floor-default'
 /** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
-export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'heat-pump-only'
+export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'solar' | 'heat-pump-only'
 export type Vent = 'hygro' | 'fixed' | 'recovery'
 export interface Equipment {
   heat: Heat
@@ -187,7 +187,9 @@ export type EnergyCurves = Record<
   'out' | 'inside' | 'carried' | 'owed' | 'useful' | 'given' | 'drawn' | 'waterGiven' | 'bought',
   Series
 > &
-  Partial<Record<`${Carrier}.${Use}` | 'tank' | 'produced' | 'exported' | 'coldOwed' | 'coldCarried', Series>>
+  Partial<
+    Record<`${Carrier}.${Use}` | 'tank' | 'sunHeat' | 'produced' | 'exported' | 'coldOwed' | 'coldCarried', Series>
+  >
 export interface Curves {
   need?: NeedCurves
   summer?: SummerCurves

@@ -43,6 +43,14 @@ export function unitWords({ outdoorC, unitW, needW, helps, helpedM2, apartM2 }: 
 }
 /** Under the choice in use, on the setting it belongs to. */
 export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
+  if (key === 'water' && inputs.water === 'solar')
+    return h(
+      'p.choiceNote',
+      L(
+        'Ses valeurs sont indicatives : elles ne viennent d’aucun produit vendu. Les capteurs sont supposés sans ombre.',
+        'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
+      )
+    )
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
   return h(

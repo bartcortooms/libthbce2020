@@ -388,7 +388,7 @@ The parts come from the example houses of the library, so every value of a produ
 | Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
 | Pellet stove | A heat pump water heater or an electric tank | Any ventilation, no air conditioning |
 | Log stove | An electric tank | Any ventilation, no air conditioning |
-| Electric heaters | A heat pump water heater, an electric tank or a gas water heater | Any |
+| Electric heaters | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
 
 Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the example house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
 
@@ -404,6 +404,8 @@ On two storeys four kinds of heating are declared again, which the page says bef
 A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
 
 **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
+
+**The solar water heater** is the [example of the library](solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
 
 #### One unit in the living room
 

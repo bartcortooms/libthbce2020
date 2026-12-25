@@ -256,6 +256,48 @@ function besideUnit(run: EnergyRun) {
     { cls: 'narrow' }
   )
 }
+/** The tank of a solar water heater over the year: what comes in, and where it goes. */
+function solarWater(run: EnergyRun) {
+  const sun = run.report.finalEnergy.detail.annual.solarWaterHeater
+  if (!sun) return null
+  const kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res'],
+    { sunHeatWh, backupHeatWh } = sun
+  return fold(
+    'solar-water',
+    L('Le chauffe-eau solaire', 'The solar water heater'),
+    L(
+      `${percent((100 * sunHeatWh) / (sunHeatWh + backupHeatWh), 0)} de sa chaleur vient du soleil`,
+      `${percent((100 * sunHeatWh) / (sunHeatWh + backupHeatWh), 0)} of its heat comes from the sun`
+    ),
+    () => [
+      p(
+        `Les capteurs reçoivent ${n(sun.sunlightWh / 1000, 0)} kWh de soleil. Le ballon reçoit ce qu’ils lui passent, et la résistance fait le reste.`,
+        `The collectors receive ${n(sun.sunlightWh / 1000, 0)} kWh of sun. The tank receives what they pass on, and the element does the rest.`
+      ),
+      table(
+        undefined,
+        undefined,
+        [
+          row([L('Du soleil au ballon', 'From the sun to the tank'), kwh(sunHeatWh)]),
+          row([L('De la résistance', 'From the element'), kwh(backupHeatWh)]),
+          totalRow([L('Entré dans le ballon', 'Into the tank'), kwh(sunHeatWh + backupHeatWh)]),
+          row([L('Puisé, tuyaux compris', 'Drawn, pipes included'), kwh(sun.drawnWh)]),
+          row([L('Perdu par le ballon', 'Lost by the tank'), kwh(sun.tankLossWh)]),
+          sun.aboveMaximumWh >= 500
+            ? row([L('Évacué au-delà du maximum', 'Released above the maximum'), kwh(sun.aboveMaximumWh)])
+            : null,
+          row([
+            label(L('Électricité de la pompe', 'Electricity of the pump'), {
+              note: L('achetée en plus de celle de la résistance', 'bought on top of that of the element')
+            }),
+            kwh(sun.pumpWh)
+          ])
+        ],
+        { cls: 'narrow' }
+      )
+    ]
+  )
+}
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
 function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
@@ -351,6 +393,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
               )
           )
         : null,
+      solarWater(run),
       fold(
         'excluded',
         L('Et les autres appareils du logement ?', 'And the other appliances of the dwelling?'),

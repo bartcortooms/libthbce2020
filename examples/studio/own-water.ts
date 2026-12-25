@@ -141,7 +141,7 @@ export function waterFor(installation: House['installation'], inputs: Inputs) {
         `vertical ${volumeL} L tank that loses ${electricLossKwh} kWh a day, the median of ten certified tanks`
       )
     })
-  } else if (own.generator && !inputs.heat.endsWith('-default')) {
+  } else if (own.kind !== 'SOLAR_STORAGE' && own.generator && !inputs.heat.endsWith('-default')) {
     const { machine } = usualPumps.heater
     Object.assign(own.generator, { performance: performance(machine), source: pumpSource })
     Object.assign(ownTank, losses(machine))

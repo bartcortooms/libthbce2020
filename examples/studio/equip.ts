@@ -10,6 +10,7 @@ import {
   exampleGasWater,
   exampleHouse,
   exampleLogs,
+  exampleSolarWater,
   exampleVariableFlow
 } from '../../dist/index.js'
 import { furnish } from './air-living.ts'
@@ -37,7 +38,8 @@ const names = (house: Machine, equipment: Part) => Object.assign(house.scenario.
 /** A tank of its own: what heats it, and the name the library gives to it. */
 const tanks = {
   'heat-pump': () => [exampleHouse('air-air').installation.domesticHotWater, 'HEAT_PUMP_STORAGE'] as const,
-  tank: () => [exampleHouse('electric').installation.domesticHotWater, 'DIRECT_JOULE_STORAGE'] as const
+  tank: () => [exampleHouse('electric').installation.domesticHotWater, 'DIRECT_JOULE_STORAGE'] as const,
+  solar: () => [exampleSolarWater().installation.domesticHotWater, 'SOLAR_STORAGE'] as const
 }
 type Tank = keyof typeof tanks
 function withTank(house: Machine, water: Tank, kinds: Partial<Record<Tank, string>> = {}) {

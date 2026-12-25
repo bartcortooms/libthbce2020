@@ -933,7 +933,7 @@ describe('One choice changes one thing', () => {
       'pump-reset',
       'floor-default'
     ],
-    water: ['same', 'heat-pump', 'tank', 'gas', 'heat-pump-only'],
+    water: ['same', 'heat-pump', 'tank', 'solar', 'gas', 'heat-pump-only'],
     vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
     solar: [false, true]
@@ -1156,6 +1156,8 @@ describe('Atelier pictures add up to the figure beside them', () => {
     'a gable with a split on each floor': { example: 'pitched', ...packages['air-air'], shutters: false },
     'one unit in the living room and electric heaters': { heat: 'air-living', water: 'tank' },
     'the same on two floors at Trappes': { example: 'pitched', zone: 'H1a', heat: 'air-living', water: 'heat-pump' },
+    'a solar water heater': { heat: 'panels', water: 'solar' },
+    'a solar water heater and solar panels at Marseille': { zone: 'H3', heat: 'panels', water: 'solar', solar: true },
     'an L-shaped house with a combi boiler': { example: 'drawing', ...packages.combi },
     'a gable on a heating slab': { example: 'pitched', ...packages['floor-pv'] },
     'a shell': { example: 'shell' }
@@ -1195,7 +1197,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
         total(Object.values(f.used)),
         3
       )
-      expect(f.air + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
+      expect(f.air + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
       expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
     })
 
@@ -2265,7 +2267,7 @@ describe('A described house', () => {
     let refused = 0
     for (const own of houses)
       for (const heat of ['pump', 'floor', 'air', 'air-living', 'gas', 'pellet', 'logs', 'panels'])
-        for (const water of ['same', 'heat-pump', 'tank', 'gas'])
+        for (const water of ['same', 'heat-pump', 'tank', 'solar', 'gas'])
           for (const vent of ['hygro', 'fixed', 'recovery']) {
             const inputs = { ...describedInputs(own), heat, water, vent, cooling: water === 'same' },
               zone = siteOf(declare(describedInputs(own)))
@@ -2282,7 +2284,7 @@ describe('A described house', () => {
             refused += Number(Boolean(fault))
           }
     expect(refused).toBeGreaterThan(50)
-    expect(refused).toBeLessThan(450)
+    expect(refused).toBeLessThan(700)
   })
   it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
     // Beside a living room of 40 m², 5 × 11 + 2 + 6 parts are 63. Of 120 m² the bathroom takes 7.6 and a bedroom 14.0:
@@ -2496,6 +2498,34 @@ describe('A described house', () => {
     // Another heating does not know it.
     const pump = more => JSON.stringify(declare(describedInputs({ ...own, ...more })).installation)
     expect(pump({ living: 48 })).toBe(pump({}))
+  })
+  it('heats the water with the sun, and says that this heat is not bought', { timeout: 120000 }, async () => {
+    const run = await yearOf({ heat: 'panels', water: 'solar' }),
+      tank = await yearOf({ heat: 'panels', water: 'tank' }),
+      f = annual(run),
+      year = run.report.finalEnergy.detail.annual.solarWaterHeater
+    expect(f.sunHeat).toBeCloseTo(year.sunHeatWh, 0)
+    expect(f.air).toBe(0)
+    // Only the pump uses electricity that heats nothing.
+    expect(f.spent).toBeCloseTo(year.pumpWh, 0)
+    expect(f.water).toBeCloseTo(year.sunHeatWh + year.backupHeatWh, 0)
+    expect(annual(tank).sunHeat).toBe(0)
+    expect(causeOf('water', tank, run, 'cep').words).toContain('chaleur du soleil')
+    // From a heat pump to the sun: not every kWh of heat has to be bought.
+    const pump = await yearOf({})
+    expect(causeOf('heat', pump, run, 'cep').words).not.toContain('toute la chaleur est achetée')
+    expect(lessonFor('heat', 'cep', pump, run)?.id).not.toBe('pump')
+  })
+  it('keeps the kit of the solar water heater in a described house, and lets the heating follow while it is free', () => {
+    const mine = describedInputs({ storeys: 'two' }),
+      sun = { heat: 'panels', water: 'solar' }
+    expect(waterBy('solar', mine, true)).toEqual(sun)
+    expect(waterBy('solar', mine, false)).toBeUndefined()
+    const { domesticHotWater } = declare({ ...mine, ...sun }).installation
+    expect(domesticHotWater.kind).toBe('SOLAR_STORAGE')
+    expect(domesticHotWater.generator).toEqual(declare({ ...defaults, ...sun }).installation.domesticHotWater.generator)
+    expect(domesticHotWater.controller.programming).toBe('PERMANENT')
+    expect(refusal({ ...mine, water: 'solar' })).toContain('radiateurs électriques')
   })
   describe('one air unit in the living room', () => {
     const unit = { heat: 'air-living', water: 'heat-pump' },

@@ -749,6 +749,7 @@ function waterQuestion(own: Own, inputs: Inputs) {
       ['same', L('la pompe du chauffage', 'the heating heat pump')],
       ['heat-pump', L('ballon thermodynamique', 'heat pump water heater')],
       ['tank', L('ballon électrique', 'electric tank')],
+      ['solar', L('chauffe-eau solaire', 'solar water heater')],
       ['gas', L('gaz', 'gas')]
     ],
     options = all.filter(([word]) => waterBy(word, inputs, free)),
@@ -762,8 +763,13 @@ function waterQuestion(own: Own, inputs: Inputs) {
     [
       now === 'gas'
         ? L('sans ballon, supposé', 'no tank, assumed')
-        : L('ballon de 200 L supposé', '200 L tank, assumed'),
-      hasTank(inputs) && !rechargeable(inputs)
+        : now === 'solar'
+          ? L(
+              '4 m² de capteurs vers le sud et ballon de 300 L, supposés',
+              '4 m² of collectors facing south and a 300 L tank, assumed'
+            )
+          : L('ballon de 200 L supposé', '200 L tank, assumed'),
+      now !== 'solar' && hasTank(inputs) && !rechargeable(inputs)
         ? L(
             ', chauffé à toute heure : quelques heures par jour peuvent ne pas suffire à cette machine',
             ', heated at any time: a few hours a day may not be enough for this machine'
