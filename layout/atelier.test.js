@@ -2407,15 +2407,16 @@ describe('The equipment', () => {
         await openRow(page, 'water')
         const gas = page.locator('[data-key="watergas"]')
         expect(await gas.getAttribute('aria-disabled')).toBe('true')
-        expect(await gas.innerText()).toContain('ne connaît pas cette paire')
+        // Beside the picture every choice says it; in the row of a phone the one that is pressed does.
+        const said = choice => (isPhone(size[0]) ? page.locator('.choiceNote') : choice).innerText()
         await gas.click({ force: true })
+        expect(await said(gas)).toContain('ne connaît pas cette paire')
         expect(await page.locator('.option[aria-checked="true"]').getAttribute('data-key')).toBe('watersame')
         await page.locator('button.back').click()
         await openRow(page, 'heat')
         const radios = page.getByRole('radio')
         expect(await radios.count()).toBe(7)
         const air = page.locator('[data-key="heatair"]')
-        expect(await air.innerText()).toContain('L’eau chaude suit')
         // The arrows walk through the choices without starting a year; Enter takes one.
         await radios.first().focus()
         for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown')
@@ -2424,6 +2425,7 @@ describe('The equipment', () => {
         await page.keyboard.press('Enter')
         await calculated(page)
         expect(await air.getAttribute('aria-checked')).toBe('true')
+        expect(await said(air)).toContain('L’eau chaude suit')
         await page.locator('button.back').click()
         expect(await page.locator('[data-key="set-water"]').textContent()).toContain('thermodynamique')
         await close()
@@ -3261,6 +3263,7 @@ describe('The year adding up', () => {
       async () => {
         const { page, errors, close } = await visit(size, 'fr', 'no-preference'),
           line = await page.locator('h1').innerText()
+        await openYear(page)
         await page.locator('#replay').click()
         await page.waitForFunction(() => /^Du 1er janvier au \d+/.test(document.querySelector('h1').textContent))
         const cold = await page

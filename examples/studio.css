@@ -906,5 +906,6 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .choiceRow .optionWords small, .choiceRow .cell:not(.on), .choiceRow .cell.max { display: none; } .choiceRow .cell.on::before { content: attr(data-of) " "; font-weight: 400; } .choiceRow .cannot { grid-column: 1; justify-self: start; }
   .chosen { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-small); color: var(--soft); } .chosen .link { position: relative; z-index: 1; flex: none; min-height: 44px; margin-block: -6px -20px; padding-block: 6px 20px; } .chosen .link::before { content: "+ "; } .chosen .link[aria-expanded="true"]::before { content: "− "; }
   .choose:has(.trial) .chosen > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .choiceNote { font-size: var(--t-small); color: var(--ink) !important; margin: 4px 0 0 !important; }
   #aside .choose .trial { padding: 6px 0 0; } .see { padding: 8px 0; } .see .link { min-height: 44px; margin-block: -12px; } #aside .choose .replies { margin-inline: -14px; padding-inline: 14px; } #aside .trial .fold { border: 0; }
 }

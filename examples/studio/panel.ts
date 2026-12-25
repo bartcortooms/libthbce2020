@@ -27,6 +27,8 @@ interface Radios {
   option: (tab: number) => VNode[]
   /** What is chosen and its value, for the row of a phone. */
   chosen: string
+  /** Why a choice cannot be taken, or what else it changes. The row has no room for it in the choice itself. */
+  notes: readonly (string | undefined)[]
 }
 /** The names over the three figures of each choice. */
 const cellHead = () =>
@@ -35,18 +37,29 @@ const cellHead = () =>
     { 'aria-hidden': 'true' },
     mains.map(k => h('span', { class: k === state.fig ? 'on' : '' }, names()[k].short))
   )
-const Radios = ({ name, current, option, chosen }: Radios) => {
+const Radios = ({ name, current, option, chosen, notes }: Radios) => {
   const [at, stand] = useState(current),
     // On a phone the choices stand in one row, with the figure on screen, so that the picture and the answer fit beside.
     [all3, spread] = useState(false),
     row = phone() && !all3,
+    // One that cannot be taken says why when it is pressed.
+    [pressed, press] = useState<number>(),
+    note = row && notes[pressed ?? current],
     group = useRef<HTMLDivElement>(null)
-  useEffect(() => stand(current), [current])
+  useEffect(() => {
+    stand(current)
+    press(undefined)
+  }, [current])
   useEffect(() => {
     const box = group.current,
       on = box?.querySelector<HTMLElement>('[aria-checked="true"]')
     if (row && box && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2
   }, [current, row])
+  const which = (event: MouseEvent) => {
+    const all = [...(event.currentTarget as HTMLElement).querySelectorAll('[role="radio"]')],
+      at = all.indexOf((event.target as HTMLElement).closest('[role="radio"]')!)
+    press(at < 0 ? undefined : at)
+  }
   const walk = (event: KeyboardEvent) => {
     const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
     if (!by) return
@@ -60,7 +73,14 @@ const Radios = ({ name, current, option, chosen }: Radios) => {
     row ? null : cellHead(),
     h(
       'div',
-      { ref: group, class: row ? 'choiceRow' : '', role: 'radiogroup', 'aria-label': name, onkeydown: walk },
+      {
+        ref: group,
+        class: row ? 'choiceRow' : '',
+        role: 'radiogroup',
+        'aria-label': name,
+        onkeydown: walk,
+        onclick: which
+      },
       option(at)
     ),
     phone()
@@ -73,7 +93,8 @@ const Radios = ({ name, current, option, chosen }: Radios) => {
             L('Les trois chiffres', 'All three figures')
           )
         )
-      : null
+      : null,
+    note ? h('p.choiceNote', { role: 'status' }, upper(note) + '.') : null
   ]
 }
 /** What another type of house changes and what it keeps, before one is chosen. */
@@ -418,6 +439,7 @@ export function panel(key: Offered, answer: Child = null) {
             name,
             current,
             option: tab => list.map((item, i) => option(item, i, tab)),
+            notes: list.map(item => item.blocked ?? item.follows),
             chosen: wordsFor(key, tried ?? inputs)
               .filter(Boolean)
               .join(L(' : ', ': '))
