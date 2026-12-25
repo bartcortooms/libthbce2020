@@ -8,6 +8,8 @@ import { equipment, equipped, sized } from './equip.ts'
 import { write, zoneFor, type Own } from './own.ts'
 import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
+import { stripsOf } from './soil.ts'
+import type { Strip } from './soil.ts'
 import type { BioclimaticDeclaration, Drawing, House, HouseShape } from '../../dist/index.js'
 
 export const defaults: Readonly<Inputs> = Object.freeze({
@@ -266,8 +268,8 @@ export interface Massing {
   lower?: { rise?: number }
   /** An unheated garage: its corners, counterclockwise from the house, the slope of its roof, and whether rooms stand on it. */
   garage?: { corners: Point[]; height: number; slope: number; under?: boolean }
-  /** Soil against walls of the ground floor, along the part of each that the garage leaves free. */
-  soil?: { edge: number; from: number; to: number; height: number }[]
+  /** The ground against walls of the ground floor and against the garage. */
+  soil?: Strip[]
   /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
   guess?: {
     roof?: boolean
@@ -384,31 +386,19 @@ const garageBox = (shape: HouseShape) => ({
   ),
   slope: 0
 })
-/** The longer part of each wall with soil that the garage leaves free. */
-function soilOf({ earth, outline, sides, garage }: HouseShape): Pick<Massing, 'soil'> {
+/** The ground against the walls that have some, up to the height that is calculated or another one. */
+export function soilOf(
+  { earth, outline, sides, garage }: HouseShape,
+  heights?: readonly number[]
+): Pick<Massing, 'soil'> {
   if (!earth) return {}
-  const box =
-    garage &&
-    boxOn(
-      { outline },
-      sides.findIndex(({ id }) => id === garage.sideId),
-      garage
-    ).corners
+  const at = (id: string) => sides.findIndex(side => side.id === id)
   return {
-    soil: earth.sides.map(({ sideId, heightM }) => {
-      const edge = sides.findIndex(({ id }) => id === sideId),
-        [a, b] = [outline[edge], outline[(edge + 1) % outline.length]],
-        length = Math.hypot(b.xM - a.xM, b.yM - a.yM),
-        [x, y] = [(b.xM - a.xM) / length, (b.yM - a.yM) / length],
-        away = (box ?? []).map(([u, v]) => (u - a.xM) * y - (v - a.yM) * x),
-        along = (box ?? []).map(([u, v]) => (u - a.xM) * x + (v - a.yM) * y),
-        touches = box && Math.abs(Math.min(...away)) < 1e-6,
-        [first, last] = touches
-          ? [Math.min(...along), Math.max(...along)].map(u => Math.max(0, Math.min(length, u)))
-          : [0, 0],
-        [from, to] = first > length - last ? [0, first] : [last, length]
-      return { edge, from, to, height: heightM }
-    })
+    soil: stripsOf(
+      outline.map(({ xM, yM }): Point => [xM, yM]),
+      heights ?? sides.map(({ id }) => earth.sides.find(({ sideId }) => sideId === id)?.heightM ?? 0),
+      garage && boxOn({ outline }, at(garage.sideId), garage).corners
+    )
   }
 }
 type HeatedGable = Extract<HouseShape['roof'], { kind: 'HEATED_GABLE' }>
