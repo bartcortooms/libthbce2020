@@ -1,5 +1,6 @@
 // The equipment as separate settings: their words, what the calculation accepts together, and what has to follow when
 // one of them changes. The tests compile every combination in every house and compare the answer with these rules.
+import { fanPlaces, placedFans } from './fans.ts'
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
@@ -7,7 +8,7 @@ import { reach } from './rooms.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
-export const equipmentKeys: EquipmentKey[] = ['heat', 'water', 'vent', 'cooling', 'solar']
+export const equipmentKeys: EquipmentKey[] = ['heat', 'water', 'vent', 'cooling', 'fans', 'solar']
 type Words = [words: string, value: string]
 
 const heats = (): Record<Heat, Words> => ({
@@ -121,6 +122,31 @@ function farRooms(inputs: Inputs) {
     `the method limits the area of a stove to ${reach} m², so ${quantity} ${english} electric panels alone`
   )
 }
+/** How many fans, in which rooms. */
+function fanWords(inputs: Inputs): Words {
+  if (inputs.fans === 'none') return [L('non', 'no'), L('aucun ventilateur', 'no fan')]
+  const { living, bedrooms } = placedFans(inputs),
+    count = bedrooms?.rooms.length ?? 0,
+    names = {
+      living: L('dans le séjour', 'in the living room'),
+      bedrooms: L('dans les chambres', 'in the bedrooms'),
+      both: L('séjour et chambres', 'living room and bedrooms')
+    }
+  return [
+    names[inputs.fans],
+    [
+      living ? L(`${living.count} dans le séjour`, `${living.count} in the living room`) : '',
+      bedrooms
+        ? L(
+            `${count} pour ${bedrooms.of} chambre${bedrooms.of > 1 ? 's' : ''}`,
+            `${count} for ${bedrooms.of} bedroom${bedrooms.of > 1 ? 's' : ''}`
+          )
+        : ''
+    ]
+      .filter(Boolean)
+      .join(', ')
+  ]
+}
 /** One setting of the equipment in words, and what the calculation takes. */
 export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
@@ -141,6 +167,8 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         : inputs.heat === 'air'
           ? [L('oui', 'yes'), L('le split du chauffage, inversé l’été', 'the heating split, reversed in summer')]
           : [L('oui', 'yes'), L('un split de 3 kW, en plus du chauffage', 'a 3 kW split, beside the heating')]
+    case 'fans':
+      return fanWords(inputs)
     case 'solar':
       return inputs.solar
         ? [
@@ -170,6 +198,7 @@ export const isEquipment = (value: Equipment) =>
   Object.values(together).flat().includes(value.water) &&
   (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
   typeof value.cooling === 'boolean' &&
+  fanPlaces.includes(value.fans) &&
   typeof value.solar === 'boolean'
 /** The useful area of each floor, where it can be more than a stove or one indoor unit may heat. */
 const floorsOf = (inputs: Inputs) =>
@@ -195,6 +224,26 @@ function stoveRefusal(inputs: Inputs) {
           ' For a log stove the calculation does not know any rooms beyond it yet.'
         )
     : limit
+}
+/** Why the calculation takes no ceiling fans beside this equipment, or nothing. It is a limit of the library, not of the method. */
+function fanRefusal({ fans, heat, water, cooling }: Inputs) {
+  if (fans === 'none') return undefined
+  if (heat === 'pellet' || heat === 'logs')
+    return L(
+      'Le calcul ne connaît pas encore de ventilateurs de plafond avec un poêle.',
+      'The calculation does not know ceiling fans beside a stove yet.'
+    )
+  if (water === 'same' && heat !== 'gas' && cooling)
+    return L(
+      'Le calcul ne connaît pas encore de ventilateurs de plafond avec cette pompe à chaleur et une climatisation.',
+      'The calculation does not know ceiling fans with this heat pump and air conditioning yet.'
+    )
+  if ((heat === 'floor' || heat === 'floor-default') && water !== 'same')
+    return L(
+      'Le calcul ne connaît pas encore de ventilateurs de plafond avec un plancher chauffant et ce ballon.',
+      'The calculation does not know ceiling fans with a heated floor and this tank yet.'
+    )
+  return undefined
 }
 /** Whether the area of the living room counts: it is what a stove heats alone. */
 export const asksLiving = ({ heat }: Inputs) => heat === 'pellet' || heat === 'logs'
@@ -222,6 +271,8 @@ export function refusal(inputs: Inputs): string | undefined {
       'Un poêle et une climatisation ne se calculent pas ensemble.',
       'A stove and air conditioning cannot be calculated together.'
     )
+  const still = fanRefusal(inputs)
+  if (still) return still
   if (!together[heat].includes(water))
     return water === 'same'
       ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
@@ -266,6 +317,7 @@ export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
     water: offeredWaters,
     vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
+    fans: fanPlaces,
     solar: [false, true]
   }
   return values[key].map(value => {
@@ -281,7 +333,11 @@ export function allowed(inputs: Inputs): Inputs {
     { heat: 'pump', water: 'same' },
     { vent: 'fixed', heat: 'pump', water: 'same' }
   ]
-  return [{}, ...patches].map(patch => ({ ...inputs, ...patch })).find(house => !refusal(house)) ?? inputs
+  return (
+    [{}, { fans: 'none' as const }, ...patches]
+      .map(patch => ({ ...inputs, ...patch }))
+      .find(house => !refusal(house)) ?? inputs
+  )
 }
 /** What can heat the water, as somebody says it who does not know the machine. */
 export type WaterWord = 'same' | 'heat-pump' | 'tank' | 'gas'

@@ -36,11 +36,14 @@ export type Heat =
 /** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
 export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'heat-pump-only'
 export type Vent = 'hygro' | 'fixed' | 'recovery'
+/** Where ceiling fans hang. */
+export type Fans = 'none' | 'living' | 'bedrooms' | 'both'
 export interface Equipment {
   heat: Heat
   water: Water
   vent: Vent
   cooling: boolean
+  fans: Fans
   solar: boolean
 }
 /**
