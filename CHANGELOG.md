@@ -2,6 +2,19 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.8.0
+
+### Calculated results
+
+The calculation is unchanged. The 21 examples keep their results.
+
+### Declarations and interface
+
+Changed:
+
+- `compile`, `tryCompile` and `compileShell` refuse a field that the declaration does not have, wherever it stands, and name its path. Before, a misspelled optional field of a wall, a window, an inertia, a ventilation or a gas or pellet installation was ignored without a word. A saved declaration with such a field stops with “Unknown field for this declaration”: correct the name or remove it. ([how input is checked](docs/api.md#handle-bad-or-incomplete-inputs))
+- The report on an RSEE says of `PASSING_ROOM_BAY` that the format marks a window of a stairwell or a corridor with 1. Table 35 of Annexe III numbers it the other way round.
+
 ## 0.7.0
 
 ### Calculated results
