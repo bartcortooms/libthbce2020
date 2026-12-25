@@ -79,7 +79,9 @@ export function answerLine(fig = state.fig) {
 /** The way to the view where a cause shows. The peaks are those of the house before, so both houses show the same days. */
 function lookAt([words, target]: Look, before: Run) {
   const { jump, ...view } = { fig: state.fig, near: 0 as const, layer: '', ...target },
-    there = (['fig', 'near', 'period'] as const).every(key => view[key] === undefined || state[key] === view[key])
+    there =
+      (['fig', 'near', 'period'] as const).every(key => view[key] === undefined || state[key] === view[key]) &&
+      (!view.layer || state.layer === view.layer)
   return there
     ? null
     : h(

@@ -121,7 +121,7 @@ import {
   widthOf,
   withEdge
 } from '../examples/studio/time.ts'
-import { byMonth, reading } from '../examples/studio/band.ts'
+import { byMonth, reading, layersOf } from '../examples/studio/band.ts'
 import { blank, heat, palette, wear } from '../examples/studio/color.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 
@@ -1403,6 +1403,48 @@ describe('Atelier pictures add up to the figure beside them', () => {
       ])
     }
   )
+
+  it('an answer does not leave a surprise or a contradiction unexplained', { timeout: 120000 }, async () => {
+    // The 8,760 records of a year are large: only its curves and its report are kept.
+    const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
+      a = await lean({})
+    const said = async (key, fig, patch) => {
+      const b = await lean(patch)
+      return { b, id: lessonFor(key, fig, a, b)?.id, text: words(() => causeOf(key, a, b, fig).words)[0] }
+    }
+    // Bbio rises and Cep falls, because the cooling needed is not bought.
+    const wide = await said('bay', 'cep', { bay: 16 })
+    expect([
+      wide.id,
+      wide.b.report.bbio.value > a.report.bbio.value,
+      wide.b.report.cep.value < a.report.cep.value
+    ]).toEqual(['apart', true, true])
+    // Heat recovery saves no heating beside a smaller flow, and its fans take more.
+    const recovery = await said('vent', 'cep', { vent: 'recovery' })
+    expect(recovery.id).toBe('unrecovered')
+    expect(recovery.b.report.cep.value).toBeGreaterThan(a.report.cep.value)
+    // A heavy house saves mostly cooling.
+    const heavy = await said('inertia', 'bbio', { inertia: 5 })
+    expect(heavy.id).toBe('mass')
+    expect(heavy.text).toContain('surtout le froid qui baisse')
+    // More is bought and Cep falls: both sides of the sum are given, and they add up to it.
+    const open = await said('open', 'cep', { open: 80, side: 80 }),
+      [bought, allowance] = [...open.text.matchAll(/\s:\s([+−][\d,]+)/g)].map(([, x]) =>
+        Number(x.replace('−', '-').replace(',', '.'))
+      )
+    expect(bought).toBeGreaterThan(0)
+    expect(open.text).toContain('le forfait l’emporte')
+    expect(Math.abs(bought + allowance - (open.b.report.cep.value - a.report.cep.value))).toBeLessThan(0.11)
+    // Two amounts never read the same, and more sun is not given beside a lower DH.
+    expect((await said('width', 'bbio', { width: 7 })).text).toMatch(/60,1\skWh\*\* au lieu de 59,6/)
+    expect((await said('glass', 'dh', { glass: 1.8, protectedU: 1.44 })).text).not.toContain('le soleil apporte')
+    // A link to a layer of the year leads to one that the figure has.
+    for (const { fig, look } of lessons())
+      if (look?.[1].layer)
+        expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(look[1].layer)
+    // Cep is counted by the square metre.
+    expect((await said('size', 'cep', { size: 120 })).text).toMatch(/par\sm²/)
+  })
 
   it('a figure calculated alone is the figure of the whole year', { timeout: 60000 }, async () => {
     for (const patch of [{}, { heat: 'pellet', water: 'tank', example: 'attic' }]) {

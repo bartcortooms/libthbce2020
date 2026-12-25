@@ -341,17 +341,19 @@ Another choice of the same setting takes the place of the first, and both are co
 
 “Hardly changes” means at most 2 % of the starting figure.
 
-**A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought.
+**A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought. A measure that points the other way than the figure is left out, or is set against the one that weighed more.
 
 | Setting | Figure | What the answer teaches |
 | --- | --- | --- |
 | Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the example house and falls in a very heavy one |
+| | Cep | Bbio counts a need for cooling that a house without air conditioning does not buy, so Bbio and Cep can go opposite ways |
 | Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
 | Glazing, airtightness | Bbio | Losses through windows or with the air |
 | Rotation | Bbio | The same windows get another sun |
 | Ventilation | Bbio | Bbio judges the fabric with conventional ventilation and does not move |
-| | Cep | Heat recovered against the electricity of two fans, and which wins |
-| Construction weight | DH | The mass absorbs the afternoon, and a long heatwave warms it too |
+| | Cep | Heat recovered against the electricity of two fans, and which wins. Beside extraction that follows humidity it can save no heating at all |
+| Construction weight | Bbio | How much heat the mass puts aside, and whether it saves mostly heating or mostly cooling |
+| | DH | The mass absorbs the afternoon, and a long heatwave warms it too |
 | Shutters | DH | Better in summer, not free in winter |
 | Opening windows | DH | How the heat of the day leaves |
 | Climate | DH | Another year, with today’s ceiling |
