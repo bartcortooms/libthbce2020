@@ -927,6 +927,15 @@ describe('A pergola before the windows', () => {
   )
 })
 
+describe('Soil against a wall of a plan without other changes', () => {
+  it('stays with the plan', () => {
+    const start = describedBy(describedInputs({})),
+      plan = planBehind(start)
+    plan.walls[2].soil = 0.5
+    expect(describedBy(describedInputs(withPlan(start.own, plan))).shape.earth).toBeDefined()
+  })
+})
+
 describe('A sunspace against the house', () => {
   const house = (sunspace, openings = 'b0-300-240-215-0.w1-300-120-125-90') =>
       `e1000k.n800k.w1000k.s800k_w35${sunspace}_g${openings}`,
