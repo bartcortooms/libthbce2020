@@ -26,7 +26,7 @@ console.table(result.hours.bbio[0].groups.map(group => ({
 })))
 ```
 
-The [synthetic year](climate.md) gives about 111.8 Bbio points for the whole block. Try reducing `flats.building.envelope.roofs[0].uValue` from 0.16 to 0.12 W/(m²·K), then compile and run again. Compare the changes in each flat. Use `groupId` to match observations because airflow can change the calculation order.
+The [synthetic year](climate.md) gives about 112.2 Bbio points for the whole block. Try reducing `flats.building.envelope.roofs[0].uValue` from 0.16 to 0.12 W/(m²·K), then compile and run again. Compare the changes in each flat. Use `groupId` to match observations because airflow can change the calculation order.
 
 ## Check the inputs by hand
 

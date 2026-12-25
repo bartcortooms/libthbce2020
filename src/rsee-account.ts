@@ -217,7 +217,7 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   NEUTRAL_VALUES: ['dropped', 'Options left at the value which changes nothing here: an ordinary room for daylight, a group which is no hall, an entered airtightness with no works outstanding, an entered opening ratio.'],
   PERMEABILITY_FLAGS: ['approximated', 'The airtightness is marked as a default value, or as measured before works which remain to be done. The method then replaces the entered value by a default or raises it by 0.3 m³/(h·m²) (Annexe III §5.6.3.3.3). Neither is applied: Q4Pa-surf is carried as entered.'],
   OPENING_RATIO_DEFAULT: ['approximated', 'Bays whose opening ratio is marked as a default by type of opening (Annexe III Tableau 44). The ratio written in the file is carried. Whether the file\'s engine uses it or the table is not established.'],
-  PASSING_ROOM_BAY: ['approximated', 'Bays marked for their position relative to rooms of passing occupancy (Loc_Occ_Pass 1). Annexe III Tableau 35 lists this variable. No rule using it is carried.']
+  PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']
 }
 
 /** Hands out the elements of the thermal input and remembers which ones were asked for. */
