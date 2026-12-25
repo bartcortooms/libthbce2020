@@ -2650,7 +2650,12 @@ describe('One choice changes one thing', () => {
     await page.locator('[data-key="set-example"]').click()
     expect(await page.locator('.option .cell').count()).toBe(15)
     // A shell has a Bbio and nothing else.
-    expect((await page.locator('.option .cell').allInnerTexts()).filter(text => text === '–')).toHaveLength(2)
+    // These figures did not come with the page: they are calculated first.
+    await expect
+      .poll(async () => (await page.locator('.option .cell').allInnerTexts()).filter(text => text === '–').length, {
+        timeout: 40000
+      })
+      .toBe(2)
     await close()
   })
 })
