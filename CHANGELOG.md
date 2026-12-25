@@ -25,6 +25,9 @@ Added:
 - **Atelier:** a wall of the upper floor can be pulled out over the garage, and a wall of the ground floor can have soil against it. The plan and the scale model show both.
 - `ventilation.kind: 'ASSESSED_HYGRO'` declares humidity-controlled extraction, type A or B, with the values of its own evaluation: equivalent flow, peak flow, Cdep, inlets and fan. The document, version, table and page are required, and the report shows them. (AMB-130, AMB-131, [ventilation](docs/ventilation.md), [#192](https://github.com/bartcortooms/libthbce2020/issues/192))
 - 33 layouts of the BAHIA hygro B list, among them five main rooms with two bathrooms and one WC, and with a bathroom with WC, a bathroom and a WC. The 18 earlier ones keep their values. (AMB-132, [the list](docs/ventilation.md#layouts-in-the-list), [#192](https://github.com/bartcortooms/libthbce2020/issues/192))
+- `ceilingFanEnsemble` takes fans in several rooms: `servedRooms` lists the rooms of one type, `day` and `night` can be a list of types, and either can be left out. A study or another day room is an `ENCLOSED_DAY_ROOM`. ([how to declare them](docs/comfort.md#fans-in-the-living-room-and-the-bedrooms), AMB-106, [#186](https://github.com/bartcortooms/libthbce2020/issues/186))
+- `ceilingFanEnsemble` is accepted in every house that accepts `ceilingFan`. Before, it needed electric heaters, an instantaneous water heater and no cooling. Declarations that were accepted keep their results.
+- A full declaration (`declaration(study)`) lists the fans of several rooms as `types`, each with `servedRooms`. A saved one with `day` and `night` is still read.
 
 Changed:
 

@@ -26,7 +26,7 @@ import type { prepareIndirectHpStorage } from '../core/thermal-model/dh-indirect
 import type { sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { ceilingFanEligibleInMode } from './dh-cooling-context.js';
-import { captureGasDayCeilingFan, type GasDayCeilingFan, type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
+import { captureHouseCeilingFans, type HouseCeilingFans, type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
 import type { ResidentialGasRadiatorInstantaneousThCConfiguration, ResidentialGasRadiatorStorageThCConfiguration, ResidentialGasRadiatorCetThCConfiguration, ResidentialSharedGasRadiatorThCConfiguration } from './residential-thc-hour.js';
 import type { calculateNaturalGasCondensingBoilerHour } from '../core/generation/natural-gas-condensing-boiler.js';
 type ResidentialNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'heating'>;
@@ -47,7 +47,7 @@ import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError } fr
 import type { ThCWeatherYear } from '../weather.js';
 import { kelvinToCelsius, wattHours, type WattHours } from '../utils/units.js';
 import { CET_STORAGE_LABEL, SHARED_LABEL, resolveIndirectHpStandingLoss } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { validateCeilingFanInstallation, type DhCeilingFanSystem } from '../core/thermal-model/dh-ceiling-fan.js';
+import { validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan.js';
 import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanInstallation, type DhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { CarParkDeclarationError, prepareCarParks, type CarParkHour, type CarParkInstallation } from '../core/car-park.js';
 import { UsageType } from '../core/building/types.js';
@@ -90,7 +90,7 @@ export interface ResidentialThermodynamicWaterHeaterThCAnnualInput extends Resid
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: DhCeilingFanSystem;
+  readonly ceilingFan?: DhCeilingFanInstallation;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
 /** REQ-083/084: the direct-family house heated by a heating-only non-ducted air/air heat pump. */
@@ -99,7 +99,7 @@ export interface ResidentialAirToAirHeatingThCAnnualInput extends ResidentialAir
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: DhCeilingFanSystem;
+  readonly ceilingFan?: DhCeilingFanInstallation;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
 /**
@@ -111,7 +111,7 @@ export interface ResidentialCooledAirToAirThCAnnualInput extends ResidentialCool
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: DhCeilingFanSystem;
+  readonly ceilingFan?: DhCeilingFanInstallation;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
 /** REQ-097: public named pair, fixed SF and independent instantaneous ECS only. */
@@ -137,7 +137,7 @@ interface ResidentialGasRadiatorThCAnnualFields {
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: GasDayCeilingFan;
+  readonly ceilingFan?: HouseCeilingFans;
   /** REQ-086/087: building PV affects only the electric hourly ledger. */
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
@@ -147,7 +147,7 @@ export interface ResidentialHeatingOnlyAirWaterRadiatorStorageThCAnnualInput ext
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: GasDayCeilingFan;
+  readonly ceilingFan?: HouseCeilingFans;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
 /** REQ-098/096/080–082/095: independently finite radiator heating and actual CET type0/type1. */
@@ -156,7 +156,7 @@ export interface ResidentialHeatingOnlyAirWaterRadiatorCetThCAnnualInput extends
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: GasDayCeilingFan;
+  readonly ceilingFan?: HouseCeilingFans;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
 export type ResidentialHeatingOnlyAirWaterHydronicThCAnnualInput = ResidentialHeatingOnlyAirWaterThCAnnualInput |
@@ -196,7 +196,7 @@ export interface ResidentialSharedGasRadiatorThCAnnualInput extends ResidentialS
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: GasDayCeilingFan;
+  readonly ceilingFan?: HouseCeilingFans;
   /** REQ-086/087: building PV affects only the electric hourly ledger. */
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
@@ -205,7 +205,7 @@ export interface ResidentialStandaloneGasHotWaterThCAnnualInput extends Resident
   readonly initialCheckpoint: ResidentialThCCheckpoint;
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
-  readonly ceilingFan?: GasDayCeilingFan;
+  readonly ceilingFan?: HouseCeilingFans;
   /** REQ-086/087: building PV affects only the electric hourly ledger. */
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
@@ -248,7 +248,7 @@ export interface ResidentialSharedThCAnnualInput extends ResidentialSharedThCCon
   readonly heatingScenarioTail: ResidentialThCAnnualInput['heatingScenarioTail'];
   readonly installedUses: ResidentialThCInstalledUses;
   /** REQ-078: same actual manual DAY fan as Th-D, source-OFF in the uncooled shared family. */
-  readonly ceilingFan?: DhCeilingFanSystem;
+  readonly ceilingFan?: DhCeilingFanInstallation;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 }
 export class ResidentialThCAnnualInputError extends Error {
@@ -586,8 +586,7 @@ export interface ResidentialThCHour {
   readonly injectedRecovery: RecoveryEnergy;
   readonly ceilingFan?: { readonly operation: 'OFF_UNCOOLED_TH_C' | 'EXCLUDED_COOLED_TH_C'; readonly motorElectricity: WattHours;
     readonly recoveredHeat: WattHours; readonly flowM3PerHour: 0;
-    readonly types?: { readonly day: { readonly fanTypeId: string; readonly operation: 'OFF_UNCOOLED_TH_C'; readonly motorElectricity: WattHours; readonly recoveredHeat: WattHours; readonly flowM3PerHour: 0 };
-      readonly night: { readonly fanTypeId: string; readonly operation: 'OFF_UNCOOLED_TH_C'; readonly motorElectricity: WattHours; readonly recoveredHeat: WattHours; readonly flowM3PerHour: 0 } } };
+    readonly types?: readonly { readonly fanTypeId: string; readonly operation: 'OFF_UNCOOLED_TH_C' | 'EXCLUDED_COOLED_TH_C'; readonly motorElectricity: WattHours; readonly recoveredHeat: WattHours; readonly flowM3PerHour: 0 }[] };
   readonly thermal: ResidentialThCState['thermal'];
   readonly operativeTemperature: ResidentialThCState['operativeTemperature'];
   readonly humidity: ResidentialThCState['humidity'];
@@ -1182,6 +1181,12 @@ function executedPhotovoltaic(installation: BuildingPhotovoltaicInstallation, fi
   };
 }
 
+/** The types of an ensemble in an hour of Th-C, where no fan runs. */
+function restingFanTypes(ensemble: DhCeilingFanEnsemble | undefined, operation: 'OFF_UNCOOLED_TH_C' | 'EXCLUDED_COOLED_TH_C') {
+  return ensemble === undefined ? {} : { types: ensemble.types.map(({ fanTypeId }) => ({ fanTypeId, operation,
+    motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const })) };
+}
+
 /** REQ-078/AMB-056: validate actual installation independently of mode operating eligibility. */
 function validateInstalledCeilingFan(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput): { selected: boolean; ensemble?: DhCeilingFanEnsemble } {
   requireInput(!('towelGenerator' in input) || (input.installedUses.ceilingFans === 'NONE' && input.ceilingFan === undefined), ['ceilingFan', 'installedUses.ceilingFans'], 'Paired Joule heating requires explicit absence of a ceiling fan.');
@@ -1199,11 +1204,6 @@ function validateInstalledCeilingFan(input: DirectFamilyThCAnnualInput | Residen
       catch (error) { throw new ResidentialThCAnnualInputError(
         [error instanceof Error && 'inputPath' in error ? String(error.inputPath) : 'ceilingFan'],
         error instanceof Error ? error.message : String(error)); }
-      requireInput(!zone.isCooled && !('sharedSystem' in input) && !('towelGenerator' in input) &&
-        'generators' in input && input.generators.heating.kind === 'DIRECT_JOULE' &&
-        input.generators.ecs.kind === 'DIRECT_JOULE' && 'domesticHotWater' in input &&
-        input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE', ['ceilingFan'],
-      'Separate DAY/NIGHT ensemble requires uncooled ordinary Joule heating and independent instantaneous ECS.');
       return { selected: fanSelected, ensemble: captured };
     }
     requireInput(input.ceilingFan?.usage === 'INDIVIDUAL_HOUSE', ['building.zones[0]', 'ceilingFan'],
@@ -1285,14 +1285,9 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
     input = { ...captured, initialCheckpoint: checkpoint };
   }
 
-  let capturedGasFan: GasDayCeilingFan | undefined;
+  let capturedGasFan: HouseCeilingFans | undefined;
   if ('gasHeatingInstallation' in input || 'sharedGasHeatingInstallation' in input || 'standaloneGasHotWaterInstallation' in input) {
-    const ceilingFan = captureGasDayCeilingFan(input, 'ceilingFan', 'ceilingFan');
-    capturedGasFan = ceilingFan;
-    if (ceilingFan !== undefined) {
-      const group = input.building.zones[0].groups[0];
-      validateCeilingFanInstallation(ceilingFan, { groupId: group.id, area: group.area, volume: group.volume });
-    }
+    capturedGasFan = captureHouseCeilingFans(input, 'ceilingFan');
   }
   requireSolarizedAnnualCheckpointData(input);
   if ('heatingInstallation' in input) {
@@ -1310,18 +1305,14 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       if (descriptor.value !== undefined) assessedVentilationYear = captureOwnedField<NonNullable<ResidentialThCConfiguration['assessedVentilationYear']>>(input, 'assessedVentilationYear', 'assessedVentilationYear');
     }
     const radiator = input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR';
-    const companionData: { cooling?: import('./residential-thc-hour.js').ThCCooledGroupDeclaration; ceilingFan?: GasDayCeilingFan; photovoltaic?: BuildingPhotovoltaicInstallation; heatingBackup?: import('../core/generation/shared-hp-joule-heating-backup.js').SharedHpJouleHeatingBackupDeclaration } = {};
+    const companionData: { cooling?: import('./residential-thc-hour.js').ThCCooledGroupDeclaration; ceilingFan?: HouseCeilingFans; photovoltaic?: BuildingPhotovoltaicInstallation; heatingBackup?: import('../core/generation/shared-hp-joule-heating-backup.js').SharedHpJouleHeatingBackupDeclaration } = {};
     const cooling = captureRadiatorCoolingField<import('./residential-thc-hour.js').ThCCooledGroupDeclaration>(input, 'cooling', radiator, 'cooling');
     if (cooling !== undefined) companionData.cooling = cooling;
     const heatingBackup = captureHeatingOnlyRadiatorBackup(input, radiator, 'heatingBackup');
     if (heatingBackup !== undefined) companionData.heatingBackup = heatingBackup;
     if (radiator) {
-      const fan = captureGasDayCeilingFan(input, 'ceilingFan', 'ceilingFan');
-      if (fan !== undefined) {
-        const group = input.building.zones[0].groups[0];
-        validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
-        companionData.ceilingFan = fan;
-      }
+      const fan = captureHouseCeilingFans(input, 'ceilingFan');
+      if (fan !== undefined) companionData.ceilingFan = fan;
     }
     const pv = captureHydronicPhotovoltaic(input, (path, message) => new ResidentialThCAnnualInputError([path], message));
     if (pv !== undefined) companionData.photovoltaic = pv;
@@ -1543,11 +1534,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
         radiative: wattHours(result.injectedRecoveredWaterHeat.radiative + waterHour.injectedRecovery.radiative) },
       ...(fanSelected ? { ceilingFan: { operation: fanOperation,
         motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const,
-        ...(declaredEnsemble === undefined ? {} : { types: {
-          day: { fanTypeId: declaredEnsemble.day.fanTypeId, operation: 'OFF_UNCOOLED_TH_C' as const,
-            motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const },
-          night: { fanTypeId: declaredEnsemble.night.fanTypeId, operation: 'OFF_UNCOOLED_TH_C' as const,
-            motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const } } }) } } : {}),
+        ...restingFanTypes(declaredEnsemble, fanOperation) } } : {}),
       ...(tank === undefined ? {} : { tankCharge: {
         controllerRequest: tank.service.ecsControllerChargeRequest, suppliedCharge: tank.service.ecsSuppliedCharge,
         unservedChargeDiagnostic: tank.service.ecsUnservedChargeDiagnostic, deliveredDraw: tank.service.drawDelivered,
@@ -1694,10 +1681,11 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
   requireSolarizedAnnualCheckpointData(input);
   const months = validateYear(input);
   const validatedFan = validateInstalledCeilingFan(input), fanSelected = validatedFan.selected;
-  requireInput(input.ceilingFan === undefined || (input.ceilingFan.count === 1 &&
+  const declaredEnsemble = validatedFan.ensemble;
+  requireInput(input.ceilingFan === undefined || isDhCeilingFanEnsemble(input.ceilingFan) || (input.ceilingFan.count === 1 &&
     input.ceilingFan.period === 'DAY' && input.ceilingFan.control === 'MANUAL'),
   ['ceilingFan.count', 'ceilingFan.period', 'ceilingFan.control'],
-    'Shared HP ceiling-fan composition admits one explicitly declared manual DAY fan only.');
+    'Shared HP ceiling-fan composition admits one explicitly declared manual DAY fan or an ensemble.');
   // REQ-105: the cooled shared heat-pump configuration excludes installed ceiling fans.
   const cooled = input.cooling === undefined ? undefined
     : input as ResidentialSharedThCAnnualInput & Required<Pick<ResidentialSharedThCAnnualInput, 'cooling' | 'coolingGenerator'>>;
@@ -1759,7 +1747,8 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
         coldWater: { endHour, temperature: requireHourlyColdWaterTemperature(weatherHour, 'Th-C annual ECS report') } }), ecsPipeLoss: connected.secondary.pipeLoss,
       // REQ-078: uncooled shared Th-C keeps the actual installed product, with source-OFF motor/heat/flow.
       ...(fanSelected ? { ceilingFan: { operation: 'OFF_UNCOOLED_TH_C' as const,
-        motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const } } : {}),
+        motorElectricity: wattHours(0), recoveredHeat: wattHours(0), flowM3PerHour: 0 as const,
+        ...restingFanTypes(declaredEnsemble, 'OFF_UNCOOLED_TH_C') } } : {}),
       producedRecovery: recovery(sharedRecovery(result.nextState)),
       injectedRecovery: recovery({ convective: connected.injectedPreviousStorageRecovery.convective +
         previous.connected.heating.recoveredHydraulicHeat.convective,
@@ -1809,7 +1798,7 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     heatingScenarioTail: globalThis.structuredClone(input.heatingScenarioTail), finalLookaheads,
     installedUses: { ...input.installedUses },
     ...(input.ceilingFan === undefined ? {} : { executedCeilingFan: {
-      installation: globalThis.structuredClone(input.ceilingFan),
+      installation: globalThis.structuredClone<DhCeilingFanInstallation>(declaredEnsemble === undefined ? input.ceilingFan : declaredEnsemble),
       operation: 'OFF_UNCOOLED_TH_C' as const,
       source: 'Annexe III §§4.6.3.2,8.32.3.1: uncooled group Aut_fr_pro=0 all year' as const,
       motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } }),

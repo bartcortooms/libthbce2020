@@ -506,7 +506,7 @@
   },
   "src/method/simulation/annual-thc.ts": {
     "complexity": {
-      "count": 6
+      "count": 5
     }
   },
   "src/method/simulation/bbio-needs.ts": {

@@ -7,6 +7,9 @@ import {
 } from '../../utils/units.js';
 
 export type DhFanProductStatus = 'CERTIFIED' | 'JUSTIFIED' | 'DECLARED';
+export interface DhFanRoom {
+  readonly activity: 'DAY' | 'NIGHT' | 'DAY_NIGHT'; readonly id: string; readonly groupId: string; readonly area: Area; readonly ceilingHeight: Length;
+}
 interface DhCeilingFanCommon {
   readonly kind: 'RESIDENTIAL_CEILING_FAN';
   readonly fanTypeId: string;
@@ -14,8 +17,6 @@ interface DhCeilingFanCommon {
   readonly count: number;
   readonly mounting: 'CEILING_FIXED';
   readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING';
-  /** One actual period-eligible enclosed room, not an inferred per-device area allocation. */
-  readonly servedRoom: { readonly activity: 'DAY' | 'NIGHT' | 'DAY_NIGHT'; readonly id: string; readonly groupId: string; readonly area: Area; readonly ceilingHeight: Length };
   readonly maxFlow: CubicMetersPerHour;
   readonly maxPower: Watts;
   readonly flowStatus: DhFanProductStatus;
@@ -27,6 +28,11 @@ export interface DhFanThresholdIncrements {
   readonly startRise: KelvinDifference;
 }
 export type DhCeilingFanSystem = DhCeilingFanCommon & (
+  /** One actual period-eligible enclosed room, not an inferred per-device area allocation. */
+  | { readonly servedRoom: DhFanRoom; readonly servedRooms?: never }
+  /** AMB-106: every enclosed room with a fan of this type. */
+  | { readonly servedRoom?: never; readonly servedRooms: readonly DhFanRoom[] }
+) & (
   | { readonly period: 'DAY' | 'NIGHT'; readonly undividedDayNightPremises?: never }
   | { readonly period: 'DAY_NIGHT';
       /** §8.32.3.2.2: actual premises do not distinguish day and night spaces. */
@@ -106,6 +112,36 @@ function statusFactor(status: DhFanProductStatus, quantity: 'power' | 'flow'): n
   throw new Error(`DH ceiling fan ${quantity} requires explicit CERTIFIED, JUSTIFIED or DECLARED status.`);
 }
 
+/** ✅ §8.32.3.2.3 / Table258: collective .54/.36 already includes its scenario partition; Agr/Vol remain group operands, with no second .9. */
+export function fanActivityRatio(usage: DhCeilingFanSystem['usage'], period: DhCeilingFanSystem['period']): number {
+  if (period === 'DAY_NIGHT') return 1;
+  if (usage === 'COLLECTIVE_HOUSING') return period === 'DAY' ? .54 : .36;
+  return period === 'DAY' ? .6 : .4;
+}
+/** ✅ §8.32.3.2.3, p. 997: the error that the text asks for. */
+export function fanCoverageRefusal(period: DhCeilingFanSystem['period'], coverage: number, ratio: number): string {
+  return `DH ceiling fan requires the printed strict ${period} coverage R < ${ratio}, and it is ${Number(coverage.toFixed(4))}: ` +
+    'the rooms with fans must be smaller than the part of the floor area that is occupied at that time (§8.32.3.2.3, p. 997).';
+}
+/** The useful area of the enclosed rooms in which the fans of one type hang (§8.32.3.2.3, p. 996). */
+function fanRoomArea(system: DhCeilingFanSystem): number {
+  const rooms = system.servedRooms === undefined ? [system.servedRoom] : system.servedRooms;
+  if (rooms.length < 1 || rooms.length > system.count) {
+    throw new Error('DH ceiling fan requires at least one fan in every room that its type serves (§8.32.3.2.3, p. 996).');
+  }
+  let area = 0;
+  for (const room of rooms) {
+    if (!room || typeof room.id !== 'string' || !room.id.trim() || room.groupId !== system.groupId || room.activity !== system.period) {
+      throw new Error('DH ceiling fan requires one identified actual enclosed room in its own group with matching DAY/NIGHT/DAY_NIGHT activity.');
+    }
+    if (positive(room.ceilingHeight, 'served-room ceiling height') >= 3) {
+      throw new Error('DH ceiling fan requires actual served-room ceiling height strictly below 3m.');
+    }
+    area += positive(room.area, 'served enclosed-room area');
+  }
+  return area;
+}
+
 /**
  * @source ✅ Annexe III §8.32 Eqs1647–1667, Tables258–259;
  * §13.5 Eq2547; §11.1 Eq2356/Table328/Eq2365 and h+1 recovery prose.
@@ -157,21 +193,11 @@ function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omi
   } else throw new Error('DH fan requires an explicit MANUAL, THERMOSTAT or FULLY_AUTOMATIC control.');
   const area = positive(geometry.area, 'group area');
   const volume = positive(geometry.volume, 'group volume');
-  if (!system.servedRoom || typeof system.servedRoom.id !== 'string' || !system.servedRoom.id.trim() ||
-      system.servedRoom.groupId !== groupId || system.servedRoom.activity !== period) {
-    throw new Error('DH ceiling fan requires one identified actual enclosed room in its own group with matching DAY/NIGHT/DAY_NIGHT activity.');
-  }
-  if (positive(system.servedRoom.ceilingHeight, 'served-room ceiling height') >= 3) {
-    throw new Error('DH ceiling fan requires actual served-room ceiling height strictly below 3m.');
-  }
-  const servedArea = positive(system.servedRoom.area, 'served enclosed-room area');
+  const servedArea = fanRoomArea(system);
   if (servedArea > area) throw new Error('DH ceiling fan served room cannot exceed its group area.');
-  // ✅ §8.32.3.2.3 / Table258: collective .54/.36 already includes its
-  // scenario partition; Agr/Vol remain group operands, with no second .9.
-  const activityRatio = period === 'DAY_NIGHT' ? 1 : system.usage === 'COLLECTIVE_HOUSING'
-    ? (period === 'DAY' ? .54 : .36) : (period === 'DAY' ? .6 : .4);
+  const activityRatio = fanActivityRatio(system.usage, period);
   const coverage = positive(Math.min(15 * count / area, servedArea / area), 'derived coverage');
-  if (coverage >= activityRatio) throw new Error(`DH ceiling fan requires the printed strict ${period} coverage R < ${activityRatio}.`);
+  if (coverage >= activityRatio) throw new Error(fanCoverageRefusal(period, coverage, activityRatio));
   const correctedMaximumFlow = cubicMetersPerHour(positive(
     positive(system.maxFlow, 'maximum flow') * statusFactor(system.flowStatus, 'flow'), 'corrected maximum flow'));
   const correctedMaximumPower = watts(nonnegative(
