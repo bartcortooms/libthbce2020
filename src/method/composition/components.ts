@@ -20,12 +20,13 @@ import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint
  */
 import type { ResidentialEquipment } from '../authoring/residential-evaluation-types.js';
 import { ConsumerInputError, requireSiteBaseTemperatureOperand, requireTable96Applicability } from './consumer-input.js';
-import { requireAirEmitterDeclaration, requireAirToAirHeatPumpDeclaration, requireReversibleAirToAirDeclaration,
+import { requireAirEmitterDeclaration, requireAirUnitWithHeatersDeclaration, requireAirToAirHeatPumpDeclaration, requireReversibleAirToAirDeclaration,
   requireReversibleDhCoolingLink } from './air-to-air-declarations.js';
 import { refuseMisplacedHeatingTypology, requireHeatingOutdoorSettings, requireHeatingTypology, requireIntegratedTankDeclaration,
   requireReversibleSharedHpCoolingLink, requireSharedHeatingBackupDeclaration, requireSharedHydronicGroupDeclaration }
   from './shared-hp-declarations.js';
 import { hydronicMember, resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { airUnitHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
 import type { Building } from '../core/building/types.js';
 import { resolveSiteHeatingCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { ThCHeatingProgrammingDeclaration } from '../simulation/thc-hourly-controls.js';
@@ -999,7 +1000,9 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
   requireMachine(component.generator, `${path}.generator`);
   requireComposition(component.generator.groupId === group.groupId, 'INVALID_DECLARATION', [`${path}.generator.groupId`],
     'The air/air heat pump serves the evaluated group.');
-  requireAirEmitterDeclaration(component.emitter, `${path}.emitter`, group);
+  if (component.kind === 'AIR_TO_AIR_HEAT_PUMP' && component.emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS') {
+    requireAirUnitWithHeatersDeclaration(component.emitter, component.generator, `${path}.emitter`, group);
+  } else requireAirEmitterDeclaration(component.emitter, `${path}.emitter`, group);
   requireComposition(component.distribution === 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'INVALID_DECLARATION', [`${path}.distribution`],
     '✅ §8.7.3.3.1: the non-ducted indoor units sit on the id_type 0 fictitious lossless network (REQ-084).');
 }
@@ -1009,7 +1012,9 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
  */
 function airToAirHeatingFloor(emitter: AirToAirComponent['emitter'], path: string): HeatingFloorEmission {
   return { path: `${path}.emitter`,
-    ordinarySlab: () => emitter?.kind === 'SINGLE_NON_DUCTED_AIR' && (emitter.spatialClass === 'B2' || emitter.spatialClass === 'C') };
+    ordinarySlab: () => emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS'
+      ? airUnitHeaters(emitter).every(([, heater]) => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
+      : emitter?.kind === 'SINGLE_NON_DUCTED_AIR' && (emitter.spatialClass === 'B2' || emitter.spatialClass === 'C') };
 }
 /** A REQ-089 kernel refusal of the reversible split's cooled group, at this component's paths. */
 function cooledComponentRefusal(refused: ThCCooledGroupDeclarationError, path: string): ConsumerInputError {
@@ -1042,7 +1047,8 @@ const airToAirHeatPump = defineComponent<AirToAirHeatPumpComponent>()({
     cepBasis: 'CONDITIONAL_SINGLE_ELECTRIC_MI_CEP' },
   heatingFloor: (component, path) => airToAirHeatingFloor(component.emitter, path),
   startKeys: { start: ['thc'], thc: SERVICE_START_KEYS },
-  owners: component => [component.generator],
+  owners: component => [component.generator,
+    ...(component.emitter?.kind === 'NON_DUCTED_AIR_UNIT_AND_ELECTRIC_HEATERS' ? airUnitHeaters(component.emitter).map(([, heater]) => heater.generator) : [])],
   validate(component, group, path) {
     // REQ-090's reversible split (with its cooling) is its own kind, never read here.
     requireAirToAirInstallation(component, group, path, AIR_TO_AIR_KEYS, requireAirToAirHeatPumpDeclaration);

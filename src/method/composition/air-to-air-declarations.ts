@@ -2,7 +2,9 @@
  * Check non-ducted air/air heat pumps before simulation (REQ-083/084/088/090).
  * Report errors at the component paths supplied by the caller.
  */
-import { assessAirToAirHeatPumpDeclaration } from '../core/generation/air-to-air-heat-pump.js';
+import type { Building } from '../core/building/types.js';
+import { requireAirUnitWithHeaters, type AirUnitWithHeatersEmitterInput } from '../core/thermal-model/air-unit-with-heaters.js';
+import { assessAirToAirHeatPumpDeclaration, type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import { assessAirToAirCoolingDeclaration } from '../core/generation/air-to-air-cooling.js';
 import { assessNonDuctedAirServedAreaEntries, dhSingleAirEmitterStrayKeys, nonDuctedAirServedAreaSumIssue, resolveDhSingleAirEmitter,
   type DhSingleAirEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -70,6 +72,15 @@ export function requireAirEmitterDeclaration(value: unknown, prefix: string, gro
   catch (error) {
     throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: [prefix],
       message: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+/** AMB-110 to AMB-115: one air unit and the electric heaters beside it, against the group and the machine. */
+export function requireAirUnitWithHeatersDeclaration(emitter: AirUnitWithHeatersEmitterInput, generator: AirToAirHeatPumpGenerator, path: string,
+  group: AirToAirGroup & { readonly location: Building['location'] }): void {
+  try { requireAirUnitWithHeaters(emitter, generator, { id: group.groupId, area: group.groupArea, climateZone: group.location.climateZone }); }
+  catch (error) {
+    throw new ConsumerInputError({ code: 'INVALID_DECLARATION', inputPaths: [path], message: error instanceof Error ? error.message : String(error) });
   }
 }
 

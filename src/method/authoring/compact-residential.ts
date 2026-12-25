@@ -34,12 +34,14 @@ import type { DhAssessedHygroExtractionSystem, DhSingleFlowExtractionSystem } fr
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
 import { type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
-import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleAirEmitterInput, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { validResidualFlow, resolveSiteHeatingCircuit, resolveHeatingOutdoorLawSettings, assertHeatingTable96Applicability, HeatingOutdoorLawInputError, type HeatingOutdoorLawConventionalProvenance, hydronicRadiatorCircuitStrayKeys, type UnderfloorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuitDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
 import { authorCompactCeilingFan, validateCompactCeilingFan, captureCompactCeilingFanEnsemble, authorCompactCeilingFanEnsemble, type CompactCeilingFan, type CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 import { DhCeilingFanEnsembleInputError, type DhCeilingFanInstallation } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
+import { authorAirUnitWithHeaters, hasRoomHeaters, roomHeaterPaths, roomHeaterSources, validateAirUnitWithHeaters, type CompactAirUnitAuthored, type CompactAirUnitRooms,
+  type CompactLivingRoomUnit, type CompactRoomHeaters } from './compact-air-unit-with-heaters.js';
 import { validateCompactAirToAirPlacement, type CompactAirToAirTwoStoreyPlacement } from './compact-air-to-air-placement.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { assessSharedHpJouleHeatingBackup, type SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
@@ -582,14 +584,22 @@ export interface CompactAirToAirInstallation {
   /** REQ-088/089: a separately owned mono cooler beside the heating-only machine. */
   cooling?: CompactIndependentAirConditioner;
   emitter: CompactAirToAirEmitter;
+  rooms?: never;
+  electricHeaters?: never;
   heatingProgramming: ThCHeatingProgrammingDeclaration;
   ecsEmitter: EcsEmitterTechnical;
   domesticHotWater: CompactDirectJouleHotWater;
 }
+/** AMB-110 to AMB-115: one air unit in the living room, and electric heaters in the rooms that it does not heat alone. */
+export interface CompactAirUnitWithHeatersInstallation extends Omit<CompactAirToAirInstallation, 'emitter' | 'rooms' | 'electricHeaters'> {
+  emitter: CompactLivingRoomUnit;
+  rooms: CompactAirUnitRooms;
+  electricHeaters: CompactRoomHeaters;
+}
 export interface CompactAirToAirInput<G extends CompactGeometry = CompactGeometry>
   extends CompactResidentialCommonInput<G> {
   ventilation: CompactVentilation;
-  installation: CompactAirToAirInstallation;
+  installation: CompactAirToAirInstallation | CompactAirUnitWithHeatersInstallation;
   initial: CompactInitialCommon & { operatingWaterC?: never };
 }
 /** REQ-098: keep the native heating performance/compressor union; no double-service ECS operands. */
@@ -1361,7 +1371,7 @@ function refuseUncoveredAirToAirGroup(input: CompactAirToAirInput, reasons: Arra
 }
 
 const AIR_TO_AIR_INSTALLATION_KEYS = ['kind', 'source', 'basis', 'heatPump', 'emitter', 'heatingProgramming', 'ecsEmitter',
-  'domesticHotWater', 'cooling'];
+  'domesticHotWater', 'cooling', 'rooms', 'electricHeaters'];
 /**
  * Check the air/air installation keys and units, sharing the direct-Joule
  * checks for the slab, heating programme, water emitter and separate hot water.
@@ -1379,11 +1389,8 @@ function validateAirToAirFamily(input: CompactAirToAirInput,
       ? 'The air/air heat pump is the heating generator: declare it at installation.heatPump.'
       : key === 'floorEmitter' || key === 'hydraulic' ? 'The air/air family heats through its indoor units; it has no hydraulic floor.'
         : 'Unknown air/air installation field.' });
-  validateCompactAirToAir(i.heatPump, i.emitter, need, reasons);
-  refuseUncoveredAirToAirGroup(input, reasons);
-  const emitter: unknown = i.emitter;
-  reasons.push(...validateCompactAirToAirPlacement(isRecord(emitter) ? emitter.twoStoreyPlacement : undefined,
-    input.geometry, isRecord(emitter) ? emitter.servedAreasM2 : undefined, isRecord(emitter) ? emitter.ceilingBand : undefined));
+  if (hasRoomHeaters(i)) validateAirUnitWithHeaters(i, input.geometry, need, reasons);
+  else validateUnitsServingAllRooms(input, i, need, reasons);
   validateSeparateHotWaterAndControls(input, need, reasons);
   const heatPump = i.heatPump;
   const cooled = isRecord(heatPump) && heatPump.cooling !== undefined;
@@ -1403,6 +1410,15 @@ function validateAirToAirFamily(input: CompactAirToAirInput,
         'cooling is REVERSIBLE_AIR_TO_AIR_HP_COOLING (REQ-090); it decides i_clim, the DH context and the air-conditioned limits.'
       : 'A heating-only air/air pump (no installation.heatPump.cooling) is an uncooled house: the actual cooling is NONE; ' +
         'declare installation.heatPump.cooling for the reversible machine cooling the whole house (REQ-090).');
+}
+
+/** The indoor units heat every room, with no other emitter. */
+function validateUnitsServingAllRooms(input: CompactAirToAirInput, i: Record<string, unknown>, need: (condition: boolean, inputPath: string, message: string) => void, reasons: Array<{ inputPath: string; message: string }>): void {
+  validateCompactAirToAir(i.heatPump, i.emitter, need, reasons);
+  refuseUncoveredAirToAirGroup(input, reasons);
+  const emitter: unknown = i.emitter;
+  reasons.push(...validateCompactAirToAirPlacement(isRecord(emitter) ? emitter.twoStoreyPlacement : undefined,
+    input.geometry, isRecord(emitter) ? emitter.servedAreasM2 : undefined, isRecord(emitter) ? emitter.ceilingBand : undefined));
 }
 
 /**
@@ -2338,7 +2354,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       ...(isCompactHeatingOnlyRadiator(selected) && selected.installation.cooling !== undefined ? [selected.installation.cooling.basis] : []),
       ...(selected.ceilingFan === undefined ? [] : [selected.ceilingFan.basis]),
       ...(ensembleInput === undefined ? [] : [ensembleInput.day.basis, ensembleInput.night.basis]),
-      ...(selected.installation.kind === AIR_TO_AIR_INSTALLATION ? [selected.installation.heatPump.basis] : []),
+      ...(selected.installation.kind === AIR_TO_AIR_INSTALLATION ? [selected.installation.heatPump.basis,
+        ...Object.values(selected.installation.electricHeaters ?? {}).map(({ basis }) => basis)] : []),
       ...(isCompactHeatingOnlyRadiator(selected) && selected.installation.heatingBackup !== undefined ? [selected.installation.heatingBackup.basis] : []),
       ...(isCompactHeatingOnlyAirWater(selected) || isCompactHeatingOnlyRadiator(selected) ? [selected.installation.heatingGenerator.basis,
         ...(selected.installation.domesticHotWater.kind === 'HEAT_PUMP_STORAGE' && isGenericCompactCet(selected.installation.domesticHotWater)
@@ -2901,16 +2918,18 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     const storage = hotWater.kind === 'STORAGE', cetSelected = hotWater.kind === 'HEAT_PUMP_STORAGE';
     const { systemId } = authoredVentilation;
     // Expand the air/air pump and its indoor units, including any reversible cooling.
-    let airAuthored: CompactAirToAirAuthored | undefined;
+    let airAuthored: CompactAirUnitAuthored | undefined;
     if (air !== undefined) {
-      const outcome = authorCompactAirToAir(air.heatPump, air.emitter, { generatorId: `${buildingId}-air-to-air-hp`,
-        generationId: `${buildingId}-heating-generation`, groupId, zoneId, systemId: `${buildingId}-reversible-cooling` });
+      const owner = { generatorId: `${buildingId}-air-to-air-hp`, generationId: `${buildingId}-heating-generation`, groupId, zoneId,
+        systemId: `${buildingId}-reversible-cooling` };
+      const outcome = air.rooms === undefined ? authorCompactAirToAir(air.heatPump, air.emitter, owner)
+        : authorAirUnitWithHeaters(air, owner, { id: buildingId, areaM2: shab, site: selected.site });
       if ('reasons' in outcome) return { status: 'invalid', reasons: outcome.reasons };
       airAuthored = outcome.authored;
     }
     const paired = joule?.pairedHeating === undefined ? undefined
       : authorCompactPairedJouleHeating(joule, buildingId, groupId, shab);
-    const emitter: DhSingleJouleEmitterInput | DhSingleAirEmitterInput | PairedJouleTowelEmitterInput = paired !== undefined ? paired.emitter : joule !== undefined
+    const emitter: DhSingleJouleEmitterInput | CompactAirUnitAuthored['emitter'] | PairedJouleTowelEmitterInput = paired !== undefined ? paired.emitter : joule !== undefined
       ? { kind: 'CONVENTIONAL_SINGLE_JOULE',
         convectionCategory: joule.emitter.convectionCategory, spatialClass: joule.emitter.spatialClass,
         ceilingBand: joule.emitter.ceilingBand, temporalControl: requireCompactSingleJouleTemporalControl(joule.emitter.temporalControl),
@@ -3047,7 +3066,8 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         [`${graphPaths.heatingCarry}`, pairedStart.ordinary.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.carry.heating.`] as const,
         [`${graphPaths.heating}.start.thc.towelHeating`, pairedStart.towel.source, `Explicit compact input or selected initial convention: thc.initialCheckpoint.state.towelHeating.`] as const]),
       ...(air !== undefined ? [[`${graphPaths.heatingEmitter}`, air.emitter.source, `Explicit compact input or selected initial convention: dh.emitter.`] as const, [`${graphPaths.heatingGenerator}`, air.heatPump.source, `Explicit compact input or selected initial convention: thc.generators.heating.`] as const,
-        [`${graphPaths.heating}.generator`, air.heatPump.source, `Explicit compact input or selected initial convention: dh.airToAirHeatPump.`] as const] : []),
+        [`${graphPaths.heating}.generator`, air.heatPump.source, `Explicit compact input or selected initial convention: dh.airToAirHeatPump.`] as const,
+        ...roomHeaterSources(air, graphPaths.heatingEmitter)] : []),
       ...(air?.heatPump.cooling !== undefined ? [[`${graphPaths.cooling}.generator`, air.heatPump.source, `Explicit compact input or selected initial convention: thc.generators.cooling.`] as const,
         [`${graphPaths.cooling}.cooling`, air.heatPump.cooling.source, `Explicit compact input or selected initial convention: thc.cooling.`] as const, [`${graphPaths.cooling}.coolingLink`, air.heatPump.cooling.source, `Explicit compact input or selected initial convention: dh.installedCooling.`] as const] : []),
       ...(selectedCooler === undefined ? [] : [[`${graphPaths.cooling}.generator`, selectedCooler.source, `Explicit compact input or selected initial convention: thc.generators.cooling.`] as const,
@@ -3107,7 +3127,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           ? { id: 'air-to-air-heat-pump', kind: 'AIR_TO_AIR_HEAT_PUMP', generator: machine as AirToAirHeatPumpComponent['generator'],
             emitter: units, distribution, start: { thc: heatingStart } }
           : { id: 'air-to-air-heat-pump', kind: 'REVERSIBLE_AIR_TO_AIR_HEAT_PUMP', generator: machine as ReversibleAirToAirHeatPumpComponent['generator'],
-            emitter: units, distribution, cooling: clone(airAuthored.cooled.thc), coolingLink: clone(airAuthored.cooled.installedCooling),
+            emitter: units as ReversibleAirToAirHeatPumpComponent['emitter'], distribution, cooling: clone(airAuthored.cooled.thc), coolingLink: clone(airAuthored.cooled.installedCooling),
             start: { thc: { ...heatingStart, cooling: clone(airAuthored.cooled.checkpoint) } } };
       } else if (paired !== undefined) {
         if (state.towelHeating === undefined) return { status: 'unsupported', reason: 'The paired towel declares its own Th-C start.' };
@@ -3221,7 +3241,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         i.basis === 'ACTUAL_DECLARATION' ? 'installation' : '',
         ...(selected.ceilingFan?.basis === 'ACTUAL_DECLARATION' ? ['ceilingFan'] : []),
         ...(ensembleInput === undefined ? [] : (['day', 'night'] as const).filter(period => ensembleInput[period].basis === 'ACTUAL_DECLARATION').map(period => `ceilingFanEnsemble.${period}`)),
-        air?.heatPump.basis === 'ACTUAL_DECLARATION' ? 'installation.heatPump' : '',
+        air?.heatPump.basis === 'ACTUAL_DECLARATION' ? 'installation.heatPump' : '', ...roomHeaterPaths(air, 'ACTUAL_DECLARATION'),
         hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.generator.basis === 'ACTUAL_DECLARATION'
           ? 'installation.domesticHotWater.generator' : '',
         hotWater.kind !== 'INSTANTANEOUS' && hotWater.tank.basis === 'ACTUAL_DECLARATION' ? 'installation.domesticHotWater.tank' : '',
@@ -3234,7 +3254,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       referenceEquipment: [i.basis === 'REFERENCE_EQUIPMENT' ? 'installation' : '',
         ...(selected.ceilingFan?.basis === 'REFERENCE_EQUIPMENT' ? ['ceilingFan'] : []),
         ...(ensembleInput === undefined ? [] : (['day', 'night'] as const).filter(period => ensembleInput[period].basis === 'REFERENCE_EQUIPMENT').map(period => `ceilingFanEnsemble.${period}`)),
-        air?.heatPump.basis === 'REFERENCE_EQUIPMENT' ? 'installation.heatPump' : '',
+        air?.heatPump.basis === 'REFERENCE_EQUIPMENT' ? 'installation.heatPump' : '', ...roomHeaterPaths(air, 'REFERENCE_EQUIPMENT'),
         hotWater.kind === 'HEAT_PUMP_STORAGE' && hotWater.generator.basis === 'REFERENCE_EQUIPMENT'
           ? 'installation.domesticHotWater.generator' : '',
         hotWater.kind !== 'INSTANTANEOUS' && hotWater.tank.basis === 'REFERENCE_EQUIPMENT' ? 'installation.domesticHotWater.tank' : '',

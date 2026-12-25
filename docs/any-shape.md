@@ -134,7 +134,7 @@ No equation of the method is written here. The compact route first authors and c
 
 ## What stays with the caller
 
-The shape says nothing of which equipment fits. A stove or one indoor unit may heat at most 100 m² (the other rooms then need heaters of their own), and on two storeys the emitters name the floor they stand on. The [equipment of the Atelier](../examples/studio/equip.ts) shows how.
+The shape says nothing of which equipment fits. A stove or one indoor unit may heat at most 100 m² (the other rooms then need heaters of their own), and on two storeys the emitters name the floor they stand on. For [one air unit with electric heaters](houses.md#an-air-unit-with-electric-heaters) the rooms of each storey must add up to its `habitableM2`. The [equipment of the Atelier](../examples/studio/equip.ts) shows how.
 
 ## How close the form of the Atelier comes to a real study
 

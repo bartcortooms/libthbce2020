@@ -46,6 +46,7 @@ export { prepareAirWaterHeating, type AirWaterHeatingProduct, type HeatingPoint,
 export type { AirWaterHeatingResult } from './method/simulation/air-water-heating-hour.js'
 export { exampleVariableFlow } from './variable-flow.js'
 export { exampleLogs } from './logs.js'
+export { exampleAirUnit } from './air-unit.js'
 export { exampleCombi, exampleGasWater } from './gas-water.js'
 export { exampleShading } from './shading.js'
 export { exportRsee, RseeExportError, type RseeExport, type RseeExportNote } from './rsee-export.js'

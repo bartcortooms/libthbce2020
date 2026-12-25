@@ -8,12 +8,13 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **The cooling season can start earlier**, because a hot hour counts its whole excess above the cooling setpoint. The text prints a factor there that halves it, which we take for a copying error: the line for cold has the indicator of cold in that factor, and the lines for heat have it too. The cooling need in spring is usually the same or higher. (AMB-036, [#68](https://github.com/bartcortooms/libthbce2020/issues/68))
 
-Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
+Of the 21 earlier examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
 
 ### Declarations and interface
 
 Added:
 
+- One air-to-air heat pump in the living room with electric heaters in the other rooms, on one or two storeys and in a described shape. `installation.rooms` gives the areas and `installation.electricHeaters` the heaters, and the library derives the shares (Annexe III §8.2.3). `exampleAirUnit()` is an example. The report keeps the electricity of the unit and of each heater apart. ([how to describe it](docs/houses.md#an-air-unit-with-electric-heaters), AMB-110 to AMB-115, [#189](https://github.com/bartcortooms/libthbce2020/issues/189))
 - `withBbioProfile(study, profile)` calculates Bbio with one or two of our own hypotheses, to compare it with the published rules: windows that can also be opened outside the cooling season, and simplified thermal bridges in the sun of a horizontal surface. Off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#66](https://github.com/bartcortooms/libthbce2020/issues/66), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
 
 Changed:

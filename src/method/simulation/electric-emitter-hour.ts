@@ -1,5 +1,6 @@
-/** AMB-089: the generation of an electric emitter that stands beside the radiators of a shared heat pump. */
+/** AMB-089 and AMB-115: the generation of an electric emitter that stands beside the radiators or the air unit of a heat pump. */
 import { calculateDirectJouleHour } from '../core/generation/direct-joule.js';
+import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import type { RadiatorsWithElectricEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { type WattHours, wattHours } from '../utils/units.js';
 
@@ -12,9 +13,17 @@ export interface ElectricEmitterPredecessor {
 }
 
 /** The generation before the first hour: nothing left to supply. */
-export function electricEmitterStart(emitter: RadiatorsWithElectricEmitterInput): ElectricEmitterPredecessor {
-  const { generatorId, generationId } = emitter.electric.generator;
+export function electricGenerationStart({ generatorId, generationId }: DirectJouleGenerator): ElectricEmitterPredecessor {
   return Object.freeze({ generatorId, generationId, endHour: 0, remainingEnergy: wattHours(0) });
+}
+export const electricEmitterStart = (emitter: RadiatorsWithElectricEmitterInput): ElectricEmitterPredecessor =>
+  electricGenerationStart(emitter.electric.generator);
+
+interface ElectricGenerationHour {
+  readonly endHour: number;
+  readonly freshRequest: WattHours;
+  readonly authorized: boolean;
+  readonly previous: ElectricEmitterPredecessor | undefined;
 }
 
 /**
@@ -22,12 +31,11 @@ export function electricEmitterStart(emitter: RadiatorsWithElectricEmitterInput)
  * One direct Joule generator: heat supplied equals electricity. Out of season it is off and keeps its shortfall.
  * 🔧 AMB-089: the electricity of a restart is counted, because this generation has no other generator.
  */
-export function advanceElectricEmitter(emitter: RadiatorsWithElectricEmitterInput, hour: { readonly endHour: number;
-  readonly freshRequest: WattHours; readonly authorized: boolean; readonly previous: ElectricEmitterPredecessor | undefined }) {
-  const { generator } = emitter.electric, { previous } = hour;
+export function advanceElectricGeneration(generator: DirectJouleGenerator, hour: ElectricGenerationHour) {
+  const { previous } = hour;
   if (previous === undefined || previous.generatorId !== generator.generatorId || previous.generationId !== generator.generationId ||
       previous.endHour !== hour.endHour - 1 || !Number.isFinite(previous.remainingEnergy) || previous.remainingEnergy < 0) {
-    throw new Error('The electric emitter beside the radiators requires its own predecessor of the hour before.');
+    throw new Error('The electric emitter requires its own predecessor of the hour before.');
   }
   const requested = wattHours(hour.freshRequest + previous.remainingEnergy);
   const generated = calculateDirectJouleHour(generator, { generatorId: generator.generatorId, generationId: generator.generationId,
@@ -39,3 +47,5 @@ export function advanceElectricEmitter(emitter: RadiatorsWithElectricEmitterInpu
   return Object.freeze({ fresh: hour.freshRequest, requested, supplied: generated.suppliedEnergy,
     consumed: generated.consumedEnergy, remaining, next });
 }
+export const advanceElectricEmitter = (emitter: RadiatorsWithElectricEmitterInput, hour: ElectricGenerationHour) =>
+  advanceElectricGeneration(emitter.electric.generator, hour);

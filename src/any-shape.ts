@@ -14,6 +14,7 @@ import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-sur
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
+import { unmatchedRooms } from './method/authoring/compact-air-unit-with-heaters.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
 export interface ShapePoint { xM: number, yM: number }
@@ -1082,6 +1083,8 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   if ('geometry' in house || 'house' in house) invalid('shape', 'Choose one description of the house: a shape, a geometry or a drawing.')
   if (!house.envelope?.junctions) invalid('envelope.junctions', 'Declare the thermal bridge of each junction.')
   const dimensions = measure(house.shape)
+  const rooms = unmatchedRooms(house.installation, house.shape.levels.map(level => level.habitableM2))
+  if (rooms) invalid(rooms.inputPath, rooms.message)
   const target = declaration(compile(hostOf(house, dimensions), climate))
   const route = target.cep && 'thermalInputRoute' in target.cep ? target.cep.thermalInputRoute : undefined
   placeWalls(target, house, dimensions)

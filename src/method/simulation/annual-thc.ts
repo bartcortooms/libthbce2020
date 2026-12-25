@@ -45,6 +45,8 @@ import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckp
 import { residentialThCScenario } from './thc-hourly-controls.js';
 import { captureThCSeasonalNetworkConnections, ThCSeasonalNetworkInputError } from './thc-seasonal-network-scope.js';
 import type { ThCWeatherYear } from '../weather.js';
+import { resolveAirUnitWithHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
+import { accumulateAirUnitHeaters, airUnitHeatersOpening, isAirUnitWithHeaters, type AirUnitHeatersLedger, type AirUnitHeatersPeriod } from './air-unit-heaters-hour.js';
 import { kelvinToCelsius, wattHours, type WattHours } from '../utils/units.js';
 import { CET_STORAGE_LABEL, SHARED_LABEL, resolveIndirectHpStandingLoss } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { validateCeilingFanInstallation, type DhCeilingFanSystem } from '../core/thermal-model/dh-ceiling-fan.js';
@@ -379,6 +381,8 @@ export interface ThCPeriodEnergy {
   heatingBackup?: SharedHeatingBackupPeriod;
   /** AMB-089: heat asked of and supplied by the electric emitter beside the radiators; `consumed` is inside `heating`. */
   electricEmitter?: { fresh: WattHours; supplied: WattHours; consumed: WattHours };
+  /** AMB-115: the electric heaters beside an air unit, already inside the heating service. The unit has `airToAirHeatPump`. */
+  electricHeaters?: AirUnitHeatersPeriod;
   /** REQ-094: integrated Joule backup; consumed is included once in ECS electricity. */
   integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; saturatedHours: number };
 }
@@ -607,6 +611,8 @@ export interface ResidentialThCHour {
   /** AMB-089: present only with an electric emitter beside the radiators. */
   readonly electricEmitter?: { readonly fresh: WattHours; readonly requested: WattHours; readonly supplied: WattHours;
     readonly consumed: WattHours; readonly remaining: WattHours };
+  /** AMB-115: present only with electric heaters beside an air unit. */
+  readonly electricHeaters?: AirUnitHeatersLedger;
   readonly shared?: { readonly generationAmbient: number; readonly ecsRuntimeFraction: number;
     readonly heatingAvailableFraction: number; readonly commonIdleDiagnostic: WattHours;
     readonly chargeTemperature: ReturnType<ReturnType<typeof prepareIndirectHpStorage>['chargeTemperature']>;
@@ -743,7 +749,7 @@ function beginPeriodWithoutHeatPump(startHour: number, previous: ResidentialThCS
   })();
   const period = beginPeriodFromOpening(startHour, logOpening !== undefined ? logOpening : previous.pelletHeating !== undefined
     ? wattHours(previous.pelletHeating.stove.remainingEnergy + previous.pelletHeating.electricB.remainingEnergy + previous.pelletHeating.electricBath.remainingEnergy + (previous.pelletHeating.electricO === undefined ? 0 : previous.pelletHeating.electricO.remainingEnergy))
-    : previous.towelHeating === undefined ? previous.carry.heating.remainingEnergy
+    : previous.towelHeating === undefined ? wattHours(previous.carry.heating.remainingEnergy + airUnitHeatersOpening(previous.electricHeaters))
     : wattHours(previous.carry.heating.remainingEnergy + previous.towelHeating.remainingEnergy),
     previous.carry.ecs.remainingEnergy, previous.standaloneGasHotWater !== undefined ? {
       convective: wattHours(previous.recoveredWaterHeat.convective + previous.standaloneGasHotWater.recoveredGenerationHeat.convective),
@@ -1141,6 +1147,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     if (row.integratedTankBackup.remaining > 0) period.integratedTankBackup.saturatedHours++;
   } else if (period.integratedTankBackup !== undefined) throw new Error('Th-C hour requires the declared integrated tank backup.');
   accumulateElectricEmitter(period, row);
+  accumulateAirUnitHeaters(period, row);
   if (period.heatingBackup !== undefined && row.heatingBackup !== undefined) {
     const backup = period.heatingBackup; const hour = row.heatingBackup;
     backup.requested = wattHours(backup.requested + hour.requested);
@@ -1468,7 +1475,11 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       ? { freshDemand: result.freshGenerationDemand.heating, requestedEnergy: result.heatingCascade.requestedEnergy,
         suppliedEnergy: result.heatingCascade.suppliedEnergy, remainingEnergy: result.heatingCascade.remainingEnergy }
       : name === 'heating' && result.manualLogHeating !== undefined ? result.manualLogHeating.groupService : name === 'heating' && result.pelletHeating !== undefined ? result.pelletHeating.groupService : name === 'heating' && 'pairedJouleHeating' in result && result.pairedJouleHeating !== undefined
-      ? result.pairedJouleHeating.groupService : ({ freshDemand: result.freshGenerationDemand[name],
+      ? result.pairedJouleHeating.groupService : name === 'heating' && result.heatersHour !== undefined ? {
+        freshDemand: result.freshGenerationDemand.heating,
+        requestedEnergy: wattHours(result.generation.heating.requestedEnergy + result.heatersHour.requested),
+        suppliedEnergy: wattHours(result.generation.heating.suppliedEnergy + result.heatersHour.supplied),
+        remainingEnergy: wattHours(result.generation.heating.remainingEnergy + result.heatersHour.remaining) } : ({ freshDemand: result.freshGenerationDemand[name],
       requestedEnergy: result.generation[name].requestedEnergy, suppliedEnergy: result.generation[name].suppliedEnergy,
       remainingEnergy: result.generation[name].remainingEnergy });
     const tank = result.storageHour;
@@ -1579,6 +1590,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
         loadingRatio: reversibleHeating.loadingRatio, upstreamAirC: reversibleHeating.upstreamAirC,
         downstreamAirC: reversibleHeating.downstreamAirC, fullLoadCop: reversibleHeating.fullLoadPerformance,
         ineffectiveRequest: reversibleHeating.ineffectiveRequestEnergy } }),
+      ...(result.heatersHour === undefined ? {} : { electricHeaters: result.heatersHour.ledger }),
       ...(coolingRow === undefined ? {} : { cooling: coolingRow }),
       ...(photovoltaic === undefined ? {} : { photovoltaic: photovoltaicHour(photovoltaic, input.weather, endHour,
         electricity, result.householdAppliances) }),
@@ -1655,6 +1667,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
     ...(input.generators.heating.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' ? {} : { executedAirToAirHeatPump: {
       installation: globalThis.structuredClone(input.generators.heating),
       emitter: globalThis.structuredClone(input.emitter),
+      ...(isAirUnitWithHeaters(input.emitter) ? { heatingShares: resolveAirUnitWithHeaters(input.emitter).shares } : {}),
       distribution: 'REQ-084:FICTITIOUS_LOSSLESS_NO_AUXILIARY_EQ873_EQ874_EQ921' as const,
       upstreamAuxiliary: 'REQ-083:NONE_NON_DUCTED_EQ1443' as const,
       temperatureConvention: 'REQ-083:EQ1406_THETA_EXT_AND_EQ899_GROUP_MEAN_AIR' as const,
