@@ -30,6 +30,7 @@ export type { ComfortHour, ComfortBayHour, ComfortTemperatures } from './method/
 export type { HeatingNeed } from './method/simulation/annual-thc.js'
 export type { GasWaterHeaterHour } from './method/simulation/gas-water-heater-hour.js'
 export type { EnergyHour, EnergyService, StorageHour, AirWaterHeatingHour } from './method/simulation/energy-hour.js'
+export type { GroundSourceHour } from './method/simulation/ground-source-hour.js'
 export type { LedgerEntry } from './method/simulation/ledger/energy-ledger.js'
 export type { ComfortLedgerEntry, ComfortLedgerComponent } from './method/simulation/ledger/comfort-ledger.js'
 export type { SimulationDiagnosticReport } from './method/validation/invariants/invariant-violation-log.js'

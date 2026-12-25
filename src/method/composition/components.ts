@@ -25,6 +25,7 @@ import { requireAirEmitterDeclaration, requireAirToAirHeatPumpDeclaration, requi
 import { refuseMisplacedHeatingTypology, requireHeatingOutdoorSettings, requireHeatingTypology, requireIntegratedTankDeclaration,
   requireReversibleSharedHpCoolingLink, requireSharedHeatingBackupDeclaration, requireSharedHydronicGroupDeclaration }
   from './shared-hp-declarations.js';
+import { requireGroundPump } from './ground-pump-declaration.js';
 import { hydronicMember, resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { Building } from '../core/building/types.js';
 import { resolveSiteHeatingCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -845,6 +846,7 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireComposition(!reversible || component.system.heatingBackup === undefined, 'UNSUPPORTED_COMPOSITION',
     [`${path}.system.heatingBackup`], 'The Joule heating backup (REQ-093) is admitted on the heating-only double-service ' +
     'shared route only; the reversible triple-service route (REQ-074) does not carry it in this slice.');
+  requireGroundPump(component.system.heatPump, `${path}.system.heatPump`, reversible);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
   refuseMisplacedHeatingTypology(component.system.heatPump.ecs, `${path}.system.heatPump.ecs`);

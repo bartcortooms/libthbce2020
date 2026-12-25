@@ -2,7 +2,7 @@
 import {
   withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleCombi, exampleGasWater, compileShell, authorBioclimatic,
-  exampleHouse, exampleFloorCooling, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
+  exampleHouse, exampleFloorCooling, exampleGroundSource, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
   checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour, type ComfortLedgerEntry,
@@ -58,7 +58,7 @@ export async function inspect() {
   const site: Climate = teachingClimate(siteOf(example))
   const designs: Array<House | Drawing> = [example, exampleHouse('air-air'), exampleHouse('pellet'),
     exampleHouse('gas'), exampleHouse('electric-pv'), exampleHouse('double-flow'), exampleHouse('air-water'),
-    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleCombi(), exampleGasWater(), exampleVariableFlow()]
+    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleCombi(), exampleGasWater(), exampleVariableFlow(), exampleGroundSource()]
   const studies: Study[] = designs.map(d => compile(d, site))
   const first = studies[0]!
   const full: StudyDeclaration = declaration(first)
