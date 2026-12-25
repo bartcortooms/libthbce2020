@@ -20,6 +20,7 @@ import type { ResidentialHeatingOnlyAirWaterHydronicThCAnnualInput } from '../si
 import type { ResidentialDhPairedJouleTowelAnnualInput } from '../simulation/annual-dh.js';
 import type { ResidentialPairedJouleThCAnnualInput } from '../simulation/annual-thc.js';
 import type { Building, Zone } from '../core/building/types.js';
+import type { Meters, SquareMeterKelvinPerWatt } from '../utils/units.js';
 import type { EngineeringAssumptionReport } from '../simulation/types.js';
 import type { EnvelopePermeabilityReport, ZoneLinearBridgeLengthRecap, ZoneEnvelopeSurfaceRecap, WinterDefectLossReport } from '../simulation/winter-envelope-losses.js';
 import type { BbioSimulationResult } from '../indicators/bbio/types.js';
@@ -101,14 +102,18 @@ export interface ResidentialCepAssembledEnvelope2026 {
   groundFloorUe: Array<
     { floorId: string; inputPath: string; meaning: 'ASSEMBLED_EQUIVALENT_UE' } |
     { floorId: string; inputPath: string; meaning: 'DERIVED_EQUIVALENT_UE';
-      integratedEmitterFloorId: string; slab: SlabOnGroundDeclaration } |
+      integratedEmitterFloorId: string; slab: SlabOnGroundDeclaration; basementDepth?: Meters } |
     /**
      * REQ-079: explicitly elected ordinary non-integrated, unheated continuous
      * slab with Table 62 DOWNWARD films; no emitter binding exists or is inferred.
      */
     { floorId: string; inputPath: string; meaning: 'DERIVED_NON_INTEGRATED_EQUIVALENT_UE';
-      physicalElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB'; slab: SlabOnGroundDeclaration }
+      physicalElection: 'ORDINARY_NON_INTEGRATED_UNHEATED_CONTINUOUS_SLAB'; slab: SlabOnGroundDeclaration;
+      /** AMB-102: z of §4.3.1.2.2.1.4, for a floor below the soil around it. Ue then comes from Formulas 29 and 30. */
+      basementDepth?: Meters }
   >;
+  /** AMB-102: parts of walls with soil against them. Their Ue (Formulas 32 and 33) takes the slab and the depth z of the one ground floor. */
+  buriedWalls?: { wallId: string; wallPath: string; layerResistance: SquareMeterKelvinPerWatt }[];
   /** Closed ordinary-roof admission: two fully heated, centred equal-eave cardinal slopes. */
   occupiedGableRoof?: {
     kind: 'CENTRED_EQUAL_EAVE_FULLY_HEATED';
@@ -125,9 +130,11 @@ export interface ResidentialCepAssembledEnvelope2026 {
     { method?: 'EXPLICIT_LOSSES'; losses: UnheatedBufferLossInput; table?: never } |
     { method: 'DEFAULT_TABLE'; table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; losses?: never }
   ))>;
-  /** AMB-094: an unheated space on the ground beside the rooms, whose walls towards them share one table reduction. */
+  /** AMB-094/101: an unheated space on the ground, whose walls and ceiling towards the heated rooms share one table reduction. */
   nonSolarizedSpaces?: { spaceId: string; kind: 'GARAGE'; solarized: false; dhwHeatRejection: 0; method: 'DEFAULT_TABLE';
-    table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; walls: { wallId: string; wallPath: string }[] }[];
+    table: Omit<AtticBFactorSelectorInput, 'buildingId' | 'atticId'>; walls: { wallId: string; wallPath: string }[];
+    /** AMB-101: heated rooms above it. */
+    floors?: { floorId: string; floorPath: string }[] }[];
   /**
    * REQ-071/028/033/041: one entry per bay carrying equivalent contour-inclusive masks. The caller
    * declares that the bay's c/e Sw were assembled on the Th-Bat 2026 §3.3.2.3.2 « débords latéraux

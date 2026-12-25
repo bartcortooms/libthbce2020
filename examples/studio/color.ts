@@ -92,6 +92,7 @@ const day = {
   // The scale model: white card, cooler and darker where the sun does not reach. The shade multiplies a colour.
   card: '#f8f8f7',
   'card-plain': '#f0f1f4',
+  'card-soil': '#cfc8b8',
   'card-deep': '#e0e3e9',
   'card-shutter': '#cfd4dd',
   pane: '#b4c7d6',
@@ -171,6 +172,7 @@ const night: typeof day = {
   'arrow-warm': '#a3705f',
   card: '#8b93a5',
   'card-plain': '#7e8698',
+  'card-soil': '#6d6658',
   'card-deep': '#697184',
   'card-shutter': '#5b6377',
   pane: '#55708a',
