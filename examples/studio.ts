@@ -92,15 +92,16 @@ function figuresSoon() {
 }
 on('figures', figuresSoon)
 
-// The pictures are drawn at the room they have: another width or height is another drawing.
-let width = el('image').clientWidth,
+// The pictures are drawn at the room they have: another width or height is another drawing. The width is that of an empty
+// line over them. The pictures themselves change in height all the time, and Safari can report an error when what is
+// watched changes while it measures.
+let width = el('room').clientWidth,
   height = innerHeight
-new ResizeObserver(() => {
-  const now = el('image').clientWidth
-  // In the next frame: a picture that is drawn while the browser measures changes what it measures, which it reports as an error.
+new ResizeObserver(([line]) => {
+  const now = Math.round(line.contentRect.width)
   if (now && now !== width) requestAnimationFrame(() => draw())
   width = now
-}).observe(el('image'))
+}).observe(el('room'))
 addEventListener('resize', () => {
   // On a phone the bars of the browser come and go with every scroll.
   if (!phone() && innerHeight !== height) draw()
