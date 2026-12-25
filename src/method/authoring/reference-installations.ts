@@ -35,7 +35,7 @@ const CONTINUOUS_DEFAULT = (compressorPath: string) => conventional({ status: 'S
   ['A:29574-29579'], { authority: 'REGULATORY_TEXT', when: { path: `${compressorPath}.kind`, oneOf: ['VARIABLE'] } });
 
 const NON_JOULE_TEMPORAL_DEFAULT = conventional('SOURCE_DEFAULT', 'δθvt_ch à défaut de valeur certifiée',
-  '§8.1.3.1.6 Tableau 88: « A défaut de valeur certifiée » 2,0 K without and 1,8 K with total shutoff of the emission.',
+  '§8.1.3.1.6 Tableau 87: « A défaut de valeur certifiée » 2,0 K without and 1,8 K with total shutoff of the emission.',
   ['A:18158-18163']);
 
 export const CET_METHOD_CONVENTIONS = deepFreeze({

@@ -51,7 +51,7 @@ export class SpecificationFormulaValidator {
 
   /**
    * Validate interior convection formula
-   * Source: ✅ Annexe II, Section 7.15.2.1, Equation (180)
+   * Source: ✅ Convection at a surface, h × A × ΔT (no equation of the method has this form)
    * φ_conv = h_ci × A × (θ_s - θ_i)
    */
   validateInteriorConvection(
@@ -66,7 +66,7 @@ export class SpecificationFormulaValidator {
 
     const result: FormulaValidationResult = {
       formula: 'Interior convection',
-      reference: 'Annexe II, Eq. 180',
+      reference: 'Convection at a surface',
       passed: Math.abs(actualFlux - expected) <= tolerance,
       expected,
       actual: actualFlux,
@@ -94,7 +94,7 @@ export class SpecificationFormulaValidator {
 
   /**
    * Validate exterior convection formula
-   * Source: ✅ Annexe II, Section 7.15.2.1, Equation (181)
+   * Source: ✅ Convection at a surface, h × A × ΔT (no equation of the method has this form)
    * φ_conv = h_ce × A × (θ_s - θ_e)
    */
   validateExteriorConvection(
@@ -109,7 +109,7 @@ export class SpecificationFormulaValidator {
 
     const result: FormulaValidationResult = {
       formula: 'Exterior convection',
-      reference: 'Annexe II, Eq. 181',
+      reference: 'Convection at a surface',
       passed: Math.abs(actualFlux - expected) <= tolerance,
       expected,
       actual: actualFlux,
@@ -222,7 +222,7 @@ export class SpecificationFormulaValidator {
 
   /**
    * Validate thermal behavior line power calculation
-   * Source: ✅ Annexe III, Section 11.2.2.3.4, Equation (808)
+   * Source: ✅ Annexe III, Section 8.1.3.5, Equation (807)
    * φ_crois = a₀ + a₁ × θ_crois
    */
   validateThermalBehaviorLine(
@@ -236,7 +236,7 @@ export class SpecificationFormulaValidator {
 
     const result: FormulaValidationResult = {
       formula: 'Thermal behavior line',
-      reference: 'Annexe III, Eq. 808',
+      reference: 'Annexe III, Eq. 807',
       passed: Math.abs(actualPower - expected) <= tolerance,
       expected,
       actual: actualPower,

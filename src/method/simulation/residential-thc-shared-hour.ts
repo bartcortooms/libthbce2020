@@ -88,7 +88,7 @@ export interface ResidentialSharedThCConfiguration {
 /**
  * REQ-105: validate each part of the cooling declaration before simulation.
  * The cooled-group block is REQ-089's (`assessThCCooledGroupBlock`); the cooler is the REQ-088 mono-service machine
- * (Tableau 146 « non réversible »): the double-service heat pump does not cool, so a reversible product is refused. The
+ * (Tableau 145 « non réversible »): the double-service heat pump does not cool, so a reversible product is refused. The
  * cooler owns its generator and generation, distinct from the heat pump's and from both Joule backups.
  */
 export function assessSharedCooledThC(input: Pick<ResidentialSharedThCConfiguration, 'building' | 'cooling' | 'coolingGenerator' |
@@ -110,7 +110,7 @@ export function assessSharedCooledThC(input: Pick<ResidentialSharedThCConfigurat
   const cooler = product as AirToAirCoolingGenerator | { kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' };
   if (cooler.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING') {
     return refuse('EQUIPMENT_SCENARIO_MISMATCH', ['coolingGenerator.kind'],
-      'Beside the double-service heat pump the cooler is the mono-service cooling-only machine (Tableau 146).');
+      'Beside the double-service heat pump the cooler is the mono-service cooling-only machine (Tableau 145).');
   }
   const zone = input.building?.zones?.[0]; const group = zone?.groups?.[0];
   if (zone?.isCooled !== true) {
@@ -119,7 +119,7 @@ export function assessSharedCooledThC(input: Pick<ResidentialSharedThCConfigurat
   if (cooler.groupId !== group?.id) return refuse('EQUIPMENT_SCENARIO_MISMATCH', ['coolingGenerator.groupId'], 'The cooling generator must serve the actual group.');
   const areaSum = nonDuctedAirServedAreaSumIssue((input.cooling.emitter as ThCSingleAirCoolingEmitterInput).servedAreasM2, group.area);
   if (areaSum !== undefined) return refuse(areaSum.kind, ['cooling.emitter.servedAreasM2'], areaSum.message);
-  // ✅ Annexe III §8.4.3 Eq840: the split alone serves the group for cooling.
+  // ✅ Annexe III §8.4.3 Eq839: the split alone serves the group for cooling.
   // Both hydronic emitters remain heating-only. Their installation checks still apply.
   if (heatingLabel(input.emitter) === undefined) {
     return refuse('UNSUPPORTED_SCOPE', ['emitter.kind'], 'The shared heat pump must heat through its hydronic floor or radiators.');
@@ -159,7 +159,7 @@ export interface ResidentialSharedThCState {
   readonly restartHeatingTarget: Celsius;
   /** AMB-164: the count of the generation that gives each service. The two are equal if one generation gives both. */
   readonly undersizedHours: { readonly heating: number; readonly ecs: number };
-  /** REQ-089: cooled groups carry the cooler's Eq1015, Eq842, Eq848 and Eq1062 predecessors. */
+  /** REQ-089: cooled groups carry the cooler's Eq1015, Eq841, Eq847 and Eq1062 predecessors. */
   readonly cooling?: ResidentialThCCoolingState;
 }
 export interface ResidentialSharedThCCheckpoint {
@@ -232,7 +232,7 @@ function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint
       throw new Error('Shared Th-C year-start control resets must be source0 with authorized heating.');
     }
     const firstOutdoor = input.weather.data.getHour(0).temperature;
-    // ✅ Eq840 (A 19362–19367): Aut_fr^gen = MAX(id_desservi_fr^gen,gr · i_clim^gr · Aut_fr,pro^gr). The heat pump's
+    // ✅ Eq839 (A 19362–19367): Aut_fr^gen = MAX(id_desservi_fr^gen,gr · i_clim^gr · Aut_fr,pro^gr). The heat pump's
     // generation serves no group in cooling (an independent cooler does, REQ-105), so its Aut_fr^gen is 0 every day.
     const ambient = indirectHpStorageAmbient(input.sharedSystem.storage,
       { heatingAuthorized: state.effectiveHeating.authorized, coolingAuthorized: false, outdoorAirC: firstOutdoor });
@@ -314,7 +314,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       !Number.isFinite(input.unheatedBufferFactor) || input.unheatedBufferFactor < 0 || input.unheatedBufferFactor > 1) {
     throw new Error('Shared Th-C requires one actual MI hydronic group (floor or radiators) on its type1 circuit and distribution label, cooled only with its declared cooler, and a matched shared HP/tank assembly.');
   }
-  // REQ-096: Eq862's θ_ext_base (A 19785 « Température extérieure de base pour la zone géographique et
+  // REQ-096: Eq861's θ_ext_base (A 19785 « Température extérieure de base pour la zone géographique et
   // l'altitude du projet ») is the §3.1.3 site value (department table and altitude correction, A 955–985)
   // that the §8.5 relaunch already declares under the same symbol (A 19438); one site, one value.
   const law = hydraulic.temperatureControl;
@@ -414,7 +414,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const control = residentialThCScenario(iteration);
       const ownSeason = season.getAuthorization();
       const effectiveHeating = season.effectiveForNextHour();
-      // REQ-089: the cooled group's Eq842 Aut_fr,eff, Eq848 relaunch and Eq801 cooling member (the slot engine's helper).
+      // REQ-089: the cooled group's Eq841 Aut_fr,eff, Eq847 relaunch and Eq800 cooling member (the slot engine's helper).
       const cooledOpening = cooledInput === undefined ? undefined : openCooledGroupHour({ season, cooling: cooledInput.cooling,
         previous: state.cooling!, previousEndHour: state.endHour, endHour: hour,
         scenarioLookahead: request.heatingScenarioLookahead, coolingSetpointC: control.cooling });
@@ -515,7 +515,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         // ✅ §4.1 Eq40: 55g/h per awake equivalent adult; no kitchen/WC process injection (§8.3).
         internalProductionKgPerS: occupancyDensity * zone.area * schedule.getSchedule(control.dayOfYear, control.hourOfDay).occupancyRate * .055 / 3600,
         // AMB-064: an uncooled group has no cooling emitter, and the cooled group's split emitter has no local fans
-        // (Gest_VCV = 0, refused upstream otherwise), so Q_m_recirc_eff = 0 and there is no dehumidification (Eq835).
+        // (Gest_VCV = 0, refused upstream otherwise), so Q_m_recirc_eff = 0 and there is no dehumidification (Eq834).
         dehumidification: 'NONE' });
       const heating = connected.heatingDemand.heating;
       // §8.1.3.3.2: consume the cooling member of this same chosen thermal successor.

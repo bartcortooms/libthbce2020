@@ -115,19 +115,19 @@ export const STANDARD_OCCUPANCY: Record<string, OccupancyParams> = {
   RESIDENTIAL: {
     /**
      * Occupant density
-     * @source ✅ Annexe III, Section 4.1, Tableau 10 - "0.04 pers/m²"
+     * @source 🔧 A default of this library: Annexe III prints no such density
      * @units persons/m²
      */
     density: 0.04,
     /**
      * Heat gain per person when awake
-     * @source ✅ Annexe III, Section 4.1, Tableau 10 - "90 W/pers"
+     * @source ✅ Annexe III §2.1.1, p. 20 - "90 W"
      * @units W/person
      */
     heatGainAwake: 90,
     /**
      * Humidity production when awake
-     * @source ✅ Annexe III, Section 4.1, Tableau 10 - "0.055 kg/h/pers"
+     * @source ✅ Annexe III §2.1.1, p. 21 - "0.055 kg/heure"
      * @units kg/h/person
      */
     humidityAwake: 0.055,
@@ -155,7 +155,7 @@ export const STANDARD_EQUIPMENT: Record<string, EquipmentParams> = {
 
 /**
  * Residential lighting parameters (REQ-008). Office lighting uses Eq. 782
- * and the per-room entries of Table 79 in §7.1.3.1.
+ * and the per-room entries of Table 78 in §7.1.3.1.
  * @source ✅ Annexe III §7.1.3.1 Eq. 781 and §7.1.3.7
  * @units W/m² for power density, dimensionless fractions for heat distribution
  */

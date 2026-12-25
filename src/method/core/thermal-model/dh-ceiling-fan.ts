@@ -112,7 +112,7 @@ function statusFactor(status: DhFanProductStatus, quantity: 'power' | 'flow'): n
   throw new Error(`DH ceiling fan ${quantity} requires explicit CERTIFIED, JUSTIFIED or DECLARED status.`);
 }
 
-/** ✅ §8.32.3.2.3 / Table258: collective .54/.36 already includes its scenario partition; Agr/Vol remain group operands, with no second .9. */
+/** ✅ §8.32.3.2.3 / Table257: collective .54/.36 already includes its scenario partition; Agr/Vol remain group operands, with no second .9. */
 export function fanActivityRatio(usage: DhCeilingFanSystem['usage'], period: DhCeilingFanSystem['period']): number {
   if (period === 'DAY_NIGHT') return 1;
   if (usage === 'COLLECTIVE_HOUSING') return period === 'DAY' ? .54 : .36;
@@ -143,8 +143,8 @@ function fanRoomArea(system: DhCeilingFanSystem): number {
 }
 
 /**
- * @source ✅ Annexe III §8.32 Eqs1646–1666, Tables258–259;
- * §13.5 Eq2546; §11.1 Eq2355/Table328/Eq2364 and h+1 recovery prose.
+ * @source ✅ Annexe III §8.32 Eqs1646–1666, Tables257–258;
+ * §13.5 Eq2546; §11.1 Eq2355/Table324/Eq2364 and h+1 recovery prose.
  * AMB-049 uses explicit Th-D adaptive authorization despite generic cooling
  * gates. AMB-050 aggregates individual contributions into the explicitly
  * defined type ensemble despite the printed missing power-count multiplier.
@@ -186,7 +186,7 @@ function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omi
     maximumRise = nonnegative(system.thresholds.maximumRise, 'maximum-rise increment');
     startRise = nonnegative(system.thresholds.startRise, 'start-rise increment');
     if (control === 'FULLY_AUTOMATIC') {
-      // ✅ Table257: this authored Celsius trigger has its own lower bound0°C.
+      // ✅ Table256: this authored Celsius trigger has its own lower bound0°C.
       absoluteTriggerC = nonnegative(temperature(system.absoluteTrigger, 'absolute trigger'), 'absolute trigger in Celsius');
     }
     else if ('absoluteTrigger' in system) throw new Error('Thermostat DH fan does not use a separate absolute trigger.');
@@ -320,7 +320,7 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
     return Object.freeze({
       state: Object.freeze({ fanTypeId, groupId, endHour: input.endHour, setting }), individualFlow, individualPower, flow, power,
       electricity: wattHours(power * 1), // Source hourly step1h: W × h = Wh.
-      recoveredForNextHour: power, // Table328: recovered1, convective1; consume at h+1.
+      recoveredForNextHour: power, // Table324: recovered1, convective1; consume at h+1.
       comfortCorrection: kelvinDifference(correction), speed, coverage, adaptiveOffset,
     });
   };

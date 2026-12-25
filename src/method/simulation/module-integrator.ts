@@ -334,7 +334,7 @@ export interface SingletonBbioOpeningResult {
 }
 
 export interface IntegratedVentilation {
-  /** Same source-shaped entering streams used by ordinary residential Th-B, for its subsequent Eq835. */
+  /** Same source-shaped entering streams used by ordinary residential Th-B, for its subsequent Eq834. */
   bbioMoistureInletsByGroup?: ReadonlyMap<string, readonly DhMoistureInlet[]>;
   byGroup: Map<string, VentilationResults>;
   /** Actual ordinary defect-solver volumes, without inventing a passive-inlet inventory. */
@@ -1021,10 +1021,10 @@ export class ModuleIntegrator {
         let groupGlazingArea = 0; // m²
         let groupFtvc = 0; // W
         // REQ-028: luminous fluxes FIt1/FIt2/FIt3 (lumen) accumulated over
-        // the group's baies (Tableau 77 architecture: baies compute fluxes,
+        // the group's baies (Tableau 76 architecture: baies compute fluxes,
         // éclairage consumes them). All baies are Type_baie = 2 (VN) — no
         // grand-volume local exists for the residential usages the engine
-        // models (§7.1.3.3 / Tableau 79).
+        // models (§7.1.3.3 / Tableau 78).
         let groupFlt1 = 0;
         let groupFlt2 = 0;
         let groupFlt3 = 0;
@@ -1902,7 +1902,7 @@ export class ModuleIntegrator {
         }
 
         // ------------------------------------------------------------
-        // REQ-028: group Einat(2) (Eq. 785) and CTRLecl_einat
+        // REQ-028: group Einat(2) (Eq. 784) and CTRLecl_einat
         // ------------------------------------------------------------
         // §7.1.3.3: Aeclnat2 = Σ_l A_gr·Ratio_local,l·Ratioecl_nat,l — the
         // residential convention is a single local with Ratio_local = 1 and
@@ -1950,7 +1950,7 @@ export class ModuleIntegrator {
         } else if (isResidentialZone) {
           // §7.1.3.6.4 with the residential conventions (Ratioecl_nat = 1,
           // fr_Grad_Ecl = 0): CTRLecl_einat ≡ C2(Einat(2)) on the
-          // residential Tableau-80 curve (§7.1.3.6.2).
+          // residential Tableau-79 curve (§7.1.3.6.2).
           const c2Pair = computeC2AePae({
             einat: einat2,
             ratioEclNat: RESIDENTIAL_RATIO_ECL_NAT,
@@ -2478,13 +2478,13 @@ export class ModuleIntegrator {
    * m³/h/m² × SREF^gr on both the extract and the supply bouche) and Eqs
    * 405/408 (unoccupied, max(60 ; 0,42 × SREF^gr)), selected hourly by the
    * ch. 15 ventilation indicator Ivent (§4.1.3.6.7 Eq. 45; §6.2.3.2.2.1 Eqs
-   * 411–413 with Crdbnr = 1 for Bbio, §6.2.3.2.1). The Th-B conventional
+   * 400–402 with Crdbnr = 1 for Bbio, §6.2.3.2.1). The Th-B conventional
    * system is the constant-flow double-flux of Annexe II §5.2.1 (REQ-009),
    * so supply = extract. SREF^gr is the group's declared SU (§6.2.2
    * nomenclature; §13.1.3.1 Eqs2377–2378), never an Eq27 floor-area share.
    *
-   * Enseignement primaire/secondaire values exist (Eqs 400/401/403/404/406/
-   * 407/409/410) but their ch. 15 Ivent scenario is not transcribed, so those
+   * Enseignement primaire/secondaire values exist (Table 56-1, for the same four
+   * equations) but their ch. 15 Ivent scenario is not transcribed, so those
    * usages still fail fast (AMB-019).
    */
   private resolveConventionalBbioVentilationFlows(
@@ -2523,12 +2523,12 @@ export class ModuleIntegrator {
             ? 'secondary_education'
             : null;
     if (tertiaryUsage !== null) {
-      // Education flows in Eqs. 399–410 require a matching Chapter 15
+      // Education flows in Eqs. 399, 402, 405 and 408 require a matching Chapter 15
       // Ivent schedule to choose the occupied or unoccupied value.
       throw new Error(
         `Tertiary usage ${zone.usage} (zone '${zone.id}'): the Bbio flow VALUES exist ` +
-          `(Annexe III §6.2.3.1.3 Eqs 399-410) but the hourly Ivent occupied/unoccupied ` +
-          `selection (Eqs 411-413) requires this usage's ch. 15 ventilation scenario, which is ` +
+          `(Annexe III §6.2.3.1.3 Eqs 399, 402, 405 and 408) but the hourly Ivent occupied/unoccupied ` +
+          `selection (Eqs 400-402) requires this usage's ch. 15 ventilation scenario, which is ` +
           `not transcribed (only the habitation family and Bureaux are — REQ-039). Failing fast ` +
           `rather than selecting Ivent from a non-authoritative schedule (group area ` +
           `${getRawValue(group.area)} m²).`
@@ -2950,16 +2950,16 @@ export class ModuleIntegrator {
         // each group (AMB-005/019, REQ-009/017/030). The Cep/DH input
         // here represents one whole-building supply flow for one group.
 
-        // Mode coefficient Cd/Cdep. Bbio: Cdep_BBio = 1 (Eq. 425). Cep/DH:
-        // Cdep = 1.30 (Tableau 59).
+        // Mode coefficient Cd/Cdep. Bbio: Cdep_BBio = 1 (Eq. 414). Cep/DH:
+        // Cdep = 1.30 (Tableau 58).
         const CdOrCdep = this.mode === CalculationMode.TH_B ? 1.0 : 1.3;
 
-        // Cfr — coefficient de fuite du réseau. For Bbio, Tableau 60 sets
+        // Cfr — coefficient de fuite du réseau. For Bbio, Tableau 59 sets
         // Kres = 0 ("Cas de l'aération et du BBio"), so network leakage
-        // (Eqs 430-431) is exactly zero and Cfr = 1 (Eqs 2558/2559). No
+        // (Eqs 419-420) is exactly zero and Cfr = 1 (Eqs 2558/2559). No
         // duct-surface model is carried here (AcondRep = 0). The explicit
         // Kres = 0 records the regulatory reason.
-        const Kres = 0; // m³/(s·m²) sous 1 Pa — Tableau 60, Bbio/aération row
+        const Kres = 0; // m³/(s·m²) sous 1 Pa — Tableau 59, Bbio/aération row
         const AcondRep = 0; // m² — no duct-surface model in the Bbio path
         const dP = 0; // Pa — leakage is zero at Kres=0 regardless of dP
 
@@ -2999,7 +2999,7 @@ export class ModuleIntegrator {
           weightedExtractFlow = undefined;
         }
 
-        // Eqs. 430–431 yield zero duct leakage for Kres = 0, hence Cfr = 1.
+        // Eqs. 419–420 yield zero duct leakage for Kres = 0, hence Cfr = 1.
         const leakageFlow = 3600 * Kres * AcondRep * Math.pow(dP, 2 / 3); // m³/h
         const Cfr =
           AcondRep > 0 && weightedSupplyFlow > 0

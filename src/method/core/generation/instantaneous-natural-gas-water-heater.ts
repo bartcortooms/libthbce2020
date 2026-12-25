@@ -87,7 +87,7 @@ function powerElection(value: unknown, path: string): WaterHeaterPowerElection {
   return Object.freeze({ status: 'ACTUAL', powerW: nonnegative(input.powerW, `${path}.powerW`), source: named(input.source, `${path}.source`) });
 }
 const preparedObjects = new WeakSet<PreparedInstantaneousNaturalGasWaterHeater>();
-/** ✅ AnnexeIII §8.20 Tables125–129, Eqs1120/1123: kW capacity and percent efficiency normalized once. */
+/** ✅ AnnexeIII §8.20 Tables124–128, Eqs1120/1123: kW capacity and percent efficiency normalized once. */
 export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): PreparedInstantaneousNaturalGasWaterHeater {
   const input = record(value, 'waterHeater');
   keys(input, ['generatorId', 'generationId', 'groupId', 'kind', 'type', 'fuel', 'service', 'pilot', 'count', 'productId', 'source', 'basis',
@@ -99,7 +99,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
   if (input.basis !== 'ACTUAL_DECLARATION' && input.basis !== 'REFERENCE_EQUIPMENT') fail('waterHeater.basis', 'Explicit declaration basis required.');
   if (input.connection !== 'PERMANENT' && input.connection !== 'ISOLATED') fail('waterHeater.connection', 'Explicit connection required.');
   if (input.location !== 'HEATED_VOLUME' && input.location !== 'UNHEATED') fail('waterHeater.location', 'Explicit location required.');
-  if (input.wallLossCategory !== 1 && input.wallLossCategory !== 2 && input.wallLossCategory !== 3) fail('waterHeater.wallLossCategory', 'Require Table132 category1/2/3.');
+  if (input.wallLossCategory !== 1 && input.wallLossCategory !== 2 && input.wallLossCategory !== 3) fail('waterHeater.wallLossCategory', 'Require Table131 category1/2/3.');
   const nominalPowerKW = positive(input.nominalPowerKW, 'waterHeater.nominalPowerKW');
   const maximumPower = watts(positive(1000 * nominalPowerKW, 'waterHeater.maximumPower'));
   const eta = record(input.nominalEfficiency, 'waterHeater.nominalEfficiency');
@@ -107,7 +107,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
   let nominalEfficiencyPercentPCI: number;
   if (eta.status === 'SOURCE_DEFAULT') {
     keys(eta, ['status', 'source'], 'waterHeater.nominalEfficiency');
-    if (nominalPowerKW === 10) fail('waterHeater.nominalEfficiency', 'Table127 has no exact10kW default; require certified efficiency.');
+    if (nominalPowerKW === 10) fail('waterHeater.nominalEfficiency', 'Table126 has no exact10kW default; require certified efficiency.');
     nominalEfficiencyPercentPCI = nominalPowerKW < 10 ? 82 : 84;
     nominalEfficiency = Object.freeze({ status: 'SOURCE_DEFAULT', source: named(eta.source, 'waterHeater.nominalEfficiency.source') });
   } else {

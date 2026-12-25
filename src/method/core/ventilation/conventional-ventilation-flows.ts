@@ -8,8 +8,8 @@
  * grand débit. FAQ RE2020-006 weights that pair with Dugd = 14 h/week.
  *
  * For offices and primary or secondary schools, Th-BCE 2020 Annexe III
- * §6.2.3.1.3 « Cas du Bbio », Eqs. 399–410, gives the occupied maximum and
- * unoccupied minimum flows as functions of SREF.
+ * §6.2.3.1.3 « Cas du Bbio », Eqs. 399, 402, 405 and 408 with Table 56-1, gives the
+ * occupied maximum and unoccupied minimum flows as functions of SREF.
  */
 
 import {
@@ -248,37 +248,37 @@ export function residentialOutletPeakFlow(rooms: ResidentialDwellingWetRoomInven
 }
 
 // ---------------------------------------------------------------------------
-// Tertiary — Th-BCE 2020 Annexe III §6.2.3.1.3 (Cas du Bbio), Eqs 399-410
+// Tertiary — Th-BCE 2020 Annexe III §6.2.3.1.3 (Cas du Bbio), Eqs 399, 402, 405 and 408
 // ---------------------------------------------------------------------------
 
 /** Tertiary usages with in-method conventional Bbio flows (§6.2.3.1.3). */
 export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education';
 
 export interface TertiaryConventionalFlows {
-  /** Occupied (Ivent = vrai) flow q_max (m³/h) — Eqs 399/400/401. */
+  /** Occupied (Ivent = vrai) flow q_max (m³/h) — Eqs 399 and 402. */
   qMaxOccupied: number;
-  /** Unoccupied (Ivent = faux) flow q_min (m³/h) — Eqs 405/406/407. */
+  /** Unoccupied (Ivent = faux) flow q_min (m³/h) — Eqs 405 and 408. */
   qMinUnoccupied: number;
 }
 
 /**
  * Per-usage conventional Bbio flow coefficients (Annexe III §6.2.3.1.3):
- *  - occupied rate (m³/h/m² of SREF): Eqs 399/400/401,
- *  - unoccupied floor 60 m³/h and per-m² rate: Eqs 405/406/407,
+ *  - occupied rate (m³/h/m² of SREF): Eqs 399 and 402, Table 56-1,
+ *  - unoccupied floor 60 m³/h and per-m² rate: Eqs 405 and 408, Table 56-1,
  *    q_min = max(60 ; rate · SREF).
  */
 const TERTIARY_FLOW_COEFFS: Record<
   TertiaryVentilationUsage,
   { occupiedRate: number; unoccupiedRate: number }
 > = {
-  office: { occupiedRate: 4.0, unoccupiedRate: 0.42 }, // Eq. 399 / Eq. 405
-  primary_education: { occupiedRate: 7.2, unoccupiedRate: 0.38 }, // Eq. 400 / Eq. 406
-  secondary_education: { occupiedRate: 4.7, unoccupiedRate: 0.38 }, // Eq. 401 / Eq. 407
+  office: { occupiedRate: 4.0, unoccupiedRate: 0.42 }, // Table 56-1
+  primary_education: { occupiedRate: 7.2, unoccupiedRate: 0.38 }, // Table 56-1
+  secondary_education: { occupiedRate: 4.7, unoccupiedRate: 0.38 }, // Table 56-1
 };
 
 /**
  * Conventional Bbio tertiary flows for a group of the given usage and SREF
- * (surface de référence, m²), per Annexe III §6.2.3.1.3 Eqs 399-410.
+ * (surface de référence, m²), per Annexe III §6.2.3.1.3 Eqs 399, 402, 405 and 408.
  *
  * Fails fast for any usage without an in-method §6.2.3.1.3 provision (only
  * bureaux / enseignement primaire / enseignement secondaire are defined).
@@ -290,7 +290,7 @@ export function getTertiaryConventionalFlows(
   if (!(usage in TERTIARY_FLOW_COEFFS)) {
     throw new Error(
       `No conventional Bbio ventilation flow for tertiary usage '${usage}': ` +
-        `Annexe III §6.2.3.1.3 (Eqs 399-410) defines flows only for bureaux, ` +
+        `Annexe III §6.2.3.1.3 (Eqs 399, 402, 405 and 408) defines flows only for bureaux, ` +
         `enseignement primaire, and enseignement secondaire.`
     );
   }

@@ -18,12 +18,12 @@ export interface ManualLogStoveDeclaration extends ManualLogStoveOwner {
   readonly stopControl: 'MANUAL';
   readonly productId: string;
   readonly testingStandard: 'NF_EN_13240';
-  /** @source ✅ Annexe III §8.22 Table142: tested Pngen in kW, never silently reinterpreted as W. */
+  /** @source ✅ Annexe III §8.22 Table141: tested Pngen in kW, never silently reinterpreted as W. */
   readonly nominalPowerKW: Kilowatts;
-  /** @source ✅ Annexe III §8.22 Table142: actual tested average efficiency in percent. */
+  /** @source ✅ Annexe III §8.22 Table141: actual tested average efficiency in percent. */
   readonly efficiencyPercent: Percent;
   readonly performanceSource: string;
-  /** @source ✅ Annexe III §8.22 Table142/Eq1234: actual process auxiliary W; independent of ventilation/fans. */
+  /** @source ✅ Annexe III §8.22 Table141/Eq1234: actual process auxiliary W; independent of ventilation/fans. */
   readonly auxiliaryPower: Watts;
   readonly auxiliarySource: string;
   readonly source: string;
@@ -87,7 +87,7 @@ export function captureManualLogStoveDeclaration(value: unknown): ManualLogStove
   if (input.testingStandard !== 'NF_EN_13240') fail(`${path}.testingStandard`, 'Declare the log appliance tested under NF EN 13240.');
   if (input.basis !== 'ACTUAL_DECLARATION' && input.basis !== 'REFERENCE_EQUIPMENT')
     fail(`${path}.basis`, 'Declare actual installation or explicitly elected reference equipment.');
-  // ✅ §8.22 Table142 ranges; zero power/efficiency cannot enter the source load/loss denominators.
+  // ✅ §8.22 Table141 ranges; zero power/efficiency cannot enter the source load/loss denominators.
   const nominalPowerKW = finite(input.nominalPowerKW, `${path}.nominalPowerKW`);
   if (nominalPowerKW <= 0 || nominalPowerKW > 100) fail(`${path}.nominalPowerKW`, 'Require tested nominal power greater than 0 and at most 100 kW.');
   const efficiencyPercent = finite(input.efficiencyPercent, `${path}.efficiencyPercent`);
@@ -102,7 +102,7 @@ export function captureManualLogStoveDeclaration(value: unknown): ManualLogStove
 }
 const preparedObjects = new WeakSet<PreparedManualLogStove>();
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.22.2–3, Table 142 and Eqs. 1226–1229.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.22.2–3, Table 141 and Eqs. 1226–1229.
  * 🔧 AMB-075: Eq1228 prints ((100−eta)/eta)*Pngen as Wh although Pngen is tested kW.
  * Elected dimensional correction converts that nominal-loss operand to W exactly once;
  * it is not an official erratum and does not reinterpret the captured kW declaration.
@@ -119,7 +119,7 @@ export function prepareManualLogStove(value: unknown): PreparedManualLogStove {
   preparedObjects.add(result); return result;
 }
 /**
- * @source ✅ Annexe III §8.22.3, Eqs. 1225–1237 and Table 143.
+ * @source ✅ Annexe III §8.22.3, Eqs. 1225–1237 and Table 142.
  * Type401/heating only; count1. No gas PCI conversion, boiler standby or separate room recovery.
  * One full hour; each mode owns authorization, requested carry and shortage counters externally.
  */

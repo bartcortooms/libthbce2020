@@ -22,7 +22,7 @@ describe('heating-only floor, separate heat pump water heater and roof PV', () =
     expect(water.system.tank.productionType).toBe(1)
     expect(water.system.backup.nominalPowerW).toBe(1800)
     expect(pv.kind).toBe('BUILDING_PHOTOVOLTAIC')
-    // Tableau 331 declares Pc per module. The compact input gives N × Pc in kWp.
+    // Tableau 327 declares Pc per module. The compact input gives N × Pc in kWp.
     expect(pv.installation.fields).toHaveLength(1)
     expect(pv.installation.fields[0]).toMatchObject({ moduleCount: 8, peakPower: { valueW: 400, status: 'DECLARED' } })
     expect(services.COOLING).toBeUndefined()

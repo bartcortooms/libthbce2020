@@ -55,7 +55,7 @@ The following references are to Annexe III of the arrêté du 4 août 2021.
 
 | Question | Reading used here |
 | --- | --- |
-| Which tank is installed? | §9.14.3.1.1 Table 292 lists type 0 « Base seule » and type 1 « Base et appoint intégré » and names the chauffe-eau thermodynamique among the systems modelled. Under §9.9.3.1 a single injection divides 200 L into four equal 50 L zones. |
+| Which tank is installed? | §9.14.3.1.1 Table 291 lists type 0 « Base seule » and type 1 « Base et appoint intégré » and names the chauffe-eau thermodynamique among the systems modelled. Under §9.9.3.1 a single injection divides 200 L into four equal 50 L zones. |
 | Does hot water interrupt heating? | §8.23.3.7 introduces priority « Dès lors qu'un générateur thermodynamique intègre plusieurs modes ». Here each unit serves one function. Charging the cylinder uses none of the floor heat pump's available time. |
 | Why is there consumption between charges? | §8.23.3.6.1 and Eq. 1324 define the auxiliary power at zero load. The model includes that power in hot-water electricity during programmed hours. The `idleAuxiliary` field is already included in `auxiliary`. |
 | Can a performance test tell us whether an element exists? | §9.22.1 models the cylinder, generator and exchanger separately. §9.22.1.1 excludes tests with backup operation from IdCET. The installation still needs an independent declaration of any fitted element. |

@@ -83,7 +83,7 @@ export const effects = {
   // §5.6 computes the air passing through inlets with the leaks. §6.1 replaces the ventilation system
   // for Bbio and does not say whether the inlets stay.
   AIR_INLETS: unknown,
-  // Eq. 801 shifts the cooling setpoint where ceiling fans exist.
+  // Eq. 800 shifts the cooling setpoint where ceiling fans exist.
   CEILING_FANS: unknown,
   // §5.6.3.3.3 replaces the entered permeability by a default, or raises it by 0.3 m³/(h·m²) while works
   // remain. Neither is carried: no file examined asks for them.
@@ -207,7 +207,7 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   EQUIPMENT: ['dropped', 'All installed equipment: heat generators, distribution, emitters, hot water, ventilation units and ducts, photovoltaics, lifts, car parks. Bbio is computed with the conventional ventilation and emitter of the method (Annexe III §6.1.3, §8.1.3.1.1). Cep, Cep,nr and DH cannot be computed from an import.'],
   ARTIFICIAL_LIGHTING: ['dropped', 'The lighting records: Th-B uses the conventional lighting of a dwelling.'],
   AIR_INLETS: ['dropped', 'Air inlets. The method computes the air they pass with the leaks of the envelope (Annexe III §5.6) and does not say whether they remain in the Bbio calculation, whose ventilation system is conventional (§6.1). They are not carried.'],
-  CEILING_FANS: ['dropped', 'Ceiling fans, which shift the cooling setpoint (Annexe III Eq. 801). They are not carried.'],
+  CEILING_FANS: ['dropped', 'Ceiling fans, which shift the cooling setpoint (Annexe III Eq. 800). They are not carried.'],
   CEP_ONLY: ['dropped', 'Fields of the consumption calculation: energy factors and networks, restart programming (Annexe III §8.5.1: consumption only), fictitious cooling, ceiling height of the emitters.'],
   RUN_OPTIONS: ['dropped', 'Options of the run which wrote the file: which calculations it made and what it saved.'],
   BBIO_CEILING: ['dropped', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.'],

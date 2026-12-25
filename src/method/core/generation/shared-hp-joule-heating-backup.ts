@@ -17,7 +17,7 @@
  *   fournir par le dernier générateur de la cascade » is carried.
  * - §8.18 (A:24582–24646): type 500, idfougen 1 or 3 only, never mixed; Eq1065 η = 1, W_aux,pro = 0,
  *   Φ_threcact = 0; Eq1066 P_max = P_ngen; Eqs1067–1070 Q_fou = MIN(Q_req; P_max), Q_cons = Q_fou,
- *   Q_rest = Q_req − Q_cons, T_charge = Q_fou/P_max, Φ_vc = 0; Tableau 114 books Q_cef(1;50).
+ *   Q_rest = Q_req − Q_cons, T_charge = Q_fou/P_max, Φ_vc = 0; Tableau 113 books Q_cef(1;50).
  * - Eqs1017–1018 (A:23369–23380, Rat_pngen) belong to « Mode de gestion sans priorité » only and are not applied.
  *
  * The readings of the printed slips (loop start « = 1 », Eqs1029–1030 « Q_rep_tot_ar », the heating update's

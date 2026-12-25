@@ -73,8 +73,8 @@ function areaCloses(actual: number, declared: number): boolean {
     difference >= -NON_DUCTED_AIR_SERVED_AREA_SUM_RELATIVE_TOLERANCE * declared;
 }
 /**
- * @source ✅ Adopted Annexe III §8.2.4.2/.2.1, A18840–18862; Tables84/86/89,
- * A18056–18166 and §8.1.3.1.7–.8 Eqs797–799. Primary principal A/B is regulated;
+ * @source ✅ Adopted Annexe III §8.2.4.2/.2.1, A18840–18862; Tables83/85/88,
+ * A18056–18166 and §8.1.3.1.7–.8 Eqs796–798. Primary principal A/B is regulated;
  * complementary wood fresh shares are .5A+.25B, never pellet1A+.5B.
  */
 export function resolveManualLogComplementaryEmission(declaration: ManualLogComplementaryEmitterInput) {
@@ -196,7 +196,7 @@ export function resolveManualLogComplementaryEmission(declaration: ManualLogComp
     : [{ share: ratios.electricA / sum, emitter: electric(ownership.electricA, ['A']) },
       { share: ratios.electricB / sum, emitter: electric(ownership.electricB, ['B']) }];
   const servedLevels = new Set([...rooms.values()].filter(room => room.part !== 'BATH').map(room => room.levelId));
-  // ✅ Table84 actual served levels .9/1.4K; Table89 manual2.5K, Table86 nonaccumulation.5 and Psd.5.
+  // ✅ Table83 actual served levels .9/1.4K; Table88 manual2.5K, Table85 nonaccumulation.5 and Psd.5.
   const stoveSpatial = servedLevels.size === 1 ? .9 : 1.4;
   const equivalent: DhSingleJouleEmitter = {
     convectiveFraction: shares.stove * .5 + shares.electricBath * bath.convectiveFraction + contributions.reduce((sum, x) => sum + x.share * x.emitter.convectiveFraction, 0),

@@ -95,7 +95,7 @@ export interface ResidentialThCConfiguration {
   readonly heatingProgramming: ThCHeatingProgrammingDeclaration;
   /**
    * ✅ §8.8.3.1 id_type = 0 « réseau fictif »: Joule devices and « les petits climatiseurs »,
-   * « sans pertes » (Eqs873/874) with a fictitious intergroup network (Eq921). The same
+   * « sans pertes » (Eqs872/873) with a fictitious intergroup network (Eq920). The same
    * network serves the direct-Joule houses and the REQ-084 air/air house.
    */
   readonly heatingDistribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
@@ -155,9 +155,9 @@ export interface ResidentialAirToAirHeatingThCConfiguration extends
  * for the discomfort calculation under §13.5.3.1.
  */
 export interface ThCCooledGroupDeclaration {
-  /** The group's sole full-share equivalent cooling emitter (Eqs797–799). */
+  /** The group's sole full-share equivalent cooling emitter (Eqs796–798). */
   readonly emitter: ThCSingleAirCoolingEmitterInput;
-  /** Typepgrm_fr (§8.5.3.1, Tableau 94); no conventional value. */
+  /** Typepgrm_fr (§8.5.3.1, Tableau 93); no conventional value. */
   readonly programming: ThCCoolingProgramming;
   /**
    * ✅ §8.7.3.3.1 (A 19896–19903): the fictitious id_type 0 network « sans pertes » serves cooling as
@@ -183,7 +183,7 @@ export interface ResidentialCooledAirToAirThCConfiguration extends
     readonly cooling: AirToAirCoolingGenerator | AirToAirReversibleGenerator;
     readonly ecs: DirectJouleGenerator | ThermodynamicWaterHeaterGenerator };
 }
-/** REQ-098: exclusively-heating air/water floor machine beside a separate CET (Table 292, type 0 or 1). */
+/** REQ-098: exclusively-heating air/water floor machine beside a separate CET (Table 291, type 0 or 1). */
 export interface ResidentialHeatingOnlyAirWaterThCConfiguration extends Omit<ResidentialThermodynamicWaterHeaterThCConfiguration,
   'emitter' | 'generators' | 'system' | 'heatingDistribution' | 'domesticHotWater'> {
   readonly emitter: Extract<HeatingOnlyAirWaterInstallation['emitter'], { kind: 'SINGLE_HYDRONIC_UNDERFLOOR' }>;
@@ -295,7 +295,7 @@ export interface ResidentialSharedGasRadiatorThCConfiguration extends Omit<Resid
   readonly generators: { readonly heating: SharedGasRadiatorHeatingInstallation['generator']; readonly ecs: SharedGasRadiatorHeatingInstallation['generator'] };
 }
 /**
- * REQ-106: a combi boiler serves heating and ECS only (Eq840).
+ * REQ-106: a combi boiler serves heating and ECS only (Eq839).
  * The independent REQ-088 mono-service split owns cooling generation.
  */
 export interface ResidentialCooledSharedGasRadiatorThCConfiguration extends ResidentialSharedGasRadiatorThCConfiguration {
@@ -489,7 +489,7 @@ export function assessThCCooledGroupBlock(cooling: unknown): ThCCooledGroupDecla
     const absent = isRecord(programming) ? programming.kind === undefined : programming === undefined;
     return cooledRefusal(absent ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
       [isRecord(programming) ? 'cooling.programming.kind' : 'cooling.programming'],
-      ['Declare Typepgrm_fr as FIXED_CLOCK, CLOCK_WITH_ROOM_CONTROL or NO_CLOCK (Tableau 94); it has no conventional value.']);
+      ['Declare Typepgrm_fr as FIXED_CLOCK, CLOCK_WITH_ROOM_CONTROL or NO_CLOCK (Tableau 93); it has no conventional value.']);
   }
   if (cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0') {
     return cooledRefusal(cooling.distribution === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', ['cooling.distribution'],
@@ -540,7 +540,7 @@ export function assessResidentialCooledThC(input: (Omit<ResidentialCooledAirToAi
     if (input.emitter?.kind !== 'SINGLE_NON_DUCTED_AIR') {
       return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['emitter'], ['A reversible air/air machine heats through its SINGLE_NON_DUCTED_AIR indoor units.']);
     }
-    // REQ-084/089: Tables83/85 use the same served room's ceiling height in both operating modes.
+    // REQ-084/089: Tables82/84 use the same served room's ceiling height in both operating modes.
     if (input.emitter.ceilingBand !== (cooling.emitter as ThCSingleAirCoolingEmitterInput).ceilingBand) {
       return cooledRefusal('EQUIPMENT_SCENARIO_MISMATCH', ['emitter.ceilingBand', 'cooling.emitter.ceilingBand'],
         ['The same reversible indoor units serve the same rooms: heating and cooling must declare the identical ceiling-height band.']);
@@ -610,12 +610,12 @@ export function assessResidentialCooledCheckpoint(state: { readonly endHour?: un
   const cooling = state?.cooling;
   if (cooler === undefined) {
     return cooling === undefined ? undefined : new ThCCooledGroupDeclarationError('EQUIPMENT_SCENARIO_MISMATCH', [root],
-      'Th-C uncooled checkpoint cannot carry cooling state: only a cooled group (i_clim = 1) owns the Eq1015/Eq842/Eq848/Eq1062 predecessors.');
+      'Th-C uncooled checkpoint cannot carry cooling state: only a cooled group (i_clim = 1) owns the Eq1015/Eq841/Eq847/Eq1062 predecessors.');
   }
   if (!isRecord(cooling)) {
     return new ThCCooledGroupDeclarationError(cooling === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [root],
-      'Th-C cooled checkpoint requires its cooling state: the Eq1015 carry (A 23328), Aut_fr,eff (Eq842, A 19387), the ' +
-      'Eq846/848 relaunch target (A 19534, 19581) and the Eq1062 count (A 24502); none is defaulted.');
+      'Th-C cooled checkpoint requires its cooling state: the Eq1015 carry (A 23328), Aut_fr,eff (Eq841, A 19387), the ' +
+      'Eq845/847 relaunch target (A 19534, 19581) and the Eq1062 count (A 24502); none is defaulted.');
   }
   const stray = cooledCheckpointStrayPaths(cooling);
   if (stray.length > 0) {
@@ -640,21 +640,21 @@ export function assessResidentialCooledCheckpoint(state: { readonly endHour?: un
   const effective = cooling.effective;
   if (!isRecord(effective) || typeof effective.authorized !== 'boolean' || effective.utcDay !== Math.ceil(endHour / 24)) {
     return new ThCCooledGroupDeclarationError(effective === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [`${root}.effective`],
-      'Aut_fr,eff (Eq842, A 19387) must be a boolean of the checkpoint UTC day.');
+      'Aut_fr,eff (Eq841, A 19387) must be a boolean of the checkpoint UTC day.');
   }
   if (cooling.restartTarget !== THC_COOLING_RELAUNCH_SENTINEL_C && cooling.restartTarget !== RESIDENTIAL_SETPOINTS.cooling.comfort) {
     return new ThCCooledGroupDeclarationError(cooling.restartTarget === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      [`${root}.restartTarget`], 'θiifr_relance (Eq848, A 19581) is the 100 °C sentinel or the comfort setpoint.');
+      [`${root}.restartTarget`], 'θiifr_relance (Eq847, A 19581) is the 100 °C sentinel or the comfort setpoint.');
   }
   const undersized = cooling.undersizedHours;
   if (typeof undersized !== 'number' || !Number.isSafeInteger(undersized) || undersized < 0 || undersized > endHour) {
     return new ThCCooledGroupDeclarationError(undersized === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
       [`${root}.undersizedHours`], 'Nb_sousdim_fr (Eq1062, A 24502) must be a whole count between 0 and the checkpoint hour.');
   }
-  // ✅ Eq87 Aut_fr,pro = 0 in the first week (A 3164) and Eq846 θiifr_relance(h=0) = 100 °C (A 19534).
+  // ✅ Eq87 Aut_fr,pro = 0 in the first week (A 3164) and Eq845 θiifr_relance(h=0) = 100 °C (A 19534).
   if (endHour === 0 && (effective.authorized !== false || cooling.restartTarget !== THC_COOLING_RELAUNCH_SENTINEL_C)) {
     return new ThCCooledGroupDeclarationError('INVALID_DECLARATION', [`${root}.effective.authorized`, `${root}.restartTarget`],
-      'Th-C cooled year start requires the Eq87 off cooling season (A 3164) and the Eq846 100 °C relaunch sentinel (A 19534).');
+      'Th-C cooled year start requires the Eq87 off cooling season (A 3164) and the Eq845 100 °C relaunch sentinel (A 19534).');
   }
   return undefined;
 }
@@ -674,8 +674,8 @@ export function thcBayHeatingSeasonWithoutCooling(ownSeason: SeasonalAuthorizati
 
 /**
  * REQ-089: both Th-C engines prepare cooling before the group's thermal step.
- * Eq842 determines Aut_fr,eff at the UTC day start. Eq848 supplies θiifr_relance.
- * Eq801 uses the scenario θiifr, the relaunch target and Aut_fr,eff.
+ * Eq841 determines Aut_fr,eff at the UTC day start. Eq847 supplies θiifr_relance.
+ * Eq800 uses the scenario θiifr, the relaunch target and Aut_fr,eff.
  */
 export function openCooledGroupHour(input: {
   readonly season: Pick<ResidentialThCSeason, 'effectiveCoolingForNextHour'>;
@@ -811,9 +811,9 @@ export interface ResidentialThCState {
 export interface ResidentialThCCoolingState {
   /** Eq1015: the cooling generation's carried remainder, owned by its generator. */
   readonly carry: ThCCarry;
-  /** Aut_fr,eff of the checkpoint's UTC day (Eq842). */
+  /** Aut_fr,eff of the checkpoint's UTC day (Eq841). */
   readonly effective: { readonly utcDay: number; readonly authorized: boolean };
-  /** Eq848 θiifr_relance(h): the 100 °C sentinel or the comfort setpoint. */
+  /** Eq847 θiifr_relance(h): the 100 °C sentinel or the comfort setpoint. */
   readonly restartTarget: Celsius;
   /** Eq1062 Nb_sousdim_fr. */
   readonly undersizedHours: number;
@@ -1278,7 +1278,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if (gasPrepared !== undefined && input.thermodynamicWaterHeater?.tank.productionType === 1 && input.thermodynamicWaterHeater.backup !== 'NONE' &&
       input.thermodynamicWaterHeater.backup.generatorId === gasPrepared.boiler.generatorId) throw new Error('Gas heating and the integrated ECS backup require distinct generator owners.');
   const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareSharedGasRadiatorHeating(sharedGasInput.sharedGasHeatingInstallation, group.id);
-  // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq840 Aut_fr^gen
+  // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
   // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`sharedGasGenerationAmbient`).
   if (sharedGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
       !sameInstalled(sharedGasPrepared!.installation.generator, generators.heating) || !sameInstalled(sharedGasPrepared!.installation.emitter, input.emitter))) {
@@ -1287,7 +1287,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if ((sharedGasPrepared !== undefined) !== (input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS')) throw new Error('Instantaneous shared-gas distribution requires the actual common boiler.');
   const standaloneGasPrepared = standaloneGasInput === undefined ? undefined : prepareStandaloneGasHotWater(standaloneGasInput.standaloneGasHotWaterInstallation, group.id);
   // REQ-106: a cooled group is admitted beside the Joule heater and the dedicated ECS generation, whose declared
-  // Eq840 indicators stay 0/0 (`standaloneGasGenerationAmbient`).
+  // Eq839 indicators stay 0/0 (`standaloneGasGenerationAmbient`).
   if (standaloneGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' ||
       generators.heating.kind !== 'DIRECT_JOULE' || input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' ||
       !sameInstalled(standaloneGasPrepared!.installation.generator, generators.ecs))) {
@@ -1413,7 +1413,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const control = residentialThCScenario(iteration);
       const ownSeason = season.getAuthorization();
       const effectiveHeating = season.effectiveForNextHour();
-      // REQ-089: the cooled group's Eq842 Aut_fr,eff, Eq848 relaunch and Eq801 cooling member (one helper for both engines).
+      // REQ-089: the cooled group's Eq841 Aut_fr,eff, Eq847 relaunch and Eq800 cooling member (one helper for both engines).
       const cooledOpening = cooledInput === undefined ? undefined : openCooledGroupHour({ season, cooling: cooledInput.cooling,
         previous: state.cooling!, previousEndHour: state.endHour, endHour: hour,
         scenarioLookahead: request.heatingScenarioLookahead, coolingSetpointC: control.cooling });
@@ -1512,7 +1512,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         // ✅ §4.1 Eq40:55g/h per awake equivalent adult; no kitchen/WC process injection (§8.3).
         internalProductionKgPerS: occupancyDensity * zone.area * schedule.getSchedule(control.dayOfYear, control.hourOfDay).occupancyRate * .055 / 3600,
         // AMB-064 (R2): the cooled group's split emitter has no local fans (Gest_VCV = 0), so Q_m_recirc_eff = 0,
-        // Eq835 holds and Q_sys_lat = 0 (Eq829 adds nothing); emitters with local fans are refused upstream.
+        // Eq834 holds and Q_sys_lat = 0 (Eq828 adds nothing); emitters with local fans are refused upstream.
         dehumidification: 'NONE' });
       const directTankHour = tank?.evaluate({ endHour: hour, climate, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
@@ -1591,7 +1591,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         if (service === 'heating' && gasHour !== undefined) return { ...gasHour, consumedEnergy: gasHour.auxiliaryEnergy, authorized };
         if (service === 'heating' && waterGeneration !== undefined) return waterGeneration;
         if (service === 'heating' && heatPump !== undefined) {
-          // REQ-083: θamont = θext (Eq1405), θaval = this hour's group θi,moy (Eqs1012/899);
+          // REQ-083: θamont = θext (Eq1405), θaval = this hour's group θi,moy (Eqs1012/898);
           // Waux0 only while §8.17 Aut_ch authorises the heating-only generator.
           const hp = calculateAirToAirHeatPumpHour(heatPump, { generatorId: heatPump.generatorId,
             generationId: heatPump.generationId, groupId: heatPump.groupId, endHour: hour,

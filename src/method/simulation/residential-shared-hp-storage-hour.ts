@@ -220,7 +220,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const heatingSupplied = heatingBackup === undefined ? machine.heating.suppliedEnergy
       : wattHours(machine.heating.suppliedEnergy + heatingBackup.suppliedEnergy);
     const heatingCarry = heatingBackup === undefined ? machine.heating.remainingEnergy : heatingBackup.remainingEnergy;
-    // ✅ Eq1056 / Tableau 114: the generation's Q_cef(1;50) is the sum over its generators.
+    // ✅ Eq1056 / Tableau 113: the generation's Q_cef(1;50) is the sum over its generators.
     // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup.
     const heatingElectricity = heatingBackup === undefined ? machine.heating.consumedEnergy
       : wattHours(machine.heating.consumedEnergy + heatingBackup.consumedEnergy);

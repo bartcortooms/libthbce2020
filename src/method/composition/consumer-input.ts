@@ -29,7 +29,7 @@ export function requireSiteBaseTemperatureOperand(declaration: SiteExteriorBaseT
   }
 }
 
-/** Reject only named Table96 choices at an actual incompatible carrier before mode-specific bypass. */
+/** Reject only named Table95 choices at an actual incompatible carrier before mode-specific bypass. */
 export function requireTable96Applicability(control: unknown, eligible: boolean, path: string): void {
   try { assertHeatingTable96Applicability(control, eligible); }
   catch (error) {

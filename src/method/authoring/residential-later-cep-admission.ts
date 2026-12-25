@@ -373,7 +373,7 @@ function assessEquivalentMaskBay(window: Window, index: number,
 export interface ResidentialHeatingFloor {
   /** The emitter declarations a refused binding names. */
   readonly emitterPaths: readonly string[];
-  /** REQ-072: the installed heating emitter is integrated in `floor` and carries its Eq796 whole-floor equivalent Ue. */
+  /** REQ-072: the installed heating emitter is integrated in `floor` and carries its Eq795 whole-floor equivalent Ue. */
   bindsIntegratedFloor(floor: { readonly id: string; readonly uValue: number }): boolean;
   /** REQ-079 (Table 62 Nota): the installed heating integrates nothing into an ordinary slab of `groupId`. */
   leavesSlabOrdinary(groupId: string): boolean;
@@ -751,7 +751,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       }
       if (!heating.bindsIntegratedFloor(floor)) {
         return mismatch([itemPath, ...heating.emitterPaths, uPath],
-          'Both installed modes must bind the same physical floor and Eq796 whole-floor equivalent Ue.');
+          'Both installed modes must bind the same physical floor and Eq795 whole-floor equivalent Ue.');
       }
       let producedUValue;
       try {

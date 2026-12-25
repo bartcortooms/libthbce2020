@@ -21,7 +21,7 @@ function closed(value: unknown, keys: readonly string[], path: string): asserts 
   for (const key of Object.keys(value)) if (!keys.includes(key)) throw new Error(`${path}.${key} is not declarable; setpoints are fixed at55°C (Eq1948).`);
   for (const key of keys) if (!Object.hasOwn(value, key)) throw new Error(`${path}.${key} is required.`);
 }
-/** ✅ Table282 and Table286 require entered/elected status, not an implicit fallback. */
+/** ✅ Table281 and Table285 require entered/elected status, not an implicit fallback. */
 export function prepareIntegratedTankJouleBackup(value: IntegratedTankJouleBackup, baseGeneratorId: string) {
   closed(value, ['kind', 'generatorId', 'nominalPowerW', 'identicalGenerators', 'zone', 'sensorZone',
     'relativeHeight', 'programming', 'hysteresis', 'heatedFraction', 'source', 'basis'], 'Integrated tank backup');

@@ -111,7 +111,7 @@ export function requireManualLogHeatingCheckpoint(previous: ManualLogHeatingChec
   return checkpoint;
 }
 /**
- * @source ✅ Annexe III Eqs811/825/1014/1059–1061: fresh source shares precede finite generation;
+ * @source ✅ Annexe III Eqs810/824/1014/1059–1061: fresh source shares precede finite generation;
  * each actual owner preserves its carry/counters under common group programming. No shortage cascade.
  */
 export function calculateManualLogComplementaryHeatingHour(prepared: PreparedManualLogComplementaryHeating, declaration: {

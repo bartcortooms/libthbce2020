@@ -42,7 +42,7 @@ describe('hourly domestic hot-water storage', () => {
         expect(rows.every(({ storage }) => storage.backupChargeWh === 0 || storage.backupControlActive)).toBe(true)
       }
 
-      // Annexe III §9.9.3.1, Table 282 and §9.9.3.2.1. All three examples have four 50 L zones
+      // Annexe III §9.9.3.1, Table 281 and §9.9.3.2.1. All three examples have four 50 L zones
       // (the cylinder element heats half of its 200 L tank). All zones initially contain water at 50 °C.
       let previousC = [50, 50, 50, 50]
       let maxErrorWh = 0

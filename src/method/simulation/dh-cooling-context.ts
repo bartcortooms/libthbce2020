@@ -52,7 +52,7 @@ export interface DhInstalledReversibleSharedHpCooling {
 
 /**
  * REQ-090: actual cooling mode of the same declared reversible non-ducted air/air split
- * (Sys_Thermo_Rev = 2, Tableau 147). Th-D disables the cooling (§13.5.3.1); the machine's
+ * (Sys_Thermo_Rev = 2, Tableau 146). Th-D disables the cooling (§13.5.3.1); the machine's
  * air emitter still heats, and its generator is echoed, not executed (REQ-048).
  */
 export interface DhInstalledReversibleAirToAirHpCooling {
