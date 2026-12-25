@@ -208,8 +208,8 @@ export function withComfortProfile(study: Study, profile: ComfortProfile): Study
 }
 
 /**
- * Change only one rule of Bbio, to see how much depends on it. Any profile but 'published' uses our own hypothesis,
- * which is not in the published method and proves nothing about any other tool. DH and Cep keep their calculation.
+ * Change one or two rules of Bbio, to see how much depends on them. Any profile but 'published' uses our own hypotheses,
+ * which are not in the published method and prove nothing about any other tool. DH and Cep keep their calculation.
  */
 export function withBbioProfile(study: Study, profile: BbioProfile): Study {
   const state = planOf(study)

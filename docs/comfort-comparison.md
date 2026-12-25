@@ -75,20 +75,28 @@ What stays as published:
 
 ## The same for Bbio
 
-`withBbioProfile(study, 'hypotheses:windows-all-year')` changes one rule of Bbio. It is our own hypothesis too, and off unless you ask for it.
+`withBbioProfile(study, profile)` changes one or two rules of Bbio. They are our own hypotheses too, and off unless you ask for them.
+
+| Profile | Rules it uses |
+| --- | --- |
+| `published` | The published method. No hypothesis. |
+| `hypotheses:windows-all-year` | `WINDOWS_ALL_YEAR` |
+| `hypotheses:bridge-sun` | `BRIDGE_HORIZONTAL_SUN` |
+| `hypotheses:windows-all-year+bridge-sun` | Both |
 
 | Our hypothesis | What it changes | What the published method says | Applies to |
 | --- | --- | --- | --- |
 | `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. The limits on outdoor and indoor temperature, noise and occupancy stay, with those of the heating season in that season. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, Eq. 244 | Windows that open |
+| `BRIDGE_HORIZONTAL_SUN` | The whole length receives the sun that falls on a horizontal surface. Bbio takes the winter solar factor all year, as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, Eq. 298 | Simplified linear bridges |
 
-A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. This shows how much of its Bbio depends on that rule. DH and Cep keep their calculation, and a house whose windows do not open keeps its Bbio.
+A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. The first rule shows how much of its Bbio depends on that. The second gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
 
 ```sh
 node bin/study.js --example shell --only bbio
 node bin/study.js --example shell --only bbio --bbio-profile hypotheses:windows-all-year
 ```
 
-It works for a shell and for a house with equipment. The exported declaration carries it in `bbio.comparisonProfile`. The report has the rule in `report.bbio.detail.comparison`, which a published calculation does not have, and `bbioProfileOf(report)` gives its name.
+It works for a shell and for a house with equipment. The exported declaration carries it in `bbio.comparisonProfile`. The report has the rules in `report.bbio.detail.comparison`, which a published calculation does not have, and `bbioProfileOf(report)` gives its name.
 
 ## Keep the label attached
 

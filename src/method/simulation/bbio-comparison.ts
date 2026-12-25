@@ -1,6 +1,6 @@
 /**
- * The one rule a Bbio comparison can use in place of the published one. It is our own hypothesis.
- * It is not in the published method, and does not say how any other tool calculates.
+ * The rules a Bbio comparison can use in place of the published ones. Each is our own hypothesis.
+ * None is in the published method, and none says how any other tool calculates.
  */
 const windowsAllYear = {
   id: 'WINDOWS_ALL_YEAR', status: 'OWN_HYPOTHESIS',
@@ -10,9 +10,17 @@ const windowsAllYear = {
   appliesTo: 'Windows that open'
 } as const;
 
+const bridgeHorizontalSun = {
+  id: 'BRIDGE_HORIZONTAL_SUN', status: 'OWN_HYPOTHESIS',
+  changes: 'The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface.',
+  published: 'The length is shared equally between four vertical bridges facing the four cardinal directions.',
+  source: 'Annexe III §5.18.3, equation 298',
+  appliesTo: 'Thermal bridges declared without an orientation'
+} as const;
+
 /** One rule of ours for Bbio, beside the published rule it replaces. */
 export interface BbioHypothesis {
-  readonly id: 'WINDOWS_ALL_YEAR';
+  readonly id: 'WINDOWS_ALL_YEAR' | 'BRIDGE_HORIZONTAL_SUN';
   readonly status: 'OWN_HYPOTHESIS';
   readonly changes: string;
   readonly published: string;
@@ -22,8 +30,11 @@ export interface BbioHypothesis {
   readonly appliesTo: string;
 }
 
+/** The words after the colon name what changes. */
 const rulesByProfile = {
-  'hypotheses:windows-all-year': [windowsAllYear]
+  'hypotheses:windows-all-year': [windowsAllYear],
+  'hypotheses:bridge-sun': [bridgeHorizontalSun],
+  'hypotheses:windows-all-year+bridge-sun': [windowsAllYear, bridgeHorizontalSun]
 } as const satisfies Record<string, readonly BbioHypothesis[]>;
 
 /** A comparison has the same physical declarations and weather as the published run. */
@@ -43,6 +54,11 @@ export function isBbioComparisonProfile(value: unknown): value is BbioComparison
 export function unknownBbioProfile(value: unknown): string {
   return `Unknown Bbio profile ${JSON.stringify(value) ?? String(value)}. Choose one of: ` +
     ['published', ...Object.keys(rulesByProfile)].join(', ') + '. In a saved declaration, omit the field for the published method.';
+}
+
+/** Whether a calculation of Bbio takes one of our rules. The published method takes none. */
+export function usesBbioRule(profile: BbioComparisonProfile | undefined, id: BbioHypothesis['id']): boolean {
+  return profile !== undefined && rulesByProfile[profile].some(rule => rule.id === id);
 }
 
 /** The reader of a report owns it, so it gets a copy of the rules. */

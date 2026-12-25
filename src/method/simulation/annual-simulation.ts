@@ -224,7 +224,7 @@ class BbioRun {
     this.bbioNeeds = new BbioNeedsAccumulator(building, this.sharedZoneBbio?.reportingRole());
     this.totals = new BbioAnnualTotals(resolveBuildingScenarioUsage(building.zones));
     this.moduleIntegrator = new ModuleIntegrator(building, config.climateData, config.ventilationConfig, undefined, undefined,
-      config.comparisonProfile === 'hypotheses:windows-all-year');
+      config.comparisonProfile);
     if (config.ledger) this.ledger = new BbioLedger(config.ledger);
     if (config.diagnostics?.saveDaylight === true) this.hourlyDaylightC2 = [];
 

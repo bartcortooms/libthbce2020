@@ -76,7 +76,7 @@ export interface ThermalBridgeRadiationGains {
 }
 
 /** Our own hypothesis, for a Th-D comparison only. The published method uses Eq. 298. */
-type DhSimplifiedBridgeHypothesis = 'OWN_HYPOTHESIS:BRIDGE_SUN';
+type SimplifiedBridgeHypothesis = 'OWN_HYPOTHESIS:BRIDGE_SUN';
 
 /** @source ✅ Annexe III §5.19.2 Table 50: exterior total exchange h_e. */
 const BRIDGE_EXTERNAL_EXCHANGE = wattsPerSquareMeterKelvin(25);
@@ -282,7 +282,7 @@ function calculateBridgeRadiationForCondition(
   simulationTime: Hours,
   condition: 'c' | 'e',
   onHeadClearanceAssumption: ((bridgeId: string) => void) | undefined,
-  simplifiedBridgeHypothesis?: DhSimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
 ): ThermalBridgeRadiationGains {
   const { radiation, sfC, surfaces, bSolar, bSky } = describeThermalBridgeRadiation(bridge);
   let surfaceFactor = sfC;
@@ -364,9 +364,11 @@ export function calculateThermalBridgeRadiationByGroup(
   weather: WeatherHour,
   solarAngles: WeatherSolarAngles,
   simulationTime: Hours,
-  onHeadClearanceAssumption?: (bridgeId: string) => void
+  onHeadClearanceAssumption?: (bridgeId: string) => void,
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
 ): Map<string, ThermalBridgeRadiationGains> {
-  return calculateBridgeRadiationByGroupForCondition(bridges, groupIds, weather, solarAngles, simulationTime, 'c', onHeadClearanceAssumption);
+  return calculateBridgeRadiationByGroupForCondition(bridges, groupIds, weather, solarAngles, simulationTime, 'c',
+    onHeadClearanceAssumption, simplifiedBridgeHypothesis);
 }
 
 /**
@@ -382,7 +384,7 @@ export function calculateDhThermalBridgeRadiationByGroup(
   simulationTime: Hours,
   adaptiveComfortPeriod: boolean,
   onHeadClearanceAssumption?: (bridgeId: string) => void,
-  simplifiedBridgeHypothesis?: DhSimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
 ): Map<string, ThermalBridgeRadiationGains> {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('Bridge radiation requires an explicit DH adaptive-comfort flag.');
   if (simplifiedBridgeHypothesis !== undefined && simplifiedBridgeHypothesis !== 'OWN_HYPOTHESIS:BRIDGE_SUN') {
@@ -400,7 +402,7 @@ function calculateBridgeRadiationByGroupForCondition(
   simulationTime: Hours,
   condition: 'c' | 'e',
   onHeadClearanceAssumption: ((bridgeId: string) => void) | undefined,
-  simplifiedBridgeHypothesis?: DhSimplifiedBridgeHypothesis
+  simplifiedBridgeHypothesis?: SimplifiedBridgeHypothesis
 ): Map<string, ThermalBridgeRadiationGains> {
   const result = new Map<string, ThermalBridgeRadiationGains>();
   for (const groupId of groupIds) result.set(groupId, { solar: watts(0), coldSky: watts(0) });
