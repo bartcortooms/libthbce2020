@@ -56,6 +56,11 @@ const chooseWeather = () =>
     L('Choisir vos années météo…', 'Choose your weather years…')
   )
 const again = () => h('button.primary', { type: 'button', onclick: retry }, L('Réessayer', 'Try again'))
+/** Where a house without a year of its own could not be calculated: to the one that was on screen before it. */
+const toEarlier = () => {
+  const earlier = state.busy ? undefined : houseBefore()
+  return earlier ? h('button.second', { type: 'button', onclick: backToShown }, backTo(earlier)) : null
+}
 const waitingWords = () =>
   state.notice ||
   L(
@@ -164,6 +169,27 @@ export function renderStage() {
   const amounts = phone() && !state.describing ? detailsUnder() : null
   if (amounts) el('image').append(...made(amounts))
 }
+/** In the place of the picture until a house has a year of its own. */
+function firstYear(root: HTMLElement) {
+  fill(
+    root,
+    studyLead(),
+    h(
+      'div.absent.first',
+      h(
+        'h2',
+        state.error
+          ? L('La première année n’a pas pu être calculée', 'The first year could not be calculated')
+          : state.notice
+            ? L('Il manque un fichier météo', 'A weather file is missing')
+            : L('L’année se calcule', 'The year is being calculated')
+      ),
+      h('p', state.error || waitingWords()),
+      state.notice ? chooseWeather() : state.error ? again() : h('progress.unseen', { max: 1, value: state.progress }),
+      toEarlier()
+    )
+  )
+}
 function drawStage() {
   const root = el('image'),
     run = shown(),
@@ -199,23 +225,7 @@ function drawStage() {
     return renderYear()
   }
   if (!run) {
-    fill(
-      root,
-      studyLead(),
-      h(
-        'div.absent.first',
-        h(
-          'h2',
-          state.error
-            ? L('La première année n’a pas pu être calculée', 'The first year could not be calculated')
-            : state.notice
-              ? L('Il manque un fichier météo', 'A weather file is missing')
-              : L('L’année se calcule', 'The year is being calculated')
-        ),
-        h('p', state.error || waitingWords()),
-        state.notice ? chooseWeather() : state.error ? again() : h('progress.unseen', { max: 1, value: state.progress })
-      )
-    )
+    firstYear(root)
     return renderYear()
   }
   if (!available(run, state.fig)) {
@@ -311,14 +321,46 @@ function renderSlow() {
   document.body.dataset.work = 'on'
   renderBusy()
 }
+/** Why the house has no year, and the ways on. `first`: it never had one, so nothing of another house is on screen. */
+function showFailure(root: HTMLElement, first: boolean) {
+  const earlier = houseBefore()
+  show(
+    root,
+    h(
+      'b',
+      { class: state.error ? 'bad' : '' },
+      state.error
+        ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
+        : L('Il manque un fichier météo', 'A weather file is missing')
+    ),
+    h(
+      'span',
+      state.error || state.notice,
+      first ? '' : L(' L’image est celle de la maison d’avant.', ' The picture is that of the previous house.')
+    ),
+    state.notice
+      ? h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Choisir…', 'Choose…'))
+      : null,
+    first && state.error ? h('button.link', { type: 'button', onclick: retry }, L('Réessayer', 'Try again')) : null,
+    earlier || !first
+      ? h(
+          'button.link',
+          { type: 'button', onclick: backToShown },
+          earlier ? backTo(earlier) : L('Revenir à la maison d’avant', 'Go back to the previous house')
+        )
+      : null
+  )
+}
 /** The strip over the picture while it does not match the settings beside it. */
 export function renderBusy() {
   showWork()
   const root = el('busy'),
-    late = stale(),
+    // The description has no other place to say that the first year of its house failed.
+    first = !state.run && state.describing && Boolean(state.error || state.notice),
+    late = stale() || first,
     known = Boolean(ahead())
   document.body.dataset.ahead = String(known)
-  document.body.dataset.stale = String(late)
+  document.body.dataset.stale = String(late || state.busy)
   document.body.dataset.pale = String(late && (!state.busy || document.body.dataset.work === 'on'))
   root.hidden = !late
   root.classList.toggle('still', !state.busy)
@@ -341,29 +383,5 @@ export function renderBusy() {
     // Said once, and again when the figures come before the picture. The page shows it by what is pale.
     return show(root, h('b', words), h('span', picture))
   }
-  const earlier = houseBefore()
-  show(
-    root,
-    h(
-      'b',
-      { class: state.error ? 'bad' : '' },
-      state.error
-        ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
-        : L('Il manque un fichier météo', 'A weather file is missing')
-    ),
-    h(
-      'span',
-      state.error || state.notice,
-      ' ',
-      L('L’image est celle de la maison d’avant.', 'The picture is that of the previous house.')
-    ),
-    state.notice
-      ? h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Choisir…', 'Choose…'))
-      : null,
-    h(
-      'button.link',
-      { type: 'button', onclick: backToShown },
-      earlier ? backTo(earlier) : L('Revenir à la maison d’avant', 'Go back to the previous house')
-    )
-  )
+  showFailure(root, first)
 }
