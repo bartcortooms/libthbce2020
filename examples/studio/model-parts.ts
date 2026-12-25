@@ -59,6 +59,8 @@ export interface Model {
   beside: Piece[]
   stubs: Course['points'][]
   veils: Veil[]
+  /** The colours of its walls and roofs, where somebody chose them. */
+  tones?: NonNullable<Massing['tones']>
 }
 /**
  * What takes the sun of one side, as the calculation counts it: a wall without end, parallel to that side. It stands where
@@ -561,6 +563,7 @@ export function modelOf(massing: Massing): Model {
     courses: bench.courses,
     centre,
     veils,
+    ...(massing.tones ? { tones: massing.tones } : {}),
     beside: besideOf(massing),
     stubs: stubsOf(massing),
     radius: Math.max(...all.map(([x, y]) => Math.hypot(x - centre[0], y - centre[1]))),

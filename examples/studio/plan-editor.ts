@@ -127,8 +127,15 @@ function drawAll(pulling = false) {
     { described, plan } = seen(),
     // The plan is there before anything on it is changed: what it has in grey is grey in the small house too.
     house = { ...described, plan },
-    shutters = Boolean(state.inputs.shutters),
-    sketch = JSON.stringify([write(described.own), shutters, language(), phone()]),
+    { inputs } = state,
+    sketch = JSON.stringify([
+      write(described.own),
+      inputs.shutters,
+      inputs.wallColour,
+      inputs.roofColour,
+      language(),
+      phone()
+    ]),
     now = JSON.stringify([sketch, desk, W, H])
   // New figures draw the page again: the plan stays under the pointer when it did not change.
   if (pulling || now !== shownNow) {
@@ -144,7 +151,7 @@ function drawAll(pulling = false) {
   node.classList.toggle('walking', Boolean(desk.walk))
   show(
     view,
-    drawn(sketch, () => viewOf(house, shutters)),
+    drawn(sketch, () => viewOf(house, inputs)),
     // The line under the title says what grey is. On a phone the small house stands a screen or more below it.
     phone() ? greyWords(house) : null
   )
