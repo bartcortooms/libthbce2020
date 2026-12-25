@@ -1,5 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
-import { h, el, fill } from './dom.ts'
+import { el } from './dom.ts'
+import { h, show } from './live.ts'
 import { cross, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
@@ -29,7 +30,7 @@ import type { Child } from './dom.ts'
 const link = (text: string, act: () => void, title?: string) =>
   h('button.link', { type: 'button', onclick: act, title }, text)
 export function renderTop() {
-  fill(
+  show(
     el('top'),
     h(
       'p.brand',
@@ -369,14 +370,8 @@ function details(before: Run | undefined, run: Run | undefined) {
   )
 }
 
-/** The headline alone, when a new figure changes what it says. Nothing beside it is drawn again. */
-export function renderHeadline() {
-  const line = document.getElementById('headline'),
-    words = title(current())
-  if (line && line.textContent !== words) line.textContent = words
-}
 export function renderVerdict() {
-  fill(
+  show(
     el('verdict'),
     state.warning
       ? h(
@@ -440,6 +435,9 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
 }
+/** What a figure is judged. While the figures are old it gives its place to why they are pale. */
+const say = (cls: string, ...inside: Child[]) =>
+  h('span.standing', { class: cls }, inside, h('span.again', L('Calcul en cours…', 'Calculating…')))
 function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const [item] = ends,
     [near, high = near] = ranked(key, ends),
@@ -447,30 +445,30 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
     { unit } = names()[key],
     shell = subject().example === 'shell'
   if (limit === undefined)
-    return h(
-      'span.standing',
+    return say(
+      '',
       shell
         ? L('Plafond : donnez une date de permis', 'Ceiling: give a permit date')
         : L('Sans plafond ici', 'No ceiling here')
     )
   if (stand === 'near')
-    return h(
-      'span.standing',
+    return say(
+      '',
       h('b.either', L('Trop proche ', 'Too close ')),
       L('', 'to '),
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
     )
   if (stand === 'open' || over !== high.over)
-    return h(
-      'span.standing',
+    return say(
+      '',
       h('b.either', L('Sous ou au-dessus ', 'Under or above ')),
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
     )
   if (warm(key, near) && warm(key, high))
-    return h(
-      'span.standing',
+    return say(
+      '',
       L('Entre ', 'Between ') + n(allowanceFrom, 0) + L(' et ', ' and '),
       h('span.spare', L('le plafond de ', 'the ceiling of ')),
       n(limit, 0)
@@ -478,9 +476,8 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key,
     apart = second && !asOne(item)
-  return h(
-    'span.standing',
-    { class: over ? 'over' : '' },
+  return say(
+    over ? 'over' : '',
     h('b', over ? L('Dépasse ', 'Exceeds ') : L('Sous ', 'Under ')),
     second
       ? [
@@ -540,7 +537,7 @@ export function renderTabs() {
       inside
     )
   el('tabs').classList.toggle('ofFile', Boolean(file))
-  fill(
+  show(
     el('tabs'),
     mains.map(key => {
       // Judged by the ceiling of Cep,nr, the figure takes its name, unless wood sets the two values apart.
@@ -555,9 +552,6 @@ export function renderTabs() {
       const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
-      const words = standing(key, whole, stand)
-      // While the figures are old: what they were judged gives its place to why they are pale.
-      words.append(h('span.again', L('Calcul en cours…', 'Calculating…')))
       return tab(
         key,
         label,
@@ -579,7 +573,7 @@ export function renderTabs() {
           h('b#value-' + key, ends.length > 1 ? between(ends, named) : fixed(value, digits[key]))
         ),
         gauge(key, whole, before, stand),
-        words
+        standing(key, whole, stand)
       )
     })
   )

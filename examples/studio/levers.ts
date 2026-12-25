@@ -1,6 +1,6 @@
 // The one list of settings. Each row gives its value and how far it can take the figure on screen; the settings that
 // can still help come first. The order belongs to a house and a figure, and never changes under a finger.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference } from './store.ts'
 import { changesBetween } from './changes.ts'
@@ -248,11 +248,9 @@ export function leverList(root: HTMLElement) {
       ? h(
           'details.unmoved',
           {
+            // Kept for when the list comes back from one of its settings.
             open: unfolded,
-            // A drawing may take the place of this list before it tells that it was opened.
-            onclick: event => {
-              if ((event.target as Element).closest('summary')) unfolded = !unfolded
-            }
+            ontoggle: (event: Event) => (unfolded = (event.target as HTMLDetailsElement).open)
           },
           h(
             'summary',

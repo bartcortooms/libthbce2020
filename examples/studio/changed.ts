@@ -1,6 +1,6 @@
 // What the visitor changed, the house before and after it, and the way to start again from here. It stands with the
 // settings, or over the picture where nothing stands beside it, so that the line of the headline holds the verdict.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { beforeAfter } from './before-after.ts'
 import { change, changes, fromHere, giveBack, state, undoAll } from './store.ts'

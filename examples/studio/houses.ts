@@ -1,6 +1,7 @@
 // The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
-import { h, el } from './dom.ts'
+import { el } from './dom.ts'
+import { h, show as put } from './live.ts'
 import { cross, menu } from './controls.ts'
 import type { Item } from './controls.ts'
 import type { Child } from './dom.ts'
@@ -217,7 +218,7 @@ export function renderToast() {
   const root = el('toast'),
     notes = [toldNote(), unkeptNote()].filter(note => note !== null)
   root.hidden = !notes.length
-  root.replaceChildren(...notes)
+  put(root, notes)
 }
 const note = (words: Child, close: () => void, act?: [words: string, act: () => void]) =>
   h(

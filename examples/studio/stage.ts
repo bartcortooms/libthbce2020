@@ -1,6 +1,7 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
+import { isValid, made } from './live.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
@@ -222,9 +223,11 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
       lead.className = 'flowLead'
       parts.splice(2, 0, lead)
     }
-    if (study) first.querySelector('h2')?.after(whosePicture())
+    if (study) first.querySelector('h2')?.after(...made(whosePicture()))
   }
-  first.querySelector('div')?.append(...[movedNote(), beforeNote()].filter(note => note !== null))
+  first
+    .querySelector('div')
+    ?.append(...[movedNote(), beforeNote()].flatMap(note => (note === null ? [] : isValid(note) ? made(note) : [note])))
   // What a difference also includes is said under the picture it is read in.
   const under = [
     ...(other ? caveats(other, run) : []),

@@ -2,7 +2,7 @@
 //
 // How something opens can be seen before it does: an arrow down opens over the page, an arrow to the right goes to a
 // panel of its own, and + unfolds in place. What stands in a box can be changed there.
-import { el, h, s } from './dom.ts'
+import { h } from './live.ts'
 import type { Child } from './dom.ts'
 import { L } from './i18n.ts'
 
@@ -10,18 +10,9 @@ import { L } from './i18n.ts'
 export const cross = (act: () => void, key?: string, label = L('Fermer', 'Close')) =>
   h('button.close', { type: 'button', 'data-key': key, 'aria-label': label, title: label, onclick: act }, '✕')
 
-/** Opens over the page, under its own words. It stays open while the page is drawn again, and closes as studio.ts says. */
+/** Opens over the page, under its own words. It closes as studio.ts says. */
 export const popover = (key: string, cls: string, words: Child, ...inside: Child[]) =>
-  h(
-    'details.pop',
-    {
-      class: cls,
-      open: el('verdict').querySelector<HTMLDetailsElement>(`.pop[data-pop="${key}"]`)?.open,
-      'data-pop': key
-    },
-    h('summary', { 'data-key': key }, words),
-    ...inside
-  )
+  h('details.pop', { key, class: cls }, h('summary', { 'data-key': key }, words), ...inside)
 
 const lines = {
   chosen: 'M3 8.5l3.2 3.2L13 4.8',
@@ -40,7 +31,7 @@ export interface Item {
   act: () => void
 }
 const drawing = (name: keyof typeof lines | undefined) =>
-  s('svg.icon', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, name ? s('path', { d: lines[name] }) : null)
+  h('svg.icon', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, name ? h('path', { d: lines[name] }) : null)
 const itemOf = ({ key, name, words, icon, chosen, act }: Item) =>
   h(
     'button.item',

@@ -1,7 +1,7 @@
 // A study on screen: what its file says of the three figures, our calculation of the same envelope beside it, what the
 // house is made of, and what this page cannot say of it. The two sources are named wherever a figure of theirs stands.
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, fixed, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { prepare } from './compile.ts'

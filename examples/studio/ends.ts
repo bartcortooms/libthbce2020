@@ -1,7 +1,7 @@
 // Automatic shutters close by a light and a temperature that somebody sets, and the method has no usual value for them.
 // So the visitor's own house with such shutters is calculated twice, at both ends of what products offer, and every
 // place that gives its figures gives both. The pictures and the accounts show one of the two years, and say which.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { fixed, L } from './i18n.ts'
 import { digits } from './figures.ts'
 import { figuresFor } from './results.ts'

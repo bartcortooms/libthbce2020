@@ -1,6 +1,6 @@
 // What moved a figure, as steps from the house before to the house after: each part of the figure that changed is a bar
 // that starts where the one before it ended.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, fixed, n } from './i18n.ts'
 import { ceilingOn, digits, figuresOf, visible } from './figures.ts'
 import { partsOf } from './sum.ts'

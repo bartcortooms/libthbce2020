@@ -1,4 +1,7 @@
-// Small DOM helpers shared by every view. No framework: the page stays a single offline file.
+// Small DOM helpers shared by every view. They also take the descriptions of live.ts, which the left column is made of.
+import { isValid, made } from './live.ts'
+import type { VNode } from 'preact'
+
 const svgNamespace = 'http://www.w3.org/2000/svg'
 
 declare global {
@@ -9,7 +12,7 @@ declare global {
 }
 
 /** What can stand inside an element. Nothing, `false` and `null` leave no trace, so a condition can stand in the list. */
-export type Child = Node | string | number | boolean | null | undefined | readonly Child[]
+export type Child = Node | VNode | string | number | boolean | null | undefined | readonly Child[]
 type Leaf = Exclude<Child, readonly Child[]>
 /** An event on a field, which is read through `event.target`. */
 type FieldEvent<Kind extends Event = Event> = Kind & { target: HTMLInputElement }
@@ -63,7 +66,8 @@ function assign<Kind extends HTMLElement | SVGElement>(
   }
   for (const child of (children as unknown[]).flat(Infinity) as Leaf[]) {
     if (child === undefined || child === null || child === false) continue
-    element.append(child instanceof Node ? child : String(child))
+    if (isValid(child)) element.append(...made(child))
+    else element.append(child instanceof Node ? child : String(child))
   }
   return element
 }
@@ -151,9 +155,9 @@ export function fill(node: Element, ...kids: Child[]) {
   const active = document.activeElement as HTMLElement,
     held = active !== node && node.contains(active) ? focusKey(active) : undefined
   node.replaceChildren(
-    ...((kids as unknown[]).flat(Infinity) as (Node | string)[]).filter(
-      kid => kid !== null && kid !== undefined && (kid as Leaf) !== false
-    )
+    ...((kids as unknown[]).flat(Infinity) as (Node | string)[])
+      .filter(kid => kid !== null && kid !== undefined && (kid as Leaf) !== false)
+      .flatMap(kid => (isValid(kid) ? made(kid) : [kid]))
   )
   if (held !== undefined)
     [...node.querySelectorAll<HTMLElement>('button, input, select, summary, a, textarea, [tabindex]')]

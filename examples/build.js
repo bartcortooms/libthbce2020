@@ -106,8 +106,10 @@ const packed = Object.fromEntries(
   )
 )
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
-// What others wrote and the page carries comes with its licence: the typefaces, and the library that draws the model.
+// What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
+// keep the left column up to date.
 licences.push('three.js\n' + (await readFile('node_modules/three/LICENSE', 'utf8')))
+licences.push('Preact\n' + (await readFile('node_modules/preact/LICENSE', 'utf8')))
 const notices = '<script type="text/plain" id="licenses">' + licences.join('\n') + '</script>'
 
 /** Years side by side: one less than the processors, and no more than four, so that the computer stays usable. */

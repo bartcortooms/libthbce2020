@@ -70,7 +70,15 @@ export const possible = (key: Offered, inputs: Inputs) => choices(key, inputs).f
 /** The settings of a house, without their groups. */
 export const settingsOf = (inputs: Inputs) => groups(inputs).flatMap(([, keys]) => keys)
 
-type Exact = [field: NumberSetting, min: number, max: number, step: number, unit: string, digits: number, label: string]
+export type Exact = [
+  field: NumberSetting,
+  min: number,
+  max: number,
+  step: number,
+  unit: string,
+  digits: number,
+  label: string
+]
 /** The exact values a setting accepts. */
 export function exacts(key: Offered, inputs: Inputs): Exact[] {
   switch (key) {

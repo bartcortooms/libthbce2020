@@ -395,6 +395,8 @@ The method counts zero-based UTC rows of the weather year, starting at midnight 
 
 ## Drawing the model
 
+The left column (the houses, the headline, the figures and the settings) is kept up to date with [Preact](https://preactjs.com) (MIT licence), also built into the page. Its parts are written with the `h` of `live.ts`: on every change they are described again, and only what differs is touched. So a field keeps what is being typed and a slider stays in the hand while results come in. The pictures and the sheets are drawn anew with the `h` of `dom.ts`, which is written the same way.
+
 The model is drawn with [three.js](https://threejs.org) (MIT licence), which is built into the page. It places the camera, casts the shadows and finds the part under the pointer. In `examples/studio`, `model-parts.ts` makes the pieces of a house, `model-view.ts` lights and draws them, `standing.ts` puts a model on the page and `heliodon.ts` lets the sun go round it. `daylight.ts` says where the sun is. A lit face has exactly the colour of the legend, and a shaded one is that colour times one constant.
 
 ## Fonts

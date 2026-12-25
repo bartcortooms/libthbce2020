@@ -1,6 +1,7 @@
 // Entry point of the Atelier: the house and its three figures on one side, the picture they come from on the other, with
 // the year under it.
 import { el, h } from './studio/dom.ts'
+import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
@@ -8,7 +9,7 @@ import { embed } from './studio/results.ts'
 import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
-import { renderHeadline, renderTop, renderVerdict, renderTabs } from './studio/head.ts'
+import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
@@ -23,7 +24,8 @@ function safely(id: string, act: () => void) {
     act()
   } catch (error) {
     console.error(error)
-    el(id).replaceChildren(
+    instead(
+      el(id),
       h(
         'p.bad',
         L('Cette partie n’a pas pu s’afficher : ', 'This part could not be drawn: ') + (error as Error).message
@@ -71,22 +73,25 @@ on('day', () => {
   safely('aside', renderNumbers)
   safely('sheet', renderSheet)
 })
-// New figures come several times a second. They are drawn together, and never while something is held down: a button
-// that is drawn again between the press and the release would not answer, and a slider would leave the hand.
+// New figures come several times a second. They are drawn together. The left column keeps what is under a finger. The
+// questions beside a plan are made anew, so they wait until nothing is held down: a button that is drawn again between
+// the press and the release would not answer.
 let pressed = false,
   late = false,
   drawing: ReturnType<typeof setTimeout> | undefined
+function questions() {
+  late = state.describing && pressed
+  // The range of what is still to be decided stands with them.
+  if (state.describing && !late) safely('image', renderStage)
+}
 function figuresSoon() {
   drawing ??= setTimeout(() => {
     drawing = undefined
-    late = pressed
-    if (late) return
     // The other end of automatic shutters can change what the headline says, and it says that it is on its way.
-    safely('verdict', renderHeadline)
+    safely('verdict', renderVerdict)
     safely('tabs', renderTabs)
     safely('aside', renderSide)
-    // The range of what is still to be decided stands with the questions.
-    if (state.describing) safely('image', renderStage)
+    questions()
   }, 200)
 }
 on('figures', figuresSoon)
@@ -96,7 +101,7 @@ for (const end of ['pointerup', 'pointercancel'])
     end,
     () => {
       pressed = false
-      if (late) figuresSoon()
+      if (late) questions()
     },
     true
   )

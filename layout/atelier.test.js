@@ -1418,6 +1418,30 @@ describe('A useful area of one’s own', () => {
         await close()
       }
     )
+  it('keeps what is being typed, and what was wrong with it, while results come in', { timeout: 90000 }, async () => {
+    const { page, close } = await visit([1440, 900])
+    // A place that did not come with the page: its results come one by one while the visitor types.
+    await page.locator('[data-key="set-zone"]').click()
+    await page.locator('#aside .option[aria-checked="false"]').last().click()
+    await page.locator('[data-key="keep"]:visible').first().click({ timeout: 40000 })
+    await page.locator('[data-key="set-size"]').click()
+    const field = page.locator('#exact-size'),
+      seen = () => page.locator('#aside .option').evaluateAll(all => all.map(item => item.textContent).join())
+    await field.click()
+    await field.press('Control+A')
+    const before = await seen()
+    for (const [i, digit] of ['1', '2', '3'].entries()) {
+      await page.keyboard.press(digit)
+      await page.waitForTimeout(1200)
+      expect(await field.inputValue()).toBe('123'.slice(0, i + 1))
+    }
+    await field.fill('12')
+    await field.press('Enter')
+    await expect.poll(seen, { timeout: 40000 }).not.toBe(before)
+    await page.waitForTimeout(600)
+    expect(await page.locator('.exact .bad').innerText()).toMatch(/40 à 200/)
+    await close()
+  })
 })
 
 describe('A reload', () => {
