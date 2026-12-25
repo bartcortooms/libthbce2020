@@ -77,7 +77,7 @@ export function authorCompactGasRadiator(input: CompactGasRadiatorInput, weather
   if (!((i.kind === GAS_RADIATOR_TOPOLOGY && i.domesticHotWater?.kind === 'INSTANTANEOUS') ||
       (i.kind === GAS_RADIATOR_STORAGE_TOPOLOGY && i.domesticHotWater?.kind === 'STORAGE') ||
       (i.kind === GAS_RADIATOR_CET_TOPOLOGY && i.domesticHotWater?.kind === 'HEAT_PUMP_STORAGE')) ||
-      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) ||
+      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'ASSESSED_HYGRO', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) ||
       input.ceilingFanEnsemble !== undefined || !named(i.source) ||
       !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(i.basis)) {
     return invalid('installation', 'Gas compact authoring requires a sourced count-one radiator boiler, actual separate instantaneous electric ECS, electric storage or exterior-air CET, existing fixed single-flow, assessed hygro or fixed double-flow and absent cooling and at most one declared MANUAL DAY ceiling fan.');

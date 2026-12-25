@@ -65,6 +65,7 @@ Annexe III §6.2 takes the regulatory hygiene airflow of a dwelling as an input 
 | Text | Use here | Read it |
 | --- | --- | --- |
 | Arrêté du 24 mars 1982 relatif à l'aération des logements, as amended on 28 October 1983 | Articles 3 and 4 give the extract airflows by number of main rooms. The [conventional flow](choices-envelope.md) of residential Bbio is built from them | [Légifrance ‡](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000862344) |
+| Avis Technique 14.5/17-2266_V12, « BAHIA solution individuelle » | An evaluation of one humidity-controlled system. Tables 21, 31a and 31b give the [layouts of the list](ventilation.md#layouts-in-the-list) | SHA-256 `e1f60795f1c9128fc0f89baa4873f792fd5c683c980ba52d2b85544e532ba967`, 61 pages. Not distributed here |
 | Arrêté du 26 juillet 1982 relatif à l'aération des foyers | Not used. The library has no hostel use | [Légifrance ‡](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000467844) |
 
 ## Official FAQ

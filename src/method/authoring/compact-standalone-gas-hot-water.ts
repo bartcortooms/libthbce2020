@@ -59,7 +59,7 @@ export function authorCompactStandaloneGasHotWater(input: CompactStandaloneGasHo
   const i = input.installation;
   if (!i || i.kind !== STANDALONE_GAS_ECS_TOPOLOGY || i.domesticHotWater?.kind !== 'INSTANTANEOUS' ||
       Object.hasOwn(i.domesticHotWater, 'generator') || Object.hasOwn(i, 'pairedHeating') ||
-      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) || input.ceilingFanEnsemble !== undefined ||
+      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'ASSESSED_HYGRO', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) || input.ceilingFanEnsemble !== undefined ||
       !named(i.source) || !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(i.basis)) {
     return invalid('installation', 'Declare separate Joule heating, pilot-free type104 gas ECS, existing fixed single-flow, assessed hygro or fixed double-flow, an optional independent split and at most one declared MANUAL DAY ceiling fan.');
   }
