@@ -11,6 +11,7 @@ import { asOne, digits, mains, names, tightest } from './figures.ts'
 import { placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
 import { askedInForm, decisions, describedBy } from './own.ts'
+import type { Child } from './dom.ts'
 import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
@@ -18,6 +19,19 @@ import type { Figure, Inputs, Setting } from './types.ts'
 
 /** The settings that are set in the panel of another one. */
 const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 'shutters' }
+/** The value the calculation uses, short enough to stand beside its word. Its unit is with the choices. */
+function valueBeside(key: Offered, inputs: Inputs) {
+  if (key === 'inertia') return L(`classe ${inputs.inertia} sur 5`, `class ${inputs.inertia} of 5`)
+  if (!['wall', 'roof', 'glass', 'q4'].includes(key)) return ''
+  const [, name, value] = /^(Uw?|Q4)\S* = ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
+  return value ? name + ' = ' + value : ''
+}
+const nowIn = (key: Offered, inputs: Inputs) => {
+  const value = valueBeside(key, inputs)
+  return [assumedMark(key, inputs), wordsFor(key, inputs)[0], value ? h('small', ' · ' + value) : null]
+}
+/** How many settings are in sight at first: those that can change the figure most. */
+const inSight = 5
 const open = (key: Offered) => () => go({ panel: key })
 /** On the visitor's own house a value that nobody confirmed says so. */
 const assumedMark = (key: Offered, inputs: Inputs) =>
@@ -106,6 +120,27 @@ export function keepOrder(home: Home) {
     if (effects.size && !lacking(home, fig)) shown.set(fig, orderOf([...effects.values()]))
   }
 }
+/** The settings after the first ones, each group under its own words. */
+function putAway(
+  { better, best, still }: Order,
+  short: string,
+  row: (key: Offered, group: keyof Order) => Child,
+  quiet: (key: Offered) => Child
+) {
+  const count = better.length + best.length + still.length
+  const group = (name: string, keys: Offered[], one: (key: Offered) => Child) =>
+    keys.length ? [name ? h('h3', name) : null, h('div.leverRows', keys.map(one))] : null
+  return fold(
+    'unmoved',
+    L(`Les ${count} autres réglages`, `The ${count} other settings`),
+    () => [
+      group('', better, key => row(key, 'better')),
+      group(L('Déjà au mieux, ou presque', 'Already at their best, or nearly'), best, key => row(key, 'best')),
+      group(L('Presque sans effet sur le ', 'Hardly any effect on ') + short, still, quiet)
+    ],
+    { open: state.describing }
+  )
+}
 export function leverList(root: HTMLElement) {
   const { fig } = state,
     home: Home = state,
@@ -170,7 +205,7 @@ export function leverList(root: HTMLElement) {
         onclick: open(key)
       },
       h('b', name[key]),
-      h('span.leverNow', assumedMark(key, inputs), wordsFor(key, inputs)[0]),
+      h('span.leverNow', nowIn(key, inputs)),
       track(known ?? drawn.get(fig + key)),
       h('small', far)
     )
@@ -187,12 +222,14 @@ export function leverList(root: HTMLElement) {
       h('b', name[key]),
       h(
         'span.leverNow',
-        assumedMark(key, inputs),
-        wordsFor(key, inputs)[0],
+        nowIn(key, inputs),
         possible(key, inputs).length < 2 ? h('small', L(' · imposé', ' · no other')) : null
       )
     )
   if (!all.length) return null
+  // While a house is described every setting is a question to answer, so none is put away.
+  const top = state.describing ? order.better : order.better.slice(0, inSight),
+    more = order.better.slice(top.length)
   return [
     h(
       'div.leverHead',
@@ -233,27 +270,9 @@ export function leverList(root: HTMLElement) {
     endLine(inputs),
     h(
       'div.leverRows',
-      order.better.map(key => row(key, 'better'))
+      top.map(key => row(key, 'better'))
     ),
-    order.best.length
-      ? [
-          h('h3', L('Déjà au mieux, ou presque', 'Already at their best, or nearly')),
-          h(
-            'div.leverRows',
-            order.best.map(key => row(key, 'best'))
-          )
-        ]
-      : null,
-    order.still.length
-      ? fold(
-          'unmoved',
-          L(
-            `Presque sans effet sur le ${short} (${order.still.length})`,
-            `Hardly any effect on ${short} (${order.still.length})`
-          ),
-          () => order.still.map(quiet)
-        )
-      : null
+    more.length + order.best.length + order.still.length ? putAway({ ...order, better: more }, short, row, quiet) : null
   ]
 }
 

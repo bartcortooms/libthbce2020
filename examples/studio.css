@@ -768,6 +768,12 @@ select, .rsee input { padding: 6px 8px; }
 .reachTrack i { position: absolute; top: 0; bottom: 0; } .reachTrack .span { background: var(--track-fill); border-radius: var(--r-2); } .reachTrack .limit { width: 2px; margin-left: -1px; top: -4px; bottom: -4px; background: var(--ink); } .reachTrack .own { width: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); }
 .house .honest { font-size: var(--t-small); color: var(--faint); border-top: 1px solid var(--hair); margin-top: 0; padding-top: 10px; } .own > .follows { background: var(--tint); padding: 7px 9px; border-radius: var(--r-2); color: var(--ink); }
 /* The list of settings: the value now, and a bar from this house to its best and its worst. */
+/* On a computer the settings are a size larger than the notes around a picture. */
+@media (min-width: 960px) { #aside { --t-small: 14px; --t-mark: 13px; } }
+@media (max-width: 959px) { .firstChange .primary, .firstChange .link { min-height: 44px; } .firstChange { padding-block: 8px 2px !important; } }
+.firstChange { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 10px; padding: 11px 14px !important; background: var(--paper); border-radius: var(--r-3); box-shadow: 0 0 0 1px var(--hair); }
+.firstChange > div { flex: 1; min-width: 0; } #aside .firstChange h3 { margin: 0; font: 500 17px/1.25 var(--text); color: var(--ink); letter-spacing: -.01em; } .firstChange p { margin: 1px 0 2px; font-size: var(--t-small); line-height: 1.35; color: var(--soft); } .firstChange .link { font-size: var(--t-small); } .firstChange .primary { flex: none; }
+#aside .house:has(> .firstChange) { padding-top: 0; }
 .context { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; } 
 .leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 10px; padding-right: 18px; font-size: var(--t-small); color: var(--soft); align-items: end; }
 .leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: var(--t-mark); white-space: nowrap; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }

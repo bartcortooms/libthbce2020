@@ -14,6 +14,7 @@ import { answerLine, attend, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
 import { changeList } from './changed.ts'
 import { ownSummary } from './own-form.ts'
+import { exampleChange } from './example-change.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
@@ -64,6 +65,7 @@ function house(root: HTMLElement) {
       : inputs.example === 'mine'
         ? ownSummary()
         : null,
+    exampleChange(),
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
     contextRow(inputs, inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []),
     custom

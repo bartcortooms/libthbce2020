@@ -1551,7 +1551,7 @@ describe('A reload', () => {
     await choose(page, 'wall', 0)
     await goOn(page)
     const mine = await value(page)
-    await page.locator('[data-key="set-bay"]').click()
+    await openRow(page, 'bay')
     await page.getByRole('radio').last().click()
     await page.locator('.trial.done').waitFor({ timeout: 60000 })
     await calculated(page)
@@ -2564,7 +2564,7 @@ describe('A change on trial', () => {
         await pickSetting(page, phone, 'inertia', 4)
         const own = await values(page)
         if (phone) await openSettings(page)
-        await page.locator('[data-key="set-bay"]').click()
+        await openRow(page, 'bay')
         const frame = await top(page, '#image .frame'),
           still = async where => {
             expect(await top(page, '#image .frame'), where).toBe(frame)
