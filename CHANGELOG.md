@@ -10,6 +10,8 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Heated rooms over an unheated garage** are calculated by `compileShape`. The floor and the walls towards the garage share its coefficient b. Such a house was refused before. (AMB-101)
 - **Soil against the walls of the ground floor** is calculated by `compileShape`, with the formulas of Annexe IV for a wall in the ground and for the floor of a heated basement. There was no way to describe it in a shape before. (AMB-102)
 - **A sunspace in a full declaration** can pass 100 °C. The calculation stopped there with an error, but the method sets no limit. Results that existed do not change. (AMB-104, [#185](https://github.com/bartcortooms/libthbce2020/issues/185))
+- **Automatic shutters and roller blinds with set times** (`gpmClockType: 2`) follow their clock an hour earlier: a day from 8 to 20 now runs from 8:00 to 20:00, where it ran from 9:00 to 21:00. Bbio, DH, Cep, Cep,nr and final energy can move. On the example with shutters, given such a control, Bbio goes from 80.0 to 78.2. Other clocks and manual shutters keep their results. (AMB-158, [#73](https://github.com/bartcortooms/libthbce2020/issues/73))
+- **An automatic shutter in a room exactly at one of its temperature limits** keeps its state. The calculation stopped there with an error. (AMB-083)
 
 Rooms over a garage and soil against walls change no declaration that was accepted before. Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-cooling` (Cep 143.1 to 144.6), and by less than 0.4 points of Bbio `shutters`, `collective` and `parts`.
 

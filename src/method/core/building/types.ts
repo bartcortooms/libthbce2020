@@ -699,7 +699,7 @@ export interface Window extends EnvelopeComponent {
    */
   gpmClockType?: 0 | 1 | 2;
 
-  /** REQ-024: explicit Figure 29 M_horl_jour, required only for clock2. */
+  /** REQ-024: explicit Figure 29 M_horl_jour, required only for clock2. A day from 8 to 20 runs from 8:00 to 20:00 (AMB-158). */
   gpmDaySchedule?: GpmDaySchedule;
 
   /**

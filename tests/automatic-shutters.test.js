@@ -6,7 +6,7 @@ import {
   compile, compileDeclaration, compileShape, declaration, exampleHouse, exampleShading, simulate, siteOf, teachingClimate, tryCompile
 } from 'libthbce2020'
 import { ModuleIntegrator } from '../dist/method/simulation/module-integrator.js'
-import { computeAutoRprot } from '../dist/method/core/solar/gpm-control.js'
+import { computeAutoRprot, computeJourAuto } from '../dist/method/core/solar/gpm-control.js'
 
 /** Invented settings for these tests. The method gives none (Table 33). */
 const settings = { eclimAutoLux: 15000, tophLimHighC: 25, tophLimLowC: 23 }
@@ -89,6 +89,21 @@ describe('automatic shutters in summer comfort (Th-D)', () => {
   })
 })
 
+describe('a room exactly at a limit of the control', () => {
+  // Between seasons, bright, by day: 0.5 for a warm room and 0 for a cool one (Figure 44). Nobody at home.
+  const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25, ...settings }
+  const after = (...temperatures) => temperatures.reduce((last, prevHourOperativeC) =>
+    computeAutoRprot({ ...hour, prevHourOperativeC, previousThermalState: last?.thermalState }), undefined).rprot
+  it('keeps what it had, since both columns of Figure 44 have a strict sign', () => {
+    expect(after(22, 25)).toBe(0)
+    expect(after(26, 25)).toBe(0.5)
+    expect(after(26, 23)).toBe(0.5)
+    expect(after(22, 23)).toBe(0)
+    expect(after(26, 23, 22)).toBe(0)
+  })
+  it('counts as cool in the first hour of the year', () => expect(computeAutoRprot({ ...hour, startsYear: true, prevHourOperativeC: 25 }).rprot).toBe(0))
+})
+
 describe('one hour of an automatic control in Th-D, worked out by hand', () => {
   // A summer evening after a day that reached 28 °C in the room, with a presence detector. People operate 0.5 × 0.25 of the windows (Figure 34).
   const hour = { pmType: 'volet', detecPres: true, hasSecondPM: false, typeHorl: 1, etpLux: 15000, ioccZone: true, saisonGpm: 'summer', poccZ: 0.5, pderogZ: 0.25,
@@ -112,6 +127,28 @@ describe('one hour of an automatic control in Th-D, worked out by hand', () => {
   ])('%s', (_, input, ratio) => expect(computeAutoRprot(input).rprot).toBeCloseTo(ratio, 12))
 })
 
+describe('a clock with set times (Eq. 182, Figure 29)', () => {
+  /** The legal hours, named by their start, which the clock takes for day. */
+  const hoursOfDay = (startHour, endHour) => {
+    const times = { startHour, endHour }
+    return Array.from({ length: 24 }, (_, legalHour) => legalHour).filter(legalHour =>
+      computeJourAuto(2, 0, { daySchedule: { winter: times, mid: times, summer: times }, legalHour, saisonGpm: 'mid' }))
+  }
+  const from = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i)
+  it('has a day from 8:00 to 20:00 for 8 and 20', () => expect(hoursOfDay(8, 20)).toEqual(from(8, 19)))
+  it('has a day until midnight for an end at 24', () => expect(hoursOfDay(8, 24)).toEqual(from(8, 23)))
+  it('starts at 1:00 at the earliest', () => expect(hoursOfDay(1, 24)).toEqual(from(1, 23)))
+  it('is always night when the day would run over midnight or have no length', () => {
+    expect(hoursOfDay(7, 1)).toEqual([])
+    expect(hoursOfDay(8, 8)).toEqual([])
+  })
+  it.each([[0, 20], [8, 25]])('refuses a day from %s to %s: Table 33 has 1 to 24', (startHour, endHour) => {
+    const times = { startHour, endHour }
+    const found = tryCompile(house('electric', { gpmClockType: 2, gpmDaySchedule: { winter: times, mid: times, summer: times } }), weather)
+    expect(found.issues.map(issue => issue.path)).toContain('envelope.windowTypes.clear.gpmDaySchedule')
+  })
+})
+
 /** The house of examples/combined-house.json with an automatic shutter on every window. */
 function shapeWithShutters (control) {
   const found = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))
@@ -132,7 +169,7 @@ describe('automatic shutters of a house described by its shape', () => {
     const empty = report.hours.comfort.filter(row => !row.occupied && row.season === 'summer')
     const seen = { day: 0, night: 0 }
     for (const { legalHour, bays } of empty) {
-      const day = legalHour > 8 && legalHour <= 12 // Eq. 182 with the legal hour at the start of the hour (AMB-158).
+      const day = legalHour >= 8 && legalHour < 12 // The hours from 8:00 to 12:00 (Eq. 182, AMB-158).
       seen[day ? 'day' : 'night']++
       // Figure 44, nobody at home in summer: 75 or 100 % by day whatever the light, 50 % at night.
       for (const { shade } of bays) expect(day ? [0.75, 1] : [0.5], 'legal hour ' + legalHour).toContain(shade.rprot)

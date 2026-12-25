@@ -193,7 +193,7 @@ function clamp01(v: number): number {
  *   bay follows the automatic matrix.
  * - Jour per §5.9.3.2.7.1: type_horl=0 ⇒ Jour=true always; type_horl=1
  *   (crepuscular clock) ⇒ Jour ⇔ Etp** ≠ 0 (Eq. 182); type_horl=2
- *   (personalized) uses the authored M_horl_jour matrix and legal start hour.
+ *   (personalized) uses the authored M_horl_jour matrix; Hleg is the end of the hour (AMB-158).
  * - Wind (exterior stores enroulables only): the
  *   derogation share is raised at Vvent,c ≥ Vventlim_manu_se (10 m/s
  *   conventional, occupation branch); the automatic share is raised at
@@ -220,7 +220,7 @@ export interface AutoGpmInputs {
   typeHorl: 0 | 1 | 2;
   /** Required for clock2: explicit seasonal M_horl_jour. */
   daySchedule?: GpmDaySchedule;
-  /** Required for clock2: Hleg at timestep start, integer0–23 (REQ-037). */
+  /** Required for clock2: legal time at the start of the step, integer 0–23 (REQ-037). Eq. 182 reads its end (AMB-158). */
   legalHour?: number;
   /** Etp** in lux (Eq. 176) */
   etpLux: number;
@@ -313,25 +313,26 @@ export function computeJourAuto(typeHorl: 0 | 1 | 2, etpLux: number, personalize
   validateGpmDaySchedule(schedule);
   const legalHour = personalized?.legalHour;
   if (legalHour === undefined || !Number.isInteger(legalHour) || legalHour < 0 || legalHour > 23) {
-    throw new Error('GPM automatic clock: personalized schedule requires Hleg at timestep start, an integer in [0,23] (§3.1.3.3).');
+    throw new Error('GPM automatic clock: personalized schedule requires the legal time at the start of the step, an integer in [0,23] (§3.1.3.3).');
   }
   const season = personalized?.saisonGpm;
   if (season !== 'winter' && season !== 'mid' && season !== 'summer') {
     throw new Error('GPM automatic clock: personalized schedule requires an explicit Saison_GPM.');
   }
   const period = schedule[season];
-  // The printed predicate has no overnight-wrap branch. Equal/reversed bounds
-  // therefore produce Jour=false; Hleg is not a one-based scenario-cell index.
-  return period.startHour < legalHour && legalHour <= period.endHour;
+  // 🔧 AMB-158: Hleg names the hour by its end, 1 to 24 as Table 33 counts. The hour before midnight is 24, not 0.
+  const hleg = legalHour + 1;
+  // ✅ Eq. 182 has no branch for a day over midnight: equal or reversed times are always night.
+  return period.startHour < hleg && hleg <= period.endHour;
 }
 
 /**
  * Hysteresis column of the automatic matrix (Figure 44 headers):
  * "Toph-1limh < θop,fin(h−1)" ⇒ high limb; "θop,fin(h−1) < Toph-1limb" ⇒
- * low limb. Figure 31 retains an established branch inside the open band.
- * The caller must establish that history belongs to the same bay and
- * controller settings. Unresolved initialization and nonflat equality fail
- * rather than choosing an unprinted inclusive/exclusive switching convention.
+ * low limb. Both signs are strict, so between the limits and exactly at one
+ * the established branch is kept (Figure 31, 🔧 AMB-083). The caller must
+ * establish that history belongs to the same bay and controller settings.
+ * Without an established branch it fails.
  */
 export function resolveAutoLimb(
   prevHourOperativeC: number | undefined,
@@ -357,9 +358,6 @@ export function resolveAutoLimb(
   }
   if (prevHourOperativeC > tophLimHighC) return 'high';
   if (prevHourOperativeC < tophLimLowC) return 'low';
-  if (prevHourOperativeC === tophLimHighC || prevHourOperativeC === tophLimLowC) {
-    throw new Error('GPM automatic law: nonflat Figure 31 threshold equality is not source-disposed.');
-  }
   if (previousLimb !== 'high' && previousLimb !== 'low') {
     throw new Error('GPM automatic law: Figure 31 middle band requires a branch established by an earlier temperature outside the band, with the same controller settings.');
   }
@@ -483,7 +481,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
     rprotAutoShare = column[limb];
   } else {
     // The result does not depend on the branch here: follow the temperature
-    // without requiring a branch, and without deciding exact equality.
+    // without requiring a branch.
     rprotAutoShare = windForced ? 0 : column.high;
     limb = prevHourOperativeC === undefined ? established
       : prevHourOperativeC > tophLimHighC ? 'high'

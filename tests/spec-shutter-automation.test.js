@@ -9,15 +9,14 @@ const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.j
 const CLOCK = { none: 0, twilight: 1, 'set-times': 2 }
 
 /**
- * The library asks for the legal hour at the START of the step, 0 to 23. The specification uses the end.
- * These cases give the library the end, so they check its condition and not which hour its caller must supply.
+ * The library asks for the legal hour at the start of the step, 0 to 23, and takes its end for the clock, as the specification does.
  */
 function control (g, memory, theta = g.theta_op_1) {
   const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
   const times = n => ({ startHour: g[`Hj_debut_${n}`], endHour: g[`Hj_fin_${n}`] })
   return computeAutoRprot({
     pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: CLOCK[g.type_horl],
-    ...(g.type_horl === 'set-times' ? { daySchedule: { winter: times(1), mid: times(2), summer: times(3) }, legalHour: g.Hleg } : {}),
+    ...(g.type_horl === 'set-times' ? { daySchedule: { winter: times(1), mid: times(2), summer: times(3) }, legalHour: g.Hleg_deb } : {}),
     // Eq. 176. The library wants the light on the window itself.
     etpLux: g.b_ecl_b * g.Etp_ev,
     ioccZone: g.i_occ_zone === 1, saisonGpm: saisonGpmFromSeasonType(g.Saison_gr), prevDayMaxOperativeC: 20, prevHourOperativeC: theta, poccZ, pderogZ,
@@ -29,16 +28,11 @@ function control (g, memory, theta = g.theta_op_1) {
 const remembered = g => control(g, undefined, g.branche_previous === 1 ? g.Toph_1limh_auto + 5 : g.Toph_1limb_auto - 5).thermalState
 
 const homes = g => ['1', '2'].includes(g.Usage_number)
-/** The specification counts midnight as 24, which the library does not accept as an hour. */
-const midnight = g => g.type_horl === 'set-times' && g.Hleg === 0
-/** The library refuses a temperature exactly at a limit where the two columns differ. The specification keeps the branch. */
-const atLimit = g => g.theta_op_1 === g.Toph_1limh_auto || g.theta_op_1 === g.Toph_1limb_auto
 
 describe('what an automatic shutter does', () => {
   const { absolute, cases: all } = cases('shutter-automation')
-  // The library follows the chosen readings, apart from the three points above, and has the table for homes only.
+  // The library follows the chosen readings and has the table for homes only.
   for (const { id, given, expect: wanted } of all.filter(item => !item.readings && item.expect !== 'refused' && homes(item.given))) {
-    if (midnight(given) || atLimit(given)) continue
     it(`agrees on ${id}`, () => {
       const found = control(given, remembered(given))
       expect(found.jour).toBe(wanted.Jour_auto === 1)
@@ -53,9 +47,4 @@ describe('what an automatic shutter does', () => {
       expect(() => control(given, undefined)).toThrow()
     })
   }
-
-  it('refuses a temperature exactly at a limit, where the specification keeps the branch', () => {
-    const { given } = all.find(item => item.id === 'exactly-at-the-upper-limit')
-    expect(() => control(given, remembered(given))).toThrow(/equality/)
-  })
 })
