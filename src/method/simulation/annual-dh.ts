@@ -30,7 +30,7 @@ import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
 import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
-import { calculateDhDoubleFlowHour, type DhDoubleFlowSystem, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
+import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem } from '../core/ventilation/dh-supply-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -52,7 +52,7 @@ import { calculateDhSingleEmitterHeatingStep, type DhSingleEmitterHeatingStepInp
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { prepareResidentialSharedHpStorageHour,
+import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
@@ -140,7 +140,7 @@ export interface ResidentialDhDirectJouleTankExtractionAnnualInput extends Resid
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhDirectJouleTankDoubleFlowAnnualInput extends ResidentialDhDirectJouleTankCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 
@@ -155,7 +155,7 @@ export interface ResidentialDhThermodynamicWaterHeaterExtractionAnnualInput exte
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhThermodynamicWaterHeaterDoubleFlowAnnualInput extends ResidentialDhThermodynamicWaterHeaterCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 
@@ -180,7 +180,7 @@ export interface ResidentialDhGasRadiatorExtractionAnnualInput extends Residenti
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhGasRadiatorDoubleFlowAnnualInput extends ResidentialDhGasRadiatorCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export interface ResidentialDhGasRadiatorStorageExtractionAnnualInput extends ResidentialDhGasRadiatorStorageCommonInput {
@@ -188,7 +188,7 @@ export interface ResidentialDhGasRadiatorStorageExtractionAnnualInput extends Re
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhGasRadiatorStorageDoubleFlowAnnualInput extends ResidentialDhGasRadiatorStorageCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export interface ResidentialDhGasRadiatorCetExtractionAnnualInput extends ResidentialDhGasRadiatorCetCommonInput {
@@ -196,7 +196,7 @@ export interface ResidentialDhGasRadiatorCetExtractionAnnualInput extends Reside
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhGasRadiatorCetDoubleFlowAnnualInput extends ResidentialDhGasRadiatorCetCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export type ResidentialDhGasRadiatorExtractionInput = ResidentialDhGasRadiatorExtractionAnnualInput |
@@ -238,7 +238,7 @@ export interface ResidentialDhStandaloneGasHotWaterExtractionAnnualInput extends
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhStandaloneGasHotWaterDoubleFlowAnnualInput extends ResidentialDhStandaloneGasHotWaterCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export type ResidentialDhStandaloneGasHotWaterAnnualInput = ResidentialDhStandaloneGasHotWaterExtractionAnnualInput | ResidentialDhStandaloneGasHotWaterDoubleFlowAnnualInput;
@@ -254,7 +254,7 @@ export interface ResidentialDhSharedGasRadiatorExtractionAnnualInput extends Res
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhSharedGasRadiatorDoubleFlowAnnualInput extends ResidentialDhSharedGasRadiatorCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export type ResidentialDhSharedGasRadiatorAnnualInput = ResidentialDhSharedGasRadiatorExtractionAnnualInput | ResidentialDhSharedGasRadiatorDoubleFlowAnnualInput;
@@ -269,7 +269,7 @@ interface ResidentialDhPelletComplementaryBase extends Omit<ResidentialDhBaseInp
   readonly comfortEnhancement: 'NONE';
 }
 type PelletDhVentilation = { readonly system: DhResidentialExtractionSystem; readonly numericalStartupSeeds: readonly DhExtractionStartupState[] } |
-  { readonly system: DhDoubleFlowSystem; readonly numericalStartupSeeds: readonly DhStationaryStartupState[] };
+  { readonly system: DhBlowingSystem; readonly numericalStartupSeeds: readonly DhStationaryStartupState[] };
 type PelletDhEcs = {
   readonly domesticHotWater: DhDomesticHotWaterDeclaration;
 } | {
@@ -317,7 +317,7 @@ export interface ResidentialDhHeatingOnlyAirWaterRadiatorStorageExtractionAnnual
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhHeatingOnlyAirWaterRadiatorStorageDoubleFlowAnnualInput extends ResidentialDhHeatingOnlyAirWaterRadiatorStorageCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export interface ResidentialDhHeatingOnlyAirWaterRadiatorCetExtractionAnnualInput extends ResidentialDhHeatingOnlyAirWaterRadiatorCetCommonInput {
@@ -325,7 +325,7 @@ export interface ResidentialDhHeatingOnlyAirWaterRadiatorCetExtractionAnnualInpu
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhHeatingOnlyAirWaterRadiatorCetDoubleFlowAnnualInput extends ResidentialDhHeatingOnlyAirWaterRadiatorCetCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
 export type ResidentialDhHeatingOnlyAirWaterRadiatorStorageAnnualInput = ResidentialDhHeatingOnlyAirWaterRadiatorStorageExtractionAnnualInput | ResidentialDhHeatingOnlyAirWaterRadiatorStorageDoubleFlowAnnualInput;
@@ -408,7 +408,7 @@ export interface ResidentialDhSharedHpExtractionAnnualInput extends ResidentialD
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
 export interface ResidentialDhSharedHpDoubleFlowAnnualInput extends ResidentialDhSharedHpCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   /** AMB-039: numerical search seeds for five actual physical predecessors, not assigned starts. */
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
@@ -421,7 +421,7 @@ interface SharedHpDhCheckpoint {
 }
 
 export interface ResidentialDhAnnualInput extends ResidentialDhCommonInput {
-  readonly system: DhDoubleFlowSystem;
+  readonly system: DhBlowingSystem;
   /** Explicit numerical search starts, not physical initial-state assignments. */
   readonly numericalStartupSeeds: readonly DhStationaryStartupState[];
 }
@@ -506,7 +506,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
       'heatingInstallation', 'installedCooling', 'pairedJouleHeating', 'ceilingFan', 'ceilingFanEnsemble']) Reflect.deleteProperty(base, key);
     const common = { ...base, manualLogHeatingInstallation: installation, initialManualLogHeatingCheckpoint: checkpoint, emitter, ecsEmitter, system, airInlets, comfortEnhancement, numericalStartupSeeds,
       ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
-    if (system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
+    if (blowsAirIn(system)) {
       for (const seed of numericalStartupSeeds) {
         if (!('previousSupplyDensity' in seed) || !Number.isFinite(seed.previousSupplyDensity) || seed.previousSupplyDensity <= 0)
           throw new Error('Actual DF startup supply density required');
@@ -553,7 +553,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
       'heatingInstallation', 'installedCooling', 'pairedJouleHeating', 'ceilingFan', 'ceilingFanEnsemble']) Reflect.deleteProperty(base, key);
     const common = { ...base, pelletHeatingInstallation: installation, initialPelletHeatingCheckpoint: checkpoint, emitter, ecsEmitter, system, airInlets, comfortEnhancement, numericalStartupSeeds,
       ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
-    if (system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
+    if (blowsAirIn(system)) {
       for (const seed of numericalStartupSeeds) {
         if (!('previousSupplyDensity' in seed) || !Number.isFinite(seed.previousSupplyDensity) || seed.previousSupplyDensity <= 0)
           throw new Error('Actual DF startup supply density required');
@@ -696,7 +696,7 @@ export function heatingOnlyRadiatorCetInstalled<T extends { readonly emitter: { 
   return input.emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' && Object.getOwnPropertyDescriptor(input, 'thermodynamicWaterHeater')?.value !== undefined;
 }
 
-type DoubleFlowInstallation = Extract<ResidentialDhInstallationInput, { readonly system: DhDoubleFlowSystem }>;
+type DoubleFlowInstallation = Extract<ResidentialDhInstallationInput, { readonly system: DhBlowingSystem }>;
 type ExtractionInstallation = Exclude<ResidentialDhInstallationInput, DoubleFlowInstallation>;
 function runDoubleFlowInstallation(input: DoubleFlowInstallation, recording?: ComfortRecording) {
   return runResidentialDh(input, { kind: 'STATIONARY' }, doubleFlowDriver(input.system), recording);
@@ -718,7 +718,7 @@ export function simulateResidentialDhInstallation<T extends ResidentialDhInstall
     throw new TypeError('Th-D recording requires a Boolean retainHourly. Optional onHour, observeBays and ledger hooks must be functions.');
   }
   const installed = captureResidentialDhInstallation(input);
-  const result = installed.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW'
+  const result = blowsAirIn(installed.system)
     ? runDoubleFlowInstallation(installed as DoubleFlowInstallation, recording)
     : runExtractionInstallation(installed as ExtractionInstallation, recording);
   // TypeScript cannot correlate a captured union with T; the checked ventilation branch above does.
@@ -749,10 +749,10 @@ interface DhVentilationDriver<S extends DhExtractionStartupState, V extends { pr
   readonly nextState: (common: DhExtractionStartupState, ventilation: V) => S;
   readonly solveStartup: (seeds: readonly S[], evaluate: (state: Readonly<S>) => S) => DhStartupResult<S, R>;
 }
-function doubleFlowDriver(system: DhDoubleFlowSystem): DhVentilationDriver<DhStationaryStartupState, DhDoubleFlowHourResult, DhStationaryStartupResidual> {
+function doubleFlowDriver(system: DhBlowingSystem): DhVentilationDriver<DhStationaryStartupState, DhBlowingHourResult, DhStationaryStartupResidual> {
   return {
-    calculate: (context, previous) => calculateDhDoubleFlowHour(system, { ...context,
-      previousSupply: { endHour: context.hour - 1, densityConvention: 'annex-iii-6.3-dry-20c', density: previous.previousSupplyDensity } }),
+    calculate: (context, previous) => calculateBlowingHour(system, { ...context,
+      previousSupply: previousSupply(system, context.hour - 1, previous.previousSupplyDensity) }),
     // Hypothesis DOUBLE_FLOW_AIR_MASS: the signed §6.3 group masses (Eqs. 429, 451), excluding leaks outside the heated volume.
     comparisonMassFlows: (kind, { groupId, systemMassFlows }) => ({
       kind, groupId, supplyKgPerS: systemMassFlows.supplyGroupMassKgPerS,
@@ -917,7 +917,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   if (gasInput !== undefined && (!(((!directTank && !cetTank) && !directTank && !cetTank && ('domesticHotWater' in gasInput ? gasInput.domesticHotWater.kind : undefined) === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE') ||
         (directTank && directTank && !cetTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined)) ||
         (cetTank && cetTank && !directTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined))) || actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || (actualZone.isCooled && input.installedCooling?.kind !== 'INDEPENDENT_COOLING_ONLY') ||
-      (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') ||
+      !isInstalledVentilation(system) ||
       (input.installedCooling !== undefined && input.installedCooling.kind !== 'INDEPENDENT_COOLING_ONLY') ||
       !sameHeatingOnlyEmitterDeclaration(gasPrepared!.installation.emitter, input.emitter) ||
       gasInput.ecsEmitter?.generationId === gasPrepared!.boiler.generationId)) throw new Error('Gas radiator DH requires actual uncooled MI/fixed SF or DF or assessed hygro/actual independent instantaneous, storage or CET ECS and exact owned radiator installation.');
@@ -926,12 +926,12 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   const independentGasCooling = actualZone.isCooled ? input.installedCooling?.kind === 'INDEPENDENT_COOLING_ONLY'
     : input.installedCooling === undefined;
   if (sharedGasInput !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || !independentGasCooling ||
-      (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') ||
+      !isInstalledVentilation(system) ||
       !sameHeatingOnlyEmitterDeclaration(sharedGasPrepared!.installation.emitter, input.emitter) || sharedGasInput.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
       sharedGasInput.ecsEmitter?.generationId !== sharedGasPrepared!.boiler.generationId)) throw new Error('Shared gas DH requires exact common boiler/radiator/instantaneous ECS ownership in a fixed-SF/DF or assessed-hygro MI group, uncooled or cooled by its independent split only.');
   const standaloneGasPrepared = standaloneGasInput === undefined ? undefined : prepareStandaloneGasHotWater(standaloneGasInput.standaloneGasHotWaterInstallation, group.id);
   if (standaloneGasInput !== undefined && (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || !independentGasCooling ||
-      (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') || input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' ||
+      !isInstalledVentilation(system) || input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' ||
       standaloneGasInput.directJouleHeatingInstallation.generator.kind !== 'DIRECT_JOULE' || standaloneGasInput.directJouleHeatingInstallation.generator.service !== 'HEATING' ||
       !Number.isFinite(standaloneGasInput.directJouleHeatingInstallation.generator.nominalPower) || standaloneGasInput.directJouleHeatingInstallation.generator.nominalPower <= 0 ||
       typeof standaloneGasInput.directJouleHeatingInstallation.generator.generatorId !== 'string' || !standaloneGasInput.directJouleHeatingInstallation.generator.generatorId.trim() ||
@@ -1176,15 +1176,14 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       throw new Error('Gas heating and its separate ECS tank/base/backup require distinct actual generation owners and the same ECS emitter.');
     }
   }
-  if (shared && (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-      system.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW')) {
+  if (shared && !isInstalledVentilation(system)) {
     throw new Error('Shared HP Th-D requires actual fixed SF/DF or assessed-hygro extraction.');
   }
   // The reversible triple-service model excludes double flow. This is a
   // model limitation, as REQ-074 imposes no ventilation rule. An independent
   // cooler is disabled in Th-D (§13.5.3.1, REQ-105), so the double-service
   // pump can still use double flow.
-  if (shared && system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.installedCooling?.kind === 'REVERSIBLE_SHARED_AIR_WATER_HP_COOLING') {
+  if (shared && blowsAirIn(input.system) && input.installedCooling?.kind === 'REVERSIBLE_SHARED_AIR_WATER_HP_COOLING') {
     throw new Error('Shared HP double-flow is admitted on the double-service route only, not beside the reversible triple-service link.');
   }
   if (shared || separateTank || gasInput !== undefined || sharedGasInput !== undefined || standaloneGasInput !== undefined) {
@@ -1208,8 +1207,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     // REQ-056: source Eqs33–42 aggregate actual dwellings into the sole group.
     requireCollectiveDwellingAreaFraction(zone);
     if (zone.area !== group.area) throw new Error('Collective annual DH requires zone area equal to its sole group area.');
-    if ((system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-        system.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') ||
+    if (!isInstalledVentilation(system) ||
         zone.isCooled !== false) {
       throw new Error('Collective annual DH requires actual fixed/assessed SF or declared-duct DF, effective non-cooled Th-D context and supported residential bay controls.');
     }
@@ -1395,7 +1393,9 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       enteringAirCorrectionW += capacity * (inlet.air.temperature - forcing.climate.temperature);
     }
     const generationRecovery = standaloneGasPrevious !== undefined ? standaloneGasPrevious.recoveredGenerationHeat : sharedGasPrevious === undefined ? gasPrevious?.recoveredGenerationHeat : sharedGasPrevious.recoveredGenerationHeat;
-    const ordinaryAirGain = forcing.solar.direct + forcing.internal.convective + recoveredHeat.convective + (generationRecovery === undefined ? 0 : generationRecovery.convective) + enteringAirCorrectionW;
+    const coldPipes = recoveredFromColdPipes(sharedPrevious?.storage);
+    const recoveredRadiative = recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative) + coldPipes.radiative;
+    const ordinaryAirGain = forcing.solar.direct + forcing.internal.convective + recoveredHeat.convective + (generationRecovery === undefined ? 0 : generationRecovery.convective) + coldPipes.convective + enteringAirCorrectionW;
     // REQ-055: §11.1 Eq2356/Table328/Eqs2365–2366 recover100% to air at h+1.
     // NONE preserves the original expression; active OFF hours retain prior heat.
     const airGain = ceilingFanHeat === undefined ? ordinaryAirGain : ordinaryAirGain + ceilingFanHeat;
@@ -1408,18 +1408,21 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
           ...(forcing.eq339Coupling === undefined ? {} : { eq339Coupling: forcing.eq339Coupling }) },
         baseFluxes: { φi: watts(airGain),
           φs: watts(forcing.solar.diffuseShortwave + forcing.routed.surfaceRadiativePower +
-            (recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative)) * forcing.recoveryRouting.surfaceRadiativePower),
+            recoveredRadiative * forcing.recoveryRouting.surfaceRadiativePower),
           φmq: watts(forcing.solar.diffuseLongwave + forcing.routed.massRadiativePower +
-            (recoveredHeat.radiative + (generationRecovery === undefined ? 0 : generationRecovery.radiative)) * forcing.recoveryRouting.massRadiativePower),
+            recoveredRadiative * forcing.recoveryRouting.massRadiativePower),
           φsl: watts(forcing.solar.fs2 + forcing.solar.ftvc), φsh: forcing.solar.envelopeRadiation } };
     if (shared && (sharedPrevious?.endHour !== hour - 1 ||
         sharedPrevious.heating.endHour !== hour - 1 || sharedPrevious.storage.endHour !== hour - 1)) {
       throw new Error('Shared HP Th-D requires one frozen contiguous heating/storage predecessor.');
     }
+    const groundCooling = sharedAssembly?.offerCooling({ endHour: hour, previous: sharedPrevious?.storage.ground, heatingSeason: forcing.heatingAuthorized,
+      setpoint: forcing.control.coolingSetpointKelvin, hydraulic: circuitResolution!.circuit });
     const hydraulicDemand = shared ? calculateSharedHpThDUnderfloorDemandHour({
       thermal, emitter: input.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin,
       effectiveHeatingAuthorized: forcing.heatingAuthorized,
       hydraulic: circuitResolution!.circuit, generationControl: input.generationControl,
+      ...(groundCooling === undefined ? {} : { groundCooling }),
       previous: sharedPrevious!.heating, outdoorAirC: forcing.climate.temperature,
       unheatedBufferFactor: input.unheatedBufferFactor,
       radiativeRecoveryRouting: { glazingAreaM2: forcing.solar.glazingArea,
@@ -1530,7 +1533,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         generationCarry: sharedHour.service.heatingCarry },
     };
     const heatSources: ComfortHeatSources | undefined = !inLedger(forcing.iteration) ? undefined : {
-      previousMass: previous.mass, inlets, hotWater: recoveredHeat, generator: generationRecovery,
+      previousMass: previous.mass, inlets, hotWater: recoveredHeat, coldPipes, generator: generationRecovery,
       heatingNetwork: (sharedPrevious?.heating ?? heatingOnlyPrevious ?? gasPrevious?.hydraulic ?? sharedGasPrevious?.hydraulic)?.recoveredHydraulicHeat,
       fanW: ceilingFanHeat };
     return { state, heating, moisture, ventilation, domesticHotWater, injectedRecoveredHeat: recoveredHeat,

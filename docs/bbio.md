@@ -1,6 +1,6 @@
 # Why did the house need heat in this hour?
 
-Th-B measures heating, cooling and lighting needs under conventional controls. The house can have a cooling need even with no installed cooling system. The annual Bbio score expresses those needs in points. Use [Th-C](energy.md) for fuel and electricity consumption.
+Th-B measures heating, cooling and lighting needs under conventional controls. The house can have a cooling need even with no installed cooling system. With one, the machine [delivers more cold than this need](energy.md#why-is-more-cold-delivered-than-the-bbio-asks-for). The annual Bbio score expresses those needs in points. Use [Th-C](energy.md) for fuel and electricity consumption.
 
 ## Inspect two hours
 

@@ -12,6 +12,7 @@ import type { StandaloneGasHotWaterInstallation } from './standalone-gas-hot-wat
 import type { ResidentialStandaloneGasHotWaterThCConfiguration } from './residential-thc-hour.js';
 type ResidentialStandaloneNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'ecs'>;
 import type { calculateInstantaneousNaturalGasWaterHeaterHour } from '../core/generation/instantaneous-natural-gas-water-heater.js';
+import { recoveredFromColdPipes } from './residential-shared-hp-storage-hour.js';
 import type { SharedGasRadiatorHeatingInstallation } from './shared-gas-radiator-heating.js';
 type ResidentialSharedNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'heating' | 'ecs'>;
 import type { calculateSharedNaturalGasCondensingBoilerHour } from '../core/generation/shared-natural-gas-condensing-boiler.js';
@@ -1683,8 +1684,9 @@ function sharedRecovery(previous: ResidentialSharedThCState) {
   const hydraulic = previous.connected.heating.recoveredHydraulicHeat;
   const tank = previous.connected.storage.tank.recoveredForNextHour;
   const secondary = previous.connected.storage.secondaryRecoveredForNextHour;
-  return { convective: hydraulic.convective + tank.convective + secondary.convective,
-    radiative: hydraulic.radiative + tank.radiative + secondary.radiative };
+  const cold = recoveredFromColdPipes(previous.connected.storage);
+  return { convective: hydraulic.convective + tank.convective + secondary.convective + cold.convective,
+    radiative: hydraulic.radiative + tank.radiative + secondary.radiative + cold.radiative };
 }
 function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, withBackup: boolean, withFan: boolean): ThCPeriodEnergy {
   const electric = previous.connected.electric;

@@ -99,6 +99,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
     ...(asked.electric === undefined ? {} : { electricFreshRequest: asked.electric }),
     requestedHeatingIncludingCarry: wattHours(network.generationFreshRequest + previous.generationCarry),
     distributionAuxiliaryElectricity: network.groupPumpElectricity,
+    ...(heating.groundCooling === undefined ? {} : { groundCooling: heating.groundCooling }),
     nextHeatingStateBeforeGeneration: { groupId: thermal.groupId, generationId: hydraulic.generationId,
       endHour: thermal.endHour, thermal: heating.finalState,
       recoveredHydraulicHeat: network.recoveredForNextHour,

@@ -24,8 +24,8 @@ import { CalculationMode } from '../utils/constants.js';
 import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
-import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
-import { calculateDhDoubleFlowHour, type DhDoubleFlowSystem, type DhDoubleFlowHourInput } from '../core/ventilation/dh-double-flow.js';
+import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
+import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { solveZoneAirflow, type ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
@@ -80,7 +80,7 @@ export interface ResidentialThCConfiguration {
   readonly building: Building;
   readonly weather: { readonly scenario: 'Th-BC'; readonly data: AnnualWeatherData;
     readonly coldWaterTemperatureSource: 'EXPLICIT_HOURLY' };
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
   /** Caller-established installed assessment covering every hour of this Th-C year. */
   readonly assessedVentilationYear?: {
     readonly assessmentId: string;
@@ -199,7 +199,7 @@ export interface ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration e
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
   readonly emitter: HeatingOnlyAirWaterRadiatorInstallation['emitter'];
   readonly heatingInstallation: HeatingOnlyAirWaterRadiatorInstallationDeclaration;
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
   readonly heatingDistribution: 'REAL_RADIATOR_HYDRAULIC_TYPE_1';
   readonly domesticHotWater: { readonly kind: 'DIRECT_JOULE_STORAGE' };
   readonly thermodynamicWaterHeater?: undefined;
@@ -254,7 +254,7 @@ export interface ResidentialGasRadiatorInstantaneousThCConfiguration extends Omi
   readonly emitter: GasRadiatorHeatingInstallation['emitter'];
   readonly gasHeatingInstallation: GasRadiatorHeatingInstallation;
   readonly heatingDistribution: 'REAL_RADIATOR_HYDRAULIC_TYPE_1';
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
   readonly domesticHotWater: DhDomesticHotWaterDeclaration;
   readonly generators: { readonly heating: GasRadiatorHeatingInstallation['generator']; readonly ecs: DirectJouleGenerator };
 }
@@ -306,7 +306,7 @@ interface ResidentialPelletComplementaryThCBase extends Omit<ResidentialThCConfi
   'emitter' | 'generators' | 'system' | 'domesticHotWater' | 'directJouleTank' | 'thermodynamicWaterHeater'> {
   readonly emitter: PelletComplementaryHeatingInstallation['emitter'];
   readonly pelletHeatingInstallation: PelletComplementaryHeatingInstallation;
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
 }
 export interface ResidentialPelletComplementaryInstantaneousThCConfiguration extends ResidentialPelletComplementaryThCBase {
   readonly domesticHotWater: DhDomesticHotWaterDeclaration;
@@ -376,7 +376,7 @@ export interface ResidentialManualLogComplementaryThCConfiguration extends Omit<
   'emitter' | 'generators' | 'system' | 'domesticHotWater' | 'directJouleTank' | 'thermodynamicWaterHeater'> {
   readonly emitter: ManualLogComplementaryHeatingInstallation['emitter'];
   readonly manualLogHeatingInstallation: ManualLogComplementaryHeatingInstallation;
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
   readonly domesticHotWater: { readonly kind: 'DIRECT_JOULE_STORAGE' };
   readonly directJouleTank: DhDirectJouleTankSystem;
   readonly thermodynamicWaterHeater?: undefined;
@@ -429,7 +429,7 @@ export function captureResidentialManualLogThCConfiguration<T extends Pick<Resid
 /** REQ-103: real dedicated gas ECS beside separately owned conventional Joule heating. */
 export interface ResidentialStandaloneGasHotWaterThCConfiguration extends Omit<ResidentialThCConfiguration, 'generators' | 'system'> {
   readonly standaloneGasHotWaterInstallation: StandaloneGasHotWaterInstallation;
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
   readonly generators: { readonly heating: DirectJouleGenerator; readonly ecs: StandaloneGasHotWaterInstallation['generator'] };
 }
 /** REQ-106: a REQ-088 split cools a house with Joule heating and separate gas ECS. */
@@ -774,7 +774,7 @@ export interface ResidentialThCState {
   readonly thermal: DhDailyThermalState;
   readonly humidity: KilogramsPerKilogram;
   /** REQ-077: preceding Eq564 dry20°C supply state, owned only by actual double flow. */
-  readonly previousSupply?: DhDoubleFlowHourInput['previousSupply'];
+  readonly previousSupply?: PreviousSupply;
   readonly operativeTemperature: Kelvin;
   readonly openingStates: readonly DhBayOpeningState[];
   /** AMB-083: hysteresis branch of each automatic shutter or blind, by bay ID. */
@@ -850,15 +850,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
   for (const key of ['air', 'resolution', 'mass'] as const) requireDhTemperature(state.thermal[key], `Th-C checkpoint ${key}`);
   requireDhTemperature(state.operativeTemperature, 'Th-C checkpoint operative');
   finite(state.humidity, 'checkpoint humidity');
-  if (input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
-    if (state.previousSupply?.endHour !== state.endHour ||
-        state.previousSupply.densityConvention !== 'annex-iii-6.3-dry-20c' ||
-        !Number.isFinite(state.previousSupply.density) || state.previousSupply.density <= 0) {
-      throw new Error('Th-C double-flow checkpoint requires positive preceding Eq564 dry20°C supply density at its endHour.');
-    }
-  } else if (state.previousSupply !== undefined) {
-    throw new Error('Th-C single-flow checkpoint cannot carry double-flow supply density.');
-  }
+  requirePreviousSupply(input.system, state.previousSupply, state.endHour, 'Th-C');
   if (state.humidity < 0 || typeof state.previousWaterDraw !== 'boolean' || !Array.isArray(state.openingStates)) {
     throw new Error('Th-C checkpoint requires actual humidity, draw and bay memory.');
   }
@@ -1197,9 +1189,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE || zone.isHeated !== true || zone.isCooled !== (cooledInput !== undefined) ||
       zone.dwellingInfo?.numberOfDwellings !== 1 || zone.area !== group.area ||
-      (input.system?.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-        input.system?.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-        input.system?.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') ||
+      !isInstalledVentilation(input.system) ||
       input.system.usage !== 'INDIVIDUAL_HOUSE' || input.system.groupId !== group.id ||
       input.heatingDistribution !== (gasInput !== undefined || sharedGasInput !== undefined || installationResolution?.installation.emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' ? 'REAL_RADIATOR_HYDRAULIC_TYPE_1' : hydraulicInput === undefined ? 'FICTITIOUS_LOSSLESS_ID_TYPE_0' : 'REAL_UNDERFLOOR_HYDRAULIC_TYPE_1') ||
       (input.domesticHotWater?.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS' && input.domesticHotWater?.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' && input.domesticHotWater?.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' && input.domesticHotWater?.kind !== 'DIRECT_JOULE_STORAGE' &&
@@ -1461,8 +1451,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const externalAir = createWeatherExternalAirState(climate);
       const previousAir = createInternalAirState(kelvinToCelsius(state.thermal.air), state.humidity);
-      const ventilation = input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW'
-        ? calculateDhDoubleFlowHour(input.system, { hour, groupId: group.id, externalAir,
+      const ventilation = blowsAirIn(input.system)
+        ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
           heatingAuthorized: effectiveHeating.authorized })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,

@@ -13,6 +13,8 @@ import {
   type DhGroupThermalStepInput, type DhGroupThermalStepResult,
 } from './dh-group-thermal-step.js';
 import { requireDhTemperature } from './dh-inertia.js';
+import { COOLED_FLOOR_CONVECTIVE_SHARE, COOLED_FLOOR_SENSOR_AIR_SHARE, type GroundCoolingHour, type GroundCoolingOffer } from '../generation/ground-cooling.js';
+import { coolRoomsWithGround } from './ground-cooling-demand.js';
 
 /** Annexe III §8.1.3.1.4, Table 86. */
 export type DhHeatingConvectionCategory =
@@ -639,6 +641,8 @@ interface DhSingleEmitterHeatingStepBase {
   readonly heatingSetpoint: Kelvin;
   /** Genuine effective generation-season authorization (§8.1.3.6), not Th-B season state. */
   readonly effectiveHeatingAuthorized: boolean;
+  /** 🔧 AMB-140: a floor cooled with the ground also works in Th-D, which only leaves air conditioning out (§13.5.3.1). */
+  readonly groundCooling?: GroundCoolingOffer;
 }
 
 export type DhSingleEmitterHeatingStepInput = DhSingleEmitterHeatingStepBase & (
@@ -661,6 +665,19 @@ export interface DhSingleEmitterHeatingStepResult {
   readonly operativeTemperature: Kelvin;
   readonly meanOperativeTemperature: Kelvin;
   readonly operativeDrift: KelvinDifference;
+  /** Only in a house whose floor is cooled with the ground. */
+  readonly groundCooling?: GroundCoolingHour;
+}
+
+/** The hour with the floor cooled with the ground. `thermal` is absent if nothing is taken out. `free` is the hour without emission. */
+function coolWithGround({ groundCooling, thermal }: DhSingleEmitterHeatingStepInput, free: DhGroupThermalStepResult, heating: boolean):
+  { readonly hour: GroundCoolingHour; readonly thermal?: DhGroupThermalStepResult } | undefined {
+  const emit = (emitterConvectiveFraction: number, sensorAirFraction: number, power: Watts) => calculateDhGroupThermalStep({
+    ...thermal, emitterConvectiveFraction, sensorAirFraction, heatingEmission: power, cooledWithGround: true });
+  const cooled = coolRoomsWithGround(groundCooling, heating, { line: (convective, sensor) => emit(convective, sensor, watts(0)).behaviorLine,
+    free: () => ({ airC: kelvinToCelsius(free.meanTemperatures.air), radiantC: kelvinToCelsius(free.meanTemperatures.meanRadiant) }) });
+  if (cooled === undefined || cooled.power === 0) return cooled && { hour: cooled.hour };
+  return { hour: cooled.hour, thermal: { ...emit(COOLED_FLOOR_CONVECTIVE_SHARE, COOLED_FLOOR_SENSOR_AIR_SHARE, cooled.power), behaviorLine: free.behaviorLine } };
 }
 
 /**
@@ -714,8 +731,9 @@ export function calculateDhSingleEmitterHeatingStep(
   if (!Number.isFinite(ungatedHeatingPower)) throw new Error('DH required heating power is not finite.');
   const heatingEngaged = input.effectiveHeatingAuthorized && demandEngaged;
   const heatingPower = heatingEngaged ? ungatedHeatingPower : 0;
-  const thermal = heatingPower === 0 ? free
-    : calculateDhGroupThermalStep({ ...preparedInput, heatingEmission: watts(heatingPower) });
+  const ground = coolWithGround(input, free, heatingPower > 0);
+  const thermal = ground?.thermal ?? (heatingPower === 0 ? free
+    : calculateDhGroupThermalStep({ ...preparedInput, heatingEmission: watts(heatingPower) }));
   // Eq. 810 id_bch is zero at zero useful power. Eqs. 826/827 subtract only
   // spatial/temporal drift from operative outputs; raw node states stay intact.
   const operativeDrift = kelvinDifference(heatingPower > 0 ? emitter.spatialVariation + emitter.temporalVariation : 0);
@@ -724,7 +742,7 @@ export function calculateDhSingleEmitterHeatingStep(
     // REQ-066 / Eq811: ideal room power remains useful; water request includes back loss.
     emitterEnergyRequest: wattHours(heatingPower / (1 - emitter.backLossFraction)),
     ungatedEmitterEnergyRequest: wattHours(ungatedHeatingPower / (1 - emitter.backLossFraction)),
-    thermal, operativeDrift,
+    thermal, operativeDrift, ...(ground === undefined ? {} : { groundCooling: ground.hour }),
     operativeTemperature: requireDhTemperature(kelvin(thermal.finalState.operative - operativeDrift), 'emission operative endpoint'),
     meanOperativeTemperature: requireDhTemperature(kelvin(thermal.meanTemperatures.operative - operativeDrift), 'emission operative mean'),
   };
