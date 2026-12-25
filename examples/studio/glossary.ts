@@ -1,5 +1,5 @@
 // Short definitions for the words of the method. Each entry opens from any underlined term.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { language, rich } from './i18n.ts'
 import type { Language } from './i18n.ts'
 

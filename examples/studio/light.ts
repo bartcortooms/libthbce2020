@@ -61,6 +61,7 @@ export function markRows() {
     any ||= leads
     row.classList.toggle('leads', leads)
     if (leads) row.tabIndex = 0
+    else row.removeAttribute('tabindex')
   }
   return any
 }

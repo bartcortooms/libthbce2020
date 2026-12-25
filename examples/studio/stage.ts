@@ -1,7 +1,7 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
-import { isValid, made } from './live.ts'
+import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
@@ -280,7 +280,7 @@ export function renderBusy() {
   document.body.dataset.pale = String(late && (!state.busy || document.body.dataset.work === 'on'))
   root.hidden = !late
   root.classList.toggle('still', !state.busy)
-  if (!late) return root.replaceChildren()
+  if (!late) return show(root)
   if (state.busy) {
     const picture = state.describing
         ? known
@@ -297,11 +297,10 @@ export function renderBusy() {
             ),
       words = L('Calcul de l’année…', 'Calculating the year…')
     // Said once, and again when the figures come before the picture. The page shows it by what is pale.
-    if (root.textContent === words + picture) return
-    return fill(root, h('b', words), h('span', picture))
+    return show(root, h('b', words), h('span', picture))
   }
   const earlier = houseBefore()
-  fill(
+  show(
     root,
     h(
       'b',

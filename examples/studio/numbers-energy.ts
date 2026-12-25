@@ -1,5 +1,5 @@
 // The calculation behind the pictures of Cep.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'

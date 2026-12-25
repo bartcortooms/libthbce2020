@@ -1,6 +1,6 @@
 // The picture as numbers, in its place. Each view has its account, which adds up to the figure, and beside it
 // where the ceiling or the limit comes from. What only some readers want waits in rows to open.
-import { h, fill } from './dom.ts'
+import { show } from './live.ts'
 import { state, shown, reference, observation } from './store.ts'
 import { fromPicture } from './first-screen.ts'
 import { available } from './figures.ts'
@@ -20,7 +20,8 @@ const views: Record<Figure, View[]> = {
 }
 
 /** One node that stays: stage.ts puts it in the place of the picture, and what was opened in it stays open. */
-export const accounts = h('section#numbers')
+export const accounts = document.createElement('section')
+accounts.id = 'numbers'
 export function renderNumbers() {
   const root = accounts,
     run = shown(),
@@ -28,7 +29,7 @@ export function renderNumbers() {
   if (!run) return
   const other = reference(),
     before = other && available(other, fig as Figure) ? other : undefined
-  fill(
+  show(
     root,
     fromPicture(),
     endLine(run.inputs),

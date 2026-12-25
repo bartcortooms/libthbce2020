@@ -31,7 +31,7 @@ const Made: FunctionComponent<{ node: Node }> = ({ node }) =>
     }
   })
 type Described = ComponentChildren
-const described = (child: Child): Described =>
+export const described = (child: Child): Described =>
   Array.isArray(child)
     ? child.map(described)
     : child instanceof Node
@@ -42,12 +42,18 @@ const described = (child: Child): Described =>
 export function h(spec: string, first?: Attrs | Child, ...children: Child[]): VNode {
   const [tag, id, classes] = kindOf(spec),
     given = isAttrs(first) ? first : undefined,
-    { class: more, ...attrs } = given ?? {}
+    { class: more, html, ...attrs } = given ?? {}
   if (!given) children.unshift(first as Child)
   const cls = [classes, more].filter(Boolean).join(' ')
   return createElement(
     tag as 'div',
-    { key: attrs['data-key'] ?? id, ...attrs, ...(id && { id }), ...(cls && { class: cls }) } as object,
+    {
+      key: attrs['data-key'] ?? id,
+      ...attrs,
+      ...(html !== undefined && { dangerouslySetInnerHTML: { __html: html } }),
+      ...(id && { id }),
+      ...(cls && { class: cls })
+    } as object,
     ...children.map(described)
   )
 }

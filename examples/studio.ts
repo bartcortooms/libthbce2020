@@ -14,7 +14,7 @@ import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
-import { bindLight, letGo } from './studio/light.ts'
+import { bindLight, letGo, markRows } from './studio/light.ts'
 import { keepStep, readAddress } from './studio/nav.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
 
@@ -70,7 +70,11 @@ on('language', () => {
 })
 on('progress', renderBusy)
 on('day', () => {
-  safely('aside', renderNumbers)
+  safely('image', () => {
+    renderNumbers()
+    // The rows that came with the detail of an hour lead to the picture as well.
+    if (state.view === 'calc') markRows()
+  })
   safely('sheet', renderSheet)
 })
 // New figures come several times a second. They are drawn together. The left column keeps what is under a finger. The

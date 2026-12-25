@@ -1,5 +1,5 @@
 // The calculation behind the pictures of DH.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
 import { go, state } from './store.ts'
 import { dhAccount } from './accounts.ts'

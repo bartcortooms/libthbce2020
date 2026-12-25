@@ -1,6 +1,7 @@
 // French is the language of the method and the default. English is an equal second reading.
 // Call sites carry both wordings so a sentence is always translated next to its numbers.
-import { h } from './dom.ts'
+import { h } from './live.ts'
+import type { Child } from './dom.ts'
 
 export type Language = 'fr' | 'en'
 
@@ -145,24 +146,24 @@ export function dayLabel(day: number) {
  * and {x} for a quantity set in the mathematical face.
  */
 export function rich(text: string) {
-  const out = document.createDocumentFragment()
+  const out: Child[] = []
   const pattern = /\*\*(.+?)\*\*|\[\[([\w-]+)\|(.+?)\]\]|\{(.+?)\}|_(.+?)_/g
   let last = 0
   for (const match of text.matchAll(pattern)) {
-    out.append(text.slice(last, match.index))
-    if (match[1] !== undefined) out.append(h('strong', match[1]))
+    out.push(text.slice(last, match.index))
+    if (match[1] !== undefined) out.push(h('strong', match[1]))
     else if (match[2] !== undefined) {
       // The punctuation after a term stays on its line.
       const after = /^[.,;)]+/.exec(text.slice(match.index + match[0].length))?.[0] ?? '',
         term = h('button.term', { type: 'button', 'data-term': match[2] }, match[3])
-      out.append(after ? h('span.nowrap', term, after) : term)
+      out.push(after ? h('span.nowrap', term, after) : term)
       last = match.index + match[0].length + after.length
       continue
-    } else if (match[4] !== undefined) out.append(h('var', { html: math(match[4]) }))
-    else out.append(h('em', match[5]))
+    } else if (match[4] !== undefined) out.push(h('var', { html: math(match[4]) }))
+    else out.push(h('em', match[5]))
     last = match.index + match[0].length
   }
-  out.append(text.slice(last))
+  out.push(text.slice(last))
   return out
 }
 export const p = (fr: string, en: string, cls?: string) => h('p' + (cls ? '.' + cls : ''), rich(L(fr, en)))

@@ -1,5 +1,7 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
-import { h, el, fill } from './dom.ts'
+import { el } from './dom.ts'
+import { useLayoutEffect, useState } from 'preact/hooks'
+import { described, h, made, part, show } from './live.ts'
 import { cross } from './controls.ts'
 import { L, n, longDate, language } from './i18n.ts'
 import { state, go } from './store.ts'
@@ -30,24 +32,24 @@ const creditOf = (words: string) =>
       )
   )
 
-/** What a sheet holds. `update` draws it again when the state changes while it is open. */
+/** What a sheet holds: it is described again when the state changes while it is open, and can have a memory of its own. */
+type Panel = () => Child
+/** What a sheet holds that is made once. `update` draws it again when the state changes while it is open. */
 export interface Opened {
   body: Child[]
   update?: () => void
   /** The sheet closes, or another one takes its place. */
   leave?: () => void
 }
-const glossary = (): Opened => ({
-  body: [
-    h(
-      'dl.glossary',
-      termKeys.map(term => {
-        const entry = define(term)!
-        return [h('dt#term-' + term, entry.title), h('dd', entry.body)]
-      })
-    )
-  ]
-})
+const glossary: Panel = () => [
+  h(
+    'dl.glossary',
+    termKeys.map(term => {
+      const entry = define(term)!
+      return [h('dt#term-' + term, entry.title), h('dd', entry.body)]
+    })
+  )
+]
 
 /** The hours above the limit of the method are only counted for the years that have some. */
 type Warmer = NonNullable<ReturnType<typeof figuresOf>> & { cappedHours?: { heatwave: { hot: number } } }
@@ -74,147 +76,153 @@ function basis({ assumptions }: Run['report']) {
     '.'
   ]
 }
-function origin(): Opened {
+function origin() {
   const { run } = state,
     { report }: Partial<Run> = run ?? {},
     future = run?.inputs.future ?? 'now',
     local = run?.inputs.climate === 'csv',
     station = report && !local ? stationOf(report.climate.location.zone) : undefined
   const warmer = station && future !== 'now' ? (figuresOf(report!.climate.location.zone, future) as Warmer) : undefined
-  return {
-    body: [
-      h(
-        'p',
-        L(
-          'Un outil d’étude indépendant, pour comprendre le calcul. Aucun résultat affiché ici n’atteste une conformité à la RE2020.',
-          'An independent study tool, made to understand the calculation. No result shown here certifies RE2020 compliance.'
-        )
-      ),
-      h(
-        'p',
-        L(
-          'Des écarts connus subsistent avec la méthode officielle, en particulier pour le confort d’été. Aucun des 27 dossiers de marchés publics n’a encore été reproduit de bout en bout.',
-          'Known differences from the official method remain, particularly for summer comfort. None of the 27 public tender cases has yet been reproduced end to end.'
-        )
-      ),
-      !report
-        ? null
-        : [
-            h('h3', L('La météo', 'The weather')),
-            h(
-              'p',
-              local
-                ? L(
-                    'Vos fichiers. Leur origine et leur zone restent à vérifier par vous.',
-                    'Your files. Their source and region are for you to check.'
-                  )
-                : warmer
-                  ? L(
-                      `${climateNames()[future]}. Fichiers « Données climatiques prospectives pour le bâtiment » de l’ADEME, Météo-France, le CSTB et la DHUP, station ${station!.station} : année type (moyenne ${n(warmer.meanC, 1)} °C, maximum ${n(warmer.maxC, 1)} °C) et année avec canicule (maximum ${n(warmer.heatwaveMaxC, 1)} °C). Un seul modèle climatique ; certaines canicules atteignent des températures peu vraisemblables. Colonnes converties, eau froide et position du soleil recalculées. Ce ne sont pas les fichiers réglementaires.`,
-                      `${climateNames()[future]}. Files “Données climatiques prospectives pour le bâtiment” by ADEME, Météo-France, CSTB and DHUP, ${station!.station} station: typical year (mean ${n(warmer.meanC, 1)} °C, peak ${n(warmer.maxC, 1)} °C) and year with a heatwave (peak ${n(warmer.heatwaveMaxC, 1)} °C). A single climate model; some heatwaves reach temperatures that are hard to believe. Columns converted, cold water and sun position recomputed. These are not the regulatory files.`
-                    )
-                  : L(
-                      `Année type de la station ${station!.station}, mois retenus : ${station!.months.join(', ')}. Année de confort d’été : la même, avec ${station!.heatwaveHours} heures de la canicule relevée à partir du ${longDate(station!.heatwaveFrom)}. Ce ne sont pas les fichiers réglementaires.`,
-                      `Typical year of the ${station!.station} station, months taken from: ${station!.months.join(', ')}. Summer-comfort year: the same, with ${station!.heatwaveHours} hours of the heatwave recorded from ${longDate(station!.heatwaveFrom)}. These are not the regulatory files.`
-                    )
-            ),
-            warmer?.cappedHours?.heatwave.hot
-              ? h(
-                  'p',
-                  L(
-                    `${warmer.cappedHours.heatwave.hot} heures de cette canicule dépassent 50 °C, limite de la méthode : elles sont calculées à 50 °C.`,
-                    `${warmer.cappedHours.heatwave.hot} hours of this heatwave exceed 50 °C, the limit of the method: they are calculated at 50 °C.`
-                  )
+  return [
+    h(
+      'p',
+      L(
+        'Un outil d’étude indépendant, pour comprendre le calcul. Aucun résultat affiché ici n’atteste une conformité à la RE2020.',
+        'An independent study tool, made to understand the calculation. No result shown here certifies RE2020 compliance.'
+      )
+    ),
+    h(
+      'p',
+      L(
+        'Des écarts connus subsistent avec la méthode officielle, en particulier pour le confort d’été. Aucun des 27 dossiers de marchés publics n’a encore été reproduit de bout en bout.',
+        'Known differences from the official method remain, particularly for summer comfort. None of the 27 public tender cases has yet been reproduced end to end.'
+      )
+    ),
+    !report
+      ? null
+      : [
+          h('h3', L('La météo', 'The weather')),
+          h(
+            'p',
+            local
+              ? L(
+                  'Vos fichiers. Leur origine et leur zone restent à vérifier par vous.',
+                  'Your files. Their source and region are for you to check.'
                 )
+              : warmer
+                ? L(
+                    `${climateNames()[future]}. Fichiers « Données climatiques prospectives pour le bâtiment » de l’ADEME, Météo-France, le CSTB et la DHUP, station ${station!.station} : année type (moyenne ${n(warmer.meanC, 1)} °C, maximum ${n(warmer.maxC, 1)} °C) et année avec canicule (maximum ${n(warmer.heatwaveMaxC, 1)} °C). Un seul modèle climatique ; certaines canicules atteignent des températures peu vraisemblables. Colonnes converties, eau froide et position du soleil recalculées. Ce ne sont pas les fichiers réglementaires.`,
+                    `${climateNames()[future]}. Files “Données climatiques prospectives pour le bâtiment” by ADEME, Météo-France, CSTB and DHUP, ${station!.station} station: typical year (mean ${n(warmer.meanC, 1)} °C, peak ${n(warmer.maxC, 1)} °C) and year with a heatwave (peak ${n(warmer.heatwaveMaxC, 1)} °C). A single climate model; some heatwaves reach temperatures that are hard to believe. Columns converted, cold water and sun position recomputed. These are not the regulatory files.`
+                  )
+                : L(
+                    `Année type de la station ${station!.station}, mois retenus : ${station!.months.join(', ')}. Année de confort d’été : la même, avec ${station!.heatwaveHours} heures de la canicule relevée à partir du ${longDate(station!.heatwaveFrom)}. Ce ne sont pas les fichiers réglementaires.`,
+                    `Typical year of the ${station!.station} station, months taken from: ${station!.months.join(', ')}. Summer-comfort year: the same, with ${station!.heatwaveHours} hours of the heatwave recorded from ${longDate(station!.heatwaveFrom)}. These are not the regulatory files.`
+                  )
+          ),
+          warmer?.cappedHours?.heatwave.hot
+            ? h(
+                'p',
+                L(
+                  `${warmer.cappedHours.heatwave.hot} heures de cette canicule dépassent 50 °C, limite de la méthode : elles sont calculées à 50 °C.`,
+                  `${warmer.cappedHours.heatwave.hot} hours of this heatwave exceed 50 °C, the limit of the method: they are calculated at 50 °C.`
+                )
+              )
+            : null,
+          warmer
+            ? h(
+                'p.note',
+                L(
+                  'Données ADEME, Météo-France, CSTB, DHUP (Licence Ouverte 2.0), modifiées.',
+                  'Data ADEME, Météo-France, CSTB, DHUP (Licence Ouverte 2.0), modified.'
+                )
+              )
+            : station
+              ? h('p.note', creditOf(station.attribution))
               : null,
-            warmer
+          (
+            [
+              ['Th-BC', report.climate.sources.thBC],
+              ['Th-D', report.climate.sources.thD]
+            ] as [string, PreparedClimateSource][]
+          ).map(([mode, source]) =>
+            source
               ? h(
                   'p.note',
-                  L(
-                    'Données ADEME, Météo-France, CSTB, DHUP (Licence Ouverte 2.0), modifiées.',
-                    'Data ADEME, Météo-France, CSTB, DHUP (Licence Ouverte 2.0), modified.'
-                  )
+                  h('b', mode + ' · '),
+                  source.id,
+                  ' ',
+                  source.csvSha256 ? h('code', 'SHA-256 ' + source.csvSha256) : null
                 )
-              : station
-                ? h('p.note', creditOf(station.attribution))
-                : null,
-            (
-              [
-                ['Th-BC', report.climate.sources.thBC],
-                ['Th-D', report.climate.sources.thD]
-              ] as [string, PreparedClimateSource][]
-            ).map(([mode, source]) =>
-              source
-                ? h(
-                    'p.note',
-                    h('b', mode + ' · '),
-                    source.id,
-                    ' ',
-                    source.csvSha256 ? h('code', 'SHA-256 ' + source.csvSha256) : null
-                  )
-                : null
+              : null
+          ),
+          h('h3', L('La méthode', 'The method')),
+          h(
+            'p',
+            L(
+              'Annexe III de l’arrêté du 4 août 2021, calculée par ',
+              'Annexe III of the order of 4 August 2021, calculated by '
             ),
-            h('h3', L('La méthode', 'The method')),
-            h(
-              'p',
-              L(
-                'Annexe III de l’arrêté du 4 août 2021, calculée par ',
-                'Annexe III of the order of 4 August 2021, calculated by '
-              ),
-              'libthbce2020 ' + report.version + '.' + permits((report.cep as Computed<'cep'>)?.detail?.edition?.id)
-            ),
-            h('p', basis(report))
-          ]
-    ]
-  }
+            'libthbce2020 ' + report.version + '.' + permits((report.cep as Computed<'cep'>)?.detail?.edition?.id)
+          ),
+          h('p', basis(report))
+        ]
+  ]
 }
 
-const sheets: Partial<Record<Sheet, [title: () => string, build: () => Opened]>> = {
+/** A sheet that is made once, in the place of one that is described. */
+const once =
+  (build: () => Opened): Panel =>
+  () => {
+    const [sheet] = useState(build)
+    useLayoutEffect(() => sheet.update?.())
+    useLayoutEffect(() => sheet.leave, [])
+    return sheet.body
+  }
+const sheets: Partial<Record<Sheet, [title: () => string, panel: Panel]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
   own: [() => L('Votre maison', 'Your house'), entrySheet],
-  open: [() => L('Ouvrir votre maison', 'Open your house'), openSheet],
-  which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), whichSheet],
+  open: [() => L('Ouvrir votre maison', 'Open your house'), once(openSheet)],
+  which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), once(whichSheet)],
   paste: [() => L('Coller une déclaration', 'Paste a declaration'), pasteSheet],
   save: [() => L('Enregistrer', 'Save'), saveSheet],
   weather: [() => L('Vos années météo', 'Your weather years'), weatherSheet],
   json: [() => L('La déclaration, en texte', 'The declaration, as text'), jsonSheet],
   study: [readTitle, studySheet]
 }
-let current = '',
-  update: (() => void) | undefined,
-  leave: (() => void) | undefined
-/** Opens the sheet the state names, once: what the reader typed in it stays while the page is drawn again. */
+/** A sheet that cannot be made says why. */
+const Body = ({ panel }: { panel: Panel }) => {
+  try {
+    return described(panel())
+  } catch (error) {
+    return h('p.bad', (error as Error).message)
+  }
+}
+let current = ''
+/** Shows the sheet that the state names. What the reader typed in it stays while the page is drawn again. */
 export function renderSheet() {
   const dialog = el('sheet') as HTMLDialogElement,
     entry = sheets[state.sheet],
-    key = entry ? state.sheet + language() : ''
-  if (key === current) return update?.()
+    key = entry ? state.sheet + language() : '',
+    opens = key !== current
   current = key
-  const left = leave
-  update = leave = undefined
-  left?.()
+  if (opens) closeTerm()
   if (!entry) {
+    if (opens) show(dialog)
     if (dialog.open) dialog.close()
     return
   }
-  let made: Opened
-  try {
-    made = entry[1]()
-  } catch (error) {
-    made = { body: [h('p.bad', (error as Error).message)] }
-  }
-  update = made.update
-  leave = made.leave
-  fill(
+  const [title, panel] = entry
+  show(
     dialog,
     h(
       'div.sheetHead',
-      h('h2#sheet-title', { tabindex: -1 }, entry[0]()),
+      h('h2#sheet-title', { tabindex: -1 }, title()),
       cross(() => go({ sheet: '' }))
     ),
-    ...made.body
+    part(Body, { key, panel })
   )
+  if (!opens) return
   if (!dialog.open) dialog.showModal()
   el('sheet-title').focus({ preventScroll: true })
   dialog.scrollTop = 0
@@ -243,13 +251,15 @@ function showTerm(button: HTMLElement) {
   closeTerm()
   if (!entry || again) return
   opener = button
-  bubble = h(
-    'div.bubble',
-    { role: 'dialog', 'aria-label': entry.title, tabindex: -1 },
-    cross(() => closeTerm(true)),
-    h('b', entry.title),
-    h('p', entry.body)
-  )
+  ;[bubble] = made(
+    h(
+      'div.bubble',
+      { role: 'dialog', 'aria-label': entry.title, tabindex: -1 },
+      cross(() => closeTerm(true)),
+      h('b', entry.title),
+      h('p', entry.body)
+    )
+  ) as [HTMLElement]
   // Inside a sheet the bubble belongs to the sheet: anything outside it is out of reach.
   const host = button.closest('dialog') ?? document.body,
     box = button.getBoundingClientRect(),
