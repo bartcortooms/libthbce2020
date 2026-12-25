@@ -1,41 +1,41 @@
 /**
  * REQ-087: hourly building-level self-consumption of local photovoltaic production
- * (Annexe III §13.4.3.3–13.4.3.5, Eqs2519–2539, A 51303–51457) over the Th-C per-post ledger,
+ * (Annexe III §13.4.3.3–13.4.3.5, Eqs2518–2538, A 51303–51457) over the Th-C per-post ledger,
  * with household appliances (§4.7 Eq93) taking their share of the hourly minimum.
  *
- * - Eq2520: W_tous_usages(h) = W_hors_mobilier(h) + W_cef_mobilier(h).
- * - Eq2528: E_AC(h) = MIN(E_prod_tot(h); W_tous_usages(h)).
- * - Eqs2529/2530: TAC = E_AC/E_prod_tot (« dans le cas où E_elec_prod_tot(h) est nul, TAC(h) est pris
+ * - Eq2519: W_tous_usages(h) = W_hors_mobilier(h) + W_cef_mobilier(h).
+ * - Eq2527: E_AC(h) = MIN(E_prod_tot(h); W_tous_usages(h)).
+ * - Eqs2528/2529: TAC = E_AC/E_prod_tot (« dans le cas où E_elec_prod_tot(h) est nul, TAC(h) est pris
  *   égal à 0 », A 51414); TAP = E_AC/W_tous_usages.
- * - Eq2536: each post's imported = consumed × (1 − TAP(h)); the household-appliance post too.
- * - Eq2468: export = production − self-consumed; it is reported, never credited (Art. 9, J 159).
- * TAP's W_tous_usages = 0 case has no printed ratio rule. Eq2528 fixes E_AC = 0; every
+ * - Eq2535: each post's imported = consumed × (1 − TAP(h)); the household-appliance post too.
+ * - Eq2469: export = production − self-consumed; it is reported, never credited (Art. 9, J 159).
+ * TAP's W_tous_usages = 0 case has no printed ratio rule. Eq2527 fixes E_AC = 0; every
  * nonnegative post is then zero. The explicit REQ-087 zero-allocation extension below
- * makes Eq2536 finite without assigning any imported or self-consumed energy.
+ * makes Eq2535 finite without assigning any imported or self-consumed energy.
  */
 import { wattHours, type WattHours } from '../utils/units.js';
 import { THC_ELECTRICITY_USES, type ThCElectricityUses } from './annual-thc.js';
 
 export interface PhotovoltaicBalanceHour {
-  /** E_elec_prod_PV(h) = Σ Pond over building fields (Eq2525), Wh. */
+  /** E_elec_prod_PV(h) = Σ Pond over building fields (Eq2524), Wh. */
   readonly production: WattHours;
-  /** W_cef_mobilier(h), Eq93 (Wh); used only for the rates (J 1965), never in Cef/Cep (Eq2479). */
+  /** W_cef_mobilier(h), Eq93 (Wh); used only for the rates (J 1965), never in Cef/Cep (Eq2478). */
   readonly householdAppliances: WattHours;
-  /** W_elec_hors_mobilier(h), Eq2519. */
+  /** W_elec_hors_mobilier(h), Eq2518. */
   readonly regulatoryConsumption: WattHours;
-  /** W_elec_tous_usages(h), Eq2520. */
+  /** W_elec_tous_usages(h), Eq2519. */
   readonly allUsesConsumption: WattHours;
-  /** E_elec_prod_AC(h), Eq2528. */
+  /** E_elec_prod_AC(h), Eq2527. */
   readonly selfConsumed: WattHours;
-  /** Production − self-consumed (Eq2468 at hourly resolution). */
+  /** Production − self-consumed (Eq2469 at hourly resolution). */
   readonly exported: WattHours;
-  /** Eq2529 (0 when production is 0). */
+  /** Eq2528 (0 when production is 0). */
   readonly selfConsumptionRate: number;
-  /** Eq2530. */
+  /** Eq2529. */
   readonly selfProductionRate: number;
-  /** Eq2536 per regulatory post. */
+  /** Eq2535 per regulatory post. */
   readonly imported: ThCElectricityUses;
-  /** Eq2536 on the household-appliance post. */
+  /** Eq2535 on the household-appliance post. */
   readonly importedHouseholdAppliances: WattHours;
   /** Σ consumed × TAP over the regulatory posts: the share that lowers Cef/Cep. */
   readonly selfConsumedByRegulatoryPosts: WattHours;
@@ -50,8 +50,8 @@ function requireEnergy(value: number, name: string, hour: number): void {
 }
 
 /**
- * 🔧 REQ-087: Eq2530 (A 51410–51414, J Eq2584, 55757) leaves 0/0 undefined.
- * Eq2528 forces zero self-consumption at zero all-uses load, and all nonnegative posts
+ * 🔧 REQ-087: Eq2529 (A 51410–51414, J Eq2584, 55757) leaves 0/0 undefined.
+ * Eq2527 forces zero self-consumption at zero all-uses load, and all nonnegative posts
  * are zero; use a zero allocation rate for this branch only. This is an engineering
  * extension of the ratio, not a printed regulatory value or a missing-input fallback.
  */
@@ -83,7 +83,7 @@ export function calculateBuildingSelfConsumptionHour(input: { readonly endHour: 
     selfConsumedByHouseholdAppliances: wattHours(householdAppliances * selfProductionRate) };
 }
 
-/** Monthly or annual sums (Eqs2466/2468/2480/2482/2484 before division by SREF). */
+/** Monthly or annual sums (Eqs2465/2467/2469 and 2479/2481/2483 before division by SREF). */
 export interface PhotovoltaicPeriod {
   production: WattHours;
   selfConsumed: WattHours;
@@ -92,7 +92,7 @@ export interface PhotovoltaicPeriod {
   householdAppliancesImported: WattHours;
   selfConsumedByRegulatoryPosts: WattHours;
   selfConsumedByHouseholdAppliances: WattHours;
-  /** Σ W_elec_tous_usages (Eq2520). */
+  /** Σ W_elec_tous_usages (Eq2519). */
   allUsesConsumption: WattHours;
   /** Hours with positive production. */
   producingHours: number;
@@ -115,15 +115,15 @@ export function accumulatePhotovoltaicPeriod(period: PhotovoltaicPeriod, hour: P
   if (hour.production > 0) period.producingHours++;
 }
 /**
- * ✅ Eq2486 O_TAC_elec_PV_annuel = 100 × ΣE_AC/ΣE_prod (Annexe II §3.7.2 Eq (2), J 2061–2065).
+ * ✅ Eq2485 O_TAC_elec_PV_annuel = 100 × ΣE_AC/ΣE_prod (Annexe II §3.7.2 Eq (2), J 2061–2065).
  * ✅ Annexe II §3.7.2 Eq (3) TAP_elec^bat = E_elec_prod_AC_annuel / W_elec_annuel_tous_usages
  * (A2 1377–1381; J 2069–2075), reported ×100. The hourly per-post split stays hourly (J 2038).
- * The TAC rate is null only for a year without production, where Eq2486 is undefined.
+ * The TAC rate is null only for a year without production, where Eq2485 is undefined.
  */
 export function photovoltaicAnnualRates(period: PhotovoltaicPeriod) {
   return {
     selfConsumptionRatePercent: period.production > 0 ? 100 * period.selfConsumed / period.production : null,
-    selfConsumptionRateSource: 'ANNEXE_III_EQ2486' as const,
+    selfConsumptionRateSource: 'ANNEXE_III_EQ2485' as const,
     selfProductionSharePercent: 100 * period.selfConsumed / period.allUsesConsumption,
     selfProductionShareSource: 'ANNEXE_II_3_7_2_EQ3' as const,
   };

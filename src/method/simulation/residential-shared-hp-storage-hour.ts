@@ -86,7 +86,7 @@ export function coldPipesOf(hydraulic: SharedHpGroupHydraulicCircuit): ColdPipes
   return { lengthM: hydraulic.feeder.heatedLengthM, linearUWattsPerMK: hydraulic.feeder.heatedLinearUWattsPerMK };
 }
 
-/** ✅ Eq. 1632, p. 986, and §11.1 (Eqs. 2365 and 2366): half of it counts for the air and half for the surfaces, one hour later. */
+/** ✅ Eq. 1632, p. 986, and §11.1 (Eqs. 2364 and 2365): half of it counts for the air and half for the surfaces, one hour later. */
 export function recoveredFromColdPipes(checkpoint: ResidentialSharedHpStorageCheckpoint | undefined): { readonly convective: number; readonly radiative: number } {
   const taken = checkpoint?.ground?.cooling?.pipesWh ?? 0;
   return taken === 0 ? { convective: 0, radiative: 0 } : { convective: -taken / 2, radiative: -taken / 2 };
@@ -122,7 +122,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   if (secondary.identicalNetworks !== 1) {
     throw new Error('Shared HP storage selected single house requires exactly one direct secondary network.');
   }
-  // ✅ §9.14.3.1.5 Eq1949: the ECS-only tank's 55°C setpoint cannot be below distribution departure.
+  // ✅ §9.14.3.1.5 Eq1948: the ECS-only tank's 55°C setpoint cannot be below distribution departure.
   if (!Number.isFinite(secondary.distributionTemperature) ||
       secondary.distributionTemperature > INDIRECT_HP_ECS_SETPOINT_C) {
     throw new Error('Shared HP storage ECS departure cannot exceed its source-fixed 55°C tank setpoint.');
@@ -213,14 +213,14 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
         operatingWaterC: heatingOperatingWaterC, authorized: input.heatingAuthorized },
     });
     // REQ-093 ETAPE 4 (A:23818–23874): the tank sub-assembly and the heat pump (capacity 1 − R_fonct_ecs) above,
-    // then the backup on the heat pump's remainder. Eq1035: only the last generator's Q_rest is carried.
+    // then the backup on the heat pump's remainder. Eq1034: only the last generator's Q_rest is carried.
     const heatingBackup = backup === undefined ? undefined : calculateSharedHpJouleHeatingBackupHour(backup, {
       endHour: input.endHour, heatPumpRemainder: machine.heating.remainingEnergy,
       heatingAuthorized: input.heatingAuthorized });
     const heatingSupplied = heatingBackup === undefined ? machine.heating.suppliedEnergy
       : wattHours(machine.heating.suppliedEnergy + heatingBackup.suppliedEnergy);
     const heatingCarry = heatingBackup === undefined ? machine.heating.remainingEnergy : heatingBackup.remainingEnergy;
-    // ✅ Eq1057 / Tableau 114: the generation's Q_cef(1;50) is the sum over its generators.
+    // ✅ Eq1056 / Tableau 114: the generation's Q_cef(1;50) is the sum over its generators.
     // 🔧 AMB-081: electricity in restart hours counts for the heat pump and for its backup.
     const heatingElectricity = heatingBackup === undefined ? machine.heating.consumedEnergy
       : wattHours(machine.heating.consumedEnergy + heatingBackup.consumedEnergy);

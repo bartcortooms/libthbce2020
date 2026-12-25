@@ -1,7 +1,7 @@
 /**
  * REQ-093/098: the declared Joule belongs to the radiator heating generation,
  * independently of the separate water heater. Annexe III §8.17.3.7.2.2
- * A23828 gives each generator its own available hour; Eq1035 A23877–23881
+ * A23828 gives each generator its own available hour; Eq1034 A23877–23881
  * carries only the last cascade remainder. This module validates ownership;
  * it supplies no product, performance, priority or initial-state operand.
  */

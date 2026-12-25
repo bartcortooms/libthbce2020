@@ -162,7 +162,7 @@ export function calculateAllocatedAirWaterHeating(
     const consumedEnergy = wattHours(compressorEnergy + cyclingEnergy + nativeHeating.auxiliaryEnergy);
     heating = { ...nativeHeating, compressorEnergy, cyclingEnergy, consumedEnergy,
       effectiveCop: nativeHeating.suppliedEnergy / consumedEnergy,
-      // ✅ §8.23.3.7.7 Eq1333: signed MIN excludes auxiliary and backup energy.
+      // ✅ §8.23.3.7.7 Eq1332: signed MIN excludes auxiliary and backup energy.
       sourceExchangeEnergy: wattHours(Math.min(0, compressorEnergy + cyclingEnergy - nativeHeating.suppliedEnergy)),
       electricity: { ...nativeHeating.electricity, energy: consumedEnergy } };
   }
@@ -229,7 +229,7 @@ export function calculateSharedAirWaterHeatPumpHour(
     throw new Error(`Shared air/water heat pump interpolated ECS Pabs ${ecsPabs} W must exceed common Waux0 ${idlePerMachine} W during positive ECS operation.`);
   }
   // 🔧 AMB-076: §8.23.3.7.5's part-hour full-load prose is elected over
-  // Eqs1322/1328's unweighted operating account. Keep Eq1323's extra idle.
+  // Eqs1321/1327's unweighted operating account. Keep Eq1322's extra idle.
   // ✅ §8.23.3.7.6: when ECS owns an idle-only hour, use Waux0 once.
   const ecsAdditionalIdlePerMachine = ecsOperating && request.ecsOnly ? (1 - ecsRuntimeFraction) * idlePerMachine : 0;
   const ecsAbsorbedPerMachine = ecsOperating ? ecsRuntimeFraction * ecsPabs + ecsAdditionalIdlePerMachine :
@@ -243,7 +243,7 @@ export function calculateSharedAirWaterHeatPumpHour(
     availableFraction: heatingAvailableFraction,
     authorized: request.heating.authorized,
   });
-  // ✅ Eqs1296/1320/1330–1331 and generation Eq1029: retain the original group
+  // ✅ Eqs1295/1319/1329–1330 and generation Eq1028: retain the original group
   // request when MIN fulfills it, avoiding a quotient round-trip remainder.
   // Positive availability keeps disabled subnormal requests from being treated as fulfilled.
   const ecsSuppliedEnergy = wattHours((request.ecs.requestedEnergyIncludingCarry === 0 || ecsAvailablePower > 0) &&
@@ -256,8 +256,8 @@ export function calculateSharedAirWaterHeatPumpHour(
   const ecsEffectiveCop = ecsSuppliedEnergy > 0 ? ecsSuppliedEnergy / ecsConsumedEnergy : null;
   // AMB-058 retains the full-load compressor aggregate and seasonal auxiliary
   // classification; AMB-076 converts that power over the elected ECS duration.
-  // Exclude running LR*Waux0 and Eq1323's extra idle from compressor energy.
-  // ✅ §8.23.3.7.7 Eq1334 keeps MIN(0,...) and its signed source convention.
+  // Exclude running LR*Waux0 and Eq1322's extra idle from compressor energy.
+  // ✅ §8.23.3.7.7 Eq1333 keeps MIN(0,...) and its signed source convention.
   const ecsCompressorAggregate = ecsPabs - idlePerMachine;
   const ecsSourceExchangeEnergy = wattHours((ecsOperating ?
     Math.min(0, ecsRuntimeFraction * ecsCompressorAggregate - ecsSuppliedPerMachine) : 0) * rdim * hours(1));

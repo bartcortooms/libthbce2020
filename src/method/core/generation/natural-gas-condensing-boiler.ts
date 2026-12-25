@@ -160,7 +160,7 @@ export function captureNaturalGasCondensingBoilerDeclaration(value: unknown): Na
 const preparedObjects = new WeakSet<PreparedNaturalGasCondensingBoiler>();
 const PCSI = 1.11; // ✅ §8.19 Table117, natural gas PCS/PCI.
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.19.3.1.3–4, Eqs. 1073–1075 and Tables 119–120.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.19.3.1.3–4, Eqs. 1072–1077 and Tables 119–120.
  * Conventional values require explicit selection. A measured zero stays zero.
  */
 export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNaturalGasCondensingBoiler {
@@ -207,10 +207,10 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
   preparedObjects.add(result); return result;
 }
 /**
- * @source ✅ Annexe III §8.19.3.2/.4/.6, Eqs. 1079–1081, 1087–1089, 1100–1110 and 1117–1118,
+ * @source ✅ Annexe III §8.19.3.2/.4/.6, Eqs. 1078–1080, 1086–1088, 1099–1109 and 1116–1118,
  * Tables 121–123. For heating only, Rpuisdispo = 1.
- * 🔧 AMB-069/070, DEC007: unequal standby→intermediate→nominal auxiliary interpolation corrects printed1094/1097;
- * active gas=(supplied+modeledLoss)/PCSI, idle gas=modeledLoss retains printed1099/1109.
+ * 🔧 AMB-069/070, DEC007: unequal standby→intermediate→nominal auxiliary interpolation corrects printed 1093/1096;
+ * active gas=(supplied+modeledLoss)/PCSI, idle gas=modeledLoss retains printed 1098/1108.
  * Signed thermalLossEnergy is a source-modeled term, not physical certification.
  * Component ambient output is NOT generation recovery: caller owns §11.1 allocation and h+1 injection.
  */
@@ -237,7 +237,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (previousSupplied > 0 && previousWater < 30) fail('request.previous.waterTemperatureC', 'Actual prior active boiler water must satisfy the 30–100 Celsius operating range.');
   const d = system.declaration;
   function standbyLoss(water: number): number {
-    // ✅ Eq1081 physical nonnegative temperature difference; avoids negative fractional powers/NaN.
+    // ✅ Eq1080 physical nonnegative temperature difference; avoids negative fractional powers/NaN.
     return nonnegative(system.standbyLoss * (Math.max(0, water - ambientTemperatureC) / 30) ** 1.25, 'boiler.hour.standbyLoss');
   }
   let maximumPower = watts(0), intermediatePower = watts(0), suppliedEnergy = wattHours(0);
@@ -264,7 +264,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
         : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary);
       gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy) / PCSI, 'boiler.hour.gasEnergy'));
     } else {
-      // ✅ Eqs1106/1108: only h-1 supplied heat matters; never cache the last active event.
+      // ✅ Eqs1105/1107: only h-1 supplied heat matters; never cache the last active event.
       thermalLossEnergy = wattHours(previousSupplied > 0 ? standbyLoss(previousWater) : 0);
       gasEnergy = thermalLossEnergy; // AMB-070, DEC007 printed idle branch, intentionally NOT divided by PCSI.
     }

@@ -13,14 +13,14 @@
  *   heating-priority generator out of the account during relaunch. AMB-081: not followed, since that heat warms the house.
  * - ETAPE 4 (A:23810–23874): off-season « Les générateurs sont désactivés »; in season each generator of G_ch in
  *   ascending index order (« premier indicateur supérieur ») is called with R_pui_dispo = 1 − R_fonct_ecs and the
- *   remainder moves on (« Report de puissance »). ETAPE 5 Eq1035 (A:23877–23881): only « l'énergie restant à
+ *   remainder moves on (« Report de puissance »). ETAPE 5 Eq1034 (A:23877–23881): only « l'énergie restant à
  *   fournir par le dernier générateur de la cascade » is carried.
- * - §8.18 (A:24582–24646): type 500, idfougen 1 or 3 only, never mixed; Eq1066 η = 1, W_aux,pro = 0,
- *   Φ_threcact = 0; Eq1067 P_max = P_ngen; Eqs1068–1071 Q_fou = MIN(Q_req; P_max), Q_cons = Q_fou,
+ * - §8.18 (A:24582–24646): type 500, idfougen 1 or 3 only, never mixed; Eq1065 η = 1, W_aux,pro = 0,
+ *   Φ_threcact = 0; Eq1066 P_max = P_ngen; Eqs1067–1070 Q_fou = MIN(Q_req; P_max), Q_cons = Q_fou,
  *   Q_rest = Q_req − Q_cons, T_charge = Q_fou/P_max, Φ_vc = 0; Tableau 114 books Q_cef(1;50).
- * - Eqs1018–1019 (A:23369–23380, Rat_pngen) belong to « Mode de gestion sans priorité » only and are not applied.
+ * - Eqs1017–1018 (A:23369–23380, Rat_pngen) belong to « Mode de gestion sans priorité » only and are not applied.
  *
- * The readings of the printed slips (loop start « = 1 », Eq1030 « Q_rep_tot_ar », the heating update's
+ * The readings of the printed slips (loop start « = 1 », Eqs1029–1030 « Q_rep_tot_ar », the heating update's
  * « Q_fou_fr »/« η_eff_fr »/« R_req = R_rest ») are recorded in REQ-093.
  */
 import { calculateDirectJouleHour, type DirectJouleGenerator } from './direct-joule.js';
@@ -35,7 +35,7 @@ export interface SharedHpJouleHeatingBackupDeclaration {
   readonly groupId: string;
   /** idfougen = 1 (A:24582–24587): a Joule generator is never mixed heating/ECS. */
   readonly service: 'HEATING';
-  /** P_ngen (W), Eq1067 P_max = P_ngen. The method gives no conventional value. */
+  /** P_ngen (W), Eq1066 P_max = P_ngen. The method gives no conventional value. */
   readonly nominalPowerW: number;
   /** Rdim; §8.18 prints no Rdim, so only one generator is admitted. */
   readonly identicalGenerators: 1;
@@ -102,7 +102,7 @@ export function assessSharedHpJouleHeatingBackup(value: unknown, heatPump: Share
   const allowed: readonly string[] = SHARED_HP_JOULE_HEATING_BACKUP_KEYS;
   const stray = Object.keys(value).filter(key => !allowed.includes(key)).map(key => refusal(`.${key}`,
     'INVALID_DECLARATION', key === 'efficiency' || key === 'auxiliaryPowerW'
-      ? 'the method fixes η = 1 and W_aux,pro = 0 (Eq1066); a declared value is refused, never read.'
+      ? 'the method fixes η = 1 and W_aux,pro = 0 (Eq1065); a declared value is refused, never read.'
       : 'undeclared key; no operand is ignored.'));
   const priority = value.heatingPriority;
   if (isRecord(priority)) {
@@ -133,11 +133,11 @@ export function assessSharedHpJouleHeatingBackup(value: unknown, heatPump: Share
   }
   if (value.identicalGenerators !== 1) {
     issues.push(refusal('.identicalGenerators', 'UNSUPPORTED_SCOPE', 'only Rdim = 1 is admitted: §8.18 prints ' +
-      'P_max = P_ngen (Eq1067) with no Rdim.'));
+      'P_max = P_ngen (Eq1066) with no Rdim.'));
   }
   if (typeof value.nominalPowerW !== 'number' || !Number.isFinite(value.nominalPowerW) || value.nominalPowerW <= 0) {
     issues.push(refusal('.nominalPowerW', 'INVALID_DECLARATION', 'P_ngen must be finite and positive (W); ' +
-      'T_charge = Q_fou / P_max (Eq1070) is undefined at zero.'));
+      'T_charge = Q_fou / P_max (Eq1069) is undefined at zero.'));
   }
   for (const key of ['generatorId', 'generationId', 'groupId', 'source'] as const) {
     if (!nonEmpty(value[key])) issues.push(refusal(`.${key}`, 'INVALID_DECLARATION', `${key} must be a nonempty string.`));
@@ -218,7 +218,7 @@ export interface SharedHpJouleHeatingBackupHourRequest {
 /**
  * ETAPE 4 after the heat pump. Off-season the generator is disabled (not called, nothing booked, the whole
  * remainder stays Q_rest); in season it is called with R_pui_dispo = 1 − R_fonct_ecs = 1 (heating-only, no ECS
- * runtime) and Eqs1066–1071 apply. Its Q_rest is the cascade's last remainder, Eq1035.
+ * runtime) and Eqs1065–1070 apply. Its Q_rest is the cascade's last remainder, Eq1034.
  */
 export function calculateSharedHpJouleHeatingBackupHour(prepared: PreparedSharedHpJouleHeatingBackup,
   request: SharedHpJouleHeatingBackupHourRequest) {
@@ -235,7 +235,7 @@ export function calculateSharedHpJouleHeatingBackupHour(prepared: PreparedShared
   const generator = prepared.generator;
   if (!request.heatingAuthorized) {
     // ✅ A:23818 « Hors saison de fonctionnement … Les générateurs sont désactivés pour le poste considéré ».
-    // Not called: the kernel on a zero request only supplies the generator's source constants (Eqs1066/1071).
+    // Not called: the kernel on a zero request only supplies the generator's source constants (Eqs1065/1070).
     const constants = calculateDirectJouleHour(generator, { generatorId: generator.generatorId,
       generationId: generator.generationId, groupId: generator.groupId, service: 'HEATING',
       endHour: request.endHour, requestedEnergyIncludingCarry: wattHours(0) });

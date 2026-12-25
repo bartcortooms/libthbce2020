@@ -44,7 +44,7 @@ Compare the `freshDemand`, `suppliedEnergy`, `openingRemainder` and `closingRema
 
 ## Edit the assumptions
 
-The stove ratings and their NF EN 13240 input labels are invented for teaching. They imply no tested product, official engine comparison or sizing advice. The [stove calculation](../src/method/core/generation/manual-log-stove.ts) follows Annexe III §8.22 and documents an engineering assumption in equation 1229. The printed loss term multiplies by a kW rating while labeling the result Wh. The model converts that rating to W once for the one-hour nominal loss. This choice has no official correction attached.
+The stove ratings and their NF EN 13240 input labels are invented for teaching. They imply no tested product, official engine comparison or sizing advice. The [stove calculation](../src/method/core/generation/manual-log-stove.ts) follows Annexe III §8.22 and documents an engineering assumption in equation 1228. The printed loss term multiplies by a kW rating while labeling the result Wh. The model converts that rating to W once for the one-hour nominal loss. This choice has no official correction attached.
 
 Try changing `house.installation.manualLogHeatingInstallation.generators.stove.efficiencyPercent` from 78 to 85. Update `performanceSource` too. Keep capacity, controls and room areas unchanged, then compare the wood energy per Wh supplied.
 

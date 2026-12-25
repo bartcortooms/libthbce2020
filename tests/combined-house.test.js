@@ -163,10 +163,22 @@ const groundCooling = target => {
   // The pipes are in the slab.
   delete target.envelope.slab.physicalElection
 }
+/** The east bedroom is open up to the slopes, with a roof window to the north. The other rooms keep their attic. A variant: these bedrooms are under an attic. */
+const openBedroom = ({ shape, envelope }) => {
+  const source = 'Invented teaching value', { junctions, windowTypes } = envelope, { clear } = windowTypes
+  shape.roof.openSlopes = { outline: [[7.2, 0], [10.7, 0], [10.7, 6.7], [7.2, 6.7]].map(([xM, yM]) => ({ xM, yM })), ridgeAlong: 'x',
+    windows: [{ id: 'skylight', sideId: 'north', typeId: 'roof', startM: 1, upM: 1.5, widthM: 0.8, heightM: 1 }] }
+  windowTypes.roof = { ...clear, inSlope: { uHorizontal: 1.6 * clear.uValue, uHorizontalWithPM: 1.6 * clear.uValue } }
+  envelope.roof = { construction: 'ORDINARY_DECLARED_ASSEMBLED', uValue: 0.16, colorClass: 'MOYEN', source }
+  envelope.atticWall = { uValue: 0.2, source }
+  Object.assign(junctions, Object.fromEntries(['ridge', 'atticWallTop', 'atticWallFoot'].map(name => [name, { psiValue: 0.05, sfC: 0.002, sfE: 0.002, source }])))
+}
 
 const variants = [
   { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
   { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
+  { name: 'a bedroom that is open up to the slopes', edits: [openBedroom] },
+  { name: 'a bedroom that is open up to the slopes, with a sunspace below and automatic shutters', edits: [sunspace, openBedroom, automaticShutters] },
   { name: 'automatic shutters on every window', edits: [automaticShutters] },
   { name: 'automatic shutters, also behind a sunspace', edits: [sunspace, automaticShutters] },
   { name: 'automatic shutters with an air unit and electric heaters', edits: [airUnit, automaticShutters] },
@@ -200,6 +212,8 @@ const refused = [
     path: 'ventilation.preheater', reason: 'no preheating' },
   { name: 'soil against the wall behind the sunspace', edit: target => { sunspace(target); target.shape.earth = { floorThicknessM: 0.4, sides: [{ sideId: 'north', heightM: 1 }] } },
     path: 'shape.sunspace.sideId', reason: 'has soil against it' },
+  { name: 'rooms that are open up to the slopes on one side of the ridge only', edit: target => { openBedroom(target); target.shape.roof.openSlopes.outline[2].yM = target.shape.roof.openSlopes.outline[3].yM = 3.35 },
+    path: 'shape.roof.openSlopes.outline', reason: 'from the outer face of one eaves wall to that of the other' },
   { name: 'a garage as high as the upper floor', edit: target => { target.shape.garage.heightM = 4 },
     path: 'shape.garage.heightM', reason: 'rises along the upper floor' }
 ]

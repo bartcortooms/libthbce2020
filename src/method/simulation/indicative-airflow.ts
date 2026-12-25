@@ -19,7 +19,7 @@ type UnavailableReason = 'incomplete-year' | 'non-contiguous-year' | 'repeated-h
 export type IndicativeAirflowMean = { status: 'available'; meanM3PerH: number } |
   { status: 'unavailable'; reason: UnavailableReason };
 
-/** ✅ Annexe III §13.1.3.7, original JORF2464–2466 / scenario2410–2412. */
+/** ✅ Annexe III §13.1.3.7, Eqs2409–2411 (original JORF2464–2466). */
 export interface IndicativeAirflowReport {
   coverage: { observedHours: number; requiredHours: number };
   groups: Array<{

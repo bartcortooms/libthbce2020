@@ -143,8 +143,8 @@ function fanRoomArea(system: DhCeilingFanSystem): number {
 }
 
 /**
- * @source ✅ Annexe III §8.32 Eqs1647–1667, Tables258–259;
- * §13.5 Eq2547; §11.1 Eq2356/Table328/Eq2365 and h+1 recovery prose.
+ * @source ✅ Annexe III §8.32 Eqs1646–1666, Tables258–259;
+ * §13.5 Eq2546; §11.1 Eq2355/Table328/Eq2364 and h+1 recovery prose.
  * AMB-049 uses explicit Th-D adaptive authorization despite generic cooling
  * gates. AMB-050 aggregates individual contributions into the explicitly
  * defined type ensemble despite the printed missing power-count multiplier.
@@ -238,7 +238,7 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
         input.legalHour !== scenarioTime(input.endHour - 1).hourOfDay) {
       throw new Error('DH ceiling fan requires explicit adaptive/occupancy gates and the matching conventional legal hour.');
     }
-    // AMB-051: explicit NIGHT operating band and contextual Eq1662 selector.
+    // AMB-051: explicit NIGHT operating band and contextual Eq1661 selector.
     const nightHour = input.legalHour <= 6 || input.legalHour > 22;
     return !input.adaptivePeriod || !input.zoneOccupied ||
       (period === 'DAY' && nightHour) || (period === 'NIGHT' && !nightHour);
@@ -273,7 +273,7 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
     const target = temperature(input.occupiedCoolingSetpoint, 'occupied normal cooling target');
     const rawLimit = temperature(input.rawComfortLimit, 'raw comfort limit');
     const adaptiveOffset = kelvinDifference(Math.max(0, rawLimit - target));
-    // ✅ Eqs1647–1651: fully automatic uses its absolute trigger and does
+    // ✅ Eqs1646–1650: fully automatic uses its absolute trigger and does
     // NOT add adaptive offset or the occupied cooling target.
     let start: number;
     if (control === 'FULLY_AUTOMATIC') {
@@ -303,17 +303,17 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
     }
     const individualFlow = cubicMetersPerHour(setting === 'OFF' ? 0 : setting === 'MAX' ? correctedMaximumFlow : intermediateFlow);
     const individualPower = watts(setting === 'OFF' ? 0 : correctedMaximumPower * (setting === 'MAX' ? 1 : .6));
-    // REQ-055 / AMB-050: source Eq1657 total flow; contextual ensemble
+    // REQ-055 / AMB-050: source Eq1656 total flow; contextual ensemble
     // electricity/heat. Do not apply count again in the next-hour consumer.
     const flow = cubicMetersPerHour(count * individualFlow);
     const power = watts(count * individualPower);
     const speed = metersPerSecond(nonnegative(flow / coveredVolume * .0032, 'selected air speed'));
-    // ✅ Eqs1657–1661 use prior physical radiant-minus-air endpoints. Preserve
+    // ✅ Eqs1656–1660 use prior physical radiant-minus-air endpoints. Preserve
     // the signed empirical expression; it is a sensation change, not cooling.
     const d = radiant - air;
     const typeCorrection = speed <= .2 ? 0 :
       1.8322 * Math.exp(.0361 * d) * Math.log(speed) + 3.0498 * Math.exp(.0368 * d);
-    // AMB-051 / Eq1661: Us=2 contributes with denominator1 in either selected
+    // AMB-051 / Eq1660: Us=2 contributes with denominator1 in either selected
     // activity sum, never twice. DAY/NIGHT contribute only in their own band.
     const correction = coverage / activityRatio * typeCorrection;
     if (!Number.isFinite(correction)) throw new Error('DH ceiling fan derived comfort correction must be finite.');

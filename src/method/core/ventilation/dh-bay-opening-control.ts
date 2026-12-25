@@ -102,7 +102,7 @@ function temperatureC(value: Kelvin, name: string): number {
 
 /**
  * @source ✅ Annexe III §5.13.3.1 Eq240, Figure61/Eq241, Table42,
- * Figure62/Eqs242–243; §13.5.3.4 Eq2547 (current PDF2546).
+ * Figure62/Eqs242–243; §13.5.3.4 Eq2546.
  * §5.12 Table40/Eq239 and §5.13.3.2.5 Eqs248–250 cap the requested
  * area, including the explicitly zero-cap case, without altering hysteresis.
  * AMB-048 retains the mode-only offset formula despite its contradictory
@@ -185,7 +185,7 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
       : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / 2;
     const ceiling = operativeC <= closingLowerC ? 0
       : operativeC >= openingLowerC ? 1 : operativeC - closingLowerC;
-    // Exact image of a monotone Figure62 map; no sampled initial ratios.
+    // AMB-166: exact image of a monotone Figure62 map; no sampled initial ratios.
     lower = Math.min(ceiling, Math.max(prior.lower, floor));
     upper = Math.min(ceiling, Math.max(prior.upper, floor));
   } else {
@@ -194,7 +194,7 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
     lower = prior.lower;
     upper = prior.upper;
   }
-  // Figure61, WITHOUT Th-B's cooling-authorization or θiifr−1 caps.
+  // Figure61, WITHOUT Th-B's cooling-authorization or θiifr−1 caps. AMB-162: shut at exactly the limit.
   const exteriorUpperC = operativeC - DELTA_THETA_EXT_INT_MANUAL_C;
   const modExt = outdoorC <= THETA_EI_SEUIL_BAS_C || outdoorC >= exteriorUpperC ? 0
     : outdoorC >= THETA_EI_SEUIL_HAUT_C ? 1

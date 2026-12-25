@@ -389,7 +389,7 @@ export class SharedZoneBbioRuntime {
       dwelling.numberOfDwellings, zone.groups.length);
     this.floorAboveGround = input.floorAboveGround;
     this.siteAltitude = building.location.altitude;
-    // REQ-023: Table21/Table31 and §13.1.3.3 Eq2394 identify the qualifying
+    // REQ-023: Table21/Table31 and §13.1.3.3 Eq2393 identify the qualifying
     // group's loss areas, including its actual owned buffer interfaces.
     // Read §5.6.3.1.5's shorter « opaques donnant sur l'extérieur » with that
     // area definition: retain unreduced inner areas once, never buffer outer

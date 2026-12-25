@@ -30,8 +30,8 @@ const preparedBrand: unique symbol = Symbol('prepared-air-water-heat-pump');
  */
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.3.1, Figure117 (A27236–27255): Val_Util_Max=3.5; pivot7/32.5°C
- * at printed(2,4), zero-based(1,3). Eq1239 gives the derived default COP pivot0.8×3.5=2.8, dimensionless.
- * Tableau152 below-100kW COP and Tableau153 separate Pabs ratios are dimensionless; Eq1240 and its row pass
+ * at printed(2,4), zero-based(1,3). Eq1238 gives the derived default COP pivot0.8×3.5=2.8, dimensionless.
+ * Tableau152 below-100kW COP and Tableau153 separate Pabs ratios are dimensionless; Eq1239 and the row pass Eq1240
  * chain water51/60°C from preceding rows and air-15°C from -7°C. Axis coordinates are °C; labels/keys are API representation.
  * AMB-059 identifies the comparison operand for the operating limits.
  */
@@ -134,7 +134,7 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
 }
 
 /**
- * REQ-063. ✅ Annexe III §8.23.3.1 and §8.23.3.3.1.2, Eq1239:
+ * REQ-063. ✅ Annexe III §8.23.3.1 and §8.23.3.3.1.2, Eq1238:
  * preprocess complete measured, prescribed partial measured or no-measured conventional inputs once.
  * Measured Pabs stays measured; conventional Pabs requires an explicit pivot.
  * Partial selected measurements remain in a detached frozen performance record; derived cells carry source dependencies.
@@ -190,7 +190,7 @@ export function assembleHydronicHeatPump(product: HydronicHeatPumpParts, spec: H
   });
 }
 
-/** REQ-063. ✅ Annexe III §8.23.3.7, Eqs1284–1337: one owned heating hour. */
+/** REQ-063. ✅ Annexe III §8.23.3.7, Eqs1283–1336: one owned heating hour. */
 export function calculateAirWaterHeatPumpHour(product: PreparedAirWaterHeatPump, request: AirWaterHeatPumpHourRequest) {
   if (!product || !request || product[preparedBrand] !== true) {
     throw new Error('Air/water heat pump hour requires a prepared product and request.');
@@ -217,14 +217,14 @@ export function calculateAirWaterHeatPumpHour(product: PreparedAirWaterHeatPump,
     outsideLimits, loadingRatio, compressorRuntimeFraction, suppliedPerMachine, compressorPerMachine,
     cyclingPerMachine, auxiliaryPerMachine } = core;
   const rdim = product.identicalMachines;
-  // ✅ Eqs1296/1299/1330–1331 and generation Eq1029: preserve fulfilled group
+  // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: preserve fulfilled group
   // demand when MIN selects its request operand; retain actual capacity otherwise.
   const suppliedEnergy = wattHours((request.requestedEnergyIncludingCarry === 0 || availablePower > 0) &&
     suppliedPerMachine === request.requestedEnergyIncludingCarry / rdim / hours(1)
     ? request.requestedEnergyIncludingCarry : suppliedPerMachine * rdim * hours(1));
   const consumedEnergy = wattHours((compressorPerMachine + cyclingPerMachine + auxiliaryPerMachine) * rdim * hours(1));
   const auxiliaryEnergy = wattHours(auxiliaryPerMachine * rdim * hours(1));
-  // ✅ Eq1333 is a signed upstream exchange, capped at zero in heating mode.
+  // ✅ Eq1332 is a signed upstream exchange, capped at zero in heating mode.
   const sourceExchangeEnergy = wattHours(Math.min(0, compressorPerMachine + cyclingPerMachine - suppliedPerMachine) * rdim * hours(1));
   if ([suppliedEnergy, consumedEnergy, auxiliaryEnergy, sourceExchangeEnergy,
     compressorPerMachine, cyclingPerMachine].some(value => !Number.isFinite(value))) {

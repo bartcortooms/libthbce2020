@@ -211,7 +211,7 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 | Heat pump of the heating | Test: 95 minutes to heat, 36 W to stay warm, COP 3.0, water at 52.8 °C. Medians of some 520 test files | Pivot COP 3.31, 1,180 W, losses 2.80 W/K, all certified |
 | Heat pump water heater | Test: 421 minutes, 26.3 W, COP 2.96, water at 53.3 °C. Medians of some 70 test files | Pivot COP 3.10, 341 W, losses 1.94 W/K, all certified |
 | Electric tank | 1.73 kWh a day at 65 °C in a room of 20 °C: the median of ten tanks, **few models** | Losses 1.60 W/K, certified |
-| Pipes | 6 m for each 80 m² | Annexe III, Eq. 1730 ([AMB-068](choices-equipment.md)) |
+| Pipes | 6 m for each 80 m² | Annexe III, Eq. 1729 ([AMB-068](choices-equipment.md)) |
 
 **From a test to the calculation.** A test of NF EN 16147 gives the COP of a day of taps. The method wants the COP, the power and the losses at one point, and its sheet 9.22 (pp. 1269 to 1289) finds the three that give the test back. [`water-test.ts`](../examples/studio/water-test.ts) runs that test, and a check compares it with the same machine calculated from the components in `spec/`. The title of the sheet speaks of water heaters only. Its Table 304 also lists the air-to-water pump that heats rooms and water, so the page uses it for both. For the water heater the sheet has no exact solution at 421 minutes. The values are the solution for 420.
 

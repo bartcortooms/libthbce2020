@@ -18,7 +18,7 @@ export interface IntegratedTankJouleBackup {
 }
 function closed(value: unknown, keys: readonly string[], path: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${path} requires a declaration object.`);
-  for (const key of Object.keys(value)) if (!keys.includes(key)) throw new Error(`${path}.${key} is not declarable; setpoints are fixed at55°C (Eq1949).`);
+  for (const key of Object.keys(value)) if (!keys.includes(key)) throw new Error(`${path}.${key} is not declarable; setpoints are fixed at55°C (Eq1948).`);
   for (const key of keys) if (!Object.hasOwn(value, key)) throw new Error(`${path}.${key} is required.`);
 }
 /** ✅ Table282 and Table286 require entered/elected status, not an implicit fallback. */
@@ -26,7 +26,7 @@ export function prepareIntegratedTankJouleBackup(value: IntegratedTankJouleBacku
   closed(value, ['kind', 'generatorId', 'nominalPowerW', 'identicalGenerators', 'zone', 'sensorZone',
     'relativeHeight', 'programming', 'hysteresis', 'heatedFraction', 'source', 'basis'], 'Integrated tank backup');
   if (value.kind !== 'INTEGRATED_TANK_JOULE_BACKUP' || value.identicalGenerators !== 1) {
-    throw new Error('Integrated tank Joule backup requires its explicit kind and Rdim=1 (Eqs1067–1068).');
+    throw new Error('Integrated tank Joule backup requires its explicit kind and Rdim=1 (Eqs1066–1067).');
   }
   if (![value.generatorId, value.source].every(v => typeof v === 'string' && v.trim().length > 0) ||
       value.generatorId === baseGeneratorId || !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(value.basis)) {

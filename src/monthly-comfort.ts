@@ -23,7 +23,7 @@ export interface MonthlyComfort {
 }
 
 // Called once per consecutive weather hour by the annual recorder. Keep the actual
-// Eq. 2549–2552 increments, including exact threshold ties that contribute zero DH.
+// Eq. 2548–2551 increments, including exact threshold ties that contribute zero DH.
 export function comfortMonth() {
   let degreeHours = 0
   let occupiedAdaptiveHours = 0

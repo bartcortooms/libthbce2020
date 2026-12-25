@@ -101,14 +101,14 @@ export function capturePelletStoveDeclaration(value: unknown): PelletStoveDeclar
 }
 const preparedObjects = new WeakSet<PreparedPelletStove>();
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.22.2–3, Table 142 and Eqs. 1227–1230.
- * 🔧 AMB-071: Eq1229 prints ((100−eta)/eta)*Pngen as Wh although Pngen is tested kW.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.22.2–3, Table 142 and Eqs. 1226–1229.
+ * 🔧 AMB-071: Eq1228 prints ((100−eta)/eta)*Pngen as Wh although Pngen is tested kW.
  * Elected dimensional correction converts that nominal-loss operand to W exactly once;
  * it is not an official erratum and does not reinterpret the captured kW declaration.
  */
 export function preparePelletStove(value: unknown): PreparedPelletStove {
   const declaration = capturePelletStoveDeclaration(value);
-  // ✅ Eqs1227/1228 independently require their printed 1000*kW capacity/load conversion.
+  // ✅ Eqs1226/1227 independently require their printed 1000*kW capacity/load conversion.
   const nominalPower = kilowattsToWatts(declaration.nominalPowerKW);
   // AMB-071: only this equation's nominal-loss term receives the elected exact-once kW→W conversion.
   const nominalLossEnergy = wattHours(nonnegative((100 - declaration.efficiencyPercent) / declaration.efficiencyPercent *
@@ -118,7 +118,7 @@ export function preparePelletStove(value: unknown): PreparedPelletStove {
   preparedObjects.add(result); return result;
 }
 /**
- * @source ✅ Annexe III §8.22.3, Eqs. 1226–1238 and Table 143.
+ * @source ✅ Annexe III §8.22.3, Eqs. 1225–1237 and Table 143.
  * Type401/heating only; count1. No gas PCI conversion, boiler standby or separate room recovery.
  * One full hour; each mode owns authorization, requested carry and shortage counters externally.
  */
@@ -134,13 +134,13 @@ export function calculatePelletStoveHour(system: PreparedPelletStove, value: Pel
   const maximumEnergy = wattHours(system.nominalPower * hours(1));
   const availableEnergy = wattHours(input.enabled ? maximumEnergy : 0);
   const suppliedEnergy = wattHours(Math.min(requestedEnergy, availableEnergy));
-  const loadingRatio = suppliedEnergy / maximumEnergy; // ✅ Eq1228 actual positive nominal denominator.
+  const loadingRatio = suppliedEnergy / maximumEnergy; // ✅ Eq1227 actual positive nominal denominator.
   const thermalLossEnergy = wattHours(nonnegative(loadingRatio * system.nominalLossEnergy, 'pelletStove.hour.thermalLossEnergy'));
   const woodEnergy = wattHours(nonnegative(suppliedEnergy + thermalLossEnergy, 'pelletStove.hour.woodEnergy'));
   const auxiliaryEnergy = wattHours(nonnegative(loadingRatio * system.declaration.auxiliaryPower * hours(1), 'pelletStove.hour.auxiliaryEnergy'));
-  // ✅ Eqs1228/1231/1235: positive supplied heat has a positive load, and a positive declared nominal loss or
+  // ✅ Eqs1227/1230/1234: positive supplied heat has a positive load, and a positive declared nominal loss or
   // auxiliary power then gives a positive load-weighted loss/auxiliary. A binary64 underflow of any of these
-  // to zero would imply loss-free heating (Eq. 1237) or omit auxiliary electricity.
+  // to zero would imply loss-free heating (Eq. 1236) or omit auxiliary electricity.
   if (suppliedEnergy > 0 && (loadingRatio === 0 || (system.nominalLossEnergy > 0 && thermalLossEnergy === 0) ||
       (system.declaration.auxiliaryPower > 0 && auxiliaryEnergy === 0)))
     fail('pelletStove.hour.loadingRatio', `Positive supplied heat ${suppliedEnergy} Wh over capacity ${maximumEnergy} Wh gives load ${loadingRatio}, ` +
@@ -149,9 +149,9 @@ export function calculatePelletStoveHour(system: PreparedPelletStove, value: Pel
     service: 'HEATING_ONLY' as const, endHour, enabled: input.enabled, requestedEnergy,
     maximumPower: system.nominalPower, maximumEnergy, availableEnergy, suppliedEnergy,
     remainingEnergy: wattHours(requestedEnergy - suppliedEnergy), loadingRatio, thermalLossEnergy, woodEnergy, auxiliaryEnergy,
-    // ✅ Eq1236: supplied stove heat is already represented in ideal emission; no second room gain.
+    // ✅ Eq1235: supplied stove heat is already represented in ideal emission; no second room gain.
     componentAmbientEnergy: wattHours(0),
-    // Eq1237 is undefined at zero fuel; null is an observation limit, not an invented off-load efficiency.
+    // Eq1236 is undefined at zero fuel; null is an observation limit, not an invented off-load efficiency.
     efficiency: woodEnergy > 0 ? suppliedEnergy / woodEnergy : null,
     wood: Object.freeze({ endUse: 'HEATING' as const, sourceUse: 1 as const, carrier: 'WOOD' as const, sourceCarrier: 40 as const, energy: woodEnergy }),
     electricity: Object.freeze({ endUse: 'HEATING' as const, sourceUse: 1 as const, carrier: 'ELECTRICITY' as const, sourceCarrier: 50 as const, energy: auxiliaryEnergy }) });

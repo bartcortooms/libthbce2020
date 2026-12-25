@@ -35,7 +35,7 @@ export interface HeatingOnlyAirWaterThDFloorDemandInput {
 }
 
 /**
- * §4.6.3.1.3 and §13.4.3.1.2/Eq2500: the adopted hydraulic Th-D history is
+ * §4.6.3.1.3 and §13.4.3.1.2/Eq2499: the adopted hydraulic Th-D history is
  * ungated fresh generator-entry thermal need. Trial endpoints/loss recovery,
  * pump electricity and selector state are discarded. §8.5.1 excludes relaunch.
  */

@@ -72,15 +72,15 @@ const P = AIR_AIR_COOLING_PABS_CNN;
  * indices de ligne et colonne de la valeur pivot sont (2,4) » (A 28914, J 33022–33024), zero-based (1,3);
  * default pivot 0,8 × 2,7 = 2,16.
  *
- * Defaults (Eqs1266–1267, « procédure identique » for Pabs): the pivot column from Cnnav first,
+ * Defaults (Eqs1265–1266, « procédure identique » for Pabs): the pivot column from Cnnav first,
  * then each row i « {EER_util(i,j)} = {EER_util(i,4)} × Cnnam_EER(θj,35) », every upstream
  * ratio applied to the pivot-column cell (no chaining within a row). The equations govern,
  * not the swapped prose order (A 28928).
  *
- * REQ-088 erratum reading: Eq1266 prints « si {EER_util(4,3)} = 0 : {EER_util(4,3)} =
+ * REQ-088 erratum reading: Eq1265 prints « si {EER_util(4,3)} = 0 : {EER_util(4,3)} =
  * {EER_util(2,4)} × Cnnav_EER(32,27) » in both printings (A 28936–28937; J 33046–33047, J
- * Eq1319). Row 3 is the 32 °C row and column 4 the pivot column, so the cell is (3,4), as the
- * air/water analogue Eq1264 prints « {EER_util(3,4)} = {EER_util(2,4)} × Cnnav_EER(15,9.5) »
+ * Eq1318). Row 3 is the 32 °C row and column 4 the pivot column, so the cell is (3,4), as the
+ * air/water analogue Eq1263 prints « {EER_util(3,4)} = {EER_util(2,4)} × Cnnav_EER(15,9.5) »
  * (A 28832–28833). Read literally, (3,4) stays zero and the whole 32 °C row chains from zero,
  * while the 32 °C ratio lands in (4,3) on the 37 °C row, where the « si … = 0 » guard then
  * keeps it; the literal grid is not a performance matrix. The same reading applies to the Pabs
@@ -89,8 +89,8 @@ const P = AIR_AIR_COOLING_PABS_CNN;
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.5.2, Figure133 / Tableau199 (A28869–28914): upstream
  * [5,15,25,35,45]°C, downstream[22,27,32,37]°C, pivot35/27°C at printed(2,4), zero-based(1,3).
- * Val_Util_Max=2.7; Eq1239 applied to EER gives the derived source-default pivot0.8×2.7=2.16, dimensionless.
- * Tableaux200/201 and Eqs1266–1267 supply separate dimensionless EER/Pabs factors, from the pivot column.
+ * Val_Util_Max=2.7; Eq1238 applied to EER gives the derived source-default pivot0.8×2.7=2.16, dimensionless.
+ * Tableaux200/201 and Eqs1265–1266 supply separate dimensionless EER/Pabs factors, from the pivot column.
  * REQ-088 documents the (3,4) erratum interpretation. Matrix indices here start at zero.
  */
 export const AIR_AIR_COOLING_MATRIX: CoolingMatrixSpec = Object.freeze({
@@ -162,10 +162,10 @@ interface AirToAirUnitIdentity {
   readonly groupId: string;
   /**
    * ✅ Sys_Thermo_Fr / Sys_Thermo_Rev 2 « air extérieur / air recyclé »; 3 « air extrait / air
-   * neuf » (a ventilation-coupled unit with the Eq1293 source limit) is refused.
+   * neuf » (a ventilation-coupled unit with the Eq1292 source limit) is refused.
    */
   readonly technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR' | 'EXTRACT_AIR_TO_SUPPLY_AIR';
-  /** ✅ §8.26.1: fans of non-ducted machines are inside Pabs; ducted units (Eq1444) are refused. */
+  /** ✅ §8.26.1: fans of non-ducted machines are inside Pabs; ducted units (Eq1443) are refused. */
   readonly indoorUnits: 'NON_DUCTED' | 'DUCTED';
   readonly outdoorUnit: 'NON_DUCTED' | 'DUCTED';
   /** Rdim: identical machines (A 27004). */
@@ -184,7 +184,7 @@ interface AirToAirCoolingBase extends AirToAirUnitIdentity {
    */
   readonly category: 'NON_REVERSIBLE_COOLING';
   /**
-   * ✅ Annexe III §8.17.3.7.2, Eqs. 1018–1019 require declared nominal cooling
+   * ✅ Annexe III §8.17.3.7.2, Eqs. 1017–1018 require declared nominal cooling
    * power Pngen_fr even when a single generator serves the whole group.
    */
   readonly nominalCoolingPowerW: Watts;
@@ -388,7 +388,7 @@ function identityScope(product: Record<string, unknown>): Refusal | undefined {
   for (const key of ['indoorUnits', 'outdoorUnit'] as const) {
     if (product[key] !== 'NON_DUCTED') {
       return refuse(`.${key}`, product[key] === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_SCOPE',
-        'Only non-ducted units are admitted; ducted fan power (Eq1444) is not modelled.');
+        'Only non-ducted units are admitted; ducted fan power (Eq1443) is not modelled.');
     }
   }
   if (product.identicalMachines !== undefined &&
@@ -604,23 +604,23 @@ interface HourOwnership {
   readonly endHour: number;
   /** Effective season pair (Aut_ch,eff, Aut_fr,eff; A 18373, Eqs840–842) as its Tableau 11 season type. */
   readonly seasonType: ThermodynamicSeasonType;
-  /** ✅ Eq1406 θamont(h) = θext(h). */
+  /** ✅ Eq1405 θamont(h) = θext(h). */
   readonly outdoorAirC: Celsius;
 }
 
 export interface AirToAirCoolingHourRequest extends HourOwnership {
-  /** Nonnegative cooling request including the generator's own carry (Eq1016 is the caller's). */
+  /** Nonnegative cooling request including the generator's own carry (Eq1015 is the caller's). */
   readonly requestedEnergyIncludingCarry: WattHours;
-  /** ✅ Eq1014: θaval,fr(h), the served group's mean air (A 23213). */
+  /** ✅ Eq1013: θaval,fr(h), the served group's mean air (A 23213). */
   readonly indoorAirC: Celsius;
 }
 
 export interface AirToAirReversibleHourRequest extends HourOwnership {
   readonly heatingRequestIncludingCarry: WattHours;
-  /** ✅ Eq1013: θaval,ch(h). */
+  /** ✅ Eq1012: θaval,ch(h). */
   readonly heatingIndoorAirC: Celsius;
   readonly coolingRequestIncludingCarry: WattHours;
-  /** ✅ Eq1014: θaval,fr(h). */
+  /** ✅ Eq1013: θaval,fr(h). */
   readonly coolingIndoorAirC: Celsius;
 }
 
@@ -656,28 +656,28 @@ function heatingLimitView(limits: AirToAirHeatingLimits): HeatingLimitView {
 type CoreResult = ReturnType<typeof calculateThermodynamicHourCore>;
 
 /**
- * Eqs1328–1335 outputs of one mode, scaled by Rdim. Out of season the generator is disabled for the
+ * Eqs1327–1334 outputs of one mode, scaled by Rdim. Out of season the generator is disabled for the
  * post (« Hors saison de fonctionnement (Aut_fr^gen(j) ≠ 1) : Les générateurs sont désactivés pour le
- * poste considéré », A 23486; heating A 23561), so it supplies nothing, and ETAPE 5 Eq1029
+ * poste considéré », A 23486; heating A 23561), so it supplies nothing, and ETAPE 5 Eq1028
  * « Q_rep = Q_req_tot_ar − Σ Q_fou » (A 23627–23631) reports the whole request: `remainingEnergy` =
- * requested − supplied in every hour, which the caller carries (Eq1016). `ineffectiveRequestEnergy` is
+ * requested − supplied in every hour, which the caller carries (Eq1015). `ineffectiveRequestEnergy` is
  * only a diagnostic of the unauthorised portion (the whole request out of season); it is included in
  * `remainingEnergy`, not subtracted from it. §8.1.3.6 (A 18363–18369) gates the emission crossing only.
  */
 function modeOutputs(mode: 'HEATING' | 'COOLING', core: CoreResult, requested: number, rdim: number,
   upstreamC: number, downstreamC: number, authorized: boolean) {
   const oneHour = hours(1);
-  // ✅ Eqs1296/1299/1330–1331 and generation Eq1029: if MIN selects the request,
+  // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: if MIN selects the request,
   // retain the original group energy; dividing then multiplying can invent unmet carry.
   const suppliedEnergy = wattHours((requested === 0 || core.availablePower > 0) && core.suppliedPerMachine === requested / rdim / oneHour
     ? requested : core.suppliedPerMachine * rdim * oneHour);
   const compressorEnergy = wattHours(core.compressorPerMachine * rdim * oneHour);
   const cyclingEnergy = wattHours(core.cyclingPerMachine * rdim * oneHour);
   const auxiliaryEnergy = wattHours(core.auxiliaryPerMachine * rdim * oneHour);
-  // ✅ Eq1328: Q_cef = Pabs_LR × Rdim, identical for the cooling mode (A 30065).
+  // ✅ Eq1327: Q_cef = Pabs_LR × Rdim, identical for the cooling mode (A 30065).
   const consumedEnergy = wattHours((core.compressorPerMachine + core.cyclingPerMachine + core.auxiliaryPerMachine) *
     rdim * oneHour);
-  // ✅ Eq1333 heating « MIN(0 ; Pcomp_LR + Pcompma_LR − Pfou_LR) × Rdim », counted negatively; Eq1335 cooling
+  // ✅ Eq1332 heating « MIN(0 ; Pcomp_LR + Pcompma_LR − Pfou_LR) × Rdim », counted negatively; Eq1334 cooling
   // « (Pcomp_LR + Pcompma_LR + Pfou_LR) × Rdim », counted positively (A 30077). Exterior air; diagnostic only.
   const sourceExchangeEnergy = wattHours(mode === 'HEATING'
     ? Math.min(0, core.compressorPerMachine + core.cyclingPerMachine - core.suppliedPerMachine) * rdim * oneHour
@@ -687,7 +687,7 @@ function modeOutputs(mode: 'HEATING' | 'COOLING', core: CoreResult, requested: n
   }
   return Object.freeze({
     mode, authorized, requestedEnergy: wattHours(requested), suppliedEnergy,
-    // ✅ Eq1331 scales per-machine unmet demand; Eq1029 reconciles the group. The caller carries it (Eq1016).
+    // ✅ Eq1330 scales per-machine unmet demand; Eq1028 reconciles the group. The caller carries it (Eq1015).
     remainingEnergy: wattHours(requested - suppliedEnergy),
     // Diagnostic only: the unauthorised portion, already inside remainingEnergy.
     ineffectiveRequestEnergy: wattHours(authorized ? 0 : requested),
@@ -698,7 +698,7 @@ function modeOutputs(mode: 'HEATING' | 'COOLING', core: CoreResult, requested: n
     fullLoadSuppliedPower: core.fullLoadSuppliedPower, availablePower: core.availablePower,
     outsideLimits: core.outsideLimits, loadingRatio: core.loadingRatio,
     compressorRuntimeFraction: core.compressorRuntimeFraction,
-    // ✅ Eq1329: η_eff = COP_LR (heating) or EER_LR (cooling).
+    // ✅ Eq1328: η_eff = COP_LR (heating) or EER_LR (cooling).
     effectivePerformance: suppliedEnergy > 0 ? suppliedEnergy / consumedEnergy : null,
     // Heating post (id_fonction 1) or cooling post (id_fonction 2, A 24545) on electricity (50).
     electricity: Object.freeze({ endUse: mode, sourceUse: mode === 'HEATING' ? 1 as const : 2 as const,
@@ -719,18 +719,18 @@ function coolingCore(product: { readonly identicalMachines: number; readonly idl
 
 /**
  * REQ-088. ✅ Annexe III §8.23.3.7, one hour of a mono-service cooling machine:
- * 1. Eq1406 θamont = θext; Eq1014 θaval,fr of the served group.
- * 2. Bilinear Figure 133 EER (Eq1289) and Pabs (Eq1287); §8.23.3.7.3 cooling limits.
- * 3. Eq1296 Q/Rdim; Eqs1299–1305 (ON_OFF) or 1306–1319 (VARIABLE) with EER_LR for COP_LR,
+ * 1. Eq1405 θamont = θext; Eq1013 θaval,fr of the served group.
+ * 2. Bilinear Figure 133 EER (Eq1288) and Pabs (Eq1286); §8.23.3.7.3 cooling limits.
+ * 3. Eq1295 Q/Rdim; Eqs1298–1304 (ON_OFF) or 1305–1318 (VARIABLE) with EER_LR for COP_LR,
  *    Deq = 0,5 min and Dfou0 = 2 min (Typo_emetteur_fr = 4).
- * 4. Eq1325 Waux0 at zero load or outside limits, booked « qu'au cours de la saison de
+ * 4. Eq1324 Waux0 at zero load or outside limits, booked « qu'au cours de la saison de
  *    refroidissement si le générateur est mono-service refroidissement » (A 30021), i.e. while the
  *    cooling authorisation is on: Tableau 11 (A 3242–3246) prints « Aut_fr,pro … 1 | 0 | 0 | 1 » for
  *    seasons 1–4, « Autfr_pro … 1 : en saison de refroidissement » (A 16354), « Aut_fr,eff … 1 : le
  *    groupe est en saison de refroidissement » (A 65782) and Eq840 (A 19367) keeps the generation on
  *    while an Aut_fr,pro = 1 group is served; so the mixed season (4) is « saison de refroidissement ».
- * 5. Eq1328 Q_cef,fr; Eq1335 rejected heat, positive; unmet cooling is `remainingEnergy` (Eq1029) for
- *    the caller's Eq1016 carry, including a request outside the cooling season (the generator is
+ * 5. Eq1327 Q_cef,fr; Eq1334 rejected heat, positive; unmet cooling is `remainingEnergy` (Eq1028) for
+ *    the caller's Eq1015 carry, including a request outside the cooling season (the generator is
  *    disabled, A 23486), which is also flagged as `ineffectiveRequestEnergy` (diagnostic only).
  */
 export function calculateAirToAirCoolingHour(product: PreparedAirToAirCooling, request: AirToAirCoolingHourRequest) {
@@ -753,10 +753,10 @@ export function calculateAirToAirCoolingHour(product: PreparedAirToAirCooling, r
  *   Pfou_pc_brut(h) en mode chauffage est fixée à 0 W » (A 29750). A cooling request counts only
  *   when effective (Saison 1 or 4, A 18369).
  * - Waux,0 is common to both modes and booked once (A 30025–30028): inside the running mode's
- *   Pabs_LR (Eqs1304/1311/1318); otherwise at zero load or outside limits « pour le mode chauffage
+ *   Pabs_LR (Eqs1303/1310/1317); otherwise at zero load or outside limits « pour le mode chauffage
  *   au cours de la saison de chauffage ou une saison mixte » and « pour le mode refroidissement, au
  *   cours de la saison de refroidissement »; not in mid-season.
- * - Per mode, the reported request is `remainingEnergy` (Eq1029, the caller's Eq1016 carry), including a
+ * - Per mode, the reported request is `remainingEnergy` (Eq1028, the caller's Eq1015 carry), including a
  *   request of a mode not authorised this hour, which `ineffectiveRequestEnergy` also flags (diagnostic).
  */
 export function calculateAirToAirReversibleHour(product: PreparedAirToAirReversible, request: AirToAirReversibleHourRequest) {
@@ -772,6 +772,7 @@ export function calculateAirToAirReversibleHour(product: PreparedAirToAirReversi
   const coolingCalled = authorized.cooling && coolingRequested > 0;
   const coolingResult = coolingCore(product, product.cooling, coolingRequested, outdoor, coolingIndoor, authorized.cooling,
     season === 'COOLING' ? 1 : 0);
+  // AMB-163: in a mixed season, an unmet cooling request leaves the standby electricity under heating.
   const heatingIdleShare = (season === 'HEATING' || season === 'MIXED') && coolingResult.suppliedPerMachine === 0 ? 1 : 0;
   const heatingResult = calculateThermodynamicHourCore({ mode: 'HEATING', spec: AIR_AIR_HEATING_MATRIX,
     usefulPerformance: product.heating.usefulCop, absorbedPowerW: product.heating.absorbedPowerW,
@@ -793,7 +794,7 @@ export function calculateAirToAirReversibleHour(product: PreparedAirToAirReversi
     : cooling.auxiliaryEnergy > 0 ? 'COOLING' as const : null;
   return Object.freeze({ generatorId: product.generatorId, generationId: product.generationId, groupId: product.groupId,
     endHour: request.endHour, seasonType: season, coolingCalled, activeMode, idleBookedMode, heating, cooling,
-    consumedEnergy: wattHours(heating.consumedEnergy + cooling.consumedEnergy) }); // ✅ Eq1337.
+    consumedEnergy: wattHours(heating.consumedEnergy + cooling.consumedEnergy) }); // ✅ Eq1336.
 }
 
 /** Result of one mono-service cooling hour (REQ-088). */

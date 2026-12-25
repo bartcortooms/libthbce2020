@@ -113,7 +113,7 @@ interface Watered {
     condenserCorrection?: object
   }
 }
-/** Six metres of pipe for 80 m² (Annexe III, Eq. 1730). */
+/** Six metres of pipe for 80 m² (Annexe III, Eq. 1729). */
 const pipes = { heatedPipeLength: { kind: 'SOURCE_EQ1730' } }
 /** Changes the hot water of `installation` in place. A pump chosen without a certificate keeps the values of the method. */
 export function waterFor(installation: House['installation'], inputs: Inputs) {
