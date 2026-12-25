@@ -11,6 +11,17 @@ Each AMB key identifies a library interpretation or a limit on supported inputs.
 - **AMB-055 · Absence** (§5.13.3.1, Eq. 240). Manual windows close when occupants leave, but only Th-B resets the temperature-dependent ratio to zero. Th-C and Th-D retain it for the occupants’ return, and Th-D rejects an uncertain starting ratio if its possible values lead to different physical openings.
 - **AMB-048 · Adaptive opening threshold** (§13.5.3.4 and §5.13.3.1, Eqs. 242–243). Every Th-D hour uses the positive part of the uncorrected comfort limit minus the normal occupied cooling setpoint as the adaptive offset. This can shift window controls outside the adaptive period, even though those hours contribute no discomfort degree-hours (DH).
 
+## Automatic shutters and roller blinds
+
+What the control remembers (AMB-083, AMB-086) and what it does after a hot day (AMB-087) stand in the [choices for the envelope](choices-envelope.md).
+
+- **AMB-158 · Hour of a clock with set times** (§5.9.3.2.7.1, Eq. 182, p. 191). By day means `Hj_debut < Hleg ≤ Hj_fin`. The library takes for `Hleg` the legal time at the start of the hour, as it does elsewhere, so a day from 8 to 20 runs from 9:00 to 21:00.
+  - *For the end of the hour.* The formula of p. 31 adds the offset to the number of the hour, which counts ends. Table 33 (p. 180) counts from 1 to 24, as ends do. The day would then run from 8:00 to 20:00, which is what someone who enters 8 and 20 expects. The [specification](../spec/components/shutter-automation.yaml) chooses this.
+  - *For the start.* Page 31 wants the hour below 24, and p. 462 uses the start.
+  - *What it changes.* On the example with shutters, with 32,000 lux, 25 °C and 24 °C and a day from 8 to 20, Bbio is 80.0 as calculated here and 78.2 with the end of the hour. DH stays at 985 °C·h, and with a day from 8 to 18 it is 993 here and 1,010 with the end of the hour. A clock of type 0 or 1 is not affected.
+  - **Open.** The passages favour the end of the hour. Changing it moves the results of declarations with set times. To calculate the other reading now, enter both times one hour earlier.
+- **AMB-159 · Temperature of the control** (§5.9.3.2.8, p. 193). It is the operative temperature at the end of the previous hour, as p. 193 says and Table 33 (p. 180) and Figure 44 (p. 205) print. Page 206 speaks of the mean temperature of the current hour, which the shutter itself changes and which is not known yet.
+
 ## Heating and cooling seasons
 
 - **AMB-054 · First spring restart test** (§4.6.3.1, Eqs. 68 and 78). The first test counts cold discomfort during the first complete 09:00-to-09:00 interval with heating effectively off. Th-B can therefore restart the next morning, while Th-C waits for the shutdown to reach the equipment at the next UTC day boundary before counting a complete interval. The text also supports a start one day later ([below](#when-heating-may-restart-in-spring-amb-054)).

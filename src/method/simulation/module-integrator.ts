@@ -1360,7 +1360,7 @@ export class ModuleIntegrator {
                   hasSecondPM: window.hasSecondPM!,
                   typeHorl: window.gpmClockType!,
                   daySchedule: window.gpmDaySchedule,
-                  // REQ-037: Hleg is the legal start hour, not scenario cell+1.
+                  // REQ-037, AMB-158: Hleg is the legal start hour, not scenario cell+1. Open: the text favours the end.
                   legalHour: hourOfDay,
                   etpLux,
                   // iocc_zone: occupied ⇔ i_occ_gpm = 1 (day/night inoccupation

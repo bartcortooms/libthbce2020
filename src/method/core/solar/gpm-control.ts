@@ -230,7 +230,7 @@ export interface AutoGpmInputs {
   /** Topj-1_max (°C) for the derogation share's summer limb (manual law) */
   prevDayMaxOperativeC?: number;
   /**
-   * θop,fin(h−1) (°C) — previous hour's final operative temperature for the
+   * AMB-159. θop,fin(h−1) (°C) — previous hour's final operative temperature for the
    * automatic matrix's hysteresis columns. Missing temperature can establish
    * only a flat row or a wind-forced result; startsYear alone gives an initial branch.
    */

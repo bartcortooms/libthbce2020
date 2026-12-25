@@ -70,6 +70,12 @@ Object.assign(type, {
 
 **The DH depends on the settings.** On this example it is 1,209 °C·h with manual shutters, 879 with a control that closes from 10,000 lux and 24 °C, and 1,169 with one that waits for 80,000 lux and 26 °C. This rests on our reading that every house has a cooling season in Th-D, which opens the summer rows of Figure 44 ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Another reading, on what happens after a hot day, is still open ([AMB-087](choices-envelope.md)). No official answer is known on either.
 
+**With set times** (`gpmClockType: 2`), give a day for each season in `gpmDaySchedule`, for example `{ winter: { startHour: 8, endHour: 20 }, mid: …, summer: … }`. The library compares these with the start of each hour, which is an open reading ([AMB-158](choices-comfort.md#automatic-shutters-and-roller-blinds)).
+
+**Limits that are never reached do not keep the shutter open.** In summer Figure 44 closes it by day to 75 % when nobody is at home, and at night to 50 % or more. Outside summer it is closed at night.
+
+**To follow a shutter by the hour**, ask for `hours` and read `hours.comfort`. Each row has `bays[i].shade.rprot`, the closed share of that window, and `previousDayMaxOperativeC`, the highest temperature in the rooms on the day before. From 26.5 °C that second value makes people close more (§5.9.3.6). It is a temperature indoors, not outdoors.
+
 ## Isolate the insulating effect
 
 Try a third run with a hypothetical shutter that adds no thermal resistance. Keep its solar, light and air passage data identical. Compare this run against the original shutter case to isolate the effect of deleting the U-value improvement, including any feedback through controls.
