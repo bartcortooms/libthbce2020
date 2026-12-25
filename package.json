@@ -1,6 +1,6 @@
 {
   "name": "libthbce2020",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "license": "MIT",
   "files": [
@@ -21,12 +21,13 @@
   "scripts": {
     "build": "tsc -b",
     "prepack": "npm run build",
-    "lint": "eslint src bin tests examples benchmarks layout && prettier --check \"examples/**/*.{js,ts}\" \"layout/**/*.js\" --log-level warn",
-    "lint:prune": "eslint src bin tests examples benchmarks layout --prune-suppressions",
+    "lint": "eslint src bin tools tests examples benchmarks layout && prettier --check \"examples/**/*.{js,ts}\" \"layout/**/*.js\" --log-level warn",
+    "lint:prune": "eslint src bin tools tests examples benchmarks layout --prune-suppressions",
     "format": "prettier --write \"examples/**/*.{js,ts}\" \"layout/**/*.js\" --log-level warn",
     "test": "npm run build && tsc -p tests && tsc -p examples && vitest run --dir tests --maxWorkers=1 --testTimeout=30000",
     "check": "npm run lint && npm test",
     "check:page": "vitest run --dir layout --maxWorkers=1",
+    "fields": "node tools/declaration-fields.js",
     "results": "npm run build && vitest run --dir tests --maxWorkers=1 results.test.js -u",
     "benchmark": "npm run build && node benchmarks/hour.js",
     "lab": "npm run build && node examples/build.js",

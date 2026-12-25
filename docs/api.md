@@ -142,6 +142,8 @@ A delta is the variant minus the reference. A zero reference yields a null perce
 
 ## Handle bad or incomplete inputs
 
+A field that the declaration does not have is refused, with its path. This finds a misspelled optional field, which would otherwise change nothing without a word, and equipment that belongs to another installation. The names come from the TypeScript types. `compileDeclaration` does not check this yet.
+
 Use `tryCompile(input, climate)` for a form. Its result has either `status: 'compiled'` and `model`, or `status: 'invalid'` and an array of issues with code, path and message. `compile` throws `HouseInputError` on these input issues. Unexpected programming errors propagate. Plain-data inputs exclude accessors, cycles, sparse arrays, explicit undefined values and non-finite numbers.
 
 `model.preflight` checks the building, installation placement and weather availability. A ready mode can still fail when an engine resolves more specific input conditions. An unsupported installation can leave Th-B available. Use a bioclimatic declaration to study a building for which equipment has yet to be selected.

@@ -74,7 +74,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   OPENING_RATIO_DEFAULT: () =>
     'Baies dont le ratio d’ouverture est marqué comme un défaut selon le type d’ouvrant (annexe III, tableau 44). Le ratio écrit dans le fichier est repris. Il n’est pas établi que le moteur du fichier utilise ce ratio plutôt que le tableau.',
   PASSING_ROOM_BAY: () =>
-    'Baies repérées par leur position vis-à-vis des locaux à occupation passagère (Loc_Occ_Pass 1). Le tableau 35 de l’annexe III cite cette variable. Aucune règle qui l’utilise n’est portée.',
+    'Baies de locaux à occupation passagère, comme une cage d’escalier (Loc_Occ_Pass 1, un oui ou non dans ce format : le tableau 35 de l’annexe III le numérote à l’inverse). Aucune règle qui l’utilise n’est portée.',
   BUFFER_BAY: () =>
     'Baies donnant sur un local non chauffé : portées comme une paroi U × A × b, sans soleil, lumière, volet ni ouverture.',
   AUTOMATIC_PROTECTION: () =>
