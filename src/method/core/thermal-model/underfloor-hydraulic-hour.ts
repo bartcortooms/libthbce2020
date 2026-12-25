@@ -41,9 +41,8 @@ export interface UnderfloorHydraulicCircuit {
 export interface UnderfloorHydraulicHourInput {
   readonly groupId: string;
   readonly emitterWaterRequest: WattHours;
+  /** AMB-161: the mean over the hour, also where Eq861 in mild weather and Eq876 print θi(h). */
   readonly meanIndoorAirC: Celsius;
-  /** AMB-161: Eq861 in mild weather and Eq876 print θi(h), read as the end of the hour and not as θi,moy. */
-  readonly indoorAirC: Celsius;
   readonly outdoorAirC: Celsius;
   readonly unheatedBufferFactor: number;
   readonly relaunch: boolean;
@@ -310,7 +309,6 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   finite(hour.emitterWaterRequest, 'emitter water request');
   if (hour.emitterWaterRequest < 0) throw new Error('Underfloor water request cannot be negative.');
   temperature(hour.meanIndoorAirC, 'mean indoor air');
-  temperature(hour.indoorAirC, 'indoor air');
   temperature(hour.outdoorAirC, 'outdoor air');
   finite(hour.unheatedBufferFactor, 'unheated buffer factor');
   if (hour.unheatedBufferFactor < 0 || hour.unheatedBufferFactor > 1 || typeof hour.relaunch !== 'boolean') {
@@ -400,7 +398,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     }
     if (!on) departure = hour.meanIndoorAirC;
     else if (hour.outdoorAirC >= control.limitOutdoorC) {
-      departure = Math.max(hour.indoorAirC + emitterDrop, control.minimumDepartureC);
+      departure = Math.max(hour.meanIndoorAirC + emitterDrop, control.minimumDepartureC);
     } else if (hour.outdoorAirC <= control.baseOutdoorC) departure = control.designDepartureC;
     else departure = Math.max(hour.meanIndoorAirC + emitterDrop, control.designDepartureC +
       (control.minimumDepartureC - control.designDepartureC) *
@@ -433,7 +431,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   }
   const meanWaterC = (departure + returnC) / 2;
   const bufferAirC = hour.unheatedBufferFactor * hour.outdoorAirC +
-    (1 - hour.unheatedBufferFactor) * hour.indoorAirC;
+    (1 - hour.unheatedBufferFactor) * hour.meanIndoorAirC;
   const heatedPipeLoss = lossModulation * circuit.feeder.heatedLinearUWattsPerMK *
     circuit.feeder.heatedLengthM * Math.max(0, meanWaterC - hour.meanIndoorAirC);
   const unheatedPipeLoss = lossModulation * circuit.feeder.unheatedLinearUWattsPerMK *

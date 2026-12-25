@@ -78,7 +78,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
   const network = calculateSharedHpGroupHydraulicHour(hydraulic, { groupId: thermal.groupId,
     emitterWaterRequest: asked.hydronic,
     meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air),
-    indoorAirC: kelvinToCelsius(heating.finalState.air), outdoorAirC: input.outdoorAirC,
+    outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: input.relaunch });
   const derivedDistributionMaximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (Math.abs(input.generationControl.distributionMaximumC - derivedDistributionMaximum) > 1e-9) {

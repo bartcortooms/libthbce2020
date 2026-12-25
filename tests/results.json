@@ -18,16 +18,16 @@
     "air-water": {
       "bbio": 109.29124,
       "dh": 1764.64279,
-      "finalEnergy": 3613.5659,
-      "cep": 119.25792,
-      "cepNr": 119.25792
+      "finalEnergy": 3613.56545,
+      "cep": 119.2579,
+      "cepNr": 119.2579
     },
     "gas": {
       "bbio": 109.29124,
       "dh": 1743.03612,
-      "finalEnergy": 5834.12864,
-      "cep": 125.61998,
-      "cepNr": 125.61998
+      "finalEnergy": 5834.12791,
+      "cep": 125.61997,
+      "cepNr": 125.61997
     },
     "pellet": {
       "bbio": 109.29124,
@@ -81,30 +81,30 @@
     "floor-cooling": {
       "bbio": 109.29124,
       "dh": 1764.64279,
-      "finalEnergy": 4778.93417,
-      "cep": 144.62564,
-      "cepNr": 144.62564
+      "finalEnergy": 4778.93394,
+      "cep": 144.62563,
+      "cepNr": 144.62563
     },
     "floor-cet": {
       "bbio": 109.29124,
       "dh": 1763.1663,
-      "finalEnergy": 3198.33165,
-      "cep": 106.69162,
-      "cepNr": 106.69162
+      "finalEnergy": 3198.33146,
+      "cep": 106.69161,
+      "cepNr": 106.69161
     },
     "floor-pv": {
       "bbio": 109.29124,
       "dh": 1763.1663,
-      "finalEnergy": 2898.43071,
-      "cep": 97.61567,
-      "cepNr": 97.61567
+      "finalEnergy": 2898.43048,
+      "cep": 97.61566,
+      "cepNr": 97.61566
     },
     "variable-flow": {
       "bbio": 109.29124,
       "dh": 1764.64279,
-      "finalEnergy": 3366.78822,
-      "cep": 111.78964,
-      "cepNr": 111.78964
+      "finalEnergy": 3366.78611,
+      "cep": 111.78958,
+      "cepNr": 111.78958
     },
     "logs": {
       "bbio": 109.29124,
@@ -123,9 +123,9 @@
     "combi": {
       "bbio": 109.29124,
       "dh": 1723.79677,
-      "finalEnergy": 5905.74484,
-      "cep": 96.51147,
-      "cepNr": 96.51147
+      "finalEnergy": 5905.74417,
+      "cep": 96.51146,
+      "cepNr": 96.51146
     },
     "gas-water": {
       "bbio": 109.29124,
@@ -144,14 +144,14 @@
     "ground-source": {
       "bbio": 109.29124,
       "dh": 1764.64279,
-      "finalEnergy": 2268.31294,
+      "finalEnergy": 2268.31275,
       "cep": 78.54631,
       "cepNr": 78.54631
     },
     "ground-cooling": {
       "bbio": 109.29124,
       "dh": 200.86883,
-      "finalEnergy": 2161.1941,
+      "finalEnergy": 2161.19401,
       "cep": 65.40456,
       "cepNr": 65.40456
     },

@@ -1,3 +1,4 @@
+import { countUndersizedHours } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 import { captureOwnData, captureOwnedField } from '../core/own-data.js';
@@ -1505,12 +1506,15 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       heating: { requestedEnergyIncludingCarry: gasDemand.requestedHeatingIncludingCarry, waterTemperatureC: gasDemand.temperature.operatingWaterC },
       ecs: { requestedEnergyIncludingCarry: wattHours(sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss + sharedGasPrevious!.ecsRemainingEnergy), waterTemperatureC: sharedGasPrepared.installation.ecsOperatingWaterC },
     }, sharedGasPrevious!);
+    // AMB-164: one boiler, so one count for heating and hot water.
+    const sharedGasCount = sharedGasStep === undefined ? 0 : countUndersizedHours(sharedGasPrevious!.undersizedHours,
+      [sharedGasStep.generation.heating.remainingEnergy, sharedGasStep.generation.ecs.remainingEnergy], false);
     const nextSharedGasHeatingCheckpoint: SharedGasDhHeatingCheckpoint | undefined = sharedGasStep === undefined || gasDemand === undefined ? undefined : {
       ...sharedGasStep.nextState,
       hydraulic: { ...gasDemand.nextHeatingStateBeforeGeneration, generationCarry: sharedGasStep.generation.heating.remainingEnergy },
-      undersizedHours: sharedGasStep.generation.heating.remainingEnergy > 0 ? sharedGasPrevious!.undersizedHours + 1 : 0,
+      undersizedHours: sharedGasCount,
       ecsRemainingEnergy: sharedGasStep.generation.ecs.remainingEnergy,
-      ecsUndersizedHours: sharedGasStep.generation.ecs.remainingEnergy > 0 ? sharedGasPrevious!.ecsUndersizedHours + 1 : 0,
+      ecsUndersizedHours: sharedGasCount,
       startupConvention: 'CALLER_AUTHORED_MODE_OWNED',
     };
     const standaloneGasDraw = standaloneGasEcsDemand?.evaluate({ groupId: group.id, emitterId: standaloneGasEcsDemand.emitterId,

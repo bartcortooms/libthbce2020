@@ -83,7 +83,7 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
     groupId: thermal.groupId, emitterWaterRequest: room.emitterEnergyRequest,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
-    indoorAirC: kelvinToCelsius(room.thermal.finalState.air), outdoorAirC: input.outdoorAirC,
+    outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false,
   });
   const physicalNetwork = network(physical);
