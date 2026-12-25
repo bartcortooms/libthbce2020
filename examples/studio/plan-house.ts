@@ -81,6 +81,14 @@ export interface LowerRoof {
   /** U of its insulation, in W/(m²·K). */
   u?: number
 }
+/** Rooms of the top floor without a ceiling, from a gable to some metres into the house. */
+export interface OpenRooms {
+  /** The gable, a wall of the floor that the roof lies on. */
+  wall: string
+  /** From the outer face of the gable. */
+  far: number
+  assumed?: boolean
+}
 /** The wall of index i goes from corner i to the next one, counterclockwise. */
 export interface Floor {
   pts: XY[]
@@ -97,6 +105,7 @@ export interface Plan extends Floor {
   /** An upper floor smaller than the ground floor, in the same coordinates. It holds the openings of the level `two`. */
   upper?: Floor
   lower?: LowerRoof
+  open?: OpenRooms
   /** The levels whose openings the visitor changed. Those of the others are assumed again for every house. */
   placed: Level[]
 }

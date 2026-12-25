@@ -18,6 +18,7 @@ import {
   trace,
   thickOf
 } from './plan-house.ts'
+import { openOf } from './plan-open.ts'
 import { cornersOf, placedOn } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
@@ -430,6 +431,29 @@ function ridgeLine(plan: Floor) {
   })
 }
 
+/** The rooms without a ceiling, tinted between the walls, with their words clear of those of the area. */
+function openShape(plan: Plan, floor: Floor) {
+  const { storeys, roof } = seen().described.answers,
+    at = roof === 'attic' && (desk.upstairs || storeys === 'one') ? openOf(floor, plan.open) : undefined
+  if (!at) return null
+  const part = boxOf(at.corners),
+    room = boxOf(innerOf(floor)),
+    [x0, x1] = [Math.max(part.x0, room.x0), Math.min(part.x1, room.x1)],
+    [y0, y1] = [Math.max(part.y0, room.y0), Math.min(part.y1, room.y1)],
+    [x, y] = spotOf([(x0 + x1) / 2, (y0 + y1) / 2]),
+    [u, v] = spotOf(heart(floor)),
+    near = Math.abs(x - u) < 90 && Math.abs(y - v) < 34,
+    down = near ? v + 42 : y
+  return s(
+    'g.planOpen',
+    { class: plan.open!.assumed ? 'guess' : '' },
+    s('path', { d: area([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) }), // prettier-ignore
+    (x1 - x0) * frame.k > 84 && down < frame.y(y0) - 6
+      ? s('text.small', { x, y: down, 'text-anchor': 'middle' }, L('sans plafond', 'no ceiling'))
+      : null
+  )
+}
+
 export function drawSheet(svg: SVGElement) {
   const { W, H } = frame,
     nodes: (SVGElement | null | readonly (SVGElement | null | SVGElement[])[])[] = [grid()]
@@ -446,6 +470,7 @@ export function drawSheet(svg: SVGElement) {
       besideShape(plan, 'pergola'),
       wallShapes(floor),
       levelNow() === 'slopes' ? ridgeLine(floor) : null,
+      openShape(plan, floor),
       areaWords(floor),
       cornerShapes(floor),
       here.map(opening => openingShape(floor, opening)),

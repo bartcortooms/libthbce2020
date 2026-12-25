@@ -58,7 +58,9 @@ export const ours = {
   /** The edge of a flat roof, as in the example house. */
   flatRoof: { psi: 0.18, source: 'teaching value of our own' },
   /** Where a wall or the roof of a garage meets the wall of the house, which is insulated inside. */
-  garageEdge: { psi: 0.05, source: 'teaching value of our own' }
+  garageEdge: { psi: 0.05, source: 'teaching value of our own' },
+  /** The top and the foot of the wall between open rooms and the attic, taken like a gable. */
+  atticWall: { psi: 0.07, source: usual.gable.source + ', taken for the wall towards the attic too' }
 } as const
 
 /** A coefficient with the sun on it: 0.6 for a medium colour × ψ × Rse 0.04 (Annexe IV, Formula 274). */
@@ -73,6 +75,7 @@ function junction({ psi, source }: { psi: number; source: string }) {
 function gableShare(inputs: Inputs) {
   const { answers, surfaces, shape } = describedBy(inputs),
     { wallRoof, ridge } = surfaces.bridgesM,
+    { gableSideIds = [], rakeM = 0 } = surfaces.openSlopes ?? {},
     wallM = shape.wallThicknessM,
     open = wallRoof - (surfaces.partyBridgesM?.wallRoof ?? 0),
     top = shape.levels.at(-1)!,
@@ -93,7 +96,11 @@ function gableShare(inputs: Inputs) {
       return 1 - (Math.min(lengths[i] - wallM, startM + widthM) - Math.max(wallM, startM)) / whole
     },
     // Under slopes over heated rooms the edge of a gable goes up to the ridge and down.
-    edge = (i: number) => free(i) * (answers.storeys === 'slopes' ? (wallRoof - 2 * ridge) / 2 : lengths[i] - 2 * wallM)
+    along = (i: number) => {
+      if (answers.storeys === 'slopes') return (wallRoof - 2 * ridge) / 2
+      return gableSideIds.includes((top.sides ?? shape.sides)[i].id) ? 2 * rakeM : lengths[i] - 2 * wallM
+    },
+    edge = (i: number) => free(i) * along(i)
   return open > 1e-9 ? ends.reduce((sum, i) => sum + edge(i), 0) / open : 0
 }
 const slopedEdge = (share: number) => ({
@@ -160,6 +167,9 @@ export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'
     insideCorner: junction(usual.insideCorner),
     intermediateFloor: junction(floor),
     ridge: junction(ours.ridge),
+    ...(describedBy(inputs).surfaces.openSlopes
+      ? { atticWallTop: junction(ours.atticWall), atticWallFoot: junction(ours.atticWall) }
+      : {}),
     ...besideHouse(inputs, floor),
     ...besideNeighbour(describedBy(inputs))
   }

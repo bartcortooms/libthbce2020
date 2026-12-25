@@ -26,7 +26,7 @@ export const colourChoices = (key: ColourKey, inputs: Inputs): ColourChoice[] =>
 export function colouredRoofs(inputs: Inputs): { main: boolean; low: boolean } {
   if (inputs.example !== 'mine') return { main: inputs.example !== 'attic', low: false }
   const { roof, lowerRoof } = describedBy(inputs).shape
-  return { main: roof.kind !== 'UNHEATED_ATTIC', low: lowerRoof?.kind === 'FLAT' }
+  return { main: roof.kind !== 'UNHEATED_ATTIC' || roof.openSlopes !== undefined, low: lowerRoof?.kind === 'FLAT' }
 }
 export const hasColour = (key: ColourKey, inputs: Inputs) => {
   if (key === 'wallColour') return true

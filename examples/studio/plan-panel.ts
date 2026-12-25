@@ -8,6 +8,7 @@ import { state } from './store.ts'
 import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
+import { openFields } from './plan-open-panel.ts'
 import { addPergola, pergolaPanel } from './plan-pergola-panel.ts'
 import { addSunspace, sunspacePanel } from './plan-sunspace-panel.ts'
 import {
@@ -405,6 +406,7 @@ function wallPanel(plan: Floor, i: number) {
       }
     ),
     openingList(plan, i),
+    openFields(plan, i),
     joined ? shiftOf(plan, i) : null,
     soil && !desk.upstairs && !joined
       ? field('soil', L('Terre contre ce mur, sur', 'Soil against this wall, up to'), soil, 'm', (value, place) =>
@@ -442,7 +444,8 @@ const setSoil = (id: string, height: number) =>
     const wall = next.walls.find(item => item.id === id)!
     if (height < 0.1) delete wall.soil
     else wall.soil = height
-  })
+    // The windows get their places with it: one below the soil is refused in words.
+  }, true)
 
 // ---- Nothing chosen
 /** Where the bottom of the plan looks, which is the front of the house. */

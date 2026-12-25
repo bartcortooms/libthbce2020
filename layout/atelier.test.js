@@ -1332,6 +1332,47 @@ describe('The plan of the visitor’s house', () => {
     [widths[0], 'en'],
     [widths[2], 'fr']
   ])
+    it(`${size[0]} px, ${language}: has rooms that are open up to the roof`, { timeout: 120000 }, async () => {
+      const { page, errors, close } = await visit(size, language),
+        part = key => page.locator(`[data-key="plan-${key}"]`)
+      await drawIt(page)
+      await calculated(page)
+      const figure = await value(page),
+        choose = async wall => {
+          await part(wall).focus()
+          await page.keyboard.press('Enter')
+        }
+      // On a plan that nobody changed yet, soil says at once what is in its way.
+      await choose('wall-m2')
+      await part('soil-here').click()
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/sous la terre|soil|ground/)
+      // The front has no gable.
+      await choose('wall-m0')
+      expect(await part('open-here').count()).toBe(0)
+      await choose('wall-m1')
+      await part('open-here').click()
+      await calculated(page)
+      await sound(page, 'open rooms')
+      expect(await value(page)).not.toBe(figure)
+      expect(await page.locator('.planOpen.guess').count()).toBe(1)
+      await page.locator('#plan-open-far').fill('1')
+      await page.locator('#plan-open-far').press('Enter')
+      expect(await page.locator('.planSide .bad').innerText()).toMatch(/1[.,]50/)
+      await page.locator('#plan-open-far').fill('4')
+      await page.locator('#plan-open-far').press('Enter')
+      await calculated(page)
+      expect(await page.locator('.planOpen:not(.guess)').count()).toBe(1)
+      await part('open-gone').click()
+      await calculated(page)
+      expect(await page.locator('.planOpen').count()).toBe(0)
+      expect(await value(page)).toBe(figure)
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
     it(`${size[0]} px, ${language}: has a pergola before the windows`, { timeout: 120000 }, async () => {
       const { page, errors, close } = await visit(size, language),
         part = key => page.locator(`[data-key="plan-${key}"]`),

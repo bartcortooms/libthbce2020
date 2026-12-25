@@ -9,6 +9,7 @@
 //   w28                          how thick the outer walls are, where somebody said so. They are assumed otherwise
 //   u0-300.e700.n600.w700.s600   an upper floor with walls of its own, from its first corner. The openings of `t` are then on its walls
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
+//   h1-450~                      rooms open up to the slopes: the gable of the top floor, and how far from it
 //   b2-240.3-120                 soil against walls of the ground floor: the wall and the height
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
 //   v0-150-400-300.h250.b~       the sunspace: its wall, place, width, depth, height, with outside b(linds) or n(one)
@@ -27,6 +28,7 @@ import type {
   Level,
   LowerRoof,
   Opening,
+  OpenRooms,
   OpeningKind,
   Pergola,
   Plan,
@@ -82,7 +84,7 @@ const pergolaText = ({ at, w, d, height, cover, assumed }: Pergola, spot: number
   ].join('.') + (assumed ? '~' : '')
 /** One text for one plan. */
 export function planText(plan: Plan): string {
-  const { upper, lower, garage, sunspace, pergola } = plan,
+  const { upper, lower, garage, sunspace, pergola, open } = plan,
     { x0, y0 } = boxOf(plan.pts),
     ground = round(plan),
     above = upper && round(upper),
@@ -108,6 +110,7 @@ export function planText(plan: Plan): string {
     ...(plan.thick === undefined ? [] : ['w' + whole(plan.thick)]),
     ...(above ? [`u${whole(above.first[0] - x0)}-${whole(above.first[1] - y0)}.${above.text}`] : []),
     ...(above && lower && (lower.kind ?? lower.rise ?? lower.u) ? [lowerText(lower)] : []),
+    ...(open ? [`h${(above ?? ground).spots.get(open.wall)!}-${whole(open.far)}${open.assumed ? '~' : ''}`] : []),
     ...(soil.length ? ['b' + soil.join('.')] : []),
     ...(garage ? [garageText(garage, ground.spots.get(garage.wall)!)] : []),
     ...(sunspace ? [sunspaceText(sunspace, ground.spots.get(sunspace.wall)!)] : []),
@@ -233,6 +236,11 @@ function readPergola(text: string, walls: number): Pergola {
   check(pergolaFits(pergola))
   return pergola
 }
+function readOpen(text: string, walls: number): OpenRooms {
+  const [, wall, far, assumed] = /^h(\d)-(\d{3,4})(~?)$/.exec(text) ?? []
+  check(wall && Number(wall) < walls)
+  return { wall: 'm' + wall, far: metric(far), ...(assumed ? { assumed: true } : {}) }
+}
 /** What stands against the house: the garage, the sunspace or the pergola. */
 function readBeside(plan: Plan, section: string) {
   const count = plan.walls.length
@@ -251,6 +259,7 @@ function readPart(plan: Plan, section: string) {
   } else if (section[0] === 'u' && !plan.upper)
     plan.upper = { ...readUpper(section), ...(plan.thick === undefined ? {} : { thick: plan.thick }) }
   else if (section[0] === 'r' && plan.upper && !plan.lower) plan.lower = readLower(section)
+  else if (section[0] === 'h' && !plan.open) plan.open = readOpen(section, (plan.upper ?? plan).walls.length)
   else if (section[0] === 'b' && plan.walls.every(({ soil }) => !soil)) readSoil(section, plan.walls)
   else readBeside(plan, section)
 }

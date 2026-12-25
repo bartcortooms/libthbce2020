@@ -115,11 +115,14 @@ export const partOf = (own: Own) =>
   Object.fromEntries(Object.entries(own).filter(([key]) => drawnKeys.includes(key))) as Own
 export const withPart = (own: Own, part: Own): Own => ({ ...without(own, drawnKeys), ...part })
 
+/** What the short questions cannot say. */
+const beyondQuestions = ({ placed, upper, garage, open, thick, walls }: Plan) =>
+  Boolean(placed.length || upper || garage || open || thick !== undefined || walls.some(({ soil }) => soil))
 /** The description after a change of its plan. A rectangle without placed openings stays with the short questions. */
 export function withPlan(own: Own, plan: Plan): Own {
   const rest = without(own, ['plan', ...lengthKeys, ...(plan.placed.length ? glassKeys : [])]),
     { width, depth, corner } = measuresOf(plan)
-  if (corner === 'none' && !plan.placed.length && !plan.upper && !plan.garage && plan.thick === undefined) {
+  if (corner === 'none' && !beyondQuestions(plan)) {
     const sure = known(plan),
       level = plan.walls.findIndex((_, i) => along(plan, i)[0] !== 0),
       // Two walls of a rectangle face each other: one known length says both.

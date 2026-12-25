@@ -221,7 +221,14 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
             ceiling: { uValue: roof.uValue, source: roof.source },
-            attic: ventilated
+            attic: ventilated,
+            // The slopes over open rooms are insulated like the ceiling beside them, and the wall between the two like the others.
+            ...(shape.roof.openSlopes
+              ? {
+                  roof,
+                  atticWall: { uValue: wall.uValue, source: note('wall towards the attic, taken like the outer walls') }
+                }
+              : {})
           }
         : { roof }),
       ...besideHouse(described, roof),
