@@ -50,7 +50,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | --- | --- |
 | Outline | A rectangle or an L with right angles, turned by any angle |
 | Levels | One, or two. The upper floor has the same outline, or one of its own: smaller, or over the garage |
-| Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable |
+| Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable. A part of the top level can be open up to the slopes, beside rooms under the attic |
 | Lower roof | Over what the upper floor leaves of the ground floor: flat, or an unheated attic |
 | Sides | Outside, or a party wall with a heated neighbour, over the whole side or a part of it |
 | Garage | One unheated garage against the ground floor, also in the hollow corner of an L. Rooms of the upper floor may stand on it |
@@ -61,7 +61,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Roof windows | In the slopes over heated rooms |
 | Walls | One type for the house, for a side, or for a part of a side on one level or both. Inner walls that interrupt the insulation |
 
-Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
+A heated gable (`HEATED_GABLE`) needs a rectangle, a ground floor of the same outline below it and slopes that face the cardinal points. [Rooms that are open up to the slopes](#rooms-that-are-open-up-to-the-slopes) do not. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
 
 ### An upper floor smaller than the ground floor
 
@@ -82,6 +82,43 @@ Its constructions are declared like the others: `envelope.lowerRoof` for a flat 
 A lower attic also needs what an outline cannot tell: `outerM2`, the area of its slopes and gables, and `wallsBehind`, the area of each upper wall that the attic hides. A roof that leans against the upper floor hides much of it. One with its ridge across hides a triangle.
 
 These are refused: an upper floor above the open air, a wall that steps back or stands out by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
+
+### Rooms that are open up to the slopes
+
+A living room is often open up to the roof, beside bedrooms with a flat ceiling under an unheated attic. `roof.openSlopes` of an attic says which rectangle of the top level has no ceiling. It works on one storey and on the upper of two.
+
+```js
+const vaulted = structuredClone(house)
+vaulted.shape.roof.openSlopes = {
+  // The east wing, from the wall that begins the attic to the outer face of the gable.
+  outline: [{ xM: 5.7, yM: 0 }, { xM: 10.7, yM: 0 }, { xM: 10.7, yM: 5.7 }, { xM: 5.7, yM: 5.7 }],
+  ridgeAlong: 'x'
+}
+Object.assign(vaulted.envelope, {
+  roof: { construction: 'ORDINARY_DECLARED_ASSEMBLED', uValue: 0.16, colorClass: 'MOYEN', source: 'Teaching value' },
+  atticWall: { uValue: 0.2, source: 'Teaching value' }
+})
+Object.assign(vaulted.envelope.junctions, { ridge: bridge(0.05, 0.002), atticWallTop: bridge(0.06, 0.002), atticWallFoot: bridge(0.04, 0) })
+console.dir(measureShape(vaulted.shape).openSlopes)
+const vaultedReport = await simulate(compileShape(vaulted, climate))
+```
+
+**Its place.** The rectangle uses the coordinates of the outline, in any order of its corners. It goes from the outer face of one eaves wall to that of the other, across the ridge. Along the ridge it ends at the outer face of a gable, or inside the house at the wall between the open rooms and the attic. It can lie at one end, in the middle or over the whole of a rectangle, or in one wing of an L. The pitch is that of the attic: both lie under one roof, whose slopes begin at the ceiling of the level.
+
+**What follows from it:** the volume, the slopes, the gable walls up to the ridge, the ceiling and the outer surface that remain for the attic, and the triangle of wall between the open rooms and the attic. The attic takes that triangle into its coefficient b ([AMB-144](choices-envelope.md#ground-and-unheated-attic)). A window in an open gable may reach up to the slope. `openSlopes.windows` holds [windows in the slopes](#windows-in-the-slopes).
+
+| In `envelope` | What it is |
+| --- | --- |
+| `roof` | The slopes over the open rooms, as for a heated gable |
+| `ceiling`, `attic` | Of the rooms that keep a ceiling. Not needed when the part covers the whole level |
+| `atticWall` | U of the wall between the open rooms and the attic, with 0.13 m²·K/W on both faces |
+| `junctions.ridge` | The ridge over the open rooms |
+| `junctions.atticWallTop` | Where that wall meets the slopes |
+| `junctions.atticWallFoot` | Where it meets the ceiling below the attic. It takes the b of the attic |
+
+These are refused with their path: a part that covers one slope only, a wing with the ridge across it, a part that reaches past the inside corner of an L, where the roofs of both wings meet ([AMB-145](choices-envelope.md#ground-and-unheated-attic)), a ceiling below 1.80 m beside it, and on one storey a garage that rises above the eaves against its gable. More than one open part, and an open part beside a flat roof, cannot be declared.
+
+**A flat ceiling of another height** in a part of a level has no field: give the level its mean height by floor area. The volume is then right. For 25 of 70 m² with 0.30 m more, the outer walls come out 0.4 m² too small and the step of 1.5 m² towards the attic is missing. At usual U-values that is about 0.4 W/K. The height of the zone changes nothing on two storeys, and very little on one ([AMB-146](choices-envelope.md#ground-and-unheated-attic)).
 
 ### An unheated garage against the house
 
@@ -280,7 +317,7 @@ A heat pump water heater in a garage often takes outdoor air and blows its cold 
 
 ### Windows in the slopes
 
-`roof.windows` of a heated gable holds the windows in its slopes. Each names the side at the eaves below it. `startM` runs along that side as for an opening. `upM` runs up the slope, from the interior face of the wall to the lower edge of the window, and `heightM` lies along the slope.
+`roof.windows` of a heated gable holds the windows in its slopes, and `roof.openSlopes.windows` those over [open rooms](#rooms-that-are-open-up-to-the-slopes). Each names the side at the eaves below it. `startM` runs along that side as for an opening. `upM` runs up the slope, from the interior face of the wall to the lower edge of the window, and `heightM` lies along the slope.
 
 ```js
 shape.roof = { kind: 'HEATED_GABLE', pitchDegrees: 45, ridgeAlong: 'x', windows: [
@@ -306,6 +343,7 @@ No equation of the method is written here. The compact route first authors and c
 | Window in a slope | The tilt and the bearing of its slope, its U at that tilt, and the shade in front of the side below it, from its own middle ([AMB-097](choices-envelope.md)) |
 | Party wall | Not a loss surface. Its edges with the slab, the roof and the outdoor walls are junctions, the floor between two levels is not ([AMB-084](choices-envelope.md)). `measureShape` gives the lengths along it as `partyBridgesM`, and `junctions.partyWallFloor`, `partyWallRoof` and `partyWallCorner` their coefficients for one house. `neighbour` of a side says where the joined building stands along it, how wide and high it is. It then needs `partyWallStep` where the wall goes on past that building |
 | Attic | Outer area = floor area / cos(pitch) + one triangle for each free end of the roof |
+| Rooms open up to the slopes | The floor of the part × rise / 2 comes on top of the volume, and each slope is ridge × rake. The attic keeps the rest of the ceiling / cos(pitch) and its free gables, and has the triangle of wall towards the open rooms in Aiu ([AMB-144 to AMB-146](choices-envelope.md#ground-and-unheated-attic)) |
 | Lower roof | The interior area of the ground floor that is not under the upper floor and its walls (Annexe IV §1.3.5, Figure 5) |
 | Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
 | Walls of several types | The interior length and height of each type on its side, net of its part of the openings ([AMB-147](choices-envelope.md)) |
@@ -319,7 +357,7 @@ No equation of the method is written here. The compact route first authors and c
 | Shade of a sunspace | For each of its four planes, 36 azimuthal sectors from its middle: the obstacle in front of the side, the house and what stands against it ([AMB-105](choices-envelope.md)) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 
-[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of walls of several types](../tests/shape-walls.test.js) hold two typed sides against the same house with those walls written by hand, and the areas and losses against values worked out by hand. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
+[Tests](../tests/any-shape.test.js) hold each shape that another route also knows against that route: the rectangle with every example installation, two storeys under a flat roof, an attic and a heated gable, and the drawn L with a shaded window. All three figures agree to better than 1 part in 100,000. Most agree to the last bit. The rest comes from the order in which equal areas are added: the control thresholds of a year carry a difference in the sixteenth digit to the sixth. The areas, volume and lengths of an L of two storeys under an attic are held against values worked out by hand. [Tests of garages](../tests/shape-garage.test.js) hold the areas, the edges and b against values worked out by hand from the tables. [Tests of sunspaces](../tests/shape-sunspace.test.js) do that too, and hold all three figures against the same house with its sunspace written by hand in the full declaration. [Tests of walls of several types](../tests/shape-walls.test.js) hold two typed sides against the same house with those walls written by hand, and the areas and losses against values worked out by hand. [Tests of roof windows](../tests/shape-roof-windows.test.js) hold the areas, the U and the horizon of a window in a slope in the same way. [Tests of open slopes](../tests/shape-open-slopes.test.js) hold the areas, volume, junctions and b of an open part against values worked out by hand. Over a whole rectangle its declaration is that of the heated gable, to the last digit. [Other tests](../tests/shape-levels.test.js) do the same for smaller upper floors, and hold one over the end of a rectangle against the same house [drawn level by level](drawing.md).
 
 ## What stays with the caller
 

@@ -3,6 +3,7 @@ import type { InstallationGraphStage } from '../composition/compose-residential.
 import type { ResidentialCepAssembledEnvelope2026, ResidentialHouseRequest,
   ResidentialUnsupportedReason } from './residential-evaluation-types.js';
 import { Orientation } from '../core/building/types.js';
+import { orientationToRepositoryAzimuth } from '../core/solar/orientation-conventions.js';
 import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { resolveWindowBareLightTransmissions } from '../core/lighting/bare-bay-light-transmission.js';
 import type { Building, Window } from '../core/building/types.js';
@@ -217,6 +218,11 @@ const equalSlopes = (first: Slope, second: Slope, windows: readonly Window[]) =>
   const gross = (slope: Slope) => windows.filter(window => liesIn(window, slope)).reduce((total, { area }) => total + area, slope.area as number);
   return first.area === second.area || Math.abs(gross(first) - gross(second)) <= 1e-9 * gross(first);
 };
+
+/** The slopes of one ridge face away from each other, to the last digits of a house that is turned. */
+const lookOpposite = (first: Slope['orientation'], second: Slope['orientation']) => first !== undefined && second !== undefined &&
+  first !== Orientation.HORIZONTAL && second !== Orientation.HORIZONTAL &&
+  Math.abs(Math.abs(orientationToRepositoryAzimuth(first) - orientationToRepositoryAzimuth(second)) - 180) < 1e-9;
 
 /** Closed key set of one `equivalentMaskBays` declaration. */
 const EQUIVALENT_MASK_BAY_KEYS = ['windowId', 'windowPath', 'solarFactorBasis', 'protectedFactorBasis'];
@@ -453,6 +459,18 @@ function assessBuriedWall(wall: LaterWall, path: string, route: ResidentialCepAs
 }
 const isBuried = (wall: LaterWall) => wall.opaqueSolar?.exposure === 'NOT_EXPOSED' && wall.opaqueSolar.reason === 'GROUND_CONTACT';
 
+/** AMB-144, Annexe IV §1.4.1. A junction between two surfaces that both give on one attic has the b of that attic, and no sun or sky. */
+function assessBridgeBehindAttic(bridge: Building['envelope']['linearThermalBridges'][number], path: string, route: ResidentialCepAssembledEnvelope2026, request: ResidentialHouseRequest): Reason | undefined {
+  const { radiation, ratioPsiBoundary: boundaryOf } = bridge;
+  const attics = (route.nonSolarizedAttics ?? []).filter(({ bridges }) =>
+    Array.isArray(bridges) && bridges.some(entry => entry?.bridgeId === bridge.id && entry.bridgePath === path));
+  if (attics.length !== 1 || radiation?.mode !== 'DETAILED' || radiation.exposure.kind !== 'NON_SOLAR_BUFFER' || radiation.exposure.bufferId !== attics[0].atticId)
+    return boundary([path, 'cep.thermalInputRoute.nonSolarizedAttics'], 'A junction behind an attic needs exactly one declared attic that lists it.');
+  const b = request.building.envelope.roofs.find(roof => roof.id === attics[0].roofId)?.declaredEffectiveBoundary?.bTherm;
+  return b !== undefined && [bridge.bFactor, radiation.exposure.bEtNs, boundaryOf?.kind === 'OTHER_UNHEATED_SPACE' ? boundaryOf.b : undefined].every(own => own !== undefined && Math.abs(own - b) <= 1e-12)
+    ? undefined : mismatch([`${path}.bFactor`], 'A junction behind an attic has the thermal reduction of that attic.');
+}
+
 /** Check assembled envelope declarations against the heating emission and actual floor. */
 export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating: ResidentialHeatingFloor,
   soilProvenance?: SlabSoilConductivityProvenance[], physicalBuilding?: Building): Reason | undefined {
@@ -556,7 +574,7 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
   const gableIds = new Set<string>();
   if (gable !== undefined) {
     if (gable === null || typeof gable !== 'object' || Object.keys(gable).some(key => !['kind', 'slopes'].includes(key)) ||
-        gable.kind !== 'CENTRED_EQUAL_EAVE_FULLY_HEATED' || !Array.isArray(gable.slopes) || gable.slopes.length !== 2 || roofs.length !== 2)
+        gable.kind !== 'CENTRED_EQUAL_EAVE_FULLY_HEATED' || !Array.isArray(gable.slopes) || gable.slopes.length !== 2)
       return boundary([gablePath], 'Declare exactly two ordinary opaque slopes of one fully heated centred equal-eave gable.');
     for (const [index, entry] of gable.slopes.entries()) {
       const entryPath = `${gablePath}.slopes[${index}]`;
@@ -576,13 +594,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       }
       gableIds.add(roof.id);
     }
-    const [first, second] = roofs;
-    const opposite = (first.orientation === Orientation.WEST && second.orientation === Orientation.EAST) ||
-      (first.orientation === Orientation.EAST && second.orientation === Orientation.WEST) ||
-      (first.orientation === Orientation.NORTH && second.orientation === Orientation.SOUTH) ||
-      (first.orientation === Orientation.SOUTH && second.orientation === Orientation.NORTH);
+    const [first, second] = roofs.filter(({ id }) => gableIds.has(id));
+    const opposite = lookOpposite(first.orientation, second.orientation);
     if (!opposite || first.inclination !== second.inclination || !equalSlopes(first, second, windows))
-      return mismatch([gablePath, 'building.envelope.roofs'], 'The centred equal-eave gable requires equal actual slope areas, windows included, equal inclinations and opposite cardinal orientations.');
+      return mismatch([gablePath, 'building.envelope.roofs'], 'The centred equal-eave gable requires equal actual slope areas, windows included, equal inclinations and opposite orientations.');
   }
   for (const roof of roofs) {
     const index = envelope.roofs.indexOf(roof);
@@ -888,7 +903,12 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
     if (radiation && 'planarSurface' in radiation) continue;
     const simplified = radiation?.mode === 'SIMPLIFIED' && bridge.bFactor === 1 &&
       Object.keys(radiation).every(key => ['mode', 'sfC', 'sfE'].includes(key));
-    const detailed = radiation?.mode === 'DETAILED' && radiation.exposure?.kind === 'EXTERIOR';
+    const buffered = radiation?.mode === 'DETAILED' && radiation.exposure?.kind === 'NON_SOLAR_BUFFER';
+    if (buffered) {
+      const refused = assessBridgeBehindAttic(bridge, path, route, request);
+      if (refused !== undefined) return refused;
+    }
+    const detailed = buffered || radiation?.mode === 'DETAILED' && radiation.exposure?.kind === 'EXTERIOR';
     if ((!simplified && !detailed) || !('sfC' in radiation) || radiation.sfC === undefined ||
         !Number.isFinite(radiation.sfC) ||
         radiation.sfC < 0 || radiation.sfC > 1 ||
