@@ -10,6 +10,8 @@ import { daysDrawn, during, theseDays } from './time.ts'
 import { lengthOf, rowsIn } from './tools.ts'
 import { fold, label, loading, page, quietRow, rounded, row, swatch, table, totalRow, unit } from './ledger.ts'
 import { listed, modulationNames } from './numbers-need.ts'
+import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
+import { inGarage } from './garage-water.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
@@ -256,6 +258,22 @@ function besideUnit(run: EnergyRun) {
     { cls: 'narrow' }
   )
 }
+/** When that unit helps the other rooms. */
+function whenItHelps(run: EnergyRun) {
+  const cold = coldOf(run.inputs),
+    words = cold && limitWords(cold)
+  return words ? h('p', words) : null
+}
+/** A tank in the garage: what its place changes, and what is left out. */
+const garageTank = ({ inputs: { water } }: EnergyRun) =>
+  inGarage(water)
+    ? fold(
+        'garage-tank',
+        L('Le ballon dans le garage', 'The tank in the garage'),
+        L('ce qui est compté, et ce qui ne l’est pas', 'what is counted, and what is not'),
+        () => h('p', garageDetail(water))
+      )
+    : null
 /** The tank of a solar water heater over the year: what comes in, and where it goes. */
 function solarWater(run: EnergyRun) {
   const sun = run.report.finalEnergy.detail.annual.solarWaterHeater
@@ -326,7 +344,8 @@ function heatingPath(run: EnergyRun, f: Flows) {
       ],
       { cls: 'narrow' }
     ),
-    besideUnit(run)
+    besideUnit(run),
+    whenItHelps(run)
   ]
 }
 /** The share of the year’s Cep that some hours or months make. */
@@ -394,6 +413,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
           )
         : null,
       solarWater(run),
+      garageTank(run),
       fold(
         'excluded',
         L('Et les autres appareils du logement ?', 'And the other appliances of the dwelling?'),

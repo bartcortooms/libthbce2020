@@ -830,8 +830,8 @@ function waterQuestion(own: Own, inputs: Inputs) {
           : L('ballon de 200 L supposé', '200 L tank, assumed'),
       now !== 'solar' && hasTank(inputs) && !rechargeable(inputs)
         ? L(
-            ', chauffé à toute heure : quelques heures par jour peuvent ne pas suffire à cette machine',
-            ', heated at any time: a few hours a day may not be enough for this machine'
+            ', chauffé à toute heure : la nuit peut être trop courte',
+            ', heated at any time: the night can be too short'
           )
         : null,
       options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null,

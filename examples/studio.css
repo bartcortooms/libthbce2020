@@ -451,6 +451,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 /* The bar goes past it: the hatching lies along its top. A first threshold is a mark and no ceiling. */
 .sumBar .ceiling.inside { top: -7px; bottom: 100%; background: var(--hatched); border-radius: 0; } .sumBar .ceiling.low { right: auto; background: none; }
 .sumBar .ceiling em { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); font: 500 var(--t-mark) var(--ui); white-space: nowrap; }
+.sumBar .ceiling.ends em { transform: translateX(calc(-100% + 2px)); } .sumBar .ceiling.starts em { transform: translateX(-2px); }
 .sumBar .was { position: absolute; top: calc(100% + 2px); width: 0; }
 .sumBar .was::before { content: ""; position: absolute; left: -5px; top: 0; border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--ink); }
 .sumBar .was em { position: absolute; top: 3px; left: 9px; font: 500 var(--t-mark) var(--ui); color: var(--soft); white-space: nowrap; }
@@ -809,6 +810,9 @@ select, .rsee input { padding: 6px 8px; }
 .whyHere { margin: 0 -8px 8px; padding: 6px 8px 10px 28px; background: var(--tint); border-radius: 0 0 var(--r-2) var(--r-2); font-size: var(--t-small); position: relative; } .whyHere::before { content: ""; position: absolute; left: 14px; top: -14px; bottom: 16px; width: 2px; background: var(--accent); }
 .option[aria-checked="true"]:has(+ .whyHere) { margin-bottom: 0; border-radius: var(--r-2) var(--r-2) 0 0; } .whyHere .cause.coming { min-height: 96px; } .optionWords small:empty { display: none; } #aside .choose .shared { margin: 2px 0 0; font-size: var(--t-small); color: var(--soft); }
 .whyHere .because ol { display: block; margin-top: 7px; font-size: var(--t-small); } .whyHere .because li { justify-content: space-between; padding: 3px 0; border-top: 1px solid var(--hair); } .whyHere .because li::before { content: none; }
+/* What holds for the choice in use, changed or not: in the same box, before the reason of a change. */
+.noteHere { margin: 0 -8px 8px; padding: 0 8px 9px 28px; background: var(--tint); border-radius: 0 0 var(--r-2) var(--r-2); font-size: var(--t-small); position: relative; } .option[aria-checked="true"]:has(+ .noteHere) { margin-bottom: 0; border-radius: var(--r-2) var(--r-2) 0 0; }
+.noteHere:has(+ .whyHere) { margin-bottom: 0; border-radius: 0; } .noteHere:has(+ .whyHere)::before { content: ""; position: absolute; left: 14px; top: -14px; bottom: 0; width: 2px; background: var(--accent); } .noteHere + .whyHere::before { top: 0; }
 @media (max-height: 800px) { .whyHere { padding: 2px 8px 5px 28px; } .whyHere .because ol { margin-top: 3px; } .whyHere .because li { padding: 1px 0; } }
 p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */

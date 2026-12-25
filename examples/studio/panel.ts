@@ -387,6 +387,11 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
           : '.'
       )
     : null
+/** What holds for the choice in use. It stands in the box of the choice, as the reason of a change does; on a phone under the answer. */
+function noteOn(key: Offered, inputs: Inputs, small: boolean) {
+  const said = noteUnder(key, inputs, openMine)
+  return said && (small ? h('p.choiceNote', said) : h('div.noteHere', h('p', said)))
+}
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const { inputs, files } = startOf(key),
@@ -494,7 +499,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
   const words = [intro ? h('p', intro) : null, lossHere(key), knownHere(key)],
     small = phone(),
-    note = noteUnder(key, tried ?? inputs, openMine)
+    note = noteOn(key, tried ?? inputs, small)
   return h(
     'section.house.choose',
     small

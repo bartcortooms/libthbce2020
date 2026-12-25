@@ -408,7 +408,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 **The solar water heater** is the [example of the library](solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
 
-**In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). The two choices stand in the list only for such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. Under the choice of the heat pump the page says what is left out: the cold air it blows into the garage, and the fan of a duct. A tank in the garage heats at any time: in the coldest places a night was too short for it.
+**In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](choices-equipment.md)). The two choices stand in the list only for such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
 
 #### One unit in the living room
 
@@ -423,7 +423,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 The heat loss counts walls, windows, roof, floor and junctions as they are declared, the air of the ventilation, and a third of the leaks measured at 4 Pa. That third is a rough value of our own. For the example of the library this gives 1,320 W, where the library has 1,300 W. The page does not know which walls the living room has, so a living room with many windows needs more than its share.
 
-When the unit gives less than 1.3 times that need, the method counts it for the living room only. The electricity for heating then jumps. The page gives both powers under the choice, and says it when the unit is too weak. In the example house that happens in the cold zones H1a, H1b and H1c.
+When the unit gives less than 1.3 times that need, the method counts it for the living room only. The electricity for heating then jumps. The page gives both powers in the box of the choice, with what follows for the other rooms. The factor and the need at which the result jumps stand in “Le calcul”, with the account of the heating. In the example house that happens in the cold zones H1a, H1b and H1c.
 
 ## Opening and saving
 

@@ -41,7 +41,7 @@ import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { wetRooms } from '../examples/studio/rooms.ts'
 import { BAHIA_V12_EXTENDED_ROWS } from '../dist/method/authoring/bahia-extended-rows.js'
 import { airLimits, airRooms, coldIn } from '../examples/studio/air-living.ts'
-import { coldOf, garageWords, unitWords } from '../examples/studio/equipment-notes.ts'
+import { coldOf, garageDetail, garageWords, limitWords, unitWords } from '../examples/studio/equipment-notes.ts'
 import { assumed } from '../examples/studio/own-form.ts'
 import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
 import { rangeProbes, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
@@ -2591,8 +2591,10 @@ describe('A described house', () => {
       tankOf({ ...mine, own: write({ ...describedBy(mine).own, recharge: 'night' }), water: 'tank-garage' }).controller
         .programming
     ).toBe('PERMANENT')
-    expect(garageWords('heat-pump-garage')).toMatch(/air froid.*ventilateur/)
-    expect(garageWords('tank-garage')).not.toContain('ventilateur')
+    expect(garageWords('heat-pump-garage')).toMatch(/air froid.*consommation serait plus haute/)
+    expect(garageWords('tank-garage')).not.toContain('air froid')
+    expect(garageDetail('heat-pump-garage')).toContain('ventilateur')
+    expect(garageDetail('tank-garage')).not.toContain('ventilateur')
     const [here, there] = await Promise.all(
       ['tank', 'tank-garage'].map(water => {
         const house = declare({ ...mine, water })
@@ -2691,8 +2693,17 @@ describe('A described house', () => {
         limit = Math.floor(unitW / 1.3 / 10) * 10,
         [strong, weak] = [limit, limit + 10].map(cold => mine({ cold }))
       expect([strong, weak].map(inputs => coldOf(inputs).helps)).toEqual([true, false])
-      expect(unitWords(coldOf(strong))).toContain('aide donc aussi')
-      expect(unitWords(coldOf(weak))).toContain('trop faible')
+      expect(unitWords(coldOf(strong))).toContain('aide aussi les autres pièces')
+      expect(unitWords(coldOf(weak))).toContain('trop juste')
+      // Less than the living room needs is not just enough.
+      expect(unitWords(coldOf(mine({ cold: 9000 })))).toContain('trop peu')
+      // The rule and the jump stand in the calculation.
+      for (const inputs of [strong, weak]) {
+        expect(unitWords(coldOf(inputs))).not.toMatch(/1,3 fois|d’un coup/)
+        expect(limitWords(coldOf(inputs))).toMatch(/1,3 fois.*d’un coup/)
+      }
+      const outOfReach = own => unitWords(coldOf(mine(own))).includes('hors de sa portée')
+      expect([{ apart: 0 }, { storeys: 'two', apart: 20 }].map(outOfReach)).toEqual([false, true])
       const heating = async inputs => {
         const house = declare(inputs),
           report = await simulate(prepare(house, teachingClimate(siteOf(house))), {})

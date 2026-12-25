@@ -3,7 +3,7 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
-import { inGarage } from './garage-water.ts'
+import { garagePipeM, inGarage } from './garage-water.ts'
 import type { InGarage } from './garage-water.ts'
 import { reach } from './rooms.ts'
 import { declare } from './model.ts'
@@ -14,73 +14,100 @@ import type { Inputs } from './types.ts'
 /** The cold for which a unit in the living room is judged, or nothing with another heating. */
 export const coldOf = (inputs: Inputs): Cold | undefined =>
   inputs.heat === 'air-living' ? coldIn(declare(inputs)) : undefined
-const watts = (value: number) => n(Math.round(value / 10) * 10, 0) + '\u00a0W'
-/** What the unit in the living room counts for, and why. The result jumps at this limit. */
+const watts = (value: number, round = Math.round) => n(round(value / 10) * 10, 0) + '\u00a0W'
+const degrees = (value: number) => n(value, 1) + '\u00a0°C'
+/** What the unit in the living room does for the other rooms, and why. `limitWords` has the rule behind it. */
 export function unitWords({ outdoorC, unitW, needW, helps, helpedM2, apartM2 }: Cold) {
-  const cold = n(outdoorC, 1) + '\u00a0°C',
-    alone = apartM2
-      ? L(
-          ` ${n(apartM2, 1)}\u00a0m² de pièces n’ont que leurs radiateurs : la zone de l’unité a ${reach} m² au plus.`,
-          ` ${n(apartM2, 1)}\u00a0m² of rooms have their heaters alone: the unit can serve ${reach} m² at most.`
-        )
-      : ''
+  const alone = apartM2
+    ? L(
+        ` ${n(apartM2, 1)}\u00a0m² de pièces restent hors de sa portée, qui est de ${reach}\u00a0m².`,
+        ` ${n(apartM2, 1)}\u00a0m² of rooms stay out of its reach, which is ${reach}\u00a0m².`
+      )
+    : ''
   if (!helpedM2)
     return (
       L(
-        'L’unité ne chauffe que le séjour. Les radiateurs électriques chauffent seuls les autres pièces.',
-        'The unit heats the living room only. The electric heaters heat the other rooms alone.'
+        'L’unité ne chauffe que le séjour. Les radiateurs chauffent seuls les autres pièces.',
+        'The unit heats the living room only. The heaters heat the other rooms alone.'
       ) + alone
     )
   return (
+    L(
+      `Par grand froid (${degrees(outdoorC)}), l’unité donne ${watts(unitW)} et le séjour en demande ${watts(needW)}. `,
+      `In deep cold (${degrees(outdoorC)}) the unit gives ${watts(unitW)} and the living room needs ${watts(needW)}. `
+    ) +
     (helps
       ? L(
-          `Par grand froid (${cold} dehors), l’unité donne ${watts(unitW)}, plus que ${n(margin, 1)} fois ce qu’il faut au séjour (${watts(needW)}). Elle aide donc aussi à chauffer les autres pièces, sauf les salles de bains.`,
-          `In deep cold (${cold} outside) the unit gives ${watts(unitW)}, more than ${n(margin, 1)} times what the living room needs (${watts(needW)}). So it also helps to heat the other rooms, but not the bathrooms.`
+          'Elle aide aussi les autres pièces, sauf les salles de bains.',
+          'It also helps the other rooms, but not the bathrooms.'
         )
       : L(
-          `L’unité est trop faible pour aider les autres pièces : par grand froid (${cold} dehors), elle donne ${watts(unitW)}, moins que ${n(margin, 1)} fois ce qu’il faut au séjour (${watts(needW)}). Le calcul ne la compte que pour le séjour. Si le séjour demandait moins de ${watts(unitW / margin)}, elle aiderait ailleurs aussi, et les chiffres changeraient d’un coup.`,
-          `The unit is too weak to help the other rooms: in deep cold (${cold} outside) it gives ${watts(unitW)}, less than ${n(margin, 1)} times what the living room needs (${watts(needW)}). The calculation counts it for the living room only. If the living room needed less than ${watts(unitW / margin)}, it would help elsewhere too, and the figures would change at once.`
-        )) + alone
+          `C’est trop ${unitW < needW ? 'peu' : 'juste'} pour aider les autres pièces : leurs radiateurs les chauffent seuls.`,
+          'That is too little to help the other rooms: their heaters heat them alone.'
+        )) +
+    alone
   )
 }
-/** What a tank in the garage changes, and what the calculation leaves out (AMB-118 and AMB-119). */
+/** The rule of the method for that help, and where the result jumps. Said in the calculation. */
+export function limitWords({ outdoorC, unitW, needW, helps, helpedM2 }: Cold) {
+  if (!helpedM2) return ''
+  return (
+    L(
+      `Le calcul laisse la pompe aider les autres pièces si elle donne au moins ${n(margin, 1)} fois ce qu’il faut au séjour par grand froid. Ici, à ${degrees(outdoorC)}, elle donne ${watts(unitW)} et le séjour en demande ${watts(needW)}, soit ${n(unitW / needW, 2)} fois. `,
+      `The calculation lets the heat pump help the other rooms if it gives at least ${n(margin, 1)} times what the living room needs in deep cold. Here, at ${degrees(outdoorC)}, it gives ${watts(unitW)} and the living room needs ${watts(needW)}, which is ${n(unitW / needW, 2)} times. `
+    ) +
+    (helps
+      ? L(
+          `Si le séjour demandait plus de ${watts(unitW / margin, Math.ceil)}, elle ne compterait que pour lui, et les chiffres changeraient d’un coup.`,
+          `If the living room needed more than ${watts(unitW / margin, Math.ceil)}, it would count for that room only, and the figures would change at once.`
+        )
+      : L(
+          `Si le séjour demandait moins de ${watts(unitW / margin, Math.floor)}, elle aiderait ailleurs aussi, et les chiffres changeraient d’un coup.`,
+          `If the living room needed less than ${watts(unitW / margin, Math.floor)}, it would help elsewhere too, and the figures would change at once.`
+        ))
+  )
+}
+/** What a tank in the garage changes, and the largest thing that the calculation leaves out (AMB-118 and AMB-119). */
 export const garageWords = (water: InGarage) =>
   L(
-    'Le garage est plus froid que la maison l’hiver : le ballon y perd plus de chaleur, et les pièces n’en profitent pas.',
-    'The garage is colder than the house in winter: the tank loses more heat there, and the rooms get none of it.'
+    'Le garage est plus froid l’hiver : le ballon y perd plus de chaleur.',
+    'The garage is colder in winter: the tank loses more heat there.'
   ) +
   (water === 'heat-pump-garage'
     ? L(
-        ' Le calcul ne compte ni l’air froid que la machine souffle dans le garage, ni un ventilateur de gaine : la vraie consommation serait plus haute.',
-        ' The calculation counts neither the cold air that the machine blows into the garage nor a duct fan: the real consumption would be higher.'
+        ' Le calcul ne compte pas l’air froid que la machine y souffle, donc la vraie consommation serait plus haute.',
+        ' The calculation does not count the cold air that the machine blows into it, so the real consumption would be higher.'
       )
     : '')
-/** Under the choice in use, on the setting it belongs to. */
+/** The rest of it, said in the calculation. */
+export const garageDetail = (water: InGarage) =>
+  L(
+    `La chaleur que le ballon perd dans le garage ne sert pas aux pièces. ${garagePipeM} m de tuyau y passent : c’est une valeur supposée.`,
+    `The heat that the tank loses in the garage does not serve the rooms. ${garagePipeM} m of pipe run there: that is an assumed value.`
+  ) +
+  (water === 'heat-pump-garage'
+    ? L(
+        ' Deux choses ne sont pas comptées : l’air froid que la machine souffle dans le garage, et le ventilateur d’une gaine qui le mènerait dehors. Les deux augmenteraient la consommation.',
+        ' Two things are not counted: the cold air that the machine blows into the garage, and the fan of a duct that would take it outside. Both would raise the consumption.'
+      )
+    : '')
+/** What is said of the choice in use, on the setting it belongs to. */
 export function noteUnder(key: string, inputs: Inputs, correct: () => void): Child {
   if (key === 'water' && inputs.water === 'solar')
-    return h(
-      'p.choiceNote',
-      L(
-        'Ses valeurs sont indicatives : elles ne viennent d’aucun produit vendu. Les capteurs sont supposés sans ombre.',
-        'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
-      )
+    return L(
+      'Ses valeurs sont indicatives : elles ne viennent d’aucun produit vendu. Les capteurs sont supposés sans ombre.',
+      'Its values are illustrative: they come from no product on sale. The collectors are assumed to have no shade.'
     )
-  if (key === 'water' && inGarage(inputs.water)) return h('p.choiceNote', garageWords(inputs.water))
+  if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
   const cold = key === 'heat' ? coldOf(inputs) : undefined
   if (!cold) return null
-  return h(
-    'p.choiceNote',
-    unitWords(cold),
-    inputs.example === 'mine'
-      ? [
-          L(' Surfaces des pièces et besoin du séjour : ', ' Areas of the rooms and need of the living room: '),
-          h(
-            'button.link',
-            { type: 'button', 'data-key': 'correct-rooms', onclick: correct },
-            L('les corriger', 'correct them')
-          ),
-          '.'
-        ]
-      : null
-  )
+  if (inputs.example !== 'mine') return unitWords(cold)
+  return [
+    unitWords(cold) + ' ',
+    h(
+      'button.link',
+      { type: 'button', 'data-key': 'correct-rooms', onclick: correct },
+      L('Corriger les pièces', 'Correct the rooms')
+    )
+  ]
 }
