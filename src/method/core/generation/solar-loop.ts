@@ -53,7 +53,7 @@ export interface SolarLoopHour {
 export const PUMP_HEAT_SHARE = 0.5;
 /** Table 292 (p. 1166): heat carried by the flow for each m² of collector, ṁ·Cp / A, in W/(K·m²). */
 export const LOOP_FLOW_W_PER_K_M2 = 58;
-/** Table 292 (p. 1165): conventional exchanger for each m² of collector, in W/(K·m²). */
+/** AMB-121. Table 292 (p. 1165): conventional exchanger for each m² of collector, in W/(K·m²). */
 export const EXCHANGER_W_PER_K_M2 = 100;
 /** Eq. 2273 (p. 1293): Δθreg of a kit, in K. */
 export const KIT_START_DIFFERENCE_K = 2;
@@ -75,7 +75,7 @@ function meanLoopTemperature(loop: SolarLoop, at: SolarLoopConditions): number {
   return at.outdoorC + 2 * gain / (linear + Math.sqrt(discriminant));
 }
 
-/** One hour of the loop. The pump runs for the whole hour or not at all (pp. 1168–1170). */
+/** AMB-122. One hour of the loop. The pump runs for the whole hour or not at all (pp. 1168–1170). */
 export function solarLoopHour(loop: SolarLoop, at: SolarLoopConditions): SolarLoopHour {
   for (const [name, value] of Object.entries(at)) {
     if (!Number.isFinite(value)) throw new Error(`Solar loop ${name} must be finite.`);
