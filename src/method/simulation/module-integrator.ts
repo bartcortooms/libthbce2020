@@ -4,6 +4,7 @@ import { requireBayOpeningFraction } from '../core/ventilation/bay-opening-fract
 import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
 import type { EngineeringAssumptionReport, NodeTemperatures, SimulationResults } from './types.js';
 import type { BbioBayHour } from './bbio-hour.js';
+import { usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
 import { resolveDhCalculationBasis, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
 import {
@@ -501,8 +502,8 @@ export class ModuleIntegrator {
     private ventilationConfig?: { heatRecoveryEfficiency?: number; fanPower?: Watts },
     private mode: CalculationMode = CalculationMode.TH_B,
     comfortProfile?: DhComparisonProfile,
-    /** Our own hypothesis for a Bbio comparison, in place of Eq. 244. Off in the published method. */
-    private readonly windowsAllYear = false
+    /** Our own hypotheses for a Bbio comparison. Absent in the published method. */
+    private readonly bbioProfile?: BbioComparisonProfile
   ) {
     // REQ-024: a buffer interface can retain EXTERIOR_AIR metadata; actual owner controls this exclusion.
     for (const bay of building.envelope.windows) {
@@ -961,7 +962,8 @@ export class ModuleIntegrator {
           this.dhCalculationBasis.rules.some(rule => rule.id === 'BRIDGE_HORIZONTAL_SUN')
             ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined
         )
-      : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption);
+      : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption,
+          usesBbioRule(this.bbioProfile, 'BRIDGE_HORIZONTAL_SUN') ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined);
 
     // WeatherData requires both radiation fields. Validate them before any
     // consumer (including the daylight derivation) so a malformed record
@@ -2651,7 +2653,7 @@ export class ModuleIntegrator {
       weather.temperature,
       thetaOpPrev,
       THETA_IIFR_C,
-      this.windowsAllYear || seasonalAuthorization.coolingAuthorized
+      usesBbioRule(this.bbioProfile, 'WINDOWS_ALL_YEAR') || seasonalAuthorization.coolingAuthorized
     );
 
     // Rouv_θop_man(h) — Figure 62 hysteresis with per-group state, evaluated
