@@ -1,6 +1,10 @@
 // Automatically managed shutters and roller blinds in the summer comfort and the whole-year calculations.
 import { describe, expect, it } from 'vitest'
-import { compile, exampleHouse, exampleShading, simulate, siteOf, teachingClimate, tryCompile } from 'libthbce2020'
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
+import {
+  compile, compileDeclaration, compileShape, declaration, exampleHouse, exampleShading, simulate, siteOf, teachingClimate, tryCompile
+} from 'libthbce2020'
 import { ModuleIntegrator } from '../dist/method/simulation/module-integrator.js'
 import { computeAutoRprot } from '../dist/method/core/solar/gpm-control.js'
 
@@ -83,6 +87,93 @@ describe('automatic shutters in summer comfort (Th-D)', () => {
     expect(() => computeAutoRprot(hour)).toThrow(/startup/)
     expect(() => computeAutoRprot({ ...hour, prevHourOperativeC: 24 })).toThrow(/middle band/)
   })
+})
+
+describe('one hour of an automatic control in Th-D, worked out by hand', () => {
+  // A summer evening after a day that reached 28 °C in the room, with a presence detector. People operate 0.5 × 0.25 of the windows (Figure 34).
+  const hour = { pmType: 'volet', detecPres: true, hasSecondPM: false, typeHorl: 1, etpLux: 15000, ioccZone: true, saisonGpm: 'summer', poccZ: 0.5, pderogZ: 0.25,
+    eclimAutoLux: 20000, tophLimHighC: 25, tophLimLowC: 23, prevHourOperativeC: 26, prevDayMaxOperativeC: 28, adaptiveComfortPeriod: true }
+  const blind = { ...hour, pmType: 'store_enroulable', storeIsExterior: true, vventlimAutoMs: 4 }
+  it.each([
+    // By hand 0.7 + 0.3 × 15000 / 30000 = 0.85 (Table 34, Figure 35). The control: dim and warm, 0.5 (Figure 44).
+    ['a warm room, below the light limit', hour, 0.125 * 0.85 + 0.875 * 0.5],
+    // By hand 0.85 again. The control: bright and cool, 0.75.
+    ['a cool room, above the light limit', { ...hour, eclimAutoLux: 15000, prevHourOperativeC: 22 }, 0.125 * 0.85 + 0.875 * 0.75],
+    // By hand min(0.7, 0.9). The control: cool at night, 0.9.
+    ['a cool night', { ...hour, etpLux: 0, prevHourOperativeC: 22 }, 0.125 * 0.7 + 0.875 * 0.9],
+    ['nobody at home by day', { ...hour, ioccZone: false }, 1],
+    ['nobody at home at night', { ...hour, ioccZone: false, etpLux: 0 }, 0.5],
+    // After an ordinary day Table 34 is out of use: 0.2 + 0.8 × 15000 / 50000 = 0.44.
+    ['after an ordinary day', { ...hour, prevDayMaxOperativeC: 26 }, 0.125 * 0.44 + 0.875 * 0.5],
+    // The control raises its share from 4 m/s, people raise theirs from 10 m/s (Eqs. 190 and 191).
+    ['a blind outside in wind', { ...blind, windSpeedMs: 4 }, 0.125 * 0.85],
+    ['a blind outside in strong wind', { ...blind, windSpeedMs: 10 }, 0],
+    ['a blind outside in wind, nobody at home', { ...blind, windSpeedMs: 4, ioccZone: false }, 0]
+  ])('%s', (_, input, ratio) => expect(computeAutoRprot(input).rprot).toBeCloseTo(ratio, 12))
+})
+
+/** The house of examples/combined-house.json with an automatic shutter on every window. */
+function shapeWithShutters (control) {
+  const found = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))
+  const { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission } = exampleShading().envelope.windowTypes.clear
+  for (const type of Object.values(found.envelope.windowTypes)) {
+    Object.assign(type, { pmType, pmAirPassageClass, uValueWithPM, protectedAssembledSolarFactors, protectedLightTransmission, gpmControl: 'auto', gpmAutoController: settings, ...control })
+  }
+  return found
+}
+
+describe('automatic shutters of a house described by its shape', () => {
+  it('follow a clock with set times, and give the same results from the full declaration', async () => {
+    // In summer the house is empty by day only, so the day of this clock ends at noon.
+    const times = { startHour: 8, endHour: 12 }
+    const found = shapeWithShutters({ gpmClockType: 2, gpmDaySchedule: { winter: times, mid: times, summer: times }, pmDetecPres: true })
+    const climate = teachingClimate(siteOf(found)), study = compileShape(found, climate)
+    const report = await simulate(study, { hours: allHours })
+    const empty = report.hours.comfort.filter(row => !row.occupied && row.season === 'summer')
+    const seen = { day: 0, night: 0 }
+    for (const { legalHour, bays } of empty) {
+      const day = legalHour > 8 && legalHour <= 12 // Eq. 182 with the legal hour at the start of the hour (AMB-158).
+      seen[day ? 'day' : 'night']++
+      // Figure 44, nobody at home in summer: 75 or 100 % by day whatever the light, 50 % at night.
+      for (const { shade } of bays) expect(day ? [0.75, 1] : [0.5], 'legal hour ' + legalHour).toContain(shade.rprot)
+    }
+    expect(Math.min(seen.day, seen.night)).toBeGreaterThan(100)
+
+    const again = await simulate(compileDeclaration(JSON.parse(JSON.stringify(declaration(study))), climate))
+    for (const name of ['bbio', 'dh', 'cep']) {
+      expect(report[name].status).toBe('computed')
+      expect(again[name].value, name).toBe(report[name].value)
+    }
+  }, 180000)
+})
+
+describe('a shutter that changes nothing when it closes', () => {
+  // The windows do not open and the values with and without the shutter are equal, so the control may do what it likes.
+  it('gives the results of the house without shutters, with manual and with automatic control', async () => {
+    const fixed = target => { target.envelope.windowTypes.clear.aouvMaxFraction = 0; return target }
+    const neutral = target => {
+      const type = target.envelope.windowTypes.clear
+      Object.assign(type, { uValueWithPM: type.uValue, protectedAssembledSolarFactors: type.assembledSolarFactors,
+        protectedLightTransmission: { global: type.bareLight.tliSp, diffuse: type.bareLight.tlidSp } })
+      return fixed(target)
+    }
+    const bare = await simulate(compile(fixed(exampleHouse('electric')), weather))
+    const manual = await simulate(compile(neutral(exampleShading()), weather))
+    const automatic = await simulate(compile(neutral(house('electric')), weather))
+    for (const name of ['bbio', 'dh', 'cep']) {
+      expect(bare[name].status, name).toBe('computed')
+      expect(manual[name].value / bare[name].value, name).toBeCloseTo(1, 9)
+      expect(automatic[name].value / bare[name].value, name).toBeCloseTo(1, 9)
+    }
+  }, 180000)
+
+  it('is not what limits out of reach give: the control still closes in summer and at night', async () => {
+    const out = { eclimAutoLux: 1e9, tophLimHighC: 90, tophLimLowC: 80 }
+    const { hours } = await simulate(compile(house('electric', { gpmAutoController: out }), weather), { indicators: ['dh'], hours: allHours })
+    const empty = hours.comfort.filter(row => !row.occupied).flatMap(({ season, bays }) => bays.map(({ illuminanceLux, shade }) => [season, illuminanceLux > 0, shade.rprot]))
+    // Figure 44, cool room and dim light: open by day outside summer only.
+    for (const [season, day, ratio] of empty) expect(ratio).toBe(season === 'summer' ? (day ? 0.75 : 0.5) : day ? 0 : 1)
+  }, 120000)
 })
 
 describe('automatic shutters in the whole year (Th-C)', () => {
