@@ -2606,6 +2606,19 @@ describe('A described house', () => {
     expect(refusal({ ...mine, water: 'solar' })).toContain('radiateurs électriques')
   })
   describe('one air unit in the living room', () => {
+    it('lets the rooms out of reach give way to larger bathrooms', () => {
+      const of = baths => ({
+          ...describedInputs({ plan: withGarage, storeys: 'two', rooms: 5, area: 118, apart: 40, baths }),
+          heat: 'air-living',
+          water: 'tank'
+        }),
+        apart = baths => describedBy(of(baths)).answers.apart
+      expect(apart(12)).toBe(40)
+      // 118 m² less a living room of 40 m² and these bathrooms.
+      expect(apart(39)).toBeCloseTo(39, 6)
+      const house = declare(of(39))
+      expect(() => prepare(house, teachingClimate(siteOf(house)))).not.toThrow()
+    })
     const unit = { heat: 'air-living', water: 'heat-pump' },
       mine = own => ({ ...describedInputs(own), ...unit }),
       roomsOf = inputs => declare(inputs).installation.rooms,

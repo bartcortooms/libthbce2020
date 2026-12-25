@@ -566,14 +566,21 @@ function checkLiving(own: Own, inputs: Inputs) {
   const why = refusal(inputs) ? undefined : refusal(next)
   if (why) throw new Refused(why)
 }
-/** Refuses a bathroom or rooms out of reach that this house cannot have, beside an air unit in the living room. */
-function checkAir(own: Own, inputs: Inputs) {
-  const { floors, answers } = describedBy({ ...inputs, own: write(own) }),
-    { baths, apart } = airLimits({ ...answers, floors }, own.baths)
+const airOf = (own: Own, inputs: Inputs) => {
+  const { floors, answers } = describedBy({ ...inputs, own: write(own) })
+  return airLimits({ ...answers, floors }, own.baths)
+}
+/** Refuses bathrooms that this house cannot have beside its living room. The rooms out of reach then give way. */
+function checkBaths(own: Own, inputs: Inputs) {
+  const { baths } = airOf(own, inputs)
   if ((own.baths ?? 0) > baths.most)
     throw new Refused(
       L(`Au plus ${n(baths.most, 1)} m² ici, à côté du séjour.`, `At most ${n(baths.most, 1)} m² here, beside the living room.`) // prettier-ignore
     )
+}
+/** Refuses rooms out of reach that this house cannot have, or that leave the unit too many. */
+function checkApart(own: Own, inputs: Inputs) {
+  const { apart } = airOf(own, inputs)
   if ((own.apart ?? 0) > apart.most)
     throw new Refused(
       L(`Au plus ${n(apart.most, 1)} m² : le reste est le séjour et les salles de bains.`, `At most ${n(apart.most, 1)} m²: the rest is the living room and the bathrooms.`) // prettier-ignore
@@ -585,8 +592,8 @@ function checkAir(own: Own, inputs: Inputs) {
 }
 const checks: Partial<Record<NumberAnswer, (own: Own, inputs: Inputs) => void>> = {
   living: checkLiving,
-  baths: checkAir,
-  apart: checkAir
+  baths: checkBaths,
+  apart: checkApart
 }
 /** The rooms around an air unit in the living room, and the heat that this room needs in the cold. */
 function airQuestions({ own, answers }: Described, inputs: Inputs) {
