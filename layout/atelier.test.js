@@ -134,6 +134,16 @@ async function choose(page, setting, choice) {
   await page.getByRole('radio').nth(choice).click()
   await calculated(page)
 }
+/** Leaves the change as it is: a phone asks, and on a computer one simply goes back to the list. */
+async function goOn(page) {
+  const keep = page.locator('[data-key="keep"]:visible')
+  await ((await keep.count()) ? keep : page.locator('#aside .back')).first().click()
+}
+/** Takes back the change that was just made, by the button of a phone or by the cross of a computer. */
+async function giveBack(page, setting) {
+  const cancel = page.locator('[data-key="giveback"]:visible')
+  await ((await cancel.count()) ? cancel : page.locator(`[data-key="undo-${setting}"]`)).first().click()
+}
 /** Things no state of the page may show. */
 async function sound(page, where) {
   const { text, across, room, cut } = await page.evaluate(() => ({
@@ -992,7 +1002,7 @@ describe('The visitor’s own house', () => {
     expect(honest).toContain(`le DH de ${-compared.dh.low} % trop bas`)
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
-    await page.locator('[data-key="keep"]').click()
+    await goOn(page)
     expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
     expect(await other(page)).toBe('L’exemple')
@@ -1486,7 +1496,7 @@ describe('A useful area of one’s own', () => {
     // A place that did not come with the page: its results come one by one while the visitor types.
     await page.locator('[data-key="set-zone"]').click()
     await page.locator('#aside .option[aria-checked="false"]').last().click()
-    await page.locator('[data-key="keep"]:visible').first().click({ timeout: 40000 })
+    await goOn(page)
     await page.locator('[data-key="set-size"]').click()
     const field = page.locator('#exact-size'),
       seen = () => page.locator('#aside .option').evaluateAll(all => all.map(item => item.textContent).join())
@@ -1539,7 +1549,7 @@ describe('A reload', () => {
   it('keeps a change that was calculated', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
-    await page.locator('[data-key="keep"]').click()
+    await goOn(page)
     const mine = await value(page)
     await page.locator('[data-key="set-bay"]').click()
     await page.getByRole('radio').last().click()
@@ -1552,7 +1562,7 @@ describe('A reload', () => {
     await calculated(page)
     expect(await value(page)).toBe(answered)
     // It is still on trial: kept, it joins the change before it.
-    await page.locator('[data-key="keep"]').click()
+    await goOn(page)
     await calculated(page)
     await expect.poll(() => page.locator('.changes li').count()).toBe(2)
     expect(errors).toEqual([])
@@ -1574,14 +1584,14 @@ describe('A reload', () => {
     const tried = await value(page)
     await again()
     expect(await value(page)).toBe(tried)
-    await page.locator('[data-key="giveback"]').click()
+    await giveBack(page, 'wall')
     await calculated(page)
     expect(await value(page)).toBe(first)
     expect(await changes.count()).toBe(0)
     // After a change that was kept: a cancel leaves that one, and a keep leaves both.
     await page.getByRole('radio').first().click()
     await calculated(page)
-    await page.locator('[data-key="keep"]').click()
+    await goOn(page)
     await choose(page, 'roof', 0)
     const both = await value(page)
     for (const [key, left, figure] of [
@@ -1590,10 +1600,10 @@ describe('A reload', () => {
     ]) {
       await again()
       expect(await value(page)).toBe(both)
-      // One change is on trial, measured from the house it was tried on.
+      // The last change is measured from the house it was tried on, and both stand in the list.
       expect(await page.locator('.trialOf').count()).toBe(1)
-      expect(await changes.count()).toBe(0)
-      await page.locator(`[data-key="${key}"]`).click()
+      expect(await changes.count()).toBe(2)
+      await (key === 'keep' ? goOn(page) : giveBack(page, 'roof'))
       await calculated(page)
       expect(await value(page), key).toBe(figure)
       // The choices of one setting stay up after a cancel. What was changed stands over the list.
@@ -1675,7 +1685,7 @@ describe('A reload', () => {
   it('opens the list of houses that an earlier version of the page kept in this tab', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await choose(page, 'wall', 0)
-    await page.locator('[data-key="keep"]').click()
+    await goOn(page)
     await open(page, study('une.xml'))
     await page.waitForTimeout(700)
     // As it was written then: any number of houses, numbered in the order they were opened, without marks.
@@ -1950,21 +1960,38 @@ describe('On a low screen', () => {
     expect(errors).toEqual([])
     await close()
   })
-  it('the answer does not cover the choice that was just made', { timeout: 60000 }, async () => {
+  it('the answer leaves every choice in sight, over the picture that shows it', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit([1280, 720])
-    for (const setting of ['zone', 'bay']) {
+    for (const setting of ['wall', 'glass']) {
       await page.locator(`[data-key="set-${setting}"]`).click()
+      const at = await top(page, '#image .frame')
       await page.locator('.choose .option').last().click()
       await calculated(page)
-      const [choice, answer] = await page.evaluate(() => [
-        document.querySelector('.option[aria-checked="true"]').getBoundingClientRect().bottom,
-        document.querySelector('.trial').getBoundingClientRect().top
+      await page.locator('.trial.done .cause:not(.coming)').waitFor()
+      // Nothing moved, and nothing is asked.
+      expect(Math.abs((await top(page, '#image .frame')) - at), setting).toBeLessThanOrEqual(1)
+      expect(await page.locator('[data-key="keep"], [data-key="giveback"]').count()).toBe(0)
+      const [choices, answer, picture, year] = await page.evaluate(() => [
+        Math.max(...[...document.querySelectorAll('.choose .option')].map(node => node.getBoundingClientRect().bottom)),
+        document.querySelector('.trial').getBoundingClientRect().bottom,
+        document.querySelector('#image .frame').getBoundingClientRect().top,
+        document.querySelector('.strip').getBoundingClientRect().bottom
       ])
-      expect(choice, setting).toBeLessThanOrEqual(answer)
-      await page.locator('[data-key="giveback"]').click()
-      await calculated(page)
-      await page.locator('#aside .back').click()
+      expect(choices, setting).toBeLessThanOrEqual(720)
+      expect(answer, setting).toBeLessThanOrEqual(picture + 1)
+      expect(year, setting).toBeLessThanOrEqual(721)
+      await goOn(page)
     }
+    // Both are there, each with its cross, and one step leads back to the start.
+    expect(await page.locator('.changes li').count()).toBe(2)
+    await page.locator('[data-key="undo-wall"]').click()
+    await calculated(page)
+    expect(await page.locator('.changes li').count()).toBe(1)
+    const start = '71,7'
+    await page.locator('[data-key="restart"]').click()
+    await calculated(page)
+    expect(await page.locator('.changes').count()).toBe(0)
+    expect(await value(page)).toBe(start)
     expect(errors).toEqual([])
     await close()
   })
@@ -2560,7 +2587,7 @@ describe('A change on trial', () => {
         expect(await page.locator('.trial').innerText()).toContain('le chauffage en moins l’emporte')
         expect(await page.locator('#said').textContent()).toMatch(/^Le Bbio .+→/)
         await still('answered')
-        await page.locator('[data-key="giveback"]').click()
+        await giveBack(page, 'bay')
         await calculated(page)
         expect(await values(page)).toEqual(own)
         expect(await page.locator('.trial').count()).toBe(0)
@@ -2649,7 +2676,7 @@ describe('A changed figure', () => {
     for (const size of [[1181, 800], ...desktop]) {
       const { page, close } = await visit(size)
       await choose(page, 'future', 1)
-      await page.locator('[data-key="keep"]').click()
+      await goOn(page)
       await calculated(page)
       expect(await page.locator('#aside .changes li').count()).toBe(1)
       expect(await page.locator('#verdict .changes, .stageHead .changes').count()).toBe(0)
@@ -2666,7 +2693,7 @@ describe('A changed figure', () => {
       const { page, errors, close } = await visit(size)
       if (isPhone(size[0])) await openSettings(page)
       await choose(page, 'wall', 3)
-      await page.locator('[data-key="keep"]:visible').click()
+      await goOn(page)
       await calculated(page)
       if (isPhone(size[0])) await page.locator('#aside .close').click()
       const values = () => page.locator('.tabValue b').allInnerTexts(),
@@ -3460,7 +3487,7 @@ describe('The list of settings', () => {
     await page.locator('#tab-bbio').click()
     const first = await order(page)
     await choose(page, 'wall', 0)
-    await page.locator('[data-key="keep"]').click()
+    await goOn(page)
     await page.locator('.leverHead').hover()
     // What is known stays readable while the rest is calculated.
     expect(await page.locator('.lever').count()).toBe(first.length)

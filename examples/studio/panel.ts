@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
 import { L, fixed, n, upper } from './i18n.ts'
-import { attempt, change, describe, go, shown, startOf, state } from './store.ts'
+import { attempt, change, describe, go, goOn, shown, startOf, state } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
@@ -279,6 +279,7 @@ const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (valu
       max,
       step,
       value,
+      style: { '--at': (100 * (value - min)) / (max - min) + '%' },
       oninput: event => hold(event.target.valueAsNumber),
       onchange: event => {
         hold(undefined)
@@ -321,9 +322,15 @@ const stacked = (range: string) => {
   const [low, high] = range.split('–')
   return high ? [low + '–', h('br'), high] : low
 }
+/** On a computer a choice counts from the moment it is made. A phone still asks. */
+function leaveChoice() {
+  if (!phone()) goOn()
+  // The list comes back in the order of the new house.
+  go({ panel: '' })
+}
 export const backToList = (words: string) => {
   const name = L('Tous les réglages', 'All settings')
-  return h('button.back', { type: 'button', 'aria-label': name, title: name, onclick: () => go({ panel: '' }) }, words)
+  return h('button.back', { type: 'button', 'aria-label': name, title: name, onclick: leaveChoice }, words)
 }
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null) {
@@ -406,7 +413,11 @@ export function panel(key: Offered, answer: Child = null) {
       },
       h(
         'span.optionWords',
-        h('b', words, item.now && tried ? h('small', L(' · actuel', ' · present')) : null),
+        h(
+          'b',
+          words,
+          item.now && tried ? h('small', phone() ? L(' · actuel', ' · present') : L(' · avant', ' · before')) : null
+        ),
         h(
           'small',
           value,

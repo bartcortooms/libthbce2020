@@ -377,8 +377,10 @@ const Replayed = ({ group }: { group: BbioGroupHour }) => {
         max: 1500,
         step: 50,
         value: added,
+        style: { '--at': (100 * (added + 1500)) / 3000 + '%' },
         oninput: event => {
           extra = event.target.valueAsNumber
+          event.target.style.setProperty('--at', (100 * (extra + 1500)) / 3000 + '%')
           add(extra)
         }
       })

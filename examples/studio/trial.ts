@@ -2,13 +2,13 @@
 // whether to keep it. It stands with the settings and not over the picture, which stays where it is.
 import { el } from './dom.ts'
 import { h } from './live.ts'
-import { L, rich } from './i18n.ts'
-import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
+import { L, fixed, rich } from './i18n.ts'
+import { fromHere, giveBack, go, hasEarlier, keep, stale, state } from './store.ts'
 import { beforeAfter } from './before-after.ts'
 import { causeOf } from './causes.ts'
-import { fold } from './controls.ts'
+import { fold, popover } from './controls.ts'
 import { fall } from './fall.ts'
-import { available, figuresOf, names, tightest } from './figures.ts'
+import { available, digits, figuresOf, names, tightest } from './figures.ts'
 import { between, endLine, endsFor } from './ends.ts'
 import { jumps } from './jumps.ts'
 import { direction } from './lessons.ts'
@@ -57,7 +57,11 @@ export function answerLine(fig = state.fig) {
       direction(values[0][i] ?? values[0][0]!, values[1][i] ?? values[1][0]!)
     ),
     same = ways.every(way => way === ways[0])
+  const single = values.every(ends => ends.length === 1),
+    shownAs = (value: number) => Number(value.toFixed(digits[fig]))
   return {
+    /** By how much it moved, as the difference of the two figures on screen. A range has no single one. */
+    by: single && !flat ? Math.abs(shownAs(values[1][0]!) - shownAs(values[0][0]!)) : undefined,
     words: flat
       ? L(`Le ${names()[fig].short} ne change pas`, `${names()[fig].short} does not change`)
       : same
@@ -175,6 +179,61 @@ export function trialPanel() {
     both ? steps(both[0], both[1], fig) : null,
     phone() ? null : beforeAfter(),
     replies(phone() ? null : see)
+  )
+}
+
+/** How much it moved. The two figures stand right over it, in the tabs. */
+function moved(line: NonNullable<ReturnType<typeof answerLine>>) {
+  const { unit } = names()[state.fig]
+  if (!line.way || line.by === undefined) return title(line, false)
+  return heading(
+    line.words + L(' de ', ' by '),
+    h('span', { class: ['less', '', 'more'][line.way + 1] }, fixed(line.by, digits[state.fig])),
+    h('span.unit', ' ' + unit)
+  )
+}
+/**
+ * On a computer, in the place of the words over the picture: what the last change did, and why. The picture under it
+ * shows the same. The steps open over the page, so that nothing moves. On a low screen the way to where the cause shows
+ * stands with them.
+ */
+export function answerOver() {
+  const { trial, fig } = state
+  if (!trial || state.describing || phone()) return null
+  const line = answerLine(),
+    years = landed(trial),
+    both = years?.every(run => available(run, fig)) ? years : undefined,
+    cause = both && causeOf(trial.setting, both[0], both[1], fig),
+    made = both && fall(both[0], both[1], fig),
+    look = () => cause?.look && lookAt(cause.look, both![0])
+  return h(
+    'section.trial',
+    { class: trial.stage },
+    h(
+      'div.answerHead',
+      line ? moved(line) : title(line, Boolean(years && !both)),
+      look(),
+      made
+        ? popover(
+            'steps',
+            'steps',
+            L('D’où vient l’écart', 'What the change is made of'),
+            h('div.readings', made, h('p.lookLow', look()))
+          )
+        : null
+    ),
+    cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
+    both ? (endLine(trial.to) ?? endLine(trial.from)) : null
+  )
+}
+/** What was changed, over the answer. */
+export const changedHere = () => {
+  const { trial } = state
+  if (!trial || state.describing || phone()) return null
+  return h(
+    'div.changedHere',
+    changeOf(trial),
+    hasEarlier() ? h('small', L('mesuré après vos autres changements', 'measured after your other changes')) : null
   )
 }
 
