@@ -1,3 +1,4 @@
+import { countUndersizedHours, undersizingOf } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
 /** REQ-068: one installed shared-HP/underfloor/tank Th-C hour. */
@@ -156,6 +157,7 @@ export interface ResidentialSharedThCState {
   readonly shutterHistory: { readonly previousMaximumC: Celsius; readonly currentMaximumC: Celsius | 'EMPTY' };
   readonly effectiveHeating: { readonly utcDay: number; readonly authorized: boolean };
   readonly restartHeatingTarget: Celsius;
+  /** AMB-164: the count of the generation that gives each service. The two are equal if one generation gives both. */
   readonly undersizedHours: { readonly heating: number; readonly ecs: number };
   /** REQ-089: cooled groups carry the cooler's Eq1015, Eq842, Eq848 and Eq1062 predecessors. */
   readonly cooling?: ResidentialThCCoolingState;
@@ -529,14 +531,14 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
               groupId: cooler.groupId, endHour: hour, seasonType, outdoorAirC: climate.temperature, requestedEnergyIncludingCarry,
               indoorAirC: kelvinToCelsius(heating.meanTemperatures.air) }).cooling, diagnostics: {} }) });
       if ((cooledClosing === undefined) !== (cooledInput === undefined)) throw new Error('Shared Th-C cooled group lost its cooling generation.');
+      // AMB-164: one generation, so one count. Its hot water goes through a tank, which is judged apart.
+      const undersizedHours = countUndersizedHours(state.undersizedHours.heating, [connected.service.heatingCarry], relaunch.active);
       const successor: ResidentialSharedThCState = { ...state, endHour: hour, thermal: heating.finalState,
         ...('nextSupply' in ventilation ? { previousSupply: ventilation.nextSupply } : {}),
         connected: connected.checkpoint, humidity: moisture.endpoint.humidity,
         operativeTemperature: heating.operativeTemperature, openingStates: openings === undefined ? [] : openings.states,
         shutterHistory, ...(automaticShutters ? { shutterBranches: integrator.automaticShutterBranches() } : {}), effectiveHeating, restartHeatingTarget: relaunch.target,
-        // AMB-164: one count for each service.
-        undersizedHours: { heating: connected.service.heatingCarry > 0 && !relaunch.active ? state.undersizedHours.heating + 1 : 0,
-          ecs: connected.service.drawCarry > 0 ? state.undersizedHours.ecs + 1 : 0 },
+        undersizedHours: { heating: undersizedHours, ecs: undersizedHours },
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };
       // ✅ §4.6.3.1.3/§13.4.3.1.2: the source history is fresh generation-entry thermal need.
       season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0,
@@ -561,10 +563,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         electricity: { ...connected.electricity, lighting: wattHours(lighting),
           ventilationAuxiliary: wattHours(ventilation.diagnostics.fanElectricityWh +
             ('exchangerElectricityWh' in ventilation.diagnostics ? ventilation.diagnostics.exchangerElectricityWh : 0)) },
-        undersizing: { heating: { consecutiveHours: successor.undersizedHours.heating,
-          shortThresholdExceeded: successor.undersizedHours.heating > 6, longThresholdExceeded: successor.undersizedHours.heating > 72 },
-          ecs: { consecutiveHours: successor.undersizedHours.ecs,
-            shortThresholdExceeded: successor.undersizedHours.ecs > 6, longThresholdExceeded: successor.undersizedHours.ecs > 72 } },
+        undersizing: { heating: undersizingOf(successor.undersizedHours.heating), ecs: undersizingOf(successor.undersizedHours.ecs) },
         nextState: state,
         bayOpeningConvention: 'engineering:AMB-055:temperature-only-memory-carry' as const };
     },

@@ -1,3 +1,4 @@
+import { countUndersizedHours, undersizingOf } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { captureHeatingOnlyRadiatorBackup, requireHeatingOnlyRadiatorBackup } from './heating-only-radiator-backup.js';
 import { captureRadiatorCoolingField, captureRadiatorIndependentMode, requireRadiatorCoolerOwners } from './heating-only-radiator-cooling.js';
@@ -788,6 +789,7 @@ export interface ResidentialThCState {
   readonly carry: { readonly heating: ThCCarry; readonly ecs: ThCCarry };
   readonly effectiveHeating: { readonly utcDay: number; readonly authorized: boolean };
   readonly restartHeatingTarget: Celsius;
+  /** AMB-164: the count of the generation that gives each service. The two are equal if one generation gives both. */
   readonly undersizedHours: { readonly heating: number; readonly ecs: number };
   /** REQ-089: present exactly for a cooled group. */
   readonly cooling?: ResidentialThCCoolingState;
@@ -1645,6 +1647,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         generationId: generators[service].generationId,
         remainingEnergy: service === 'heating' && heatingCascade !== undefined ? heatingCascade.remainingEnergy
           : service === 'ecs' && tankHour !== undefined ? tankHour.service.drawCarry : generation[service].remainingEnergy });
+      // AMB-164: one count for each generation. Hot water that a tank did not deliver is judged apart.
+      const unmetHeating = carry('heating').remainingEnergy, unmetWater = tankHour === undefined ? carry('ecs').remainingEnergy : 0;
+      const commonCount = countUndersizedHours(state.undersizedHours.heating, [unmetHeating, unmetWater], relaunch.active);
+      const undersizedHours = sharedGasInput !== undefined ? { heating: commonCount, ecs: commonCount }
+        : { heating: countUndersizedHours(state.undersizedHours.heating, [unmetHeating], relaunch.active),
+          ecs: countUndersizedHours(state.undersizedHours.ecs, [unmetWater], false) };
       // REQ-083: the air/air ledger is selected by the prepared generator, not by result shape;
       // the `in` test only narrows the type and an absent ledger is an invariant breach.
       let airToAirHeatPumpHour: Extract<typeof generation.heating, { heatingAuthorized: unknown }> | undefined;
@@ -1671,9 +1679,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         previousWaterDraw: water.drawOccurred, carry: { heating: carry('heating'), ecs: carry('ecs') }, effectiveHeating,
         ...(directTankHour === undefined ? {} : { directJouleTank: directTankHour.checkpoint }),
         ...(thermodynamicWaterHeaterHour === undefined ? {} : { thermodynamicWaterHeater: thermodynamicWaterHeaterHour.checkpoint }),
-        restartHeatingTarget: relaunch.target, undersizedHours: { // AMB-164: one count for each service.
-          heating: carry('heating').remainingEnergy > 0 && !relaunch.active ? state.undersizedHours.heating + 1 : 0,
-          ecs: carry('ecs').remainingEnergy > 0 ? state.undersizedHours.ecs + 1 : 0 },
+        restartHeatingTarget: relaunch.target, undersizedHours,
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };
       // §4.6.3.1.3: fresh authorized heating needs including the source-zero fictitious distribution loss.
       // Backlog and capacity-limited electricity are never the history operand.
@@ -1719,11 +1725,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
             : wattHours(generation.ecs.consumedEnergy + thermodynamicWaterHeaterHour.tank.integratedBackup.consumedEnergy),
           lighting: wattHours(lighting), ventilationAuxiliary: wattHours(ventilation.diagnostics.fanElectricityWh +
             ('exchangerElectricityWh' in ventilation.diagnostics ? ventilation.diagnostics.exchangerElectricityWh : 0)) },
-        undersizing: {
-          heating: { consecutiveHours: successor.undersizedHours.heating, shortThresholdExceeded: successor.undersizedHours.heating > 6,
-            longThresholdExceeded: successor.undersizedHours.heating > 72 },
-          ecs: { consecutiveHours: successor.undersizedHours.ecs, shortThresholdExceeded: successor.undersizedHours.ecs > 6,
-            longThresholdExceeded: successor.undersizedHours.ecs > 72 } },
+        undersizing: { heating: undersizingOf(successor.undersizedHours.heating), ecs: undersizingOf(successor.undersizedHours.ecs) },
         nextState: state,
         bayOpeningConvention: 'engineering:AMB-055:temperature-only-memory-carry' as const };
     },

@@ -14,7 +14,7 @@ function radiators(minimum) {
   }
 }
 const hour = {
-  groupId: 'room', meanIndoorAirC: 19, indoorAirC: 20, outdoorAirC: 2,
+  groupId: 'room', meanIndoorAirC: 19, outdoorAirC: 2,
   unheatedBufferFactor: 0.5, relaunch: false, emitterWaterRequest: 580.337
 }
 
@@ -46,6 +46,19 @@ describe('minimum flow on a running heating circuit · Table 96 and Eqs 855–86
     expect(row.departureC).toBe(19)
     expect(row.returnC).toBe(19)
     expect(row.generationFreshRequest).toBe(0)
+  })
+
+  it('takes the mean room temperature of the hour in mild weather and around pipes outside the heated rooms (AMB-161)', () => {
+    const circuit = radiators(0)
+    circuit.temperatureControl = { kind: 'OUTDOOR_MODULATED', designDepartureC: 40, minimumDepartureC: 20, baseOutdoorC: -10, limitOutdoorC: 18 }
+    const mild = radiatorHour(circuit, { ...hour, outdoorAirC: 18 })
+    // Eq. 861: 19 °C in the rooms + 4 K across the radiators = 23 °C, above the minimum of 20 °C.
+    expect(mild.departureC).toBeCloseTo(23, 12)
+    expect(mild.meanWaterC).toBeCloseTo(21, 12)
+    // Eq. 876 with b = 0.5: 0.5 × 18 °C outdoors + 0.5 × 19 °C in the rooms.
+    expect(mild.bufferAirC).toBeCloseTo(18.5, 12)
+    // The branch for colder weather gives the same temperature at the limit.
+    expect(radiatorHour(circuit, { ...hour, outdoorAirC: 18 - 1e-9 }).departureC).toBeCloseTo(23, 8)
   })
 
   it('fails before a positive request can divide by an underflowed flow', () => {
