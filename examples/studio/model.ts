@@ -1,5 +1,6 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
+import { shadesOf, type Shades } from './shades.ts'
 import { exampleShell, exampleDrawing, examplePitched, exampleAttic, isShaped, measureShape } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
@@ -210,6 +211,7 @@ export interface Bay {
   sill: number
   height: number
   areaM2: number
+  shades?: Shades
 }
 /** A window in a slope: along the edge below it, and from the outer face of that wall into the house, in plan. */
 export interface Skylight {
@@ -432,7 +434,8 @@ function volume({
         width: bay.widthM,
         sill: elevation + bay.sillM,
         height: bay.heightM,
-        areaM2: bay.widthM * bay.heightM
+        areaM2: bay.widthM * bay.heightM,
+        ...shadesOf(bay)
       })
     elevation += level.heightM + intermediateFloorM
   }
