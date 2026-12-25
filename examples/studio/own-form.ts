@@ -798,11 +798,11 @@ export const greyWords = (described: Described) =>
   Object.values(describedMassing(described).guess ?? {}).some(what => (typeof what === 'boolean' ? what : what.size))
     ? h('p.greyWords', L('En gris : supposé.', 'In grey: assumed.'))
     : null
-/** One node that stays: stage.ts puts it in the place of the picture. */
-export const ownForm = document.createElement('section')
-ownForm.className = 'house own'
-/** The questions. */
-export function renderForm() {
+/** One element that stays, made when it is first asked for: the tests read this file without a page. */
+let form: HTMLElement | undefined
+/** The questions, in the place of the picture. */
+export function renderForm(root: HTMLElement) {
+  form ??= Object.assign(document.createElement('section'), { className: 'house own' })
   const { inputs, files, fig } = state,
     described = describedBy(inputs),
     { own, answers } = described,
@@ -822,7 +822,7 @@ export function renderForm() {
       words
     )
   show(
-    ownForm,
+    form,
     h(
       'div.ownHead',
       h('h2', L('Décrire votre maison', 'Describe your house')),
@@ -886,6 +886,7 @@ export function renderForm() {
       honest(Boolean(described.plan), hoursOpen(inputs))
     )
   )
+  if (!form.isConnected) root.replaceChildren(form)
 }
 /** In the list of settings: how far what is still assumed can take the figure. */
 export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))
