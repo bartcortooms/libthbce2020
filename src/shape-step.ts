@@ -64,7 +64,7 @@ function* stretches(outline: readonly PlanPoint[], i: number, other: readonly Pl
 const lengthOf = (outline: readonly PlanPoint[], i: number) => Math.hypot(next(outline, i).xM - outline[i]!.xM, next(outline, i).yM - outline[i]!.yM)
 
 /** The interior length behind a stretch. Beside an inside corner the interior face is longer, and the rest goes with its nearest stretch. */
-function opposedLength(part: { start: number, end: number }, length: number, opposed: { startM: number, endM: number }): number {
+export function opposedLength(part: { start: number, end: number }, length: number, opposed: { startM: number, endM: number }): number {
   const start = part.start > 0 ? Math.max(part.start, opposed.startM) : opposed.startM
   return Math.max(0, (part.end < length ? Math.min(part.end, opposed.endM) : opposed.endM) - start)
 }

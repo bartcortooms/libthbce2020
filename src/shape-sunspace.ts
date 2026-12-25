@@ -8,6 +8,7 @@ import type { SolarizedBufferControllerStart } from './method/core/building/sola
 import type { Building } from './method/core/building/types.js'
 import { opaqueSurfaceFactorsOf } from './method/core/solar/opaque-surface-solar.js'
 import { initialAirByGroup } from './method/simulation/bbio-start.js'
+import { wallOf } from './shape-walls.js'
 import { contactsOf, distanceTo, garageOn, type LevelPlan, type PlanPoint } from './shape-step.js'
 
 /** AMB-104. A sunspace without heating, on the level of the ground floor, under a roof that slopes down from the house. */
@@ -259,10 +260,12 @@ type Wall = StudyDeclaration['building']['envelope']['walls'][number]
 const claim = (inputPath: string, componentId: string, source: string): Claims[number] =>
   ({ inputPath, componentId, basis: 'SOURCE_DECLARATION', source, description: 'Operand of the described shape at ' + inputPath + '.' })
 
+/** The wall of one type behind the sunspace, without its windows. */
+interface WallBehind { areaM2: number, typeId: string | undefined, mark: string }
 /** The part of the wall behind the sunspace. It takes the place of the outdoor wall when nothing of that is left. Returns its id. */
-function placeWall(target: StudyDeclaration, { wall }: ShapeEnvelope, shape: Placed, areaM2: number): string {
+function placeWall(target: StudyDeclaration, envelope: ShapeEnvelope, shape: Placed, { areaM2, typeId, mark }: WallBehind): string {
   const { walls } = target.building.envelope, { sunspace, levels: [level] } = shape, side = shape.sides[sideAt(shape)]!
-  const outerId = target.building.id + '-' + side.id + '-0', at = walls.findIndex(({ id }) => id === outerId), outer = walls[at]!
+  const wall = wallOf(envelope, typeId), outerId = target.building.id + '-' + side.id + '-0' + mark, at = walls.findIndex(({ id }) => id === outerId), outer = walls[at]!
   const wallId = outerId + '-sunspace', rest = outer.area - areaM2, index = rest > hair ? walls.length : at
   // Annexe IV §1.3.2, Table 1, note 2: beside an unheated space the interior resistance 0.13 also takes the place of 0.04.
   const { uValue } = expressCalculatedOpaqueUValue(1 / (1 / wall.uValue + 0.13 - 0.04), wallId)
@@ -339,11 +342,11 @@ export function checkSunspaceEnvelope({ shape, envelope }: ShapedHouse, measured
 }
 
 /** Write the sunspace into the expanded house: the space itself, the wall behind it and the windows that give on it. */
-export function placeSunspace(target: StudyDeclaration, { shape, envelope }: ShapedHouse, measured: SunspaceSurfaces | undefined, besides: readonly Box[]) {
+export function placeSunspace(target: StudyDeclaration, { shape, envelope }: ShapedHouse, measured: SunspaceSurfaces | undefined, walls: readonly WallBehind[], besides: readonly Box[]) {
   if (!measured) return
   const placed = shape as Placed, planes = planesOf(placed), space = envelope.sunspace!, { building } = target
   const { windows } = building.envelope, behind = windows.filter(({ name }) => measured.windowIds.includes(name!)), groupId = windows[0]?.groupId ?? building.envelope.walls[0]!.groupId
-  const interfaceIds = [...(measured.wallM2 > hair ? [placeWall(target, envelope, placed, measured.wallM2)] : []), ...behind.map(({ id }) => id)]
+  const interfaceIds = [...walls.filter(({ areaM2 }) => areaM2 > hair).map(wall => placeWall(target, envelope, placed, wall)), ...behind.map(({ id }) => id)]
   closeWindows(target, new Set(behind.map(({ id }) => id)))
   const boxes = [...houseBoxes(shape), ...besides], { blinds, source, floor } = space
   const declared = {
