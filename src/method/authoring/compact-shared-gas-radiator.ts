@@ -1,5 +1,4 @@
-import { captureGasDayCeilingFan } from '../simulation/gas-radiator-heating.js';
-import type { CompactCeilingFan } from './compact-ceiling-fan.js';
+import type { CompactCeilingFan, CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 /** REQ-102: explicit JSON transport for the selected natural-gas radiator family. */
 import type { CompactDirectJouleInput, CompactIndependentAirConditioner, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
 import type { ResidentialEquipment, ResidentialEvaluationWeather, ResidentialComposedEvaluationRequest } from './residential-evaluation-types.js';
@@ -44,7 +43,7 @@ export interface CompactSharedGasRadiatorInput extends Omit<CompactDirectJouleIn
   readonly installation: CompactSharedGasRadiatorInstallation;
   readonly ventilation: CompactVentilation;
   readonly ceilingFan?: CompactCeilingFan;
-  readonly ceilingFanEnsemble?: never;
+  readonly ceilingFanEnsemble?: CompactCeilingFanEnsemble;
   readonly photovoltaic?: CompactPhotovoltaic;
   readonly initial: Omit<CompactDirectJouleInput['initial'], 'operatingWaterC' | 'pairedJouleHeating'> & {
     readonly sharedGasHeating: CompactSharedGasRadiatorInitial;
@@ -71,9 +70,9 @@ export function authorCompactSharedGasRadiator(input: CompactSharedGasRadiatorIn
   if (i.kind !== SHARED_GAS_RADIATOR_TOPOLOGY || i.domesticHotWater?.kind !== 'INSTANTANEOUS' ||
       Object.hasOwn(i.domesticHotWater, 'generator') ||
       !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) ||
-      input.ceilingFanEnsemble !== undefined || !named(i.source) ||
+      !named(i.source) ||
       !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(i.basis)) {
-    return invalid('installation', 'Gas compact authoring requires a sourced count-one radiator boiler, instantaneous gas ECS, existing fixed single-flow, assessed hygro or fixed double-flow, an optional independent split and at most one declared MANUAL DAY ceiling fan.');
+    return invalid('installation', 'Gas compact authoring requires a sourced count-one radiator boiler, instantaneous gas ECS, existing fixed single-flow, assessed hygro or fixed double-flow, an optional independent split and optional ceiling fans.');
   }
   let installation: SharedGasRadiatorHeatingInstallation;
   const descriptor = Object.getOwnPropertyDescriptor(i, 'sharedGasHeatingInstallation');
@@ -129,10 +128,8 @@ export function authorCompactSharedGasRadiator(input: CompactSharedGasRadiatorIn
   if (heating?.kind !== 'DIRECT_JOULE_HEATING' || hotWater?.kind !== 'INSTANTANEOUS_JOULE_HOT_WATER' ||
       (ventilation?.kind !== 'FIXED_SINGLE_FLOW_VENTILATION' && ventilation?.kind !== 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION' &&
         ventilation?.kind !== 'FIXED_DOUBLE_FLOW_VENTILATION')) return invalid('installation', 'Constructor must retain its native Joule heating, secondary network and ventilation.');
-  const ceilingFan = captureGasDayCeilingFan(fan === undefined ? {} : { ceilingFan: fan.kind === 'CEILING_FAN' ||
-    fan.kind === 'CEILING_FAN_ENSEMBLE' ? fan.fan : fan }, 'ceilingFan', 'installation.components.ceilingFan');
   // REQ-051/061: preserve the actual construction-owned ventilation and mode-specific supply history.
-  const selectedEquipment: ResidentialEquipment = { ...gasEquipment, ceilingFans: ceilingFan === undefined ? 'NONE' : 'CEILING_FAN',
+  const selectedEquipment: ResidentialEquipment = { ...gasEquipment, ceilingFans: fan === undefined ? 'NONE' : 'CEILING_FAN',
     cooling: i.cooling === undefined ? 'NONE' : 'INDEPENDENT_COOLING_ONLY',
     ventilation: ventilation.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? 'FIXED_DOUBLE_FLOW'
       : ventilation.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? 'HYGRO_SINGLE_FLOW' : 'FIXED_SINGLE_FLOW' };

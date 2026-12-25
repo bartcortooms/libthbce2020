@@ -15,6 +15,9 @@ Of the 21 examples five change: `air-air` (Cep 136.9 to 138.4) and `floor-coolin
 Added:
 
 - `withBbioProfile(study, 'hypotheses:windows-all-year')` calculates Bbio with windows that can also be opened outside the cooling season, to compare it with the published rule. It is our own hypothesis and off by default. `bbioProfileOf`, `report.bbio.detail.comparison`, `bbio.comparisonProfile` in a declaration and `--bbio-profile` go with it. ([the comparison](docs/comfort-comparison.md#the-same-for-bbio), [#67](https://github.com/bartcortooms/libthbce2020/issues/67))
+- `ceilingFanEnsemble` takes fans in several rooms: `servedRooms` lists the rooms of one type, `day` and `night` can be a list of types, and either can be left out. A study or another day room is an `ENCLOSED_DAY_ROOM`. ([how to declare them](docs/comfort.md#fans-in-the-living-room-and-the-bedrooms), AMB-106, [#186](https://github.com/bartcortooms/libthbce2020/issues/186))
+- `ceilingFanEnsemble` is accepted in every house that accepts `ceilingFan`. Before, it needed electric heaters, an instantaneous water heater and no cooling. Declarations that were accepted keep their results.
+- A full declaration (`declaration(study)`) lists the fans of several rooms as `types`, each with `servedRooms`. A saved one with `day` and `night` is still read.
 
 Changed:
 

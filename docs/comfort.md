@@ -99,6 +99,37 @@ For an occupied hour in the adaptive period with a corrected threshold of 27 °C
 - `hotWaterRecovery` is the convective and radiative heat from the previous hour's water service. For dedicated gas water heating it covers the pipes. The [heater's own recovered heat](gas-water.md#follow-one-draw-into-the-room) appears separately in `gasWaterHeater`. On a dedicated heat-pump water heater, `heatPumpWaterHeater` shows tank ambient, standing loss and the recovered heat for the following hour. That recovery includes the secondary pipes. Separately recovered gas generation losses have their own route.
 - `emitterRequestWh` measures demand at the emitter. The season controller uses the ungated need from the relevant installation. Back losses can raise emitter demand above the useful heat supplied to the room. The Th-C energy ledger reports energy consumption. Where fan equipment is active, compare the current sensation credit with motor heat recovered at the following hour.
 
+## Fans in the living room and the bedrooms
+
+`ceilingFan` declares one type of fan in one room. `ceilingFanEnsemble` declares fans in several rooms, some for the day and some for the night. A house has one or the other.
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const house = exampleHouse('electric'), source = 'Invented fan and rooms'
+const product = {
+  mounting: 'CEILING_FIXED', control: 'MANUAL', maxFlow: 9000, maxPower: 30,
+  flowStatus: 'DECLARED', powerStatus: 'DECLARED', source, basis: 'REFERENCE_EQUIPMENT'
+}
+const bedroom = (id, area) => ({ kind: 'ENCLOSED_BEDROOM', activity: 'NIGHT', id, area, ceilingHeight: 2.5, source })
+house.scenario.actualEquipment.ceilingFans = 'CEILING_FAN'
+house.ceilingFanEnsemble = {
+  kind: 'SEPARATE_DAY_NIGHT_ROOMS', ensembleId: 'fans', ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source },
+  day: { ...product, fanTypeId: 'living', period: 'DAY', count: 1,
+    servedRoom: { kind: 'ENCLOSED_LIVING_ROOM', activity: 'DAY', id: 'living', area: 30, ceilingHeight: 2.5, source } },
+  night: { ...product, fanTypeId: 'bedroom', period: 'NIGHT', count: 3,
+    servedRooms: [bedroom('bedroom-1', 11), bedroom('bedroom-2', 9), bedroom('bedroom-3', 8)] }
+}
+const { dh, cep } = await simulate(compile(house, teachingClimate(siteOf(house))))
+console.log(dh.value, cep.value)
+```
+
+- **One entry is one type:** the same model with the same use. `count` is the number of fans in all of its rooms together. Give `servedRoom` for one room and `servedRooms` for several.
+- **Different models** for the same time of day make a list: `night: [{ ... }, { ... }]`. An enclosed room has one type only.
+- **Leave out** the rooms without a fan. `day` or `night` may be left out too.
+- **Another day room**, such as a study, is an `ENCLOSED_DAY_ROOM`.
+- **The limits of the text for a house:** the rooms with fans cover less than 60 % of the floor area by day, and less than 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](choices-comfort.md#ceiling-fans))
+
 ## See where the heat of an hour comes from
 
 `ledger: true` with selected hours adds a heat account of each hour in `report.hours.comfortLedger`. It answers which heat kept the house warm and which way it left.
