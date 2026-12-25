@@ -1,5 +1,6 @@
 /** REQ-100: explicit JSON transport for the selected pellet/B/bath family. */
 import type { CompactDirectJouleInput, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
+import { isVentilationComponent, ventilationEquipment } from '../composition/components.js';
 import type { ResidentialEquipment, ResidentialEvaluationWeather } from './residential-evaluation-types.js';
 import { validateCompactPhotovoltaic, withCompactGraphPhotovoltaic, type CompactPhotovoltaic } from './compact-photovoltaic.js';
 import { captureOwnData } from '../core/own-data.js';
@@ -125,8 +126,7 @@ export function authorCompactPelletComplementary(input: CompactPelletComplementa
   const hotWater = graph.components.find(component => component.id === graph.services.DOMESTIC_HOT_WATER);
   const ventilation = graph.components.find(component => component.id === graph.services.VENTILATION);
   if (originalHeating?.kind !== 'DIRECT_JOULE_HEATING' || hotWater === undefined ||
-    (ventilation?.kind !== 'FIXED_SINGLE_FLOW_VENTILATION' && ventilation?.kind !== 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION' &&
-      ventilation?.kind !== 'FIXED_DOUBLE_FLOW_VENTILATION')) return invalid('installation', 'Construction must retain native separately owned ECS and ventilation.');
+    ventilation === undefined || !isVentilationComponent(ventilation)) return invalid('installation', 'Construction must retain native separately owned ECS and ventilation.');
   const clone = globalThis.structuredClone;
   const heating: PelletStoveWithElectricComplementComponent = { id: originalHeating.id, kind: 'PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT',
     installation: clone(installation), distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', start: { thc: {
@@ -135,7 +135,7 @@ export function authorCompactPelletComplementary(input: CompactPelletComplementa
       pelletHeating: clone(initial.thC.checkpoint) }, dh: clone(initial.thD.checkpoint) } };
   const heatingPath = `installation.components[${graph.components.indexOf(originalHeating)}]`;
   const selectedEquipment: ResidentialEquipment = { heating: 'PELLET_COMPLEMENTARY_ELECTRIC', domesticHotWater: pelletEcsSelection(i.domesticHotWater.kind),
-    ventilation: ventilation.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? 'FIXED_DOUBLE_FLOW' : ventilation.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? 'HYGRO_SINGLE_FLOW' : 'FIXED_SINGLE_FLOW', cooling: 'NONE', ceilingFans: 'NONE' };
+    ventilation: ventilationEquipment(ventilation), cooling: 'NONE', ceilingFans: 'NONE' };
   const request = { ...native.request,
     actualEquipment: input.scenario.kind === 'ACTUAL' ? { ...selectedEquipment } : globalThis.structuredClone(input.scenario.actualEquipment),
     scenario: input.scenario.kind === 'ACTUAL' ? { ...input.scenario } : { kind: 'REFERENCE_EQUIPMENT' as const,

@@ -1,6 +1,7 @@
 import type { CompactCeilingFan, CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 /** REQ-099: explicit JSON transport for the selected natural-gas radiator family. */
 import type { CompactDirectJouleInput, CompactIndependentAirConditioner, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
+import { isVentilationComponent, ventilationEquipment } from '../composition/components.js';
 import type { ResidentialEquipment, ResidentialEvaluationWeather } from './residential-evaluation-types.js';
 import type { ResidentialGasRadiatorThCAnnualInput } from '../simulation/annual-thc.js';
 import type { ResidentialDhGasRadiatorAnnualInput } from '../simulation/annual-dh.js';
@@ -76,7 +77,7 @@ export function authorCompactGasRadiator(input: CompactGasRadiatorInput, weather
   if (!((i.kind === GAS_RADIATOR_TOPOLOGY && i.domesticHotWater?.kind === 'INSTANTANEOUS') ||
       (i.kind === GAS_RADIATOR_STORAGE_TOPOLOGY && i.domesticHotWater?.kind === 'STORAGE') ||
       (i.kind === GAS_RADIATOR_CET_TOPOLOGY && i.domesticHotWater?.kind === 'HEAT_PUMP_STORAGE')) ||
-      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'ASSESSED_HYGRO', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) ||
+      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'ASSESSED_HYGRO', 'FIXED_DOUBLE_FLOW', 'FIXED_SUPPLY_FLOW'].includes(input.ventilation?.kind) ||
       !named(i.source) ||
       !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(i.basis)) {
     return invalid('installation', 'Gas compact authoring requires a sourced count-one radiator boiler, actual separate instantaneous electric ECS, electric storage or exterior-air CET, existing fixed single-flow, assessed hygro or fixed double-flow, absent cooling and optional ceiling fans.');
@@ -134,17 +135,14 @@ export function authorCompactGasRadiator(input: CompactGasRadiatorInput, weather
   const hotWater = graph.components.find(component => component.id === graph.services.DOMESTIC_HOT_WATER);
   const ventilation = graph.components.find(component => component.id === graph.services.VENTILATION);
   const fan = graph.components.find(component => component.id === graph.services.CEILING_FANS);
-  if (heating?.kind !== 'DIRECT_JOULE_HEATING' || hotWater === undefined || (ventilation?.kind !== 'FIXED_SINGLE_FLOW_VENTILATION' && ventilation?.kind !== 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION' && ventilation?.kind !== 'FIXED_DOUBLE_FLOW_VENTILATION') ||
-      graph.house.dh === undefined || graph.house.thc === undefined ||
-      !['FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION',
-        'FIXED_RESIDENTIAL_DOUBLE_FLOW'].includes(ventilation.system.kind)) {
+  if (heating?.kind !== 'DIRECT_JOULE_HEATING' || hotWater === undefined || ventilation === undefined || !isVentilationComponent(ventilation) ||
+      graph.house.dh === undefined || graph.house.thc === undefined) {
     return invalid('installation', 'Envelope/ECS constructor must retain the actual separately declared storage or instantaneous family.');
   }
   // REQ-051/061: retain the constructor's native ventilation, including mode-owned supply history.
   const selectedEquipment: ResidentialEquipment = { heating: 'GAS_CONDENSING', domesticHotWater: gasEcsSelection(i.domesticHotWater.kind),
     cooling: i.cooling === undefined ? 'NONE' : 'INDEPENDENT_COOLING_ONLY', ceilingFans: fan === undefined ? 'NONE' : 'CEILING_FAN',
-    ventilation: ventilation.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? 'FIXED_DOUBLE_FLOW'
-      : ventilation.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? 'HYGRO_SINGLE_FLOW' : 'FIXED_SINGLE_FLOW' };
+    ventilation: ventilationEquipment(ventilation) };
   const clone = globalThis.structuredClone;
   const boiler: InstallationComponent = { id: heating.id, kind: 'NATURAL_GAS_CONDENSING_RADIATOR_HEATING', installation: clone(installation),
     distribution: 'REAL_RADIATOR_HYDRAULIC_TYPE_1', start: { thc: { carry: { generatorId: installation.generator.generatorId,

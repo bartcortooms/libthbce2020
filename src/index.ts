@@ -28,7 +28,7 @@ export { indicators, type Indicator, type Report, type Measure, type EnergyTotal
 export { simulate, version, type SimulationOptions } from './simulate.js'
 export type { MonthlyComfort } from './monthly-comfort.js'
 export type { HourlyResults, MonthlyResults, Progress, Recording } from './recording.js'
-export type { ExtractionReport } from './extractions.js'
+export type { ExtractionReport, SupplyReport } from './extractions.js'
 export type { HeatBalance, HeatBudget, HeatBudgetLine } from './budget.js'
 export type { BbioHour, BbioGroupHour, BbioBayHour, BbioTemperatures, BbioFlows } from './method/simulation/bbio-hour.js'
 export type { ComfortHour, ComfortBayHour, ComfortTemperatures } from './method/simulation/comfort-hour.js'

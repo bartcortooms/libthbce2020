@@ -8,8 +8,8 @@ import { CalculationMode } from '../utils/constants.js';
 import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
-import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from '../core/ventilation/dh-single-flow.js';
-import { calculateDhDoubleFlowHour, type DhDoubleFlowSystem, type DhDoubleFlowHourInput } from '../core/ventilation/dh-double-flow.js';
+import { calculateDhSingleFlowExtractionHour } from '../core/ventilation/dh-single-flow.js';
+import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { solveZoneAirflow, type ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
@@ -54,7 +54,7 @@ export interface ResidentialSharedThCConfiguration {
   readonly building: Building;
   readonly weather: { readonly scenario: 'Th-BC'; readonly data: AnnualWeatherData;
     readonly coldWaterTemperatureSource: 'EXPLICIT_HOURLY' };
-  readonly system: DhResidentialExtractionSystem | DhDoubleFlowSystem;
+  readonly system: DhInstalledVentilation;
   readonly assessedVentilationYear?: { readonly assessmentId: string; readonly applicability: 'FULL_EVALUATED_YEAR';
     readonly applicabilityReference: string; readonly fanPowerReference: string;
     readonly inletCharacteristicReference: string;
@@ -148,7 +148,7 @@ export interface ResidentialSharedThCState {
   readonly connected: ResidentialSharedHpConnectedCheckpoint;
   readonly humidity: KilogramsPerKilogram;
   /** REQ-051: caller-authored preceding Eq564 dry20°C state; actual DF only. */
-  readonly previousSupply?: DhDoubleFlowHourInput['previousSupply'];
+  readonly previousSupply?: PreviousSupply;
   readonly operativeTemperature: Kelvin;
   readonly openingStates: readonly DhBayOpeningState[];
   /** AMB-083: hysteresis branch of each automatic shutter or blind, by bay ID. */
@@ -203,15 +203,7 @@ function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint
   }
   requireDhTemperature(state.operativeTemperature, 'shared checkpoint operative');
   finite(state.humidity, 'checkpoint humidity');
-  if (input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
-    if (state.previousSupply?.endHour !== state.endHour ||
-        state.previousSupply.densityConvention !== 'annex-iii-6.3-dry-20c' ||
-        !Number.isFinite(state.previousSupply.density) || state.previousSupply.density <= 0) {
-      throw new Error('Shared Th-C double-flow checkpoint requires positive preceding Eq564 dry20°C supply density at its endHour.');
-    }
-  } else if (state.previousSupply !== undefined) {
-    throw new Error('Shared Th-C single-flow checkpoint cannot carry double-flow supply density.');
-  }
+  requirePreviousSupply(input.system, state.previousSupply, state.endHour, 'Shared Th-C');
   if (state.humidity < 0 || !Array.isArray(state.openingStates)) throw new Error('Shared Th-C requires actual humidity and bay memory.');
   finite(state.shutterHistory?.previousMaximumC, 'checkpoint previous-day maximum');
   celsius(state.shutterHistory.previousMaximumC);
@@ -310,9 +302,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const hydraulic = circuitResolution.circuit;
   if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE || zone.isHeated !== true || zone.isCooled !== (cooledInput !== undefined) ||
       zone.dwellingInfo?.numberOfDwellings !== 1 || zone.area !== group.area ||
-      (input.system?.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-        input.system?.kind !== 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' &&
-        input.system?.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') ||
+      !isInstalledVentilation(input.system) ||
       input.system.usage !== 'INDIVIDUAL_HOUSE' || input.system.groupId !== group.id ||
       input.heatingDistribution === undefined || input.heatingDistribution !== heatingLabel(input.emitter) ||
       !electricEmitterBelongs(input, group.id) ||
@@ -464,8 +454,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const externalAir = createWeatherExternalAirState(climate);
       const previousAir = createInternalAirState(kelvinToCelsius(state.thermal.air), state.humidity);
       // REQ-051 §6.3.3.1.5: actual supply precedes thermal needs and reads h−1 states.
-      const ventilation = input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW'
-        ? calculateDhDoubleFlowHour(input.system, { hour, groupId: group.id, externalAir,
+      const ventilation = blowsAirIn(input.system)
+        ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
           heatingAuthorized: effectiveHeating.authorized })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,

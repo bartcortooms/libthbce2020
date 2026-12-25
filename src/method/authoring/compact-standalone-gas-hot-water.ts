@@ -1,6 +1,7 @@
 import type { CompactCeilingFan, CompactCeilingFanEnsemble } from './compact-ceiling-fan.js';
 /** REQ-103: serializable dedicated type104 ECS beside independently owned Joule heating. */
 import type { CompactDirectJouleInput, CompactIndependentAirConditioner, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
+import { isVentilationComponent, ventilationEquipment } from '../composition/components.js';
 import type { ResidentialEquipment, ResidentialEvaluationWeather, ResidentialComposedEvaluationRequest } from './residential-evaluation-types.js';
 import { captureOwnData } from '../core/own-data.js';
 import { prepareStandaloneGasHotWater, requireStandaloneGasHotWaterCheckpoint, STANDALONE_GAS_ECS_TOPOLOGY,
@@ -58,7 +59,7 @@ export function authorCompactStandaloneGasHotWater(input: CompactStandaloneGasHo
   const i = input.installation;
   if (!i || i.kind !== STANDALONE_GAS_ECS_TOPOLOGY || i.domesticHotWater?.kind !== 'INSTANTANEOUS' ||
       Object.hasOwn(i.domesticHotWater, 'generator') || Object.hasOwn(i, 'pairedHeating') ||
-      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'ASSESSED_HYGRO', 'FIXED_DOUBLE_FLOW'].includes(input.ventilation?.kind) ||
+      !['FIXED_SINGLE_FLOW', 'ASSESSED_HYGRO_B_F4', 'ASSESSED_HYGRO_B_BAHIA_V12', 'ASSESSED_HYGRO', 'FIXED_DOUBLE_FLOW', 'FIXED_SUPPLY_FLOW'].includes(input.ventilation?.kind) ||
       !named(i.source) || !['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(i.basis)) {
     return invalid('installation', 'Declare separate Joule heating, pilot-free type104 gas ECS, existing fixed single-flow, assessed hygro or fixed double-flow, an optional independent split and optional ceiling fans.');
   }
@@ -109,13 +110,11 @@ export function authorCompactStandaloneGasHotWater(input: CompactStandaloneGasHo
   const ventilation = graph.components.find(component => component.id === graph.services.VENTILATION);
   const fan = graph.components.find(component => component.id === graph.services.CEILING_FANS);
   if (heating?.kind !== 'DIRECT_JOULE_HEATING' || hotWater?.kind !== 'INSTANTANEOUS_JOULE_HOT_WATER' ||
-      (ventilation?.kind !== 'FIXED_SINGLE_FLOW_VENTILATION' && ventilation?.kind !== 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION' &&
-        ventilation?.kind !== 'FIXED_DOUBLE_FLOW_VENTILATION')) return invalid('installation', 'Constructor must retain its native Joule heating, secondary network and ventilation.');
+      ventilation === undefined || !isVentilationComponent(ventilation)) return invalid('installation', 'Constructor must retain its native Joule heating, secondary network and ventilation.');
   // REQ-051/061: preserve the actual construction-owned ventilation and mode-specific supply history.
   const selectedEquipment: ResidentialEquipment = { ...gasEquipment, ceilingFans: fan === undefined ? 'NONE' : 'CEILING_FAN',
     cooling: i.cooling === undefined ? 'NONE' : 'INDEPENDENT_COOLING_ONLY',
-    ventilation: ventilation.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? 'FIXED_DOUBLE_FLOW'
-      : ventilation.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? 'HYGRO_SINGLE_FLOW' : 'FIXED_SINGLE_FLOW' };
+    ventilation: ventilationEquipment(ventilation) };
   const houseRequest = { ...request,
     actualEquipment: input.scenario.kind === 'ACTUAL' ? { ...selectedEquipment } : globalThis.structuredClone(input.scenario.actualEquipment),
     scenario: input.scenario.kind === 'ACTUAL' ? { ...input.scenario } : { kind: 'REFERENCE_EQUIPMENT' as const,

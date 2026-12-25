@@ -1490,7 +1490,9 @@ const VENTILATION_SYSTEM: Readonly<Record<VentilationKind, { readonly system: st
   FIXED_SINGLE_FLOW_VENTILATION: { system: 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', label: 'FIXED_SINGLE_FLOW' },
   ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION: { system: 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', label: 'HYGRO_SINGLE_FLOW' },
   FIXED_DOUBLE_FLOW_VENTILATION: { system: 'FIXED_RESIDENTIAL_DOUBLE_FLOW', label: 'FIXED_DOUBLE_FLOW' },
+  FIXED_SUPPLY_FLOW_VENTILATION: { system: 'FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY', label: 'FIXED_SUPPLY_FLOW' },
 };
+export const ventilationEquipment = ({ kind }: VentilationComponent): ResidentialEquipment['ventilation'] => VENTILATION_SYSTEM[kind].label;
 function ventilationFields(component: VentilationComponent): Readonly<Record<string, unknown>> {
   return { system: component.system, airInlets: component.airInlets,
     ...(component.kind === 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION' && component.assessedVentilationYear !== undefined
@@ -1538,7 +1540,8 @@ function defineVentilation<K extends VentilationKind>(kind: K) {
  * Every equipment component must admit the bound ventilation system. Heating-only air/water
  * units have separate rows for radiators and underfloor heating.
  */
-const ALL_VENTILATION = ['FIXED_SINGLE_FLOW_VENTILATION', 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION', 'FIXED_DOUBLE_FLOW_VENTILATION'] as const;
+const ALL_VENTILATION = ['FIXED_SINGLE_FLOW_VENTILATION', 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION', 'FIXED_DOUBLE_FLOW_VENTILATION',
+  'FIXED_SUPPLY_FLOW_VENTILATION'] as const;
 /** The house-wide companions (ventilation, fans, local production); every other component is equipment with an admission row. */
 type CompanionComponent = VentilationComponent | InstalledCeilingFanComponent | BuildingPhotovoltaicComponent;
 type EquipmentComponent = Exclude<InstallationComponent, CompanionComponent>;
@@ -1760,6 +1763,7 @@ const definitions: { readonly [K in ComponentKind]: ComponentDefinition<Extract<
   FIXED_SINGLE_FLOW_VENTILATION: defineVentilation('FIXED_SINGLE_FLOW_VENTILATION'),
   ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION: defineVentilation('ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION'),
   FIXED_DOUBLE_FLOW_VENTILATION: defineVentilation('FIXED_DOUBLE_FLOW_VENTILATION'),
+  FIXED_SUPPLY_FLOW_VENTILATION: defineVentilation('FIXED_SUPPLY_FLOW_VENTILATION'),
   CEILING_FAN: defineCeilingFan('CEILING_FAN'),
   CEILING_FAN_ENSEMBLE: defineCeilingFan('CEILING_FAN_ENSEMBLE'),
   BUILDING_PHOTOVOLTAIC: buildingPhotovoltaic,
