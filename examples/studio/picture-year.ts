@@ -204,6 +204,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       'dial' in drawing
         ? h(
             'figure.half',
+            { class: state.period === 'winter' || state.period === 'summer' ? state.period : '' },
             h(
               'figcaption',
               h('b', span),

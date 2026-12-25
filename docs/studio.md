@@ -29,7 +29,9 @@ On a computer the picture, its sum and the whole year fit on the first screen, f
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. A house you describe has **Précision de l’estimation · How close the estimate is** in its place: how far such figures were from real studies, with a link to how that was found. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, and every picture comes before its explanation. The year waits there behind one line, **L’année entière · The whole year**, and opens when a part of it is asked for. The shortcuts to the peaks are under it. The line under the sum gives the smallest headroom as a share, and the amounts open from it. For a house you describe, how close the estimate is opens from the headline. The tabs give the ceiling in two words. The word **non officiel · unofficial** by the name leads to the origin and limits of the tool, on every screen. While you choose a setting there, the house stays in sight above the choices.
 
-Text has six sizes and two weights, set at the top of `studio.css`; only the words inside the pictures have their own. What is chosen has a tint and a line under it. A filled button is what comes next.
+Text has six sizes and two weights, set at the top of `studio.css`; only the words inside the pictures have their own. What is chosen is a light sheet that lies on a darker tray: the house, the figure, the view, the width of the year. A filled button is what comes next.
+
+The colours are matte and the ground is a little dimmed, because the page is looked at for a long time: no surface is pure white or saturated, and only words are dark. Each picture stands in air of its own: that of winter, that of summer, or a neutral one. Every colour of a word has a contrast of at least 4.5 on every ground.
 
 Every picture is drawn at the width of its column. Its words keep one size, one for the wide drawing and one for the upright drawing of a phone, and the house, the bands and the charts take the rest.
 
@@ -443,4 +445,4 @@ The model is drawn with [three.js](https://threejs.org) (MIT licence), which is 
 
 ## Fonts
 
-The page embeds Radio Canada and Source Serif 4, both under the SIL Open Font License 1.1. The licence texts are in `examples/studio/fonts`.
+The page embeds Figtree for what is read, Bricolage Grotesque for titles and large figures, and Source Serif 4 for formulas, all under the SIL Open Font License 1.1. The licence texts are in `examples/studio/fonts`.

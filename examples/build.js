@@ -25,15 +25,23 @@ async function bundle(name) {
   return output[0].code
 }
 
-// The studio embeds its two open-licence typefaces so the page still works from disk, offline.
+// The studio embeds its three open-licence typefaces so the page still works from disk, offline.
 const faces = [
   [
-    'Radio Canada',
-    'radio-canada-latin',
+    'Figtree',
+    'figtree-latin',
     'normal',
-    '300 700',
-    'font-stretch:75% 100%;',
-    'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215'
+    '400 700',
+    '',
+    'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2248, U+2264-2265'
+  ],
+  [
+    'Bricolage Grotesque',
+    'bricolage-latin',
+    'normal',
+    '400 700',
+    '',
+    'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2248, U+2264-2265'
   ],
   [
     'Source Serif 4',
@@ -65,7 +73,8 @@ async function fonts() {
     })
   )
   return (
-    '/* Radio Canada and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' + rules.join('\n')
+    '/* Figtree, Bricolage Grotesque and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' +
+    rules.join('\n')
   )
 }
 
@@ -87,7 +96,9 @@ await page('lab', 'index')
 const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
 const embedded = await fonts()
 const licences = await Promise.all(
-  ['RadioCanada', 'SourceSerif4'].map(face => readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8'))
+  ['Figtree', 'BricolageGrotesque', 'SourceSerif4'].map(face =>
+    readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
+  )
 )
 // The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
 const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))

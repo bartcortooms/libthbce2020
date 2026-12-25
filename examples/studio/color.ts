@@ -1,5 +1,6 @@
 // Every colour of the Atelier, once. `build.js` writes them into the stylesheet as variables, so a chart and the
-// page around it cannot drift apart. The tones are quiet on purpose: a picture is read, it does not shout.
+// page around it cannot drift apart. They are matte, like chalk on a sheet in the shade: nothing is pure white, nothing
+// is pure black, and no surface is saturated, because the page is looked at for a long time. Only words are dark.
 // The data hues were checked for colour-vision separation, and a hue never stands without its label.
 /** Red, green and blue, from 0 to 255. */
 export type Rgb = number[]
@@ -7,83 +8,94 @@ const hex = (value: string): Rgb => [1, 3, 5].map(i => parseInt(value.slice(i, i
 
 export const palette = {
   // Paper and ink
-  ink: '#16212c',
-  soft: '#47535f',
-  faint: '#55616c',
-  paper: '#ffffff',
-  ground: '#eceeee',
-  raised: '#f4f5f5',
-  tab: '#e2e6e7',
-  hair: '#e4e7e7',
-  rule: '#d2d7d8',
-  edge: '#b5bec3',
-  mark: '#86929b',
+  ink: '#30374a',
+  soft: '#4f5769',
+  faint: '#596172',
+  paper: '#f9f9f9',
+  ground: '#dcdfe4',
+  raised: '#e6e8ec',
+  tab: '#dcdfe4',
+  hair: '#dbdee4',
+  rule: '#cdd1d9',
+  edge: '#b5bbc7',
+  mark: '#8c94a5',
   // What can be pressed. The visitor's own prediction takes the same blue: its shape and its label tell it apart.
-  accent: '#1f5673',
-  'accent-dark': '#16425a',
-  'accent-off': '#a6b8c1',
-  tint: '#e8eff2',
-  track: '#dfe4ea',
-  'track-fill': '#b4bfcc',
+  accent: '#465578',
+  'accent-dark': '#3c4a6d',
+  'accent-off': '#b3bbcc',
+  tint: '#dfe3eb',
+  track: '#d5d9e0',
+  'track-fill': '#b8bfcc',
   // Against a ceiling
-  good: '#3b7156',
-  over: '#a5483c',
+  good: '#3a6856',
+  over: '#944040',
   // From one house to another: every figure is better when it is lower
-  less: '#4f8573',
-  more: '#8b5674',
-  // Needs of the fabric
-  heating: '#bd604b',
-  cooling: '#4b7fb8',
-  sun: '#d6ab4c',
-  people: '#ab98a7',
-  felt: '#9c5238',
-  'felt-dark': '#84402a',
-  mass: '#7d7297',
-  'heating-pale': '#e6c6bc',
-  'cooling-pale': '#cbdae8',
-  excess: '#d0854f',
-  'excess-pale': '#e6c0a5',
+  less: '#3a6858',
+  more: '#73557a',
+  // The same four as a bar: a surface can be paler than a word
+  'good-fill': '#8fb5a1',
+  'over-fill': '#cf9190',
+  'less-fill': '#a6c6b7',
+  'more-fill': '#c5b7cc',
+  // Needs of the fabric. The two darker ones are for words in the colour of a band
+  'heating-word': '#8f4a39',
+  'cooling-word': '#456292',
+  heating: '#d49c8b',
+  cooling: '#93abce',
+  sun: '#e3cc96',
+  people: '#c3bbd0',
+  felt: '#b67260',
+  'felt-dark': '#8a4c3d',
+  mass: '#9a93b3',
+  'heating-pale': '#ecd6cd',
+  'cooling-pale': '#d7e0ec',
+  excess: '#ddb089',
+  'excess-pale': '#eedac5',
   // What comes in and what leaves by itself
-  'flow-sun': '#efcf7c',
-  'flow-opaque': '#f2dfae',
-  'flow-people': '#d3c2cd',
-  'flow-mass': '#c9c5d3',
-  'flow-loss': '#b9cddb',
-  'flow-loss-most': '#8fb0c6',
-  // The table the model stands on
-  scene: '#e6e9e9',
-  'scene-line': '#c9cfd1',
+  'flow-sun': '#e9d7a9',
+  'flow-opaque': '#e8dbb9',
+  'flow-people': '#cdc6d7',
+  'flow-mass': '#d0d1de',
+  'flow-loss': '#c1d2dc',
+  'flow-loss-most': '#abc3d1',
+  // The air a picture stands in: that of its season, or of none in particular
+  winter: '#e6ebf1',
+  summer: '#f1ecdf',
+  air: '#e8eaee',
+  // The sheet that all of it lies on
+  scene: '#f0f1f3',
+  'scene-line': '#ced4dd',
   // Uses of energy, and where it comes from. Heating is the red of the needs; orange is kept for heat that is too much.
-  'use-heating': '#bd604b',
-  'use-water': '#9f6a9d',
-  'use-light': '#d6ab4c',
-  'use-fans': '#35997e',
-  'use-cooling': '#4b7fb8',
-  'made-heating': '#dda99a',
-  'made-water': '#cdb3cc',
-  'made-lost': '#c8ced2',
-  'made-pipes': '#d5dadc',
-  'from-air': '#9db6cc',
-  'from-air-pale': '#c9dae5',
-  'from-grid': '#17202b',
-  'from-sun': '#c9a24a',
-  'from-gas': '#6f7f95',
-  'from-wood': '#8d7355',
-  opening: '#8fadc9',
+  'use-heating': '#d49c8b',
+  'use-water': '#b9a6c4',
+  'use-light': '#e3cc96',
+  'use-fans': '#97baab',
+  'use-cooling': '#93abce',
+  'made-heating': '#e6c3b7',
+  'made-water': '#d9cde0',
+  'made-lost': '#d3d7df',
+  'made-pipes': '#dadde4',
+  'from-air': '#abc3d1',
+  'from-air-pale': '#d3dfe7',
+  'from-grid': '#5d6885',
+  'from-sun': '#dabb78',
+  'from-gas': '#929bb0',
+  'from-wood': '#b19a82',
+  opening: '#a9bfd3',
   // The house in section, and arrows of heat
-  shell: '#f3f5f5',
-  'shell-edge': '#aeb8c4',
-  'arrow-cold': '#93afc9',
-  'arrow-warm': '#d9a88a',
+  shell: '#f9f9f9',
+  'shell-edge': '#bec4d0',
+  'arrow-cold': '#adc4d5',
+  'arrow-warm': '#dfb9aa',
   // The scale model: white card, cooler and darker where the sun does not reach. The shade multiplies a colour.
-  card: '#fbfbf9',
-  'card-plain': '#f1f2f1',
-  'card-deep': '#dfe3e4',
-  'card-shutter': '#cfd5d9',
-  pane: '#a9c0cd',
-  shade: '#c3cdd9',
-  void: '#e9ecf0',
-  reveal: '#cdd2d9'
+  card: '#f8f8f7',
+  'card-plain': '#f0f1f4',
+  'card-deep': '#e0e3e9',
+  'card-shutter': '#cfd4dd',
+  pane: '#b4c7d6',
+  shade: '#cbd0dc',
+  void: '#dfe2e8',
+  reveal: '#d0d5de'
 }
 export type Colour = keyof typeof palette
 export const cssVariables = () =>
@@ -102,10 +114,10 @@ function ramp(stops: string[]) {
   }
 }
 /** Magnitudes climb from the white page to a dark tone of one hue. */
-export const heat = ramp(['#faf6f0', '#f2e2cf', '#e6c8a9', '#d6a681', '#c18462', '#a3634a', '#7c4634', '#523024'])
-export const cold = ramp(['#f4f7fa', '#dce6ef', '#bacddf', '#95b1cc', '#7295b8', '#55789f', '#3e5d81', '#2a425f'])
-const warmArm = ramp(['#f0f0f0', '#ecd6cc', '#d9a892', '#bb6f57', '#8a4030'])
-const coolArm = ramp(['#f0f0f0', '#cddceb', '#9dbbd8', '#5d89b5', '#335a86'])
+export const heat = ramp(['#f7f3ef', '#f0e2d9', '#e6cdbf', '#dbb3a1', '#cb9583', '#b07465', '#8b584e', '#643f3a'])
+export const cold = ramp(['#f3f6f9', '#e2e9f1', '#cad6e5', '#aebfd7', '#90a7c8', '#7089b0', '#556c92', '#3e5072'])
+const warmArm = ramp(['#eff1f4', '#ecd9d0', '#deb8a9', '#c48a79', '#8f5750'])
+const coolArm = ramp(['#eff1f4', '#d8e1ec', '#b6c7dc', '#88a2c5', '#566e98'])
 /** Signed quantities: t in [-1, 1], zero recedes into the page. */
 export const diverging = (t: number) => (t >= 0 ? warmArm(t) : coolArm(-t))
 /** Temperature on one continuous scale, cold blue through neutral to hot. */
@@ -116,8 +128,8 @@ export const towards = (name: Colour) => {
   return (t: number): Rgb => blank.map((value, i) => value + (end[i] - value) * Math.min(1, Math.max(0, t)))
 }
 /** Cells of the year in which nothing happens, and cells that cannot count. */
-export const blank = hex('#f6f7f9'),
-  uncounted = hex('#e8ebef')
+export const blank = hex('#e9ebee'),
+  uncounted = hex('#dadde3')
 
 export const css = ([r, g, b]: Rgb) => 'rgb(' + Math.round(r) + ' ' + Math.round(g) + ' ' + Math.round(b) + ')'
 const luminance = (rgb: Rgb) =>
