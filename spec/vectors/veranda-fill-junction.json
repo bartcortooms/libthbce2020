@@ -5,6 +5,78 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-v07",
+   "why": "Glass edge, one infill",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 11.32,
+    "dT": 20,
+    "b_1": 0.19,
+    "U_1": 1.1,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.29
+   },
+   "expect": {
+    "psi_edge": 0.06700000000000006
+   }
+  },
+  {
+   "id": "reader-v08",
+   "why": "Opaque panel edge, one infill",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 8.3,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 0.7,
+    "other_side": "nothing",
+    "b_2": 0,
+    "U_2": 0,
+    "psi_mt": 0.25
+   },
+   "expect": {
+    "psi_edge": 0.025000000000000022
+   }
+  },
+  {
+   "id": "reader-v09",
+   "why": "Glass both sides, different glass: halved",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 17.6,
+    "dT": 20,
+    "b_1": 0.19,
+    "U_1": 1.1,
+    "other_side": "pane-or-panel",
+    "b_2": 0.25,
+    "U_2": 1.3,
+    "psi_mt": 0.21
+   },
+   "expect": {
+    "psi_edge": 0.06800000000000005
+   }
+  },
+  {
+   "id": "reader-v10",
+   "why": "Opaque panels both sides: halved",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 11.4,
+    "dT": 20,
+    "b_1": 0.2,
+    "U_1": 0.6,
+    "other_side": "pane-or-panel",
+    "b_2": 0.2,
+    "U_2": 0.8,
+    "psi_mt": 0.22
+   },
+   "expect": {
+    "psi_edge": 0.03500000000000002
+   }
+  },
+  {
    "id": "pane-in-the-beam",
    "origin": "evaluator",
    "given": {

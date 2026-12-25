@@ -5,6 +5,788 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-v01",
+   "why": "Front wall with two windows, one current post, one corner post, eaves beam",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 9.6,
+    "h_e": 25,
+    "A_w": [
+     4.4,
+     4.1
+    ],
+    "U_w": [
+     1.7,
+     1.5
+    ],
+    "S_w": [
+     0,
+     0
+    ],
+    "TL_w": [
+     0,
+     0
+    ],
+    "S_ws": [
+     0,
+     0
+    ],
+    "TL_ws": [
+     0,
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     2.4,
+     2.4,
+     4.0
+    ],
+    "psi_mt": [
+     0.21,
+     0.34,
+     0.46
+    ],
+    "node": [
+     "plain",
+     "corner",
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [
+     4.8,
+     2.4,
+     4.0
+    ],
+    "psi_mtf": [
+     0.05,
+     0.15,
+     0.1
+    ]
+   },
+   "expect": {
+    "U_ue": 1.7147916666666667
+   }
+  },
+  {
+   "id": "reader-v02",
+   "why": "Roof with glass, opaque panel and polycarbonate together (no edge term for polycarbonate)",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 12.5,
+    "h_e": 25,
+    "A_w": [],
+    "U_w": [],
+    "S_w": [],
+    "TL_w": [],
+    "S_ws": [],
+    "TL_ws": [],
+    "A_g": [
+     7.2
+    ],
+    "U_g": [
+     1.4
+    ],
+    "S_g": [
+     0
+    ],
+    "TL_g": [
+     0
+    ],
+    "S_gs": [
+     0
+    ],
+    "TL_gs": [
+     0
+    ],
+    "A_p": [
+     2.1
+    ],
+    "U_p": [
+     0.62
+    ],
+    "alpha_ep": [
+     0.6
+    ],
+    "A_t": [
+     2.3
+    ],
+    "U_t": [
+     1.9
+    ],
+    "S_t": [
+     0
+    ],
+    "TL_t": [
+     0
+    ],
+    "l_mt": [
+     9.3,
+     4.0
+    ],
+    "psi_mt": [
+     0.18,
+     0.46
+    ],
+    "node": [
+     "plain",
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6,
+     0.6
+    ],
+    "l_g": [
+     19.4
+    ],
+    "psi_g": [
+     0.07
+    ],
+    "l_p": [
+     7.8
+    ],
+    "psi_p": [
+     0.04
+    ],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "U_ue": 1.6012799999999998
+   }
+  },
+  {
+   "id": "reader-v04",
+   "why": "Limit: window fills the wall, no frame",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 6,
+    "h_e": 25,
+    "A_w": [
+     6
+    ],
+    "U_w": [
+     1.6
+    ],
+    "S_w": [
+     0
+    ],
+    "TL_w": [
+     0
+    ],
+    "S_ws": [
+     0
+    ],
+    "TL_ws": [
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [],
+    "psi_mt": [],
+    "node": [],
+    "alpha_e_mt": [],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "U_ue": 1.6000000000000003
+   }
+  },
+  {
+   "id": "reader-v03-current",
+   "why": "Same wall: post as current node, then as corner node",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 5,
+    "h_e": 25,
+    "A_w": [
+     4.7
+    ],
+    "U_w": [
+     2.0
+    ],
+    "S_w": [
+     0
+    ],
+    "TL_w": [
+     0
+    ],
+    "S_ws": [
+     0
+    ],
+    "TL_ws": [
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     2.5
+    ],
+    "psi_mt": [
+     0.4
+    ],
+    "node": [
+     "plain"
+    ],
+    "alpha_e_mt": [
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "U_ue": 2.08
+   }
+  },
+  {
+   "id": "reader-v03-corner",
+   "why": "Same wall: post as current node, then as corner node",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 5,
+    "h_e": 25,
+    "A_w": [
+     4.7
+    ],
+    "U_w": [
+     2.0
+    ],
+    "S_w": [
+     0
+    ],
+    "TL_w": [
+     0
+    ],
+    "S_ws": [
+     0
+    ],
+    "TL_ws": [
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     2.5
+    ],
+    "psi_mt": [
+     0.4
+    ],
+    "node": [
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "U_ue": 1.98
+   }
+  },
+  {
+   "id": "reader-v21",
+   "why": "Unheated veranda: wall with every kind of infill",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here. The reader gives Sp of the panel, which is 0.60 × 0.62 / 25 as in V19.",
+   "given": {
+    "A_ue": 12.5,
+    "h_e": 25,
+    "A_w": [
+     2.0
+    ],
+    "U_w": [
+     0
+    ],
+    "S_w": [
+     0.45
+    ],
+    "TL_w": [
+     0.55
+    ],
+    "S_ws": [
+     0.1
+    ],
+    "TL_ws": [
+     0.06
+    ],
+    "A_g": [
+     5.2
+    ],
+    "U_g": [
+     0
+    ],
+    "S_g": [
+     0.58
+    ],
+    "TL_g": [
+     0.75
+    ],
+    "S_gs": [
+     0.16
+    ],
+    "TL_gs": [
+     0.1
+    ],
+    "A_p": [
+     2.1
+    ],
+    "U_p": [
+     0.62
+    ],
+    "alpha_ep": [
+     0.6
+    ],
+    "A_t": [
+     2.3
+    ],
+    "U_t": [
+     0
+    ],
+    "S_t": [
+     0.578
+    ],
+    "TL_t": [
+     0.595
+    ],
+    "l_mt": [
+     9.3,
+     4.0
+    ],
+    "psi_mt": [
+     0.18,
+     0.46
+    ],
+    "node": [
+     "plain",
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6,
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "S_we_sp": 0.42711232000000005,
+    "S_we_ap": 0.19639232
+   }
+  },
+  {
+   "id": "reader-v23",
+   "why": "Light: same wall",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here. The reader gives Sp of the panel, which is 0.60 × 0.62 / 25 as in V19.",
+   "given": {
+    "A_ue": 12.5,
+    "h_e": 25,
+    "A_w": [
+     2.0
+    ],
+    "U_w": [
+     0
+    ],
+    "S_w": [
+     0.45
+    ],
+    "TL_w": [
+     0.55
+    ],
+    "S_ws": [
+     0.1
+    ],
+    "TL_ws": [
+     0.06
+    ],
+    "A_g": [
+     5.2
+    ],
+    "U_g": [
+     0
+    ],
+    "S_g": [
+     0.58
+    ],
+    "TL_g": [
+     0.75
+    ],
+    "S_gs": [
+     0.16
+    ],
+    "TL_gs": [
+     0.1
+    ],
+    "A_p": [
+     2.1
+    ],
+    "U_p": [
+     0.62
+    ],
+    "alpha_ep": [
+     0.6
+    ],
+    "A_t": [
+     2.3
+    ],
+    "U_t": [
+     0
+    ],
+    "S_t": [
+     0.578
+    ],
+    "TL_t": [
+     0.595
+    ],
+    "l_mt": [
+     9.3,
+     4.0
+    ],
+    "psi_mt": [
+     0.18,
+     0.46
+    ],
+    "node": [
+     "plain",
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6,
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "T_le_sp": 0.50948,
+    "T_le_ap": 0.16068
+   }
+  },
+  {
+   "id": "reader-v25",
+   "why": "Limit: only opaque panels",
+   "origin": "independent-reading",
+   "note": "The factors of a heated veranda in the same case are left out.",
+   "given": {
+    "A_ue": 8.0,
+    "h_e": 25,
+    "A_w": [],
+    "U_w": [],
+    "S_w": [],
+    "TL_w": [],
+    "S_ws": [],
+    "TL_ws": [],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [
+     7.4
+    ],
+    "U_p": [
+     0.5
+    ],
+    "alpha_ep": [
+     0.6
+    ],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     5
+    ],
+    "psi_mt": [
+     0.3
+    ],
+    "node": [
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "S_we_sp": 0.01335,
+    "S_we_ap": 0.01335,
+    "T_le_sp": 0.0,
+    "T_le_ap": 0.0
+   }
+  },
+  {
+   "id": "reader-v26",
+   "why": "Dark frame with own absorption and h_e; no protection, so ap = sp",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 6,
+    "h_e": 20,
+    "A_w": [
+     5.5
+    ],
+    "U_w": [
+     0
+    ],
+    "S_w": [
+     0.45
+    ],
+    "TL_w": [
+     0
+    ],
+    "S_ws": [
+     0.45
+    ],
+    "TL_ws": [
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     2.4
+    ],
+    "psi_mt": [
+     0.5
+    ],
+    "node": [
+     "plain"
+    ],
+    "alpha_e_mt": [
+     0.9
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "S_we_sp": 0.4215,
+    "S_we_ap": 0.4215
+   }
+  },
+  {
+   "id": "reader-v28-wall-1",
+   "why": "Corner post shared by two walls is counted once in total",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 9,
+    "h_e": 25,
+    "A_w": [
+     8.4
+    ],
+    "U_w": [
+     1.6
+    ],
+    "S_w": [
+     0
+    ],
+    "TL_w": [
+     0
+    ],
+    "S_ws": [
+     0
+    ],
+    "TL_ws": [
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     2.5
+    ],
+    "psi_mt": [
+     0.4
+    ],
+    "node": [
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "U_ue": 1.548888888888889
+   }
+  },
+  {
+   "id": "reader-v28-wall-2",
+   "why": "Corner post shared by two walls is counted once in total",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "A_ue": 6,
+    "h_e": 25,
+    "A_w": [
+     5.5
+    ],
+    "U_w": [
+     1.6
+    ],
+    "S_w": [
+     0
+    ],
+    "TL_w": [
+     0
+    ],
+    "S_ws": [
+     0
+    ],
+    "TL_ws": [
+     0
+    ],
+    "A_g": [],
+    "U_g": [],
+    "S_g": [],
+    "TL_g": [],
+    "S_gs": [],
+    "TL_gs": [],
+    "A_p": [],
+    "U_p": [],
+    "alpha_ep": [],
+    "A_t": [],
+    "U_t": [],
+    "S_t": [],
+    "TL_t": [],
+    "l_mt": [
+     2.5
+    ],
+    "psi_mt": [
+     0.4
+    ],
+    "node": [
+     "corner"
+    ],
+    "alpha_e_mt": [
+     0.6
+    ],
+    "l_g": [],
+    "psi_g": [],
+    "l_p": [],
+    "psi_p": [],
+    "l_mtf": [],
+    "psi_mtf": []
+   },
+   "expect": {
+    "U_ue": 1.55
+   }
+  },
+  {
    "id": "front-with-two-windows",
    "origin": "evaluator",
    "given": {

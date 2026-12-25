@@ -48,6 +48,20 @@ readings:
       The paragraph on p. 181 lets the formula serve for a profile between two fillings, and both are then in the drawing. As printed, the heat through the second panel would count as heat of the profile. Formula 148 (p. 178) adds the heat through that same filling
       by its area, so it would count twice. Page 179 says that Ψm,t is the heat due to the profile. Formulas 151, 152, 155 and 156 subtract both sides. With one panel the two options agree.
     status: No official answer known.
+  thickness-of-the-panel:
+    kind: gap
+    question: How thick is the panel that replaces a filling in the drawing?
+    where: The first paragraph of §3.2.16.1.2.3, p. 180, with Figures 96 and 97, pp. 182 and 183
+    options:
+      as-the-filling:
+        says: As thick as the filling that it replaces.
+      free:
+        says: Any thickness.
+        effect: elsewhere
+        in: caller
+    chosen: as-the-filling
+    because: The text gives only the conductivity. The figures draw the panel in the place of the filling, with about its thickness, and another one would not fit the profile.
+    status: No official answer known.
 
 domain:
   - { require: phi >= 0, because: heat passes from the warm side to the cold side }

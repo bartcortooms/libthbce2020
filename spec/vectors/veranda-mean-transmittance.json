@@ -5,6 +5,60 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-v05",
+   "why": "Whole veranda: area-weighted mean, not arithmetic mean",
+   "origin": "independent-reading",
+   "given": {
+    "A_ue": [
+     9.6,
+     12.5,
+     5
+    ],
+    "U_ue": [
+     1.7147916666666667,
+     1.6012799999999998,
+     2.08
+    ]
+   },
+   "expect": {
+    "U_v": 1.7298154981549814
+   }
+  },
+  {
+   "id": "reader-v06",
+   "why": "Limit: one wall only",
+   "origin": "independent-reading",
+   "given": {
+    "A_ue": [
+     7.3
+    ],
+    "U_ue": [
+     2.41
+    ]
+   },
+   "expect": {
+    "U_v": 2.41
+   }
+  },
+  {
+   "id": "reader-v28",
+   "why": "Corner post shared by two walls is counted once in total",
+   "origin": "independent-reading",
+   "given": {
+    "A_ue": [
+     9,
+     6
+    ],
+    "U_ue": [
+     1.548888888888889,
+     1.55
+    ]
+   },
+   "expect": {
+    "U_v": 1.5493333333333335
+   }
+  },
+  {
    "id": "four-faces",
    "origin": "evaluator",
    "given": {

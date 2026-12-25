@@ -5,6 +5,368 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-v14",
+   "why": "Window/frame junction at the eaves beam (one window)",
+   "origin": "independent-reading",
+   "note": "The word in case has no effect here.",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 20.4,
+    "dT": 20,
+    "windows": "one",
+    "l_p1": 0.19,
+    "U_p1": 1.2,
+    "l_p2": 0.2,
+    "U_p2": 1.2,
+    "b_f1": 0.1,
+    "U_f1": 2.0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0.22
+   },
+   "expect": {
+    "psi_mtf": 0.1320000000000001
+   }
+  },
+  {
+   "id": "reader-v15",
+   "why": "Window/frame junction, two windows: halved",
+   "origin": "independent-reading",
+   "note": "The word in case has no effect here.",
+   "given": {
+    "method": "calculated",
+    "case": "post-other",
+    "phi": 26.2,
+    "dT": 20,
+    "windows": "two",
+    "l_p1": 0.19,
+    "U_p1": 1.2,
+    "l_p2": 0.19,
+    "U_p2": 1.2,
+    "b_f1": 0.1,
+    "U_f1": 2.0,
+    "b_f2": 0.12,
+    "U_f2": 2.2,
+    "psi_mt": 0.2
+   },
+   "expect": {
+    "psi_mtf": 0.09500000000000006
+   }
+  },
+  {
+   "id": "reader-v16-break-in-the-frame-only",
+   "why": "Table 22: frame with thermal break, window without",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-frame-only",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-break-in-the-window-only",
+   "why": "Table 22: frame without thermal break, window with",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "break-in-the-window-only",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-breaks-not-in-line",
+   "why": "Table 22: both with thermal break, not aligned (window fixed part vs frame)",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "breaks-not-in-line",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-no-break-at-all",
+   "why": "Table 22: both without thermal break",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "no-break-at-all",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   }
+  },
+  {
+   "id": "reader-v16-plate-hinged",
+   "why": "Table 23: sabliere (eaves beam) / casement (frappe)",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "plate-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.1
+   }
+  },
+  {
+   "id": "reader-v16-plate-sliding-two-leaves",
+   "why": "Table 23: sabliere (eaves beam) / sliding, two leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-two-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   }
+  },
+  {
+   "id": "reader-v16-plate-sliding-three-leaves",
+   "why": "Table 23: sabliere (eaves beam) / sliding, three leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "plate-sliding-three-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-post-inside-sliding-three-leaves-and-hinged",
+   "why": "Table 23: montant (post) / inner sliding three leaves + casement",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-three-leaves-and-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
+   "id": "reader-v16-post-inside-sliding-two-leaves-and-hinged",
+   "why": "Table 23: montant (post) / inner sliding two leaves + casement",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "post-inside-sliding-two-leaves-and-hinged",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   }
+  },
+  {
+   "id": "reader-v16-post-other",
+   "why": "Table 23: montant (post) / others",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "post-other",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   }
+  },
+  {
+   "id": "reader-v16-corner-two-inside-sliding-two-leaves",
+   "why": "Table 23: corner post, angle < 120 deg / two inner sliding, two leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "corner-two-inside-sliding-two-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.05
+   }
+  },
+  {
+   "id": "reader-v16-corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each",
+   "why": "Table 23: corner post, angle < 120 deg / two outer sliding two leaves, or two casements, or casement + sliding two leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-two-leaves-or-two-hinged-or-one-of-each",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.15
+   }
+  },
+  {
+   "id": "reader-v16-corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+   "why": "Table 23: corner post, angle < 120 deg / two outer sliding three leaves, or casement + sliding three leaves",
+   "origin": "independent-reading",
+   "given": {
+    "method": "default",
+    "case": "corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves",
+    "phi": 0,
+    "dT": 0,
+    "windows": "one",
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0,
+    "b_f1": 0,
+    "U_f1": 0,
+    "b_f2": 0,
+    "U_f2": 0,
+    "psi_mt": 0
+   },
+   "expect": {
+    "psi_mtf": 0.3
+   }
+  },
+  {
    "id": "beam-with-one-window",
    "origin": "evaluator",
    "given": {

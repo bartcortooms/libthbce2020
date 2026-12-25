@@ -123,24 +123,55 @@ readings:
   conditions-of-the-solar-factor:
     kind: gap
     question: In which conditions are the solar factors of windows and panes taken, those for the energy use (C) or those for summer (E)?
-    where: The list under Formula 159, p. 188, with pp. 189 and 198
+    where: The list under Formula 159, p. 188, with note 1 of Tables 14 and 15, p. 74, and pp. 189 and 198
     options:
+      summer-behind-a-blind:
+        says: Without a blind those for the energy use, with a blind those for summer, in every calculation.
       energy-use:
-        says: Those for the energy use, in every calculation.
-      by-calculation:
-        says: Those for the energy use, and in the calculation of summer comfort those for summer. The component then runs twice.
+        says: Those for the energy use, with and without a blind.
         effect: elsewhere
         in: caller
-    chosen: energy-use
+      by-calculation:
+        says: As the first option, but in the calculation of summer comfort those for summer without a blind too. The component then runs twice.
+        effect: elsewhere
+        in: caller
+    chosen: summer-behind-a-blind
     because: >
-      Windows of a house have a factor for each (p. 198). Page 188 names none for an unheated veranda, and p. 189 asks for the two only if the veranda is heated. Annexe III has one factor for each wall and blind position, without a condition
-      (Tables 14 and 19, pp. 105, 106 and 121). So there is one value. Page 189 calls C the reference, which is why we take it.
-    status: No official answer known.
+      Page 188 names no condition for an unheated veranda. For all windows the note on p. 74 says that the factors with a blind in condition C are of no use for the regulation, which leaves E. Without a blind
+      both exist. Annexe III has one factor for each wall and blind position (Tables 14 and 19, pp. 105, 106 and 121), and p. 189 asks for the two conditions only if the veranda is heated, so there is one value. Page 189 calls C the reference.
+      Against the note, Formula 164 (p. 189) uses condition C behind a blind in a heated veranda.
+    status: No official answer known. For blinds the note on p. 74 speaks for all windows and does not name verandas.
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: by-calculation
-      against: 'Page 198 of the Th-Bat rules gives windows of a house one solar factor for the energy use and another for summer comfort.'
+      against: 'Page 198 of the Th-Bat rules gives windows of a house one solar factor for the energy use and another for summer comfort, also without a blind.'
+  parts-without-a-blind:
+    kind: gap
+    question: Which factors with blinds has a window or pane that has no blind, in a wall where others have one?
+    where: Formulas 159, p. 188, and 170, p. 192
+    options:
+      as-without-blinds:
+        says: The same as without blinds.
+      no-method:
+        says: None. The formulas are only for walls in which every window and pane has a blind.
+        effect: not-calculated
+    chosen: as-without-blinds
+    because: The formulas add up each window and pane with its own factor, and nothing changes at one without a blind when the others are closed. The text does not say it.
+    status: No official answer known.
+  blinds-with-slats:
+    kind: gap
+    question: Which factor has a blind with slats, whose effect depends on the height of the sun?
+    where: The lists on pp. 188 and 192, against Table 15, p. 74
+    options:
+      declared:
+        says: One value for sun at a right angle, which the project declares.
+      by-the-sun:
+        says: A value for each height of the sun and position of the slats.
+        effect: not-calculated
+    chosen: declared
+    because: Pages 188 and 192 ask for one factor at a right angle, and Annexe III has one for each wall. Table 15 has none at a right angle for these blinds, only values by height of the sun and position of the slats. No page says how to make one of them.
+    status: No official answer known.
   slope-of-the-wall:
     kind: gap
     question: For which slope are the thermal transmittances of windows and panes in a sloping roof taken?
@@ -247,6 +278,11 @@ readings:
       Page 76 says that these rules are to be used when something is calculated, and the table lists values that serve only on the way to others. It has Uv of the whole veranda but not Uue of a wall, and no solar factor or light transmission. The components
       for the parts of a veranda give exact numbers, and the caller rounds them. The title of the section, "Présentation des résultats", speaks for the second option.
     status: No official answer known. No formula changes.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: never
+      against: 'The section with the rounding rules is called « Présentation des résultats » (Th-Bat rules, p. 194), so they can be meant for results that are shown and not for steps in between.'
 
 domain:
   - { require: A_ue > 0, because: every result divides by it }

@@ -5,6 +5,41 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-v17",
+   "why": "Polycarbonate U from a model over the panel width",
+   "origin": "independent-reading",
+   "note": "What this result does not use is not in the case of the reader and stands as 0 here.",
+   "given": {
+    "phi": 38.22,
+    "dT": 20,
+    "b_t": 0.98,
+    "tau_e_nh": 0,
+    "q_i": 0,
+    "tau_v_nh": 0
+   },
+   "expect": {
+    "U_t": 1.9500000000000002
+   }
+  },
+  {
+   "id": "reader-v20",
+   "why": "Polycarbonate solar and light factors",
+   "origin": "independent-reading",
+   "note": "The reader has no drawing here, so phi is 0 and the widths are 1.",
+   "given": {
+    "phi": 0,
+    "dT": 1,
+    "b_t": 1,
+    "tau_e_nh": 0.6,
+    "q_i": 0.08,
+    "tau_v_nh": 0.7
+   },
+   "expect": {
+    "S_t": 0.5780000000000001,
+    "TL_t": 0.595
+   }
+  },
+  {
    "id": "clear-sheet",
    "origin": "evaluator",
    "given": {

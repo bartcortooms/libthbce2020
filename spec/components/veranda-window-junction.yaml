@@ -59,7 +59,7 @@ inputs:
       - corner-two-outside-sliding-three-leaves-or-hinged-and-sliding-three-leaves
     meaning: >
       row of the tables. A break is the thermal break of a profile, printed RPT. The rows that start with plate (sablière, the beam that carries the roof), post or corner are for a break of the fixed part of the window in line with that of the frame. corner is a post at an angle
-      below 120°. No effect with calculated. See the readings cases-without-a-row and wide-corner
+      below 120°. No effect with calculated. A rail between two windows takes the rows for a post. See the readings wide-corner, rail-between-windows, cases-without-a-row and frames-without-metal
   phi: { unit: W/m, meaning: 'heat that passes through the drawing, per metre of profile. This and all that follows has no effect with default' }
   dT: { unit: K, meaning: difference between the air on the warm side and on the cold side }
   windows: { unit: choice, one_of: [one, two], meaning: how many windows touch the profile. Formula 155 has one and Formula 156 two }
@@ -121,9 +121,24 @@ readings:
     chosen: as-a-post
     because: The limit in the name of the row would have no use otherwise, and a post at a wide angle is still a post.
     status: No official answer known.
+  rail-between-windows:
+    kind: gap
+    question: Which default holds for a rail between two windows, one above the other?
+    where: Table 23, p. 185, with Figure 90, p. 176
+    options:
+      as-a-post:
+        says: The rows for a post.
+      calculate:
+        says: None. The junction has to be calculated.
+        effect: elsewhere
+        in: caller
+    chosen: as-a-post
+    because: >
+      Table 23 names the plate, the post and the corner post, and no rail (traverse). Figure 90 gives the rail and the post between two windows the same name, "H de jonction", and Formula 148 (p. 178) treats posts and rails alike.
+    status: No official answer known.
   cases-without-a-row:
     kind: gap
-    question: Which default holds for a case that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, or a rail between two windows one above the other?
+    question: Which default holds for a pair of windows that Table 23 does not list, such as two inside sliding windows with three leaves at a corner, or for a fixed window under the plate?
     where: Table 23, p. 185
     options:
       calculate:
@@ -132,19 +147,29 @@ readings:
         says: The highest value of the tables, 0.30 W/(mK).
         effect: elsewhere
         in: caller
-      a-rail-as-a-post:
-        says: A rail takes the rows for a post. Other cases have to be calculated.
+    chosen: calculate
+    because: >
+      The page allows the values that it prints in place of a calculation, and prints none for these cases. A row for all others exists for the post only. A calculation is always possible.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: the-highest
+      against: 'Table 23 (Th-Bat rules, p. 185) goes up to 0.30 for each kind of profile. That value is on the safe side, and the tables are there for projects without a calculation.'
+  frames-without-metal:
+    kind: gap
+    question: Which default holds for a frame or window of wood or plastic, which needs no thermal break?
+    where: Tables 22 and 23, p. 185
+    options:
+      calculate:
+        says: None. The junction has to be calculated.
+      as-with-a-break:
+        says: That of a profile with a thermal break.
         effect: elsewhere
         in: caller
     chosen: calculate
-    because: >
-      The defaults stand in for a calculation that is always possible. The page gives no rule for other cases. For the post alone the table has a row for all others. Figure 90 (p. 176) shows a rail with the same name as a post, "H de jonction", which speaks for the last option.
+    because: Every row speaks of a thermal break or of breaks that are in line. A solid profile has none, and still insulates, so neither "avec" nor "sans" describes it.
     status: No official answer known.
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: a-rail-as-a-post
-      against: 'Figure 90 (Th-Bat rules, p. 176) gives a rail between two windows the same name as a post between two windows, and Table 23 has a row for all other posts.'
 
 domain:
   - { require: phi >= 0, because: heat passes from the warm side to the cold side }

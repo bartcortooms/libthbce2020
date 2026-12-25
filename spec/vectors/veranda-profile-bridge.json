@@ -5,6 +5,73 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-v11",
+   "why": "Frame profile between two windows",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 6.4,
+    "dT": 20,
+    "l_p1": 0,
+    "U_p1": 0,
+    "l_p2": 0,
+    "U_p2": 0
+   },
+   "expect": {
+    "psi_mt": 0.32
+   }
+  },
+  {
+   "id": "reader-v12",
+   "why": "Frame profile between a window and another infill; substitute panel 24 mm, 0.035 W/(m.K), horizontal flow surface resistances 0.13+0.04 assumed; width at the 0.19 m minimum",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 11.0,
+    "dT": 20,
+    "l_p1": 0.19,
+    "U_p1": 1.1686143572621035,
+    "l_p2": 0,
+    "U_p2": 0
+   },
+   "expect": {
+    "psi_mt": 0.3279632721202004
+   }
+  },
+  {
+   "id": "reader-v13",
+   "why": "READING (not printed): profile between two other infills, both panels deducted",
+   "origin": "independent-reading",
+   "given": {
+    "phi": 16.0,
+    "dT": 20,
+    "l_p1": 0.19,
+    "U_p1": 1.2,
+    "l_p2": 0.22,
+    "U_p2": 1.2
+   },
+   "expect": {
+    "psi_mt": 0.30800000000000005
+   }
+  },
+  {
+   "id": "reader-v13-as-printed",
+   "why": "The same drawing with Formula 154 as printed",
+   "origin": "independent-reading",
+   "readings": {
+    "second-panel": "first-only"
+   },
+   "given": {
+    "phi": 16.0,
+    "dT": 20,
+    "l_p1": 0.19,
+    "U_p1": 1.2,
+    "l_p2": 0.22,
+    "U_p2": 1.2
+   },
+   "expect": {
+    "psi_mt": 0.5720000000000001
+   }
+  },
+  {
    "id": "post-between-two-windows",
    "origin": "evaluator",
    "given": {

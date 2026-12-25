@@ -58,7 +58,7 @@ readings:
       drawing:
         says: No. In a veranda it is calculated from a drawing.
       declared:
-        says: 'Yes, for a sheet with a CE mark, turned to a horizontal value for a roof with the table on p. 113. The caller gives phi = U × dT × b_t.'
+        says: 'Yes, for a sheet with a CE mark and without hidden joints, turned to a horizontal value for a roof with the table on p. 113. The caller gives phi = U × dT × b_t.'
         effect: elsewhere
         in: caller
     chosen: drawing
@@ -66,6 +66,11 @@ readings:
       Page 178 sends to this section for the value, and it has the drawing only. The drawing includes the joints between sheets, which a declared value for the middle of a sheet does not. Page 113 takes the declared value in general, and makes the drawing the way for sheets without a CE mark.
       Where nothing joins the sheets, both should be nearly the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: declared
+      against: 'Page 113 of the Th-Bat rules gives a sheet with a CE mark its declared value, and keeps the drawing for sheets without one. Only a drawing of a hidden joint shows more than the declared value.'
 
 domain:
   - { require: phi >= 0, because: heat passes from the warm side to the cold side }
