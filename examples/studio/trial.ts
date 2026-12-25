@@ -1,6 +1,7 @@
 // A change on trial: what it is, then what it did to the figure on screen, why, in which steps, and
 // whether to keep it. It stands with the settings and not over the picture, which stays where it is.
-import { el, h } from './dom.ts'
+import { el } from './dom.ts'
+import { h } from './live.ts'
 import { L, rich } from './i18n.ts'
 import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
 import { beforeAfter } from './before-after.ts'

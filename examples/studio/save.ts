@@ -1,7 +1,9 @@
 // « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
 // who work with the data. What was done is said on the row of the button that did it.
 import { compare } from '../../dist/index.js'
-import { h, download, named } from './dom.ts'
+import { download } from './dom.ts'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { h, part, named } from './live.ts'
 import { L } from './i18n.ts'
 import { state, go, markSaved, onScreen, openHouses, shown } from './store.ts'
 import { declare } from './model.ts'
@@ -9,7 +11,6 @@ import { exportNotes, writeStudy } from './rsee.ts'
 import { fileNameOf, nameOf, natureOf } from './houses.ts'
 import { touch } from './screen.ts'
 import { linkOf, shareable, snapshot } from './studies.ts'
-import type { Opened } from './sheets.ts'
 import type { Child } from './dom.ts'
 import type { HeatBudget, Report } from '../../dist/index.js'
 
@@ -24,13 +25,34 @@ function withoutDays(report: object) {
 const online = 'https://bartcortooms.github.io/libthbce2020/'
 const address = () => (location.protocol === 'file:' ? online : location.origin + location.pathname) + linkOf()
 
+type Say = (...words: Child[]) => void
+interface Way {
+  title: string
+  note: Child
+  buttons: (say: Say) => Child
+  small?: boolean
+}
 /** One way out: what it is, its buttons, and the place where it answers. */
-function way(title: string, note: Child, buttons: (say: (...words: Child[]) => void) => Child, small = false) {
-  const answer = h('div.answer', { role: 'status' }),
-    say = (...words: Child[]) =>
-      answer.replaceChildren(...((words as unknown[]).flat(Infinity).filter(Boolean) as (Node | string)[])),
+const Way = ({ title, note, buttons, small }: Way) => {
+  const [answer, tell] = useState<Child[]>([]),
     text = [h(small ? 'b' : 'h3', title), h(small ? 'small' : 'p', note)]
-  return h(small ? 'li.way.small' : 'div.way', h('div.wayText', text), h('div.wayButtons', buttons(say)), answer)
+  return h(
+    small ? 'li.way.small' : 'div.way',
+    h('div.wayText', text),
+    h(
+      'div.wayButtons',
+      buttons((...words) => tell(words))
+    ),
+    h('div.answer', { role: 'status' }, answer)
+  )
+}
+const way = (title: string, note: Child, buttons: Way['buttons'], small = false) =>
+  part(Way, { key: title, title, note, buttons, small })
+/** A text to copy by hand, selected once. */
+const Selected = ({ text, label }: { text: string; label: string }) => {
+  const area = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => area.current?.select(), [])
+  return h('textarea', { ref: area, rows: 3, readOnly: true, value: text, 'aria-label': label })
 }
 const button = (kind: 'primary' | 'second', text: string, about: string, act: () => unknown, disabled = false) =>
   h(
@@ -58,7 +80,7 @@ export const handed = (name: string) =>
     )
   )
 /** The visitor closed the share menu: that is no fault. */
-const shared = async (data: ShareData, say: (...words: Child[]) => void) => {
+const shared = async (data: ShareData, say: Say) => {
   try {
     await navigator.share(data)
   } catch (error) {
@@ -68,7 +90,7 @@ const shared = async (data: ShareData, say: (...words: Child[]) => void) => {
 /** Only a phone or a tablet has a share menu that people know. */
 const canShare = (data: ShareData) => touch() && Boolean(navigator.canShare?.(data))
 
-export function saveSheet(): Opened {
+export function saveSheet() {
   const house = openHouses().find(({ id }) => id === state.house)!,
     // The house on screen, with the change of a question that is being asked about it.
     present = { ...house, inputs: state.inputs, before: state.before },
@@ -103,7 +125,6 @@ export function saveSheet(): Opened {
               await navigator.clipboard.writeText(text)
               say(done(L('Lien copié. Collez-le dans un message.', 'Link copied. Paste it in a message.')))
             } catch {
-              const area = h('textarea', { rows: 3, readOnly: true, value: text, 'aria-label': linkTitle })
               say(
                 h(
                   'p',
@@ -112,9 +133,8 @@ export function saveSheet(): Opened {
                     'Your browser did not copy the link. It is selected below: copy it.'
                   )
                 ),
-                area
+                part(Selected, { text, label: linkTitle })
               )
-              area.select()
             }
           } catch (error) {
             say(failed(error))
@@ -177,14 +197,13 @@ export function saveSheet(): Opened {
     )
 
   const resultsTitle = L('Les résultats de l’année', 'The results of the year')
-  let results: HTMLButtonElement | undefined
   const waiting = () => !shown() || state.busy
   const data = [
     way(
       resultsTitle,
       L('.json, non arrondis, avec la maison et la comparaison', '.json, unrounded, with the house and the comparison'),
       say =>
-        (results = button(
+        button(
           'second',
           save,
           resultsTitle,
@@ -205,7 +224,7 @@ export function saveSheet(): Opened {
             say(handed(name))
           },
           waiting()
-        )),
+        ),
       true
     ),
     way(
@@ -240,15 +259,10 @@ export function saveSheet(): Opened {
       true
     )
   ]
-  return {
-    body: [
-      h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),
-      link(),
-      file(),
-      h('details.fold', h('summary', L('Données et formats techniques', 'Data and technical formats')), h('ul', data))
-    ],
-    update() {
-      if (results) results.disabled = waiting()
-    }
-  }
+  return [
+    h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),
+    link(),
+    file(),
+    h('details.fold', h('summary', L('Données et formats techniques', 'Data and technical formats')), h('ul', data))
+  ]
 }

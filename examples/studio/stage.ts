@@ -1,6 +1,7 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
+import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
@@ -14,7 +15,7 @@ import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
 import { fitFirstScreen, forgetWords } from './first-screen.ts'
-import { ownForm } from './own-form.ts'
+import { renderForm } from './own-form.ts'
 import { drawPlan } from './plan-editor.ts'
 import { markRows } from './light.ts'
 import { accounts, renderNumbers } from './numbers.ts'
@@ -155,9 +156,8 @@ export function renderStage() {
   }
   if (state.describing) {
     leave()
-    const form = ownForm()
     root.style.minHeight = ''
-    if (!form.isConnected) fill(root, form)
+    renderForm(root)
     return renderYear()
   }
   const study = studyOnScreen()
@@ -222,9 +222,11 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
       lead.className = 'flowLead'
       parts.splice(2, 0, lead)
     }
-    if (study) first.querySelector('h2')?.after(whosePicture())
+    if (study) first.querySelector('h2')?.after(...made(whosePicture()))
   }
-  first.querySelector('div')?.append(...[movedNote(), beforeNote()].filter(note => note !== null))
+  first
+    .querySelector('div')
+    ?.append(...[movedNote(), beforeNote()].flatMap(note => (note === null ? [] : isValid(note) ? made(note) : [note])))
   // What a difference also includes is said under the picture it is read in.
   const under = [
     ...(other ? caveats(other, run) : []),
@@ -277,7 +279,7 @@ export function renderBusy() {
   document.body.dataset.pale = String(late && (!state.busy || document.body.dataset.work === 'on'))
   root.hidden = !late
   root.classList.toggle('still', !state.busy)
-  if (!late) return root.replaceChildren()
+  if (!late) return show(root)
   if (state.busy) {
     const picture = state.describing
         ? known
@@ -294,11 +296,10 @@ export function renderBusy() {
             ),
       words = L('Calcul de l’année…', 'Calculating the year…')
     // Said once, and again when the figures come before the picture. The page shows it by what is pale.
-    if (root.textContent === words + picture) return
-    return fill(root, h('b', words), h('span', picture))
+    return show(root, h('b', words), h('span', picture))
   }
   const earlier = houseBefore()
-  fill(
+  show(
     root,
     h(
       'b',

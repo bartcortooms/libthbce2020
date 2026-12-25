@@ -1,5 +1,7 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
-import { h } from './dom.ts'
+import { useEffect, useState } from 'preact/hooks'
+import { h, part } from './live.ts'
+import type { VNode } from 'preact'
 import { L, fixed, n, upper } from './i18n.ts'
 import { attempt, change, describe, go, shown, startOf, state } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
@@ -13,19 +15,23 @@ import { isSection, largestBay } from './model.ts'
 import { decide, decisions, describedBy } from './own.ts'
 import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
-import type { Choice, Offered } from './options.ts'
+import type { Choice, Exact, Offered } from './options.ts'
 import type { Figure, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
 
-/** The visitor wants to say what the figure will do before it is shown. */
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
-function walk(event: KeyboardEvent) {
-  const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
-  if (!by) return
-  event.preventDefault()
-  const all = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')],
-    next = all[(all.indexOf(document.activeElement as HTMLElement) + by + all.length) % all.length]
-  for (const item of all) item.tabIndex = item === next ? 0 : -1
-  next.focus()
+const Radios = ({ name, current, option }: { name: string; current: number; option: (tab: number) => VNode[] }) => {
+  const [at, stand] = useState(current)
+  useEffect(() => stand(current), [current])
+  const walk = (event: KeyboardEvent) => {
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
+    if (!by) return
+    event.preventDefault()
+    const all = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')],
+      next = (all.indexOf(document.activeElement as HTMLElement) + by + all.length) % all.length
+    stand(next)
+    all[next].focus()
+  }
+  return h('div', { role: 'radiogroup', 'aria-label': name, onkeydown: walk }, option(at))
 }
 /** What another type of house changes and what it keeps, before one is chosen. */
 function withShape(inputs: Inputs) {
@@ -148,34 +154,41 @@ function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => num
   const [less, more] = [at, at + 1].map(i => degrees[list[i].patch.future ?? inputs.future])
   return L(` Ici, ${more} donne même moins de DH que ${less}.`, ` Here ${more} even gives less DH than ${less}.`)
 }
-/** Any useful area, typed. The house keeps its rooms, and the page says so. */
-function anySize(start: Inputs, now: Inputs) {
+/** Any useful area, typed. The house keeps its rooms, and the page says so. What is typed stays while figures arrive. */
+const AnySize = ({ start, size }: { start: Inputs; size: number }) => {
   const [min, max] = sizeRange,
-    fault = h('p.bad', { role: 'alert' })
+    [typed, type] = useState(String(size)),
+    [fault, blame] = useState('')
+  // Another house on trial brings its own.
+  useEffect(() => type(String(size)), [size])
+  const tryIt = (event: Event) => {
+    event.preventDefault()
+    const wanted = Number(typed)
+    if (!Number.isInteger(wanted) || wanted < min || wanted > max)
+      return blame(L(`Un nombre entier de ${min} à ${max} m².`, `A whole number from ${min} to ${max} m².`))
+    const { patch, blocked } = sizeOffer(wanted, start)
+    blame(blocked ?? '')
+    if (!blocked) attempt('size', patch)
+  }
   return h(
     'div.exact',
     h('label', { for: 'exact-size' }, L('Une autre surface', 'Another area')),
     h(
       'form.typed',
-      {
-        novalidate: true,
-        onsubmit: event => {
-          event.preventDefault()
-          const size = (document.getElementById('exact-size') as HTMLInputElement).valueAsNumber
-          if (!Number.isInteger(size) || size < min || size > max) {
-            fault.textContent = L(`Un nombre entier de ${min} à ${max} m².`, `A whole number from ${min} to ${max} m².`)
-            return
-          }
-          const { patch, blocked } = sizeOffer(size, start)
-          fault.textContent = blocked ?? ''
-          if (!blocked) attempt('size', patch)
-        }
-      },
-      h('input#exact-size', { type: 'number', inputmode: 'numeric', min, max, step: 1, value: now.size }),
+      { novalidate: '', onsubmit: tryIt },
+      h('input#exact-size', {
+        type: 'number',
+        inputmode: 'numeric',
+        min,
+        max,
+        step: 1,
+        value: typed,
+        oninput: event => type(event.target.value)
+      }),
       'm²',
       h('button.second', { type: 'submit' }, L('Essayer', 'Try'))
     ),
-    fault,
+    h('p.bad', { role: 'alert' }, fault),
     h(
       'small',
       L(
@@ -183,6 +196,31 @@ function anySize(start: Inputs, now: Inputs) {
         `From ${min} to ${max} m². The house keeps four main rooms and the power of its equipment.`
       )
     )
+  )
+}
+/** An exact value on a slider. It follows the hand, and is tried when it is let go. */
+const Slider = ({ exact, now, onTry }: { exact: Exact; now: number; onTry: (value: number) => void }) => {
+  const [field, min, max, step, unit, places, label] = exact,
+    [held, hold] = useState<number>(),
+    id = 'exact-' + field,
+    value = held ?? now
+  return h(
+    'div',
+    h('label', { for: id }, label),
+    h('output', { for: id }, n(value, places) + ' ' + unit),
+    h('input', {
+      id,
+      type: 'range',
+      min,
+      max,
+      step,
+      value,
+      oninput: event => hold(event.target.valueAsNumber),
+      onchange: event => {
+        hold(undefined)
+        onTry(event.target.valueAsNumber)
+      }
+    })
   )
 }
 /** On the visitor's own house: whether this value is known or assumed, said and changed where it is chosen. */
@@ -279,7 +317,7 @@ export function panel(key: Offered) {
     0,
     list.findIndex((_, i) => on(i))
   )
-  const option = (item: Choice, i: number) => {
+  const option = (item: Choice, i: number, tab: number) => {
     const [words, value] = item.words
     return h(
       'button.option',
@@ -288,7 +326,7 @@ export function panel(key: Offered) {
         role: 'radio',
         'data-key': key + item.id,
         class: [ceilings ? 'limits' : '', item.blocked ? 'blocked' : ''].filter(Boolean).join(' '),
-        tabindex: i === current ? 0 : -1,
+        tabindex: i === tab ? 0 : -1,
         'aria-checked': String(on(i)),
         'aria-disabled': item.blocked ? 'true' : undefined,
         'aria-label': [words, value, item.blocked, item.follows, ...spoken(i)].filter(Boolean).join(', '),
@@ -337,7 +375,7 @@ export function panel(key: Offered) {
             { 'aria-hidden': 'true' },
             mains.map(k => h('span', { class: k === fig ? 'on' : '' }, names()[k].short))
           ),
-          h('div', { role: 'radiogroup', 'aria-label': name, onkeydown: walk }, list.map(option))
+          part(Radios, { key, name, current, option: tab => list.map((item, i) => option(item, i, tab)) })
         ]
       : null,
     key === 'future'
@@ -361,38 +399,26 @@ export function panel(key: Offered) {
       ? h(
           'div.exact',
           h('h3', L('Valeur exacte', 'Exact value')),
-          exact.map(([field, min, max, step, unit, places, label]) => {
-            const id = 'exact-' + field,
-              now = tried ?? inputs,
-              output = h('output', { for: id }, n(now[field], places) + ' ' + unit)
-            return h(
-              'div',
-              h('label', { for: id }, label),
-              output,
-              h('input', {
-                id,
-                type: 'range',
-                min,
-                max,
-                step,
-                value: now[field],
-                oninput: event => {
-                  output.textContent = n(event.target.valueAsNumber, places) + ' ' + unit
-                },
-                // The other values of this setting stay as they were tried.
-                onchange: event =>
-                  attempt(key, {
-                    ...(Object.fromEntries(
-                      [key, ...exact.map(([other]) => other)].map(other => [other, now[other]])
-                    ) as Patch),
-                    [field]: event.target.valueAsNumber
-                  })
-              })
-            )
+          exact.map(item => {
+            const now = tried ?? inputs,
+              [field] = item
+            return part(Slider, {
+              key: field,
+              exact: item,
+              now: now[field],
+              // The other values of this setting stay as they were tried.
+              onTry: value =>
+                attempt(key, {
+                  ...(Object.fromEntries(
+                    [key, ...exact.map(([other]) => other)].map(other => [other, now[other]])
+                  ) as Patch),
+                  [field]: value
+                })
+            })
           })
         )
       : null,
-    key === 'size' ? anySize(inputs, tried ?? inputs) : null,
+    key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
     key === 'filing'
       ? h(
           'div.exact',

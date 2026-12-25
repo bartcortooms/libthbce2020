@@ -1,5 +1,6 @@
 // How an account is written: a table whose last line is the figure, its legal reference under it, and rows to open.
-import { h } from './dom.ts'
+import { described, h, part } from './live.ts'
+import { useState } from 'preact/hooks'
 import { L, fixed, rich } from './i18n.ts'
 import type { Colour } from './color.ts'
 import type { Child } from './dom.ts'
@@ -75,42 +76,51 @@ export const rounded = () => L('Valeurs arrondies à l’affichage seulement.', 
 
 // What the reader opened stays open from one hour, house or language to the next.
 const opened = new Set<string>()
-/** A row to open. Its content is built when it is first seen. */
-export function fold(id: string, title: string, hint: string, build: () => Child) {
-  const node = h(
-      'details',
-      { open: opened.has(id) },
-      h('summary', { 'data-key': 'open-' + id }, h('b', title), hint ? h('span', hint) : null)
-    ),
-    show = () => {
-      if (node.open && node.children.length === 1) node.append(h('div.body', build()))
-    }
-  node.addEventListener('toggle', () => {
-    opened[node.open ? 'add' : 'delete'](id)
-    show()
-  })
-  show()
-  return node
+interface Fold {
+  id: string
+  title: string
+  hint: string
+  build: () => Child
+}
+const Fold = ({ id, title, hint, build }: Fold) => {
+  const [open, turn] = useState(opened.has(id))
+  const toggle = (event: Event) => {
+    const { open: now } = event.target as HTMLDetailsElement
+    opened[now ? 'add' : 'delete'](id)
+    turn(now)
+  }
+  return h(
+    'details',
+    { open, ontoggle: toggle },
+    h('summary', { 'data-key': 'open-' + id }, h('b', title), hint ? h('span', hint) : null),
+    open ? h('div.body', build()) : null
+  )
+}
+/** A row to open. Its content is built when it is seen. */
+export const fold = (id: string, title: string, hint: string, build: () => Child) =>
+  part(Fold, { key: id, id, title, hint, build })
+interface Parent {
+  id: string
+  name: Child
+  values: readonly Cell[]
+  parts: readonly (readonly Cell[])[]
+}
+const Parent = ({ id, name, values, parts }: Parent) => {
+  const [open, turn] = useState(opened.has(id))
+  const toggle = () => {
+    opened[open ? 'delete' : 'add'](id)
+    turn(!open)
+  }
+  const button = h(
+    'button',
+    { type: 'button', 'data-key': 'part-' + id, 'aria-expanded': String(open), onclick: toggle },
+    name
+  )
+  return described([row([button, ...values]), open ? parts.map(cells => row(cells, 'part')) : null])
 }
 /** A row of a table that opens onto the rows it is made of. */
-export function parent(id: string, name: Child, parts: HTMLElement[]) {
-  const button = h(
-      'button',
-      { type: 'button', 'data-key': 'part-' + id, 'aria-expanded': String(opened.has(id)) },
-      name
-    ),
-    show = () =>
-      parts.forEach(part => {
-        part.hidden = !opened.has(id)
-      })
-  button.addEventListener('click', () => {
-    opened[opened.has(id) ? 'delete' : 'add'](id)
-    button.setAttribute('aria-expanded', String(opened.has(id)))
-    show()
-  })
-  show()
-  return button
-}
+export const parent = (id: string, name: Child, values: readonly Cell[], parts: readonly (readonly Cell[])[]) =>
+  part(Parent, { key: id, id, name, values, parts })
 export const scroll = (name: string, ...content: Child[]) =>
   h('div.scroll', { tabindex: 0, role: 'group', 'aria-label': name }, content)
 export const lead = (text: string) => h('p.lead', rich(text))

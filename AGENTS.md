@@ -29,7 +29,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 | Path | What it holds |
 | --- | --- |
 | `src/` | The library. `src/method/` follows the method; the rest is the public interface ([API](docs/api.md)) |
-| `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, no framework, built into one offline HTML file by `examples/build.js` |
+| `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, with Preact for words and controls ([live.ts](examples/studio/live.ts)) and our own drawing for the pictures ([dom.ts](examples/studio/dom.ts)), built into one offline HTML file by `examples/build.js` |
 | `tests/` | Tests of both. `tests/atelier.test.js` is the one for the page |
 | `docs/` | Worked guides, interpretations, sources and known differences |
 | `layout/` | Browser checks of the built page |

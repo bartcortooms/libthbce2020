@@ -6,6 +6,7 @@ import { giveWordsBack } from './first-screen.ts'
 import { digits } from './figures.ts'
 import { grow } from './picture-year.ts'
 import { isNarrow, phone, still } from './screen.ts'
+import { tellSoFar } from './so-far.ts'
 import { partsOf } from './sum.ts'
 import type { yearStrip } from './strip.ts'
 import { animate, daysOf, monthOfDay } from './tools.ts'
@@ -17,17 +18,20 @@ export const endReplay = () => stopReplay?.()
 
 /** While the year adds up, the words that speak of a whole year give the dates covered so far, each in its own room. */
 function sayDates(fig: Figure, total: string) {
-  const tab = document.querySelector<HTMLElement>('#tab-' + fig + ' .standing'),
-    line = document.querySelector<HTMLElement>('.sum > p'),
-    title = el('headline')
-  for (const node of [tab, line, title]) if (node) node.style.minHeight = node.offsetHeight + 'px'
-  return (day: number, so: string) => {
+  const line = document.querySelector<HTMLElement>('.sum > p'),
+    rooms = [line, el('headline'), document.querySelector<HTMLElement>('#tab-' + fig + ' .standing')]
+  for (const node of rooms) if (node) node.style.minHeight = node.offsetHeight + 'px'
+  const say = (day: number, so: string, share: number) => {
     const until = dayLabel(Math.floor(day)),
       dates = L(`Du 1er janvier au ${until}`, `From 1 January to ${until}`)
-    title.textContent = dates
-    if (tab) tab.textContent = L(`au ${until}`, `up to ${until}`)
+    tellSoFar({ fig, dates, until: L(`au ${until}`, `up to ${until}`), value: so, share })
     line?.replaceChildren(h('strong', dates), L(` : ${so} sur ${total}`, `: ${so} of ${total}`))
   }
+  const hush = () => {
+    tellSoFar(undefined)
+    for (const node of rooms) if (node) node.style.minHeight = ''
+  }
+  return { say, hush }
 }
 /** Brings the picture and the year under it in sight together. */
 function inSight() {
@@ -69,14 +73,11 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
   })
   // It speaks and grows in the words and the bar under the picture.
   giveWordsBack()
-  const number = el('value-' + fig),
-    bar = el('sum-parts'),
+  const bar = el('sum-parts'),
     sumText = el('sum-total'),
     full = parseFloat(bar.style.width),
-    gauge = document.querySelector<HTMLElement>('#tab-' + fig + ' .gauge > i'),
-    gaugeFull = parseFloat(gauge?.style.width as string),
     button = el('replay')
-  const say = sayDates(fig, n(goal, d))
+  const { say, hush } = sayDates(fig, n(goal, d))
   document.body.classList.add('replaying')
   if (!still()) inSight()
   button.replaceChildren(h('i', '■'), L('Arrêter', 'Stop'))
@@ -99,8 +100,7 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
         so = sizes.reduce((a, b) => a + b, 0),
         shareOf = goal > 0 ? so / goal : 0
       strip.sweep(day)
-      number.textContent = n(so, d)
-      say(day, n(so, d))
+      say(day, n(so, d), shareOf)
       bar.style.width = full * shareOf + '%'
       ;([...bar.children] as HTMLElement[]).forEach((node, k) => {
         node.style.flex = sizes[k] + ' 0 0'
@@ -111,7 +111,6 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
       })
       sumText.style.left = full * shareOf + '%'
       sumText.textContent = '= ' + n(so, d)
-      if (gauge) gauge.style.width = gaugeFull * shareOf + '%'
       grow(month, (day - first) / (last - first), day)
     },
     () => {
@@ -124,6 +123,7 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
     stopReplay = undefined
     document.body.classList.remove('replaying')
     strip.sweep(undefined)
+    hush()
     draw()
   }
   if (finished) stopReplay()

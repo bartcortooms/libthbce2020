@@ -1,5 +1,5 @@
 // The house before a change and the house after it: which of the two the picture shows, and the way to the other.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { go, stale, state } from './store.ts'
 import { between, endsFor } from './ends.ts'

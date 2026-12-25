@@ -1,6 +1,7 @@
 // The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
-import { h, el } from './dom.ts'
+import { el } from './dom.ts'
+import { h, show as put } from './live.ts'
 import { cross, menu } from './controls.ts'
 import type { Item } from './controls.ts'
 import type { Child } from './dom.ts'
@@ -100,27 +101,25 @@ const reach = (id: number) => {
 /** The visitor has no house here yet. */
 export const alone = () => openHouses().length < 2
 /** The two ways to a house of the visitor, for a phone, whose bar has room for one button. */
-export const entrySheet = (): { body: Child[] } => ({
-  body: [
-    way(
-      L('Vous avez un projet, ou une maison', 'You have a project, or a house'),
-      L(
-        'Donnez ses mesures et ce que vous en savez. L’Atelier suppose le reste, et le dit.',
-        'Give its measurements and what you know of it. The Atelier assumes the rest, and says so.'
-      ),
-      h('button.primary', { type: 'button', 'data-key': 'entry', onclick: describeNew }, L('La décrire', 'Describe it'))
+export const entrySheet = (): Child => [
+  way(
+    L('Vous avez un projet, ou une maison', 'You have a project, or a house'),
+    L(
+      'Donnez ses mesures et ce que vous en savez. L’Atelier suppose le reste, et le dit.',
+      'Give its measurements and what you know of it. The Atelier assumes the rest, and says so.'
     ),
-    way(
-      L('Vous avez son étude RE2020', 'You have its RE2020 study'),
-      L('Ouvrez le fichier RSEE, en .xml.', 'Open the RSEE file, in .xml.'),
-      h(
-        'button.second',
-        { type: 'button', 'data-key': 'own-file', onclick: () => go({ sheet: 'open' }) },
-        L('Ouvrir son étude', 'Open its study')
-      )
+    h('button.primary', { type: 'button', 'data-key': 'entry', onclick: describeNew }, L('La décrire', 'Describe it'))
+  ),
+  way(
+    L('Vous avez son étude RE2020', 'You have its RE2020 study'),
+    L('Ouvrez le fichier RSEE, en .xml.', 'Open the RSEE file, in .xml.'),
+    h(
+      'button.second',
+      { type: 'button', 'data-key': 'own-file', onclick: () => go({ sheet: 'open' }) },
+      L('Ouvrir son étude', 'Open its study')
     )
-  ]
-})
+  )
+]
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
 /** The house before the last one that was opened, for whoever wants it back. */
@@ -217,7 +216,7 @@ export function renderToast() {
   const root = el('toast'),
     notes = [toldNote(), unkeptNote()].filter(note => note !== null)
   root.hidden = !notes.length
-  root.replaceChildren(...notes)
+  put(root, notes)
 }
 const note = (words: Child, close: () => void, act?: [words: string, act: () => void]) =>
   h(

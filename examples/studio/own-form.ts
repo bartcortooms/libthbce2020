@@ -1,6 +1,7 @@
 // The visitor's own house, asked in a few questions. Three come first, and each has an answer from the start: what is
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
-import { h } from './dom.ts'
+import { field } from './field.ts'
+import { drawn, h, show } from './live.ts'
 import { L, language, n, upper } from './i18n.ts'
 import { adopt, describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
@@ -110,8 +111,6 @@ export function give(change: (own: Own, inputs: Inputs) => Own, also: Partial<In
 /** Shows the last answer that was possible again, and why the new one is not taken. */
 function refuse(key: Answer, words: string) {
   fault = { key, words }
-  // The field still holds what was typed.
-  last = undefined
   draw()
 }
 /** Gives an answer, or says at its field why it cannot be. */
@@ -153,42 +152,46 @@ const question = (label: Child, id: string, field: Child, tag: Child, note?: Chi
   h('div.ask', h('label', { for: id }, label), tag, h('span.field', field), note ? h('small', note) : null)
 function number(key: NumberAnswer, answers: Answers, name?: string) {
   const [min, max, step] = limits[key]
-  return h('input', {
-    id: 'own-' + key,
-    type: 'number',
-    inputmode: 'decimal',
-    min,
-    max,
-    step,
-    value: answers[key],
-    'aria-label': name,
-    'aria-invalid': fault?.key === key ? 'true' : undefined,
-    onchange: event => {
-      const value = event.target.valueAsNumber
-      if (!(value >= min && value <= max))
-        return refuse(key, L(`De ${n(min, 1)} à ${n(max, 1)}.`, `From ${n(min, 1)} to ${n(max, 1)}.`))
-      const wanted = rounded(key, value),
-        now = answers[key],
-        { own } = describedBy(state.inputs)
-      orSay(
-        key,
-        before => {
-          const next = { ...before, [key]: wanted }
-          if (key === 'living') checkLiving(next, state.inputs)
-          return next
-        },
-        () => {
-          // These say how far it goes themselves.
-          if (key === 'living') return ''
-          const near = n(
-            nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step),
-            2
-          )
-          return wanted > now ? L(` Au plus ${near} ici.`, ` At most ${near} here.`) : L(` Au moins ${near} ici.`, ` At least ${near} here.`) // prettier-ignore
-        }
-      )
+  return field(
+    'own-' + key,
+    {
+      type: 'number',
+      inputmode: 'decimal',
+      min,
+      max,
+      step,
+      'aria-label': name,
+      'aria-invalid': fault?.key === key ? 'true' : undefined
+    },
+    {
+      value: answers[key],
+      take(_, input) {
+        const value = input.valueAsNumber
+        if (!(value >= min && value <= max))
+          return refuse(key, L(`De ${n(min, 1)} à ${n(max, 1)}.`, `From ${n(min, 1)} to ${n(max, 1)}.`))
+        const wanted = rounded(key, value),
+          now = answers[key],
+          { own } = describedBy(state.inputs)
+        orSay(
+          key,
+          before => {
+            const next = { ...before, [key]: wanted }
+            if (key === 'living') checkLiving(next, state.inputs)
+            return next
+          },
+          () => {
+            // These say how far it goes themselves.
+            if (key === 'living') return ''
+            const near = n(
+              nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step),
+              2
+            )
+            return wanted > now ? L(` Au plus ${near} ici.`, ` At most ${near} here.`) : L(` Au moins ${near} ici.`, ` At least ${near} here.`) // prettier-ignore
+          }
+        )
+      }
     }
-  })
+  )
 }
 const wrong = (...keys: Answer[]) =>
   fault && keys.includes(fault.key) ? h('small.bad', { role: 'alert' }, fault.words) : null
@@ -206,10 +209,11 @@ const select = <Key extends Answer>(
     'select',
     {
       id: 'own-' + key,
+      value: String(answers[key]),
       'aria-label': name,
       onchange: event => answer({ [key]: options[(event.target as unknown as HTMLSelectElement).selectedIndex][0] })
     },
-    options.map(([value, words]) => h('option', { value: String(value), selected: value === answers[key] }, words))
+    options.map(([value, words]) => h('option', { value: String(value) }, words))
   )
 
 const openPlan = () => {
@@ -225,11 +229,8 @@ function dropPlan() {
 }
 /** Chooses the file of a plan. What is wrong with it is said where every file is opened. */
 const chooseHome = () => {
-  const input: HTMLInputElement = h('input', {
-    type: 'file',
-    accept: '.sh3d',
-    onchange: () => void openFiles([...input.files!])
-  })
+  const input = document.createElement('input')
+  Object.assign(input, { type: 'file', accept: '.sh3d', onchange: () => void openFiles([...input.files!]) })
   input.click()
 }
 /** The way to the plan, beside the questions it takes over. */
@@ -423,22 +424,26 @@ function shiftField(name: SideName, { own, answers }: Described) {
     shiftQuestion(),
     'own-' + key,
     [
-      h('input', {
-        id: 'own-' + key,
-        type: 'number',
-        inputmode: 'decimal',
-        min: 0,
-        max: limits[key][1],
-        step: 0.1,
-        value: Math.abs(now),
-        'aria-invalid': fault?.key === key ? 'true' : undefined,
-        onchange: event => {
-          const value = event.target.valueAsNumber
-          if (!(value >= 0 && value <= limits[key][1]))
-            return refuse(key, L(`De 0 à ${limits[key][1]}.`, `From 0 to ${limits[key][1]}.`))
-          answer({ [key]: shifted(name, answers, value) })
+      field(
+        'own-' + key,
+        {
+          type: 'number',
+          inputmode: 'decimal',
+          min: 0,
+          max: limits[key][1],
+          step: 0.1,
+          'aria-invalid': fault?.key === key ? 'true' : undefined
+        },
+        {
+          value: Math.abs(now),
+          take(_, input) {
+            const value = input.valueAsNumber
+            if (!(value >= 0 && value <= limits[key][1]))
+              return refuse(key, L(`De 0 à ${limits[key][1]}.`, `From 0 to ${limits[key][1]}.`))
+            answer({ [key]: shifted(name, answers, value) })
+          }
         }
-      }),
+      ),
       ' m',
       wayChoice(name, answers, `own-${key}-way`, shift => answer({ [key]: shift }))
     ],
@@ -615,10 +620,11 @@ const pick = <Value extends string | boolean>(
     'select',
     {
       id: 'own-' + key,
+      value: String(now),
       onchange: event =>
         settle(key, patchOf(options[(event.target as unknown as HTMLSelectElement).selectedIndex][0]), true)
     },
-    options.map(([value, words]) => h('option', { value: String(value), selected: value === now }, words))
+    options.map(([value, words]) => h('option', { value: String(value) }, words))
   )
 function shutterQuestion(own: Own, inputs: Inputs) {
   const { closesOften: often, closesSeldom: seldom } = controlRange,
@@ -748,21 +754,8 @@ const openSettings = (inputs: Inputs) => {
     ? L(`${count} encore supposé${count > 1 ? 's' : ''}.`, `${count} still assumed.`)
     : L('Tout est décidé.', 'All decided.')
 }
-const unfolded = new Set<string>()
 const more = (key: string, title: string, body: Child) =>
-  h(
-    'details.more',
-    {
-      open: unfolded.has(key),
-      // The answer of a question can draw the form again before the browser tells that this part was opened.
-      onclick: event => {
-        if (!(event.target as Element).closest('summary')) return
-        if (!unfolded.delete(key)) unfolded.add(key)
-      }
-    },
-    h('summary', { 'data-key': 'more-' + key }, title),
-    body
-  )
+  h('details.more', { key }, h('summary', { 'data-key': 'more-' + key }, title), body)
 /** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
 const honest = (drawn: boolean, hours: boolean) =>
   h(
@@ -805,21 +798,16 @@ export const greyWords = (described: Described) =>
   Object.values(describedMassing(described).guess ?? {}).some(what => (typeof what === 'boolean' ? what : what.size))
     ? h('p.greyWords', L('En gris : supposé.', 'In grey: assumed.'))
     : null
-let last: { name: string; node: HTMLElement } | undefined
-/**
- * The questions. New figures only draw the range again: a field that is being filled in, or a list that is open, stays.
- */
-export function ownForm() {
+/** One element that stays, made when it is first asked for: the tests read this file without a page. */
+let form: HTMLElement | undefined
+/** The questions, in the place of the picture. */
+export function renderForm(root: HTMLElement) {
+  form ??= Object.assign(document.createElement('section'), { className: 'house own' })
   const { inputs, files, fig } = state,
     described = describedBy(inputs),
     { own, answers } = described,
     small = phone(),
-    range = rangeBox({ inputs, files }, fig),
-    name = JSON.stringify([inputs, language(), small, fault, moved, Boolean(dropped), unfolded.size === 0 && !last])
-  if (last?.name === name && last.node.isConnected) {
-    last.node.querySelector('.reach')!.replaceWith(range)
-    return last.node
-  }
+    sketch = JSON.stringify([write(own), inputs.shutters, language(), small])
   const done = (words: string) =>
     h(
       'button.primary.toYear',
@@ -833,8 +821,8 @@ export function ownForm() {
       },
       words
     )
-  const node = h(
-    'section.house.own',
+  show(
+    form,
     h(
       'div.ownHead',
       h('h2', L('Décrire votre maison', 'Describe your house')),
@@ -851,11 +839,11 @@ export function ownForm() {
       'div.ownPlan',
       h(
         'div.ownViews',
-        planOf(described),
-        small ? null : viewOf(described, Boolean(inputs.shutters)),
+        drawn('plan' + sketch, () => planOf(described)),
+        small ? null : drawn('view' + sketch, () => viewOf(described, Boolean(inputs.shutters))),
         greyWords(described)
       ),
-      range
+      rangeBox({ inputs, files }, fig)
     ),
     h(
       'div.ownAsk',
@@ -898,8 +886,7 @@ export function ownForm() {
       honest(Boolean(described.plan), hoursOpen(inputs))
     )
   )
-  last = { name, node }
-  return node
+  if (!form.isConnected) root.replaceChildren(form)
 }
 /** In the list of settings: how far what is still assumed can take the figure. */
 export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))

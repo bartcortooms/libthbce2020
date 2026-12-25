@@ -1,5 +1,6 @@
 // Beside the plan: the upper floor, and the roof beside one that is smaller than the ground floor.
-import { h, type Child } from './dom.ts'
+import type { Child } from './dom.ts'
+import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { steps } from './changes.ts'
 import { areaOf, innerOf } from './plan-house.ts'

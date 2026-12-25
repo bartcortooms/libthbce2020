@@ -1,5 +1,8 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
-import { h, el, fill } from './dom.ts'
+import { el } from './dom.ts'
+import { h, part, show } from './live.ts'
+import { Adding } from './so-far.ts'
+import type { SoFar } from './so-far.ts'
 import { cross, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
@@ -29,7 +32,7 @@ import type { Child } from './dom.ts'
 const link = (text: string, act: () => void, title?: string) =>
   h('button.link', { type: 'button', onclick: act, title }, text)
 export function renderTop() {
-  fill(
+  show(
     el('top'),
     h(
       'p.brand',
@@ -369,14 +372,12 @@ function details(before: Run | undefined, run: Run | undefined) {
   )
 }
 
-/** The headline alone, when a new figure changes what it says. Nothing beside it is drawn again. */
-export function renderHeadline() {
-  const line = document.getElementById('headline'),
-    words = title(current())
-  if (line && line.textContent !== words) line.textContent = words
+const headline = () => {
+  const words = title(current())
+  return part(Adding, { draw: sum => h('h1#headline', { tabindex: -1 }, sum?.dates ?? words) })
 }
 export function renderVerdict() {
-  fill(
+  show(
     el('verdict'),
     state.warning
       ? h(
@@ -393,7 +394,7 @@ export function renderVerdict() {
       'div.verdictLine',
       // A phone begins with what the page has to say.
       phone() ? null : houseMenu(),
-      h('h1#headline', { tabindex: -1 }, title(current())),
+      headline(),
       phone() ? houseMenu() : null,
       h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
       details(state.busy ? undefined : reference(), shown())
@@ -415,7 +416,7 @@ const ranked = (key: Figure, ends: Figures[]) => {
     )
     .toSorted((a, b) => a.value - b.value)
 }
-function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand: Stand | undefined) {
+function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand: Stand | undefined, share = 1) {
   const [low, high = low] = ranked(key, ends),
     { key: by, value, limit } = low,
     was = before?.values[by],
@@ -432,7 +433,7 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
   return h(
     'span.gauge',
     { 'aria-hidden': 'true' },
-    h('i', { class: tone(low), style: { width: at(value) } }),
+    h('i', { class: tone(low), style: { width: at(value * share) } }),
     high.value > value
       ? h('i.upTo', { class: tone(high), style: { left: at(value), width: at(high.value - value) } })
       : null,
@@ -440,6 +441,9 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
 }
+/** What a figure is judged. While the figures are old it gives its place to why they are pale. */
+const say = (cls: string, ...inside: Child[]) =>
+  h('span.standing', { class: cls }, inside, h('span.again', L('Calcul en cours…', 'Calculating…')))
 function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const [item] = ends,
     [near, high = near] = ranked(key, ends),
@@ -447,30 +451,30 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
     { unit } = names()[key],
     shell = subject().example === 'shell'
   if (limit === undefined)
-    return h(
-      'span.standing',
+    return say(
+      '',
       shell
         ? L('Plafond : donnez une date de permis', 'Ceiling: give a permit date')
         : L('Sans plafond ici', 'No ceiling here')
     )
   if (stand === 'near')
-    return h(
-      'span.standing',
+    return say(
+      '',
       h('b.either', L('Trop proche ', 'Too close ')),
       L('', 'to '),
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
     )
   if (stand === 'open' || over !== high.over)
-    return h(
-      'span.standing',
+    return say(
+      '',
       h('b.either', L('Sous ou au-dessus ', 'Under or above ')),
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
     )
   if (warm(key, near) && warm(key, high))
-    return h(
-      'span.standing',
+    return say(
+      '',
       L('Entre ', 'Between ') + n(allowanceFrom, 0) + L(' et ', ' and '),
       h('span.spare', L('le plafond de ', 'the ceiling of ')),
       n(limit, 0)
@@ -478,9 +482,8 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key,
     apart = second && !asOne(item)
-  return h(
-    'span.standing',
-    { class: over ? 'over' : '' },
+  return say(
+    over ? 'over' : '',
     h('b', over ? L('Dépasse ', 'Exceeds ') : L('Sous ', 'Under ')),
     second
       ? [
@@ -540,7 +543,7 @@ export function renderTabs() {
       inside
     )
   el('tabs').classList.toggle('ofFile', Boolean(file))
-  fill(
+  show(
     el('tabs'),
     mains.map(key => {
       // Judged by the ceiling of Cep,nr, the figure takes its name, unless wood sets the two values apart.
@@ -555,32 +558,31 @@ export function renderTabs() {
       const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
-      const words = standing(key, whole, stand)
-      // While the figures are old: what they were judged gives its place to why they are pale.
-      words.append(h('span.again', L('Calcul en cours…', 'Calculating…')))
-      return tab(
-        key,
-        label,
-        h(
-          'span.tabValue',
-          // With a study on screen each figure says whose it is.
-          study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null,
-          // The figure before stands first: a difference written after a figure was read as a part of it.
-          moved
-            ? h(
-                'em',
-                { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
-                h('span.unseen', L('avant ', 'before ')),
-                fixed(was, digits[key]),
-                h('span', { 'aria-hidden': 'true' }, ' → '),
-                h('span.unseen', L(', maintenant ', ', now '))
-              )
-            : null,
-          h('b#value-' + key, ends.length > 1 ? between(ends, named) : fixed(value, digits[key]))
-        ),
-        gauge(key, whole, before, stand),
-        words
-      )
+      const face = (sum: SoFar | undefined) =>
+        tab(
+          key,
+          label,
+          h(
+            'span.tabValue',
+            // With a study on screen each figure says whose it is.
+            study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null,
+            // The figure before stands first: a difference written after a figure was read as a part of it.
+            moved
+              ? h(
+                  'em',
+                  { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
+                  h('span.unseen', L('avant ', 'before ')),
+                  fixed(was, digits[key]),
+                  h('span', { 'aria-hidden': 'true' }, ' → '),
+                  h('span.unseen', L(', maintenant ', ', now '))
+                )
+              : null,
+            h('b#value-' + key, sum?.value ?? (ends.length > 1 ? between(ends, named) : fixed(value, digits[key])))
+          ),
+          gauge(key, whole, before, stand, sum?.share),
+          sum ? h('span.standing', sum.until) : standing(key, whole, stand)
+        )
+      return part(Adding, { key, fig: key, draw: face })
     })
   )
 }

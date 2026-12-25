@@ -1,7 +1,9 @@
 // The calculation behind the pictures of Bbio.
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
-import { h, fill } from './dom.ts'
+import { useState } from 'preact/hooks'
+import { h, part } from './live.ts'
+import type { VNode } from 'preact'
 import { L, n, fixed, signed, percent, p, sci, months, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { bbioAccount, ceilingOf, isShort, nodeAccount, spanOf } from './accounts.ts'
@@ -169,21 +171,14 @@ function monthly(run: NeedRun) {
     if (values.every(value => Math.abs(value) < 0.5)) return []
     const parts =
       lines.length > 1
-        ? lines.map(line =>
-            row(
-              [
-                (lineName(line) ?? names[id]) +
-                  (line.attribution === 'pro-rata' ? L(' · au prorata', ' · pro rata') : ''),
-                ...figures(everyMonth.map(month => sign * over(line, [month]))).map(write)
-              ],
-              'part'
-            )
-          )
+        ? lines.map(line => [
+            (lineName(line) ?? names[id]) + (line.attribution === 'pro-rata' ? L(' · au prorata', ' · pro rata') : ''),
+            ...figures(everyMonth.map(month => sign * over(line, [month]))).map(write)
+          ])
         : []
-    return [
-      row([parts.length ? parent('path-' + id, names[id], parts) : h('span.alone', names[id]), ...values.map(write)]),
-      ...parts
-    ]
+    return parts.length
+      ? parent('path-' + id, names[id], values.map(write), parts)
+      : row([h('span.alone', names[id]), ...values.map(write)])
   })
   return [
     scroll(
@@ -310,7 +305,8 @@ function balances(group: BbioGroupHour, outdoorC: number) {
 }
 let extra = 1000
 /** The same hour solved again with more or less power in the air, its past and its controls unchanged. */
-function replayed(group: BbioGroupHour) {
+const Replayed = ({ group }: { group: BbioGroupHour }) => {
+  const [added, add] = useState(extra)
   let observed
   try {
     observed = replayBbio(group)
@@ -326,16 +322,15 @@ function replayed(group: BbioGroupHour) {
       Math.abs(observed.end[key] - group.end[key])
     ])
   )
-  const result = h('div.scroll', { role: 'status' }),
-    output = h('output', signed(extra, 0) + ' W')
-  const show = () => {
-    const trial = replayBbio({ ...group, inputs: { ...group.inputs, airW: group.inputs.airW + extra } }),
+  const result = () => {
+    const trial = replayBbio({ ...group, inputs: { ...group.inputs, airW: group.inputs.airW + added } }),
       lost = (item: { flows: { ventilationLossW: number; transmissionLossW: number } }) =>
         item.flows.ventilationLossW + item.flows.transmissionLossW
     const line = (name: string, a: number, b: number, unit: string, digits = 2) =>
       row([name, n(a, digits) + ' ' + unit, n(b, digits) + ' ' + unit, signed(b - a, digits) + ' ' + unit])
-    fill(
-      result,
+    return h(
+      'div.scroll',
+      { role: 'status' },
       h(
         'table.account',
         h(
@@ -370,27 +365,25 @@ function replayed(group: BbioGroupHour) {
       )
     )
   }
-  show()
   return h(
     'div.replay',
     h(
       'div.exact',
       h('label', { for: 'extra-power' }, L('Puissance ajoutée dans l’air', 'Power added to the air')),
-      output,
+      h('output', signed(added, 0) + ' W'),
       h('input#extra-power', {
         type: 'range',
         min: -1500,
         max: 1500,
         step: 50,
-        value: extra,
+        value: added,
         oninput: event => {
           extra = event.target.valueAsNumber
-          output.textContent = signed(extra, 0) + ' W'
-          show()
+          add(extra)
         }
       })
     ),
-    result,
+    result(),
     p(
       `Le rejeu résout cette seule heure à partir de la masse de l’heure d’avant. Il retrouve le calcul annuel à **${sci(gap)} K** près. Il garde les décisions de cette heure et ne prédit pas une économie annuelle.`,
       `The replay solves this single hour from the mass of the hour before. It matches the annual run within **${sci(gap)} K**. It keeps the decisions of this hour and does not predict an annual saving.`
@@ -459,7 +452,7 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
     to = hot ? v('heatTo') : v('coolTo'),
     gap = Math.abs(to - alone),
     watts = hot ? v('heating') : v('cooling'),
-    lines: HTMLElement[] = [],
+    lines: VNode[] = [],
     at = (value: number) => [fixed(value), unit('°C')]
   const step = (name: string, op: string, value: Child, note?: string, tone?: Colour) =>
     lines.push(row([label(name, { tone, note, op: op || undefined }), [op, '.op'], [value, '.res']]))
@@ -628,7 +621,7 @@ export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: numb
         'replay',
         L('Et avec 1 000 W de plus pendant cette heure ?', 'And with 1,000 W more during this hour?'),
         L('ce qui réchauffe l’air, ce qui part dans la masse', 'what warms the air, what goes into the mass'),
-        recordOf(group, () => replayed(group!))
+        recordOf(group, () => part(Replayed, { group: group! }))
       ),
       fullRecord(hour, record?.bbio, 'Th-B')
     ]

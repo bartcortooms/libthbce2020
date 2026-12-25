@@ -1,7 +1,7 @@
 // How far the visitor's house stands from a joined one along the wall they share. The form and the plan ask it in the same
 // words: how many metres, and once there are some, which way. The heat that is lost is the same both ways. What the other
 // house shades, and how the two stand, is not.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { rounded, type Answers, type SideName } from './own.ts'
 
@@ -24,9 +24,10 @@ export function wayChoice(name: SideName, answers: Answers, id: string, give: (s
     'select',
     {
       id,
+      value: String(Number(now < 0)),
       'aria-label': L('De quel côté', 'Which way'),
       onchange: event => give(((event.target as unknown as HTMLSelectElement).selectedIndex ? -1 : 1) * Math.abs(now))
     },
-    ways(name).map((words, i) => h('option', { value: String(i), selected: i === Number(now < 0) }, words))
+    ways(name).map((words, i) => h('option', { value: String(i) }, words))
   )
 }

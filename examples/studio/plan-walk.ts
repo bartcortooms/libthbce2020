@@ -1,5 +1,6 @@
 // Going round a paper plan: one wall after another, a length and a direction, until the round closes.
-import { h, type Child } from './dom.ts'
+import type { Child } from './dom.ts'
+import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { closing, isLevel, metres, walked } from './plan-house.ts'
 import { typed } from './plan-lengths.ts'

@@ -1,6 +1,7 @@
 // Beside the picture: the settings of the house, one of them with its choices, and the change on trial. On a phone they
 // open as a sheet from the bottom bar, under the picture.
-import { h, el, fill } from './dom.ts'
+import { el } from './dom.ts'
+import { h, show } from './live.ts'
 import { cross } from './controls.ts'
 import { L } from './i18n.ts'
 import { state, go, change, startOf } from './store.ts'
@@ -106,11 +107,11 @@ function turnSheet(root: HTMLElement, open: boolean, small: boolean) {
 let last: { place: string; setting: string } | undefined,
   listAt = 0
 /** A setting opens at its top, and the list comes back where it was left. */
-function scrollFor(place: string, setting: string, at: number) {
+function scrollFor(scroller: Element, place: string, setting: string, at: number) {
+  if (last?.place === place) return
   if (last && !last.setting && setting) listAt = at
-  const to = last?.place === place ? at : last && !setting ? listAt : 0
+  scroller.scrollTop = last && !setting ? listAt : 0
   last = { place, setting }
-  return to
 }
 
 let answered = ''
@@ -191,7 +192,7 @@ export function renderSide() {
   const answer = trialPanel(),
     // On a phone the answer comes first in the sheet, over the other choices of its setting.
     over = open && answer ? (state.trial?.setting === setting ? answer : waiting()) : null
-  fill(
+  show(
     root,
     choice(small),
     changesHere(small, setting),
@@ -200,7 +201,7 @@ export function renderSide() {
   )
   attend()
   const shown = over === answer && state.trial?.to
-  scroller().scrollTop = scrollFor(JSON.stringify([open, setting, shown]), setting, at)
+  scrollFor(scroller(), JSON.stringify([open, setting, shown]), setting, at)
   if (!small) keepChoiceInSight(scroller())
   turnSheet(root, open, small)
   renderFoot()
@@ -223,7 +224,7 @@ const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
 /** The bar at the foot of a phone: the settings and the visitor's own house, or the answer of a trial that waits for one. */
 function renderFoot() {
-  fill(
+  show(
     el('foot'),
     state.trial
       ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())

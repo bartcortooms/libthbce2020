@@ -1,6 +1,7 @@
 // The lengths beside the walls of the plan. Each is a field that looks like a length on a drawing, and the tab key goes
 // from one to the next round the house.
-import { h } from './dom.ts'
+import { field } from './field.ts'
+import { show } from './live.ts'
 import { L } from './i18n.ts'
 import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, thickOf } from './plan-house.ts'
 import { cornersOf } from './plan-garage.ts'
@@ -121,69 +122,59 @@ export function giveLength(id: string, wanted: number, field?: string) {
   )
 }
 
-const fields = new Map<string, HTMLInputElement>()
-let current = new Map<string, Label>()
-function fieldOf(id: string) {
-  const field: HTMLInputElement = h('input.planLength', {
-    id: 'plan-length-' + id,
-    type: 'text',
-    inputmode: 'decimal',
-    enterkeyhint: 'next',
-    autocomplete: 'off',
-    onchange: event => {
-      const value = typed(event.target.value)
-      if (value === undefined)
-        return goTo({
-          refused: L('Tapez une longueur en mètres, par exemple 8,40.', 'Type a length in metres, for example 8.40.')
-        })
-      return giveLength(id, value)
-    },
-    onfocus: () => {
-      // Why the length before was refused stays to be read.
-      goTo({ chosen: { kind: 'wall', id }, refused: desk.refused })
-      field.select()
-    },
-    onkeydown: (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        field.value = metres(current.get(id)!.value)
-        return field.blur()
+const nodeOf = (id: string | undefined) =>
+  id === undefined ? null : (document.getElementById('plan-length-' + id) as HTMLInputElement | null)
+/** The length of one wall. Enter goes on to the next. */
+const lengthField = ({ id, name, x, y, upright, value, guess, over }: Label, next: string | undefined) =>
+  field(
+    'plan-length-' + id,
+    {
+      type: 'text',
+      class: ['planLength', upright && 'upright', guess && 'guess', over && 'indoors'].filter(Boolean).join(' '),
+      style: { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px' },
+      inputmode: 'decimal',
+      enterkeyhint: 'next',
+      autocomplete: 'off',
+      'aria-label':
+        name + L(', longueur en mètres', ', length in metres') + (guess ? L(', supposée', ', assumed') : ''),
+      onfocus: (event: FocusEvent) => {
+        // Why the length before was refused stays to be read.
+        goTo({ chosen: { kind: 'wall', id }, refused: desk.refused })
+        ;(event.target as HTMLInputElement).select()
+      },
+      onkeydown: (event: KeyboardEvent): void => {
+        const node = event.target as HTMLInputElement
+        if (event.key === 'Escape') {
+          node.value = metres(value)
+          return node.blur()
+        }
+        if (event.key !== 'Enter') return
+        event.preventDefault()
+        const after = nodeOf(next)
+        desk.refused = undefined
+        if (after) after.focus()
+        else node.blur()
+        // A length that was refused is asked again.
+        if (desk.refused) node.focus()
       }
-      if (event.key !== 'Enter') return
-      event.preventDefault()
-      const ids = [...current.keys()],
-        after = fields.get(ids[ids.indexOf(id) + 1])
-      desk.refused = undefined
-      if (after) after.focus()
-      else field.blur()
-      // A length that was refused is asked again.
-      if (desk.refused) field.focus()
+    },
+    {
+      value: metres(value),
+      take(text) {
+        const wanted = typed(text)
+        if (wanted === undefined)
+          return goTo({
+            refused: L('Tapez une longueur en mètres, par exemple 8,40.', 'Type a length in metres, for example 8.40.')
+          })
+        return giveLength(id, wanted)
+      }
     }
-  })
-  fields.set(id, field)
-  return field
-}
+  )
 /** The fields stay in place while the house changes, so the cursor goes from one wall to the next. */
 export function putLengths(host: HTMLElement) {
   const list = desk.walk ? [] : labelsOf(seen().floor)
-  current = new Map(list.map(label => [label.id, label]))
-  for (const [id, node] of fields)
-    if (!current.has(id)) {
-      node.remove()
-      fields.delete(id)
-    }
-  const inOrder = list.map(({ id, name, x, y, upright, value, guess, over }) => {
-    const node = fields.get(id) ?? fieldOf(id)
-    node.setAttribute(
-      'aria-label',
-      name + L(', longueur en mètres', ', length in metres') + (guess ? L(', supposée', ', assumed') : '')
-    )
-    node.className = ['planLength', upright && 'upright', guess && 'guess', over && 'indoors'].filter(Boolean).join(' ')
-    node.style.left = x.toFixed(1) + 'px'
-    node.style.top = y.toFixed(1) + 'px'
-    if (node !== document.activeElement || desk.refused || !node.value) node.value = metres(value)
-    return node
-  })
-  if (inOrder.some((node, i) => host.children[i] !== node))
-    if (host.contains(document.activeElement)) host.append(...inOrder.filter(node => !node.isConnected))
-    else host.replaceChildren(...inOrder)
+  show(
+    host,
+    list.map((label, i) => lengthField(label, list[i + 1]?.id))
+  )
 }

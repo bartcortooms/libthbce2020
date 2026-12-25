@@ -1,6 +1,6 @@
 // What the form says of a plan that says more than its questions: the lengths and the windows, in words and without
 // fields that would write over them.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { known, metres } from './plan-house.ts'
 import { inSlopesOf, standing } from './own.ts'

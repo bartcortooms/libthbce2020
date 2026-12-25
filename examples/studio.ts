@@ -1,6 +1,7 @@
 // Entry point of the Atelier: the house and its three figures on one side, the picture they come from on the other, with
 // the year under it.
 import { el, h } from './studio/dom.ts'
+import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
@@ -8,12 +9,12 @@ import { embed } from './studio/results.ts'
 import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
-import { renderHeadline, renderTop, renderVerdict, renderTabs } from './studio/head.ts'
+import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
-import { bindLight, letGo } from './studio/light.ts'
+import { bindLight, letGo, markRows } from './studio/light.ts'
 import { keepStep, readAddress } from './studio/nav.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
 
@@ -23,7 +24,8 @@ function safely(id: string, act: () => void) {
     act()
   } catch (error) {
     console.error(error)
-    el(id).replaceChildren(
+    instead(
+      el(id),
       h(
         'p.bad',
         L('Cette partie n’a pas pu s’afficher : ', 'This part could not be drawn: ') + (error as Error).message
@@ -68,21 +70,20 @@ on('language', () => {
 })
 on('progress', renderBusy)
 on('day', () => {
-  safely('aside', renderNumbers)
+  safely('image', () => {
+    renderNumbers()
+    // The rows that came with the detail of an hour lead to the picture as well.
+    if (state.view === 'calc') markRows()
+  })
   safely('sheet', renderSheet)
 })
-// New figures come several times a second. They are drawn together, and never while something is held down: a button
-// that is drawn again between the press and the release would not answer, and a slider would leave the hand.
-let pressed = false,
-  late = false,
-  drawing: ReturnType<typeof setTimeout> | undefined
+// New figures come several times a second. They are drawn together. What is under a finger stays the same element.
+let drawing: ReturnType<typeof setTimeout> | undefined
 function figuresSoon() {
   drawing ??= setTimeout(() => {
     drawing = undefined
-    late = pressed
-    if (late) return
     // The other end of automatic shutters can change what the headline says, and it says that it is on its way.
-    safely('verdict', renderHeadline)
+    safely('verdict', renderVerdict)
     safely('tabs', renderTabs)
     safely('aside', renderSide)
     // The range of what is still to be decided stands with the questions.
@@ -90,16 +91,6 @@ function figuresSoon() {
   }, 200)
 }
 on('figures', figuresSoon)
-addEventListener('pointerdown', () => (pressed = true), true)
-for (const end of ['pointerup', 'pointercancel'])
-  addEventListener(
-    end,
-    () => {
-      pressed = false
-      if (late) figuresSoon()
-    },
-    true
-  )
 
 // The pictures are drawn at the room they have: another width or height is another drawing.
 let width = el('image').clientWidth,

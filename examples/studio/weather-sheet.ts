@@ -1,6 +1,8 @@
 // « Vos années météo »: one form for the visitor's own weather. Each file is checked in its place before anything is
 // calculated. It serves the house on screen, and a saved house whose years have to be chosen again.
-import { h, download, fill, named } from './dom.ts'
+import { download } from './dom.ts'
+import { useLayoutEffect, useState } from 'preact/hooks'
+import { h, named } from './live.ts'
 import { L, n } from './i18n.ts'
 import { state, go, openHouses, pairOnScreen, replace, useFiles } from './store.ts'
 import { declare, isExpanded, siteOfDeclaration } from './model.ts'
@@ -9,7 +11,6 @@ import { isWorkbook, yearsOf } from './workbook.ts'
 import { checkYear, modeOf } from './weather-file.ts'
 import { isShell, type DesignInput } from '../../dist/index.js'
 import type { Checked, Mode } from './weather-file.ts'
-import type { Opened } from './sheets.ts'
 import type { Inputs, Site, WeatherFiles } from './types.ts'
 
 type Slot = { file: File; result: Checked | undefined }
@@ -73,7 +74,8 @@ async function giveModel(inputs: Inputs, mode: Mode) {
   )
 }
 
-export function weatherSheet(): Opened {
+/** What the visitor chose so far. `redraw` is called when an answer about a file comes in. */
+function yearsForm(redraw: () => void) {
   const saved = task,
     // After a reload the house on screen has lost its years.
     lost = !saved && Boolean(state.notice),
@@ -88,8 +90,7 @@ export function weatherSheet(): Opened {
     both = again && own.length > 1,
     modes: Mode[] = own.some(equipped) ? ['bc', 'd'] : ['bc'],
     slots: Slots = {},
-    start: Slots = {},
-    root = h('div')
+    start: Slots = {}
   let unsorted: File[] = [],
     /** Years of summer comfort, for an envelope that has none. */
     idle: File[] = [],
@@ -229,7 +230,7 @@ export function weatherSheet(): Opened {
         : null
     )
   }
-  const form = (set: Slots) =>
+  const places = (set: Slots) =>
     h(
       'div.slots',
       { class: modes.length > 1 ? '' : 'one' },
@@ -242,115 +243,112 @@ export function weatherSheet(): Opened {
       ? L(`Il manque l’année ${yearName[mode]}.`, `The ${yearName[mode]} year is missing.`)
       : ''
   }
-  const redraw = () =>
-    fill(
-      root,
-      unsorted.map(file =>
-        h(
-          'div.whichYear',
-          { role: 'group', 'aria-label': file.name },
-          h('p', named(L('{} : laquelle est-ce ?', '{}: which one is it?'), file.name)),
-          modes.map(mode =>
-            h(
-              'button.second',
-              {
-                type: 'button',
-                onclick: () => {
-                  unsorted = unsorted.filter(other => other !== file)
-                  place(slots, mode, file)
-                }
-              },
-              yearName[mode],
-              h('small', uses(mode))
-            )
-          )
-        )
-      ),
-      idle.map(file =>
-        h(
-          'p.note',
-          named(
-            L(
-              '{} n’est pas utilisé : une enveloppe seule n’a pas de confort d’été à calculer.',
-              '{} is not used: an envelope alone has no summer comfort to calculate.'
-            ),
-            file.name
-          )
-        )
-      ),
-      both && apart ? h('h3', L('La maison avec ses changements', 'The house with its changes')) : null,
-      form(slots),
-      both
-        ? h(
-            'details.fold',
+  const form = () => [
+    unsorted.map(file =>
+      h(
+        'div.whichYear',
+        { role: 'group', 'aria-label': file.name },
+        h('p', named(L('{} : laquelle est-ce ?', '{}: which one is it?'), file.name)),
+        modes.map(mode =>
+          h(
+            'button.second',
             {
-              open: apart,
-              ontoggle: (event: Event) => {
-                const { open } = event.target as HTMLDetailsElement
-                if (open === apart) return
-                apart = open
-                redraw()
+              type: 'button',
+              onclick: () => {
+                unsorted = unsorted.filter(other => other !== file)
+                place(slots, mode, file)
               }
             },
-            h(
-              'summary',
-              { 'data-key': 'start' },
-              L('La maison de départ utilisait d’autres fichiers', 'The starting house used other files')
-            ),
-            apart ? form(start) : null
+            yearName[mode],
+            h('small', uses(mode))
+          )
+        )
+      )
+    ),
+    idle.map(file =>
+      h(
+        'p.note',
+        named(
+          L(
+            '{} n’est pas utilisé : une enveloppe seule n’a pas de confort d’été à calculer.',
+            '{} is not used: an envelope alone has no summer comfort to calculate.'
+          ),
+          file.name
+        )
+      )
+    ),
+    both && apart ? h('h3', L('La maison avec ses changements', 'The house with its changes')) : null,
+    places(slots),
+    both
+      ? h(
+          'details.fold',
+          {
+            open: apart,
+            ontoggle: (event: Event) => {
+              const { open } = event.target as HTMLDetailsElement
+              if (open === apart) return
+              apart = open
+              redraw()
+            }
+          },
+          h(
+            'summary',
+            { 'data-key': 'start' },
+            L('La maison de départ utilisait d’autres fichiers', 'The starting house used other files')
+          ),
+          apart ? places(start) : null
+        )
+      : null,
+    h(
+      'div.sheetActions',
+      h(
+        'button.primary',
+        { type: 'button', 'data-key': 'use', disabled: !ready(slots) || (apart && !ready(start)), onclick: finish },
+        modes.length > 1
+          ? L('Calculer avec ces années', 'Calculate with these years')
+          : L('Calculer avec cette année', 'Calculate with this year')
+      ),
+      slots.bc && slots.d
+        ? h(
+            'button.link',
+            {
+              type: 'button',
+              onclick: () => {
+                const { bc, d } = slots
+                place(slots, 'bc', d!.file)
+                place(slots, 'd', bc!.file)
+              }
+            },
+            L('Échanger les deux', 'Swap the two')
           )
         : null,
-      h(
-        'div.sheetActions',
-        h(
-          'button.primary',
-          { type: 'button', 'data-key': 'use', disabled: !ready(slots) || (apart && !ready(start)), onclick: finish },
-          modes.length > 1
-            ? L('Calculer avec ces années', 'Calculate with these years')
-            : L('Calculer avec cette année', 'Calculate with this year')
-        ),
-        slots.bc && slots.d
-          ? h(
-              'button.link',
-              {
-                type: 'button',
-                onclick: () => {
-                  const { bc, d } = slots
-                  place(slots, 'bc', d!.file)
-                  place(slots, 'd', bc!.file)
-                }
-              },
-              L('Échanger les deux', 'Swap the two')
-            )
-          : null,
-        again
-          ? h(
-              'button.link',
-              {
-                type: 'button',
-                onclick: () =>
-                  settle(
-                    { current: open(pair.current), reference: pair.reference && open(pair.reference) },
-                    { current: {}, reference: {} }
-                  )
-              },
-              L('Ouvrir avec la météo fournie', 'Open with the bundled weather')
-            )
-          : null,
-        h('span', { role: 'status' }, missing())
-      )
+      again
+        ? h(
+            'button.link',
+            {
+              type: 'button',
+              onclick: () =>
+                settle(
+                  { current: open(pair.current), reference: pair.reference && open(pair.reference) },
+                  { current: {}, reference: {} }
+                )
+            },
+            L('Ouvrir avec la météo fournie', 'Open with the bundled weather')
+          )
+        : null,
+      h('span', { role: 'status' }, missing())
     )
+  ]
 
   if (!again)
     for (const mode of modes) {
       const file = here.inputs.climate === 'csv' ? here.files[mode] : undefined
       if (file) place(slots, mode, file)
     }
-  redraw()
   sort(arrived)
   arrived = []
   return {
-    body: [
+    body: () => [
       saved
         ? h(
             'p',
@@ -386,7 +384,7 @@ export function weatherSheet(): Opened {
           '. Any other year opens as .csv, in the form of the example.'
         )
       ),
-      root,
+      form(),
       h(
         'p.note',
         again
@@ -414,4 +412,11 @@ export function weatherSheet(): Opened {
       arrived = []
     }
   }
+}
+export function weatherSheet() {
+  const [, drawn] = useState({}),
+    [years] = useState(() => yearsForm(() => drawn({})))
+  useLayoutEffect(() => years.update())
+  useLayoutEffect(() => years.leave, [])
+  return years.body()
 }

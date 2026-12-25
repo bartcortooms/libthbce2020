@@ -1,5 +1,5 @@
 // Why an indicator has no value, in the page's language. The library's own wording stays one click away.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L } from './i18n.ts'
 import type { AnnualReport, AnyFigure } from './types.ts'
 

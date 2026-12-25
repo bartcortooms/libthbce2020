@@ -433,6 +433,10 @@ The method counts zero-based UTC rows of the weather year, starting at midnight 
 
 ## Drawing the model
 
+Everything made of words and controls is kept up to date with [Preact](https://preactjs.com) (MIT licence), also built into the page: the left column, « Le calcul », the sheets, the form of the visitor's house and the panel beside its plan. These parts are written with the `h` of `live.ts`: on every change they are described again, and only what differs is touched. So a field keeps what is being typed, a slider stays in the hand and a list stays open while results come in. A part with a memory of its own, such as a field (`field.ts`), is a component.
+
+The pictures, and the words that are fitted around them on the first screen, are drawn by our own code with the `h` and `s` of `dom.ts`. No part writes into another: while the year adds up, `so-far.ts` tells the left column how far it has come, and the column draws it.
+
 The model is drawn with [three.js](https://threejs.org) (MIT licence), which is built into the page. It places the camera, casts the shadows and finds the part under the pointer. In `examples/studio`, `model-parts.ts` makes the pieces of a house, `model-view.ts` lights and draws them, `standing.ts` puts a model on the page and `heliodon.ts` lets the sun go round it. `daylight.ts` says where the sun is. A lit face has exactly the colour of the legend, and a shaded one is that colour times one constant.
 
 ## Fonts

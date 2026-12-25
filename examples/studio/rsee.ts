@@ -9,7 +9,8 @@ import {
   siteOf,
   teachingClimate
 } from '../../dist/index.js'
-import { h } from './dom.ts'
+import { useState } from 'preact/hooks'
+import { h, part } from './live.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { state, onScreen, replace } from './store.ts'
@@ -404,8 +405,15 @@ const fileNeeded = () =>
  * Controller settings of automatic shutters which the file does not hold. Nothing is filled in
  * or applied until the visitor asks: the method gives these settings no conventional value.
  */
-function automaticBox(study: OpenedStudy, reload: (settings: RseeAutomaticProtection | undefined) => void) {
-  const { last } = study
+interface Automatic {
+  study: OpenedStudy
+  reload: (settings: RseeAutomaticProtection | undefined) => void
+}
+const Automatic = ({ study, reload }: Automatic) => {
+  const { last } = study,
+    [typed, type] = useState<Partial<Record<keyof RseeAutomaticProtection, string>>>({}),
+    [message, tell] = useState('')
+  const valueOf = (key: keyof RseeAutomaticProtection) => typed[key] ?? String(study.settings?.[key] ?? '')
   const pending = last.report.approximated.find(note => note.code === 'AUTOMATIC_PROTECTION')
   const used = last.report.approximated.find(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED')
   if (!pending && !used && !study.settings) return null
@@ -415,7 +423,14 @@ function automaticBox(study: OpenedStudy, reload: (settings: RseeAutomaticProtec
     h(
       'label',
       label,
-      h('input', { type: 'number', name: key, inputMode: 'decimal', ...attrs, value: study.settings?.[key] ?? '' }),
+      h('input', {
+        type: 'number',
+        name: key,
+        inputMode: 'decimal',
+        ...attrs,
+        value: valueOf(key),
+        oninput: event => type({ ...typed, [key]: event.target.value })
+      }),
       h('span', unit)
     )
   const lux = field('eclimAutoLux', L('Seuil d’éclairement sur la baie', 'Illuminance threshold on the bay'), 'lux', {
@@ -444,15 +459,13 @@ function automaticBox(study: OpenedStudy, reload: (settings: RseeAutomaticProtec
           { min: 0, step: 0.5 }
         )
       : null
-  const message = h('small.warn', { role: 'status' })
-  const read = (label: HTMLElement) =>
-    label.querySelector('input')!.value === '' ? undefined : Number(label.querySelector('input')!.value)
+  const read = (key: keyof RseeAutomaticProtection) => (valueOf(key) === '' ? undefined : Number(valueOf(key)))
   const apply = () => {
     const settings = {
-      eclimAutoLux: read(lux),
-      tophLimHighC: read(high),
-      tophLimLowC: read(low),
-      ...(wind && read(wind) !== undefined ? { vventlimAutoMs: read(wind) } : {})
+      eclimAutoLux: read('eclimAutoLux'),
+      tophLimHighC: read('tophLimHighC'),
+      tophLimLowC: read('tophLimLowC'),
+      ...(wind && read('vventlimAutoMs') !== undefined ? { vventlimAutoMs: read('vventlimAutoMs') } : {})
     }
     if (
       [settings.eclimAutoLux, settings.tophLimHighC, settings.tophLimLowC].some(
@@ -462,13 +475,16 @@ function automaticBox(study: OpenedStudy, reload: (settings: RseeAutomaticProtec
       settings.tophLimHighC! < settings.tophLimLowC! ||
       settings.vventlimAutoMs! < 0
     ) {
-      message.textContent = L(
-        'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
-        'Give an illuminance of 0 lux or more and two temperatures, the upper limit not below the lower one.'
+      return tell(
+        L(
+          'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
+          'Give an illuminance of 0 lux or more and two temperatures, the upper limit not below the lower one.'
+        )
       )
-      return
     }
     reload(settings as RseeAutomaticProtection)
+    type({})
+    tell('')
   }
   const count = (pending?.count ?? 0) + (used?.count ?? 0)
   return h(
@@ -506,12 +522,12 @@ function automaticBox(study: OpenedStudy, reload: (settings: RseeAutomaticProtec
       study.settings
         ? h(
             'button.link',
-            { type: 'button', onclick: () => reload(undefined) },
+            { type: 'button', onclick: () => (reload(undefined), type({}), tell('')) },
             L('Retirer ces réglages', 'Remove these settings')
           )
         : null
     ),
-    message,
+    h('small.warn', { role: 'status' }, message),
     h(
       'small',
       L(
@@ -523,15 +539,15 @@ function automaticBox(study: OpenedStudy, reload: (settings: RseeAutomaticProtec
         {
           type: 'button',
           onclick: () => {
-            for (const [label, key] of [
-              [lux, 'eclimAutoLux'],
-              [high, 'tophLimHighC'],
-              [low, 'tophLimLowC']
-            ] as const)
-              label.querySelector('input')!.value = suggestion[key] as number & string
-            message.textContent = L(
-              'Valeurs proposées placées dans les champs. Elles ne sont utilisées que si vous importez avec ces réglages.',
-              'Suggested values placed in the fields. They are used only if you import with these settings.'
+            type({
+              ...typed,
+              ...Object.fromEntries(Object.entries(suggestion).map(([key, value]) => [key, String(value)]))
+            })
+            tell(
+              L(
+                'Valeurs proposées placées dans les champs. Elles ne sont utilisées que si vous importez avec ces réglages.',
+                'Suggested values placed in the fields. They are used only if you import with these settings.'
+              )
             )
           }
         },
@@ -604,10 +620,13 @@ export function takeBuilding(position: number, settings?: RseeAutomaticProtectio
   house.content = contentOf(house.study)
   replace({ ...state.inputs, example: 'custom', json: house.study.json }, undefined, { files: state.files })
 }
-/** The buildings of a file that holds several, to go from one to another. The file itself is not kept over a reload. */
-export function buildingChoice({ buildings, position, text }: OpenedStudy, pick: (position: number) => void) {
+interface Buildings {
+  study: OpenedStudy
+  pick: (position: number) => void
+}
+const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) => {
   const usable = buildings.filter(item => item.importable).length,
-    status = h('small.bad', { role: 'status' })
+    [fault, blame] = useState('')
   return buildings.length < 2
     ? null
     : h(
@@ -620,112 +639,102 @@ export function buildingChoice({ buildings, position, text }: OpenedStudy, pick:
           'select',
           {
             'data-key': 'building',
+            value: position,
             disabled: text === undefined,
             onchange: event => {
               try {
                 pick(Number(event.target.value))
+                blame('')
               } catch (error) {
-                status.textContent = reason(error as Error)
+                blame(reason(error as Error))
               }
             }
           },
           buildings.map(item =>
             h(
               'option',
-              { value: item.position, disabled: !item.importable, selected: item.position === position },
+              { value: item.position, disabled: !item.importable },
               buildingName(item) + (item.importable ? '' : ' · ' + whyNot(item))
             )
           )
         ),
         text === undefined ? h('small', fileNeeded()) : null,
-        status
+        h('small.bad', { role: 'status' }, fault)
       )
 }
+/** The buildings of a file that holds several, to go from one to another. The file itself is not kept over a reload. */
+export const buildingChoice = (study: OpenedStudy, pick: Buildings['pick']) => part(Buildings, { study, pick })
 
 /** The sheet of an opened study: what was read, what was not, and what the comparison can and cannot show. */
 export function studySheet() {
-  const house = onScreen()
-  if (!house.study) return { body: [h('p', L('Aucune étude n’est à l’écran.', 'No study is on screen.'))] }
-  const root = h('div.rsee'),
-    figures = h('div')
-  const redraw = () => {
-    const study = house.study!,
-      {
-        last: { report, declaration }
-      } = study,
-      { verdict } = report
-    const status = h('p.bad', { role: 'status' })
-    const reload = (next: number, settings?: RseeAutomaticProtection) => {
-      try {
-        takeBuilding(next, settings)
-      } catch (error) {
-        status.textContent = reason(error as Error)
-        return
-      }
-      redraw()
+  const { name, study } = onScreen(),
+    [fault, blame] = useState('')
+  if (!study) return h('p', L('Aucune étude n’est à l’écran.', 'No study is on screen.'))
+  const {
+      last: { report, declaration }
+    } = study,
+    { verdict } = report
+  const reload = (next: number, settings?: RseeAutomaticProtection) => {
+    try {
+      takeBuilding(next, settings)
+    } catch (error) {
+      return blame(reason(error as Error))
     }
-    root.replaceChildren(
-      ...([
-        h('p', readFrom(house.name, study)),
-        // Another building of the same file starts without settings: they describe one house's controller.
-        buildingChoice(study, next => reload(next)),
-        status,
-        h('h3', L('L’étude et ce calcul', 'The study and this calculation')),
-        figures,
-        report.fileResults ? h('p.rseeStatement', reasonOfWeather(study)) : null,
-        report.fileResults && verdict.complete
-          ? h(
-              'p.note',
-              L(
-                'Toutes les données de l’étude qui entrent dans le calcul du Bbio ont été lues.',
-                'Every input of the study which enters the Bbio calculation was read.'
-              )
-            )
-          : null,
-        report.fileResults && verdict.differences.length
-          ? [
-              h(
-                'p',
-                L(
-                  'Quelle que soit la météo, ceci est calculé autrement que dans l’étude :',
-                  'Whatever the weather, this is calculated differently from the study:'
-                )
-              ),
-              h(
-                'ul.rseeDifferences',
-                verdict.differences.map(item => difference(item, report, declaration.building))
-              )
-            ]
-          : null,
-        verdict.assumed.length
-          ? h(
-              'p.note',
-              L(
-                'Ce calcul suppose aussi ce que le fichier ne contient pas : ',
-                'This run also assumes what the file does not hold: '
-              ) + verdict.assumed.map(item => sentence(item, declaration.building)).join(' ')
-            )
-          : null,
-        automaticBox(study, settings => reload(study.position, settings)),
-        h('h3', L('Le rapport d’import', 'The import report')),
-        h('div.rseeReport', reportBox(study)),
-        h(
+    blame('')
+  }
+  return h(
+    'div.rsee',
+    h('p', readFrom(name, study)),
+    // Another building of the same file starts without settings: they describe one house's controller.
+    buildingChoice(study, next => reload(next)),
+    h('p.bad', { role: 'status' }, fault),
+    h('h3', L('L’étude et ce calcul', 'The study and this calculation')),
+    h('div', comparison(study, true)),
+    report.fileResults ? h('p.rseeStatement', reasonOfWeather(study)) : null,
+    report.fileResults && verdict.complete
+      ? h(
           'p.note',
           L(
-            'Seule l’enveloppe d’une maison individuelle est reprise, pour calculer le Bbio. Le fichier reste sur cet appareil et aucun nom ni adresse n’est repris.',
-            'Only the envelope of a single-family house is read, to compute Bbio. The file stays on this device and no name or address is kept.'
+            'Toutes les données de l’étude qui entrent dans le calcul du Bbio ont été lues.',
+            'Every input of the study which enters the Bbio calculation was read.'
           )
         )
-      ]
-        .flat()
-        .filter(Boolean) as HTMLElement[])
+      : null,
+    report.fileResults && verdict.differences.length
+      ? [
+          h(
+            'p',
+            L(
+              'Quelle que soit la météo, ceci est calculé autrement que dans l’étude :',
+              'Whatever the weather, this is calculated differently from the study:'
+            )
+          ),
+          h(
+            'ul.rseeDifferences',
+            verdict.differences.map(item => difference(item, report, declaration.building))
+          )
+        ]
+      : null,
+    verdict.assumed.length
+      ? h(
+          'p.note',
+          L(
+            'Ce calcul suppose aussi ce que le fichier ne contient pas : ',
+            'This run also assumes what the file does not hold: '
+          ) + verdict.assumed.map(item => sentence(item, declaration.building)).join(' ')
+        )
+      : null,
+    part(Automatic, { key: 'auto' + study.position, study, reload: settings => reload(study.position, settings) }),
+    h('h3', L('Le rapport d’import', 'The import report')),
+    h('div.rseeReport', reportBox(study)),
+    h(
+      'p.note',
+      L(
+        'Seule l’enveloppe d’une maison individuelle est reprise, pour calculer le Bbio. Le fichier reste sur cet appareil et aucun nom ni adresse n’est repris.',
+        'Only the envelope of a single-family house is read, to compute Bbio. The file stays on this device and no name or address is kept.'
+      )
     )
-    update()
-  }
-  const update = () =>
-    figures.replaceChildren(...([comparison(house.study!, true)].flat().filter(Boolean) as HTMLElement[]))
-  redraw()
-  return { body: [root], update }
+  )
 }
 export const buildingName = ({ position, shabM2 }: RseeBuilding) =>
   L('Bâtiment ', 'Building ') + (position + 1) + ' · ' + n(shabM2, 0) + ' m²'
