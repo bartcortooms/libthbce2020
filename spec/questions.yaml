@@ -2433,3 +2433,109 @@ lukewarm-water-before-another-heater:
   members:
     tank-draw-with-a-separate-backup.leaving-the-loop: { stops: stops, goes-on: goes-on }
     variable-tank-draw.after-lukewarm-water: { stops: stops, goes-on: goes-on }
+
+value-between-two-entries-of-the-tables-for-a-shade:
+  question: 'The tables for a shade above a window have a few lengths, angles and depths. What holds between two of them?'
+  answers:
+    straight-line: 'A straight line.'
+    nearest-value: 'The nearest printed value.'
+  follows: straight-line
+  members:
+    projecting-shade-and-sunlight.between-the-values: { straight-line: straight-line, nearest-value: nearest-value }
+    projecting-shade-and-daylight.between-the-values: { straight-line: straight-line, nearest-value: nearest-value }
+
+shade-beyond-the-ends-of-the-tables:
+  question: 'A shade is longer than the window is high, or lets more light through than the tables have. Does the last value of the table count?'
+  answers:
+    last-value: 'Yes.'
+    refused: 'No. The tables do not serve such a shade.'
+  follows: last-value
+  members:
+    projecting-shade-and-sunlight.beyond-the-tables: { last-value: end-of-the-table, refused: refused }
+    projecting-shade-and-daylight.beyond-the-tables: { last-value: end-of-the-table, refused: refused }
+
+shade-of-a-material-between-those-of-the-tables:
+  question: 'The tables have an opaque shade, a closed cloth and an open one. What holds for a cloth between the three?'
+  answers:
+    plane: 'The one straight surface through the three values.'
+    openness-first: 'First between the two cloths by the openness, then between that and opaque by the transmission.'
+  follows: plane
+  members:
+    projecting-shade-and-sunlight.between-the-cloths: { plane: plane, openness-first: openness-at-any-transmission }
+    projecting-shade-and-daylight.between-the-cloths: { plane: plane, openness-first: openness-at-any-transmission }
+
+length-of-a-shade-and-the-diffuse-sunlight:
+  question: 'Does a very short shade above a window keep out as much diffuse sunlight as a long one?'
+  answers:
+    any-length: 'Yes, as the table without a length says.'
+    grows-with-the-length: 'No. The effect grows with the length, from none to that of the table.'
+  follows: any-length
+  members:
+    projecting-shade-and-sunlight.length-in-the-diffuse-table: { any-length: any-length, grows-with-the-length: grows-with-the-length }
+
+opaque-shade-that-stands-straight-out:
+  question: 'Is an opaque shade that stands straight out above a window an overhang, whose shadow is followed hour by hour, or a projecting shade with one factor for the year?'
+  answers:
+    overhang: 'An overhang.'
+    projecting-shade: 'A projecting shade.'
+  follows: overhang
+  members:
+    projecting-shade-and-sunlight.opaque-horizontal-shade: { overhang: as-an-overhang, projecting-shade: as-a-projecting-shade }
+
+open-cloth-that-takes-more-light-than-a-sheet:
+  question: 'The table for daylight gives an open cloth that stands straight out a lower factor than an opaque sheet. Do these values count?'
+  answers:
+    as-printed: 'Yes, as printed.'
+    no-less-than-the-closed-cloth: 'No. The value of the closed cloth holds where that of the open one is lower.'
+  follows: as-printed
+  members:
+    projecting-shade-and-daylight.open-cloth-that-darkens: { as-printed: as-printed, no-less-than-the-closed-cloth: no-less-than-the-closed-cloth }
+
+results-of-the-typical-slats:
+  question: 'The rules print the results for one kind of fixed slats, and these do not all follow from the formulas. Which count?'
+  answers:
+    printed-results: 'The printed results.'
+    by-the-formulas: 'Those of the formulas.'
+  follows: printed-results
+  members:
+    fixed-slats-and-sunlight.typical-slats: { printed-results: printed-results, by-the-formulas: by-the-formulas }
+    fixed-slats-and-daylight.typical-slats: { printed-results: printed-results, by-the-formulas: by-the-formulas }
+
+rounding-of-the-factors-for-slats:
+  question: 'The factors for fixed slats are rounded to 0.05. Is only the result rounded, or also the factor of the slats before it is multiplied by that of the reveal?'
+  answers:
+    the-results: 'Only the result.'
+    each-factor: 'Both.'
+  follows: the-results
+  members:
+    fixed-slats-and-sunlight.what-is-rounded: { the-results: the-results, each-factor: each-factor }
+    fixed-slats-and-daylight.what-is-rounded: { the-results: the-results, each-factor: each-factor }
+
+rounding-exactly-between-two-steps:
+  question: 'Is a factor for fixed slats that lies exactly between two steps of 0.05 rounded up or down?'
+  answers:
+    up: 'Up.'
+    down: 'Down.'
+  follows: up
+  members:
+    fixed-slats-and-sunlight.half-way: { up: up, down: down }
+    fixed-slats-and-daylight.half-way: { up: up, down: down }
+
+daylight-below-a-shade-for-a-window-that-leans:
+  question: 'The table for daylight below a shade is for a vertical window. Does it also hold for one that leans back a little?'
+  answers:
+    from-60-degrees: 'Yes, from a slope of 60 degrees on.'
+    vertical-only: 'No. There is no value for such a window.'
+  follows: from-60-degrees
+  members:
+    projecting-shade-and-daylight.windows-that-lean: { from-60-degrees: from-60-degrees, vertical-only: vertical-only }
+
+value-between-two-printed-results-for-slats:
+  question: 'The rules print results for one kind of fixed slats. Is a value between two of them rounded to 0.05 too?'
+  answers:
+    rounded: 'Yes.'
+    not-rounded: 'No.'
+  follows: rounded
+  members:
+    fixed-slats-and-sunlight.between-the-printed-results: { rounded: rounded, not-rounded: not-rounded }
+    fixed-slats-and-daylight.between-the-printed-results: { rounded: rounded, not-rounded: not-rounded }

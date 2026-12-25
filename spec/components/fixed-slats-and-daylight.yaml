@@ -1,0 +1,286 @@
+id: fixed-slats-and-daylight
+title: Daylight through a window behind fixed slats
+version: 0.1.1
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.3.3.2.1 and 3.3.3.2.2, with Formulas 210 to 215
+  sheet: Fascicule Parois vitrées
+summary: >
+  Horizontal slats that do not move, in front of a window and parallel to it, also take away daylight. The Th-Bat rules find the mean share of the light that passes over a whole year, multiply it by the effect of the thickness of the wall, and round. The light transmission of the window is lowered
+  by the result, once for the whole year. For one common kind of slats the rules also print the result. It is the counterpart of fixed-slats-and-sunlight.
+how_often: { is: once, because: Ours. Nothing in it changes during the year. It reads a whole year of weather itself }
+how_to_use: >
+  Run it once for each window behind such slats, before the calculation of the year. There is one set of conditions for light, so the result serves all calculations. For a window without a movable protection, and with a shutter or a roller blind in place, multiply the light
+  transmission of the product by F_fl_b, and the part of it that turns direct light into diffuse light too (Formulas 210 to 213). For a venetian blind, multiply the two values for direct light by Ffl_bati_dir and the three for diffuse and reflected light by
+  Ffl_bati_dif (Formulas 214 and 215). What comes out are the light factors that window-factors and window-heat-and-light ask for as data of the window. A person does this, so there is no link.
+  The correction for the angle at which the light strikes the glass is 1 behind such slats (Table 52, p. 227). The effect of the wall is in the result: do not add the correction for a reveal alone that window-factors describes.
+  What fixed-slats-and-sunlight says holds here too, in its how_to_use (which slats the method is for, and what the rules do not cover) and in its readings what-is-rounded, half-way, between-the-printed-results, which-slats-are-typical, sun-behind-the-wall, angle-of-the-slats and other-slats. Choose the same option for both. The words about the summer do not matter here, for the light is
+  summed over the whole year. The reveal has another form here: K has the whole thickness of the wall, and Ks of the other component only the depth of the glass.
+  These readings of projecting-shade-and-sunlight hold here too: near-masks-too, fins-and-other-masks and direct-and-diffuse-apart. Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
+
+indexes:
+  hour: { meaning: 'an hour of the year with its sun, at Tours. All 8760, or at least all in which the sun shines', window: year }
+
+constants:
+  marge: { unit: '1', value: '1e-9', basis: 'Ours. The page says nothing of it', meaning: 'part of a step below the middle that still counts as the middle. Between two printed results the exact middle is common, and floating-point numbers can fall just below it' }
+  pas: { unit: '1', value: '0.05', section: 3.3.3.2.2, page: 223, meaning: step to which the results are rounded }
+  e_thin: { unit: m, value: '0.05', section: 3.3.3.2.2, page: 220, meaning: thickness of the wall below which it has no effect }
+  e_max: { unit: '1', value: '0.1', section: 3.3.3.2.2, page: 223, meaning: greatest thickness of a slat compared with its width }
+  K_first: { unit: '1', value: '1', table: '44', page: 220, meaning: form of a small window in a thick wall. Smaller ones count as this }
+  K_middle: { unit: '1', value: '2', table: '44', page: 220, meaning: middle form in the tables }
+  K_last: { unit: '1', value: '5', table: '44', page: 220, meaning: last form in the tables. Greater ones count as this }
+  step: { unit: '1', value: '15', table: '48', page: 224, meaning: 'distance in degrees between two heights of the sun in Table 48' }
+
+tables:
+  T44:
+    unit: '1'
+    by: [ligne, forme]
+    table: '44'
+    page: 220
+    meaning: 'effect of the wall on direct light, for a vertical window. ligne: 1 south, 2 east and west, 3 north. forme: K 1, 2 and 5'
+    values: { '1': { '1': '0.45', '2': '0.70', '3': '0.85' }, '2': { '1': '0.55', '2': '0.75', '3': '0.90' }, '3': { '1': '0.15', '2': '0.30', '3': '0.60' } }
+  T45: { unit: '1', by: [forme], table: '45', page: 220, meaning: 'effect of the wall on diffuse light, for a vertical window', values: { '1': '0.50', '2': '0.70', '3': '0.85' } }
+  T43: { unit: '1', by: [ligne], table: '43', page: 219, meaning: share of the direct light in all light on a vertical window over the year, values: { '1': '0.50', '2': '0.40', '3': '0.05' } }
+  T49_dif: { unit: '1', by: [quart], table: '49', page: 225, meaning: 'share of the diffuse light from the sky. quart: 1 south, 2 west, 3 north, 4 east', values: { '1': '0.30', '2': '0.40', '3': '0.65', '4': '0.40' } }
+  T49_ref: { unit: '1', by: [quart], table: '49', page: 225, meaning: share of the light reflected by the ground, values: { '1': '0.20', '2': '0.20', '3': '0.30', '4': '0.20' } }
+  T51:
+    unit: '1'
+    by: [ligne, forme]
+    table: '51'
+    page: 226
+    meaning: 'printed result for direct light behind the slats of Figure 124, effect of the wall included'
+    values: { '1': { '1': '0.10', '2': '0.15', '3': '0.20' }, '2': { '1': '0.20', '2': '0.25', '3': '0.30' }, '3': { '1': '0.05', '2': '0.05', '3': '0.10' } }
+  T51_dif: { unit: '1', by: [forme], table: '51', page: 226, meaning: 'the same for diffuse and reflected light, one row for all orientations', values: { '1': '0.25', '2': '0.35', '3': '0.40' } }
+
+functions:
+  between: { of: { a: '1', b: '1', part: '1' }, unit: '1', basis: 'A straight line between two values of a table, p. 219', is: a + part * (b - a), meaning: 'the value at this part of the way from a to b' }
+  near: { of: { x: '1', head: '1' }, unit: '1', basis: 'The straight line of p. 224', is: 'max(0, 1 - abs(x - head) / step)', meaning: how much the value at this height of Table 48 counts }
+
+inputs:
+  slats: { unit: choice, one_of: [own, typical], meaning: 'typical for the slats of Figure 124 (p. 226: 15 cm wide, 1 cm thick, 30 cm apart, at 45°, reflecting 0.4), whose results are printed. own for all others. See the reading typical-slats, and which-slats-are-typical in fixed-slats-and-sunlight' }
+  L: { unit: m, meaning: width of the window }
+  H: { unit: m, meaning: height of the window }
+  e: { unit: m, meaning: 'thickness of the wall around the window, from its inner to its outer face, insulation included (p. 220)' }
+  theta: { unit: '1', meaning: 'direction that the window faces, in degrees: 0 south, 90 west, 180 north, 270 east (p. 66)' }
+  L_lame: { unit: m, meaning: 'width of a slat, printed L in Figure 123 (p. 223)' }
+  e_lame: { unit: m, meaning: 'thickness of a slat, printed e there' }
+  tau_0: { unit: '1', meaning: 'share of the direct light that the slats let through when the sun stands at 0° in the plane across the slats, by the standard XP P50-777, Annex A (Table 48). It is calculated with the reflection of the slats: see the reading which-reflection. This and the seven below have no effect for typical slats' }
+  tau_15: { unit: '1', meaning: 'the same at 15°' }
+  tau_30: { unit: '1', meaning: 'the same at 30°' }
+  tau_45: { unit: '1', meaning: 'the same at 45°' }
+  tau_60: { unit: '1', meaning: 'the same at 60°' }
+  tau_75: { unit: '1', meaning: 'the same at 75°. At 90° it is 0 by convention (p. 224)' }
+  tau_ciel: { unit: '1', meaning: 'share of the diffuse light from the sky that they let through, printed τv,dif-ciel-h' }
+  tau_sol: { unit: '1', meaning: 'share of the light reflected by the ground that they let through, printed τv,ref-sol-h' }
+  t: { unit: '1', per: hour, meaning: 'number of the hour in the year, 1 to 8760. Every hour counts (p. 225). The list can be empty for typical slats' }
+  psi: { unit: '1', per: hour, meaning: 'direction of the sun, in degrees from south and positive to the west, as theta (p. 224)' }
+  gamma: { unit: '1', per: hour, meaning: 'height of the sun above the horizon, in degrees' }
+  E_Dn: { unit: lx, per: hour, meaning: 'direct light of the sun on a surface that faces it, in the weather of zone H2b (Tours), wherever the building stands (p. 224)' }
+
+equations:
+  omega: { unit: '1', per: hour, eq: '218', page: 224, is: 'min(90, acos(cos(gamma * pi() / 180) * cos((psi - theta) * pi() / 180)) * 180 / pi())', meaning: 'angle between the light and the line straight out of the wall, in degrees. 90 if the sun is behind the wall' }
+  E_rp: { unit: lx, per: hour, eq: '219', page: 224, is: E_Dn * cos(theta * pi() / 180), meaning: 'direct light on the slats. See the reading angle-in-formula-219' }
+  eta: { unit: '1', per: hour, eq: '220', page: 224, is: atan(tan(gamma * pi() / 180) / cos((psi - theta) * pi() / 180)) * 180 / pi() if omega < 90 else 90, meaning: 'height of the sun in the plane across the slats (profile angle), in degrees. 90 if the sun is behind the wall, where the formula has no use' }
+  tau_dir:
+    unit: '1'
+    per: hour
+    basis: 'Table 48, p. 224, with its straight lines and the 0 at 90°'
+    is: >
+      tau_0 * near(max(eta, 0), 0) + tau_15 * near(eta, 15) + tau_30 * near(eta, 30) + tau_45 * near(eta, 45) + tau_60 * near(eta, 60) + tau_75 * near(eta, 75)
+    meaning: 'share of the direct light that the slats let through in this hour. Below the horizon the value at 0° is kept, the end of the table (p. 219)'
+  E_rp_etoile: { unit: lx, per: hour, eq: '221', page: 224, is: tau_dir * E_rp, meaning: direct light behind the slats. Printed Erp* }
+  sum_etoile: { unit: lx, eq: '222', page: 225, is: 'sum_over(hour, E_rp_etoile)', meaning: upper sum of Formula 222 }
+  sum_rp: { unit: lx, eq: '222', page: 225, is: 'sum_over(hour, E_rp)', meaning: lower sum of Formula 222 }
+  F_BS_dir: { unit: '1', eq: '222', page: 225, is: "sum_etoile / sum_rp if slats == 'own' else 0", meaning: 'factor of the slats alone for direct light. 0 for typical slats, where nothing uses it' }
+  quart: { unit: '1', basis: 'The orientations of Table 49, numbered here', is: floor(theta / 90) + 1, meaning: 'the orientation at or before that of the window: 1 south, 2 west, 3 north, 4 east' }
+  quart_suivant: { unit: '1', basis: 'The same. South follows east', is: 1 if quart == 4 else quart + 1, meaning: the next orientation }
+  part_quart: { unit: '1', basis: 'A straight line, which p. 219 allows for orientations too', is: theta / 90 - (quart - 1), meaning: how far the window is turned towards it }
+  R_dif: { unit: '1', basis: 'Table 49, p. 225', is: 'between(T49_dif[quart], T49_dif[quart_suivant], part_quart)', meaning: share of the diffuse light from the sky }
+  R_ref: { unit: '1', basis: 'Table 49, p. 225', is: 'between(T49_ref[quart], T49_ref[quart_suivant], part_quart)', meaning: share of the light reflected by the ground }
+  F_BS_dif: { unit: '1', eq: '223', page: 225, is: (R_dif * tau_ciel + R_ref * tau_sol) / (R_dif + R_ref), meaning: factor of the slats alone for diffuse and reflected light }
+  K: { unit: '1', eq: '216', page: 219, is: L * H / (e * (L + H)), meaning: 'form of the window: small for a small window in a thick wall' }
+  K_table: { unit: '1', basis: 'The first and last forms, "1 (ou moins)" and "5 (ou plus)", p. 220', is: 'min(max(K, K_first), K_last)', meaning: form at which the tables are read }
+  forme: { unit: '1', basis: 'The columns of Tables 44, 45 and 51, numbered here', is: 1 if K_table < K_middle else 2, meaning: number of the column at or below K_table }
+  part_forme: { unit: '1', basis: 'A straight line, p. 219', is: (K_table - K_first) / (K_middle - K_first) if forme == 1 else (K_table - K_middle) / (K_last - K_middle), meaning: how far K_table lies towards the next column }
+  ecart: { unit: '1', basis: 'East and west share one line in Tables 43, 44 and 51', is: 'min(theta, 360 - theta)', meaning: 'how far the window is turned away from south, in degrees' }
+  ligne: { unit: '1', basis: 'The lines of these tables, numbered here', is: 1 if ecart < 90 else 2, meaning: line for the orientation at or before that of the window }
+  part_ligne: { unit: '1', basis: 'A straight line, p. 219', is: ecart / 90 - (ligne - 1), meaning: how far the window is turned towards the next orientation }
+  F_enc_dir:
+    unit: '1'
+    basis: 'Table 44, p. 220, and the sentence above it for a wall thinner than 5 cm'
+    is: 1 if e < e_thin else between(between(T44[ligne, forme], T44[ligne, forme + 1], part_forme), between(T44[ligne + 1, forme], T44[ligne + 1, forme + 1], part_forme), part_ligne)
+    meaning: 'factor of the wall alone for direct light. Printed Fbati_dir(encadrement)'
+  F_enc_dif: { unit: '1', basis: 'Table 45, p. 220, and the same sentence', is: '1 if e < e_thin else between(T45[forme], T45[forme + 1], part_forme)', meaning: factor of the wall alone for diffuse light }
+  F_dir_brut: { unit: '1', eq: '224', page: 225, is: F_enc_dir * F_BS_dir, meaning: 'wall and slats together, before rounding' }
+  F_dif_brut: { unit: '1', eq: '224', page: 225, is: F_enc_dif * F_BS_dif, meaning: 'the same for diffuse and reflected light' }
+  F_dir_typical:
+    unit: '1'
+    basis: 'Table 51, p. 226, with the interpolation of p. 219'
+    is: between(between(T51[ligne, forme], T51[ligne, forme + 1], part_forme), between(T51[ligne + 1, forme], T51[ligne + 1, forme + 1], part_forme), part_ligne)
+    meaning: printed result for the slats of Figure 124. A wall thinner than 5 cm counts as the last form
+  F_dif_typical: { unit: '1', basis: 'The same', is: 'between(T51_dif[forme], T51_dif[forme + 1], part_forme)', meaning: the same for diffuse and reflected light }
+  F_dir_exact: { unit: '1', basis: 'Formula 224, p. 225, or Table 51', is: "F_dir_brut if slats == 'own' else F_dir_typical", meaning: factor for direct light before rounding }
+  F_dif_exact: { unit: '1', basis: 'The same', is: "F_dif_brut if slats == 'own' else F_dif_typical", meaning: factor for diffuse and reflected light before rounding }
+  F_dir_rond: { unit: '1', basis: 'The sentence on rounding, p. 223. See the readings what-is-rounded and half-way', is: floor(F_dir_exact / pas + 1 / 2 + marge) * pas, meaning: the first one rounded to 0.05 }
+  F_dif_rond: { unit: '1', basis: 'The same', is: floor(F_dif_exact / pas + 1 / 2 + marge) * pas, meaning: the second one rounded to 0.05 }
+  Ffl_bati_dir: { unit: '1', basis: 'The sentence on rounding, p. 223. See the reading between-the-printed-results', is: F_dir_rond, meaning: 'factor for the direct light of the sun' }
+  Ffl_bati_dif: { unit: '1', basis: 'The same', is: F_dif_rond, meaning: factor for diffuse light and light reflected by the ground }
+  Rfl_dir: { unit: '1', basis: 'Table 43, p. 219, with its interpolation', is: 'between(T43[ligne], T43[ligne + 1], part_ligne)', meaning: 'share of the direct light in all light on the window over the year, without the slats' }
+  F_fl_b: { unit: '1', eq: '210 to 213', page: '216, 217', is: Rfl_dir * Ffl_bati_dir + (1 - Rfl_dir) * Ffl_bati_dif, meaning: 'factor for all light together, not rounded. The formulas also multiply each term by the correction for the angle of the light, which is 1 behind fixed slats (Table 52, p. 227). The name is ours' }
+
+outputs: [Ffl_bati_dir, Ffl_bati_dif, F_fl_b]
+
+readings:
+  angle-in-formula-219:
+    kind: error
+    question: Which angle turns the light of the sun into light on the slats?
+    where: Formula 219, p. 224, against Formula 218 on the same page and Formula 204, p. 210
+    options:
+      angle-of-the-light:
+        says: The angle ω between the light and the line straight out of the wall, as in the part on sunlight.
+        sets:
+          E_rp: E_Dn * (cos(omega * pi() / 180) if omega < 90 else 0)
+      orientation-of-the-window:
+        says: The printed θ, which is the orientation of the window.
+        effect: as-printed
+    chosen: angle-of-the-light
+    because: >
+      The formula prints cos(θ(t)). Page 224 has just said that θ is the orientation of the window, which does not change with the hour, and it calculates ω(t) and then does not use it. The same step for sunlight has ω (Formula 204). With θ a window to the north would get negative light and one to the west none, so the mean
+      would divide by zero, and the sun behind the wall would count. The line itself says that it is the light that falls on the slats.
+    status: Pages 210 and 224 settle it.
+  typical-slats:
+    kind: contradiction
+    question: Which light factors do the slats of Figure 124 have, those of the formulas or those that the rules print for them?
+    where: Table 51, p. 226, against Formulas 223 and 224, p. 225
+    options:
+      printed-results:
+        says: Those of Table 51.
+      by-the-formulas:
+        says: Those of the formulas, with the transmissions of Table 50. The caller gives own for slats, and the weather.
+        effect: elsewhere
+        in: caller
+    chosen: printed-results
+    because: >
+      Page 226 gives Table 51 as the result of the method for these slats, and it needs no weather. For diffuse light it does not follow from the formulas: Formula 223 with Tables 49 and 50 gives 0.54 to 0.57 for the slats alone, and Table 45 then 0.45 or 0.50 in the last column where 0.40 is printed. For direct light one factor of the slats can give each printed row.
+      fixed-slats-and-sunlight has the same reading, and we answer both alike.
+    status: No official answer known. The two differ by up to 0.10 for diffuse light.
+  between-the-printed-results:
+    kind: wording
+    question: Is a value between two printed results of Table 51 rounded to 0.05 too?
+    where: p. 223, the sentence on rounding, with Table 51, p. 226
+    options:
+      rounded:
+        says: Yes, like every factor for slats.
+      not-rounded:
+        says: No. It stays as the straight line gives it.
+        sets:
+          Ffl_bati_dir: "F_dir_rond if slats == 'own' else F_dir_exact"
+          Ffl_bati_dif: "F_dif_rond if slats == 'own' else F_dif_exact"
+    chosen: rounded
+    because: >
+      Page 223 says that the factors of this method must be rounded, before it describes the steps, and the typical slats are one of its applications. It makes no exception for them. The page that allows straight lines (p. 219) says nothing of rounding.
+      A blind reader understood it so too, and we had first left these values unrounded.
+    status: No official answer known. The two differ by 0.025 at most.
+  which-reflection:
+    kind: contradiction
+    question: Are the transmissions for light calculated with the reflection of light or of sunlight by the slats?
+    where: The text below Table 48, p. 224, « caractéristiques de réflexion énergétique »
+    options:
+      light:
+        says: Of light. The caller gives transmissions for light.
+      sunlight:
+        says: Of sunlight, as printed. The transmissions are then those of fixed-slats-and-sunlight.
+        effect: elsewhere
+        in: caller
+    chosen: light
+    because: >
+      Table 48 and p. 223 ask for transmissions of light, and those follow from how the slats reflect light. The sentence is word for word that of p. 209. Against it, Figure 124 prints ρe, the symbol for sunlight, and Table 50 has the same numbers as Table 37. For slats that reflect light and sunlight alike there is no difference.
+    status: No official answer known. No formula here uses the reflection.
+  what-is-rounded:
+    kind: wording
+    question: Which numbers for light are rounded to 0.05?
+    where: p. 223, the sentence on rounding
+    options:
+      the-results:
+        says: The two factors of wall and slats together, at the end.
+      each-factor:
+        says: The factors of the slats alone too, before they are multiplied by those of the wall.
+        sets:
+          F_dir_brut: F_enc_dir * floor(F_BS_dir / pas + 1 / 2) * pas
+          F_dif_brut: F_enc_dif * floor(F_BS_dif / pas + 1 / 2) * pas
+    chosen: the-results
+    because: The sentence is that of p. 209. fixed-slats-and-sunlight gives the reasons.
+    status: No official answer known.
+  half-way:
+    kind: gap
+    question: Is a light factor exactly between two steps, such as 0.225, rounded up or down?
+    where: p. 223, the examples of rounding
+    options:
+      up:
+        says: Up.
+      down:
+        says: Down.
+        sets:
+          F_dir_rond: -floor(1 / 2 - F_dir_exact / pas + marge) * pas
+          F_dif_rond: -floor(1 / 2 - F_dif_exact / pas + marge) * pas
+    chosen: up
+    because: The three examples (0.21, 0.23 and 0.27) go to the nearest step, and none lies in the middle. Up is the common way.
+    status: No official answer known.
+
+domain:
+  - { require: L > 0 and H > 0, because: a window has a width and a height }
+  - { require: e > 0, because: Formula 216 divides by the thickness of the wall }
+  - { require: 0 <= theta and theta < 360, because: 'the range of p. 66' }
+  - { require: L_lame > 0 and e_lame >= 0 and e_lame < e_max * L_lame, because: 'the method is only for slats thinner than a tenth of their width (p. 223)' }
+  - { require: '0 <= min(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol) and max(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol) <= 1', because: 'they are shares of the light' }
+  - { per: hour, require: 1 <= t and t <= 8760 and t == floor(t), because: 'it is the number of an hour (p. 225)' }
+  - { require: distinct(t), because: 'each hour counts once' }
+  - { per: hour, require: -90 <= gamma and gamma <= 90, because: 'it is an angle above or below the horizon' }
+  - { per: hour, require: -360 <= psi and psi <= 360, because: 'it is a direction in degrees' }
+  - { per: hour, require: E_Dn >= 0, because: 'it is light' }
+  - { require: "slats == 'typical' or sum_rp > 0", because: 'Formula 222 divides by it. A whole year always has sun on the wall' }
+
+properties:
+  - name: every factor lies between 0 and 1
+    true: 0 <= Ffl_bati_dir and Ffl_bati_dir <= 1 and 0 <= Ffl_bati_dif and Ffl_bati_dif <= 1
+  - name: the factor for all light lies between the two others
+    true: (F_fl_b - Ffl_bati_dir) * (F_fl_b - Ffl_bati_dif) <= 0
+  - name: rounding moves a result by half a step at most
+    when: "slats == 'own'"
+    true: abs(Ffl_bati_dir - F_enc_dir * F_BS_dir) <= 1 / 40 + 1e-9 and abs(Ffl_bati_dif - F_enc_dif * F_BS_dif) <= 1 / 40 + 1e-9
+  - name: every result is a whole number of twentieths
+    true: 20 * Ffl_bati_dir == floor(20 * Ffl_bati_dir) and 20 * Ffl_bati_dif == floor(20 * Ffl_bati_dif)
+  - name: slats alone never let more through than at the best height of the sun
+    when: "slats == 'own'"
+    true: F_BS_dir <= max(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75) + 1 / 10 ** 30
+  - name: diffuse light passes between the shares for sky and ground
+    true: min(tau_ciel, tau_sol) <= F_BS_dif and F_BS_dif <= max(tau_ciel, tau_sol)
+  - name: the light across the slats and along them make up the whole
+    per: hour
+    when: omega < 90
+    zero: (E_rp * tan(eta * pi() / 180) - E_Dn * sin(gamma * pi() / 180)) / 1000
+  - name: a wall gets no light from behind
+    per: hour
+    when: cos((psi - theta) * pi() / 180) < 0
+    zero: E_rp / 1000
+  - name: a sun twice as bright all year changes nothing
+    scale: { by: '2', of: [E_Dn] }
+  - name: a window and wall twice as large have the same factors
+    when: e >= e_thin
+    scale: { by: '2', of: [L, H, e] }
+  - name: slats that let more through never lower a factor
+    when: 'max(tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol) <= 0.9'
+    rises: { by: '0.1', of: [tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol] }
+  - name: a thinner wall never lets in less
+    when: e >= e_thin
+    rises: { by: '-0.02', of: [e] }
+  - name: the typical slats need no weather and no transmissions
+    when: "slats == 'typical'"
+    scale: { by: '1/2', of: [tau_0, tau_15, tau_30, tau_45, tau_60, tau_75, tau_ciel, tau_sol, E_Dn] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Sums and one rounding to 0.05, which the rules ask for. A number in the middle of two steps goes up, and `marge` keeps floating-point arithmetic from sending it down. Only a number that lies a billionth of a step below the middle can go either way.

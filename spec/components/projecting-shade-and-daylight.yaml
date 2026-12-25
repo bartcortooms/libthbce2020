@@ -1,0 +1,342 @@
+id: projecting-shade-and-daylight
+title: Daylight through a window below a projecting shade
+version: 0.1.0
+source:
+  text: Règles Th-Bat 2020, approved by Annexe IV to the arrêté du 4 août 2021, version of 29 April 2026
+  edition: d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915
+  section: 3.3.3.2.1 and 3.3.3.2.2, with Formulas 210 to 215
+  sheet: Fascicule Parois vitrées
+summary: >
+  A fixed shade above a window, such as a panel or a stretched cloth, also takes away daylight. The Th-Bat rules lower the light transmission of the window for it, once for the whole year. This component reads the tables for that, from the
+  length of the shade, its angle, its material and the thickness of the wall. It is the counterpart of projecting-shade-and-sunlight.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for each window with such a shade, before the calculation of the year. There is one set of conditions for light, so the result serves all calculations. For a window without a movable protection, and with a shutter or a roller blind in place, multiply the light
+  transmission of the product by F_fl_b, and the part of it that turns direct light into diffuse light too (Formulas 210 to 213). For a venetian blind, multiply the two values for direct light by Ffl_bati_dir and the three for diffuse and reflected light by
+  Ffl_bati_dif (Formulas 214 and 215). What comes out are the light factors that window-factors and window-heat-and-light ask for as data of the window. A person does this, so there is no link.
+  The correction for the angle at which the light strikes the glass is 1 with such a shade (Table 52, p. 227), so nothing else is multiplied.
+  What projecting-shade-and-sunlight says holds here too, in its how_to_use (which shades are meant and which are not, and what the text allows to say of a pergola) and in these readings: distance-above-the-window, width-of-the-shade, reveal-and-shade (here Tables 44 and 45, p. 220, and
+  Tables 46 and 47), near-masks-too, opaque-horizontal-shade (here p. 221), fins-and-other-masks, direct-and-diffuse-apart (here the note on p. 216 and Formula 210) and shade-of-slats. Choose the same option for both. The form of the reveal is another one: K has the whole thickness of the wall, and
+  Ks of the other component only the depth of the glass.
+  Pages, tables and formulas here are those of the Th-Bat rules. Annexe III is named where it is meant.
+
+constants:
+  r_half: { unit: '1', value: '0.5', table: '46', page: 222, meaning: middle length in the table }
+  r_last: { unit: '1', value: '1', table: '46', page: 222, meaning: greatest length in the table }
+  K_first: { unit: '1', value: '1', table: '46', page: 222, meaning: form of a small window in a thick wall. Smaller ones count as this }
+  K_middle: { unit: '1', value: '2', table: '46', page: 222, meaning: middle form in the table }
+  K_last: { unit: '1', value: '5', table: '46', page: 222, meaning: last form in the table. Greater ones count as this }
+  beta_low: { unit: '1', value: '45', table: '46', page: 222, meaning: 'smallest angle in the table, in degrees' }
+  beta_high: { unit: '1', value: '90', table: '46', page: 222, meaning: 'greatest angle in the table, in degrees: a shade that stands straight out' }
+  tau_last: { unit: '1', value: '0.2', table: '46', page: 222, meaning: greatest transmission and greatest openness in the table }
+
+tables:
+  T46:
+    unit: '1'
+    by: [rang, forme, ligne, colonne]
+    table: '46'
+    page: 222
+    meaning: >
+      factor for the direct light of the sun. rang: length 0, 0.5 and 1. forme: K 1, 2 and 5. ligne: 1 south, 2 east and west, 3 north. colonne: 1 to 3 at 45° and 4 to 6 at 90°, each opaque, then τ = 0.2 with an openness of 0, then of 0.2.
+      For length 0 the page prints one value for all six columns
+    values:
+      '1':
+        '1':
+          '1': { '1': '0.45', '2': '0.45', '3': '0.45', '4': '0.45', '5': '0.45', '6': '0.45' }
+          '2': { '1': '0.55', '2': '0.55', '3': '0.55', '4': '0.55', '5': '0.55', '6': '0.55' }
+          '3': { '1': '0.15', '2': '0.15', '3': '0.15', '4': '0.15', '5': '0.15', '6': '0.15' }
+        '2':
+          '1': { '1': '0.70', '2': '0.70', '3': '0.70', '4': '0.70', '5': '0.70', '6': '0.70' }
+          '2': { '1': '0.75', '2': '0.75', '3': '0.75', '4': '0.75', '5': '0.75', '6': '0.75' }
+          '3': { '1': '0.30', '2': '0.30', '3': '0.30', '4': '0.30', '5': '0.30', '6': '0.30' }
+        '3':
+          '1': { '1': '0.85', '2': '0.85', '3': '0.85', '4': '0.85', '5': '0.85', '6': '0.85' }
+          '2': { '1': '0.90', '2': '0.90', '3': '0.90', '4': '0.90', '5': '0.90', '6': '0.90' }
+          '3': { '1': '0.60', '2': '0.60', '3': '0.60', '4': '0.60', '5': '0.60', '6': '0.60' }
+      '2':
+        '1':
+          '1': { '1': '0.25', '2': '0.25', '3': '0.30', '4': '0.40', '5': '0.40', '6': '0.35' }
+          '2': { '1': '0.35', '2': '0.35', '3': '0.35', '4': '0.50', '5': '0.50', '6': '0.50' }
+          '3': { '1': '0.10', '2': '0.10', '3': '0.10', '4': '0.15', '5': '0.15', '6': '0.10' }
+        '2':
+          '1': { '1': '0.30', '2': '0.30', '3': '0.35', '4': '0.50', '5': '0.50', '6': '0.50' }
+          '2': { '1': '0.40', '2': '0.40', '3': '0.45', '4': '0.60', '5': '0.60', '6': '0.60' }
+          '3': { '1': '0.20', '2': '0.20', '3': '0.20', '4': '0.30', '5': '0.30', '6': '0.25' }
+        '3':
+          '1': { '1': '0.40', '2': '0.40', '3': '0.40', '4': '0.60', '5': '0.60', '6': '0.55' }
+          '2': { '1': '0.45', '2': '0.45', '3': '0.50', '4': '0.70', '5': '0.70', '6': '0.65' }
+          '3': { '1': '0.35', '2': '0.35', '3': '0.35', '4': '0.55', '5': '0.55', '6': '0.45' }
+      '3':
+        '1':
+          '1': { '1': '0.05', '2': '0.05', '3': '0.10', '4': '0.35', '5': '0.35', '6': '0.25' }
+          '2': { '1': '0.10', '2': '0.10', '3': '0.15', '4': '0.40', '5': '0.40', '6': '0.35' }
+          '3': { '1': '0.05', '2': '0.05', '3': '0.05', '4': '0.10', '5': '0.10', '6': '0.05' }
+        '2':
+          '1': { '1': '0.10', '2': '0.10', '3': '0.15', '4': '0.40', '5': '0.40', '6': '0.30' }
+          '2': { '1': '0.10', '2': '0.10', '3': '0.15', '4': '0.50', '5': '0.50', '6': '0.40' }
+          '3': { '1': '0.15', '2': '0.10', '3': '0.15', '4': '0.20', '5': '0.20', '6': '0.20' }
+        '3':
+          '1': { '1': '0.10', '2': '0.15', '3': '0.15', '4': '0.50', '5': '0.50', '6': '0.45' }
+          '2': { '1': '0.15', '2': '0.15', '3': '0.20', '4': '0.60', '5': '0.60', '6': '0.55' }
+          '3': { '1': '0.20', '2': '0.20', '3': '0.20', '4': '0.30', '5': '0.30', '6': '0.30' }
+  T47:
+    unit: '1'
+    by: [rang, forme, pente]
+    table: '47'
+    page: 223
+    meaning: 'factor for diffuse light and light reflected by the ground. pente: 1 at 45°, 2 at 90°. The page prints no transmission and no orientation, and one value for both angles at length 0'
+    values:
+      '1': { '1': { '1': '0.50', '2': '0.50' }, '2': { '1': '0.70', '2': '0.70' }, '3': { '1': '0.85', '2': '0.85' } }
+      '2': { '1': { '1': '0.30', '2': '0.45' }, '2': { '1': '0.40', '2': '0.55' }, '3': { '1': '0.50', '2': '0.65' } }
+      '3': { '1': { '1': '0.15', '2': '0.35' }, '2': { '1': '0.20', '2': '0.50' }, '3': { '1': '0.30', '2': '0.65' } }
+  T43:
+    unit: '1'
+    by: [inclinaison, cote]
+    table: '43'
+    page: 219
+    meaning: 'share of the direct light in all light on the window over the year. inclinaison: 1 vertical, 2 at 45°. cote: 1 south, 2 east and west, 3 north'
+    values: { '1': { '1': '0.50', '2': '0.40', '3': '0.05' }, '2': { '1': '0.60', '2': '0.50', '3': '0.25' } }
+
+functions:
+  between: { of: { a: '1', b: '1', part: '1' }, unit: '1', basis: 'A straight line between two values of a table, p. 219', is: a + part * (b - a), meaning: 'the value at this part of the way from a to b' }
+  on_the_plane:
+    of: { opaque: '1', closed: '1', open: '1', t: '1', o: '1' }
+    unit: '1'
+    basis: 'Ours, from the straight lines of p. 219. See the reading between-the-cloths'
+    is: opaque + t * (closed - opaque) + o * (open - closed)
+    meaning: 'value for a cloth between the three of the table'
+
+inputs:
+  L: { unit: m, meaning: width of the window }
+  H: { unit: m, meaning: height of the window }
+  e: { unit: m, meaning: 'thickness of the wall around the window, from its inner to its outer face, insulation included (p. 220)' }
+  beta_b: { unit: '1', meaning: 'slope of the window in degrees: 90 is vertical. See the reading windows-that-lean' }
+  theta: { unit: '1', meaning: 'direction that the window faces, in degrees: 0 south, 90 west, 180 north, 270 east (p. 66)' }
+  l_pp: { unit: m, meaning: 'length of the shade, measured along the shade and not along the ground (Figure 122, p. 221)' }
+  beta_pp: { unit: '1', meaning: 'angle between the wall and the shade, in degrees: 90 for a shade that stands straight out, less if it hangs down (Figure 122, p. 221)' }
+  tau: { unit: '1', meaning: 'share of the visible light that the material of the shade lets through, by its holes and by itself (p. 72). 0 if it is opaque' }
+  C_o: { unit: '1', meaning: 'openness of the material: the share of it that is holes, as NF EN 14500 defines it (p. 222). At most tau. 0 for glass or a closed sheet' }
+
+equations:
+  K: { unit: '1', eq: '216', page: 219, is: L * H / (e * (L + H)), meaning: 'form of the window: small for a small window in a thick wall. It does not depend on where the glass is' }
+  K_table: { unit: '1', basis: 'The first and last forms, "1 ou moins" and "5 ou plus", p. 222', is: 'min(max(K, K_first), K_last)', meaning: form at which the tables are read }
+  forme: { unit: '1', basis: 'The rows of Tables 46 and 47, numbered here', is: 1 if K_table < K_middle else 2, meaning: number of the row at or below K_table }
+  part_forme: { unit: '1', basis: 'A straight line, p. 219', is: (K_table - K_first) / (K_middle - K_first) if forme == 1 else (K_table - K_middle) / (K_last - K_middle), meaning: how far K_table lies towards the next row }
+  r_pp: { unit: '1', eq: '217', page: 221, is: l_pp / H, meaning: length of the shade compared with the height of the window }
+  r_table: { unit: '1', basis: 'The end of the table holds beyond it, p. 219. See the reading beyond-the-tables', is: 'min(r_pp, r_last)', meaning: length at which the tables are read }
+  rang: { unit: '1', basis: 'The lengths of Tables 46 and 47, numbered here', is: 1 if r_table < r_half else 2, meaning: number of the length at or below r_table }
+  part_rang: { unit: '1', basis: 'A straight line, p. 219', is: r_table / r_half if rang == 1 else (r_table - r_half) / (r_last - r_half), meaning: how far r_table lies towards the next length }
+  ecart: { unit: '1', basis: 'East and west share one line in Tables 43 and 46', is: 'min(theta, 360 - theta)', meaning: 'how far the window is turned away from south, in degrees' }
+  ligne: { unit: '1', basis: 'The lines of Table 46, numbered here', is: 1 if ecart < 90 else 2, meaning: line of the table for the orientation at or before that of the window }
+  ligne_suivante: { unit: '1', basis: 'The lines of Table 46, numbered here', is: ligne + 1, meaning: line for the next orientation }
+  part_ligne: { unit: '1', basis: 'A straight line, which p. 219 allows for orientations too', is: ecart / 90 - (ligne - 1), meaning: how far the window is turned towards the next orientation }
+  F_45_opaque:
+    unit: '1'
+    basis: 'Tables 46, p. 222, with the interpolation of p. 219'
+    is: >
+      between(between(between(T46[rang, forme, ligne, 1], T46[rang, forme + 1, ligne, 1], part_forme), between(T46[rang + 1, forme, ligne, 1], T46[rang + 1, forme + 1, ligne, 1], part_forme), part_rang), between(between(T46[rang, forme, ligne_suivante, 1], T46[rang, forme + 1, ligne_suivante, 1], part_forme), between(T46[rang + 1, forme, ligne_suivante, 1], T46[rang + 1, forme + 1, ligne_suivante, 1], part_forme), part_rang), part_ligne)
+    meaning: 'factor for direct light of the sun, for an opaque shade at 45°, with this length, window and orientation'
+  F_45_closed:
+    unit: '1'
+    basis: 'Tables 46, p. 222, with the interpolation of p. 219'
+    is: >
+      between(between(between(T46[rang, forme, ligne, 2], T46[rang, forme + 1, ligne, 2], part_forme), between(T46[rang + 1, forme, ligne, 2], T46[rang + 1, forme + 1, ligne, 2], part_forme), part_rang), between(between(T46[rang, forme, ligne_suivante, 2], T46[rang, forme + 1, ligne_suivante, 2], part_forme), between(T46[rang + 1, forme, ligne_suivante, 2], T46[rang + 1, forme + 1, ligne_suivante, 2], part_forme), part_rang), part_ligne)
+    meaning: 'factor for direct light of the sun, for a closed cloth at 45° that lets 0.2 through, with this length, window and orientation'
+  F_45_open:
+    unit: '1'
+    basis: 'Tables 46, p. 222, with the interpolation of p. 219'
+    is: >
+      between(between(between(T46[rang, forme, ligne, 3], T46[rang, forme + 1, ligne, 3], part_forme), between(T46[rang + 1, forme, ligne, 3], T46[rang + 1, forme + 1, ligne, 3], part_forme), part_rang), between(between(T46[rang, forme, ligne_suivante, 3], T46[rang, forme + 1, ligne_suivante, 3], part_forme), between(T46[rang + 1, forme, ligne_suivante, 3], T46[rang + 1, forme + 1, ligne_suivante, 3], part_forme), part_rang), part_ligne)
+    meaning: 'factor for direct light of the sun, for an open cloth at 45° that lets 0.2 through, with this length, window and orientation'
+  F_90_opaque:
+    unit: '1'
+    basis: 'Tables 46, p. 222, with the interpolation of p. 219'
+    is: >
+      between(between(between(T46[rang, forme, ligne, 4], T46[rang, forme + 1, ligne, 4], part_forme), between(T46[rang + 1, forme, ligne, 4], T46[rang + 1, forme + 1, ligne, 4], part_forme), part_rang), between(between(T46[rang, forme, ligne_suivante, 4], T46[rang, forme + 1, ligne_suivante, 4], part_forme), between(T46[rang + 1, forme, ligne_suivante, 4], T46[rang + 1, forme + 1, ligne_suivante, 4], part_forme), part_rang), part_ligne)
+    meaning: 'factor for direct light of the sun, for an opaque shade at 90°, with this length, window and orientation'
+  F_90_closed:
+    unit: '1'
+    basis: 'Tables 46, p. 222, with the interpolation of p. 219'
+    is: >
+      between(between(between(T46[rang, forme, ligne, 5], T46[rang, forme + 1, ligne, 5], part_forme), between(T46[rang + 1, forme, ligne, 5], T46[rang + 1, forme + 1, ligne, 5], part_forme), part_rang), between(between(T46[rang, forme, ligne_suivante, 5], T46[rang, forme + 1, ligne_suivante, 5], part_forme), between(T46[rang + 1, forme, ligne_suivante, 5], T46[rang + 1, forme + 1, ligne_suivante, 5], part_forme), part_rang), part_ligne)
+    meaning: 'factor for direct light of the sun, for a closed cloth at 90° that lets 0.2 through, with this length, window and orientation'
+  F_90_open:
+    unit: '1'
+    basis: 'Tables 46, p. 222, with the interpolation of p. 219'
+    is: >
+      between(between(between(T46[rang, forme, ligne, 6], T46[rang, forme + 1, ligne, 6], part_forme), between(T46[rang + 1, forme, ligne, 6], T46[rang + 1, forme + 1, ligne, 6], part_forme), part_rang), between(between(T46[rang, forme, ligne_suivante, 6], T46[rang, forme + 1, ligne_suivante, 6], part_forme), between(T46[rang + 1, forme, ligne_suivante, 6], T46[rang + 1, forme + 1, ligne_suivante, 6], part_forme), part_rang), part_ligne)
+    meaning: 'factor for direct light of the sun, for an open cloth at 90° that lets 0.2 through, with this length, window and orientation'
+  F_90_sieve: { unit: '1', basis: 'The last column of Table 46, p. 222, named here. See the reading open-cloth-that-darkens', is: F_90_open, meaning: 'the same for the open cloth, as it counts' }
+  t_part: { unit: '1', basis: 'The end of the table holds beyond it, p. 219. See the reading beyond-the-tables', is: 'min(tau, tau_last) / tau_last', meaning: transmission compared with that of the table }
+  o_part: { unit: '1', basis: 'The same', is: 'min(C_o, tau_last) / tau_last', meaning: openness compared with that of the table }
+  F_45: { unit: '1', basis: 'Between the three columns of the table. See the reading between-the-cloths', is: 'on_the_plane(F_45_opaque, F_45_closed, F_45_open, t_part, o_part)', meaning: 'factor for this material at 45°' }
+  F_90: { unit: '1', basis: 'The same', is: 'on_the_plane(F_90_opaque, F_90_closed, F_90_sieve, t_part, o_part)', meaning: 'factor for this material at 90°' }
+  part_pente: { unit: '1', basis: 'A straight line, with the end of the table beyond it, p. 219', is: '(min(max(beta_pp, beta_low), beta_high) - beta_low) / (beta_high - beta_low)', meaning: 'how far the shade is raised from 45° to 90°' }
+  Ffl_bati_dir: { unit: '1', basis: 'Table 46, p. 222', is: 'between(F_45, F_90, part_pente)', meaning: factor for the direct light of the sun }
+  F_dif_45: { unit: '1', basis: 'Table 47, p. 223, with the interpolation of p. 219', is: 'between(between(T47[rang, forme, 1], T47[rang, forme + 1, 1], part_forme), between(T47[rang + 1, forme, 1], T47[rang + 1, forme + 1, 1], part_forme), part_rang)', meaning: 'factor for diffuse light with a shade at 45°' }
+  F_dif_90: { unit: '1', basis: 'Table 47, p. 223, with the interpolation of p. 219', is: 'between(between(T47[rang, forme, 2], T47[rang, forme + 1, 2], part_forme), between(T47[rang + 1, forme, 2], T47[rang + 1, forme + 1, 2], part_forme), part_rang)', meaning: 'the same with a shade at 90°' }
+  Ffl_bati_dif: { unit: '1', basis: 'Table 47, p. 223', is: 'between(F_dif_45, F_dif_90, part_pente)', meaning: factor for diffuse light and light reflected by the ground }
+  part_inclinaison: { unit: '1', basis: 'A straight line, p. 219. A window that leans forward counts as vertical, for the end of the table holds', is: 'max(0, (90 - beta_b) / 45)', meaning: 'how far the window leans back from 90° to 45°' }
+  Rfl_dir:
+    unit: '1'
+    basis: 'Table 43, p. 219, with its interpolation'
+    is: between(between(T43[1, ligne], T43[2, ligne], part_inclinaison), between(T43[1, ligne + 1], T43[2, ligne + 1], part_inclinaison), part_ligne)
+    meaning: 'share of the direct light in all light on the window over the year, without the shade'
+  F_fl_b: { unit: '1', eq: '210 to 213', page: '216, 217', is: Rfl_dir * Ffl_bati_dir + (1 - Rfl_dir) * Ffl_bati_dif, meaning: 'factor for all light together. The formulas also multiply each term by the correction for the angle of the light, which is 1 with a projecting shade (Table 52, p. 227). The name is ours' }
+
+outputs: [Ffl_bati_dir, Ffl_bati_dif, F_fl_b]
+
+readings:
+  between-the-values:
+    kind: wording
+    question: What holds between two lengths, angles, forms or orientations of the tables for light?
+    where: §3.3.3.2, p. 219
+    options:
+      straight-line:
+        says: A straight line, for each of them.
+      nearest-value:
+        says: The nearest printed value. Halfway, the next one.
+        sets:
+          part_forme: floor(1 / 2 + ((K_table - K_first) / (K_middle - K_first) if forme == 1 else (K_table - K_middle) / (K_last - K_middle)))
+          part_rang: floor(1 / 2 + (r_table / r_half if rang == 1 else (r_table - r_half) / (r_last - r_half)))
+          part_ligne: floor(1 / 2 + ecart / 90 - (ligne - 1))
+          part_pente: floor(1 / 2 + (min(max(beta_pp, beta_low), beta_high) - beta_low) / (beta_high - beta_low))
+    chosen: straight-line
+    because: >
+      Page 219 says of all tables of this part that straight lines are possible wherever the entries are numbers, orientations and slopes included, as p. 203 does for the sun. It says « possibles » and not that they are required, but it names no other way.
+    status: Page 219 settles it.
+  beyond-the-tables:
+    kind: wording
+    question: Which light factor has a shade that is longer than the window is high, that lets more than 0.2 through, or that hangs lower than 45° or points above 90°?
+    where: §3.3.3.2, p. 219, with Tables 46 and 47, pp. 222 and 223
+    options:
+      end-of-the-table:
+        says: That of the last printed value, for each of the four.
+      refused:
+        says: None. The tables do not serve such a shade.
+        effect: not-calculated
+    chosen: end-of-the-table
+    because: >
+      Page 219 forbids going on beyond the ends of a table and says that the value at the end is kept, without an exception. So a shade that lets half of the light through counts as if it let 0.2 through.
+    status: Page 219 settles it.
+  between-the-cloths:
+    kind: gap
+    question: Which light factor has a material whose transmission and openness lie between the three that the table has?
+    where: Table 46, p. 222, with p. 219
+    options:
+      plane:
+        says: The one straight surface through the three printed values. A cloth that lets 0.1 through, all by its holes, lies halfway between opaque and the open cloth.
+      openness-at-any-transmission:
+        says: First between the two cloths by the openness alone, and then between opaque and that by the transmission. The same cloth then counts as half closed.
+        sets:
+          F_45: F_45_opaque + t_part * (F_45_closed + o_part * (F_45_open - F_45_closed) - F_45_opaque)
+          F_90: F_90_opaque + t_part * (F_90_closed + o_part * (F_90_sieve - F_90_closed) - F_90_opaque)
+    chosen: plane
+    because: The same reasons as in projecting-shade-and-sunlight. Page 219 allows a straight line for each entry, the table has no openness for an opaque shade, and three points have one plane. The two ways differ by 0.025 or less in this table.
+    status: No official answer known.
+  open-cloth-that-darkens:
+    kind: error
+    question: Does an open cloth that stands straight out let in less direct light than an opaque sheet, as the table prints?
+    where: Table 46, p. 222, the last column for βpp = 90°
+    options:
+      as-printed:
+        says: Yes. The printed values count.
+      no-less-than-the-closed-cloth:
+        says: No. Where the value for the open cloth is below that for the closed one, the latter holds.
+        sets:
+          F_90_sieve: max(F_90_open, F_90_closed)
+    chosen: as-printed
+    because: >
+      In 13 of the 18 places with a shade at 90° the open cloth has a lower factor than the opaque one: 0.25 against 0.35 for a south window with K = 1 and a shade as long as the window is high. That cannot be: a hole in a sheet takes no light away. The table for the sun has it the other way round in every such place (Tables 31 and 32), and
+      so has this one at 45°. So something went wrong in this column. But each value can be read and used, none is impossible in itself, and no page says what should stand there. We therefore follow the print. The error is largest, 0.10, for a long shade. At 45° one value is odd as well: 0.10 for a closed cloth between two
+      of 0.15 (north, K = 2, length 1).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: no-less-than-the-closed-cloth
+      against: 'With a shade at 90°, Table 46 (p. 222) gives an open cloth a lower light factor than an opaque sheet in 13 of 18 places. Tables 31 and 32 (pp. 207 and 208) never do so for the sun.'
+  windows-that-lean:
+    kind: gap
+    question: Do the tables hold for a window that is not exactly vertical?
+    where: The heading « Baie verticale avec masque à projection fixe inclinée », p. 221, against p. 206
+    options:
+      from-60-degrees:
+        says: Yes, from a slope of 60° on, as for the sun. Below 60° there is no value, and it is refused.
+      vertical-only:
+        says: No. Only 90° counts. The caller refuses any other window.
+        effect: elsewhere
+        in: caller
+    chosen: from-60-degrees
+    because: >
+      The heading for light says a vertical window, and the same heading for the sun says 60° or more (p. 206). The definitions for opaque walls call a wall vertical from 60° on (p. 229), and so does Annexe III for windows (Table 35, p. 228). Against it, Table 44 (p. 220) prints 90° beside the word vertical, and the part on light never says 60°.
+      Below 60°, p. 204 sets the factors for the sun to 1. The part on light has no such sentence, and gives a leaning window a factor for its reveal at every slope (p. 220). The share of the direct light does follow the slope (Table 43).
+    status: No official answer known. A window that is exactly vertical is not concerned.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: vertical-only
+      against: 'The heading on p. 221 names a vertical window, where the one for the sun (p. 206) says 60° or more. Tables 43 and 44 (pp. 219 and 220) print β = 90° beside the word vertical.'
+  very-thin-wall:
+    kind: gap
+    question: Which light factor holds below a shade if the wall is thinner than 5 cm?
+    where: p. 220, « Si e < 5 cm », against Tables 46 and 47, pp. 222 and 223
+    options:
+      last-form:
+        says: That of the last form in the tables, as for any large K.
+      no-reveal:
+        says: One without any effect of the wall. The tables have no such value, so this is not calculated here.
+        effect: not-calculated
+    chosen: last-form
+    because: >
+      Page 220 neglects the effect of so thin a wall and sets the factors to 1, for windows without a near mask. The tables for a shade end at K = 5 « ou plus » with 0.85 to the south even at length 0, and the pages on the shade do not repeat the limit.
+    status: No official answer known. Rare, for few walls are so thin.
+
+domain:
+  - { require: L > 0 and H > 0, because: a window has a width and a height }
+  - { require: e > 0, because: Formula 216 divides by the thickness of the wall }
+  - { require: l_pp > 0, because: 'without a shade Tables 44 and 45 hold (p. 220)' }
+  - { require: 0 < beta_pp and beta_pp < 180, because: 'it is the angle between the wall and the shade' }
+  - { require: 60 <= beta_b and beta_b < 180, because: 'the page is about vertical windows, see the reading windows-that-lean. Slopes end before 180° (p. 65)' }
+  - { require: 0 <= theta and theta < 360, because: 'the range of p. 66' }
+  - { require: 0 <= C_o and C_o <= tau and tau <= 1, because: 'both are shares of the light, and what falls on a hole passes. That the openness is no larger is ours: p. 222 calls τ the whole transmission' }
+
+properties:
+  - name: every factor lies between 0 and 1
+    true: 0 <= Ffl_bati_dir and Ffl_bati_dir <= 1 and 0 <= Ffl_bati_dif and Ffl_bati_dif <= 1
+  - name: the factor for all light lies between the two others
+    true: (F_fl_b - Ffl_bati_dir) * (F_fl_b - Ffl_bati_dif) <= 0
+  - name: a window, wall and shade twice as large have the same factors
+    scale: { by: '2', of: [L, H, e, l_pp] }
+  - name: beyond a transmission of 0.2 nothing changes
+    when: tau >= 0.2 and tau <= 0.9
+    shift: { by: '0.1', of: [tau], outputs: [] }
+  - name: a longer shade never lets in more light
+    when: l_pp >= 0.2 * H and tau == 0
+    rises: { by: '-0.05', of: [l_pp] }
+  - name: a shade longer than the window is high shades no more than one that is as long
+    when: l_pp >= H
+    scale: { by: '3', of: [l_pp] }
+  - name: a shade that is raised never lets in less
+    when: beta_pp < 170 and C_o == 0
+    rises: { by: '5', of: [beta_pp] }
+  - name: a shade that points upwards counts as one that stands straight out
+    when: beta_pp >= 90 and beta_pp < 170
+    shift: { by: '10', of: [beta_pp], outputs: [] }
+  - name: one that hangs lower than 45° counts as one at 45°
+    when: beta_pp >= 20 and beta_pp <= 45
+    shift: { by: '-10', of: [beta_pp], outputs: [] }
+  - name: east and west are alike
+    when: theta == 90
+    shift: { by: '180', of: [theta], outputs: [] }
+  - name: a thinner wall never lets in less
+    when: e >= 0.1 * H and tau == 0
+    rises: { by: '-0.02', of: [e] }
+  - name: diffuse light does not depend on the orientation or the material
+    when: theta < 270 and tau <= 0.9 and beta_pp >= 90 and l_pp >= H and K >= 5
+    true: Ffl_bati_dif == 65 / 100
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Straight lines between printed values. The rules round none of these factors.
