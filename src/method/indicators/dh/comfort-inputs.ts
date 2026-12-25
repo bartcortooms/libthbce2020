@@ -164,8 +164,8 @@ export function calculateDhAdaptiveComfortClimate(
  * The occupied setpoint applies at night. This is the RAW threshold, before
  * any §13.5.3.5 sensation correction or AMB048 adaptive-control offset.
  *
- * @source ✅ Annexe III §13.5.3.3 Tables 343–344 and Eqs.2544–2545;
- * §13.5.3.5 Eq.2548 (scenario-master numbering); legal time: REQ-037.
+ * @source ✅ Annexe III §13.5.3.3 Tables 343–344 and Eqs.2543–2544;
+ * §13.5.3.5 Eq.2547; legal time: REQ-037.
  */
 export function calculateResidentialDhRawComfortInputs(
   input: ResidentialDhRawComfortInput
@@ -190,6 +190,7 @@ export function calculateResidentialDhRawComfortInputs(
       throw new Error(`DH end-hour ${hour.endHour} requires explicit Boolean zone occupancy.`);
     }
     validateTemperature(scenario.occupiedCoolingSetpoint, 'occupiedCoolingSetpoint', hour.endHour);
+    // AMB-160: legal time at the start of the hour, so the day of Eq. 2544 runs from 7:00 to 23:00.
     const legalHour = scenarioTime(hour.endHour - 1).hourOfDay;
     let comfortTemperature = scenario.occupiedCoolingSetpoint;
     if (legalHour > 6 && legalHour <= 22) {
@@ -220,9 +221,9 @@ export function calculateResidentialDhRawComfortInputs(
 }
 
 /**
- * REQ-046: explicit NONE makes §13.5 Eq2548 an identity. Active equipment
+ * REQ-046: explicit NONE makes §13.5 Eq2547 an identity. Active equipment
  * belongs to its genuine hourly producer; it cannot be assigned zero here.
- * @source ✅ Annexe III §13.5.3.5 Eq2548.
+ * @source ✅ Annexe III §13.5.3.5 Eq2547.
  */
 export function calculateResidentialDhComfortInputs(
   input: ResidentialDhComfortInput

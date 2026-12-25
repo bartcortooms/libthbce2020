@@ -61,11 +61,11 @@ describe('outdoor-air/water space heating before backup', () => {
       hp.authorized && hp.outsideLimits && hp.assignedFraction > 0 && services.heating.suppliedWh > 0)
     expect(blocked.airWater.availableW).toBe(0)
     expect(blocked.airWater.remainingWh).toBeGreaterThan(blocked.services.heating.remainingWh)
-    // §8.23.3.6.1 and Eqs. 1325–26. Available thermal power can vanish while idle power is still booked.
+    // §8.23.3.6.1 and Eqs. 1324–25. Available thermal power can vanish while idle power is still booked.
     expect(blocked.airWater.auxiliaryWh).toBeCloseTo(0.02 * 1750 * blocked.airWater.assignedFraction, 9)
 
     const partial = rows.find(({ airWater: hp }) => hp.ecsRuntimeFraction > 0 && hp.suppliedWh > 0).airWater
-    // Eqs. 1301–04 and the shared part-hour interpretation. Scale compressor and cycling once.
+    // Eqs. 1300–03 and the shared part-hour interpretation. Scale compressor and cycling once.
     const expectedCompressor = (partial.fullLoadAbsorbedW - 35) * partial.loadingRatio * partial.assignedFraction
     expect(partial.compressorWh).toBeCloseTo(expectedCompressor, 8)
     expect(partial.cyclingWh).toBeCloseTo(expectedCompressor * 0.5 * (1 - partial.loadingRatio) / 19, 8)

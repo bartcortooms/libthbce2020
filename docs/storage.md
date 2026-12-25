@@ -73,6 +73,6 @@ console.log(outsideReport.hours.energy[0].storage.ambientC, outsideReport.hours.
 
 ## Method and scope
 
-The arrêté du 4 août 2021, Annexe III, §9.9.3.1 and Table 282 give the zone volumes and water properties. §9.9.3.2.1 gives the 50 °C initial water and Eqs. 1771–1772 give the signed losses. §§9.9.3.2.2–6 describe withdrawal, mixing, the temperature limit (Eq. 1780), injection and final temperatures (Eq. 1791). §9.10.3.1.1 covers unmet draws and §9.10.3.2 covers control and charge requests.
+The arrêté du 4 août 2021, Annexe III, §9.9.3.1 and Table 282 give the zone volumes and water properties. §9.9.3.2.1 gives the 50 °C initial water and Eqs. 1770–1771 give the signed losses. §§9.9.3.2.2–6 describe withdrawal, mixing, the temperature limit (Eq. 1779), injection and final temperatures (Eq. 1790). §9.10.3.1.1 covers unmet draws and §9.10.3.2 covers control and charge requests.
 
 The trace copies the [direct electric](../src/method/core/thermal-model/dh-joule-storage.ts) or [heat pump](../src/method/core/thermal-model/dh-indirect-hp-storage.ts) tank's completed balance. The residual is a numerical check. The model retains its existing start and controller interpretations, including evaluating an integrated element after base charging and applying standing losses once. The examples use synthetic equipment and weather.

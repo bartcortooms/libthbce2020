@@ -44,7 +44,7 @@ Consider a heating system that needs 275 Wh in the room. With losses, the fresh 
 
 For a month, sum fresh demand and supplied energy separately. Read the closing shortfall from the **last** hour. Summing requests or remainders would count the same outstanding demand more than once.
 
-The same four fields appear under `services.ecs` for domestic hot water (*eau chaude sanitaire*). The [water demand calculation](../src/method/core/thermal-model/dh-ecs-demand.ts) gives `ecsWaterWh` for mixed water at 40 °C under Annexe III Eq. 1694. The trace separates `ecsPipeLossWh`. With a cylinder, the service ledger measures the draw. Charging can consume electricity in a different hour.
+The same four fields appear under `services.ecs` for domestic hot water (*eau chaude sanitaire*). The [water demand calculation](../src/method/core/thermal-model/dh-ecs-demand.ts) gives `ecsWaterWh` for mixed water at 40 °C under Annexe III Eq. 1693. The trace separates `ecsPipeLossWh`. With a cylinder, the service ledger measures the draw. Charging can consume electricity in a different hour.
 
 ## Why is more cold delivered than the Bbio asks for?
 
@@ -78,7 +78,7 @@ The 1.8 °C is the default for a product without a certified value. A certified 
 
 Read `electricityWh` for consumption and `importedWh` for grid purchases by use. Both include heating, cooling, hot water, lighting, ventilation auxiliaries, distribution auxiliaries and occupant mobility. Without solar production, grid purchases equal consumption. A gas or wood installation also reports `gasWh` or `woodWh` for the uses it serves. An electric pump can still run when the boiler burns gas.
 
-Try a sunny hour in `electric-pv`. The [hourly allocation](../src/method/simulation/photovoltaic-self-consumption.ts) in Annexe III Eqs. 2520, 2528, 2530 and 2536 includes household appliances when sharing production. They stay outside the regulated electricity totals.
+Try a sunny hour in `electric-pv`. The [hourly allocation](../src/method/simulation/photovoltaic-self-consumption.ts) in Annexe III Eqs. 2519, 2527, 2529 and 2535 includes household appliances when sharing production. They stay outside the regulated electricity totals.
 
 | Generated | Regulated load | Appliances | Self-consumed | Regulated imports | Appliance imports | Export |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

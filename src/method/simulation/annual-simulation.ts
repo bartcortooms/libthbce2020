@@ -185,9 +185,9 @@ class BbioRun {
     string,
     readonly AttributedEnvelopeTransmissionComponent[]
   >();
-  /** Eq.2400 observes declared lengths once, independently of psi and buffer b changes. */
+  /** Eq.2399 observes declared lengths once, independently of psi and buffer b changes. */
   private readonly groupLinearBridgeLengths = new Map<string, readonly number[]>();
-  /** Eqs.2389–2393 observe stable owned geometry, before hourly buffer factors. */
+  /** Eqs.2388–2392 observe stable owned geometry, before hourly buffer factors. */
   private readonly groupEnvelopeSurfaces = new Map<string, GroupEnvelopeSurfaceObservation>();
   private readonly winterEnvelopeLosses: WinterEnvelopeLossAccumulator;
   private readonly indicativeAirflow: IndicativeAirflowAccumulator;
@@ -464,7 +464,7 @@ class BbioRun {
         static: staticEnvelopeLosses(groupComponents),
         hgesWPerK: getRawValue(updatedCoeffs.Hges),
         hventWPerK: conventionalHvent === undefined ? undefined : getRawValue(conventionalHvent),
-        // Eq2408 reads final signed defect masses only, never entering-only heat streams or m³/h.
+        // Eq2407 reads final signed defect masses only, never entering-only heat streams or m³/h.
         defectMassFlowsKgPerS: sharedHour === undefined ? ventilation.defectMassFlowsByGroup?.get(groupId)
           : sharedHour.pressure.groups.find(group => group.groupId === groupId)?.components.map(component => component.massFlow),
       });
@@ -829,7 +829,7 @@ class BbioRun {
     return referenceSurfaces;
   }
 
-  /** Static Eq.2400: unresolved reporting SREF never changes a successful physical trajectory. */
+  /** Static Eq.2399: unresolved reporting SREF never changes a successful physical trajectory. */
   private compileLinearBridgeLengthRecaps() {
     return calculateZoneLinearBridgeLengthRecaps(this.config.building.zones.map(zone => ({
       zoneId: zone.id,

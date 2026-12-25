@@ -73,7 +73,7 @@ describe('heating-only floor, separate heat pump water heater and roof PV', () =
     expect(report.bbio.value).toBe(baseline.bbio.value)
     expect(report.dh.value).toBe(baseline.dh.value)
 
-    // Annexe III Eqs. 2520, 2528, 2530 and 2536. Independently compute the grid fraction from the deficit.
+    // Annexe III Eqs. 2519, 2527, 2529 and 2535. Independently compute the grid fraction from the deficit.
     const rows = report.hours.energy
     expect(rows.length).toBe(8760)
     let maximumErrorWh = 0

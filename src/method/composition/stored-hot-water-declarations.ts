@@ -107,11 +107,11 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
   }
   if (generator.upstreamSource !== 'EXTERIOR_AIR') {
     return reason(generator.upstreamSource === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.upstreamSource'],
-      'Only exterior-air units (Sys_Thermo_ECS = 1, Eq1406) are admitted; ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
+      'Only exterior-air units (Sys_Thermo_ECS = 1, Eq1405) are admitted; ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
   }
   if (generator.ducting !== 'NON_DUCTED') {
     return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
-      'Only non-ducted units (Eq1443) are admitted.');
+      'Only non-ducted units (Eq1442) are admitted.');
   }
   if (generator.compressorControl !== 'ON_OFF') {
     return reason(generator.compressorControl === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
@@ -132,7 +132,7 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
   }
   const performance = (generator.ecs as { performance?: { kind?: unknown; status?: unknown } } | null)?.performance;
   if (performance?.kind === 'MEASURED_PIVOT' && (performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED')) {
-    // REQ-081 / §9.22.3.5.1–2 (Eqs2251/2252): an IdCET unit's Taux follows I_aux; only its two pairs are admitted.
+    // REQ-081 / §9.22.3.5.1–2 (Eqs2250/2251): an IdCET unit's Taux follows I_aux; only its two pairs are admitted.
     const issue = idcetIdleRatioIssue(generator.idleRatio as { status: string; ratio?: unknown }, performance.status);
     if (issue) return reason('INVALID_DECLARATION', [`.generator.idleRatio.${issue.field}`], issue.message);
   }

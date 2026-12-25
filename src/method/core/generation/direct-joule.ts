@@ -23,9 +23,9 @@ export interface DirectJouleHourRequest extends DirectJouleOwner {
 }
 
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §8.18.2–3, Eqs. 1066–1072 and Table 114.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.18.2–3, Eqs. 1065–1071 and Table 114.
  * One complete hourly step. The caller manages carry and dispatch.
- * Nominal zero appears in the nomenclature range but makes Eq1070 undefined;
+ * Nominal zero appears in the nomenclature range but makes Eq1069 undefined;
  * this bounded component requires an actual positive-capacity generator.
  */
 export function calculateDirectJouleHour(system: DirectJouleGenerator, request: DirectJouleHourRequest) {
@@ -50,7 +50,7 @@ export function calculateDirectJouleHour(system: DirectJouleGenerator, request: 
   if (!Number.isFinite(requestedEnergy) || requestedEnergy < 0) {
     throw new Error('Direct Joule requestedEnergyIncludingCarry must be finite and nonnegative (Wh).');
   }
-  // ✅ §8.18 Eq1068: W × the complete 1h timestep gives available Wh.
+  // ✅ §8.18 Eq1067: W × the complete 1h timestep gives available Wh.
   const availableEnergy = wattHours(system.nominalPower * hours(1));
   const suppliedEnergy = wattHours(Math.min(requestedEnergy, availableEnergy));
   const loadingRatio = suppliedEnergy / availableEnergy;
@@ -61,10 +61,10 @@ export function calculateDirectJouleHour(system: DirectJouleGenerator, request: 
     consumedEnergy: suppliedEnergy,
     remainingEnergy: wattHours(requestedEnergy - suppliedEnergy),
     loadingRatio,
-    // ✅ Eqs1066/1071: perfect conversion, no generator auxiliaries/ambient losses.
+    // ✅ Eqs1065/1070: perfect conversion, no generator auxiliaries/ambient losses.
     efficiency: 1 as const,
     auxiliaryEnergy: wattHours(0), thermalLossEnergy: wattHours(0), recoveredAmbientEnergy: wattHours(0),
-    // ✅ Eq1072 applies only to ECS; no heating-mode ECS ratio is invented.
+    // ✅ Eq1071 applies only to ECS; no heating-mode ECS ratio is invented.
     ...(system.service === 'ECS' ? { ecsOperatingRatio: loadingRatio } : {}),
     // ✅ §8.18.3.4/Table114: one occupied final-energy matrix cell.
     electricity: { endUse: system.service, sourceUse: system.service === 'HEATING' ? 1 as const : 3 as const,

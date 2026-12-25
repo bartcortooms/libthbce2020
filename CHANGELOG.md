@@ -53,6 +53,8 @@ Changed:
 
 - `compile`, `tryCompile` and `compileShell` refuse a field that the declaration does not have, wherever it stands, and name its path. Before, a misspelled optional field of a wall, a window, an inertia, a ventilation or a gas or pellet installation was ignored without a word. A saved declaration with such a field stops with “Unknown field for this declaration”: correct the name or remove it. ([how input is checked](docs/api.md#handle-bad-or-incomplete-inputs))
 - The report on an RSEE says of `PASSING_ROOM_BAY` that the format marks a window of a stairwell or a corridor with 1. Table 35 of Annexe III numbers it the other way round.
+- **Equation numbers of Annexe III** from 1010 up were often one too high in the guides, in reports and in error messages. They now follow the edition named in [decisions](docs/decisions.md). Texts in the detail of a report changed with them: `controllerConvention` is now `AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814`, and the source of the cooling allowance ends in `EQ2493`. The declared kind `SOURCE_EQ1730` keeps its name, although that formula is Eq. 1729. No calculated result changes. ([#130](https://github.com/bartcortooms/libthbce2020/issues/130))
+- Eight readings that the library already followed are now written down with the other reading and the doubt. (AMB-160 to AMB-167, [#132](https://github.com/bartcortooms/libthbce2020/issues/132))
 
 ## 0.7.0
 

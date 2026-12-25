@@ -40,7 +40,7 @@ export interface CompactPhotovoltaic {
   azimuthDeg: number;
   /** Far masks only; near masks do not apply to a PV field (§3.2.1, A 1085). NO_FAR_MASK carries its source. */
   farMasks: PhotovoltaicFarMasks;
-  /** J 2026 building-supported field (project/parcel sharing, Eq2526, is refused). */
+  /** J 2026 building-supported field (project/parcel sharing, Eq2525, is refused). */
   attribution: BuildingPhotovoltaicInstallation['attribution'];
   /** J 2014 grid-connected field (off-grid fields are not taken into account). */
   gridConnection: BuildingPhotovoltaicInstallation['gridConnection'];

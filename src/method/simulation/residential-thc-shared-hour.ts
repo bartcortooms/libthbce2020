@@ -157,7 +157,7 @@ export interface ResidentialSharedThCState {
   readonly effectiveHeating: { readonly utcDay: number; readonly authorized: boolean };
   readonly restartHeatingTarget: Celsius;
   readonly undersizedHours: { readonly heating: number; readonly ecs: number };
-  /** REQ-089: cooled groups carry the cooler's Eq1016, Eq842, Eq848 and Eq1063 predecessors. */
+  /** REQ-089: cooled groups carry the cooler's Eq1015, Eq842, Eq848 and Eq1062 predecessors. */
   readonly cooling?: ResidentialThCCoolingState;
 }
 export interface ResidentialSharedThCCheckpoint {
@@ -519,7 +519,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       // §8.1.3.3.2: consume the cooling member of this same chosen thermal successor.
       const groupCooling = 'cooling' in heating ? heating.cooling : undefined;
       if ((groupCooling === undefined) !== (cooledInput === undefined)) throw new Error('Shared Th-C cooled group step lost its cooling branch.');
-      // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1014).
+      // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1013).
       // The cooler is its own generation: no heat-pump time is subtracted (A 29590–29598).
       const cooledClosing = cooledInput === undefined || cooledOpening === undefined || groupCooling === undefined || cooler === undefined
         ? undefined
@@ -534,6 +534,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         connected: connected.checkpoint, humidity: moisture.endpoint.humidity,
         operativeTemperature: heating.operativeTemperature, openingStates: openings === undefined ? [] : openings.states,
         shutterHistory, ...(automaticShutters ? { shutterBranches: integrator.automaticShutterBranches() } : {}), effectiveHeating, restartHeatingTarget: relaunch.target,
+        // AMB-164: one count for each service.
         undersizedHours: { heating: connected.service.heatingCarry > 0 && !relaunch.active ? state.undersizedHours.heating + 1 : 0,
           ecs: connected.service.drawCarry > 0 ? state.undersizedHours.ecs + 1 : 0 },
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };

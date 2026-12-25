@@ -158,7 +158,7 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     return Object.freeze({ ...hour, heatingDemand: demand, checkpoint, ...withElectricEmitter(hour, electric),
       injectedPreviousStorageRecovery: priorStorageRecovery,
       routedStorageRadiation: routed,
-      // REQ-093 Eq1035: the carry is the last cascade generator's remainder (the heat pump's without a backup).
+      // REQ-093 Eq1034: the carry is the last cascade generator's remainder (the heat pump's without a backup).
       heatingGenerationCarry: hour.service.heatingCarry as WattHours });
   };
   return Object.freeze({ assemblyId: assembly.assemblyId, chargeExchanger: assembly.chargeExchanger,

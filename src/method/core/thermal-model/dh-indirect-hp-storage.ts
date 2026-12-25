@@ -27,15 +27,15 @@ const WATER_HEAT_CAPACITY = 1.163;
  * This duration does not select compressor runtime or invent missing charge UA.
  */
 const TIMESTEP_HOURS = 1;
-/** ✅ §9.14 Eq1951, type0 four-zone direct draw. */
+/** ✅ §9.14 Eq1950, type0 four-zone direct draw. */
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §9.14.3.1.7 (A42925–42931): Nb_iter_vp=4 for base-only type 0 (also source type 3).
- * Dimensionless loop count; integrated type 1 uses its separate f_aux-dependent Eq 1951, not this fixed count.
+ * Dimensionless loop count; integrated type 1 uses its separate f_aux-dependent Eq 1950, not this fixed count.
  */
 const MAX_DRAW_ITERATIONS = 4;
-/** ✅ §9.14 Eq1949, ECS-only base tank setpoint. */
+/** ✅ §9.14 Eq1948, ECS-only base tank setpoint. */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §9.14.3.1.5, Eq 1949 (A42900–42904): base and backup ECS-only setpoints 55°C.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §9.14.3.1.5, Eq 1948 (A42900–42904): base and backup ECS-only setpoints 55°C.
  * Absolute Celsius temperature; the source says it is not parameterizable. Distribution departure constraints remain separate.
  */
 export const INDIRECT_HP_ECS_SETPOINT_C = 55;
@@ -131,7 +131,7 @@ export type IndirectHpStorageSystem = (IndirectHpStorageBase | (Omit<IndirectHpS
 /**
  * REQ-082: the integrated tank of an exterior-air thermodynamic water heater (CET).
  * §9.22.1 models it as « un ballon de stockage avec ses propres paramètres, et le générateur
- * thermodynamique et un échangeur » ; the condenser sits in zone z_base = 1 (Eq1948) at the
+ * thermodynamique et un échangeur » ; the condenser sits in zone z_base = 1 (Eq1947) at the
  * declared §9.9.3.2.4 height (IdCET imposes h_rel_ech_base = 0, A 47125).
  */
 type ThermodynamicWaterHeaterStorageBase = IndirectHpStorageOwner & {
@@ -156,7 +156,7 @@ export type ThermodynamicWaterHeaterStorageSystem = (ThermodynamicWaterHeaterSto
 export interface IndirectHpStorageCheckpoint extends IndirectHpStorageOwner {
   readonly endHour: number;
   readonly temperatures: DhStorageTemperatures;
-  /** Sensor at h−2 for Eq1814; the four temperatures are h−1. */
+  /** Sensor at h−2 for Eq1813; the four temperatures are h−1. */
   readonly olderSensorTemperature: Kelvin;
   /** REQ-094: the backup has its own sensor history, never the base sensor. */
   readonly olderBackupSensorTemperature?: Kelvin;
@@ -204,8 +204,8 @@ export interface IndirectHpStoragePlan {
   readonly standingLossByZone: readonly [Watts, Watts, Watts, Watts];
   readonly standingLoss: Watts;
   readonly standingLossEnergy: WattHours;
-  readonly controller: { readonly programmingEligible: boolean; readonly eq1814: boolean;
-    readonly eq1815: boolean; readonly active: boolean; readonly hysteresisK: number };
+  readonly controller: { readonly programmingEligible: boolean; readonly eq1813: boolean;
+    readonly eq1814: boolean; readonly active: boolean; readonly hysteresisK: number };
   readonly currentControllerChargeRequest: WattHours;
   readonly exchangerViewC: Celsius;
   readonly capRemovedDuringDraw: WattHours;
@@ -249,7 +249,7 @@ function storageChecks(label: string) {
     if (!value || (['assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'] as const)
       .some(key => value[key] !== owner[key])) throw new Error(`${label} assembly/tank/group/generation/generator ownership mismatch.`);
   };
-  /** ✅ §9.9 Eqs1779–1780, equal-volume inversion pooling and temperature cap. */
+  /** ✅ §9.9 Eqs1778–1779, equal-volume inversion pooling and temperature cap. */
   const mixAndCap = (values: readonly number[], maximum: number, zoneCapacity: number) => {
     const blocks: { mean: number; count: number }[] = [];
     for (const value of values) {
@@ -290,7 +290,7 @@ export function indirectHpStorageAmbient(system: IndirectHpStorageSystem, flags:
   return celsiusToKelvin(celsius(b * flags.outdoorAirC + (1 - b) * seasonalIndoor));
 }
 
-/** ✅ Annexe III §9.9.3.1 Table282 (Vtot litres), Table283 OTHER-TANK and Eqs1767–1769. */
+/** ✅ Annexe III §9.9.3.1 Table282 (Vtot litres), Table283 OTHER-TANK and Eqs1766–1768. */
 export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & { readonly volume: HotWaterLitres },
   label: string) {
   const { finite, nonnegative, positive } = storageChecks(label);
@@ -303,7 +303,7 @@ export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & 
     const effectiveUa = nonnegative(dailyLossKwh * 1000 / (45 * 24), 'effective standing-loss UA');
     return Object.freeze({ status: system.standingLossStatus, volumeLitres: hotWaterLitres(volumeLitres),
       dailyLossKwh, effectiveUa: wattsPerKelvin(effectiveUa),
-      source: 'Annexe III §9.9.3.1 Table282/283 OTHER-TANK and Eq1769' as const });
+      source: 'Annexe III §9.9.3.1 Table282/283 OTHER-TANK and Eq1768' as const });
   }
   if (system.standingLossStatus !== 'CERTIFIED' && system.standingLossStatus !== 'JUSTIFIED') {
     throw new Error(`${label} requires CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT_OTHER_TANK standing-loss status.`);
@@ -313,8 +313,8 @@ export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & 
     'effective standing-loss UA');
   return Object.freeze({ status: system.standingLossStatus, volumeLitres: hotWaterLitres(volumeLitres),
     rawUa: wattsPerKelvin(rawUa), effectiveUa: wattsPerKelvin(effectiveUa),
-    source: system.standingLossStatus === 'JUSTIFIED' ? 'Annexe III §9.9.3.1 Eq1768' as const :
-      'Annexe III §9.9.3.1 Eq1767' as const });
+    source: system.standingLossStatus === 'JUSTIFIED' ? 'Annexe III §9.9.3.1 Eq1767' as const :
+      'Annexe III §9.9.3.1 Eq1766' as const });
 }
 
 /** An indirect tank requires declared product data and explicit backup configuration. */
@@ -392,7 +392,7 @@ export function prepareThermodynamicWaterHeaterStorage(system: ThermodynamicWate
   if (Object.hasOwn(system, 'chargeExchanger')) {
     throw new CetTankFieldError('chargeExchanger', 'is not declarable. AMB-063 owns the condenser correction.');
   }
-  // Eq1949 fixes the ECS setpoint for both production types. No caller-supplied override.
+  // Eq1948 fixes the ECS setpoint for both production types. No caller-supplied override.
   const allowed = ['kind', 'productionType', 'storageService', 'backup', 'connection', 'volume', 'maximumTemperature',
     'condenser', 'controller', 'position', 'standingLossStatus', 'standingLossCoefficient',
     'assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'];
@@ -451,7 +451,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
   const volume = positive(system.volume, 'actual tank litres');
   const zoneVolume = positive(volume / ZONES, 'zone litres');
   const zoneCapacity = positive(zoneVolume * WATER_HEAT_CAPACITY, 'zone Wh/K');
-  // REQ-094 ✅ A:40331, Eq1770, Eq1951: unequal type1 zones and minimum-volume draw steps.
+  // REQ-094 ✅ A:40331, Eq1769, Eq1950: unequal type1 zones and minimum-volume draw steps.
   const zoneVolumes = backup === null ? [zoneVolume, zoneVolume, zoneVolume, zoneVolume] :
     [(1 - backup.fraction) * volume / 2, (1 - backup.fraction) * volume / 2, backup.fraction * volume / 2, backup.fraction * volume / 2];
   const capacities = zoneVolumes.map(v => positive(v * WATER_HEAT_CAPACITY, 'zone Wh/K'));
@@ -466,7 +466,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       while (blocks.length > 1 && blocks[blocks.length - 2].mean > blocks[blocks.length - 1].mean) {
         const right = blocks.pop()!; const left = blocks.pop()!; const capacity = left.capacity + right.capacity;
         const mixedVolume = left.volume + right.volume;
-        // ✅ Eq1779 uses actual V weights; rho*c cancels. Centering on Eq1949 is an arithmetic identity,
+        // ✅ Eq1778 uses actual V weights; rho*c cancels. Centering on Eq1948 is an arithmetic identity,
         // not a thermostat tolerance or a forced target; stratified/partial/hot/capped fields stay actual.
         blocks.push({ mean: finite(reference + ((left.mean - reference) * left.volume +
           (right.mean - reference) * right.volume) / mixedVolume, 'weighted mixed temperature'),
@@ -562,14 +562,14 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     let temperatures = previous;
     const iterations: IndirectHpStorageDrawIteration[] = [];
     for (let i = 1; i <= drawIterations && remaining > 0; i++) {
-      if (temperatures[3] <= target) break; // ✅ Eqs1796/1799 strict top-temperature gate.
+      if (temperatures[3] <= target) break; // ✅ Eqs1795/1798 strict top-temperature gate.
       const perLitre = positive(WATER_HEAT_CAPACITY * (temperatures[3] - entering), 'draw Wh/L');
       const volumeAvailable = finite(perLitre * minimumZoneVolume, 'iteration available Wh');
       const removed = Math.min(remaining, volumeAvailable);
       const litres = positive(Math.min(remaining / perLitre, minimumZoneVolume), 'draw litres');
 
       const snapshot = temperatures;
-      // ✅ §9.9 Eq1774: affine form of the weighted piston draw. Equal adjacent
+      // ✅ §9.9 Eq1773: affine form of the weighted piston draw. Equal adjacent
       // temperatures remain exactly equal for any draw fraction.
       const piston = snapshot.map((t, z) => finite(t + ((z === 0 ? entering : snapshot[z - 1]) - t) * (litres / zoneVolumes[z]),
         'piston temperature'));
@@ -588,19 +588,19 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const priorSensor = previous[sensorIndex];
     const hleg = scenarioTime(input.endHour - 1).hourOfDay;
     const fp = programmingAllows(programming, hleg);
-    const eq1814 = draw > 0 || priorSensor < setpoint - hysteresisK ||
+    const eq1813 = draw > 0 || priorSensor < setpoint - hysteresisK ||
       (setpoint - hysteresisK <= priorSensor && priorSensor < setpoint &&
         input.previous.olderSensorTemperature < priorSensor);
-    const eq1815 = priorSensor < setpoint + input.previous.previousSensorLoss / capacities[sensorIndex];
-    const active = fp && eq1814 && eq1815; // AMB-060 extends the type 0 AND of AMB-062, not printed uniquely.
+    const eq1814 = priorSensor < setpoint + input.previous.previousSensorLoss / capacities[sensorIndex];
+    const active = fp && eq1813 && eq1814; // AMB-060 extends the type 0 AND of AMB-062, not printed uniquely.
     const controllerRequest = active ? Math.max(0,
       (backup === null ? zoneCapacity * temperatures.reduce((sum, t) => sum + setpoint - t, 0) :
         temperatures.reduce((sum, t, z) => sum + capacities[z] * (setpoint - t), 0)) + standingLoss * TIMESTEP_HOURS) : 0;
-    // ✅ §9.9 Eqs1784–1786: spatial coil-height weighting of preceding/post-draw temporal means.
+    // ✅ §9.9 Eqs1783–1785: spatial coil-height weighting of preceding/post-draw temporal means.
     // hrel=0 is the source's zone1-only branch, never a missing-coil fallback.
     let view: number;
     if (relativeHeight === 0) {
-      view = finite((previous[0] + temperatures[0]) / 2, 'zone1-only exchanger view'); // Eq1784.
+      view = finite((previous[0] + temperatures[0]) / 2, 'zone1-only exchanger view'); // Eq1783.
     } else {
       let weighted = 0; let weight = 0;
       for (let z = 0; z < ZONES; z++) {
@@ -622,7 +622,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       deliveredDrawEnergy: wattHours(delivered), unservedDrawEnergy: wattHours(remaining),
       standingLossByZone: Object.freeze(loss), standingLoss: watts(standingLoss),
       standingLossEnergy: wattHours(standingLoss * TIMESTEP_HOURS),
-      controller: Object.freeze({ programmingEligible: fp, eq1814, eq1815, active, hysteresisK }),
+      controller: Object.freeze({ programmingEligible: fp, eq1813, eq1814, active, hysteresisK }),
       currentControllerChargeRequest: wattHours(controllerRequest),
       exchangerViewC: kelvinToCelsius(kelvin(view)),
       capRemovedDuringDraw: wattHours(drawCap) });
@@ -650,10 +650,10 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       ((z === 0 ? supplied : 0) - plan.standingLossByZone[z] * TIMESTEP_HOURS) / capacities[z], 'heated zone temperature'));
     const mixedBase = mix(heated);
     const setpoint = celsiusToKelvin(celsius(INDIRECT_HP_ECS_SETPOINT_C));
-    // REQ-067 / REQ-082: Eq1816 requests the target deficit plus losses; Eq1787
+    // REQ-067 / REQ-082: Eq1815 requests the target deficit plus losses; Eq1786
     // applies that actual supply and subtracts the same losses. With full positive
-    // supply and one uncapped Eq1779 mixing pool, its temperature is exactly the
-    // target. Preserve that identity before the strict Eq1814/1960 comparisons:
+    // supply and one uncapped Eq1778 mixing pool, its temperature is exactly the
+    // target. Preserve that identity before the strict Eq1813/1959 comparisons:
     // absolute-Kelvin arithmetic can otherwise leave a one-ulp false deficit.
     // Partial supply, stratification, cap removal and type1 backup remain actual.
     const fullyRestored = backup === null && plan.currentControllerChargeRequest > 0 &&
@@ -662,7 +662,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const baseFinal = fullyRestored ? { ...mixedBase,
       temperatures: fourTemperatures([setpoint, setpoint, setpoint, setpoint]) } : mixedBase;
     let final = baseFinal;
-    let integratedBackup: { controller: { programmingEligible: boolean; eq1814: boolean; active: boolean };
+    let integratedBackup: { controller: { programmingEligible: boolean; eq1813: boolean; active: boolean };
       requestedEnergy: WattHours; suppliedEnergy: WattHours; consumedEnergy: WattHours; remainingEnergy: WattHours } | undefined;
     if (backup !== null) {
       // REQ-094 A:41130: both histories are read at the beginning of the hour.
@@ -670,15 +670,15 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       const older = requireTemperature(plan.previous.olderBackupSensorTemperature!, 'older backup thermostat sensor');
       const hleg = scenarioTime(plan.endHour - 1).hourOfDay;
       const fp = programmingAllows(backup.programming, hleg);
-      const eq1814 = plan.hotWaterDraw > 0 || prior < setpoint - backup.hysteresisK ||
+      const eq1813 = plan.hotWaterDraw > 0 || prior < setpoint - backup.hysteresisK ||
         (setpoint - backup.hysteresisK <= prior && prior < setpoint && older < prior);
       // AMB-065 option X: post-base deficit, without a second standing-loss request term.
-      const request = fp && eq1814 ? Math.max(0, baseFinal.temperatures.reduce((sum, t, z) =>
+      const request = fp && eq1813 ? Math.max(0, baseFinal.temperatures.reduce((sum, t, z) =>
         sum + (z >= backup.zone - 1 ? capacities[z] * (setpoint - t) : 0), 0)) : 0;
-      // REQ-094 Eqs1066–1071: one Joule element, efficiency1, no auxiliary, one-hour Pmax.
+      // REQ-094 Eqs1065–1070: one Joule element, efficiency1, no auxiliary, one-hour Pmax.
       const suppliedBackup = Math.min(request, backup.nominalPowerW);
       final = mix(baseFinal.temperatures.map((t, z) => t + (z === backup.zone - 1 ? suppliedBackup / capacities[z] : 0)));
-      integratedBackup = Object.freeze({ controller: Object.freeze({ programmingEligible: fp, eq1814, active: fp && eq1814 }),
+      integratedBackup = Object.freeze({ controller: Object.freeze({ programmingEligible: fp, eq1813, active: fp && eq1813 }),
         requestedEnergy: wattHours(request), suppliedEnergy: wattHours(suppliedBackup), consumedEnergy: wattHours(suppliedBackup),
         remainingEnergy: wattHours(request - suppliedBackup) });
     }

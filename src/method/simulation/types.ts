@@ -255,11 +255,11 @@ export interface SimulationResults {
   annualVentilation: AnnualVentilationSummary;
   /** §13.1.3.5 envelope and conventional winter-ventilation recap, independent of hourly retention. */
   winterEnvelopeLosses?: WinterEnvelopeLossReport;
-  /** Static Eq. 2401 effective Q4, weighted by the actual prepared permeability areas. */
+  /** Static Eqs. 2400–2401 effective Q4, weighted by the actual prepared permeability areas. */
   envelopePermeability?: EnvelopePermeabilityReport;
-  /** Static Eq.2400 owned linear lengths and their per-zone SREF ratios, independent of annual coverage. */
+  /** Static Eq.2399 owned linear lengths and their per-zone SREF ratios, independent of annual coverage. */
   linearBridgeLengthRecaps?: ZoneLinearBridgeLengthRecap[];
-  /** Static Eqs.2389–2393 owned envelope m² and expressly defined per-SREF ratios. */
+  /** Static Eqs.2388–2392 owned envelope m² and expressly defined per-SREF ratios. */
   envelopeSurfaceRecaps?: ZoneEnvelopeSurfaceRecap[];
   /** §13.1.3.7: six signed group means over occupied hours of a complete actual hourly year. */
   indicativeAirflow?: IndicativeAirflowReport;

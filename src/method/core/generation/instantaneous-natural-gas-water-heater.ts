@@ -30,7 +30,7 @@ export interface PreparedInstantaneousNaturalGasWaterHeater extends Owner {
 export interface InstantaneousNaturalGasWaterHeaterState extends Owner {
   readonly endHour: number; readonly suppliedEnergy: WattHours; readonly runtimeRatio: number;
   readonly waterTemperatureC: number;
-  /** Eq1166 last-active QP0: separate from adjacent-hour activity, retained across idle/disabled hours. */
+  /** Eq1165 last-active QP0: separate from adjacent-hour activity, retained across idle/disabled hours. */
   readonly lastActiveStandbyLossEnergy: WattHours;
 }
 export interface InstantaneousNaturalGasWaterHeaterHourRequest extends Owner {
@@ -149,7 +149,7 @@ export function prepareInstantaneousNaturalGasWaterHeater(value: unknown): Prepa
     nominalAuxiliary: watts(nominalAuxiliary.status === 'ACTUAL' ? nominalAuxiliary.powerW : 0), standbyAuxiliary: watts(declaration.standbyAuxiliaryPowerW) });
   preparedObjects.add(result); return result;
 }
-/** ✅ §8.20.3.5–.10 Eqs1128/1139–1147/1159/1161/1164–1173; one complete hour, no generation recovery here. */
+/** ✅ §8.20.3.5–.10 Eqs1127/1138–1146/1158/1160/1163–1172; one complete hour, no generation recovery here. */
 export function calculateInstantaneousNaturalGasWaterHeaterHour(system: PreparedInstantaneousNaturalGasWaterHeater,
   value: InstantaneousNaturalGasWaterHeaterHourRequest) {
   if (!preparedObjects.has(system)) fail('waterHeater', 'Require the original prepared immutable water heater.');
@@ -177,11 +177,11 @@ export function calculateInstantaneousNaturalGasWaterHeaterHour(system: Prepared
   const requestedEnergy = wattHours(nonnegative(input.requestedEnergyIncludingCarry, 'request.requestedEnergyIncludingCarry'));
   const actualWater = temperature(input.waterTemperatureC, 'request.waterTemperatureC');
   const ambient = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
-  const waterTemperatureC = Math.max(actualWater, system.minimumWaterTemperatureC); // Eq1120 explicit source correction.
+  const waterTemperatureC = Math.max(actualWater, system.minimumWaterTemperatureC); // Eq1119 explicit source correction.
   const availableEnergy = wattHours(input.ecsEnabled ? system.maximumPower : 0);
   const suppliedEnergy = wattHours(Math.min(requestedEnergy, availableEnergy));
   const runtimeRatio = suppliedEnergy / system.maximumPower;
-  // AnnexeIII §8.20.3.7.2 Eq1142 Qfouact=MIN(Qreqact,Pmax), unnumbered Tcharge=Qfouact/Pmax; §8.20.3.7.3 Rfonctecs=Tcharge.
+  // AnnexeIII §8.20.3.7.2 Eq1141 Qfouact=MIN(Qreqact,Pmax), Eq1142 Tcharge=Qfouact/Pmax; §8.20.3.7.3 Eq1143 Rfonctecs=Tcharge.
   // An underflow to zero would make a positive delivery inconsistent with
   // the runtime recorded for the next hour. Reject it without clamping.
   if (suppliedEnergy > 0 && runtimeRatio <= 0)

@@ -4,7 +4,7 @@ import type { SourceWe0HumidityRatio } from './weather-humidity.js';
 
 /**
  * Require the actual hourly Teau only at a consumer that uses it. Annexe III
- * §3.1.3.4 corrects an existing Teau0; §9.6 Eq1694 consumes site cold water.
+ * §3.1.3.4 corrects an existing Teau0; §9.6 Eq1693 consumes site cold water.
  * A Bbio-only hour may omit it, and a provenance label cannot supply a value.
  */
 export function requireHourlyColdWaterTemperature(

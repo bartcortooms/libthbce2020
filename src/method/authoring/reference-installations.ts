@@ -40,7 +40,7 @@ const NON_JOULE_TEMPORAL_DEFAULT = conventional('SOURCE_DEFAULT', 'δθvt_ch à 
 
 export const CET_METHOD_CONVENTIONS = deepFreeze({
   hysteresis: conventional({ status: 'SOURCE_DEFAULT_2K' } as const, 'δθbase = 2 °C (IdCET output to Th-BCE)',
-    '§9.22.3.5 Sorties table « Hystérésis du système de régulation de la base | K | 2 » and Eq. 2263 « L\'hystérésis de ' +
+    '§9.22.3.5 Sorties table « Hystérésis du système de régulation de la base | K | 2 » and Eq. 2262 « L\'hystérésis de ' +
     'régulation du thermostat de la pompe à chaleur est égale à la valeur par défaut : δθbase = 2 °C ».',
   ['A:46844', 'A:47540-47545']) as ConventionalEntry & { readonly value: { readonly status: 'SOURCE_DEFAULT_2K' } },
   compressorControl: conventional('ON_OFF', 'Fonc_compr = 2, cycles marche arrêt (IdCET output to Th-BCE)',
@@ -48,7 +48,7 @@ export const CET_METHOD_CONVENTIONS = deepFreeze({
     'fonctionner en cycle marche-arrêt : Fonc_compr=2 ».', ['A:46837', 'A:47529-47530']) as ConventionalEntry & { readonly value: 'ON_OFF' },
   condenserCorrection: conventional({ kind: 'AMB_063_CONVENTIONAL_UAHX' } as const, 'AMB-063 decision D, UAhx = 6·Vtot',
     'Accepted 🔧 engineering reading of the CET condenser exchanger correction (edition-chain evidence), not a printed ' +
-    'Th-BCE 2020 rule: UAhx(Vtot) = 6·Vtot W/K from the 2012 fiche, on Vtot = Vtot^IdCET (Eq. 2262) and the Eq. 2118 ' +
+    'Th-BCE 2020 rule: UAhx(Vtot) = 6·Vtot W/K from the 2012 fiche, on Vtot = Vtot^IdCET (Eq. 2261) and the Eq. 2118 ' +
     'UAhx(Vtot) form. The compact IdCET declaration uses this convention. Generic products can declare an attributable UA.',
   ['AMB-063', 'A:47536', 'A:45082'], { authority: 'ENGINEERING_ASSUMPTION', ambiguity: 'AMB-063' }) as ConventionalEntry &
     { readonly value: { readonly kind: 'AMB_063_CONVENTIONAL_UAHX' } },

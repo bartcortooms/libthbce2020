@@ -94,7 +94,7 @@ export function prepareTankPlace(location: TankPlace, secondary: TankSecondaryDe
   return Object.freeze({
     heatsRooms: position.kind === 'HEATED_VOLUME', position,
     /**
-     * For the state before the first hour. That loss only enters the thermostat test of Eq. 1815, where water at 50 °C is 5 K
+     * For the state before the first hour. That loss only enters the thermostat test of Eq. 1814, where water at 50 °C is 5 K
      * below its setpoint. A tank outside takes the indoor convention there too.
      */
     startAmbient: indoor,

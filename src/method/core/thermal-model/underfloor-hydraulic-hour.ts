@@ -42,7 +42,7 @@ export interface UnderfloorHydraulicHourInput {
   readonly groupId: string;
   readonly emitterWaterRequest: WattHours;
   readonly meanIndoorAirC: Celsius;
-  /** Eq862 high-outdoor branch uses θi(h); this is separate from θi,moy. */
+  /** AMB-161: Eq861 in mild weather and Eq876 print θi(h), read as the end of the hour and not as θi,moy. */
   readonly indoorAirC: Celsius;
   readonly outdoorAirC: Celsius;
   readonly unheatedBufferFactor: number;
@@ -420,10 +420,10 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
       pumpModulation = lossModulation * (circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE'
         ? ratio ** (2 / 3) : (.5 * ratio + .5 * ratio * ratio) ** (2 / 3));
       if (on) {
-        // ✅ §8.7.3.3.2.7 Eq863 (and the reduced-pressure law): an operating hour has q_eff > 0,
+        // ✅ §8.7.3.3.2.7 Eq862 (and the reduced-pressure law): an operating hour has q_eff > 0,
         // so the ratio and Mod_circ are finite and > 0; an overflow/underflow would misstate pump energy.
         const operands = { effectiveFlowM3PerHour: effectiveFlow, nominalFlowM3PerHour: circuit.nominalFlowM3PerHour };
-        const law = circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE' ? 'Eq863' : 'id_circ=3 reduced-pressure law';
+        const law = circuit.pumpControl === 'VARIABLE_CONSTANT_PRESSURE' ? 'Eq862' : 'id_circ=3 reduced-pressure law';
         derived(ratio, `${law} circulator flow ratio q_eff/q_nom`, operands, 'POSITIVE');
         derived(pumpModulation, `${law} circulator modulation Mod_circ`, { ...operands, lossModulation }, 'POSITIVE');
       }
@@ -452,9 +452,9 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     unheatedPipeLoss: wattHours(unheatedPipeLoss), groupPumpElectricity: wattHours(pumpElectricity),
     /** ✅ Eq880: 50% of group-pump electricity is ambient heat before recovery attribution. */
     pumpAmbientHeat: wattHours(.5 * pumpElectricity),
-    /** ✅ §11.1.3.1 Eq2359: 60% of Eq880 ambient pump heat is recovered. */
+    /** ✅ §11.1.3.1 Eq2358: 60% of Eq880 ambient pump heat is recovered. */
     recoveredPumpHeat: wattHours(.6 * .5 * pumpElectricity),
-    /** ✅ Eqs2357/2359/2365–2366: routed 50/50, and injected at h+1. */
+    /** ✅ Eqs2356/2358/2364–2365: routed 50/50, and injected at h+1. */
     recoveredForNextHour: {
       convective: wattHours(.5 * (heatedPipeLoss + .6 * .5 * pumpElectricity)),
       radiative: wattHours(.5 * (heatedPipeLoss + .6 * .5 * pumpElectricity)),

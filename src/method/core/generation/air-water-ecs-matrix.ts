@@ -141,7 +141,7 @@ export function prepareAirWaterEcsMatrix(
       finite(label, 'ecs.performance.copPivot', pivot.copPivot, Number.MIN_VALUE);
     }
     // ✅ §8.23.3.1: certified pivot uncorrected, justified −10 %, declared −20 % capped
-    // at Val_Util_Max = 2,7, default = 2,7 × 0,8 = 2,16 (§8.23.3.4.1, Tables179–180/Eqs1257–1258).
+    // at Val_Util_Max = 2,7, default = 2,7 × 0,8 = 2,16 (§8.23.3.4.1, Tables179–180/Eqs1256–1257).
     const pivotCop = pivot.kind === 'SOURCE_DEFAULT_COP' ? 2.16
       : pivot.kind === 'DECLARED_COP' ? Math.min(.8 * pivot.declaredCopPivot, 2.7)
         : pivot.copPivot * (pivot.status === 'JUSTIFIED' ? 0.9 : 1);
@@ -175,7 +175,7 @@ export function prepareAirWaterEcsMatrix(
       if (status !== 'CERTIFIED' && status !== 'JUSTIFIED') {
         throw new Error(`${label} ecs.performanceStatus[${i}][${j}] requires measured CERTIFIED or JUSTIFIED; sparse/declared/default ECS cells are unsupported.`);
       }
-      return raw * (status === 'JUSTIFIED' ? 0.9 : 1); // ✅ §8.23.3.4.1.2 → Eq1239.
+      return raw * (status === 'JUSTIFIED' ? 0.9 : 1); // ✅ §8.23.3.4.1.2 → Eq1238.
     }));
     cellProvenance = measured.performanceStatus;
     inputPerformanceKind = 'FULL_MEASURED';
@@ -202,7 +202,7 @@ function bracket(value: number, points: readonly number[]): readonly [number, nu
   throw new Error('Air/water ECS interpolation bracket is unreachable.');
 }
 
-/** ✅ §8.23.3.7.1 Eqs1284–1289: bilinear interpolation, held constant outside the grid. */
+/** ✅ §8.23.3.7.1 Eqs1283–1288: bilinear interpolation, held constant outside the grid. */
 export function interpolateEcs(values: readonly (readonly number[])[], airC: number, waterC: number,
   upstreamC: readonly number[] = ECS_AIR_C): number {
   const [j0, j1, a] = bracket(airC, upstreamC);

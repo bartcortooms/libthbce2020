@@ -6,7 +6,7 @@
  *
  * Interpretations used for this field (REQ-086)
  * - Apply the calculation values of Pc, μ and NOCT (A 49749–49781) throughout,
- *   including Eq. 2367 for ηstc and the inverter PACnom default.
+ *   including Eq. 2366 for ηstc and the inverter PACnom default.
  * - Certified values are entered directly (A 49751), giving a multiplier of 1.
  *   Section 8.23.3.1 (A 27084) likewise applies no pivot correction.
  * - For Fopt the 2020 printing sets « −1 » inside the denominator of
@@ -24,7 +24,7 @@ import { calculateAzimuthalMaskDirectFactor, validateAzimuthalMasks, type Azimut
 import { annexAzimuthDegrees, orientationToRepositoryAzimuth } from '../solar/orientation-conventions.js';
 import { hours, radians, wattHours, type WattHours } from '../../utils/units.js';
 
-// ── Conventional constants (Tableaux 330, 331, 333, 334; Eqs2369–2370) ─────────────────
+// ── Conventional constants (Tableaux 330, 331, 333, 334; Eqs2368–2369) ─────────────────
 
 /** ✅ Tableau 331 « τα … Conv. 0.9 » (A 49735). */
 /**
@@ -36,16 +36,16 @@ export const PV_TAU_ALPHA = 0.9;
  * @source ✅ Arrêté du 4 août 2021, Annexe III §12.3.2, Tableau331 (A49736): Fm=0.97; dimensionless connection/mismatch loss factor.
  */
 export const PV_CONNECTION_MISMATCH_FACTOR = 0.97;
-/** ✅ Eq2369 « U2 = 5 W/m².K » (A 49800); Tableau 331 Conv. 5. */
+/** ✅ Eq2368 « U2 = 5 W/m².K » (A 49800); Tableau 331 Conv. 5. */
 export const PV_SKY_EXCHANGE_U2 = 5;
 /** ✅ Tableau 331 « ΔTc,r … Conv. −13 °C » (A 49707). */
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §12.3.2, Tableau331 (A49707): ΔTc,r=-13°C, a temperature difference, not an absolute Kelvin temperature.
  */
 export const PV_REFERENCE_SKY_DELTA_C = -13;
-/** ✅ Eq2370 Fr = (1 + cos 30°)/2 (A 49808). */
+/** ✅ Eq2369 Fr = (1 + cos 30°)/2 (A 49808). */
 /**
- * @source ✅ Arrêté du 4 août 2021, Annexe III §12.3.3.1, Eq2370 (A49808): Fr=(1+cos(30°))/2; dimensionless derived factor.
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §12.3.3.1, Eq2369 (A49808): Fr=(1+cos(30°))/2; dimensionless derived factor.
  * Degrees are converted to radians for Math.cos; this is not an independently prescribed decimal.
  */
 export const PV_REFERENCE_SKY_FACTOR = (1 + Math.cos(30 * Math.PI / 180)) / 2;
@@ -84,7 +84,7 @@ export const PV_INVERTER_KNEE_RATIO = 0.2;
  * Dimensionless load ratios for measured ηi; extra points remain allowed by the existing declaration contract.
  */
 export const PV_INVERTER_REQUIRED_CURVE_RATIOS = Object.freeze([0.05, 0.1, 0.25, 0.5, 0.75, 1] as const);
-/** ✅ Eq2373 « Max(1 10^-4, G) » (A 49843; 2012 printing « Max(110−4, G) »). */
+/** ✅ Eq2372 « Max(1 10^-4, G) » (A 49843; 2012 printing « Max(110−4, G) »). */
 export const PV_LOG_IRRADIANCE_FLOOR = 1e-4;
 /** ✅ Fopt « MIN(87, x) » (A 49867). */
 /**
@@ -225,7 +225,7 @@ export interface PhotovoltaicField {
 }
 export interface BuildingPhotovoltaicInstallation {
   readonly kind: 'BUILDING_PHOTOVOLTAIC';
-  /** J 2026: supported by the building or a structurally continuous element; project/parcel sharing (Eq2526) is not admitted. */
+  /** J 2026: supported by the building or a structurally continuous element; project/parcel sharing (Eq2525) is not admitted. */
   readonly attribution: 'BUILDING_SUPPORTED';
   /** J 2014: only grid-connected installations. */
   readonly gridConnection: 'GRID_CONNECTED';
@@ -341,7 +341,7 @@ function structuralIssues(value: unknown): { stray: PhotovoltaicDeclarationError
   }
   if (value.attribution !== undefined && value.attribution !== 'BUILDING_SUPPORTED') {
     scope.push(refuse('.attribution', 'UNSUPPORTED_SCOPE', 'Only a field « supportée par le bâtiment ou par un élément constructif ayant ' +
-      'une continuité physique structurelle avec le bâtiment » (J 2026) is admitted; project/parcel fields shared by Eq2526 are outside this slice.'));
+      'une continuité physique structurelle avec le bâtiment » (J 2026) is admitted; project/parcel fields shared by Eq2525 are outside this slice.'));
   }
   if (value.gridConnection !== undefined && value.gridConnection !== 'GRID_CONNECTED') {
     scope.push(refuse('.gridConnection', 'UNSUPPORTED_SCOPE', '« Les installations solaires photovoltaïques indépendantes ne sont pas prises ' +
@@ -399,7 +399,7 @@ function dedupe(list: PhotovoltaicDeclarationError[]): PhotovoltaicDeclarationEr
 // ── Preparation ──────────────────────────────────────────────────────────────────────
 
 export interface PhotovoltaicCalculationValues {
-  /** Status-corrected Pc (W) used by Eqs2367, 2373 and the PACnom default. */
+  /** Status-corrected Pc (W) used by Eqs2366, 2372 and the PACnom default. */
   readonly peakPowerW: number;
   /** Status-corrected μ (K⁻¹). */
   readonly temperatureCoefficientPerK: number;
@@ -426,27 +426,27 @@ export function photovoltaicCalculationValues(field: Pick<PhotovoltaicField, 'te
   return { peakPowerW: PC_FACTOR[field.peakPower.status] * field.peakPower.valueW, temperatureCoefficientPerK, noctC };
 }
 
-/** ✅ Eq2367 ηstc = Pc/(S·1000). */
+/** ✅ Eq2366 ηstc = Pc/(S·1000). */
 export function photovoltaicStcEfficiency(peakPowerW: number, moduleSunlitAreaM2: number): number {
   return peakPowerW / (moduleSunlitAreaM2 * 1000);
 }
-/** ✅ Eq2368 U1 = (1/Ct)·[τα·800/(NOCT−20) − Fr·U2·(NOCT − ΔTc,r − 20)/(NOCT−20)]. */
+/** ✅ Eq2367 U1 = (1/Ct)·[τα·800/(NOCT−20) − Fr·U2·(NOCT − ΔTc,r − 20)/(NOCT−20)]. */
 export function photovoltaicAmbientExchangeU1(noctC: number, rearConfinement: number): number {
   return (1 / rearConfinement) * (PV_TAU_ALPHA * 800 / (noctC - 20) -
     PV_REFERENCE_SKY_FACTOR * PV_SKY_EXCHANGE_U2 * (noctC - PV_REFERENCE_SKY_DELTA_C - 20) / (noctC - 20));
 }
-/** ✅ Eq2371 F = (1 + cos β)/2. */
+/** ✅ Eq2370 F = (1 + cos β)/2. */
 export function photovoltaicSkyFactor(tiltDeg: number): number {
   return (1 + Math.cos(tiltDeg * Math.PI / 180)) / 2;
 }
-/** ✅ Eq2374 Tm = [U1·Text + F·U2·Tciel + G·(τα − ηstc)]/(U1 + F·U2). */
+/** ✅ Eq2373 Tm = [U1·Text + F·U2·Tciel + G·(τα − ηstc)]/(U1 + F·U2). */
 export function photovoltaicModuleTemperature(input: { u1: number; skyFactor: number; outdoorC: number; skyC: number;
   irradiance: number; stcEfficiency: number }): number {
   const denominator = input.u1 + input.skyFactor * PV_SKY_EXCHANGE_U2;
   return input.u1 * input.outdoorC / denominator + input.skyFactor * PV_SKY_EXCHANGE_U2 * input.skyC / denominator +
     input.irradiance * (PV_TAU_ALPHA - input.stcEfficiency) / denominator;
 }
-/** ✅ Eq2373 Pmpp = Pc·G/1000·Max(0, 1 + Γ·Ln(Max(1e-4, G)/1000))·(1 − μ(Tm − 25)). */
+/** ✅ Eq2372 Pmpp = Pc·G/1000·Max(0, 1 + Γ·Ln(Max(1e-4, G)/1000))·(1 − μ(Tm − 25)). */
 export function photovoltaicMppPower(input: { peakPowerW: number; irradiance: number; moduleC: number;
   lowLightCorrection: number; temperatureCoefficientPerK: number }): number {
   const lowLight = Math.max(0, 1 + input.lowLightCorrection *
@@ -495,7 +495,7 @@ export function photovoltaicInverterEfficiency(curve: PreparedInverterCurve, loa
   return low.efficiency + (high.efficiency - low.efficiency) * (loadRatio - low.ratio) / (high.ratio - low.ratio);
 }
 /**
- * ✅ Eq2375 Pond = Ppv·ηOND(Ppv/PACnom)·LIM(Ppv/PACnom), LIM = 0 if Ppv > 1.15·PACnom else 1 (applied to
+ * ✅ Eq2374 Pond = Ppv·ηOND(Ppv/PACnom)·LIM(Ppv/PACnom), LIM = 0 if Ppv > 1.15·PACnom else 1 (applied to
  * Ppv, not Pond). LIM is evaluated on its printed argument, the ratio, so that Ppv = 1.15·PACnom exactly
  * keeps LIM = 1 without the round-off of the product 1.15 × PACnom.
  */
@@ -653,7 +653,7 @@ function preparePhotovoltaicField(field: PhotovoltaicField, index: number): Prep
   const u1 = photovoltaicAmbientExchangeU1(calculation.noctC, rearConfinement);
   // Unreachable within the admitted NOCT bounds (calculation NOCT 40–108 °C keeps U1 > 0); kept as a loud guard.
   if (!(u1 > 0)) {
-    throw new PhotovoltaicDeclarationError(`.fields[${index}].noct`, 'INVALID_DECLARATION', `Eq2368 gives U1 = ${u1} W/m²K, not positive.`);
+    throw new PhotovoltaicDeclarationError(`.fields[${index}].noct`, 'INVALID_DECLARATION', `Eq2367 gives U1 = ${u1} W/m²K, not positive.`);
   }
   // REQ-086. Use the calculation value of Pc for the PACnom default.
   const acNominalPowerW = field.inverter.acNominalPower.kind === 'DECLARED' ? field.inverter.acNominalPower.valueW
@@ -685,12 +685,12 @@ export interface PhotovoltaicFieldHour {
   readonly effectiveIrradiance: number;
   readonly moduleC: number;
   readonly mppPowerW: number;
-  /** Ppv (W), Eq2372. */
+  /** Ppv (W), Eq2371. */
   readonly dcPowerW: number;
   readonly loadRatio: number;
   readonly inverterEfficiency: number;
   readonly lim: 0 | 1;
-  /** Pond over the one-hour step (Wh), Eq2375. */
+  /** Pond over the one-hour step (Wh), Eq2374. */
   readonly production: WattHours;
 }
 
@@ -723,7 +723,7 @@ export function calculatePhotovoltaicFieldHour(field: PreparedPhotovoltaicField,
     skyC: weather.skyTemperature, irradiance: effectiveIrradiance, stcEfficiency: field.stcEfficiency });
   const mppPowerW = photovoltaicMppPower({ peakPowerW: field.calculation.peakPowerW, irradiance: effectiveIrradiance, moduleC,
     lowLightCorrection: field.lowLightCorrection, temperatureCoefficientPerK: field.calculation.temperatureCoefficientPerK });
-  // ✅ Eq2372 Ppv = Pmpp(G, Tm)·N·Fm.
+  // ✅ Eq2371 Ppv = Pmpp(G, Tm)·N·Fm.
   const dcPowerW = mppPowerW * field.declaration.moduleCount * PV_CONNECTION_MISMATCH_FACTOR;
   const inverter = photovoltaicInverterOutput(field.inverterCurve, dcPowerW, field.acNominalPowerW);
   if (!Number.isFinite(inverter.acPowerW) || inverter.acPowerW < 0) {

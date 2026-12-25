@@ -54,7 +54,7 @@ describe('a ground-source heat pump for heating and hot water', () => {
     const { rows } = await run(house)
     expect(rows).toHaveLength(8760)
     checkBalance(rows, house.installation.hp, 1100)
-    // By hand from Eqs. 1408–1410, 1440 and 1444: 11 ± 1 °C, coldest in February, 0.1 K·m/W over 100 m, 5 K across the machine, 50 W.
+    // By hand from Eqs. 1408–1410, 1427 and 1444: 11 ± 1 °C, coldest in February, 0.1 K·m/W over 100 m, 5 K across the machine, 50 W.
     let before = 0
     for (const { groundSource: source, month, airWater: hp, storage } of rows) {
       const groundC = 11 - Math.cos(2 * Math.PI * (month - 2) / 12)

@@ -476,7 +476,7 @@ export type CompactDirectJouleHotWater =
  * REQ-080–082. IdCET outputs for a non-ducted exterior-air water heater
  * (§9.22.3.5 « Les sorties d'IdCET et les entrées de Th-BCE », A:47409–47535).
  * Figure 126 gives the 7 °C / 45 °C COP and Pabs pivot identified with the tank UA_s.
- * Confirm the air source and ducting (Eqs. 1406, 1443). IdCET sets Fonc_compr = 2
+ * Confirm the air source and ducting (Eqs. 1405, 1442). IdCET sets Fonc_compr = 2
  * (A:47518–47519). This installation has one unit per house (Rdim = 1).
  */
 export interface CompactThermodynamicWaterHeaterGenerator {
@@ -507,7 +507,7 @@ export interface CompactThermodynamicWaterHeaterTank {
 /**
  * IdCET water heater with a separate tank assembly for hot water.
  * CET_METHOD_CONVENTIONS supplies the thermostat hysteresis (δθbase = 2 °C,
- * Eq. 2263), Fonc_compr and the AMB-063 condenser correction.
+ * Eq. 2262), Fonc_compr and the AMB-063 condenser correction.
  */
 export interface CompactMeasuredThermodynamicWaterHeater {
   kind: 'HEAT_PUMP_STORAGE';
@@ -1602,7 +1602,7 @@ const CET_METHOD_CONVENTION_PROVENANCE = ([['hysteresis', 'tank.controller.hyste
 const CET_FIXED_BY_METHOD: Readonly<Record<string, string>> = {
   [`${CET_PATH}.condenserCorrection`]: 'The route applies the accepted AMB-063 decision D condenser correction ' +
     '(UAhx = 6·Vtot W/K) for IdCET. A generic product declaration can supply an attributable condenser UA.',
-  [`${CET_PATH}.controller.hysteresis`]: 'δθbase = 2 °C is the IdCET output to Th-BCE (Sorties table A:46833; Eq. 2263, ' +
+  [`${CET_PATH}.controller.hysteresis`]: 'δθbase = 2 °C is the IdCET output to Th-BCE (Sorties table A:46833; Eq. 2262, ' +
     'A:47529–47534); the route writes it.',
   [`${CET_PATH}.generator.compressorControl`]: 'Fonc_compr = 2 (on/off cycles) is the IdCET output to Th-BCE ' +
     '(A:46826, A:47518–47519); the route writes it.',
@@ -1708,9 +1708,9 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
   if (isRecord(generator)) {
     closed(generator, 'generator');
     need(generator.upstreamSource === 'EXTERIOR_AIR', `${CET_PATH}.generator.upstreamSource`,
-      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1406); ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
+      'Attest an exterior-air unit (Sys_Thermo_ECS = 1, Eq1405); ambient-air, extract-air and ground or water sources are outside this admission. ' + AIR_OF_UNHEATED_SPACE);
     need(generator.ducting === 'NON_DUCTED', `${CET_PATH}.generator.ducting`,
-      'Attest a non-ducted unit (Eq1443); ducted upstream auxiliaries are not modelled.');
+      'Attest a non-ducted unit (Eq1442); ducted upstream auxiliaries are not modelled.');
     const performance = generator.performance;
     need(isRecord(performance), `${CET_PATH}.generator.performance`,
       'Declare the IdCET pivot { kind: MEASURED_PIVOT, status, copPivot, absorbedPowerPivotW } at Figure 126 7 °C air / 45 °C water.');
@@ -1750,8 +1750,8 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
     const measuredIdle = isRecord(idle) && (idle.status === 'CERTIFIED' || idle.status === 'JUSTIFIED');
     need(isRecord(idle) && (measuredIdle || idle.status === 'SOURCE_DEFAULT'), `${CET_PATH}.generator.idleRatio`,
       generic ? 'Declare generic idle ratio: SOURCE_DEFAULT or CERTIFIED/JUSTIFIED with a finite ratio in [0, 1] (§8.23.3.6.1).' :
-      'Declare Taux with its status: SOURCE_DEFAULT (0,02, Eq2251) when the test reports no auxiliaries (I_aux = 0), or ' +
-      'CERTIFIED or JUSTIFIED with ratio 0 (Eq2252) when it includes them (I_aux = 1).');
+      'Declare Taux with its status: SOURCE_DEFAULT (0,02, Eq2250) when the test reports no auxiliaries (I_aux = 0), or ' +
+      'CERTIFIED or JUSTIFIED with ratio 0 (Eq2251) when it includes them (I_aux = 1).');
     if (isRecord(idle)) {
       if (generic) for (const key of measuredIdle ? ['status', 'ratio'] : ['status'])
         need(Object.hasOwn(idle, key), `${CET_PATH}.generator.idleRatio.${key}`, 'Declare this own field explicitly.');
@@ -1760,7 +1760,7 @@ function validateThermodynamicWaterHeater(hotWater: CompactThermodynamicWaterHea
         reasons.push({ inputPath: typeof key === 'string' ? `${CET_PATH}.generator.idleRatio.${key}` : `${CET_PATH}.generator.idleRatio`,
           message: measuredIdle || key !== 'ratio' ? (generic ? `Unknown idle-ratio field ${String(key)}.` : 'Unknown idle-ratio field.')
             : generic ? 'The SOURCE_DEFAULT Taux carries no ratio; §8.23.3.6.1 fixes Taux = 0,02.'
-              : `The SOURCE_DEFAULT Taux carries no ratio; Eq2251 fixes 0,02. ${IDCET_IDLE_RATIO_PAIRS}` });
+              : `The SOURCE_DEFAULT Taux carries no ratio; Eq2250 fixes 0,02. ${IDCET_IDLE_RATIO_PAIRS}` });
       // REQ-081 / §9.22.3.5.1–2: an IdCET unit's certified or justified Taux is 0 with the pivot's status.
       const pivotStatus = isRecord(performance) ? performance.status : undefined;
       const issue = !generic && measuredIdle && (pivotStatus === 'CERTIFIED' || pivotStatus === 'JUSTIFIED')
@@ -2744,7 +2744,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           ...(isGenericCompactCet(hotWater) ? [
             { inputPath: `${CET_PATH}.generator.performance`, outputPath: 'thc.thermodynamicWaterHeater.generator.ecs', rule: 'REQ-080 §8.23.3.1 Figure126/Tables179–180: existing raw-pivot preparation once' },
             { inputPath: `${CET_PATH}.generator.idleRatio`, outputPath: 'thc.thermodynamicWaterHeater.generator.idleRatio', rule: 'REQ-081 §8.23.3.6.1: independent idle-status preparation once' },
-            ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{ inputPath: `${CET_PATH}.tank`, outputPath: 'thc.thermodynamicWaterHeater.tank', rule: 'REQ-082 §9.9.3.1/Table283/Eq1769: OTHER loss from actual volume, no entered coefficient' }] : [])] : [])],
+            ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{ inputPath: `${CET_PATH}.tank`, outputPath: 'thc.thermodynamicWaterHeater.tank', rule: 'REQ-082 §9.9.3.1/Table283/Eq1768: OTHER loss from actual volume, no entered coefficient' }] : [])] : [])],
         actualDeclarations: [...(g.basis === 'ACTUAL_DECLARATION' ? ['geometry'] : []), ...attributed('ACTUAL_DECLARATION')], referenceHouse,
         referenceEquipment: attributed('REFERENCE_EQUIPMENT'), callerConventions: ['initial.thC', 'initial.thDStartupSeeds', 'initial.bayOpeningRatio',
           'initial.hourZeroConvention', 'initial.heatingScenarioTail', 'initial.heating.thC', 'initial.heating.thD'], ...storeyConventions, ...shadingProvenance, ...durationProvenance,
@@ -3257,7 +3257,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
           rule: 'REQ-081 §8.23.3.6.1: existing native preparation applies the separately selected idle status once' },
           ...(hotWater.tank.standingLossStatus === 'SOURCE_DEFAULT_OTHER_TANK' ? [{
             inputPath: 'installation.domesticHotWater.tank', outputPath: 'thc.thermodynamicWaterHeater.tank',
-            rule: 'REQ-082 §9.9.3.1/Tableau283/Eq1769: existing native preparation derives OTHER_TANK loss from actual volume; no entered coefficient' }] : [])] : []),
+            rule: 'REQ-082 §9.9.3.1/Tableau283/Eq1768: existing native preparation derives OTHER_TANK loss from actual volume; no entered coefficient' }] : [])] : []),
         // Record how the air/air category was determined when no maxima were requested.
         ...(air === undefined || selected.limits !== undefined ? [] : [{ inputPath: 'site', outputPath: 'cep.constraint.category',
           rule: CEP_CATEGORY_DERIVATION }]),
@@ -3305,7 +3305,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ? [
           ...(hotWater.controller.hysteresis.status === 'SOURCE_DEFAULT_2K' ? [{
             outputPaths: ['thc.thermodynamicWaterHeater.tank.controller.hysteresis', 'dh.thermodynamicWaterHeater.tank.controller.hysteresis'],
-            election: 'SOURCE_DEFAULT_2K', anchors: ['Annexe III §9.10.3.2, Eq1814 and default hysteresis paragraph (A:41141–41142)'], authority: 'REGULATORY_TEXT' as const }] : []),
+            election: 'SOURCE_DEFAULT_2K', anchors: ['Annexe III §9.10.3.2, Eq1813 and default hysteresis paragraph (A:41141–41142)'], authority: 'REGULATORY_TEXT' as const }] : []),
           ...(hotWater.condenserCorrection.kind === 'AMB_063_CONVENTIONAL_UAHX' ? [{
             outputPaths: ['thc.thermodynamicWaterHeater.condenserCorrection', 'dh.thermodynamicWaterHeater.condenserCorrection'],
             election: 'AMB_063_CONVENTIONAL_UAHX', anchors: CET_METHOD_CONVENTIONS.condenserCorrection.anchors,

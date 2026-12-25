@@ -609,12 +609,12 @@ export function assessResidentialCooledCheckpoint(state: { readonly endHour?: un
   const cooling = state?.cooling;
   if (cooler === undefined) {
     return cooling === undefined ? undefined : new ThCCooledGroupDeclarationError('EQUIPMENT_SCENARIO_MISMATCH', [root],
-      'Th-C uncooled checkpoint cannot carry cooling state: only a cooled group (i_clim = 1) owns the Eq1016/Eq842/Eq848/Eq1063 predecessors.');
+      'Th-C uncooled checkpoint cannot carry cooling state: only a cooled group (i_clim = 1) owns the Eq1015/Eq842/Eq848/Eq1062 predecessors.');
   }
   if (!isRecord(cooling)) {
     return new ThCCooledGroupDeclarationError(cooling === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [root],
-      'Th-C cooled checkpoint requires its cooling state: the Eq1016 carry (A 23328), Aut_fr,eff (Eq842, A 19387), the ' +
-      'Eq846/848 relaunch target (A 19534, 19581) and the Eq1063 count (A 24502); none is defaulted.');
+      'Th-C cooled checkpoint requires its cooling state: the Eq1015 carry (A 23328), Aut_fr,eff (Eq842, A 19387), the ' +
+      'Eq846/848 relaunch target (A 19534, 19581) and the Eq1062 count (A 24502); none is defaulted.');
   }
   const stray = cooledCheckpointStrayPaths(cooling);
   if (stray.length > 0) {
@@ -624,15 +624,15 @@ export function assessResidentialCooledCheckpoint(state: { readonly endHour?: un
   const carry = cooling.carry;
   if (!isRecord(carry)) {
     return new ThCCooledGroupDeclarationError(carry === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [`${root}.carry`],
-      'Th-C cooled checkpoint requires the Eq1016 cooling carry Q_req_fr(h−1) (A 23328).');
+      'Th-C cooled checkpoint requires the Eq1015 cooling carry Q_req_fr(h−1) (A 23328).');
   }
   if (carry.generatorId !== cooler.generatorId || carry.generationId !== cooler.generationId) {
     return new ThCCooledGroupDeclarationError('EQUIPMENT_SCENARIO_MISMATCH', [`${root}.carry`],
-      'The Eq1016 cooling carry (A 23328) is owned by the cooling generator and generation; another owner is not substituted.');
+      'The Eq1015 cooling carry (A 23328) is owned by the cooling generator and generation; another owner is not substituted.');
   }
   if (typeof carry.remainingEnergy !== 'number' || !Number.isFinite(carry.remainingEnergy) || carry.remainingEnergy < 0) {
     return new ThCCooledGroupDeclarationError(carry.remainingEnergy === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      [`${root}.carry.remainingEnergy`], 'The Eq1016 cooling carry (A 23328) must be a finite nonnegative energy.');
+      [`${root}.carry.remainingEnergy`], 'The Eq1015 cooling carry (A 23328) must be a finite nonnegative energy.');
   }
   const endHour = state?.endHour;
   if (typeof endHour !== 'number' || !Number.isSafeInteger(endHour)) return undefined;
@@ -648,7 +648,7 @@ export function assessResidentialCooledCheckpoint(state: { readonly endHour?: un
   const undersized = cooling.undersizedHours;
   if (typeof undersized !== 'number' || !Number.isSafeInteger(undersized) || undersized < 0 || undersized > endHour) {
     return new ThCCooledGroupDeclarationError(undersized === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
-      [`${root}.undersizedHours`], 'Nb_sousdim_fr (Eq1063, A 24502) must be a whole count between 0 and the checkpoint hour.');
+      [`${root}.undersizedHours`], 'Nb_sousdim_fr (Eq1062, A 24502) must be a whole count between 0 and the checkpoint hour.');
   }
   // ✅ Eq87 Aut_fr,pro = 0 in the first week (A 3164) and Eq846 θiifr_relance(h=0) = 100 °C (A 19534).
   if (endHour === 0 && (effective.authorized !== false || cooling.restartTarget !== THC_COOLING_RELAUNCH_SENTINEL_C)) {
@@ -701,10 +701,10 @@ export function openCooledGroupHour(input: {
 /**
  * REQ-089: compute cooling generation and advance the controls after the thermal step.
  * - The kernel receives the effective pair (Aut_ch,eff, Aut_fr,eff) through Tableau 11.
- * - `generate` runs the cooling generation: Eq1014 θaval,fr is the group's θi,moy after emission (A 23213) and θamont = θext
- *   (Eq1406). It is given the fresh request plus the Eq1016 carry of the Eq1029 reported request, out-of-season requests
+ * - `generate` runs the cooling generation: Eq1013 θaval,fr is the group's θi,moy after emission (A 23213) and θamont = θext
+ *   (Eq1405). It is given the fresh request plus the Eq1015 carry of the Eq1028 reported request, out-of-season requests
  *   included (A 23486). The cooler is its own generation (A 29590–29598); a reversible machine returns its `reversibleHour` too.
- * - The successor carries the remainder and the Eq1063 counter, and the Eq1064 thresholds are reported.
+ * - The successor carries the remainder and the Eq1062 counter, and the Eqs1063–1064 thresholds are reported.
  * - `qReqGenFrWh` is the season history's MG_bfr operand (§4.6.3.2.4): the fresh effective Q_req_gen_fr(h) on the
  *   lossless fictitious network, = |Q_sys_fr|.
  */
@@ -724,7 +724,7 @@ export function closeCooledGroupHour<E extends { readonly emitterEnergyRequest: 
   const generated = input.generate({ seasonType,
     requestedEnergyIncludingCarry: wattHours(freshDemand + input.previous.carry.remainingEnergy) });
   const generation = generated.cooling;
-  // ✅ Eq1063: Nb_sousdim_fr(h) = Nb_sousdim_fr(h−1) + 1 while Q_rep_fr(h) > 0, else 0 (no relaunch exemption).
+  // ✅ Eq1062: Nb_sousdim_fr(h) = Nb_sousdim_fr(h−1) + 1 while Q_rep_fr(h) > 0, else 0 (no relaunch exemption).
   const undersizedHours = generation.remainingEnergy > 0 ? input.previous.undersizedHours + 1 : 0;
   const state: ResidentialThCCoolingState = { carry: { generatorId: input.owner.generatorId, generationId: input.owner.generationId,
     remainingEnergy: generation.remainingEnergy }, effective: effectiveCooling, restartTarget: relaunch.target, undersizedHours };
@@ -732,7 +732,7 @@ export function closeCooledGroupHour<E extends { readonly emitterEnergyRequest: 
     // The generation callback's diagnostics carry only the reversible arm's record (absent on the connected engine).
     ...('reversibleHour' in generated.diagnostics ? { reversibleHour: generated.diagnostics.reversibleHour } : {}),
     undersizing: { consecutiveHours: undersizedHours,
-      // ✅ Eq1064: id_sousdim_court_fr beyond 6 consecutive hours; id_sousdim_long_fr beyond 72.
+      // ✅ Eqs1063–1064: id_sousdim_court_fr beyond 6 consecutive hours; id_sousdim_long_fr beyond 72.
       shortThresholdExceeded: undersizedHours > 6, longThresholdExceeded: undersizedHours > 72 } };
   return { state, cooledGroup, qReqGenFrWh: freshDemand };
 }
@@ -807,13 +807,13 @@ export interface ResidentialThCState {
 }
 /** REQ-089: the cooled group's own controller and generation predecessors. */
 export interface ResidentialThCCoolingState {
-  /** Eq1016: the cooling generation's carried remainder, owned by its generator. */
+  /** Eq1015: the cooling generation's carried remainder, owned by its generator. */
   readonly carry: ThCCarry;
   /** Aut_fr,eff of the checkpoint's UTC day (Eq842). */
   readonly effective: { readonly utcDay: number; readonly authorized: boolean };
   /** Eq848 θiifr_relance(h): the 100 °C sentinel or the comfort setpoint. */
   readonly restartTarget: Celsius;
-  /** Eq1063 Nb_sousdim_fr. */
+  /** Eq1062 Nb_sousdim_fr. */
   readonly undersizedHours: number;
 }
 export interface ResidentialThCCheckpoint {
@@ -1579,7 +1579,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         const authorized = service === 'ecs' || effectiveHeating.authorized;
         // ✅ §8.17.3.7.2: a heating generator is disabled outside its effective season.
         // Its undelivered request remains explicit; it is never injected into room heat.
-        // Eq1118: generic consumedEnergy remains heating ELECTRICITY; fuel stays gasHour.gasEnergy.
+        // Eq1117: generic consumedEnergy remains heating ELECTRICITY; fuel stays gasHour.gasEnergy.
         if (service === 'ecs' && standaloneGasStep !== undefined) return { ...standaloneGasStep.generation, consumedEnergy: standaloneGasStep.generation.auxiliaryEnergy, authorized };
         if (sharedGasStep !== undefined) return { ...sharedGasStep.generation[service], consumedEnergy: sharedGasStep.generation[service].auxiliaryEnergy, authorized };
         if (service === 'heating' && manualLogHeating !== undefined) return { ...manualLogHeating.stove.generation,
@@ -1589,7 +1589,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         if (service === 'heating' && gasHour !== undefined) return { ...gasHour, consumedEnergy: gasHour.auxiliaryEnergy, authorized };
         if (service === 'heating' && waterGeneration !== undefined) return waterGeneration;
         if (service === 'heating' && heatPump !== undefined) {
-          // REQ-083: θamont = θext (Eq1406), θaval = this hour's group θi,moy (Eqs1013/899);
+          // REQ-083: θamont = θext (Eq1405), θaval = this hour's group θi,moy (Eqs1012/899);
           // Waux0 only while §8.17 Aut_ch authorises the heating-only generator.
           const hp = calculateAirToAirHeatPumpHour(heatPump, { generatorId: heatPump.generatorId,
             generationId: heatPump.generationId, groupId: heatPump.groupId, endHour: hour,
@@ -1604,7 +1604,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         return authorized ? { ...generated, authorized } : { ...generated, authorized,
           requestedEnergy, remainingEnergy: requestedEnergy };
       };
-      // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1014).
+      // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1013).
       const meanAirC = kelvinToCelsius(heating.meanTemperatures.air);
       if (reversible !== undefined && (cooledOpening === undefined || groupCooling === undefined)) throw new Error('Th-C reversible hour requires its cooled group.');
       const cooledClosing = cooledInput === undefined || cooledOpening === undefined || groupCooling === undefined ? undefined
@@ -1671,7 +1671,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         previousWaterDraw: water.drawOccurred, carry: { heating: carry('heating'), ecs: carry('ecs') }, effectiveHeating,
         ...(directTankHour === undefined ? {} : { directJouleTank: directTankHour.checkpoint }),
         ...(thermodynamicWaterHeaterHour === undefined ? {} : { thermodynamicWaterHeater: thermodynamicWaterHeaterHour.checkpoint }),
-        restartHeatingTarget: relaunch.target, undersizedHours: {
+        restartHeatingTarget: relaunch.target, undersizedHours: { // AMB-164: one count for each service.
           heating: carry('heating').remainingEnergy > 0 && !relaunch.active ? state.undersizedHours.heating + 1 : 0,
           ecs: carry('ecs').remainingEnergy > 0 ? state.undersizedHours.ecs + 1 : 0 },
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };
@@ -1712,7 +1712,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         householdAppliances: wattHours(equipment),
         electricity: { heating: heatingCascade !== undefined ? heatingCascade.consumedEnergy : manualLogHeating !== undefined ? manualLogHeating.consumedElectricity : pelletHeating !== undefined ? pelletHeating.consumedElectricity : pairedJouleHeating !== undefined ? pairedJouleHeating.consumedElectricity
           : heatersHour === undefined ? generation.heating.consumedEnergy : wattHours(generation.heating.consumedEnergy + heatersHour.consumed),
-          // REQ-095 / Eq1961: preserve the base ledger; add the separate Joule element once on ECS.
+          // REQ-095 / Eq1960: preserve the base ledger; add the separate Joule element once on ECS.
           ecs: directTankHour !== undefined && 'solar' in directTankHour
             ? wattHours(generation.ecs.consumedEnergy + directTankHour.solar.pumpWh) // Eq. 1972 (p. 1170)
             : thermodynamicWaterHeaterHour?.tank.integratedBackup === undefined ? generation.ecs.consumedEnergy
