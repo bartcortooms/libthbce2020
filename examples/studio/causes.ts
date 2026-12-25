@@ -1,7 +1,7 @@
 // Why a figure moved, in two or three sentences written from the two years. The lesson of the setting comes first, when
 // these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
 import { describedBy } from './own.ts'
-import { L, n, signed } from './i18n.ts'
+import { L, lower, n, signed } from './i18n.ts'
 import { annual } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
 import { equipmentKeys } from './equipment.ts'
@@ -51,6 +51,8 @@ function needWords(a: NeedRun, b: NeedRun) {
       : L('Il faut moins rafraîchir.', 'Less cooling is needed.')
   return ''
 }
+/** The same in the middle of a sentence. */
+export const needsOf = (a: NeedRun, b: NeedRun) => lower(needWords(a, b))
 function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
   const out = elsewhere(key),
     skins: Partial<Record<Setting, [Path, string]>> = {
@@ -103,11 +105,11 @@ const areaOf = ({ inputs }: Run) =>
       ? inputs.size
       : 76
 
-const inSummer = (hour: number) => {
+export const inSummer = (hour: number) => {
   const month = monthOfDay(legal(hour)[0])
   return month >= 5 && month <= 8
 }
-const atNight = (hour: number) => {
+export const atNight = (hour: number) => {
   const clock = legal(hour)[1]
   return clock >= 22 || clock < 7
 }

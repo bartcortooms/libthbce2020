@@ -14,8 +14,11 @@ import { jumps } from './jumps.ts'
 import { direction } from './lessons.ts'
 import { titles, wordsFor } from './options.ts'
 import { phone } from './screen.ts'
+import { wayTo } from './why.ts'
 import type { Child } from './dom.ts'
 import type { Look } from './lessons.ts'
+import type { Cause } from './causes.ts'
+import type { Way } from './why.ts'
 import type { Offered } from './options.ts'
 import type { Figure, Figures, Run, Trial } from './types.ts'
 
@@ -135,6 +138,22 @@ const without = () =>
       'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
     )
   )
+/** Why, from the change to the figure: a sentence that begins with the change, then what moved, in that order. */
+const because = (way: Way | undefined, cause: Cause) =>
+  way
+    ? h(
+        'div.cause.because',
+        h('p', h('b', way.change), ', ', way.then),
+        h(
+          'ol',
+          way.steps.map(({ name, from, to, unit }) =>
+            h('li', name + ' ', h('span', from + ' → ', h('b', to), unit ? ' ' + unit : ''))
+          )
+        )
+      )
+    : h('p.cause', rich(cause.words))
+/** The full account with every amount, for whoever opens the steps. */
+const account = (way: Way | undefined, cause: Cause) => (way ? h('p.account', rich(cause.words)) : null)
 /** Keep it, cancel it, or go and see. */
 const replies = (look: Child) =>
   h(
@@ -158,10 +177,10 @@ const replies = (look: Child) =>
     look
   )
 /** The steps from one figure to the other. On a phone they wait: the figures and the picture show the change already. */
-const steps = (before: Run, after: Run, fig: Figure) =>
+const steps = (before: Run, after: Run, fig: Figure, more: Child) =>
   phone()
-    ? fold('steps', L('D’où vient l’écart', 'What the change is made of'), () => fall(before, after, fig))
-    : fall(before, after, fig)
+    ? fold('steps', L('D’où vient l’écart', 'What the change is made of'), () => [more, fall(before, after, fig)])
+    : [more, fall(before, after, fig)]
 /** The trial as it stands, with the settings. Without one there is nothing. */
 export function trialPanel() {
   const { trial, fig } = state
@@ -170,15 +189,16 @@ export function trialPanel() {
     years = landed(trial),
     both = years?.every(run => available(run, fig)) ? years : undefined,
     cause = both && causeOf(trial.setting, both[0], both[1], fig),
+    way = both && wayTo(trial.setting, both[0], both[1], fig),
     see = cause?.look ? lookAt(cause.look, both![0]) : null
   return panel(
     trial,
     title(line, Boolean(years && !both)),
-    cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
+    cause ? because(way, cause) : years ? without() : coming(Boolean(line)),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     // The buttons of a phone keep one row.
     phone() && see ? h('p.see', see) : null,
-    both ? steps(both[0], both[1], fig) : null,
+    both ? steps(both[0], both[1], fig, account(way, cause!)) : null,
     phone() ? null : beforeAfter(),
     replies(phone() ? null : see)
   )
@@ -206,6 +226,7 @@ export function answerOver() {
     years = landed(trial),
     both = years?.every(run => available(run, fig)) ? years : undefined,
     cause = both && causeOf(trial.setting, both[0], both[1], fig),
+    way = both && wayTo(trial.setting, both[0], both[1], fig),
     made = both && fall(both[0], both[1], fig),
     look = () => cause?.look && lookAt(cause.look, both![0])
   return h(
@@ -220,11 +241,38 @@ export function answerOver() {
             'steps',
             'steps',
             L('D’où vient l’écart', 'What the change is made of'),
-            h('div.readings', made, h('p.lookLow', look()))
+            h('div.readings', account(way, cause!), made, h('p.lookLow', look()))
           )
         : null
     ),
-    cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
+    // With its choices open, the reason stands under the choice that was made: see `whyHere`.
+    state.panel === trial.setting
+      ? null
+      : [
+          cause ? because(way, cause) : years ? without() : coming(Boolean(line)),
+          both ? (endLine(trial.to) ?? endLine(trial.from)) : null
+        ]
+  )
+}
+/** The three figures stand over the choices already, before and after. */
+const withoutFigures = (way: Way | undefined) => {
+  const shorts = Object.values(names()).map(({ short }) => short)
+  return way && { ...way, steps: way.steps.filter(({ name }) => !shorts.includes(name)) }
+}
+/** On a computer, right under the choice that was made: why the figure moved. */
+export function whyHere() {
+  const { trial, fig } = state
+  if (!trial || state.describing || phone() || state.panel !== trial.setting) return null
+  const years = landed(trial),
+    both = years?.every(run => available(run, fig)) ? years : undefined,
+    cause = both && causeOf(trial.setting, both[0], both[1], fig)
+  return h(
+    'div.whyHere',
+    cause
+      ? because(withoutFigures(wayTo(trial.setting, both[0], both[1], fig)), cause)
+      : years
+        ? without()
+        : coming(true),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null
   )
 }

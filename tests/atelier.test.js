@@ -62,6 +62,7 @@ import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
 import { causeOf } from '../examples/studio/causes.ts'
+import { wayTo } from '../examples/studio/why.ts'
 import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
@@ -1444,6 +1445,29 @@ describe('Atelier pictures add up to the figure beside them', () => {
         expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(look[1].layer)
     // Cep is counted by the square metre.
     expect((await said('size', 'cep', { size: 120 })).text).toMatch(/par\sm²/)
+  })
+
+  it('the reason begins with the change and names what moved the figure', { timeout: 120000 }, async () => {
+    const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
+      a = await lean({}),
+      told = (key, fig, b) => words(() => wayTo(key, a, b, fig))[0]
+    const wide = await lean({ bay: 16 }),
+      bbio = told('bay', 'bbio', wide)
+    expect(bbio.change).toBe('Avec une baie plus grande')
+    expect(bbio.then).toMatch(/^il entre plus de soleil\s: .*le froid en plus l’emporte\.$/)
+    // The steps go from the first quantity to the figure itself, and leave out what did not move.
+    expect(bbio.steps[0].name).toBe('soleil d’hiver')
+    expect(bbio.steps.at(-1)).toMatchObject({ name: 'Bbio', from: '71,7', to: '75,6' })
+    for (const { from, to } of bbio.steps) expect(from).not.toBe(to)
+    expect(told('bay', 'cep', wide).then).toContain('personne ne l’achète')
+    // The larger part comes first: a heavy house saves more on the allowance than on what is bought.
+    expect(told('inertia', 'cep', await lean({ inertia: 5 })).then).toMatch(/^le forfait d’été baisse avec le DH, et /)
+    // In Trappes the allowance falls while DH rises: the sentence does not tie the two.
+    const trappes = await lean({ zone: 'H1a' })
+    expect(trappes.report.dh.value).toBeGreaterThan(a.report.dh.value)
+    expect(told('zone', 'cep', trappes).then).toContain('le forfait d’été baisse. ')
+    // A figure that stays has no reason to give.
+    expect(told('vent', 'bbio', await lean({ vent: 'recovery' }))).toBeUndefined()
   })
 
   it('a figure calculated alone is the figure of the whole year', { timeout: 60000 }, async () => {

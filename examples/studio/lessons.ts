@@ -52,7 +52,7 @@ export const cepParts = ({ report }: EnergyRun) => {
   return { allowance, bought: report.cep.value - allowance }
 }
 /** The heat that the mass of the house puts aside over a year, in kWh. It gives as much back. */
-const putAside = (run: NeedRun) => run.curves.need.store.reduce((sum, w) => sum + Math.max(0, w), 0) / 1000
+export const putAside = (run: NeedRun) => run.curves.need.store.reduce((sum, w) => sum + Math.max(0, w), 0) / 1000
 
 const winterLosses = (): Look => [
   L('Voir les pertes de l’hiver', 'See the winter losses'),
