@@ -53,6 +53,6 @@
     "libthbce2020": "bin/study.js"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26"
   }
 }
