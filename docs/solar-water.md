@@ -102,4 +102,4 @@ Take 4 m² with AC* = 2.4 m², UC* = 4 W/(m²·K) and a pump of 40 W, 600 W/m² 
 
 Each hour has this order (pp. 1159–1161): hot water leaves the tank, the sun heats the lowest of four layers, warmer water rises, and the element then heats the upper two layers if its programme and its thermostat allow it. The [loop](../src/method/core/generation/solar-loop.ts), the [tank](../src/method/core/thermal-model/solar-tank.ts) and the [hour](../src/method/simulation/solar-tank-hour.ts) are separate files. The interpretations are [AMB-120 to AMB-129](choices-equipment.md#solar-water-heater).
 
-The implementation-neutral [specification](../spec) has a building with such a tank, whose loop is described part by part. The tests repeat its hours.
+The implementation-neutral [specification](../spec) has a building with such a tank, whose loop is described part by part. The tests repeat three of its hours and its whole year.
