@@ -1,9 +1,9 @@
 // « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
 // who work with the data. What was done is said on the row of the button that did it.
 import { compare } from '../../dist/index.js'
-import { download, named } from './dom.ts'
+import { download } from './dom.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { h, part } from './live.ts'
+import { h, part, named } from './live.ts'
 import { L } from './i18n.ts'
 import { state, go, markSaved, onScreen, openHouses, shown } from './store.ts'
 import { declare } from './model.ts'

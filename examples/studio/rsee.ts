@@ -639,6 +639,7 @@ const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) =>
           'select',
           {
             'data-key': 'building',
+            value: position,
             disabled: text === undefined,
             onchange: event => {
               try {
@@ -652,7 +653,7 @@ const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) =>
           buildings.map(item =>
             h(
               'option',
-              { value: item.position, disabled: !item.importable, selected: item.position === position },
+              { value: item.position, disabled: !item.importable },
               buildingName(item) + (item.importable ? '' : ' · ' + whyNot(item))
             )
           )

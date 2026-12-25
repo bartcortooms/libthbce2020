@@ -1,10 +1,11 @@
 // The plan editor, in the place of the questions about the visitor's house. It draws and changes the same description:
 // see plan-own.ts. The three figures above it follow, by the same calculation as for the form.
-import { fill, h, s } from './dom.ts'
+import { h as make, s } from './dom.ts'
+import { drawn, h, show } from './live.ts'
 import { L, language } from './i18n.ts'
 import { go, state } from './store.ts'
 import { write } from './own.ts'
-import { fromFile, saidOfFile } from './plan-import-brief.ts'
+import { fromFile } from './plan-import-brief.ts'
 import { putLengths } from './plan-lengths.ts'
 import { panel } from './plan-panel.ts'
 import { listen } from './plan-pull.ts'
@@ -14,14 +15,14 @@ import { gaveWay, greyWords, viewOf } from './own-form.ts'
 import { phone } from './screen.ts'
 
 const svg = s('svg.planDrawing', { role: 'group' }),
-  lengths = h('div.planLengths'),
-  sheet = h('div.planSheet', svg, lengths),
-  top = h('div.ownHead'),
-  bar = h('div.planBar'),
-  hint = h('p.planHint', { role: 'status' }),
-  view = h('div.planView'),
-  side = h('div.planSide'),
-  node = h('section.planEditor', top, h('div.planMain', bar, sheet, hint), h('div.planBeside', view, side))
+  lengths = make('div.planLengths'),
+  sheet = make('div.planSheet', svg, lengths),
+  top = make('div.ownHead'),
+  bar = make('div.planBar'),
+  hint = make('p.planHint', { role: 'status' }),
+  view = make('div.planView'),
+  side = make('div.planSide'),
+  node = make('section.planEditor', top, make('div.planMain', bar, sheet, hint), make('div.planBeside', view, side))
 listen(svg, () => drawAll(true))
 node.addEventListener('keydown', event => {
   const typing = event.target instanceof HTMLInputElement
@@ -37,7 +38,7 @@ void document.fonts?.ready.then(() => {
 })
 
 function drawTop() {
-  fill(
+  show(
     top,
     h('h2', { tabIndex: -1 }, L('Le plan de votre maison', 'The plan of your house')),
     h(
@@ -65,7 +66,7 @@ function drawTop() {
       L('Terminer le plan', 'Finish the plan')
     )
   )
-  const level = (up: boolean, words: string) =>
+  const level = (up: boolean, text: string) =>
       h(
         'button',
         {
@@ -75,11 +76,11 @@ function drawTop() {
           disabled: Boolean(desk.walk),
           onclick: () => goTo({ upstairs: up, chosen: undefined })
         },
-        words
+        text
       ),
-    step = (words: string, key: string, can: boolean, act: () => void) =>
-      h('button.link', { type: 'button', 'data-key': 'plan-' + key, disabled: !can, onclick: act }, words)
-  fill(
+    step = (text: string, key: string, can: boolean, act: () => void) =>
+      h('button.link', { type: 'button', 'data-key': 'plan-' + key, disabled: !can, onclick: act }, text)
+  show(
     bar,
     h(
       'div.seg',
@@ -95,7 +96,7 @@ function drawTop() {
   )
 }
 /** One line under the plan: why a change was not made, or what can be done. */
-function words(): { text: string; bad?: boolean } {
+function hintNow(): { text: string; bad?: boolean } {
   const { plan } = seen()
   // Of what was typed in a field, the field says it.
   if (desk.refused && !desk.field) return { text: desk.refused, bad: true }
@@ -118,40 +119,42 @@ function words(): { text: string; bad?: boolean } {
     }
   return { text: L('Tapez une longueur ou tirez un mur.', 'Type a length or pull a wall.') }
 }
-let sketched = '',
-  shownNow = ''
+let shownNow = ''
 function drawAll(pulling = false) {
   const { clientWidth: W, clientHeight: H } = sheet,
     { described, plan } = seen(),
     // The plan is there before anything on it is changed: what it has in grey is grey in the small house too.
-    drawn = { ...described, plan },
+    house = { ...described, plan },
     shutters = Boolean(state.inputs.shutters),
     sketch = JSON.stringify([write(described.own), shutters, language(), phone()]),
-    now = JSON.stringify([sketch, desk, canUndo(), canRedo(), gaveWay(), saidOfFile(), W, H])
-  // New figures draw the page again: what is under the pointer or being filled in stays when the plan did not change.
-  if (!pulling && now === shownNow) return
+    now = JSON.stringify([sketch, desk, W, H])
+  // New figures draw the page again: the plan stays under the pointer when it did not change.
+  if (pulling || now !== shownNow) {
+    if (!pulling) fitFrame(W, H)
+    svg.setAttribute('aria-label', L('Plan de la maison, vu de dessus', 'Plan of the house, seen from above'))
+    drawSheet(svg)
+    putLengths(lengths)
+  }
   shownNow = pulling ? '' : now
-  if (!pulling) fitFrame(W, H)
-  svg.setAttribute('aria-label', L('Plan de la maison, vu de dessus', 'Plan of the house, seen from above'))
-  drawSheet(svg)
-  putLengths(lengths)
-  const { text, bad } = words()
+  const { text, bad } = hintNow()
   hint.classList.toggle('bad', Boolean(bad))
   hint.textContent = text
   node.classList.toggle('walking', Boolean(desk.walk))
-  if (sketch !== sketched)
+  show(
+    view,
+    drawn(sketch, () => viewOf(house, shutters)),
     // The line under the title says what grey is. On a phone the small house stands a screen or more below it.
-    fill(view, viewOf(drawn, shutters), phone() ? greyWords(drawn) : null)
-  sketched = sketch
+    phone() ? greyWords(house) : null
+  )
   if (pulling) return
   drawTop()
-  fill(side, panel())
+  show(side, panel())
 }
 /** Puts the editor in `root`, or draws it again where it stands. */
 export function drawPlan(root: HTMLElement) {
   const arrives = !node.isConnected
   if (arrives) {
-    fill(root, node)
+    root.replaceChildren(node)
     Object.assign(desk, { chosen: undefined, walk: undefined, refused: undefined, pulled: undefined })
     shownNow = ''
   }

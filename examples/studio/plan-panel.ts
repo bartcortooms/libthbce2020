@@ -1,5 +1,7 @@
 // Beside the plan: what can be said of the part that is chosen, in fields. Everything that a pointer does can be typed.
-import { h, type Child } from './dom.ts'
+import type { Child } from './dom.ts'
+import { field as typeIn } from './field.ts'
+import { h } from './live.ts'
 import { cross } from './controls.ts'
 import { fixed, L } from './i18n.ts'
 import { state } from './store.ts'
@@ -58,25 +60,32 @@ export const field = (
     h('span', label),
     h(
       'span.planIn',
-      h('input', {
-        id: 'plan-' + id,
-        type: 'text',
-        inputmode: 'decimal',
-        autocomplete: 'off',
-        class: guess ? 'guess' : '',
-        value: fixed(value, digits),
-        'aria-invalid': desk.refused && desk.field === id ? 'true' : undefined,
-        onfocus: (event: FocusEvent) => (event.target as HTMLInputElement).select(),
-        onkeydown: (event: KeyboardEvent) => {
-          if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
+      typeIn(
+        'plan-' + id,
+        {
+          type: 'text',
+          inputmode: 'decimal',
+          autocomplete: 'off',
+          class: guess ? 'guess' : '',
+          'aria-invalid': desk.refused && desk.field === id ? 'true' : undefined,
+          onfocus: (event: FocusEvent) => (event.target as HTMLInputElement).select(),
+          onkeydown: (event: KeyboardEvent) => {
+            if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
+          }
         },
-        onchange: event => {
-          const given = typed(event.target.value)
-          return given === undefined
-            ? goTo({ refused: L('Tapez un nombre, par exemple 1,20.', 'Type a number, for example 1.20.'), field: id })
-            : give(given, id)
+        {
+          value: fixed(value, digits),
+          take(text) {
+            const given = typed(text)
+            return given === undefined
+              ? goTo({
+                  refused: L('Tapez un nombre, par exemple 1,20.', 'Type a number, for example 1.20.'),
+                  field: id
+                })
+              : give(given, id)
+          }
         }
-      }),
+      ),
       unit
     )
   ),
@@ -97,10 +106,11 @@ export const choice = (
       'select',
       {
         id: 'plan-' + id,
+        value: now,
         class: now ? '' : 'guess',
         onchange: event => give(event.target.value, id)
       },
-      options.map(([value, words]) => h('option', { value, selected: value === now }, words))
+      options.map(([value, words]) => h('option', { value }, words))
     )
   ),
   refusedAt(id)
@@ -322,12 +332,13 @@ function frontSelect() {
     'select',
     {
       id: 'plan-front',
+      value: given ? front : '',
       class: given ? '' : 'guess',
       onchange: event => answerHere({ front: Number(event.target.value) })
     },
-    given ? null : h('option', { value: '', selected: true }, facing(front) + L(' ? (supposé)', '? (assumed)')),
-    front % step ? h('option', { value: front, selected: true }, `${facing(front)}, ${onCompass(front)}°`) : null,
-    list.map(value => h('option', { value, selected: given && value === front }, facing(value)))
+    given ? null : h('option', { value: '' }, facing(front) + L(' ? (supposé)', '? (assumed)')),
+    front % step ? h('option', { value: front }, `${facing(front)}, ${onCompass(front)}°`) : null,
+    list.map(value => h('option', { value }, facing(value)))
   )
 }
 const frontLine = () =>

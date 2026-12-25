@@ -1,5 +1,6 @@
 // Beside the plan: the garage. What a drawing does not tell of it is assumed, in grey, and is changed here.
-import { h, type Child } from './dom.ts'
+import type { Child } from './dom.ts'
+import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { garageOf } from './own.ts'
 import { coveredBy, garageFits, garageLimits, heightOf, settleGarage, usualGarage } from './plan-garage.ts'

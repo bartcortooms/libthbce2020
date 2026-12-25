@@ -2,7 +2,8 @@
 // left out, and what the file does not say and only they can know. An answer that changes what counts as the house reads the file
 // again. The file itself is never kept: only its walls, rooms, doors and windows, with the house, so that a reload finds them.
 import { cross } from './controls.ts'
-import { h, type Child } from './dom.ts'
+import type { Child } from './dom.ts'
+import { h } from './live.ts'
 import { L, language } from './i18n.ts'
 import { describedInputs } from './model.ts'
 import { describedBy, limits, objection, write } from './own.ts'
@@ -95,11 +96,6 @@ export function houseOfHome(xml: string) {
 const here = () => onScreen().brief
 /** The house on screen began as a file. */
 export const fromFile = () => Boolean(here())
-/** Changes when these notes do: the editor draws itself again only for what is new. */
-export const saidOfFile = () => {
-  const now = here()
-  return now && JSON.stringify([now.answers, now.noted, now.front, now.closed, faultNow()?.words])
-}
 let told: { drawing: Home3D; as: string; result: PlanImport } | undefined
 /** What is to be said of the file, read once for each language and answer. */
 function resultOf({ drawing, answers }: Brief) {
@@ -267,15 +263,12 @@ function frontRow() {
       'select',
       {
         id: 'import-front',
+        value: front ?? 'front',
         class: front ? '' : 'guess',
         onchange: event => again('front', { front: event.target.value as SideName })
       },
       sides.map(([value, words], i) =>
-        h(
-          'option',
-          { value, selected: value === (front ?? 'front') },
-          words + (i || front ? '' : L(' ? (supposé)', '? (assumed)'))
-        )
+        h('option', { value }, words + (i || front ? '' : L(' ? (supposé)', '? (assumed)')))
       )
     )
   )

@@ -1,8 +1,8 @@
 // « Vos années météo »: one form for the visitor's own weather. Each file is checked in its place before anything is
 // calculated. It serves the house on screen, and a saved house whose years have to be chosen again.
-import { download, named } from './dom.ts'
+import { download } from './dom.ts'
 import { useLayoutEffect, useState } from 'preact/hooks'
-import { h } from './live.ts'
+import { h, named } from './live.ts'
 import { L, n } from './i18n.ts'
 import { state, go, openHouses, pairOnScreen, replace, useFiles } from './store.ts'
 import { declare, isExpanded, siteOfDeclaration } from './model.ts'

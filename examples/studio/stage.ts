@@ -15,7 +15,7 @@ import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
 import { fitFirstScreen, forgetWords } from './first-screen.ts'
-import { ownForm } from './own-form.ts'
+import { ownForm, renderForm } from './own-form.ts'
 import { drawPlan } from './plan-editor.ts'
 import { markRows } from './light.ts'
 import { accounts, renderNumbers } from './numbers.ts'
@@ -156,9 +156,9 @@ export function renderStage() {
   }
   if (state.describing) {
     leave()
-    const form = ownForm()
+    renderForm()
     root.style.minHeight = ''
-    if (!form.isConnected) fill(root, form)
+    if (!ownForm.isConnected) fill(root, ownForm)
     return renderYear()
   }
   const study = studyOnScreen()

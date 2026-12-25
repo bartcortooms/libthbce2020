@@ -1,4 +1,4 @@
-// Small DOM helpers shared by every view. They also take the descriptions of live.ts, which the left column is made of.
+// Small DOM helpers for the pictures. They also take the descriptions of live.ts, which words and controls are made of.
 import { isValid, made } from './live.ts'
 import type { VNode } from 'preact'
 
@@ -100,12 +100,6 @@ export function s(spec: string, attrs?: First, ...children: Child[]): SVGElement
 /** A part of the page by its id. Those of studio.html are always there; what a picture draws may not be. */
 export const el = (id: string) => document.getElementById(id) as HTMLElement
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
-
-/** A sentence around the name of a file, which takes the place of {}. */
-export function named(text: string, name: string) {
-  const [before, after] = text.split('{}')
-  return [before, h('b.fileName', name), after]
-}
 
 /** Hands a file to the reader: an object as JSON, or text of the given type. */
 export function download(name: string, value: unknown, type = 'application/json') {

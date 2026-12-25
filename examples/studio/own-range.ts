@@ -1,6 +1,6 @@
 // What a described house can still give: every setting that is not decided yet at its best and at its worst, one by one
 // and then all together. Each end is a calculated year. Nothing here is a guess between two of them.
-import { h } from './dom.ts'
+import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { effectOf, lacking } from './effects.ts'
 import { ceilingOn, digits, names } from './figures.ts'

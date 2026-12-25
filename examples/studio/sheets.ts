@@ -1,6 +1,5 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
 import { el } from './dom.ts'
-import { useLayoutEffect, useState } from 'preact/hooks'
 import { described, h, made, part, show } from './live.ts'
 import { cross } from './controls.ts'
 import { L, n, longDate, language } from './i18n.ts'
@@ -34,13 +33,6 @@ const creditOf = (words: string) =>
 
 /** What a sheet holds: it is described again when the state changes while it is open, and can have a memory of its own. */
 type Panel = () => Child
-/** What a sheet holds that is made once. `update` draws it again when the state changes while it is open. */
-export interface Opened {
-  body: Child[]
-  update?: () => void
-  /** The sheet closes, or another one takes its place. */
-  leave?: () => void
-}
 const glossary: Panel = () => [
   h(
     'dl.glossary',
@@ -169,21 +161,12 @@ function origin() {
   ]
 }
 
-/** A sheet that is made once, in the place of one that is described. */
-const once =
-  (build: () => Opened): Panel =>
-  () => {
-    const [sheet] = useState(build)
-    useLayoutEffect(() => sheet.update?.())
-    useLayoutEffect(() => sheet.leave, [])
-    return sheet.body
-  }
 const sheets: Partial<Record<Sheet, [title: () => string, panel: Panel]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
   own: [() => L('Votre maison', 'Your house'), entrySheet],
-  open: [() => L('Ouvrir votre maison', 'Open your house'), once(openSheet)],
-  which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), once(whichSheet)],
+  open: [() => L('Ouvrir votre maison', 'Open your house'), openSheet],
+  which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), whichSheet],
   paste: [() => L('Coller une déclaration', 'Paste a declaration'), pasteSheet],
   save: [() => L('Enregistrer', 'Save'), saveSheet],
   weather: [() => L('Vos années météo', 'Your weather years'), weatherSheet],

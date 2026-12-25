@@ -1,9 +1,10 @@
 // A part of the page that is described again on every change, and of which only what differs is touched. The rest stays
 // the same element: it keeps the focus, its scroll, what was opened in it and what is being typed. Preact does this.
 //
-// `h` is written as that of dom.ts. What it makes is a description: `show` puts it on the page, and dom.ts takes it as a
-// child, so that a part of the page can change over while its neighbours have not.
+// All words and controls are made this way, and the pictures with dom.ts. `h` is written the same in both. What it makes
+// here is a description: `show` puts it on the page, and each `h` takes what the other makes as a child.
 import { createElement, Fragment, isValidElement, render } from 'preact'
+import { useMemo } from 'preact/hooks'
 import type { ComponentChildren, FunctionComponent, VNode } from 'preact'
 import type { Attrs, Child } from './dom.ts'
 
@@ -31,6 +32,12 @@ const Made: FunctionComponent<{ node: Node }> = ({ node }) =>
     }
   })
 type Described = ComponentChildren
+/** A picture that is drawn again only under another `name`: until then it stays, also under the hand that turns it. */
+export const drawn = (name: string, draw: () => Node) => part(Drawn, { name, draw })
+const Drawn = ({ name, draw }: { name: string; draw: () => Node }) => {
+  const node = useMemo(draw, [name])
+  return part(Made, { node })
+}
 export const described = (child: Child): Described =>
   Array.isArray(child)
     ? child.map(described)
@@ -60,6 +67,12 @@ export function h(spec: string, first?: Attrs | Child, ...children: Child[]): VN
 /** A part with a memory of its own, such as what is being typed. Another `key` is another part. */
 export const part = <Props extends object>(what: FunctionComponent<Props>, props: Props & { key?: string }) =>
   createElement(what, props) as VNode
+
+/** A sentence around the name of a file, which takes the place of {}. */
+export function named(text: string, name: string) {
+  const [before, after] = text.split('{}')
+  return [before, h('b.fileName', name), after]
+}
 
 const roots = new WeakSet<Element>()
 /** Puts the description on the page, in the place of the last one. */

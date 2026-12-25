@@ -1,6 +1,8 @@
 // « Ouvrir »: a file becomes one more open house. It is chosen in the sheet or dropped anywhere on the page. What it
 // holds is recognised, and when it cannot be opened the sheet says why and what to do.
-import { h, el, fill, named } from './dom.ts'
+import { el } from './dom.ts'
+import { useLayoutEffect } from 'preact/hooks'
+import { h, show, named } from './live.ts'
 import { L, setLanguage } from './i18n.ts'
 import { state, adopt, draw, go, emit, onScreen } from './store.ts'
 import { declare, defaults, exampleStudy } from './model.ts'
@@ -13,7 +15,7 @@ import { readLink } from './studies.ts'
 import { untouched } from './houses.ts'
 import { askWeather, offerYears } from './weather-sheet.ts'
 import { isWorkbook } from './workbook.ts'
-import type { Opened } from './sheets.ts'
+import type { Child } from './dom.ts'
 import type { Study } from './studies.ts'
 import type { House, Origin, View, WeatherFiles } from './types.ts'
 import type { RseeBuilding, RseeFileResults } from '../../dist/index.js'
@@ -186,180 +188,167 @@ function askBuilding(name: string, buildings: readonly RseeBuilding[]) {
     go({ sheet: 'which', panel: '' })
   })
 }
-export function whichSheet(): Opened {
-  if (!choice) return { body: [] }
-  const { name, buildings, done } = choice
-  let given = false
-  const give = (position?: number) => {
-    if (given) return
-    given = true
-    choice = undefined
-    // This sheet closes before the next file can ask its own question.
-    setTimeout(() => done(position))
-  }
-  return {
-    body: [
-      h(
-        'p',
-        named(
-          L(
-            `{} décrit ${buildings.length} bâtiments. Les autres resteront à portée, à côté de l’image.`,
-            `{} describes ${buildings.length} buildings. The others stay within reach, beside the picture.`
-          ),
-          name
-        )
-      ),
-      h(
-        'ul.choices',
-        [...buildings]
-          .sort((a, b) => Number(b.importable) - Number(a.importable))
-          .map(item =>
+/** Answers the question, once. */
+function give(position?: number) {
+  const asked = choice
+  choice = undefined
+  // This sheet closes before the next file can ask its own question.
+  if (asked) setTimeout(() => asked.done(position))
+}
+export function whichSheet(): Child {
+  // Closed without an answer, it gives none.
+  useLayoutEffect(() => () => give(), [])
+  if (!choice) return null
+  const { name, buildings } = choice
+  return [
+    h(
+      'p',
+      named(
+        L(
+          `{} décrit ${buildings.length} bâtiments. Les autres resteront à portée, à côté de l’image.`,
+          `{} describes ${buildings.length} buildings. The others stay within reach, beside the picture.`
+        ),
+        name
+      )
+    ),
+    h(
+      'ul.choices',
+      [...buildings]
+        .sort((a, b) => Number(b.importable) - Number(a.importable))
+        .map(item =>
+          h(
+            'li',
             h(
-              'li',
+              'button',
+              {
+                type: 'button',
+                disabled: !item.importable,
+                onclick: () => {
+                  give(item.position)
+                  go({ sheet: '' })
+                }
+              },
+              h('b', buildingName(item)),
               h(
-                'button',
-                {
-                  type: 'button',
-                  disabled: !item.importable,
-                  onclick: () => {
-                    give(item.position)
-                    go({ sheet: '' })
-                  }
-                },
-                h('b', buildingName(item)),
-                h(
-                  'small',
-                  item.importable
-                    ? L('maison individuelle', 'single-family house')
-                    : L('ne s’ouvre pas ici : ', 'cannot be opened here: ') + whyNot(item)
-                )
+                'small',
+                item.importable
+                  ? L('maison individuelle', 'single-family house')
+                  : L('ne s’ouvre pas ici : ', 'cannot be opened here: ') + whyNot(item)
               )
             )
           )
-      )
-    ],
-    leave: () => give()
-  }
+        )
+    )
+  ]
 }
 
 // ---- The sheet
-export function openSheet(): Opened {
-  const status = h('div'),
-    label = h('label.primary', { for: 'open-file' }),
-    input: HTMLInputElement = h('input#open-file', {
-      type: 'file',
-      class: 'unseen',
-      multiple: true,
-      onchange: () => {
-        const files = [...input.files!]
-        // The same file can be chosen again.
-        input.value = ''
-        if (files.length) openFiles(files)
-      }
-    })
-  const update = () => {
-    label.textContent = refused.length
-      ? L('Choisir un autre fichier…', 'Choose another file…')
-      : L('Choisir un fichier…', 'Choose a file…')
-    input.disabled = Boolean(reading)
-    label.classList.toggle('off', Boolean(reading))
-    fill(
-      status,
-      reading
-        ? h('p.status', { role: 'status' }, named(L('Lecture de {}…', 'Reading {}…'), reading), h('progress'))
-        : refused.length
-          ? h(
-              'div.failed',
-              { role: 'alert' },
-              refused.map(({ name, why }) =>
-                h('p', h('b', named(L('{} n’a pas été ouvert.', '{} was not opened.'), name)), ' ', why)
-              )
-            )
-          : null
-    )
+/** Closing the sheet gives up the file being read. */
+function giveUp() {
+  if (reading) {
+    turn++
+    working = false
   }
-  update()
-  return {
-    body: [
+  reading = ''
+  if (!working) refused = []
+}
+const progress = () =>
+  reading
+    ? h('p.status', { role: 'status' }, named(L('Lecture de {}…', 'Reading {}…'), reading), h('progress'))
+    : refused.length
+      ? h(
+          'div.failed',
+          { role: 'alert' },
+          refused.map(({ name, why }) =>
+            h('p', h('b', named(L('{} n’a pas été ouvert.', '{} was not opened.'), name)), ' ', why)
+          )
+        )
+      : null
+export function openSheet(): Child {
+  useLayoutEffect(() => giveUp, [])
+  return [
+    h(
+      'p',
+      L('Ouvrez le ', 'Open the '),
+      h('b', L('fichier RSEE', 'RSEE file')),
+      L(
+        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi la maison est faite et par où passe sa chaleur.',
+        ' of your RE2020 study (.xml): its three figures, what the house is made of and where its heat goes.'
+      )
+    ),
+    h(
+      'div.drop',
       h(
         'p',
-        L('Ouvrez le ', 'Open the '),
-        h('b', L('fichier RSEE', 'RSEE file')),
+        h(
+          'label.primary',
+          { for: 'open-file', class: reading ? 'off' : '' },
+          refused.length
+            ? L('Choisir un autre fichier…', 'Choose another file…')
+            : L('Choisir un fichier…', 'Choose a file…')
+        ),
+        h('span.mouse', L('ou déposez-le n’importe où sur la page.', 'or drop it anywhere on the page.'))
+      ),
+      h('input#open-file', {
+        type: 'file',
+        class: 'unseen',
+        multiple: true,
+        disabled: Boolean(reading),
+        onchange: ({ target }) => {
+          const files = [...target.files!]
+          // The same file can be chosen again.
+          target.value = ''
+          if (files.length) openFiles(files)
+        }
+      }),
+      h(
+        'p.private',
         L(
-          ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi la maison est faite et par où passe sa chaleur.',
-          ' of your RE2020 study (.xml): its three figures, what the house is made of and where its heat goes.'
+          'Il est lu ici, dans votre navigateur, et n’est envoyé nulle part.',
+          'It is read here, in your browser, and is sent nowhere.'
+        )
+      ),
+      h('div', progress())
+    ),
+    h(
+      'p',
+      h('b', L('Pas ce fichier ? ', 'Not that file? ')),
+      L(
+        'Demandez au bureau d’études ou au constructeur « le fichier RSEE de l’étude, en .xml ». Le PDF ne suffit pas. ',
+        'Ask the engineering office or the builder for “the RSEE file of the study, in .xml”. The PDF is not enough. '
+      ),
+      h(
+        'button.link',
+        { type: 'button', 'data-key': 'example', onclick: openExample },
+        L('Voir une étude d’exemple', 'See an example study')
+      )
+    ),
+    h('h3', L('S’ouvrent aussi', 'These open too')),
+    h(
+      'ul.plainList',
+      h('li', L('un plan de maison dessiné dans Sweet Home 3D (.sh3d)', 'a house plan drawn in Sweet Home 3D (.sh3d)')),
+      h('li', L('une maison enregistrée depuis l’Atelier (.json)', 'a house saved from the Atelier (.json)')),
+      h(
+        'li',
+        L(
+          'vos années météo Th-BC et Th-D (.csv, ou le classeur .xlsx du ministère)',
+          'your Th-BC and Th-D weather years (.csv, or the .xlsx workbook of the ministry)'
         )
       ),
       h(
-        'div.drop',
-        h(
-          'p',
-          label,
-          h('span.mouse', L('ou déposez-le n’importe où sur la page.', 'or drop it anywhere on the page.'))
-        ),
-        input,
-        h(
-          'p.private',
-          L(
-            'Il est lu ici, dans votre navigateur, et n’est envoyé nulle part.',
-            'It is read here, in your browser, and is sent nowhere.'
-          )
-        ),
-        status
-      ),
-      h(
-        'p',
-        h('b', L('Pas ce fichier ? ', 'Not that file? ')),
+        'li',
         L(
-          'Demandez au bureau d’études ou au constructeur « le fichier RSEE de l’étude, en .xml ». Le PDF ne suffit pas. ',
-          'Ask the engineering office or the builder for “the RSEE file of the study, in .xml”. The PDF is not enough. '
+          'une déclaration House, Drawing, Shell ou ShellDrawing (.json), ou ',
+          'a House, Drawing, Shell or ShellDrawing declaration (.json), or '
         ),
         h(
           'button.link',
-          { type: 'button', 'data-key': 'example', onclick: openExample },
-          L('Voir une étude d’exemple', 'See an example study')
-        )
-      ),
-      h('h3', L('S’ouvrent aussi', 'These open too')),
-      h(
-        'ul.plainList',
-        h(
-          'li',
-          L('un plan de maison dessiné dans Sweet Home 3D (.sh3d)', 'a house plan drawn in Sweet Home 3D (.sh3d)')
-        ),
-        h('li', L('une maison enregistrée depuis l’Atelier (.json)', 'a house saved from the Atelier (.json)')),
-        h(
-          'li',
-          L(
-            'vos années météo Th-BC et Th-D (.csv, ou le classeur .xlsx du ministère)',
-            'your Th-BC and Th-D weather years (.csv, or the .xlsx workbook of the ministry)'
-          )
-        ),
-        h(
-          'li',
-          L(
-            'une déclaration House, Drawing, Shell ou ShellDrawing (.json), ou ',
-            'a House, Drawing, Shell or ShellDrawing declaration (.json), or '
-          ),
-          h(
-            'button.link',
-            { type: 'button', onclick: () => go({ sheet: 'paste' }) },
-            L('collez son texte', 'paste its text')
-          )
+          { type: 'button', onclick: () => go({ sheet: 'paste' }) },
+          L('collez son texte', 'paste its text')
         )
       )
-    ],
-    update,
-    leave() {
-      // Closing the sheet gives up the file being read.
-      if (reading) {
-        turn++
-        working = false
-      }
-      reading = ''
-      if (!working) refused = []
-    }
-  }
+    )
+  ]
 }
 /**
  * A house of the page, written as a study file with the results that the page has for it, and opened like one. They were
@@ -386,7 +375,7 @@ export async function openText(text: string) {
 export function catchDrops() {
   const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files')
   // Above an open sheet too, where only a popover can stand.
-  const over = h('div#over', { popover: 'manual', 'aria-hidden': 'true' })
+  const over = Object.assign(document.createElement('div'), { id: 'over', popover: 'manual', ariaHidden: 'true' })
   let covered = false
   document.body.append(over)
   const cover = (on: boolean) => {
@@ -394,7 +383,7 @@ export function catchDrops() {
     covered = on
     if (!on) return over.hidePopover?.()
     const own = state.houses.length === 1
-    fill(
+    show(
       over,
       h(
         'div',
