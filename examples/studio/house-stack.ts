@@ -152,7 +152,19 @@ export function stacked(
       part.removeAttribute('data-id')
       part.setAttribute('class', 'part')
     }
-    nodes.splice(placeOf(nodes, footprint, corners, view) ?? nodes.length, 0, node)
+    // The ground along it is before it or behind it.
+    const along = (massing.soil ?? []).filter(({ edge }) => edge < 0),
+      near = along.filter(({ from, to }) => {
+        const [a, b] = [view([...from]), view([...to])]
+        return b[0] > a[0]
+      })
+    nodes.splice(
+      placeOf(nodes, footprint, corners, view) ?? nodes.length,
+      0,
+      ...along.filter(strip => !near.includes(strip)).map(main.bankOf),
+      node,
+      ...near.map(main.bankOf)
+    )
   }
   // What rooms stand on is drawn before them.
   if (garage?.under) park(garage)

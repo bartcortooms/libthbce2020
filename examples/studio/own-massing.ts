@@ -1,8 +1,9 @@
 // What the described house looks like: the shape that is calculated, with what the drawing says of the lower roof and the
 // garage, and with what nobody said marked as such.
-import { garageOf, inSlopesOf, levelsOf } from './own.ts'
+import { soilOn } from './plan-soil.ts'
+import { garageOf, inSlopesOf, isJoined, levelsOf } from './own.ts'
 import { known, openingsOf } from './plan-house.ts'
-import { shapeMassing, type Massing } from './model.ts'
+import { shapeMassing, soilOf, type Massing } from './model.ts'
 import type { Described } from './own.ts'
 
 /** What nobody said of a drawn house: the parts whose place, size or kind the page assumes. */
@@ -37,6 +38,15 @@ export function describedMassing(described: Described): Massing {
     ...massing,
     ...(massing.lower && lower?.kind === 'attic' ? { lower: { rise: lower.rise } } : {}),
     ...(massing.garage && plan ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } } : {}),
+    // Up to the floor above, of which the calculation takes the part below the ceiling.
+    ...(plan && shape.earth
+      ? soilOf(
+          shape,
+          plan.walls.map(
+            (_, i) => soilOn(plan, wall => isJoined(answers, plan, wall)).find(({ wall }) => wall === i)?.height ?? 0
+          )
+        )
+      : {}),
     ...(guess && { guess })
   }
 }
