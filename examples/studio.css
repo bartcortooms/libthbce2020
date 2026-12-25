@@ -911,7 +911,7 @@ select, .rsee input { padding: 6px 8px; }
   #verdict { padding: 0 14px 8px; } #verdict { padding-top: 2px; } .verdictLine h1 { font-size: var(--t-head); line-height: 1.22; margin: 7px 0 0; }
   /* One bold sentence at the top, the verdict. That of the picture is about the picture: only its amounts stand out. */
   .stageHead:not(.ofCalc) h2 { font-weight: 400; } .stageHead h2 strong { font-weight: 600; } .verdictLine > p { padding-top: 3px; }
-  .tab { padding: 7px 9px 10px; } .tabName { min-height: 0; font-weight: 400; color: var(--soft); font-size: var(--t-mark); } .tabName small { display: block; font-size: var(--t-small); font-weight: 600; color: var(--ink); } .tabValue { margin-top: auto; } .tabValue b { font-size: 22px; } .gauge { margin: 7px 0 0; }
+  .tab { padding: 5px 9px 8px; } .tabName { min-height: 0; font-weight: 400; color: var(--soft); font-size: var(--t-mark); } .tabName small { display: block; font-size: var(--t-small); font-weight: 600; color: var(--ink); } .tabValue { margin-top: auto; } .tabValue b { font-size: 22px; } .gauge { margin: 7px 0 0; }
   /* The headline says it, the bar shows it, and the sum under the picture has the ceiling. It stays for who listens to the page. */
   .tabValue + .gauge + .standing { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
   #stage { padding-top: 12px; } .stageTop { margin-bottom: 5px; } .stageHead h2 { font-size: var(--t-head); line-height: 1.25; }
@@ -924,7 +924,7 @@ select, .rsee input { padding: 6px 8px; }
   .layers { margin-top: 12px; }
   .layers, .context { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; overscroll-behavior-x: contain; } .layers > *, .context > * { flex: none; white-space: nowrap; }
   #foot { padding-inline: 14px; }
-  .tab { padding-bottom: 9px; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
+  .tab { padding-bottom: 6px; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
   #image .fold + .fold { margin-top: 0; border-top: 0; }
   /* The year waits behind one line, like all that unfolds. */
   .yearLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; width: 100%; min-height: 44px; padding: 12px 0; text-align: left; font-size: var(--t-text); color: var(--accent); }
