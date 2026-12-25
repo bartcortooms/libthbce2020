@@ -282,7 +282,7 @@ function shiftOf(plan: Floor, i: number) {
 }
 function wallPanel(plan: Floor, i: number) {
   const { answers, own } = seen().described,
-    { id, joined } = plan.walls[i],
+    { id, joined, soil } = plan.walls[i],
     back = backOf(seen().plan, plan, i)
   return [
     head(
@@ -301,6 +301,11 @@ function wallPanel(plan: Floor, i: number) {
     ),
     openingList(plan, i),
     joined ? shiftOf(plan, i) : null,
+    soil && !desk.upstairs && !joined
+      ? field('soil', L('Terre contre ce mur, sur', 'Soil against this wall, up to'), soil, 'm', (value, place) =>
+          attemptOwn(() => triedValue(soil, value, next => setSoil(id, next)), place)
+        )
+      : null,
     h(
       'div.planActs.planMore',
       inner(plan, i) || back > 0.005
@@ -315,10 +320,26 @@ function wallPanel(plan: Floor, i: number) {
           ),
       desk.upstairs || joined || seen().plan.garage
         ? null
-        : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link')
-    )
+        : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link'),
+      desk.upstairs || joined || soil
+        ? null
+        : button(
+            L('Terre contre ce mur', 'Soil against this wall'),
+            'soil-here',
+            () => attemptOwn(() => setSoil(id, 1), 'soil-here'),
+            'link'
+          )
+    ),
+    refusedAt('soil-here')
   ]
 }
+/** The ground outside against a wall. At 0 there is none. */
+const setSoil = (id: string, height: number) =>
+  tried((_, next) => {
+    const wall = next.walls.find(item => item.id === id)!
+    if (height < 0.1) delete wall.soil
+    else wall.soil = height
+  })
 
 // ---- Nothing chosen
 /** Where the bottom of the plan looks, which is the front of the house. */

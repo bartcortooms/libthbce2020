@@ -123,7 +123,15 @@ function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
           roofStep: junction({ ...floor, source: floor.source + ', taken for the foot of an upper wall too' })
         }
       : {}),
-    ...(shape.garage ? { garageEdge: junction(ours.garageEdge) } : {})
+    ...(shape.garage ? { garageEdge: junction(ours.garageEdge) } : {}),
+    ...(surfaces.overGarage
+      ? {
+          garageCeilingEdge: junction({
+            ...floor,
+            source: floor.source + ', taken for the edges of the floor over the garage too'
+          })
+        }
+      : {})
   }
 }
 /** Each house takes half (Annexe IV §5.3: ψ1 = ψ2 = 0.5 ψ). The slab has no value for this place, and keeps that of an outdoor wall. */

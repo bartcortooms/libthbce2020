@@ -5,6 +5,7 @@ import { drawn, h, show } from './live.ts'
 import { L, language } from './i18n.ts'
 import { go, state } from './store.ts'
 import { write } from './own.ts'
+import { openingsOf } from './plan-house.ts'
 import { fromFile } from './plan-import-brief.ts'
 import { putLengths } from './plan-lengths.ts'
 import { panel } from './plan-panel.ts'
@@ -109,7 +110,8 @@ function hintNow(): { text: string; bad?: boolean } {
     }
   const way = gaveWay()
   if (way) return { text: way }
-  const doorless = !desk.upstairs && !plan.openings.some(({ kind, level }) => kind === 'door' && level === 'ground')
+  const doorless =
+    !desk.upstairs && !openingsOf(plan).some(({ opening: { kind, level } }) => kind === 'door' && level !== 'slopes')
   if (doorless)
     return {
       text: L(

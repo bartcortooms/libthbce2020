@@ -140,7 +140,7 @@ function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) 
 }
 type Roof = Extract<House['envelope'], { roof: { uValue: number } }>['roof']
 /** The roof beside a smaller upper floor and the garage: what the plan says of them, and what is assumed. */
-function besideHouse({ plan, shape, answers }: Described, roof: Roof) {
+function besideHouse({ plan, shape, answers, surfaces }: Described, roof: Roof) {
   const { lowerRoof, garage } = shape,
     u = plan?.lower?.u,
     covered = {
@@ -164,9 +164,20 @@ function besideHouse({ plan, shape, answers }: Described, roof: Roof) {
             source: note('unheated garage')
           }
         }
+      : {}),
+    // 0.17 m²·K/W on both faces of a floor over an unheated space (Annexe IV §1.3.2, Table 1, note 2).
+    ...(surfaces.overGarage
+      ? {
+          garageCeiling: {
+            uValue: Number((1 / (slabR + 0.34)).toFixed(3)),
+            source: note(`floor over the garage, assumed as well insulated as the ground slab, R = ${slabR} m²·K/W`)
+          }
+        }
       : {})
   }
 }
+/** The insulation of the ground slab, the same as in the example houses, in m²·K/W. */
+const slabR = 4.49
 const ventilated = {
   aiuInsulation: 'INSULATED',
   aueInsulation: 'NON_INSULATED',
@@ -192,8 +203,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     shape,
     envelope: {
       wall: withDoorBoxesAndSills(wall, inputs),
-      // The same insulation as the example houses: R = 4.49 m²·K/W.
-      slab: { ...slab, effectiveFloorResistance: 4.49, wallThickness: shape.wallThicknessM },
+      slab: { ...slab, effectiveFloorResistance: slabR, wallThickness: shape.wallThicknessM },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
             ceiling: { uValue: roof.uValue, source: roof.source },

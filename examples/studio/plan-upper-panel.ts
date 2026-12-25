@@ -6,7 +6,7 @@ import { steps } from './changes.ts'
 import { areaOf, innerOf } from './plan-house.ts'
 import { button, choice, field, head } from './plan-panel.ts'
 import { answerHere, attemptOwn, desk, seen, tried, triedValue } from './plan-state.ts'
-import { merge } from './plan-upper.ts'
+import { merge, overGarage } from './plan-upper.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { LowerRoof, Plan } from './plan-house.ts'
 
@@ -131,28 +131,44 @@ export function upperPanel(mainU: number): Child {
       gone
     ]
   const { upper } = plan
-  if (!upper || !described.lower)
+  if (!upper)
     return [
       head(
         L('Étage sur toute la maison', 'Full upper floor'),
         L(
-          'Tirez un de ses murs vers l’intérieur, ou tapez sa longueur, pour un étage plus petit.',
-          'Pull one of its walls inwards, or type its length, for a smaller upper floor.'
+          plan.garage
+            ? 'Tirez un de ses murs vers l’intérieur, ou au-dessus du garage.'
+            : 'Tirez un de ses murs vers l’intérieur, ou tapez sa longueur, pour un étage plus petit.',
+          plan.garage
+            ? 'Pull one of its walls inwards, or over the garage.'
+            : 'Pull one of its walls inwards, or type its length, for a smaller upper floor.'
         ),
         false
       ),
       gone
     ]
+  const over = overGarage(plan)
   return [
     head(
-      L('Étage plus petit', 'Smaller upper floor'),
+      over
+        ? L('Étage au-dessus du garage', 'Upper floor over the garage')
+        : L('Étage plus petit', 'Smaller upper floor'),
       L(
         `${n(areaOf(innerOf(upper)), 0)} m² entre les murs, sur ${n(areaOf(innerOf(plan)), 0)} m² en bas. Trait fin : le rez-de-chaussée.`,
         `${n(areaOf(innerOf(upper)), 0)} m² between the walls, on ${n(areaOf(innerOf(plan)), 0)} m² below. Thin line: the ground floor.`
       ),
       false
     ),
-    lowerFields(plan, described.lower, mainU),
+    over
+      ? h(
+          'p.planNote',
+          L(
+            `${n(over, 0)} m² au-dessus du garage non chauffé. Leur plancher est supposé isolé comme celui du bas.`,
+            `${n(over, 0)} m² over the unheated garage. Their floor is assumed as well insulated as the one below.`
+          )
+        )
+      : null,
+    described.lower ? lowerFields(plan, described.lower, mainU) : null,
     gone
   ]
 }

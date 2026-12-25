@@ -111,7 +111,7 @@ export function planOf(described: Described) {
   }
   const [ground, top] = shape.levels
   storey(shape.outline, shape.sides, [...ground.openings, ...(top?.outline ? [] : (top?.openings ?? []))], 'walls')
-  // A smaller upper floor lies over the ground floor.
+  // An upper floor with walls of its own lies over the ground floor and the garage.
   if (top?.outline) storey(top.outline, top.sides!, top.openings, 'walls.above', shape.outline.length)
   describedMassing(described).skylights?.forEach(({ index, edge, start, width: wide, from, to }) => {
     const [a, b] = [shape.outline[edge], shape.outline[(edge + 1) % shape.outline.length]],

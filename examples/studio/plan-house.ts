@@ -9,6 +9,8 @@ export interface Wall {
   given?: boolean
   /** A joined house stands against it. */
   joined?: boolean
+  /** How high the ground outside stands against it, above the floor inside. Only on the ground floor. */
+  soil?: number
 }
 export type OpeningKind = 'window' | 'bay' | 'door' | 'roof'
 /** The ground floor, a full upper floor, and rooms under the slopes. A house keeps the windows of all three. */

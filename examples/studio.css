@@ -384,6 +384,7 @@ p.greyWords { color: var(--soft); font-size: var(--t-small); margin: 0; }
 /* Assumed: grey, thin and without the blue of glass, as on the plan. The pictures of the year keep their colours. */
 .house3d .guess :is(.face, .trim, .unheated, .reveal, .course):not(.glass) { stroke: var(--mark); stroke-width: .8px; }
 :is(.ownViews, .planView) .house3d .guess :is(.glass, .reveal) { fill: var(--void); } :is(.ownViews, .planView) .house3d .window.guess .frame { stroke: var(--edge); stroke-width: 1px; }
+.house3d .soil { pointer-events: none; } .house3d .bank { fill: var(--card-soil); stroke: color-mix(in srgb, var(--ink) 45%, transparent); }
 .house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
@@ -732,6 +733,7 @@ select, .rsee input { padding: 6px 8px; }
 .planOpening .gap { fill: var(--paper); } .planOpening:hover .gap { fill: var(--tint); } .planOpening .jamb { stroke: var(--ink); stroke-width: 1.2; fill: none; } .planOpening .pane { stroke: var(--cooling); stroke-width: 2.2; fill: none; } .planOpening.door .pane { stroke: var(--soft); stroke-width: 1.2; }
 .planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; }
 .planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
+.planSoil { fill: var(--card-soil); pointer-events: none; }
 .planOther { fill: none; stroke: var(--mark); stroke-width: 1; pointer-events: none; }
 .planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
 .planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }

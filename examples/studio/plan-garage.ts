@@ -1,8 +1,9 @@
 // The garage of a drawn plan: where it stands, what it covers, and what is assumed of it. It is unheated and stands on the
 // ground against one wall, or in the hollow corner of an L.
 import { L } from './i18n.ts'
-import { along, boxOf, cm, ends, indexOf, lengthOf, outward, reach } from './plan-house.ts'
-import type { Floor, Garage, XY } from './plan-house.ts'
+import { along, boxOf, cm, ends, indexOf, lengthOf, metres, outward, reach } from './plan-house.ts'
+import { beyond, overGarage } from './plan-upper.ts'
+import type { Floor, Garage, Plan, XY } from './plan-house.ts'
 
 /** One car, along the end of a house: nobody said it, so it is drawn as a guess. */
 export const usualGarage = { w: 6, d: 3.5, height: 2.5 }
@@ -47,7 +48,7 @@ export function settleGarage(floor: Floor) {
   garage.at = cm(Math.max(Math.min(0, spare), Math.min(garage.at, Math.max(0, spare))))
 }
 /** Why the page cannot calculate this garage, in words. */
-export function garageTrouble(floor: Floor, joined: (i: number) => boolean, ceiling: number, upstairs: boolean) {
+export function garageTrouble(floor: Plan, joined: (i: number) => boolean, ceiling: number, upstairs: boolean) {
   const { garage } = floor,
     corners = cornersOf(floor)
   if (!garage || !corners) return
@@ -69,6 +70,11 @@ export function garageTrouble(floor: Floor, joined: (i: number) => boolean, ceil
       'This side touches the neighbour’s house: there is no place for a garage.'
     )
   if (!upstairs) return
+  if (overGarage(floor) > 1e-6 && garage.height !== undefined && garage.height < ceiling - 1e-6)
+    return L(
+      `Sous des pièces, le garage monte au moins jusqu’à leur plancher : ${metres(ceiling)} m.`,
+      `Under rooms, the garage goes up to their floor at least: ${metres(ceiling)} m.`
+    )
   const most = ceiling + 0.3
   if (heightOf(garage) > most + 1e-6)
     return L(
@@ -83,18 +89,24 @@ export function garageTrouble(floor: Floor, joined: (i: number) => boolean, ceil
 }
 /**
  * What the calculation asks of the garage. Its free walls and its roof follow from the drawing. The ridge of a sloped roof
- * runs away from the house: the gable at the far end is a wall more, the one at the house has the house behind it.
+ * runs away from the house: the gable at the far end is a wall more, the one at the house has the house behind it. What lies
+ * under rooms of the upper floor is no roof.
  */
-export function garageFacts(floor: Floor, main: { roof: 'flat' | 'sloped'; pitch: number }) {
+export function garageFacts(
+  floor: Plan,
+  main: { roof: 'flat' | 'sloped'; pitch: number; ceiling: number; upstairs: boolean }
+) {
   const garage = floor.garage!,
     { w, d } = garage,
-    height = heightOf(garage),
+    above = main.upstairs ? overGarage(floor) : 0,
+    height = garage.height ?? (above ? Math.max(usualGarage.height, main.ceiling) : usualGarage.height),
     roof = garage.roof ?? main.roof,
     slope = roof === 'flat' ? 0 : Math.tan((main.pitch * Math.PI) / 180),
     touched = floor.pts.reduce((sum, _, i) => {
       const [from, to] = coveredBy(floor, i) ?? [0, 0]
       return sum + to - from
     }, 0),
-    outerM2 = (2 * (w + d) - touched) * height + w * d * Math.hypot(1, slope) + (w * w * slope) / 4
+    open = above ? beyond(cornersOf(floor)!, floor.upper!.pts) : w * d,
+    outerM2 = (2 * (w + d) - touched) * height + open * Math.hypot(1, slope) + (w * w * slope) / 4
   return { height, roof, slope, insulated: garage.insulated ?? false, outerM2 }
 }
