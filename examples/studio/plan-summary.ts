@@ -64,7 +64,7 @@ export const lostWords = ({ upper, garage, openings, placed, thick }: Plan) =>
 export function guessesOf({ plan, answers, lower }: Described) {
   if (!plan) return 0
   const { upper, garage, lower: said = {} } = plan,
-    floors = [plan, ...(upper && lower ? [upper] : [])],
+    floors = [plan, ...(upper && answers.storeys === 'two' ? [upper] : [])],
     missing = (...values: unknown[]) => values.filter(value => value === undefined).length
   return (
     floors.flatMap(floor => known(floor)).filter(sure => !sure).length +

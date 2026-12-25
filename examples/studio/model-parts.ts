@@ -1,6 +1,7 @@
 // The scale model as flat pieces of card in metres: x runs east, y north and z up, before the house is turned on its plot.
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
 import {
+  BANK,
   EAVES,
   normal,
   offset,
@@ -24,7 +25,7 @@ export type Vec = [x: number, y: number, z: number]
  * What a piece is made of. A `face` and a `glass` take the colour of what they lose; the others are white card, whatever
  * the house loses.
  */
-export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'neutral'
+export type Stuff = 'face' | 'glass' | 'trim' | 'reveal' | 'frame' | 'shutter' | 'neutral' | 'soil'
 export interface Piece {
   /** The part of the house, such as `wall:0` or `window:3`. Without one the piece cannot be pointed at. */
   id: string | undefined
@@ -481,8 +482,9 @@ function putLower(bench: Bench, massing: Massing, upper: NonNullable<Massing['up
   })
 }
 /** An unheated garage: it stands with the house and has no part in its balance. */
-function putGarage(bench: Bench, { garage, guess }: Massing) {
-  const { corners, height, slope } = garage!,
+function putGarage(bench: Bench, { garage, guess, height: floor }: Massing) {
+  const { corners, slope, under } = garage!,
+    height = under ? Math.min(garage!.height, floor) : garage!.height,
     [a, , , d] = corners,
     wide = Math.hypot(a[0] - d[0], a[1] - d[1]),
     own = new Bench(),
@@ -498,7 +500,15 @@ function putGarage(bench: Bench, { garage, guess }: Massing) {
         : {})
     }
   putVolume(own, body, 0)
-  putRoof(own, body, 0)
+  // With rooms on it, it ends at their floor, without eaves.
+  if (under)
+    own.add(
+      undefined,
+      'face',
+      corners.map(p => at(p, height)),
+      up
+    )
+  else putRoof(own, body, 0)
   for (const piece of own.pieces)
     bench.pieces.push({
       ...piece,
@@ -506,6 +516,37 @@ function putGarage(bench: Bench, { garage, guess }: Massing) {
       stuff: piece.stuff === 'face' ? 'neutral' : piece.stuff,
       ...(guess?.garage ? { guess: true } : {})
     })
+}
+/** Soil against the walls: level for a little way, then a slope down to the ground. */
+function putSoil(bench: Bench, massing: Massing) {
+  const { footprint, soil = [] } = massing,
+    orient = polygonArea(footprint) >= 0 ? 1 : -1,
+    low = -PLINTH_DEPTH
+  for (const { edge, from, to, height } of soil) {
+    const [a, b] = edgeOf(massing, edge),
+      length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      [t, out] = [[(b[0] - a[0]) / length, (b[1] - a[1]) / length], normal(a, b, orient)],
+      reach = BANK + height - low,
+      spot = (u: number, v: number, z: number): Vec => [a[0] + t[0] * u + out[0] * v, a[1] + t[1] * u + out[1] * v, z],
+      strip = (v: number, z: number, w: number, y: number) => [
+        spot(from, v, z),
+        spot(to, v, z),
+        spot(to, w, y),
+        spot(from, w, y)
+      ]
+    bench.add(undefined, 'soil', strip(0, height, BANK, height), up)
+    bench.add(undefined, 'soil', strip(BANK, height, reach, low), [...out, 1])
+    for (const [u, side] of [
+      [from, -1],
+      [to, 1]
+    ])
+      bench.add(
+        undefined,
+        'soil',
+        [spot(u, 0, low), spot(u, 0, height), spot(u, BANK, height), spot(u, reach, low)],
+        [t[0] * side, t[1] * side, 0]
+      )
+  }
 }
 function putVolume(bench: Bench, massing: Massing, base: number) {
   const { footprint, first = 0 } = massing,
@@ -527,11 +568,12 @@ export function modelOf(massing: Massing): Model {
   if (upper) {
     const { shutters, guess } = massing,
       above = { ...upper, ...(shutters ? { shutters } : {}), ...(guess ? { guess } : {}) }
-    putLower(bench, massing, upper)
+    if (massing.lower) putLower(bench, massing, upper)
     putVolume(bench, above, height)
     putRoof(bench, above, height)
   } else putRoof(bench, massing, 0)
   if (garage) putGarage(bench, massing)
+  putSoil(bench, massing)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     centre: Point = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],
     all = bench.pieces.flatMap(({ points }) => points),

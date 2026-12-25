@@ -53,6 +53,24 @@ describe.each(['electric', 'heat pump'])('the %s tank in the garage of a shape',
     for (const wall of behind) expect(wall.declaredEffectiveBoundary.bTherm).toBe(location.bufferThermalCoefficient)
   })
 
+  it('takes the coefficient b that the wall and the floor over the garage share', () => {
+    const box = (x1, y1) => corners([[0, 0], [x1, 0], [x1, y1], [0, y1]]), four = floor => ['s', 'e', 'n', 'w'].map(id => ({ id: floor + id, beyond: 'OUTSIDE' }))
+    const described = house(kind), { shape, envelope } = described
+    Object.assign(shape, { outline: box(6.7, 8.7), sides: four('ground-'), levels: [
+      { heightM: 2.5, habitableM2: 45, mainRooms: 2, openings: [opening('a', 'ground-s')] },
+      { heightM: 2.5, habitableM2: 90, mainRooms: 2, openings: [opening('b', 'upper-s')], outline: box(12.7, 8.7), sides: four('upper-') }] })
+    shape.garage = { sideId: 'ground-e', startM: 0, widthM: 8.7, depthM: 6.5, heightM: 2.8, outerM2: 58 }
+    envelope.garage = { aueInsulation: 'NON_INSULATED', uvUe: 3, source }
+    envelope.garageCeiling = { uValue: 0.3, source }
+    Object.assign(envelope.junctions, { roofStep: junction(0.3, 0.006), garageEdge: junction(0.15, 0.004), garageCeilingEdge: junction(0.25, 0.005) })
+    const target = declareShape(described, climate), { floors, walls } = target.building.envelope
+    const sheltered = [...floors, ...walls].filter(({ bufferSpaceId }) => bufferSpaceId)
+    expect(sheltered.length).toBeGreaterThan(1)
+    // Table 2, Uv,ue = 3: 20 m² of wall and 45.2 m² of floor behind 58 m², a ratio of 1.12.
+    expect(systemOf(target).location.bufferThermalCoefficient).toBe(0.9)
+    for (const part of sheltered) expect(part.declaredEffectiveBoundary.bTherm).toBe(systemOf(target).location.bufferThermalCoefficient)
+  })
+
   it('gives the results of the same b written out, with heaters, extraction and a fan', async () => {
     const study = compileShape(house(kind), climate), report = await simulate(study, { hours: 'all' })
     for (const key of ['bbio', 'dh', 'cep']) expect(report[key].status, key).toBe('computed')

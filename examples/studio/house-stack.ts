@@ -1,4 +1,4 @@
-// A house of several volumes: a smaller upper floor on the ground floor, the roof beside it, and a garage. Each volume is a
+// A house of several volumes: an upper floor with walls of its own on the ground floor, the roof beside it, and a garage. Each volume is a
 // scene of its own, and they are laid over each other from far to near.
 import { s } from './dom.ts'
 import { EAVES, elevation, path, scene } from './house-scene.ts'
@@ -93,16 +93,22 @@ export function stacked(
         'u'
       ),
       kind = greyed('g.el.roof', guess?.lower),
-      flat = lower?.rise === undefined,
+      flat = lower !== undefined && lower.rise === undefined,
       lid = s(flat ? kind : 'g.neutral', flat ? { 'data-id': 'roof:low' } : {}) as Part,
-      top = footprint.map(p => P(p, height))
+      top = footprint.map(p => P(p, height)),
+      covered = !lower
     lid.append(s(flat ? 'path.face' : 'path.unheated', { d: path(top) }))
     lid.parts = [top]
     if (flat) lid.append(s('path.ring', { d: path(top) }))
-    const slopes = flat ? [] : slopesOf(massing, upper, lower.rise!, spin, P, kind),
+    const slopes = flat || !lower ? [] : slopesOf(massing, upper, lower.rise!, spin, P, kind),
       far = slopes.filter(({ front }) => !front),
       near = slopes.filter(({ front }) => front)
-    nodes = [...nodes.filter(node => !own(node)), lid, ...far.flatMap(item => item.nodes), ...body.nodes]
+    nodes = [
+      ...nodes.filter(node => !own(node)),
+      ...(covered ? [] : [lid]),
+      ...far.flatMap(item => item.nodes),
+      ...body.nodes
+    ]
     // A slope in front of its wall comes right after it, so that a wing nearer by still hides it.
     for (const item of near) {
       let at = nodes.findIndex(node => node.dataset.edge === String(item.edge)) + 1
@@ -117,13 +123,15 @@ export function stacked(
     ]
   }
   const park = (garage: NonNullable<Massing['garage']>) => {
-    const { corners } = garage,
+    const { corners, under } = garage,
+      // Rooms stand on it: it ends at their floor, without eaves.
+      high = under ? Math.min(garage.height, height) : garage.height,
       [a, b, c, d] = corners,
       across = Math.abs(a[0] - d[0]) > Math.abs(a[1] - d[1]),
       wide = Math.hypot(a[0] - d[0], a[1] - d[1]),
       body = stand(
         {
-          ...{ footprint: [a, b, c, d], faces: [], windows: [], height: garage.height, schematic: false },
+          ...{ footprint: [a, b, c, d], faces: [], windows: [], height: high, schematic: false },
           rotation: massing.rotation,
           // The ridge runs away from the house.
           ...(garage.slope
@@ -138,15 +146,18 @@ export function stacked(
         'g'
       ),
       node = s(greyed('g.garage', guess?.garage))
-    node.append(...body.nodes)
+    node.append(...body.nodes.filter(({ dataset }) => !under || !dataset.id?.startsWith('roof')))
+    if (under) node.append(s('path.face', { d: path(corners.map(p => P(p, high))) }))
     for (const part of node.querySelectorAll('.el')) {
       part.removeAttribute('data-id')
       part.setAttribute('class', 'part')
     }
     nodes.splice(placeOf(nodes, footprint, corners, view) ?? nodes.length, 0, node)
   }
+  // What rooms stand on is drawn before them.
+  if (garage?.under) park(garage)
   if (upper) raise(upper)
-  if (garage) park(garage)
+  if (garage && !garage.under) park(garage)
   return { viewBox: main.viewBox, nodes: [...nodes, compass], groups }
 }
 

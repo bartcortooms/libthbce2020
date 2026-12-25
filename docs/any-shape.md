@@ -40,20 +40,21 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
-`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, a smaller upper floor and a garage.
+`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, an upper floor with walls of its own, a garage and soil against the walls.
 
 ## What it can describe
 
 | Part | Choice |
 | --- | --- |
 | Outline | A rectangle or an L with right angles, turned by any angle |
-| Levels | One, or two. The upper floor has the same outline, or a smaller one of its own |
+| Levels | One, or two. The upper floor has the same outline, or one of its own: smaller, or over the garage |
 | Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable |
-| Lower roof | Beside a smaller upper floor: flat, or an unheated attic |
+| Lower roof | Over what the upper floor leaves of the ground floor: flat, or an unheated attic |
 | Sides | Outside, or a party wall with a heated neighbour, over the whole side or a part of it |
-| Garage | One unheated garage against the ground floor, also in the hollow corner of an L |
+| Garage | One unheated garage against the ground floor, also in the hollow corner of an L. Rooms of the upper floor may stand on it |
+| Soil | Against walls of the ground floor, up to its ceiling |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
-| Openings | Vertical, placed on a side of a level |
+| Openings | Vertical, placed on a side of a level, with an overhang above or fins beside them |
 | Roof windows | In the slopes over heated rooms |
 
 Heated rooms under the slopes need a rectangle, a ground floor of the same outline below them and slopes that face the cardinal points. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
@@ -76,7 +77,7 @@ Its constructions are declared like the others: `envelope.lowerRoof` for a flat 
 
 A lower attic also needs what an outline cannot tell: `outerM2`, the area of its slopes and gables, and `wallsBehind`, the area of each upper wall that the attic hides. A roof that leans against the upper floor hides much of it. One with its ridge across hides a triangle.
 
-These are refused: an upper floor above the open air, a wall that steps back by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
+These are refused: an upper floor above the open air, a wall that steps back or stands out by less than its own thickness, and heated rooms under the slopes above a larger ground floor.
 
 ### An unheated garage against the house
 
@@ -94,7 +95,51 @@ const garageReport = await simulate(compileShape(withGarage, climate))
 
 `heightM` is the height up to which the garage covers the wall of the house, from the inside of the ground floor. `outerM2` is asked because the shape does not say what roof the garage has. `envelope.garage` says whether its own walls and roof are insulated, and how much outdoor air enters. Where an end or the top of the garage meets the wall away from a corner or the ceiling, `junctions.garageEdge` is asked too.
 
-These are refused: a window or an outside door behind the garage, a garage on a party wall or in the house, and one that rises along the upper floor. A door between the house and the garage cannot be declared, so it counts as wall. A garage inside the outline of the house, under heated rooms, is not described either.
+These are refused: a window or an outside door behind the garage, a garage on a party wall or in the house, and one that rises along the upper floor. A door between the house and the garage cannot be declared, so it counts as wall.
+
+### Heated rooms over the garage
+
+The outline of the upper floor may go past the ground floor, as long as the garage is under it. The garage then reaches the ceiling of the ground floor at least. `lowerRoof` is only asked when a part of the ground floor has no rooms above it, and `outerM2` leaves out the roof of the garage where rooms stand on it.
+
+`envelope.garageCeiling` holds the U of the floor over the garage, with a surface resistance of 0.17 m²·K/W on both faces (Annexe IV §1.3.2, Table 1, note 2). `junctions.garageCeilingEdge` holds the ψ of all its edges. `measureShape` returns the area and the length of the edges as `overGarage`. Over the open air there is still no way to describe rooms ([AMB-101](choices-envelope.md)).
+
+### Soil against the walls
+
+`shape.earth` describes a house that is built into a slope. `heightM` is how far the soil outside stands above the floor inside, for each side that has some.
+
+```js
+const dug = structuredClone(house)
+dug.shape.earth = { floorThicknessM: 0.3, sides: [{ sideId: 'west', heightM: 1.2 }] }
+console.table(measureShape(dug.shape).earth)
+```
+
+The part of a wall in the ground loses heat through the soil, and gets neither sun nor sky. The floor takes the formulas of a heated basement. Both use the slab and the soil that are declared for the ground floor ([AMB-102](choices-envelope.md)). What the garage covers of a wall is no wall in the ground. These are refused: soil above the ceiling of the ground floor, soil against a party wall, and an opening below the level of the soil. A roof under soil is not described.
+
+### An overhang above a window, and fins beside it
+
+A roof edge, a balcony or a canopy above a window is its `overhang`. Upright fins or a wall that stands out beside it are its `fins`.
+
+```js
+const shaded = structuredClone(house)
+const [window] = shaded.shape.levels[0].openings
+window.overhang = { depthM: 0.8, aboveM: 0.3 }
+window.fins = { left: { depthM: 0.5, besideM: 0.1 } }
+const product = shaded.envelope.windowTypes[window.typeId]
+// A real type also takes the solar factors of the product itself here, in place of the installed ones.
+shaded.envelope.windowTypes.shaded = { ...product, underOverhang: { tlw: 0.6, glazingToExteriorPlaneM: 0.2 } }
+window.typeId = 'shaded'
+```
+
+`depthM` is how far the shade stands out from the outer face of the wall. `aboveM` runs from the top of the opening up to the overhang, and `besideM` from the edge of the opening to the fin. Left and right are as seen from outside, so `startM` runs from left to right. A shade with a depth of 0 is not there and changes nothing.
+
+The window then needs other values of its product, because the masks take in the reveal (Annexe IV §3.3.2.3.2 and §3.3.3.2.2). Give it a type of its own:
+
+- **Under an overhang**, `underOverhang` gives the light transmission of the product and the depth of the reveal. The solar factors of the type are those of the product, without correction for the reveal or for the angle of the sun, also with the shutter closed (Fbati = Friv = 1).
+- **With fins alone**, `besideCorner` is needed, as beside an inside corner. The solar factors then keep their correction for the angle of the sun (Friv, Table 39).
+
+The library cannot see whether the solar factors were made this way. Factors with the reveal in them count it twice.
+
+The method takes each shade as endless: an overhang goes on past both sides of the window, and a fin goes on above and below it. A narrow canopy therefore shades more here than outside. The wall around the window keeps its full sun ([AMB-103](choices-envelope.md)). A fin on the side of an inside corner is refused, because the other wing is already the shade of that edge. A shade that lets light through, such as a pergola or an awning, is not an overhang and cannot be declared yet ([#183](https://github.com/bartcortooms/libthbce2020/issues/183)).
 
 ### The hot water tank in the garage
 
@@ -109,7 +154,7 @@ const garageTankReport = await simulate(compileShape(tankInGarage, climate))
 console.log(garageTankReport.cep.value, garageTankReport.assumptions.filter(({ source }) => source.startsWith('AMB-11')))
 ```
 
-The same house, with electric heaters and each tank of 200 L in the two places. The garage has b = 0.95.
+The same house, with electric heaters and each tank of 200 L in the two places. The garage has b = 0.95 and holds 2 m of pipe.
 
 | | Bbio | DH | Cep | Lost by the tank | Lost by the pipes | Electricity for hot water | Electricity for heating |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -146,6 +191,7 @@ No equation of the method is written here. The compact route first authors and c
 | --- | --- |
 | Areas and lengths | Between interior faces (Annexe IV §1.3.5). A wall is net of its openings |
 | Windows beside an inside corner | The other wing is a lateral mask (Annexe III §3.2.3.11). Their type needs `besideCorner`, because the method then takes the light from the transmission of the product (Annexe IV §3.3.3.2.2). The depth of the reveal, `glazingToExteriorPlaneM`, is part of the masks ([AMB-095](choices-envelope.md)) |
+| Window under an overhang or beside a fin | Near masks (Annexe III §3.2.3.11 to §3.2.3.13) with the reveal in them. An overhang needs `underOverhang` ([AMB-103](choices-envelope.md)) |
 | Inside corner | A receiver 0.30 m wide beside the other wing (Annexe III §3.2.3) |
 | Shade in front of a side | 36 azimuthal sectors for the walls and windows of that side ([AMB-085](choices-envelope.md)) |
 | Window in a slope | The tilt and the bearing of its slope, its U at that tilt, and the shade in front of the side below it, from its own middle ([AMB-097](choices-envelope.md)) |
@@ -155,6 +201,8 @@ No equation of the method is written here. The compact route first authors and c
 | Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
 | Lower attic | Its own coefficient b, from its ceiling and the upper walls behind it ([AMB-093](choices-envelope.md)) |
 | Wall behind a garage | Its interior length behind the garage, up to the lower of the ceiling and `heightM`. It has the coefficient b of the garage and gets neither sun nor sky ([AMB-094](choices-envelope.md)) |
+| Floor over a garage | Its interior area beyond the walls of the ground floor. The walls behind the garage and this floor share one coefficient b ([AMB-101](choices-envelope.md)) |
+| Wall in the ground, and the floor | Annexe IV Formulas 32 and 33, and 29 and 30, with the mean depth z of the underside of the slab ([AMB-102](choices-envelope.md)) |
 | Shade of a garage | 36 azimuthal sectors for each window, from its middle to the top of the garage (Annexe III §3.2.3.14) |
 | Low floor and mean height | From 1.80 m under the slopes, for the ceilings of the regulation |
 

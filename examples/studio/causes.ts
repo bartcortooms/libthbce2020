@@ -1,11 +1,11 @@
 // Why a figure moved, in two or three sentences written from the two years. The lesson of the setting comes first, when
 // these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
 import { describedBy } from './own.ts'
-import { L, n } from './i18n.ts'
+import { L, lower, n, signed } from './i18n.ts'
 import { annual } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
 import { equipmentKeys } from './equipment.ts'
-import { hoursTooHot, lessonFor, needs, peak, through } from './lessons.ts'
+import { cepParts, hoursTooHot, lessonFor, needs, peak, through } from './lessons.ts'
 import { legal, monthOfDay } from './tools.ts'
 import type { EquipmentKey } from './equipment.ts'
 import type { FullRun, Look } from './lessons.ts'
@@ -51,6 +51,8 @@ function needWords(a: NeedRun, b: NeedRun) {
       : L('Il faut moins rafraîchir.', 'Less cooling is needed.')
   return ''
 }
+/** The same in the middle of a sentence. */
+export const needsOf = (a: NeedRun, b: NeedRun) => lower(needWords(a, b))
 function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
   const out = elsewhere(key),
     skins: Partial<Record<Setting, [Path, string]>> = {
@@ -68,7 +70,8 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
     if (moved(skin(a), skin(b)))
       out.push(
         L('Chaque m² habitable perd ', 'Each m² of living area loses ') +
-          instead(skin(b), skin(a), 'kWh') +
+          // Two amounts that read the same would explain nothing: they get a decimal more.
+          instead(skin(b), skin(a), 'kWh', n(skin(a), 0) === n(skin(b), 0) ? 1 : 0) +
           L(
             ' l’hiver par les murs, le toit, le sol et les fenêtres.',
             ' in winter through walls, roof, floor and windows.'
@@ -102,11 +105,11 @@ const areaOf = ({ inputs }: Run) =>
       ? inputs.size
       : 76
 
-const inSummer = (hour: number) => {
+export const inSummer = (hour: number) => {
   const month = monthOfDay(legal(hour)[0])
   return month >= 5 && month <= 8
 }
-const atNight = (hour: number) => {
+export const atNight = (hour: number) => {
   const clock = legal(hour)[1]
   return clock >= 22 || clock < 7
 }
@@ -118,7 +121,8 @@ function ofSummer(key: Setting, a: HeatRun, b: HeatRun) {
     series.reduce((sum, x, hour) => (keep(hour) ? sum + x : sum), 0)
   if (sunny.includes(key) || key === 'glass') {
     const [x, y] = [A, B].map(({ sun }) => total(sun, inSummer) / 1000)
-    if (moved(x, y))
+    // More sun does not explain fewer degrees too many: then something else weighed more.
+    if (moved(x, y) && (y - x) * (b.report.dh.value - a.report.dh.value) > 0)
       out.push(
         L('De juin à septembre, le soleil apporte ', 'From June to September the sun brings ') +
           instead(y, x, 'kWh') +
@@ -160,6 +164,19 @@ const carrierWords = (): Record<Bought, string> => ({
   gas: L('de gaz', 'of gas'),
   wood: L('de bois', 'of wood')
 })
+/** The purchases and the summer allowance pull Cep in opposite ways: how much each does, and which wins. */
+function twoWays(a: EnergyRun, b: EnergyRun, bought: [before: number, after: number]) {
+  const [before, after] = [cepParts(a), cepParts(b)],
+    byPurchases = visible('cep', after.bought - before.bought),
+    byAllowance = visible('cep', after.allowance - before.allowance)
+  if (byPurchases * byAllowance >= 0 || (bought[1] - bought[0]) * byPurchases <= 0) return ''
+  const wins = (after.allowance + after.bought - before.allowance - before.bought) * byAllowance > 0,
+    [from, to] = [a, b].map(run => figuresOf(run.report).values.dh)
+  return L(
+    `On achète ${instead(bought[1], bought[0], 'kWh')} par an : ${signed(byPurchases, 1)} dans le Cep. Le forfait d’été suit le DH, qui passe de ${n(from, 0)} à ${n(to, 0)} : ${signed(byAllowance, 1)}. **Ici, ${wins ? 'le forfait l’emporte' : 'les achats l’emportent'}.**`,
+    `${instead(bought[1], bought[0], 'kWh')} are bought a year: ${signed(byPurchases, 1)} in Cep. The summer allowance follows DH, which goes from ${n(from, 0)} to ${n(to, 0)}: ${signed(byAllowance, 1)}. **Here ${wins ? 'the allowance wins' : 'the purchases win'}.**`
+  )
+}
 function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
   const A = annual(a),
     B = annual(b),
@@ -167,6 +184,9 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
     words = carrierWords(),
     buys = ({ sources }: typeof A) => (Object.keys(words) as Bought[]).filter(id => sources[id] >= 500),
     total = (flows: typeof A) => buys(flows).reduce((sum, id) => sum + flows.sources[id], 0) / 1000
+  // Another area divides the purchases by another number of m², which is said below.
+  const opposed = areaOf(a) === areaOf(b) && key !== 'cooling' ? twoWays(a, b, [total(A), total(B)]) : ''
+  if (opposed) return [...out, opposed]
   const list = (flows: typeof A, strong: boolean) =>
     buys(flows)
       .map(
@@ -186,8 +206,8 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
   if (buys(A).join() !== buys(B).join()) {
     out.push(
       L(
-        `La maison achète ${list(B, true)} par an, au lieu de ${list(A, false)}.`,
-        `The house buys ${list(B, true)} a year, instead of ${list(A, false)}.`
+        `On achète ${list(B, true)} par an, au lieu de ${list(A, false)}.`,
+        `${list(B, true)} are bought a year, instead of ${list(A, false)}.`
       )
     )
     const factors = new Map(
@@ -204,7 +224,15 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
         '.'
     )
   } else if (moved(total(A), total(B)))
-    out.push(L('La maison achète ', 'The house buys ') + instead(total(B), total(A), 'kWh') + L(' par an.', ' a year.'))
+    out.push(
+      L('On achète ', 'Bought: ') +
+        instead(total(B), total(A), 'kWh') +
+        (areaOf(a) === areaOf(b)
+          ? L(' par an.', ' a year.')
+          : L(' par an. Le Cep les divise par la surface : ', ' a year. Cep divides them by the area: ') +
+            instead(total(B) / areaOf(b), total(A) / areaOf(a), L('kWh par m²', 'kWh per m²'), 1) +
+            '.')
+    )
   if (['heat', 'water'].includes(key) && Math.abs(A.air - B.air) > 100_000)
     out.push(
       B.air < 500

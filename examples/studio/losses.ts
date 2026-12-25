@@ -111,15 +111,15 @@ function readPlan(run: NeedRun): Plan | undefined {
     else put('window', panes, glass)
   }
   if (isShaped(run.house)) {
-    const { footprintM2, roofM2, roofWindowsM2 = 0, walls, step } = measureShape(run.house.shape),
+    const { footprintM2, roofM2, roofWindowsM2 = 0, walls, step, overGarage } = measureShape(run.house.shape),
       covered = ['-lower-roof', '-lower-ceiling'],
       isLower = ({ componentId }: HeatBudgetLine) => covered.some(tail => componentId?.endsWith(tail))
     shape.faces.forEach((side, edge) => {
       // One wall for the storeys on a side.
       const own = walls.filter(({ sideId }) => sideId === side),
-        // Behind a garage or a lower attic it is a part of its own.
+        // Behind a garage or a lower attic, or in the ground, it is a part of its own.
         names = own.flatMap(({ level }) =>
-          ['', '-unheated-garage', '-unheated-lower-attic'].map(
+          ['', '-unheated-garage', '-unheated-lower-attic', '-in-ground'].map(
             space => [run.house.id, 'part', side, level].join('-') + space
           )
         )
@@ -135,8 +135,9 @@ function readPlan(run: NeedRun): Plan | undefined {
       lines('roof').filter(line => !isLower(line)),
       roofM2 - roofWindowsM2
     )
-    if (step) put('roof:low', lines('roof').filter(isLower), step.lowerRoofM2)
-    put('floor', lines('floor'), footprintM2)
+    if (step?.lowerRoofM2) put('roof:low', lines('roof').filter(isLower), step.lowerRoofM2)
+    // The floor above a garage counts with the slab: the picture shows one floor of the house.
+    put('floor', lines('floor'), footprintM2 + (overGarage?.floorM2 ?? 0))
     return { shape, parts }
   }
   const plan = shape.schematic ? undefined : inspectDrawing(run.house as Drawing)
